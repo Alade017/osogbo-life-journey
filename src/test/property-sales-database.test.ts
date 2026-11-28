@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const MIGRATION = "supabase/migrations/20261123020000_property_sales_to_npc.sql";
+const MIGRATION = "supabase/migrations/20261123053329_property_sales_to_npc.sql";
 const U1 = "11111111-1111-4111-8111-111111111111";
 const U2 = "22222222-2222-4222-8222-222222222222";
 const C1 = "a1111111-1111-4111-8111-111111111111";

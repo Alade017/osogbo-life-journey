@@ -75,6 +75,7 @@ function GameLayout() {
   const [housingOpen, setHousingOpen] = useState(false);
   const {
     phoneOpen,
+    inventoryOpen,
     phoneRequest,
     setPhoneOpen,
     onPhoneNavigation,
