@@ -1,8 +1,10 @@
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
+import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -35,10 +37,6 @@ import {
   houseRearDoorCenter,
   FOUR_ROOM_HOME_TYPES,
   houseWallsDefaultClosed,
-  houseRoomViews,
-  roomViewContains,
-  roomViewHidesSegment,
-  type HouseRoomView,
   type HouseRoomRendererProps as Props,
 } from "./house-room-contract";
 
@@ -49,8 +47,15 @@ import {
   WorldMaterial,
   type WorldInstance,
 } from "@/components/3d/WorldScene";
-import { ROOM_VIEW_CAMERA, ROOM_VIEW_PALETTE, WORLD_SCALE } from "@/components/3d/world-theme";
-import { packagePoint } from "@/game/house-navigation";
+import { WORLD_SCALE } from "@/components/3d/world-theme";
+import {
+  packagePoint,
+  roomObstacles,
+  type RoomObstacle,
+  type RoomPoint,
+} from "@/game/house-navigation";
+import { COURIER_WALK_SPEED, courierRoute, useCourierWalk } from "./courier-walk";
+import "./house-package-card.css";
 import { createHouseStairModel } from "./house-stair-model";
 import { disposeStudioInterior } from "./studio-interior";
 import { BlueprintInterior, StudioRug } from "./StudioInterior";
@@ -70,8 +75,6 @@ type DragPointer = {
   moved: boolean;
 };
 const FLOOR_PLANE = new Plane(new Vector3(0, 1, 0), -0.2);
-/** Height of the warm room-view light: part of the door height above the floor. */
-const ROOM_VIEW_LIGHT_Y = WORLD_SCALE.door * 1.15 * 0.75;
 
 function hasRoomPosition(
   placement: HousePlacement,
@@ -82,23 +85,14 @@ function hasRoomPosition(
 type FloorTone =
   "tileLight" | "tileShade" | "tileBath" | "tileBathShade" | "tileDark" | "tileDarkShade";
 
-/** Warm tile colours for the room view; the whole-home view keeps its own palette. */
-function roomFloorColor(tone: FloorTone): string {
-  return tone.includes("Shade") || tone === "tileDark"
-    ? ROOM_VIEW_PALETTE.floorShade
-    : ROOM_VIEW_PALETTE.floorLight;
-}
-
 function RoomFloor({
   houseTypeId,
   width,
   depth,
-  roomView = null,
 }: {
   houseTypeId: string;
   width: number;
   depth: number;
-  roomView?: HouseRoomView | null;
 }) {
   const groups = useMemo(() => {
     const tiles: Record<FloorTone, WorldInstance[]> = {
@@ -145,12 +139,7 @@ function RoomFloor({
   return (
     <>
       {(Object.entries(groups) as [FloorTone, WorldInstance[]][]).map(([tone, items]) => (
-        <WorldInstances
-          key={tone}
-          items={items}
-          tone={tone}
-          {...(roomView ? { color: roomFloorColor(tone) } : {})}
-        />
+        <WorldInstances key={tone} items={items} tone={tone} />
       ))}
     </>
   );
@@ -227,10 +216,8 @@ function OsogboRoomPrototype({
   activeFloor = 0,
   onUseStairs,
   doorOpen = false,
-  roomView = null,
 }: {
   houseTypeId: string;
-  roomView?: HouseRoomView | null;
   wallsClosed?: boolean | null;
   width: number;
   depth: number;
@@ -257,7 +244,6 @@ function OsogboRoomPrototype({
           depth={depth}
           editMode={editMode}
           wallsClosed={wallsClosed ?? houseWallsDefaultClosed(houseTypeId)}
-          roomView={roomView}
         />
         {activeFloor === 0 && (
           <HouseDoorPanel
@@ -297,31 +283,26 @@ function OsogboRoomPrototype({
           doorwayWidth,
           rearDoorCenter,
           wallsClosed ?? houseWallsDefaultClosed(houseTypeId),
-        )
-          .filter((segment) => !roomView || !roomViewHidesSegment(segment, roomView))
-          .map((segment) => (
-            <group key={segment.id}>
-              <mesh castShadow receiveShadow position={segment.position}>
-                <boxGeometry args={segment.size} />
-                <WorldMaterial
-                  tone="partition"
-                  {...(roomView ? { color: ROOM_VIEW_PALETTE.wall } : {})}
-                />
-              </mesh>
-              <mesh
-                castShadow
-                receiveShadow
-                position={[
-                  segment.position[0],
-                  segment.position[1] + segment.size[1] / 2,
-                  segment.position[2],
-                ]}
-              >
-                <boxGeometry args={[segment.size[0] + 0.05, 0.065, segment.size[2] + 0.05]} />
-                <WorldMaterial tone="trim" />
-              </mesh>
-            </group>
-          ))}
+        ).map((segment) => (
+          <group key={segment.id}>
+            <mesh castShadow receiveShadow position={segment.position}>
+              <boxGeometry args={segment.size} />
+              <WorldMaterial tone="partition" />
+            </mesh>
+            <mesh
+              castShadow
+              receiveShadow
+              position={[
+                segment.position[0],
+                segment.position[1] + segment.size[1] / 2,
+                segment.position[2],
+              ]}
+            >
+              <boxGeometry args={[segment.size[0] + 0.05, 0.065, segment.size[2] + 0.05]} />
+              <WorldMaterial tone="trim" />
+            </mesh>
+          </group>
+        ))}
         <mesh
           castShadow
           receiveShadow
@@ -369,31 +350,26 @@ function OsogboRoomPrototype({
         {houseStairs(houseTypeId, width, depth) && (
           <HouseStairsModel stairs={houseStairs(houseTypeId, width, depth)!} onUse={onUseStairs} />
         )}
-        {housePartitionSegmentsForFloor(houseTypeId, width, depth, activeFloor)
-          .filter((segment) => !roomView || !roomViewHidesSegment(segment, roomView))
-          .map((segment) => (
-            <group key={segment.id}>
-              <mesh castShadow receiveShadow position={segment.position}>
-                <boxGeometry args={segment.size} />
-                <WorldMaterial
-                  tone="partition"
-                  {...(roomView ? { color: ROOM_VIEW_PALETTE.wall } : {})}
-                />
-              </mesh>
-              <mesh
-                castShadow
-                receiveShadow
-                position={[
-                  segment.position[0],
-                  segment.position[1] + segment.size[1] / 2,
-                  segment.position[2],
-                ]}
-              >
-                <boxGeometry args={[segment.size[0] + 0.04, 0.055, segment.size[2] + 0.04]} />
-                <WorldMaterial tone="trim" />
-              </mesh>
-            </group>
-          ))}
+        {housePartitionSegmentsForFloor(houseTypeId, width, depth, activeFloor).map((segment) => (
+          <group key={segment.id}>
+            <mesh castShadow receiveShadow position={segment.position}>
+              <boxGeometry args={segment.size} />
+              <WorldMaterial tone="partition" />
+            </mesh>
+            <mesh
+              castShadow
+              receiveShadow
+              position={[
+                segment.position[0],
+                segment.position[1] + segment.size[1] / 2,
+                segment.position[2],
+              ]}
+            >
+              <boxGeometry args={[segment.size[0] + 0.04, 0.055, segment.size[2] + 0.04]} />
+              <WorldMaterial tone="trim" />
+            </mesh>
+          </group>
+        ))}
       </group>
       <HouseDoorPanel
         hingeX={rearDoorCenter - doorwayWidth / 2}
@@ -1665,51 +1641,19 @@ function RoomCharacter({
 const COURIER_DOOR_INSET = 0.2;
 const COURIER_EXIT_DISTANCE = 2.5;
 
-/** Walks the courier out of the room after the player has collected the package. */
-function DepartingCourier({
-  startX,
-  startZ,
-  exitX,
-  exitZ,
-  onGone,
-}: {
-  startX: number;
-  startZ: number;
-  exitX: number;
-  exitZ: number;
-  onGone: () => void;
-}) {
-  const [position, setPosition] = useState<[number, number, number]>([startX, 0.06, startZ]);
+/** Walks the courier along a route out of the room after the player has collected the package. */
+function DepartingCourier({ route, onGone }: { route: RoomPoint[]; onGone: () => void }) {
   const goneRef = useRef(onGone);
   goneRef.current = onGone;
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 0 : 2400;
-    const startedAt = performance.now();
-    let frame = 0;
-    const step = (now: number) => {
-      const progress = duration === 0 ? 1 : Math.min(1, (now - startedAt) / duration);
-      setPosition([
-        startX + (exitX - startX) * progress,
-        0.06,
-        startZ + (exitZ - startZ) * progress,
-      ]);
-      if (progress < 1) frame = window.requestAnimationFrame(step);
-      else goneRef.current();
-    };
-    frame = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(frame);
-  }, [startX, startZ, exitX, exitZ]);
-
+  const walk = useCourierWalk(route, COURIER_WALK_SPEED, () => goneRef.current());
   return (
     <WorldCharacter
       name="Food courier"
       gender="male"
       appearance={COURIER_LOOK}
-      position={position}
+      position={walk.point}
       animation="walk"
-      facing="north"
+      facing={walk.heading}
     />
   );
 }
@@ -1722,14 +1666,16 @@ function FoodCourier({
   width,
   depth,
   index,
-  onCollect,
+  obstacles,
+  onOpen,
 }: {
   delivery: FoodDelivery;
   houseTypeId: string;
   width: number;
   depth: number;
   index: number;
-  onCollect?: ((id: string) => void) | undefined;
+  obstacles: RoomObstacle[];
+  onOpen?: ((id: string) => void) | undefined;
 }) {
   const overlayPortal = useContext(RoomOverlayContext);
   const doorX = houseRearDoorCenter(houseTypeId, width);
@@ -1740,30 +1686,15 @@ function FoodCourier({
   const knocking = delivery.deliveryState === "awaiting_response";
   const approaching = delivery.deliveryState === "approaching";
   const waiting = delivery.deliveryState === "package_waiting";
-  const [position, setPosition] = useState<[number, number, number]>(
-    approaching ? [doorX, 0.06, doorZ] : [standX, 0.06, standZ],
+  // Walking in from the door around furniture while carrying the package; standing still otherwise.
+  const route = useMemo<RoomPoint[]>(
+    () =>
+      approaching
+        ? courierRoute([doorX, 0.06, doorZ], [standX, 0.06, standZ], width, depth, obstacles)
+        : [[standX, 0.06, standZ]],
+    [approaching, doorX, doorZ, standX, standZ, width, depth, obstacles],
   );
-
-  useEffect(() => {
-    if (!approaching) {
-      setPosition([standX, 0.06, standZ]);
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPosition([standX, 0.06, standZ]);
-      return;
-    }
-    const startedAt = performance.now();
-    let frame = 0;
-    const animate = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / 1800);
-      setPosition([doorX + (standX - doorX) * progress, 0.06, doorZ + (standZ - doorZ) * progress]);
-      if (progress < 1) frame = window.requestAnimationFrame(animate);
-    };
-    setPosition([doorX, 0.06, doorZ]);
-    frame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(frame);
-  }, [approaching, doorX, doorZ, standX, standZ]);
+  const walk = useCourierWalk(route);
 
   // Behind the door: only the knock is shown. No face, no body, no package.
   if (knocking) {
@@ -1780,36 +1711,32 @@ function FoodCourier({
     );
   }
 
+  const carrying = approaching && !walk.done;
   return (
     <>
       <WorldCharacter
         name="Food courier"
         gender="male"
-        position={position}
+        position={walk.point}
         appearance={COURIER_LOOK}
-        animation={waiting ? "interact" : approaching && inside ? "walk" : "idle"}
-        facing="south"
-        held={
-          <>
-            <FoodPackage
-              delivery={delivery}
-              position={[0, 0, 0]}
-              onCollect={waiting ? onCollect : undefined}
-            />
-            {waiting && onCollect && (
-              <Html
-                portal={overlayPortal}
-                zIndexRange={[8, 0]}
-                center
-                position={[0, 0.45, 0]}
-                style={{ pointerEvents: "none" }}
-              >
-                <span className="house-food-package-label">Tap package to collect</span>
-              </Html>
-            )}
-          </>
-        }
+        animation={carrying ? "walk" : "idle"}
+        facing={walk.heading}
+        {...(carrying ? { held: <FoodPackage delivery={delivery} position={[0, 0, 0]} /> } : {})}
       />
+      {waiting && (
+        <FoodPackage delivery={delivery} position={[standX + 0.45, 0.06, standZ]} onOpen={onOpen} />
+      )}
+      {waiting && onOpen && (
+        <Html
+          portal={overlayPortal}
+          zIndexRange={[8, 0]}
+          center
+          position={[standX + 0.45, 0.5, standZ]}
+          style={{ pointerEvents: "none" }}
+        >
+          <span className="house-food-package-label">Tap to open</span>
+        </Html>
+      )}
     </>
   );
 }
@@ -1896,12 +1823,12 @@ function NonFoodParcel() {
 }
 
 function FoodPackage({
-  onCollect,
+  onOpen,
   delivery,
   position,
 }: {
   delivery: FoodDelivery;
-  onCollect?: ((id: string) => void) | undefined;
+  onOpen?: ((id: string) => void) | undefined;
   position: [number, number, number];
 }) {
   const food = isFoodDelivery(delivery.items);
@@ -1910,11 +1837,50 @@ function FoodPackage({
       position={position}
       onClick={(event) => {
         event.stopPropagation();
-        if (event.delta <= 4) onCollect?.(delivery.id);
+        if (event.delta <= 4) onOpen?.(delivery.id);
       }}
     >
       {food ? <FoodNylon colour={vendorColour(delivery.vendorName)} /> : <NonFoodParcel />}
     </group>
+  );
+}
+
+/** The delivery card opened from a package: contents, and the Collect action. */
+function PackageCard({
+  delivery,
+  onCollect,
+  onClose,
+}: {
+  delivery: FoodDelivery;
+  onCollect: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      className="house-package-card"
+      role="dialog"
+      aria-label={`Delivery from ${delivery.vendorName}`}
+    >
+      <header>
+        <strong>{delivery.vendorName}</strong>
+        <span>{delivery.deliveryChoice === "inside" ? "Brought inside" : "Left at your door"}</span>
+      </header>
+      <ul>
+        {delivery.items.map((item) => (
+          <li key={item.name}>
+            {item.quantity} × {item.name}
+          </li>
+        ))}
+      </ul>
+      <footer>
+        <button type="button" onClick={onClose}>
+          Not now
+        </button>
+        <button type="button" className="is-primary" onClick={onCollect}>
+          Collect
+        </button>
+      </footer>
+    </section>
   );
 }
 
@@ -2046,7 +2012,18 @@ function SlotObject({
   );
 }
 
+function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
+  const reported = useRef(false);
+  useFrame(() => {
+    if (reported.current) return;
+    reported.current = true;
+    notify?.(true);
+  });
+  return null;
+}
+
 export function HouseRoom3D({
+  onSceneAvailability,
   inputBlocked = false,
   lightOn = true,
   wallsClosed = null,
@@ -2054,7 +2031,6 @@ export function HouseRoom3D({
   activeFloor = 0,
   onUseStairs,
   houseTypeId,
-  roomView: roomViewId = null,
   guideZone = null,
   characterName = "Your character",
   showCharacter = true,
@@ -2071,7 +2047,7 @@ export function HouseRoom3D({
   activityRequestId = null,
   activityLabel = null,
   slots,
-  placements: allPlacements,
+  placements,
   selectedPlacementId = null,
   foodDeliveries = [],
   movingPlacement = null,
@@ -2092,26 +2068,10 @@ export function HouseRoom3D({
     return camera;
   }, []);
   const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["shared-room"]!;
-  const roomView = useMemo(
-    () =>
-      roomViewId
-        ? (houseRoomViews(houseTypeId, width, depth, activeFloor).find(
-            (room) => room.id === roomViewId,
-          ) ?? null)
-        : null,
-    [houseTypeId, width, depth, roomViewId, activeFloor],
-  );
-  // In a room view only that room's furniture is shown and can be used.
-  const placements = roomView
-    ? allPlacements.filter((item) => {
-        const slot = renderSlotForPlacement(item, slots);
-        if (!slot) return false;
-        const [x, , z] = hasRoomPosition(item)
-          ? roomPercentToPosition(item.x, item.y, width, depth)
-          : slotPosition(slot, width, depth);
-        return roomViewContains(roomView, x, z);
-      })
-    : allPlacements;
+  // Follow the same world position as the avatar, including its height on stairs.
+  const followedActor = showCharacter && !editMode ? actorPosition : undefined;
+  const followWidth = Math.min(width, ROOM_SIZE["single-room"]![0]);
+  const followDepth = Math.min(depth, ROOM_SIZE["single-room"]![1]);
   const bySlot = useMemo(() => new Map(placements.map((item) => [item.slot, item])), [placements]);
   const bedPlacement = placements.find((placement) => placement.slot_type === "bed");
   const bedSlot = slots.find((slot) => slot.id === bedPlacement?.slot);
@@ -2221,6 +2181,16 @@ export function HouseRoom3D({
     setDragPreview(null);
   }, [editMode, inputBlocked, moveEnabled]);
   const [departing, setDeparting] = useState<WaitingCourier[]>([]);
+  const [openPackageId, setOpenPackageId] = useState<string | null>(null);
+  const openPackage = useCallback((id: string) => setOpenPackageId(id), []);
+  const openDelivery =
+    foodDeliveries.find(
+      (delivery) => delivery.id === openPackageId && delivery.deliveryState === "package_waiting",
+    ) ?? null;
+  const courierObstacles = useMemo(
+    () => roomObstacles(houseTypeId, width, depth, placements, slots, activeFloor),
+    [houseTypeId, width, depth, placements, slots, activeFloor],
+  );
   const waitingCouriers = useMemo<WaitingCourier[]>(
     () =>
       foodDeliveries
@@ -2243,14 +2213,17 @@ export function HouseRoom3D({
   return (
     <div className="house-3d-scene" aria-label={`${houseTypeId.replaceAll("-", " ")} 3D room`}>
       <WorldCanvas
+        onSceneError={() => onSceneAvailability?.(false)}
         style={{ touchAction: "none" }}
         frameloop="demand"
-        dpr={[1, quality.maxDpr]}
+        dpr={[1, Math.min(1.25, quality.maxDpr)]}
         shadows="percentage"
         camera={sceneCamera}
         gl={{ antialias: false, powerPreference: "low-power" }}
       >
+        <ScreenCaptureBridge />
         <RoomOverlayContext.Provider value={overlayHost}>
+          <FirstRoomFrame notify={onSceneAvailability} />
           <FurniturePaletteContext.Provider
             value={
               houseTypeId === "studio-flat"
@@ -2269,7 +2242,6 @@ export function HouseRoom3D({
 
             <OsogboRoomPrototype
               houseTypeId={houseTypeId}
-              roomView={roomView}
               wallsClosed={wallsClosed}
               width={width}
               depth={depth}
@@ -2279,12 +2251,7 @@ export function HouseRoom3D({
               doorOpen={doorOpen}
             />
             {!isBlueprintHomeType(houseTypeId) && (
-              <RoomFloor
-                houseTypeId={houseTypeId}
-                width={width}
-                depth={depth}
-                roomView={roomView}
-              />
+              <RoomFloor houseTypeId={houseTypeId} width={width} depth={depth} />
             )}
             {houseTypeId === "studio-flat" &&
               placements
@@ -2304,14 +2271,6 @@ export function HouseRoom3D({
                     />
                   );
                 })}
-            {roomView && (
-              <pointLight
-                position={[0, ROOM_VIEW_LIGHT_Y, 0]}
-                intensity={lightOn ? 6 : 0}
-                distance={Math.max(width, depth) * 2}
-                color={ROOM_VIEW_PALETTE.light}
-              />
-            )}
             {guideZone &&
               (() => {
                 const [zoneX, , zoneZ] = roomPercentToPosition(
@@ -2395,7 +2354,8 @@ export function HouseRoom3D({
                   width={width}
                   depth={depth}
                   index={0}
-                  onCollect={!inputBlocked && !editMode ? onCollectPackage : undefined}
+                  obstacles={courierObstacles}
+                  onOpen={!inputBlocked && !editMode ? openPackage : undefined}
                 />
               ))}
             {foodDeliveries
@@ -2409,19 +2369,29 @@ export function HouseRoom3D({
                   width={width}
                   depth={depth}
                   index={index}
-                  onCollect={!inputBlocked && !editMode ? onCollectPackage : undefined}
+                  obstacles={courierObstacles}
+                  onOpen={!inputBlocked && !editMode ? openPackage : undefined}
                 />
               ))}
             {departing.map(({ delivery, index }) => {
               const inside = delivery.deliveryChoice === "inside";
+              const [standX, , standZ] = packagePoint(index, width, depth, houseTypeId, inside);
               const doorX = houseRearDoorCenter(houseTypeId, width);
+              const doorZ = -depth / 2 + COURIER_DOOR_INSET;
+              const route: RoomPoint[] = [
+                ...courierRoute(
+                  [standX, 0.06, standZ],
+                  [doorX, 0.06, doorZ],
+                  width,
+                  depth,
+                  courierObstacles,
+                ),
+                [doorX, 0.06, -depth / 2 - COURIER_EXIT_DISTANCE],
+              ];
               return (
                 <DepartingCourier
                   key={`leaving-${delivery.id}`}
-                  startX={packagePoint(index, width, depth, houseTypeId, inside)[0]}
-                  startZ={packagePoint(index, width, depth, houseTypeId, inside)[2]}
-                  exitX={doorX}
-                  exitZ={-depth / 2 - COURIER_EXIT_DISTANCE}
+                  route={route}
                   onGone={() =>
                     setDeparting((current) => current.filter((c) => c.delivery.id !== delivery.id))
                   }
@@ -2507,32 +2477,38 @@ export function HouseRoom3D({
                 />
               ))}
             <WorldCamera
-              width={roomView ? roomView.maxX - roomView.minX : width}
-              depth={roomView ? roomView.maxZ - roomView.minZ : depth}
+              width={followedActor ? followWidth : width}
+              depth={followedActor ? followDepth : depth}
               stage
               horizontalOrbit={!editMode}
               orbitArc={Math.PI}
-              verticalOrbit={!editMode && !roomView}
+              verticalOrbit={!editMode}
               polarAngle={editMode ? Math.PI / 5 : Math.PI / 4}
               target={
-                roomView
-                  ? [
-                      (roomView.minX + roomView.maxX) / 2,
-                      WORLD_SCALE.door * 0.65,
-                      (roomView.minZ + roomView.maxZ) / 2,
-                    ]
+                followedActor
+                  ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
                   : editMode
                     ? [0, 0.25, 0]
                     : [0, WORLD_SCALE.door * 0.58, depth * 0.06]
               }
-              distanceScale={roomView ? ROOM_VIEW_CAMERA.distanceScale : 0.94}
-              minZoom={ROOM_VIEW_CAMERA.minZoom}
-              maxZoom={ROOM_VIEW_CAMERA.maxZoom}
+              distanceScale={0.94}
+              minZoom={0.82}
+              maxZoom={1.18}
               enabled={!inputBlocked && !activePreview}
             />
           </FurniturePaletteContext.Provider>
         </RoomOverlayContext.Provider>
       </WorldCanvas>
+      {openDelivery && (
+        <PackageCard
+          delivery={openDelivery}
+          onCollect={() => {
+            onCollectPackage?.(openDelivery.id);
+            setOpenPackageId(null);
+          }}
+          onClose={() => setOpenPackageId(null)}
+        />
+      )}
       <div
         ref={overlayHost}
         style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 2 }}
