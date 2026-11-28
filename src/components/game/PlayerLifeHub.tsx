@@ -17,13 +17,13 @@ import "@/components/game/player-life-hub.css";
 type HubTab = "profile" | "inventory" | "needs" | "goals" | "skills" | "people" | "career" | "settings";
 const TABS: Array<{ id: HubTab; label: string; icon: typeof UserRound }> = [
   { id: "profile", label: "Profile", icon: UserRound },
+  { id: "settings", label: "Settings", icon: Settings2 },
   { id: "inventory", label: "Inventory", icon: Backpack },
   { id: "needs", label: "Needs", icon: Zap },
   { id: "goals", label: "Goals", icon: Target },
   { id: "skills", label: "Skills", icon: Sparkles },
   { id: "people", label: "People", icon: Users },
   { id: "career", label: "Career", icon: BriefcaseBusiness },
-  { id: "settings", label: "Settings", icon: Settings2 },
 ];
 const GameInventoryPanel = lazy(() =>
   import("@/components/game/GameInventoryPanel").then((module) => ({ default: module.GameInventoryPanel })),

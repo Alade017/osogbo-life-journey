@@ -98,7 +98,7 @@ it("renders saved mission, skill, relationship, and current employment records",
   expect(screen.getByText("Career level 3")).toBeInTheDocument();
 });
 
-it("exposes Settings as the last hub tab, linking to the full settings page", () => {
+it("exposes Settings as a hub tab, linking to the full settings page", () => {
   const onClose = vi.fn();
   render(<PlayerLifeHub player={player} open onClose={onClose} />);
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
@@ -132,7 +132,7 @@ it("moves keyboard focus into the hub and keeps Tab navigation inside it", () =>
 
   const close = screen.getByRole("button", { name: "Close player hub" });
   const handle = screen.getByRole("button", { name: "Expand player hub" });
-  const lastTab = screen.getByRole("button", { name: "Settings" });
+  const lastTab = screen.getByRole("button", { name: "Career" });
   expect(document.activeElement).toBe(close);
 
   lastTab.focus();
