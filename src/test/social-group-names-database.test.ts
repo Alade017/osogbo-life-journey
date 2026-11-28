@@ -80,7 +80,7 @@ describe("unique social group names", () => {
 
     await db.exec(
       readFileSync(
-        "supabase/migrations/20261123120000_unique_social_group_names.sql",
+        "supabase/migrations/20261123115331_unique_social_group_names.sql",
         "utf8",
       ).replace(/^\uFEFF/, ""),
     );

@@ -38,7 +38,7 @@ describe("housing onboarding database actions", () => {
       "supabase/migrations/20261111024630_shared_home_join_leave.sql",
       "supabase/migrations/20261111025428_shared_home_placements.sql",
       "supabase/migrations/20261111025959_shared_home_tenant_space.sql",
-      "supabase/migrations/20261123040000_home_and_stall_together.sql",
+      "supabase/migrations/20261123110722_home_and_stall_together.sql",
     ]) {
       await db.exec(readFileSync(file, "utf8"));
     }
