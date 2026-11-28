@@ -3,8 +3,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const SALE_MIGRATION = "supabase/migrations/20261123020000_property_sales_to_npc.sql";
-const LISTING_MIGRATION = "supabase/migrations/20261123030000_property_listings_for_players.sql";
+const SALE_MIGRATION = "supabase/migrations/20261123053329_property_sales_to_npc.sql";
+const LISTING_MIGRATION = "supabase/migrations/20261123053356_property_listings_for_players.sql";
 const SELLER_USER = "11111111-1111-4111-8111-111111111111";
 const BUYER_USER = "22222222-2222-4222-8222-222222222222";
 const HOMED_USER = "33333333-3333-4333-8333-333333333333";
