@@ -121,10 +121,10 @@ beforeAll(async () => {
     readFileSync("supabase/migrations/20261122210000_record_live_behaviour_functions.sql", "utf8"),
   );
   await db.exec(
-    readFileSync("supabase/migrations/20261123040000_home_and_stall_together.sql", "utf8"),
+    readFileSync("supabase/migrations/20261123110722_home_and_stall_together.sql", "utf8"),
   );
   await db.exec(
-    readFileSync("supabase/migrations/20261123130000_retire_legacy_property_rent.sql", "utf8"),
+    readFileSync("supabase/migrations/20261123122128_retire_legacy_property_rent.sql", "utf8"),
   );
 }, 240_000);
 

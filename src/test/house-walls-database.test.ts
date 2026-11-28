@@ -26,7 +26,7 @@ describe("house walls require an active home", () => {
     `);
     await db.exec(
       readFileSync(
-        "supabase/migrations/20261122240000_house_walls_require_active_home.sql",
+        "supabase/migrations/20261122230424_house_walls_require_active_home.sql",
         "utf8",
       ),
     );
