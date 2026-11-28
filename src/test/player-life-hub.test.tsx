@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { PlayerState } from "@/lib/player-state";
 
@@ -14,6 +15,11 @@ const queryData = {
   myJobs: [{ id: "employment-1", job_id: "job-1", is_current: true, career_level: 3, times_performed: 8 }],
 };
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children, onClick, className }: { to: string; children: ReactNode; onClick?: () => void; className?: string }) => (
+    <a href={to} className={className} onClick={(event) => { event.preventDefault(); onClick?.(); }}>{children}</a>
+  ),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: { queryKey: [keyof typeof queryData] }) => ({
     data: queryData[options.queryKey[0]],
@@ -92,11 +98,14 @@ it("renders saved mission, skill, relationship, and current employment records",
   expect(screen.getByText("Career level 3")).toBeInTheDocument();
 });
 
-it("does not expose Settings inside the player hub", () => {
-  render(<PlayerLifeHub player={player} open onClose={vi.fn()} />);
-  expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
-  expect(screen.getByText("Your equipped appearance is shared with your in-world character.")).toBeInTheDocument();
-  expect(screen.getByTestId("character-wardrobe")).toBeInTheDocument();
+it("exposes Settings as a hub tab, linking to the full settings page", () => {
+  const onClose = vi.fn();
+  render(<PlayerLifeHub player={player} open onClose={onClose} />);
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  const link = screen.getByRole("link", { name: /Open full settings/ });
+  expect(link).toHaveAttribute("href", "/settings");
+  fireEvent.click(link);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 it("does not let the synthetic click after a downward drag undo sheet collapse", () => {

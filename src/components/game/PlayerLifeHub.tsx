@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { CharacterWardrobePanel } from "@/components/game/CharacterWardrobePanel";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
-  Backpack, BriefcaseBusiness, CheckCircle2, Heart, Sparkles, Target, UserRound, Users, X, Zap,
+  Backpack, BriefcaseBusiness, CheckCircle2, Heart, Settings2, Sparkles, Target, UserRound, Users, X, Zap,
 } from "lucide-react";
 import { CharacterPreview } from "@/components/3d/CharacterPreview";
 import { useGameTime } from "@/components/game/GameTimeProvider";
@@ -13,9 +14,10 @@ import type { PlayerState } from "@/lib/player-state";
 import { NEED_NAMES, NEED_RULES, statusForNeed } from "@/lib/life-simulation";
 import "@/components/game/player-life-hub.css";
 
-type HubTab = "profile" | "inventory" | "needs" | "goals" | "skills" | "people" | "career";
+type HubTab = "profile" | "inventory" | "needs" | "goals" | "skills" | "people" | "career" | "settings";
 const TABS: Array<{ id: HubTab; label: string; icon: typeof UserRound }> = [
   { id: "profile", label: "Profile", icon: UserRound },
+  { id: "settings", label: "Settings", icon: Settings2 },
   { id: "inventory", label: "Inventory", icon: Backpack },
   { id: "needs", label: "Needs", icon: Zap },
   { id: "goals", label: "Goals", icon: Target },
@@ -255,6 +257,13 @@ export function PlayerLifeHub({ player, open, initialTab = "profile", onClose }:
           </div>}
 
 
+          {tab === "settings" && <div className="player-hub-settings">
+            <Link to="/settings" className="player-hub-settings-link" onClick={onClose}>
+              <Settings2 size={18} aria-hidden="true" />
+              <span className="player-hub-settings-copy"><strong>Open full settings</strong><small>Account, sound and privacy controls</small></span>
+              <span aria-hidden="true">›</span>
+            </Link>
+          </div>}
           {tab === "career" && <div className="player-hub-list">
             <div className="player-hub-section-intro"><h3>Career & work</h3><p>Your current occupation and saved employment records.</p></div>
             <article className="player-hub-career-card"><BriefcaseBusiness size={24} /><div><span>{currentEmployment ? "Current occupation" : "Preferred occupation"}</span><strong>{readable(currentJob?.name, "Exploring opportunities")}</strong><p>{readable(currentJob?.description, "Choose a career path to begin building your work life.")}</p></div></article>
