@@ -22,6 +22,7 @@ import { homeFurnitureLabel } from "@/lib/home-furniture-label";
 import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
 import type { HousePlacement } from "./HouseRoomScene";
 import { HomeAccessoryPanel } from "./HomeAccessoryPanel";
+import "@/components/ui/bottom-sheet.css";
 
 type Props = {
   placement: HousePlacement;
@@ -119,7 +120,7 @@ export function HomeFurniturePanel({
     <>
       <section
         ref={panel}
-        className="home-furniture-panel"
+        className="home-furniture-panel app-bottom-sheet"
         role="region"
         aria-label={`${label} actions`}
         aria-busy={working}

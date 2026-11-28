@@ -1,0 +1,51 @@
+/*
+ * Shared bottom sheet: anchored to the bottom edge, sized to the phone frame,
+ * rising from below. Doubled class selector gives it priority over older
+ * per-panel position rules without !important.
+ */
+.app-bottom-sheet.app-bottom-sheet {
+  position: fixed;
+  box-sizing: border-box;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 80;
+  width: clamp(18rem, 28vw, 25rem);
+  max-width: 100%;
+  max-height: min(78dvh, 640px);
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--brand-royal, #0755ad) 18%, var(--border));
+  border-radius: 24px 24px 0 0;
+  background: var(--card, #fff);
+  color: var(--foreground);
+  box-shadow: 0 -18px 48px rgb(0 0 0 / 24%);
+  animation: app-bottom-sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  translate: none;
+}
+.app-bottom-sheet.app-bottom-sheet::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: var(--muted-foreground, #66708a);
+  opacity: 0.35;
+}
+@media (max-width: 640px) {
+  .app-bottom-sheet.app-bottom-sheet {
+    width: 100%;
+  }
+}
+@keyframes app-bottom-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-bottom-sheet.app-bottom-sheet { animation: none; }
+}
