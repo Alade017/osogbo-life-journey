@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { RotateCw, X } from "lucide-react";
 import type { HousePlacement } from "./HouseRoomScene";
+import "@/components/ui/bottom-sheet.css";
 
 type Props = {
   offline: boolean;
@@ -41,7 +42,7 @@ export function HouseEditSheets({
   };
 
   return (
-    <section className="house-edit-sheet house-edit-panel" role="dialog" aria-label="Item">
+    <section className="house-edit-sheet house-edit-panel app-bottom-sheet" role="dialog" aria-label="Item">
       <span className="house-sheet-handle" aria-hidden="true" />
       <header className="house-sheet-header">
         <div>
