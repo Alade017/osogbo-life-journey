@@ -25,7 +25,6 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "sports-ground": "sports-ground",
   "osun-mall": "osun-mall",
   "riverside-food-court": "riverside-food-court",
-  "sunrise-health-post": "sunrise-health-post",
   "harvest-tech-hub": "harvest-tech-hub",
   "old-town-library": "old-town-library",
   "lagoon-hotel": "lagoon-hotel",

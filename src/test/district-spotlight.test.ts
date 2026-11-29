@@ -12,7 +12,6 @@ describe("district spotlight", () => {
   it.each([
     ["community-clinic", "Isale-Aro"],
     ["state-hospital", "Oke-Baale"],
-    ["sunrise-health-post", "Riverside (Osun Grove Axis)"],
     ["general-hospital", "Riverside (Osun Grove Axis)"],
     ["community-pharmacy", "Oja-Oba"],
     ["neighborhood-play-park", "Oke-Fia"],

@@ -359,7 +359,7 @@ describe("isometric town map", () => {
       districtList.getByRole("button", { name: "Riverside (Osun Grove Axis) district" }),
     );
     const sheet = within(screen.getByRole("dialog", { name: "Riverside (Osun Grove Axis)" }));
-    expect(sheet.getByText("Sunrise Health Post")).toBeInTheDocument();
+    expect(sheet.queryByText("Sunrise Health Post")).toBeNull();
     expect(sheet.getByText("East Transit Terminal")).toBeInTheDocument();
     expect(sheet.queryByText("Community clinic")).toBeNull();
   });

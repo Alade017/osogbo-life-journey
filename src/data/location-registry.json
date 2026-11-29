@@ -212,16 +212,6 @@
       "source": "202610170012_fictional_town_map_venues.sql"
     },
     {
-      "slug": "sunrise-health-post",
-      "name": "Sunrise Health Post",
-      "category": "recreation",
-      "canvas_x": 0.88,
-      "canvas_y": 0.06,
-      "neighbor_slugs": [],
-      "is_active": true,
-      "source": "20261022000000_expanded_town_places.sql"
-    },
-    {
       "slug": "town-market",
       "name": "Town Market",
       "category": "commercial",

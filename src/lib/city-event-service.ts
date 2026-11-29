@@ -1,3 +1,4 @@
+import { isRetiredLocation } from "@/lib/retired-locations";
 import { resolveOsogboDistrictId } from "@/lib/osogbo-districts";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -77,7 +78,14 @@ export function parseCityEventJoin(value: unknown): { joined: true; duplicate: b
 export async function getCityEvents(): Promise<CityEventSnapshot> {
   const { data, error } = await supabase.rpc("get_city_events");
   if (error) throw rpcError(error);
-  return parseCityEvents(data);
+  const snapshot = parseCityEvents(data);
+  return {
+    ...snapshot,
+    events: snapshot.events.filter(
+      ({ landmarkId, locationSlug }) =>
+        !isRetiredLocation(landmarkId) && !isRetiredLocation(locationSlug),
+    ),
+  };
 }
 export async function joinCityEventOccurrence(occurrenceId: string) {
   const { data, error } = await supabase.rpc("join_city_event_occurrence", {

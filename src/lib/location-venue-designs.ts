@@ -677,27 +677,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture(room.id, room.label, hospitalRoomNotes[room.use], "display", ...room.point),
     ),
   },
-  "sunrise-health-post": {
-    scene: "healthcare",
-    sceneSize: { width: 12, depth: 9 },
-    name: "Sunrise health post",
-    description: "A small health post with reception, care space and patient seating.",
-    floorColor: "#d2e0d7",
-    wallColor: "#e9f0e9",
-    accentColor: "#5c9679",
-    fixtures: [
-      fixture(
-        "sunrise-reception",
-        "Reception",
-        "The health post information desk.",
-        "counter",
-        -2.7,
-        -1.2,
-      ),
-      fixture("sunrise-care", "Care station", "A compact care area.", "display", 2.7, -1.2),
-      fixture("sunrise-seats", "Patient seating", "A small waiting area.", "seat", 0, 0.9),
-    ],
-  },
   "harvest-tech-hub": {
     scene: "workplace",
     sceneSize: { width: WORKPLACE_LAYOUT.cameraWidth, depth: WORKPLACE_LAYOUT.cameraDepth },

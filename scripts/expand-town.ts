@@ -33,7 +33,6 @@ const ROAD_COLS = new Set<number>([6, 12, 18]);
 
 const PLACES: Place[] = [
   ["riverside-food-court", "Riverside Food Court", "food", "river-quarter", 15, 1],
-  ["sunrise-health-post", "Sunrise Health Post", "health", "river-quarter", 21, 1],
   ["harvest-tech-hub", "Harvest Tech Hub", "services", "river-quarter", 15, 6],
   ["old-town-library", "Old Town Library", "school", "river-quarter", 21, 6],
   ["fish-market", "Fish Market", "market", "south-quarter", 9, 11],

@@ -1,3 +1,4 @@
+import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
@@ -14,9 +15,6 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
-
-// Saved visits can still reference these retired destinations.
-const RETIRED_LOCATION_SLUGS = "(adire-makers-yard,eastside-produce-coop)";
 
 export type Character = Database["public"]["Tables"]["characters"]["Row"];
 export type Job = Database["public"]["Tables"]["jobs"]["Row"];

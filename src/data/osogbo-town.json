@@ -687,12 +687,6 @@
         "buildingType": "food"
       },
       {
-        "placeId": "sunrise-health-post",
-        "x": 21,
-        "z": 1,
-        "buildingType": "health"
-      },
-      {
         "placeId": "harvest-tech-hub",
         "x": 15,
         "z": 6,
@@ -1651,41 +1645,6 @@
           "id": "riverside-food-court-visit",
           "label": "Look around",
           "description": "Spend time at Riverside Food Court.",
-          "time_cost_minutes": 10,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 21
-          },
-          "cooldown_game_minutes": 60,
-          "verify": false
-        }
-      ]
-    },
-    {
-      "id": "sunrise-health-post",
-      "label": "Sunrise Health Post",
-      "category": "health",
-      "districtId": "riverside",
-      "locationSlug": "sunrise-health-post",
-      "x": 2308,
-      "y": 70,
-      "verify": false,
-      "grid": {
-        "x": 21,
-        "z": 1
-      },
-      "buildingType": "health",
-      "actions": [
-        {
-          "id": "sunrise-health-post-visit",
-          "label": "Look around",
-          "description": "Spend time at Sunrise Health Post.",
           "time_cost_minutes": 10,
           "money_minor": {
             "min": 0,

@@ -22,7 +22,8 @@ describe("fictional city world model", () => {
   it("defines all blueprint destinations with normalized anchors and valid connections", () => {
     const nodes = Object.values(OSOGBO_WORLD_NODES);
     const slugs = new Set(nodes.map((node) => node.slug));
-    expect(nodes).toHaveLength(21);
+    expect(nodes).toHaveLength(20);
+    expect(slugs.has("sunrise-health-post")).toBe(false);
     expect(slugs.size).toBe(nodes.length);
     for (const node of nodes) {
       expect(node.anchor.x).toBeGreaterThanOrEqual(0);
@@ -58,7 +59,6 @@ describe("fictional city world model", () => {
         "rural-outskirts",
         "stadium",
         "riverside-food-court",
-        "sunrise-health-post",
         "harvest-tech-hub",
         "old-town-library",
         "east-transit-terminal",
@@ -133,7 +133,6 @@ describe("fictional city world model", () => {
     const mapLocationSlugs = new Set(townData.landmarks.map((landmark) => landmark.locationSlug));
     for (const slug of [
       "riverside-food-court",
-      "sunrise-health-post",
       "harvest-tech-hub",
       "old-town-library",
       "east-transit-terminal",
@@ -151,8 +150,8 @@ describe("fictional city world model", () => {
         map_x: 0,
         map_y: 0,
       }),
-      cityEntranceForLocation("sunrise-health-post"),
+      cityEntranceForLocation("east-transit-terminal"),
     );
-    expect(eastRoute?.at(-1)).toEqual({ x: 19, y: 2 });
+    expect(eastRoute?.at(-1)).toEqual({ x: 18, y: 5 });
   });
 });
