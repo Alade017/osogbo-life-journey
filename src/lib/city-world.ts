@@ -1,3 +1,4 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 export type CityWorldPosition = { x: number; y: number };
 export type WorldMapCategory =
   | "residential"
@@ -118,7 +119,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "state-hospital": {
     slug: "state-hospital",
-    name: "Green Cross Clinic",
+    name: specialistHospital.name,
     category: "health",
     anchor: { x: 0.32, y: 0.44 },
     world: { x: 4.48, y: 5.28 },

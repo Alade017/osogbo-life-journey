@@ -70,12 +70,19 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.destination-scene :is(.stadium-navigation, .vet-clinic-navigation, .mall-complex-navigation) {
+.destination-scene
+  :is(.stadium-navigation, .vet-clinic-navigation, .mall-complex-navigation, .hospital-navigation) {
   width: fit-content;
   max-width: min(34rem, calc(100% - 2 * var(--destination-gutter)));
 }
 @media (min-width: 900px) {
-  .destination-scene :is(.stadium-navigation, .vet-clinic-navigation, .mall-complex-navigation) {
+  .destination-scene
+    :is(
+      .stadium-navigation,
+      .vet-clinic-navigation,
+      .mall-complex-navigation,
+      .hospital-navigation
+    ) {
     top: calc(var(--destination-top, 0px) + 64px);
     bottom: auto;
   }

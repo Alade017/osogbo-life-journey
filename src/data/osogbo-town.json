@@ -2005,6 +2005,23 @@
       "availabilityReason": "Map landmark linked to an existing game destination."
     },
     {
+      "id": "state-hospital",
+      "label": "Osun Specialist Hospital",
+      "category": "health",
+      "districtId": "oke-baale",
+      "locationSlug": "state-hospital",
+      "x": 363,
+      "y": 1570,
+      "verify": false,
+      "grid": {
+        "x": 4,
+        "z": 21
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
       "id": "osogbo-school-of-art",
       "label": "Osogbo School of Art",
       "category": "school",

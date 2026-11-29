@@ -1,3 +1,4 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
@@ -45,6 +46,7 @@ const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
 const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
 const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const VeterinaryClinicVenue = lazy(venueSceneLoaders.veterinaryClinic);
+const SpecialistHospitalVenue = lazy(venueSceneLoaders.specialistHospital);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
@@ -791,6 +793,18 @@ export function LocationVenueScene(props: {
       >
         <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Veterinary Clinic" />}>
           <VeterinaryClinicVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+  if (sceneKind === "specialistHospital") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={specialistHospital.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Specialist Hospital" />}>
+          <SpecialistHospitalVenue immersive={props.immersive} />
         </Suspense>
       </VenueSceneBoundary>
     );

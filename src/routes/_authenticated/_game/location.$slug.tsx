@@ -1,3 +1,4 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -73,7 +74,14 @@ function LocationPage() {
     ...q.playerSkills(),
     enabled: !!character && hasSkillRequirements,
   });
-  const loc = locations?.find((l) => l.slug === slug);
+  const savedLocation = locations?.find((l) => l.slug === slug);
+  const loc = useMemo(
+    () =>
+      savedLocation && slug === specialistHospital.slug
+        ? { ...savedLocation, name: specialistHospital.name }
+        : savedLocation,
+    [savedLocation, slug],
+  );
   const availableModes = useMemo(() => (loc ? getAvailableTravelModes(loc.metadata) : []), [loc]);
   const origin = locations?.find((location) => location.id === character?.current_location_id);
   const savedPlayerCoordinates =
@@ -158,7 +166,12 @@ function LocationPage() {
             : current,
         );
       }
-      const destinationName = slug === veterinaryClinic.slug ? veterinaryClinic.name : r.location;
+      const destinationName =
+        loc && slug === specialistHospital.slug
+          ? loc.name
+          : slug === veterinaryClinic.slug
+            ? veterinaryClinic.name
+            : r.location;
       toast.success(
         r.first_visit
           ? `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`

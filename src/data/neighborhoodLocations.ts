@@ -1,3 +1,4 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { neighborhoodSceneBounds, type WorldPoint } from "../game/neighborhood-model.ts";
 import { findInteractableZone } from "../game/neighborhood-interactions.ts";
 import type { NeighborhoodZoneTag } from "../game/neighborhood-interactions.ts";
@@ -397,7 +398,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
   {
     id: "state-hospital",
     landmarkId: "state-hospital-gate",
-    name: "State Hospital",
+    name: specialistHospital.name,
     directionLabel: "South · 7 min ride",
     compassPosition: "south",
     summary: "Osun healthcare clinics, recovery & pharmacy corridor.",

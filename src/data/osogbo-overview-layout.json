@@ -920,6 +920,21 @@
       "rotationY": 0,
       "profile": "education-block",
       "status": "existing-reference"
+    },
+    {
+      "placeId": "state-hospital",
+      "districtId": "oke-baale",
+      "position": {
+        "x": 54.5,
+        "z": 85
+      },
+      "footprint": {
+        "width": 7,
+        "depth": 2.2
+      },
+      "rotationY": 0,
+      "profile": "hospital",
+      "status": "existing-reference"
     }
   ],
   "residentialParcels": [

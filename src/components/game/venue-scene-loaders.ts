@@ -65,6 +65,9 @@ const loaders = {
   veterinaryClinic: createPreloadableLoader(() =>
     import("./VeterinaryClinicVenue").then((m) => ({ default: m.VeterinaryClinicVenue })),
   ),
+  specialistHospital: createPreloadableLoader(() =>
+    import("./SpecialistHospitalVenue").then((m) => ({ default: m.SpecialistHospitalVenue })),
+  ),
   clinic: createPreloadableLoader(() =>
     import("./ClinicVenue").then((m) => ({ default: m.ClinicVenue })),
   ),

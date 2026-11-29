@@ -419,6 +419,12 @@
       "category": "worship"
     },
     {
+      "id": "state-hospital",
+      "label": "Osun Specialist Hospital",
+      "districtId": "oke-baale",
+      "category": "health"
+    },
+    {
       "id": "general-hospital",
       "label": "Osun Veterinary Clinic",
       "districtId": "riverside",

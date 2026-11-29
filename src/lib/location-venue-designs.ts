@@ -1,3 +1,5 @@
+import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
 import type { BankInteriorVariant } from "@/game/bank-interiors";
@@ -662,6 +664,18 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
+  [specialistHospital.slug]: {
+    scene: "healthcare",
+    sceneSize: { width: hospital.width, depth: hospital.depth },
+    name: specialistHospital.name,
+    description: "A two-storey hospital with emergency care, diagnostics, wards and consultation rooms.",
+    floorColor: "#d3c4ac",
+    wallColor: "#ddc9a9",
+    accentColor: "#76a5aa",
+    fixtures: [...hospitalRooms[0], ...hospitalRooms[1]].map((room) =>
+      fixture(room.id, room.label, hospitalRoomNotes[room.use], "display", ...room.point),
+    ),
+  },
   "sunrise-health-post": {
     scene: "healthcare",
     sceneSize: { width: 12, depth: 9 },
@@ -1109,16 +1123,12 @@ const fallbackVenue: LocationVenueDesign = {
 };
 
 export function getLocationVenueDesign(slug: string, locationName: string): LocationVenueDesign {
-  const design: LocationVenueDesign =
-    venues[slug] ??
-    (slug === "state-hospital"
-      ? Object.assign({}, venues["sunrise-health-post"], { name: locationName })
-      : fallbackVenue);
+  const design = venues[slug] ?? fallbackVenue;
   return design === fallbackVenue ? { ...fallbackVenue, name: locationName } : design;
 }
 
 export function hasLocationVenueDesign(slug: string) {
-  return Object.hasOwn(venues, slug) || slug === "state-hospital";
+  return Object.hasOwn(venues, slug);
 }
 
 /**
