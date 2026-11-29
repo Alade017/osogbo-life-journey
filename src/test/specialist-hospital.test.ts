@@ -6,6 +6,7 @@ import {
   hospitalRoute,
   hospitalStairPath,
 } from "@/game/specialist-hospital";
+import { townAnchorForSlug } from "@/game/town-neighborhood";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { resolveVenueScene } from "@/lib/venue-scene-resolver";
 import { overviewLandmarks } from "@/components/map/overview-district-routing";
@@ -14,6 +15,7 @@ import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links"
 describe("Osun Specialist Hospital", () => {
   it("uses the existing hospital route and keeps the veterinary clinic separate", () => {
     expect(MAP_LANDMARK_LOCATION_SLUG["state-hospital"]).toBe("state-hospital");
+    expect(townAnchorForSlug("state-hospital")).toBeNull();
     expect(overviewLandmarks.find(({ id }) => id === "state-hospital")).toMatchObject({
       label: "Osun Specialist Hospital",
       locationSlug: "state-hospital",
