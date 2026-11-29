@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
 const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
 const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
@@ -597,6 +598,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "postOffice" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the post office"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <PostOfficeVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );

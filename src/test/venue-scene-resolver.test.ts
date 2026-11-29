@@ -43,6 +43,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("youth-arts-centre", venue)).toBe("artsCentre");
   });
 
+  it("opens the Post Office on its dedicated lot", () => {
+    const venue = getLocationVenueDesign("post-office", "Post Office");
+    expect(resolveVenueScene("post-office", venue)).toBe("postOffice");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");

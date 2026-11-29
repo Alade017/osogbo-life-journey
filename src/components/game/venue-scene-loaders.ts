@@ -29,6 +29,9 @@ const loaders = {
   artsCentre: createPreloadableLoader(() =>
     import("./YouthArtsCentreVenue").then((m) => ({ default: m.YouthArtsCentreVenue })),
   ),
+  postOffice: createPreloadableLoader(() =>
+    import("./PostOfficeVenue").then((m) => ({ default: m.PostOfficeVenue })),
+  ),
   library: createPreloadableLoader(() =>
     import("./OldTownLibraryVenue").then((m) => ({ default: m.OldTownLibraryVenue })),
   ),
