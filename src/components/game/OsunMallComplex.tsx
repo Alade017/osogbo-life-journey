@@ -205,7 +205,7 @@ export function OsunMallComplex({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls className="mall-complex-navigation">
+      <div data-venue-controls>
         {failed && <p role="alert">The 3D mall could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Mall destinations">
           {mallStops

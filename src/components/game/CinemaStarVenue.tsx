@@ -200,37 +200,38 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
             </Button>
           ))}
         </div>
-        <details key={area} className="mt-1">
-          <summary>{area === "auditorium" ? "Choose a row" : "Cinema destinations"}</summary>
-          <div className="flex flex-wrap gap-1">
-            {area === "auditorium"
-              ? cinemaRows.map((row) => (
-                  <Button
-                    key={row.label}
-                    size="sm"
-                    variant="ghost"
-                    className="rounded-full"
-                    disabled={busy || failed}
-                    aria-pressed={seated === row}
-                    onClick={() => selectSeat(row)}
-                  >
-                    {row.label}
-                  </Button>
-                ))
-              : cinemaStations[area].map((station) => (
-                  <Button
-                    key={station.label}
-                    size="sm"
-                    variant="ghost"
-                    className="rounded-full"
-                    disabled={busy || failed}
-                    onClick={() => void walkTo(station.approach, station.label)}
-                  >
-                    {station.label}
-                  </Button>
-                ))}
-          </div>
-        </details>
+        <nav
+          key={area}
+          aria-label={area === "auditorium" ? "Choose a row" : "Cinema destinations"}
+          className="venue-waypoints"
+        >
+          {area === "auditorium"
+            ? cinemaRows.map((row) => (
+                <Button
+                  key={row.label}
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-full"
+                  disabled={busy || failed}
+                  aria-pressed={seated === row}
+                  onClick={() => selectSeat(row)}
+                >
+                  {row.label}
+                </Button>
+              ))
+            : cinemaStations[area].map((station) => (
+                <Button
+                  key={station.label}
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-full"
+                  disabled={busy || failed}
+                  onClick={() => void walkTo(station.approach, station.label)}
+                >
+                  {station.label}
+                </Button>
+              ))}
+        </nav>
         <span role="status" className="text-xs">
           {status}
         </span>

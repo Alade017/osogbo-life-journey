@@ -175,10 +175,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div
-        data-venue-controls
-        style={{ width: "min(27rem, calc(100% - 2 * var(--destination-gutter)))" }}
-      >
+      <div data-venue-controls>
         {failed && <p role="alert">The 3D market could not load. The shops are still available.</p>}
         <nav aria-label="Market stalls" className="flex flex-wrap gap-1">
           {sectorKeys.map((sector) => (

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
@@ -155,25 +156,29 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
             The 3D pharmacy view could not load. The location activities are still available.
           </p>
         )}
-        <button type="button" disabled={crossing} onClick={() => void crossDoor()}>
+        <Button
+          size="sm"
+          type="button"
+          disabled={failed || crossing}
+          onClick={() => void crossDoor()}
+        >
           {inside ? "Return to courtyard" : "Enter pharmacy"}
-        </button>
+        </Button>
         {inside && (
-          <details>
-            <summary>Shop floor</summary>
-            <div className="flex flex-wrap gap-2">
-              {pharmacyFixtures.map((fixture) => (
-                <button
-                  key={fixture.id}
-                  type="button"
-                  disabled={crossing}
-                  onClick={() => visit(fixture)}
-                >
-                  {fixture.label}
-                </button>
-              ))}
-            </div>
-          </details>
+          <nav aria-label="Shop floor" className="venue-waypoints">
+            {pharmacyFixtures.map((fixture) => (
+              <Button
+                key={fixture.id}
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={failed || crossing}
+                onClick={() => visit(fixture)}
+              >
+                {fixture.label}
+              </Button>
+            ))}
+          </nav>
         )}
         <span role="status">{status}</span>
       </div>

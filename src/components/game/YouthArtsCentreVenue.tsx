@@ -223,29 +223,30 @@ export function YouthArtsCentreVenue({
             </Button>
           )}
         </div>
-        <details key={area} className="mt-1">
-          <summary>
-            {area === "courtyard"
+        <nav
+          key={area}
+          aria-label={
+            area === "courtyard"
               ? "Courtyard destinations"
               : area === "gallery"
                 ? "Gallery destinations"
-                : "Studio destinations"}
-          </summary>
-          <div className="flex flex-wrap gap-1">
-            {artsFixtures[area].map(({ kind, label, approach }) => (
-              <Button
-                key={kind}
-                size="sm"
-                variant="ghost"
-                className="rounded-full"
-                disabled={busy || failed}
-                onClick={() => void walkTo(approach, label)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-        </details>
+                : "Studio destinations"
+          }
+          className="venue-waypoints"
+        >
+          {artsFixtures[area].map(({ kind, label, approach }) => (
+            <Button
+              key={kind}
+              size="sm"
+              variant="ghost"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(approach, label)}
+            >
+              {label}
+            </Button>
+          ))}
+        </nav>
         <span role="status" className="text-xs">
           {status}
         </span>

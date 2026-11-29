@@ -222,7 +222,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls className="hospital-navigation">
+      <div data-venue-controls>
         {failed && <p role="alert">The 3D hospital could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Hospital destinations">
           {area !== 1 && (

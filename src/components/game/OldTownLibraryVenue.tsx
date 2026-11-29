@@ -221,23 +221,20 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
           )}
         </div>
         {area !== "courtyard" && (
-          <details className="mt-1">
-            <summary>Library destinations</summary>
-            <div className="flex flex-wrap gap-1">
-              {libraryFixtures[area].map((fixture) => (
-                <Button
-                  key={fixture.id}
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  onClick={() => visit(fixture.id)}
-                >
-                  {fixture.label}
-                </Button>
-              ))}
-            </div>
-          </details>
+          <nav aria-label="Library destinations" className="venue-waypoints">
+            {libraryFixtures[area].map((fixture) => (
+              <Button
+                key={fixture.id}
+                size="sm"
+                variant="ghost"
+                className="rounded-full"
+                disabled={busy || failed}
+                onClick={() => visit(fixture.id)}
+              >
+                {fixture.label}
+              </Button>
+            ))}
+          </nav>
         )}
         <span role="status" className="text-xs">
           {status}

@@ -200,10 +200,12 @@ function LobbyStation({ item }: { item: HotelStation }) {
 function GuestRoom({
   room,
   floor,
+  nearDoor,
   onRoom,
 }: {
   room: HotelRoom;
   floor: HotelFloor;
+  nearDoor: boolean;
   onRoom: () => void;
 }) {
   const accent = floor === 1 ? green : floor === 2 ? "#456675" : "#8a624f";
@@ -218,6 +220,14 @@ function GuestRoom({
         <Block at={[-0.78, 1.12, 0]} size={[0.086, 2.24, 0.16]} color={timber} />
         <Block at={[0.78, 1.12, 0]} size={[0.086, 2.24, 0.16]} color={timber} />
         <Block at={[0, 2.24, 0]} size={[1.64, 0.12, 0.17]} color={timber} />
+        <mesh position={[0, 1.08, 0]}>
+          <boxGeometry args={[1.52, 2.16, 0.16]} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
+        <group position={[-0.73, 0, 0]} rotation-y={nearDoor ? Math.PI / 2 : 0}>
+          <Block at={[0.73, 1.055, 0]} size={[1.46, 2.11, 0.085]} color={timber} />
+          <Block at={[1.29, 1, 0.065]} size={[0.15, 0.06, 0.075]} color={cream} />
+        </group>
         <CanvasLabel
           text={String(roomNumber(floor, room.index))}
           position={[0, 2.37, 0.09]}
@@ -436,6 +446,10 @@ export function LagoonHotelScene({
                     key={room.index}
                     room={room}
                     floor={area}
+                    nearDoor={
+                      Math.abs(player[0] - room.door[0]) < 0.9 &&
+                      Math.abs(player[2] - room.door[1]) < 1.45
+                    }
                     onRoom={() => onRoom(room)}
                   />
                 ))}

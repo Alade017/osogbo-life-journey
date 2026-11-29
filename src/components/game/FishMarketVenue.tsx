@@ -173,7 +173,7 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls style={{ width: "fit-content" }}>
+      <div data-venue-controls>
         {failed && (
           <p role="alert">
             The 3D market scene could not load. The location activities are still available.
@@ -189,24 +189,21 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
           {inside ? "Return to courtyard" : "Enter trading hall"}
         </Button>
         {inside && (
-          <details className="mt-1">
-            <summary>Trading hall destinations</summary>
-            <div className="flex flex-wrap gap-1">
-              {fishMarketFixtures.map((fixture) => (
-                <Button
-                  key={fixture.id}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="rounded-full"
-                  disabled={crossing || failed}
-                  onClick={() => visit(fixture)}
-                >
-                  {fixture.label}
-                </Button>
-              ))}
-            </div>
-          </details>
+          <nav aria-label="Trading hall destinations" className="venue-waypoints">
+            {fishMarketFixtures.map((fixture) => (
+              <Button
+                key={fixture.id}
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="rounded-full"
+                disabled={crossing || failed}
+                onClick={() => visit(fixture)}
+              >
+                {fixture.label}
+              </Button>
+            ))}
+          </nav>
         )}
         <span role="status">{status}</span>
       </div>

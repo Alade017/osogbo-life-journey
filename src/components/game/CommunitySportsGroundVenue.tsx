@@ -126,38 +126,35 @@ export function CommunitySportsGroundVenue({
             </Button>
           ))}
         </div>
-        <details className="mt-1">
-          <summary>More at the sports ground</summary>
-          <div className="flex flex-wrap gap-1">
-            {sportsDestinations.slice(3).map(({ id, label }) => (
-              <Button
-                key={id}
-                size="sm"
-                variant="ghost"
-                className="rounded-full"
-                disabled={failed}
-                onClick={() => visit(id)}
-              >
-                {label}
-              </Button>
-            ))}
+        <nav aria-label="More at the sports ground" className="venue-waypoints">
+          {sportsDestinations.slice(3).map(({ id, label }) => (
             <Button
+              key={id}
               size="sm"
               variant="ghost"
               className="rounded-full"
               disabled={failed}
-              aria-pressed={overview}
-              onClick={() => setOverview((value) => !value)}
+              onClick={() => visit(id)}
             >
-              Compound overview
+              {label}
             </Button>
-            {onOpenActivities && (
-              <Button size="sm" variant="ghost" className="rounded-full" onClick={onOpenActivities}>
-                Training and events
-              </Button>
-            )}
-          </div>
-        </details>
+          ))}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="rounded-full"
+            disabled={failed}
+            aria-pressed={overview}
+            onClick={() => setOverview((value) => !value)}
+          >
+            Compound overview
+          </Button>
+          {onOpenActivities && (
+            <Button size="sm" variant="ghost" className="rounded-full" onClick={onOpenActivities}>
+              Training and events
+            </Button>
+          )}
+        </nav>
         <span role="status" className="text-xs">
           {status}
         </span>

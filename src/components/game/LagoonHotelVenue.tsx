@@ -299,36 +299,37 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
           </div>
         )}
         {area !== "forecourt" && (
-          <details key={area} className="mt-1">
-            <summary>{area === 0 ? "Lobby destinations" : "Guest rooms"}</summary>
-            <div className="flex flex-wrap gap-1">
-              {area === 0
-                ? hotelLobby.map((item) => (
-                    <Button
-                      key={item.id}
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy || failed}
-                      className="rounded-full"
-                      onClick={() => void walkTo(item.approach, item.label)}
-                    >
-                      {item.label}
-                    </Button>
-                  ))
-                : hotelRooms.map((room) => (
-                    <Button
-                      key={room.index}
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy || failed}
-                      className="rounded-full"
-                      onClick={() => visit(room)}
-                    >
-                      Room {roomNumber(area, room.index)}
-                    </Button>
-                  ))}
-            </div>
-          </details>
+          <nav
+            key={area}
+            aria-label={area === 0 ? "Lobby destinations" : "Guest rooms"}
+            className="venue-waypoints"
+          >
+            {area === 0
+              ? hotelLobby.map((item) => (
+                  <Button
+                    key={item.id}
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy || failed}
+                    className="rounded-full"
+                    onClick={() => void walkTo(item.approach, item.label)}
+                  >
+                    {item.label}
+                  </Button>
+                ))
+              : hotelRooms.map((room) => (
+                  <Button
+                    key={room.index}
+                    size="sm"
+                    variant="ghost"
+                    disabled={busy || failed}
+                    className="rounded-full"
+                    onClick={() => visit(room)}
+                  >
+                    Room {roomNumber(area, room.index)}
+                  </Button>
+                ))}
+          </nav>
         )}
         <span role="status" className="text-xs">
           {riding ? "Lift in motion" : status}

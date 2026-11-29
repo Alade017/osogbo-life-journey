@@ -238,23 +238,24 @@ export function LanternClubVenue({
           )}
         </div>
         {area !== "forecourt" && (
-          <details key={area} className="mt-1">
-            <summary>{area === "club" ? "Club destinations" : "Mezzanine destinations"}</summary>
-            <div className="flex flex-wrap gap-1">
-              {clubFixtures[area].map((item) => (
-                <Button
-                  key={item.id}
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  onClick={() => void walkTo(item.approach, item.label)}
-                >
-                  {item.label}
-                </Button>
-              ))}
-            </div>
-          </details>
+          <nav
+            key={area}
+            aria-label={area === "club" ? "Club destinations" : "Mezzanine destinations"}
+            className="venue-waypoints"
+          >
+            {clubFixtures[area].map((item) => (
+              <Button
+                key={item.id}
+                size="sm"
+                variant="ghost"
+                className="rounded-full"
+                disabled={busy || failed}
+                onClick={() => void walkTo(item.approach, item.label)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </nav>
         )}
         <span role="status" className="text-xs">
           {status}

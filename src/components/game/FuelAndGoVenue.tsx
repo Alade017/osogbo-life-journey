@@ -205,36 +205,37 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
             </Button>
           )}
         </div>
-        <details key={inside ? "mini-mart" : "forecourt"} className="mt-1">
-          <summary>{inside ? "Mini-mart destinations" : "Forecourt destinations"}</summary>
-          <div className="flex flex-wrap gap-1">
-            {inside
-              ? martFixtures.map((item) => (
-                  <Button
-                    key={item.id}
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full"
-                    disabled={crossing || failed}
-                    onClick={() => visit(item)}
-                  >
-                    {item.label}
-                  </Button>
-                ))
-              : fuelIslands.map((pump, index) => (
-                  <Button
-                    key={pump.id}
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full"
-                    disabled={crossing || failed}
-                    onClick={() => visitPump(index)}
-                  >
-                    {pump.label}
-                  </Button>
-                ))}
-          </div>
-        </details>
+        <nav
+          key={inside ? "mini-mart" : "forecourt"}
+          aria-label={inside ? "Mini-mart destinations" : "Forecourt destinations"}
+          className="venue-waypoints"
+        >
+          {inside
+            ? martFixtures.map((item) => (
+                <Button
+                  key={item.id}
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={crossing || failed}
+                  onClick={() => visit(item)}
+                >
+                  {item.label}
+                </Button>
+              ))
+            : fuelIslands.map((pump, index) => (
+                <Button
+                  key={pump.id}
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={crossing || failed}
+                  onClick={() => visitPump(index)}
+                >
+                  {pump.label}
+                </Button>
+              ))}
+        </nav>
         <span role="status">{status}</span>
       </div>
       <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>

@@ -173,24 +173,25 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
         >
           {inside ? "Return to forecourt" : "Enter post office"}
         </Button>
-        <details key={inside ? "lobby" : "courtyard"} className="mt-1">
-          <summary>{inside ? "Postal hall destinations" : "Forecourt destinations"}</summary>
-          <div className="flex flex-wrap gap-1">
-            {postalFixtures[inside ? "lobby" : "courtyard"].map((fixture) => (
-              <Button
-                key={fixture.id}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="rounded-full"
-                disabled={crossing || failed}
-                onClick={() => visit(fixture)}
-              >
-                {fixture.label}
-              </Button>
-            ))}
-          </div>
-        </details>
+        <nav
+          key={inside ? "lobby" : "courtyard"}
+          aria-label={inside ? "Postal hall destinations" : "Forecourt destinations"}
+          className="venue-waypoints"
+        >
+          {postalFixtures[inside ? "lobby" : "courtyard"].map((fixture) => (
+            <Button
+              key={fixture.id}
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="rounded-full"
+              disabled={crossing || failed}
+              onClick={() => visit(fixture)}
+            >
+              {fixture.label}
+            </Button>
+          ))}
+        </nav>
         <span role="status">{status}</span>
       </div>
     </section>

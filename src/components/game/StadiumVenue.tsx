@@ -117,7 +117,7 @@ export function StadiumVenue() {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls className="stadium-navigation">
+      <div data-venue-controls>
         {failed && <p role="alert">The stadium scene could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Stadium destinations">
           {stadiumStops.map(({ id, label }) => (
