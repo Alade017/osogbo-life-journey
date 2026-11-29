@@ -24,6 +24,45 @@ import { useStallStockManagement } from "@/hooks/use-stall-stock-management";
 import { PaletteSelect } from "@/components/ui/palette-select";
 import "./phone-market-app.css";
 
+/**
+ * Number field that lets the player type freely and only clamps to the allowed
+ * range when they leave the field. Clamping on every keystroke made multi-digit
+ * values impossible to type (the first digit was pushed up to the minimum).
+ */
+function DraftNumberInput({
+  value,
+  min,
+  max,
+  onCommit,
+  className,
+  ...rest
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (next: number) => void;
+  className?: string;
+  "aria-label": string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      {...rest}
+      type="text"
+      inputMode="numeric"
+      className={className}
+      value={draft ?? String(value)}
+      onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").replace(/^0+/, ""))}
+      onBlur={() => {
+        if (draft === null) return;
+        const typed = draft === "" ? min : Number(draft);
+        onCommit(Math.max(min, Math.min(max, typed)));
+        setDraft(null);
+      }}
+    />
+  );
+}
+
 const THEMES = [
   { id: "indigo", label: "Adire Indigo", color: "#1e3a8a", border: "#3b82f6" },
   { id: "gold", label: "Osun Gold", color: "#854d0e", border: "#eab308" },
@@ -501,18 +540,22 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                           disabled={rentMutation.isPending}
                           onClick={() => rentMutation.mutate()}
                         >
-                          {rentMutation.isPending ? "Renting…" : `Rent stall · ${formatNaira(2000)}`}
+                          {rentMutation.isPending
+                            ? "Renting…"
+                            : `Rent stall · ${formatNaira(2000)}`}
                         </button>
                       )}
-                      {rentQuery.isSuccess && rentQuery.data && rentQuery.data.status !== "current" && (
-                        <button
-                          type="button"
-                          disabled={payRentMutation.isPending}
-                          onClick={() => payRentMutation.mutate()}
-                        >
-                          {payRentMutation.isPending ? "Paying…" : "Pay overdue rent"}
-                        </button>
-                      )}
+                      {rentQuery.isSuccess &&
+                        rentQuery.data &&
+                        rentQuery.data.status !== "current" && (
+                          <button
+                            type="button"
+                            disabled={payRentMutation.isPending}
+                            onClick={() => payRentMutation.mutate()}
+                          >
+                            {payRentMutation.isPending ? "Paying…" : "Pay overdue rent"}
+                          </button>
+                        )}
                       {rentQuery.isError && (
                         <button type="button" onClick={() => void rentQuery.refetch()}>
                           Retry lease check
@@ -563,8 +606,8 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                 <div>
                   <h3 className="text-sm font-bold">Manage stock</h3>
                   <p className="text-xs text-muted-foreground">
-                    Stock comes from your inventory. Prices must stay between the shop buy price and
-                    five times that reference price.
+                    Stock comes from your inventory. Each price must be between the reference buy
+                    price and five times that reference price.
                   </p>
                 </div>
                 {stockQuery.isPending && <p role="status">Loading your stock…</p>}
@@ -596,37 +639,23 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <input
+                        <DraftNumberInput
                           aria-label={`Listed quantity for ${item.name}`}
-                          type="number"
                           min={0}
                           max={999}
                           value={quantity}
-                          onChange={(event) =>
-                            setQuantities((current) => ({
-                              ...current,
-                              [`${item.id}:stock`]: Math.max(
-                                0,
-                                Math.min(999, Number(event.target.value)),
-                              ),
-                            }))
+                          onCommit={(next) =>
+                            setQuantities((current) => ({ ...current, [`${item.id}:stock`]: next }))
                           }
                           className="w-14 rounded border bg-background px-2 py-1 text-xs"
                         />
-                        <input
+                        <DraftNumberInput
                           aria-label={`Listed price for ${item.name}`}
-                          type="number"
                           min={item.referenceBuyPrice}
                           max={item.referenceBuyPrice * 5}
                           value={price}
-                          onChange={(event) =>
-                            setQuantities((current) => ({
-                              ...current,
-                              [`${item.id}:price`]: Math.max(
-                                item.referenceBuyPrice,
-                                Math.min(item.referenceBuyPrice * 5, Number(event.target.value)),
-                              ),
-                            }))
+                          onCommit={(next) =>
+                            setQuantities((current) => ({ ...current, [`${item.id}:price`]: next }))
                           }
                           className="w-20 rounded border bg-background px-2 py-1 text-xs"
                         />
@@ -689,36 +718,25 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <input
+                          <DraftNumberInput
                             aria-label={`Quantity to stock for ${entry.item.name}`}
-                            type="number"
                             min={1}
                             max={entry.quantity}
                             value={quantity}
-                            onChange={(event) =>
-                              setQuantities((current) => ({
-                                ...current,
-                                [entry.item_id]: Math.max(
-                                  1,
-                                  Math.min(entry.quantity, Number(event.target.value)),
-                                ),
-                              }))
+                            onCommit={(next) =>
+                              setQuantities((current) => ({ ...current, [entry.item_id]: next }))
                             }
                             className="w-14 rounded border bg-background px-2 py-1 text-xs"
                           />
-                          <input
+                          <DraftNumberInput
                             aria-label={`Price for ${entry.item.name}`}
-                            type="number"
                             min={entry.item.buy_price}
                             max={entry.item.buy_price * 5}
                             value={price}
-                            onChange={(event) =>
+                            onCommit={(next) =>
                               setQuantities((current) => ({
                                 ...current,
-                                [`${entry.item_id}:price`]: Math.max(
-                                  entry.item.buy_price,
-                                  Math.min(entry.item.buy_price * 5, Number(event.target.value)),
-                                ),
+                                [`${entry.item_id}:price`]: next,
                               }))
                             }
                             className="w-20 rounded border bg-background px-2 py-1 text-xs"
@@ -736,7 +754,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                               })
                             }
                           >
-                            Stock
+                            Put on stall
                           </button>
                         </div>
                       </div>
