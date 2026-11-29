@@ -13,7 +13,6 @@ import { getMarketStallRentStatus, payMarketStallRent } from "@/lib/market-stall
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
 import { normalizeCanonicalHome } from "@/lib/canonical-home";
 import { payHomeRent } from "@/lib/home-rent-service";
-import { stallIncomeKey } from "@/lib/stall-income-service";
 import { pageMeta } from "@/lib/seo";
 import { HomeLink } from "@/components/game/HomeLink";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
@@ -145,8 +144,6 @@ export function PropertyPage() {
         client.invalidateQueries({ queryKey: ["transactions"] }),
         client.invalidateQueries({ queryKey: housingReliefQueryKey(character?.id ?? "") }),
       ]);
-      if (character?.user_id)
-        await client.invalidateQueries({ queryKey: stallIncomeKey(character.user_id) });
       toast.success("Your Oja-Oba stall rent is current. Reopen it when you are ready.");
     },
     onError: (error: Error) => toast.error(error.message.replaceAll("_", " ")),

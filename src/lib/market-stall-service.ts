@@ -3,55 +3,58 @@ import { supabase } from "@/integrations/supabase/client";
 import { GAME_RPC_TIMEOUT_MS, withTimeout } from "@/lib/request-timeout";
 
 export const stallCategorySchema = z.enum([
-  "fabrics",
   "groceries",
-  "phones",
+  "fish",
   "hospitality",
-  "crafts",
+  "fabrics",
+  "phones",
+  "household",
 ]);
 export type StallCategory = z.infer<typeof stallCategorySchema>;
 export const publicStallCategorySchema = z.union([stallCategorySchema, z.literal("general")]);
 export type PublicStallCategory = z.infer<typeof publicStallCategorySchema>;
 
+// Short names for the dropdown. `desc` lists what the category covers and is shown under the selector.
 export const STALL_CATEGORY_OPTIONS: Array<{
   id: StallCategory;
   label: string;
   desc: string;
 }> = [
   {
-    id: "fabrics",
-    label: "Adire & Ankara Fabrics",
-    desc: "Authentic Osogbo tie-dye and tailored wear",
-  },
-  {
     id: "groceries",
-    label: "Fresh Market Produce",
-    desc: "Yam, peppers, plantain, palm oil and fruits",
+    label: "Foodstuff & Agricultural Produce",
+    desc: "Grains, tubers, fresh vegetables, peppers, palm oil & condiments",
   },
   {
-    id: "phones",
-    label: "Phone Care & Accessories",
-    desc: "Chargers, screen guards, earphones, casing",
+    id: "fish",
+    label: "Fresh Fish, Meat & Protein",
+    desc: "Chilled fish, live catfish tanks, smoked fish, butcher & poultry",
   },
   {
     id: "hospitality",
-    label: "Street Food & Cold Drinks",
-    desc: "Puff-puff, roasted plantain, suya, soft drinks",
+    label: "Street Food & Quick-Bite Vendors",
+    desc: "Mama Put/Buka meals, suya, roasted plantain/boli, cold drinks & sachet water",
   },
   {
-    id: "crafts",
-    label: "Handcrafted Beads & Art",
-    desc: "Osogbo sacred grove inspired wooden carvings and beads",
+    id: "fabrics",
+    label: "Fabrics, Fashion & Cultural Attire",
+    desc: "Adire, Ankara, Aso-Oke, footwear, bags, thrift/Okrika, beads & cosmetics",
+  },
+  {
+    id: "phones",
+    label: "Electronics, Phone Accessories & Repairs",
+    desc: "Airtime/SIM kiosks, chargers, cases, power banks, used laptops & small appliances",
+  },
+  {
+    id: "household",
+    label: "Household Goods, Plastics & Hardware",
+    desc: "Buckets, kitchenware, artisan tools, Okada/Keke spare parts",
   },
 ];
 
-const categoryLabels: Record<StallCategory, string> = {
-  fabrics: "Adire & Ankara Fabrics",
-  groceries: "Fresh Market Produce",
-  phones: "Phone Care & Accessories",
-  hospitality: "Street Food & Cold Drinks",
-  crafts: "Handcrafted Beads & Art",
-};
+const categoryLabels: Record<StallCategory, string> = Object.fromEntries(
+  STALL_CATEGORY_OPTIONS.map((option) => [option.id, option.label]),
+) as Record<StallCategory, string>;
 
 const rentStatusSchema = z
   .object({
