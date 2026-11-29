@@ -23,6 +23,7 @@ type TownLandmark = {
   category: string;
   locationSlug?: string | null;
   grid?: TownCell;
+  neighborhoodAnchor?: boolean;
 };
 
 type TownBuilding = { placeId: string; x: number; z: number; buildingType?: string };
@@ -64,7 +65,10 @@ export function townAnchorForSlug(slug: string): TownLandmark | null {
   return (
     town.landmarks.find(
       (landmark) =>
-        landmark.locationSlug === slug && landmark.grid && landmark.category !== "junction",
+        landmark.locationSlug === slug &&
+        landmark.grid &&
+        landmark.category !== "junction" &&
+        landmark.neighborhoodAnchor !== false,
     ) ?? null
   );
 }

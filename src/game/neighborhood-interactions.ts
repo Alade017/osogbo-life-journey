@@ -613,7 +613,7 @@ const AUTHORED_NPCS: readonly AuthoredNpc[] = [
     shirtColor: "#ca8a04",
     trouserColor: "#1f2937",
     accentColor: "#fef08a",
-    greeting: "Oja-Oba, Ataoja Palace, or Oke-Fia — Korope leaves every few minutes!",
+    greeting: "Oja-Oba or Oke-Fia — Korope leaves every few minutes!",
     tips: [
       "Walk into Dele Cutz Barber or Iya Adire Accessories — both lock-up shops open straight inside.",
       "FastCash POS handles quick cash-outs and airtime when you do not want to cross to the bank.",
