@@ -40,8 +40,8 @@ function insideObstacle(point: { x: number; y: number }) {
 }
 
 describe("Olaiya street", () => {
-  it("places every town landmark in Olaiya on the street", () => {
-    expect(spotIds).toEqual(townOlaiyaIds);
+  it("covers Olaiya Junction with the street scene and the standalone Meridian Bank venue", () => {
+    expect([...spotIds, "meridian-bank"].sort()).toEqual(townOlaiyaIds);
   });
 
   it.each(spotIds.map((id) => [id] as const))("%s is reached from a road", (id) => {

@@ -42,7 +42,6 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "oke-baale-local-government-hq": "oke-baale",
   "osogbo-school-of-art": "student-district",
   "osogbo-township-stadium": "stadium",
-  "aleku-wodo-road-network": "residential",
   "oke-fia-flyover": "oke-fia",
   "olaiya-central": "city-centre",
   "olaiya-fuel-pumps": null,

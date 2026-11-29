@@ -1,3 +1,4 @@
+import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
 import { getAdvertisingMarket } from "@/lib/advertising-service";
@@ -329,6 +330,8 @@ export const q = {
           ) ?? []
         ).map((location) => {
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
+          if (location.slug === OLAIYA_LOCATION.slug)
+            return { ...location, name: OLAIYA_LOCATION.name };
           if (location.slug === pulsePlayPark.slug)
             return { ...location, name: pulsePlayPark.name };
           return location;
@@ -403,18 +406,21 @@ export const q = {
             .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
             .not("longitude", "is", null);
-        const parkMatches = pulsePlayPark.name.toLowerCase().includes(search.trim().toLowerCase());
-        const [result, parkResult] = await Promise.all([
+        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const matchingSlugs = displayNames
+          .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
+          .map(({ slug }) => slug);
+        const hiddenNames = `(${displayNames.map(({ slug }) => slug).join(",")})`;
+        const [result, renamedResult] = await Promise.all([
           request()
-            .neq("slug", pulsePlayPark.slug)
+            .not("slug", "in", hiddenNames)
             .ilike("name", `%${search}%`)
             .order("name")
             .limit(10),
-          parkMatches ? request().eq("slug", pulsePlayPark.slug).maybeSingle() : null,
+          matchingSlugs.length ? request().in("slug", matchingSlugs).order("name") : null,
         ]);
-        const locations = unwrap(result) ?? [];
-        const park = parkResult ? unwrap(parkResult) : null;
-        return (park ? [park, ...locations].slice(0, 10) : locations).map(normalizeCityLocation);
+        const renamed = renamedResult ? (unwrap(renamedResult) ?? []) : [];
+        return [...renamed, ...(unwrap(result) ?? [])].slice(0, 10).map(normalizeCityLocation);
       },
     }),
   visits: () =>

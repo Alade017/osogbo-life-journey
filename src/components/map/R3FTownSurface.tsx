@@ -152,7 +152,7 @@ export function R3FTownSurface(props: Props) {
     const district = town.districts.find((d) => d.id === targetId);
     if (district) {
       const area = district.gridArea;
-      const [x, , z] = point(area.x + area.width / 2, area.z + area.depth / 2);
+      const [x, , z] = point(area.x + area.width / 2 - 0.5, area.z + area.depth / 2 - 0.5);
       setSelectedTarget({ id: district.id, position: [x, 0, z], type: "district" });
     }
   }, [props.searchTarget, props.places, props.properties]);
@@ -490,7 +490,6 @@ export function R3FTownSurface(props: Props) {
               }}
             />
             <DistrictZones
-              showLabels={showNames}
               districts={town.districts}
               point={point}
               cell={cell}
@@ -499,7 +498,10 @@ export function R3FTownSurface(props: Props) {
                   const district = town.districts.find((d) => d.id === id);
                   if (district) {
                     const area = district.gridArea;
-                    const [x, , z] = point(area.x + area.width / 2, area.z + area.depth / 2);
+                    const [x, , z] = point(
+                      area.x + area.width / 2 - 0.5,
+                      area.z + area.depth / 2 - 0.5,
+                    );
                     setSelectedTarget({ id, position: [x, 0, z], type: "district" });
                   }
                   props.onSelectDistrict(id);

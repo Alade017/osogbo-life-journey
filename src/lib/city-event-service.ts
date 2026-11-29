@@ -1,3 +1,4 @@
+import { resolveOsogboDistrictId } from "@/lib/osogbo-districts";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -109,7 +110,12 @@ export function cityEventsForDistrict(
   events: readonly CityEventOccurrence[],
   districtId: string | undefined,
 ) {
-  return events.filter((event) => event.status === "active" && event.districtId === districtId);
+  return events.filter(
+    (event) =>
+      event.status === "active" &&
+      resolveOsogboDistrictId(event.districtId, event.landmarkId, event.locationSlug) ===
+        districtId,
+  );
 }
 export function cityEventTransitions(
   previous: readonly CityEventOccurrence[],

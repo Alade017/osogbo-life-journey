@@ -1,3 +1,4 @@
+import { districtContainsCell } from "@/lib/osogbo-districts";
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import type { MapProperty } from "./MapCanvas";
 import town from "@/data/osogbo-town.json";
@@ -39,9 +40,7 @@ export function mapHousingMarkers(value: unknown): MapProperty[] {
     const point = mapTownGridToScene({ ...grid, cells: [{ x, z, kind: "plot" }] })[0]!;
     return [
       {
-        districtId: town.districts.find(
-          ({ gridArea: a }) => x >= a.x && x < a.x + a.width && z >= a.z && z < a.z + a.depth,
-        )?.id,
+        districtId: town.districts.find((district) => districtContainsCell(district, x, z))?.id,
         id: row["propertyId"],
         label: row["label"],
         type: row["model"] as MapProperty["type"],

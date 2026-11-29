@@ -108,7 +108,7 @@ describe("fictional city world model", () => {
   it("uses a deterministic nearest road node and location-specific spawn", () => {
     expect(nearestCityRoadNode({ x: 2.4, y: 8.6 })).toBe("road-2-9");
     expect(cityEntranceForLocation("oja-oba")).toEqual({ x: 3, y: 5 });
-    expect(cityDistrictForLocation("student-district")).toBe("university");
+    expect(cityDistrictForLocation("student-district")).toBe("oke-baale");
     expect(cityEntranceForLocation("legacy-unknown")).toEqual({ x: 7, y: 6 });
   });
 
@@ -124,7 +124,7 @@ describe("fictional city world model", () => {
   });
 
   it("keeps fallback district and building placement stable across reloads", () => {
-    expect(CITY_DISTRICTS).toHaveLength(11);
+    expect(CITY_DISTRICTS).toHaveLength(10);
     expect(stableCityOffset("market_stall_01")).toEqual(stableCityOffset("market_stall_01"));
     expect(stableCityOffset("market_stall_01")).not.toEqual(stableCityOffset("market_stall_02"));
   });
@@ -144,7 +144,7 @@ describe("fictional city world model", () => {
       expect(cityEntranceForLocation(slug).x).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxX);
       expect(cityEntranceForLocation(slug).y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
-    expect(cityDistrictForLocation("neighborhood-play-park")).toBe("east-commons");
+    expect(cityDistrictForLocation("neighborhood-play-park")).toBe("oke-fia");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({
         slug: "atiku",
