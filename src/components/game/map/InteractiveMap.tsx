@@ -23,14 +23,6 @@ const samplePois: POI[] = [
       "A fictional riverside court with shrines and carved figures, kept for a later playable phase.",
   },
   {
-    id: "ataoja-palace",
-    name: "Ataoja Palace",
-    category: "Historical",
-    position: [5, 0, -3],
-    description:
-      "The traditional residence of the Ataoja, the monarch of Osogbo, showcasing Yoruba architecture.",
-  },
-  {
     id: "iro-park",
     name: "Iro Park",
     category: "Recreation",

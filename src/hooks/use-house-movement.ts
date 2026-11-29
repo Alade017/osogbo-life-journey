@@ -32,7 +32,22 @@ function savePosition(houseKey: string, point: RoomPoint): void {
 }
 
 export function useHouseMovement(resetKey: string, initial: RoomPoint) {
-  const [position, setPosition] = useState<RoomPoint>(() => readSavedPosition(resetKey) ?? initial);
+  return useMovement(resetKey, initial, 2.2, true);
+}
+
+export function useVenueMovement(resetKey: string, initial: RoomPoint, metresPerSecond = 2.2) {
+  return useMovement(resetKey, initial, metresPerSecond, false);
+}
+
+function useMovement(
+  resetKey: string,
+  initial: RoomPoint,
+  metresPerSecond: number,
+  persist: boolean,
+) {
+  const [position, setPosition] = useState<RoomPoint>(
+    () => (persist ? readSavedPosition(resetKey) : null) ?? initial,
+  );
   const [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
   const current = useRef(position),
@@ -45,24 +60,27 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
     cancelAnimationFrame(frame.current);
     resolve.current?.(false);
     resolve.current = null;
-    current.current = resting.current;
-    setPosition([...resting.current]);
-    savePosition(houseKey.current, resting.current);
+    if (persist) {
+      current.current = resting.current;
+      setPosition([...resting.current]);
+      savePosition(houseKey.current, resting.current);
+    }
     setWalking(false);
-  }, []);
+  }, [persist]);
   useEffect(() => {
     cancel();
-    const start = readSavedPosition(resetKey) ?? initial;
+    const start = (persist ? readSavedPosition(resetKey) : null) ?? initial;
     current.current = start;
     resting.current = start;
     setPosition(start);
     return cancel;
-  }, [resetKey, cancel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resetKey, cancel, persist]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (!persist) return;
     const save = () => savePosition(houseKey.current, resting.current);
     window.addEventListener("pagehide", save);
     return () => window.removeEventListener("pagehide", save);
-  }, []);
+  }, [persist]);
   useEffect(() => {
     const stop = () => {
       if (document.hidden || !navigator.onLine) cancel();
@@ -85,8 +103,10 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
           paint = 0;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
-          let remaining = Math.min(0.08, (now - last) / 1000) * 2.2;
-          last = now;
+          // A frame requested by an input event can carry a timestamp older than that event.
+          const frameTime = Math.max(last, now);
+          let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
+          last = frameTime;
           while (segment < path.length) {
             const to = path[segment]!,
               from = current.current,
@@ -126,14 +146,14 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
           if (segment === path.length) {
             setWalking(false);
             resolve.current = null;
-            savePosition(houseKey.current, resting.current);
+            if (persist) savePosition(houseKey.current, resting.current);
             done(true);
           } else frame.current = requestAnimationFrame(tick);
         };
         frame.current = requestAnimationFrame(tick);
       });
     },
-    [cancel],
+    [cancel, metresPerSecond, persist],
   );
   /** Puts the character at a point without walking, e.g. just inside the door when entering. */
   const place = useCallback(
@@ -141,10 +161,10 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
       cancel();
       current.current = point;
       resting.current = point;
-      savePosition(houseKey.current, point);
+      if (persist) savePosition(houseKey.current, point);
       setPosition(point);
     },
-    [cancel],
+    [cancel, persist],
   );
   return { position, positionRef: current, walking, facing, walk, cancel, place };
 }

@@ -4,7 +4,15 @@ import { useCityEvents } from "@/hooks/use-city-events";
 import { joinCityEventOccurrence } from "@/lib/city-event-service";
 import { Button } from "@/components/ui/button";
 
-export function CityEventParticipation({ slug, isHere }: { slug: string; isHere: boolean }) {
+export function CityEventParticipation({
+  slug,
+  isHere,
+  showAvailability = false,
+}: {
+  slug: string;
+  isHere: boolean;
+  showAvailability?: boolean;
+}) {
   const query = useCityEvents();
   const queryClient = useQueryClient();
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
@@ -38,7 +46,14 @@ export function CityEventParticipation({ slug, isHere }: { slug: string; isHere:
       </section>
     );
   const event = query.data?.events.find((e) => e.locationSlug === slug);
-  if (!event) return null;
+  if (!event) {
+    if (!showAvailability) return null;
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {query.isPending ? "Checking courtyard events…" : "No courtyard events scheduled."}
+      </p>
+    );
+  }
   async function submit() {
     if (!event || event.status !== "active" || event.joined || !navigator.onLine || sending.current)
       return;

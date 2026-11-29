@@ -23,6 +23,8 @@ import {
 import { staffLook, type MallGender } from "@/game/mall-appearance";
 import { MALL_PROPS, MALL_CHAT_RADIUS, type MallPropId, type MallTarget } from "@/game/mall-reactions";
 import type { AvatarEquipment } from "@/components/game/Avatar";
+import { CanvasLabel } from "./CanvasLabel";
+import { MallGroceryShelves } from "./MallGroceryShelves";
 import { WorldCharacter } from "./WorldCharacter";
 import { WorldLighting, WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -158,7 +160,9 @@ function MallInterior({
       {/* Back wall and side walls; the front is open to the street. */}
       <Block at={[0, 1.8, -7]} size={[16, 3.6, 0.18]} color="#d9c9a8" />
       <Block at={[-8, 1.8, 0]} size={[0.18, 3.6, 14]} color="#d9c9a8" />
-      <Block at={[8, 1.8, 0]} size={[0.18, 3.6, 14]} color="#d9c9a8" />
+      <Block at={[8, 0.75, 0]} size={[0.18, 1.5, 14]} color="#d9c9a8" />
+      <Block at={[3.78, 2.73, -6.88]} size={[6.1, 0.58, 0.08]} color="#87674e" />
+      <CanvasLabel text="OSUN MALL SUPERMARKET" position={[3.78, 2.73, -6.827]} fontSize={1.34} />
       {MALL_RESTRICTED_ZONES.map((zone) => {
         const cx = (zone.minX + zone.maxX) / 2;
         const cz = (zone.minZ + zone.maxZ) / 2;
@@ -176,16 +180,68 @@ function MallInterior({
           </group>
         );
       })}
-      {MALL_OBSTACLES.map((rect) => {
+      {MALL_OBSTACLES.map((rect, index) => {
+        const x = (rect.minX + rect.maxX) / 2;
+        const z = (rect.minZ + rect.maxZ) / 2;
+        const w = rect.maxX - rect.minX;
+        const d = rect.maxZ - rect.minZ;
         const h = fixtureHeight(rect);
         const target = targetForFixture(rect.id);
+        if (target?.kind === "shelf") {
+          return (
+            <group key={rect.id} position={[x, 0, z]}>
+              <group rotation-y={w >= d ? Math.PI / 2 : 0}>
+                <MallGroceryShelves
+                  width={Math.min(w, d)}
+                  length={Math.max(w, d)}
+                  assortment={index}
+                />
+              </group>
+              <mesh
+                position={[0, h / 2, 0]}
+                onClick={(event) => {
+                  if (!isClick(event)) return;
+                  event.stopPropagation();
+                  onInteract(target);
+                }}
+              >
+                <boxGeometry args={[w, h, d]} />
+                <meshBasicMaterial visible={false} />
+              </mesh>
+            </group>
+          );
+        }
+        if (target?.kind === "till") {
+          return (
+            <group key={rect.id}>
+              <Block
+                at={[x, h / 2, z]}
+                size={[w, h, d]}
+                tone="timber"
+                color="#a77e60"
+                onClick={() => onInteract(target)}
+              />
+              <Block
+                at={[x, h + 0.045, z]}
+                size={[w, 0.09, d]}
+                tone="slate"
+                color={accent}
+                onClick={() => onInteract(target)}
+              />
+              <CanvasLabel
+                text="CHECKOUT"
+                position={[x, h * 0.61, rect.maxZ + 0.018]}
+                fontSize={0.72}
+              />
+            </group>
+          );
+        }
         return (
           <Block
             key={rect.id}
-            at={[(rect.minX + rect.maxX) / 2, h / 2, (rect.minZ + rect.maxZ) / 2]}
-            size={[rect.maxX - rect.minX, h, rect.maxZ - rect.minZ]}
-            tone={rect.id === "mall-checkout" ? "slate" : "linen"}
-            color={rect.id === "mall-checkout" ? accent : undefined}
+            at={[x, h / 2, z]}
+            size={[w, h, d]}
+            tone="linen"
             onClick={target ? () => onInteract(target) : undefined}
           />
         );

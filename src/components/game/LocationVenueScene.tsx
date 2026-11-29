@@ -1,3 +1,5 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
@@ -37,6 +39,20 @@ const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
+const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const OjaObaMarketVenue = lazy(venueSceneLoaders.ojaObaMarket);
+const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
+const StadiumVenue = lazy(venueSceneLoaders.stadium);
+const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
+const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
+const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
+const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
+const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
+const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
+const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
+const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
+const VeterinaryClinicVenue = lazy(venueSceneLoaders.veterinaryClinic);
+const SpecialistHospitalVenue = lazy(venueSceneLoaders.specialistHospital);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
@@ -928,6 +944,8 @@ export function LocationVenueScene(props: {
   shopSlug?: string | null;
   onBrowseMarket?: () => void;
   onBankServices?: () => void;
+  onOpenEvents?: () => void;
+  onOpenActivities?: () => void;
 }) {
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
@@ -968,6 +986,219 @@ export function LocationVenueScene(props: {
     );
   }
 
+  if (sceneKind === "artsCentre" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the arts centre"
+              detail="Preparing the courtyard…"
+            />
+          }
+        >
+          <YouthArtsCentreVenue
+            locationName={props.locationName}
+            onOpenEvents={props.onOpenEvents}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "ojaObaMarket" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Oja-Oba Central Market" />}>
+          <OjaObaMarketVenue locationId={props.locationId} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fishMarket" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the Fish Market"
+              detail="Preparing the courtyard…"
+            />
+          }
+        >
+          <FishMarketVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "stadium" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osogbo Township Stadium" />}>
+          <StadiumVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+  if (sceneKind === "sportsGround" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the sports ground"
+              detail="Preparing the compound…"
+            />
+          }
+        >
+          <CommunitySportsGroundVenue
+            locationName={props.locationName}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "nightclub" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Lantern Club"
+              detail="Preparing the dance floor…"
+            />
+          }
+        >
+          <LanternClubVenue
+            locationName={props.locationName}
+            hasPartyPage={Boolean(props.locationId)}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fuelStation" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Fuel &amp; Go"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <FuelAndGoVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "hotel" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Lagoon Hotel"
+              detail="Preparing the hotel entrance…"
+            />
+          }
+        >
+          <LagoonHotelVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "cinema" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening Cinema Star" detail="Preparing the cinema…" />
+          }
+        >
+          <CinemaStarVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "postOffice" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the post office"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <PostOfficeVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "library" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening the library" detail="Preparing the forecourt…" />
+          }
+        >
+          <OldTownLibraryVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "pharmacy") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening the pharmacy" detail="Preparing the courtyard…" />
+          }
+        >
+          <CommunityPharmacyVenue locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "veterinaryClinic") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={veterinaryClinic.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Veterinary Clinic" />}>
+          <VeterinaryClinicVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+  if (sceneKind === "specialistHospital") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={specialistHospital.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Specialist Hospital" />}>
+          <SpecialistHospitalVenue immersive={props.immersive} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
   if (sceneKind === "clinic") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>

@@ -1,3 +1,4 @@
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
   Banknote,
   BriefcaseBusiness,
@@ -332,6 +333,10 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
   const metadataDetails = getLocationMetadataDetails(location.metadata);
   return {
     ...location,
+    ...(location.slug === veterinaryClinic.slug && {
+      name: veterinaryClinic.name,
+      description: veterinaryClinic.description,
+    }),
     category: getLocationCategory(location),
     availableActions: getLocationActions(location.metadata),
     openingHours: getLocationOpeningHours(location.metadata),

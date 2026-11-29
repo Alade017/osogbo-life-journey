@@ -432,97 +432,6 @@
               "verify": true
             }
           ]
-        },
-        {
-          "id": "ataoja-palace",
-          "label": "Ataoja Palace",
-          "category": "services",
-          "x": 475,
-          "y": 170,
-          "isoCell": {
-            "col": 4.55,
-            "row": 0.87
-          },
-          "source": "TripTap: palace on Ilesha Road",
-          "verify": true,
-          "actions": [
-            {
-              "id": "ataoja-palace-ask-for-directions",
-              "label": "Ask for directions",
-              "description": "Spend time at ataoja palace in a fictional game activity.",
-              "time_cost_minutes": 10,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "ataoja-palace-request-assistance",
-              "label": "Request assistance",
-              "description": "Spend time at ataoja palace in a fictional game activity.",
-              "time_cost_minutes": 20,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "ataoja-palace-make-an-in-game-report",
-              "label": "Make an in-game report",
-              "description": "Spend time at ataoja palace in a fictional game activity.",
-              "time_cost_minutes": 30,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 2,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "ataoja-palace-speak-with-staff",
-              "label": "Speak with staff",
-              "description": "Spend time at ataoja palace in a fictional game activity.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 0,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            }
-          ]
         }
       ],
       "height": 0,
@@ -571,23 +480,6 @@
           "facade_slot": "front",
           "verify": true,
           "short_name": "Police station"
-        },
-        {
-          "id": "building-ataoja-palace",
-          "landmark_id": "ataoja-palace",
-          "name": "Ataoja Palace",
-          "category": "services",
-          "position": {
-            "col": 4.55,
-            "row": 0.87
-          },
-          "footprint": {
-            "width": 1.2,
-            "depth": 0.9
-          },
-          "facade_slot": "front",
-          "verify": true,
-          "short_name": "Ataoja palace"
         }
       ],
       "props": [
