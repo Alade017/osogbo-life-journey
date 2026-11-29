@@ -454,7 +454,10 @@ export function NeighborhoodZoneModal({
                     {...(zone.shopSlug !== undefined ? { shopSlug: zone.shopSlug } : {})}
                   />
                 ) : (
-                  <MarketPage {...(zone.shopSlug != null ? { shopSlug: zone.shopSlug } : {})} />
+                  <MarketPage
+                    embedded
+                    {...(zone.shopSlug != null ? { shopSlug: zone.shopSlug } : {})}
+                  />
                 )}
               </div>
             )}

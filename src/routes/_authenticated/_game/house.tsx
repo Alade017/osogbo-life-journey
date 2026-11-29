@@ -749,15 +749,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [roomWidth, roomDepth] =
     HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "shared-room"] ??
     HOUSE_ROOM_SIZE["shared-room"]!;
-  const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18]);
-  const [activeFloor, setActiveFloor] = useState<0 | 1>(0);
+  const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
+  const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18], {
+    width: roomWidth,
+    depth: roomDepth,
+    upstairs: !!stairs,
+  });
+  const [visualFloor, setVisualFloor] = useState<0 | 1 | null>(null);
+  const activeFloor = visualFloor ?? (stairs ? movement.floor : 0);
   const [climbingStairs, setClimbingStairs] = useState(false);
   const roomViews = serverState?.house
     ? houseRoomViews(serverState.house.house_type_id, roomWidth, roomDepth, activeFloor)
     : [];
-  useEffect(() => {
-    setActiveFloor(0);
-  }, [serverState?.house?.id]);
   const [walkingTask, setWalkingTask] = useState<string | null>(null);
   const interactionVersion = useRef(0);
   const interactionLock = useRef(false);
@@ -775,7 +778,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     slots,
     activeFloor,
   );
-  const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
   /** Walk to the stairs, climb them, then switch to the other floor at the far end. */
   const climbStairs = async (): Promise<boolean> => {
     if (!stairs || editing || taskBusy || isOffline || !isInsideHome || interactionLock.current)
@@ -784,18 +786,24 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     setClimbingStairs(true);
     setSelectedPlacement(null);
     setActivityError("");
+    let landingFloor = activeFloor;
     try {
       const arrived = await runHouseStairTransition({
         stairs,
         fromFloor: activeFloor,
         approach: (point) => walkTo(point),
-        walk: movement.walk,
-        setFloor: setActiveFloor,
-        place: movement.place,
+        walk: (path) => movement.walk(path, true),
+        setFloor: (floor) => {
+          landingFloor = floor;
+          setVisualFloor(floor);
+        },
+        place: (point) =>
+          movement.place(point, point[1] > 0.07 ? { temporary: true } : { floor: landingFloor }),
       });
       return arrived;
     } finally {
       interactionLock.current = false;
+      setVisualFloor(null);
       setClimbingStairs(false);
     }
   };
@@ -836,12 +844,17 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setDoorInteracting(false);
       // The threshold and short exterior leg are reserved for the entrance animation.
       if (
-        !(await movement.walk([
-          [doorX, doorY, doorZ],
-          [doorX, doorY, -roomDepth / 2 - 0.45],
-        ]))
-      )
+        !(await movement.walk(
+          [
+            [doorX, doorY, doorZ],
+            [doorX, doorY, -roomDepth / 2 - 0.45],
+          ],
+          true,
+        ))
+      ) {
+        movement.place([doorX, doorY, doorZ]);
         return;
+      }
       beginTransition("leaving", "Confirming your move", 3);
       await homePresence.mutateAsync("leave_player_home");
       completeTransitionStep("Loading the neighbourhood");
@@ -868,7 +881,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     const threshold = houseDoorThreshold(serverState.house.house_type_id, roomWidth, roomDepth);
     const entryStop: RoomPoint = [threshold[0], threshold[1], -roomDepth / 2 + ENTRY_STOP_DEPTH];
     if (!sceneAvailable) {
-      movement.place(entryStop);
+      movement.place(entryStop, { floor: 0 });
       endTransition();
       return;
     }
@@ -877,16 +890,16 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     const handle: RoomPoint = [threshold[0], threshold[1], -roomDepth / 2 - 0.55];
     doorSequenceLock.current = true;
     setDoorSequence(true);
-    setActiveFloor(0);
+    setVisualFloor(0);
     setDoorFacing("south");
-    movement.place(exterior);
+    movement.place(exterior, { temporary: true });
     const walkLeg = (path: RoomPoint[]) =>
       runHomeEntryWalk({
         path,
-        walk: movement.walk,
+        walk: (points) => movement.walk(points, true),
         cancel: movement.cancel,
         place: (point) => {
-          if (active) movement.place(point);
+          if (active) movement.place(point, { floor: 0 });
         },
         fallback: entryStop,
       });
@@ -901,11 +914,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         if (!active) return;
         setDoorInteracting(false);
         completeTransitionStep("Walking in");
-        await walkLeg([handle, entryStop]);
+        if ((await walkLeg([handle, entryStop])) && active) movement.place(entryStop, { floor: 0 });
       } catch {
-        if (active) movement.place(entryStop);
+        if (active) movement.place(entryStop, { floor: 0 });
       } finally {
         if (active) {
+          setVisualFloor(null);
           setDoorOpen(false);
           setDoorInteracting(false);
           setDoorSequence(false);
@@ -917,6 +931,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     return () => {
       active = false;
       movement.cancel();
+      setVisualFloor(null);
       doorSequenceLock.current = false;
       setDoorSequence(false);
       setDoorInteracting(false);
@@ -939,10 +954,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     )
       return;
     setActivityError("");
-    if (activeFloor === 1 && !(await climbStairs())) return;
     doorSequenceLock.current = true;
-    setDoorSequence(true);
     try {
+      if (activeFloor === 1 && !(await climbStairs())) return;
+      setDoorSequence(true);
       const [doorX, doorY, doorZ] = houseDoorThreshold(
         serverState.house.house_type_id,
         roomWidth,
@@ -960,10 +975,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             await new Promise<void>((resolve) => window.setTimeout(resolve, DOOR_SWING_MS));
             setDoorInteracting(false);
             if (
-              !(await movement.walk([
-                [doorX, doorY, doorZ],
-                [doorX, doorY, -roomDepth / 2 - 0.45],
-              ]))
+              !(await movement.walk(
+                [
+                  [doorX, doorY, doorZ],
+                  [doorX, doorY, -roomDepth / 2 - 0.45],
+                ],
+                true,
+              ))
             )
               throw new Error("Departure was interrupted.");
             beginTransition("leaving", "Heading out for your trip", 3);
@@ -982,6 +1000,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         );
         if (!departed) return;
       } catch (error) {
+        movement.place([doorX, doorY, doorZ]);
         setDoorOpen(false);
         if (transitionStarted) endTransition();
         setActivityError(error instanceof Error ? error.message : "Travel could not be completed.");

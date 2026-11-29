@@ -227,7 +227,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
                 Check the current stock. Purchases go into your bag.
               </DialogDescription>
               <Suspense fallback={<p role="status">Loading shop offers…</p>}>
-                <Catalog shopSlug={ojaObaSectors[catalog].shopSlug} />
+                <Catalog embedded shopSlug={ojaObaSectors[catalog].shopSlug} />
               </Suspense>
             </>
           )}

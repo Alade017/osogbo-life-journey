@@ -245,7 +245,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
             <DialogDescription>Available goods and prices for this shop.</DialogDescription>
           </DialogHeader>
           <Suspense fallback={<p role="status">Loading shop offers…</p>}>
-            <MiniMartCatalog shopSlug={FUEL_AND_GO.shopSlug} />
+            <MiniMartCatalog embedded shopSlug={FUEL_AND_GO.shopSlug} />
           </Suspense>
         </DialogContent>
       </Dialog>

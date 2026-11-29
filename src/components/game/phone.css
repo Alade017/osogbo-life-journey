@@ -342,10 +342,9 @@
   min-height: 0;
   flex: 1;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -362,7 +361,6 @@
   flex: none;
   align-content: start;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(4, min-content);
   gap: 12px 7px;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -4383,17 +4381,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.phone-screen-home .phone-app-grid {
-  box-sizing: border-box;
-  min-height: 100%;
-  grid-template-rows: repeat(5, minmax(68px, auto));
-  align-content: center;
-  align-items: center;
-  gap: clamp(6px, 0.8vh, 10px) clamp(4px, 1.2vw, 8px);
-  padding: clamp(6px, 1.2vh, 10px) clamp(5px, 1.6vw, 9px);
-  background: transparent !important;
-}
-
 .phone-screen-home .phone-app {
   display: flex;
   min-height: 62px;
@@ -4407,15 +4394,6 @@
   font-weight: 650;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
-}
-
-.phone-screen-home:not([data-tile-style="circle"]) .phone-app-icon {
-  width: clamp(48px, 14vw, 58px);
-  height: clamp(48px, 14vw, 58px);
-  flex: 0 0 auto;
-  border-radius: clamp(15px, 4.2vw, 19px);
-  box-shadow: 0 7px 16px rgb(15 35 65 / 12%), inset 0 1px 0 rgb(255 255 255 / 48%);
-  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .phone-screen-home .phone-app-icon > svg {
@@ -4450,20 +4428,10 @@
 }
 
 @media (max-width: 360px) {
-  .phone-screen-home .phone-app-grid {
-    gap: 2px 3px;
-    padding: 4px 3px;
-  }
-
   .phone-screen-home .phone-app {
     font-size: 9px;
   }
 
-  .phone-screen-home:not([data-tile-style="circle"]) .phone-app-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4472,13 +4440,6 @@
   }
 }
 
-
-/* Launcher density and pagination refinements for compact handset viewports. */
-.phone-screen-home .phone-app-pages {
-  scroll-behavior: smooth;
-  touch-action: pan-y pinch-zoom;
-  overscroll-behavior-x: contain;
-}
 
 .phone-screen-home .phone-page-dots {
   gap: 0;
@@ -4501,60 +4462,8 @@
 }
 
 @media (max-height: 700px) {
-  .phone-screen-home .phone-app-grid {
-    grid-template-rows: repeat(5, minmax(54px, auto));
-    gap: 2px 4px;
-    padding-block: 4px;
-  }
-
   .phone-screen-home .phone-app {
     min-height: 54px;
     gap: 3px;
-  }
-
-  .phone-screen-home:not([data-tile-style="circle"]) .phone-app-icon {
-    width: clamp(40px, 11vw, 48px);
-    height: clamp(40px, 11vw, 48px);
-  }
-}
-
-
-/* In landscape, keep the five-row launcher reachable on short phone viewports.
-   Horizontal paging remains available; vertical overflow scrolls within the app
-   viewport instead of being clipped by the fixed-height handset shell. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .phone-screen-home .phone-app-pages {
-    min-height: 0;
-    overflow-x: auto;
-    overflow-y: auto;
-    touch-action: pan-x pan-y pinch-zoom;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    overscroll-behavior-y: contain;
-    scroll-snap-type: x mandatory;
-  }
-
-  .phone-screen-home .phone-app-grid {
-    min-height: 100%;
-    height: max-content;
-    grid-template-rows: repeat(5, minmax(54px, auto));
-    align-content: start;
-    gap: 2px 4px;
-    padding: 4px 5px 8px;
-  }
-
-  .phone-screen-home .phone-app {
-    min-height: 54px;
-    gap: 3px;
-  }
-
-  .phone-screen-home:not([data-tile-style="circle"]) .phone-app-icon {
-    width: clamp(36px, 7vh, 42px);
-    height: clamp(36px, 7vh, 42px);
-  }
-
-  .phone-screen-home .phone-page-dots {
-    flex: 0 0 24px;
-    min-height: 24px;
   }
 }

@@ -92,7 +92,7 @@ export function FoodVenueServices({ shopSlug }: { shopSlug?: string | null }) {
               Showing food offers from open shops at your current location.
             </p>
           )}
-          <MarketPage foodOnly {...(shopSlug != null ? { shopSlug } : {})} />
+          <MarketPage embedded foodOnly {...(shopSlug != null ? { shopSlug } : {})} />
           <FoodBag />
         </div>
       )}
