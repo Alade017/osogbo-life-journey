@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
 const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
 const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
 const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
@@ -600,6 +601,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fuelStation" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Fuel &amp; Go"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <FuelAndGoVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );

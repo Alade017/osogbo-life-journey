@@ -58,6 +58,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("lagoon-hotel", venue)).toBe("hotel");
   });
 
+  it("opens Fuel and Go in the walkable station scene", () => {
+    const venue = getLocationVenueDesign("fuel-and-go", "Fuel and Go Station");
+    expect(resolveVenueScene("fuel-and-go", venue)).toBe("fuelStation");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");

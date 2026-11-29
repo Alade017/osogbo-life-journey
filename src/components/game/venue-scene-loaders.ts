@@ -29,6 +29,9 @@ const loaders = {
   artsCentre: createPreloadableLoader(() =>
     import("./YouthArtsCentreVenue").then((m) => ({ default: m.YouthArtsCentreVenue })),
   ),
+  fuelStation: createPreloadableLoader(() =>
+    import("./FuelAndGoVenue").then((m) => ({ default: m.FuelAndGoVenue })),
+  ),
   hotel: createPreloadableLoader(() =>
     import("./LagoonHotelVenue").then((m) => ({ default: m.LagoonHotelVenue })),
   ),
