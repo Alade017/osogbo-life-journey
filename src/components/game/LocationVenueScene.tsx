@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const OjaObaMarketVenue = lazy(venueSceneLoaders.ojaObaMarket);
 const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
 const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
@@ -605,6 +606,16 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "ojaObaMarket" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Oja-Oba Central Market" />}>
+          <OjaObaMarketVenue locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
     );

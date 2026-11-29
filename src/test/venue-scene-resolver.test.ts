@@ -20,6 +20,12 @@ const cases: [Partial<LocationVenueDesign>, VenueSceneKind][] = [
 ];
 
 describe("resolveVenueScene", () => {
+  it("selects the full Oja-Oba compound on arrival and the existing hall for embedded views", () => {
+    const venue = getLocationVenueDesign("oja-oba", "Oja-Oba Central Market");
+    expect(resolveVenueScene("oja-oba", venue, "market-location")).toBe("ojaObaMarket");
+    expect(resolveVenueScene("oja-oba", venue)).toBe("market");
+  });
+
   it.each(cases)("resolves %j to %s", (design, expected) => {
     expect(resolveVenueScene("test-venue", { ...base, ...design })).toBe(expected);
   });
