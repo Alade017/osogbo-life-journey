@@ -35,6 +35,9 @@ const loaders = {
   fishMarket: createPreloadableLoader(() =>
     import("./FishMarketVenue").then((m) => ({ default: m.FishMarketVenue })),
   ),
+  stadium: createPreloadableLoader(() =>
+    import("./StadiumVenue").then((m) => ({ default: m.StadiumVenue })),
+  ),
   sportsGround: createPreloadableLoader(() =>
     import("./CommunitySportsGroundVenue").then((m) => ({ default: m.CommunitySportsGroundVenue })),
   ),

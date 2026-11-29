@@ -6,6 +6,7 @@ export type VenueSceneKind =
   | "fishMarket"
   | "ojaObaMarket"
   | "sportsGround"
+  | "stadium"
   | "nightclub"
   | "fuelStation"
   | "hotel"
@@ -35,6 +36,7 @@ export function resolveVenueScene(
   if (slug === "youth-arts-centre") return "artsCentre";
   if (slug === "oja-oba" && locationId) return "ojaObaMarket";
   if (slug === "fish-market") return "fishMarket";
+  if (slug === "stadium") return "stadium";
   if (slug === "sports-ground") return "sportsGround";
   if (slug === "lantern-club") return "nightclub";
   if (slug === "fuel-and-go") return "fuelStation";

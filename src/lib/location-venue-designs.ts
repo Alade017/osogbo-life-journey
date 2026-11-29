@@ -530,6 +530,40 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
+  stadium: {
+    name: "Osogbo Township Stadium",
+    description:
+      "A terracotta and timber stadium with a football pitch, athletics track, covered grandstand and changing rooms.",
+    floorColor: "#b7a183",
+    wallColor: "#e8cda8",
+    accentColor: "#28644e",
+    fixtures: [
+      fixture(
+        "stadium-pitch",
+        "Football pitch",
+        "The football field inside the six-lane track.",
+        "display",
+        0,
+        1,
+      ),
+      fixture(
+        "stadium-stands",
+        "Grandstand",
+        "Covered spectator seating reached by stairs.",
+        "seat",
+        -2.7,
+        -1.8,
+      ),
+      fixture(
+        "stadium-tunnel",
+        "Players’ tunnel",
+        "The passage linking the changing rooms and pitch.",
+        "display",
+        2.7,
+        -1.8,
+      ),
+    ],
+  },
   "sports-ground": {
     name: "Sports pavilion",
     description: "A small pavilion opening onto a marked practice area.",

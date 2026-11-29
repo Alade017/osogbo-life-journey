@@ -70,6 +70,16 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
+.destination-scene .stadium-navigation {
+  width: fit-content;
+  max-width: min(34rem, calc(100% - 2 * var(--destination-gutter)));
+}
+@media (min-width: 900px) {
+  .destination-scene .stadium-navigation {
+    top: calc(var(--destination-top, 0px) + 64px);
+    bottom: auto;
+  }
+}
 .destination-scene [data-venue-controls] summary,
 .destination-services > summary {
   cursor: pointer;

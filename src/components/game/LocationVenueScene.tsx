@@ -34,6 +34,7 @@ const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
 const OjaObaMarketVenue = lazy(venueSceneLoaders.ojaObaMarket);
 const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
+const StadiumVenue = lazy(venueSceneLoaders.stadium);
 const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
@@ -638,6 +639,15 @@ export function LocationVenueScene(props: {
     );
   }
 
+  if (sceneKind === "stadium" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osogbo Township Stadium" />}>
+          <StadiumVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
   if (sceneKind === "sportsGround" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>

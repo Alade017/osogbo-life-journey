@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoomPoint } from "@/game/house-navigation";
-export function useHouseMovement(resetKey: string, initial: RoomPoint) {
+export function useHouseMovement(resetKey: string, initial: RoomPoint, metresPerSecond = 2.2) {
   const [position, setPosition] = useState<RoomPoint>(initial),
     [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
@@ -41,7 +41,7 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
           paint = 0;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
-          let remaining = Math.min(0.08, (now - last) / 1000) * 2.2;
+          let remaining = Math.min(0.08, (now - last) / 1000) * metresPerSecond;
           last = now;
           while (segment < path.length) {
             const to = path[segment]!,
@@ -52,8 +52,14 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
               distance = Math.hypot(dx, dy, dz);
             if (Math.hypot(dx, dz) > 0.001) {
               setFacing(
-              Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : dz > 0 ? "south" : "north",
-            );
+                Math.abs(dx) > Math.abs(dz)
+                  ? dx > 0
+                    ? "east"
+                    : "west"
+                  : dz > 0
+                    ? "south"
+                    : "north",
+              );
             }
             if (distance <= remaining || reduced) {
               current.current = to;
@@ -81,7 +87,7 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
         frame.current = requestAnimationFrame(tick);
       });
     },
-    [cancel],
+    [cancel, metresPerSecond],
   );
   /** Puts the character at a point without walking, e.g. just inside the door when entering. */
   const place = useCallback(
