@@ -3,7 +3,15 @@ import { useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
 import { WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
-import { ARTS_CENTRE, artsFixtures, artsPartitions, artsPlanters } from "@/game/arts-centre-lot";
+import {
+  ARTS_CENTRE,
+  artsFixtures,
+  artsPartitions,
+  artsPlanters,
+  artsStairFlights,
+  artsStairOpening,
+  type ArtsArea,
+} from "@/game/arts-centre-lot";
 import type { WalkPoint } from "@/game/grid-walk-path";
 
 type Point = [number, number, number];
@@ -200,6 +208,32 @@ function Fixture({
           ))}
         </>
       );
+    case "design":
+      return (
+        <>
+          <Block at={[0, 0.78, 0]} size={[4.52, 0.14, 1.2]} color={oak} />
+          {[-1.5, 0, 1.5].map((x) => (
+            <group key={x} position-x={x}>
+              <Block at={[0, 0.39, -0.17]} size={[0.12, 0.78, 0.91]} color={ink} />
+              <Block at={[0, 1.08, -0.32]} size={[0.69, 0.43, 0.12]} color={ink} />
+              <Block at={[0, 1.08, -0.249]} size={[0.57, 0.32, 0.015]} color="#7b9e9b" />
+              <Block at={[0, 0.41, 0.79]} size={[0.48, 0.82, 0.38]} color={sage} />
+            </group>
+          ))}
+        </>
+      );
+    case "supplies":
+      return (
+        <>
+          <Block at={[0, 0.66, 0]} size={[2.3, 1.32, 0.88]} color={sage} />
+          {[-0.75, 0, 0.75].map((x) => (
+            <group key={x} position-x={x}>
+              <Block at={[0, 0.65, -0.445]} size={[0.68, 1.18, 0.07]} color={oak} />
+              <Block at={[0.22, 0.75, -0.492]} size={[0.1, 0.15, 0.045]} color={ink} />
+            </group>
+          ))}
+        </>
+      );
     case "music":
       return (
         <>
@@ -237,37 +271,48 @@ const mortar: WorldInstance[] = Array.from({ length: 7 }, (_, i) => ({
 }));
 
 function Exterior() {
+  const upper = ARTS_CENTRE.upperHeight;
   return (
     <>
       <Block at={[0, -0.15, 3]} size={[25, 0.25, 21]} color="#9f7964" />
       <Block at={[0, -0.2, 14.15]} size={[27, 0.29, 2.1]} color="#5b635d" />
-      <Block at={[0, 4.35, 0]} size={[20.35, 0.23, 12.38]} color={plaster} />
+      <Block at={[0, upper + 4.35, 0]} size={[20.35, 0.23, 12.38]} color={plaster} />
       {[-6.1, 6.1].map((z) => (
-        <Block key={z} at={[0, 4.56, z]} size={[20.4, 0.25, 0.15]} color={sage} />
+        <Block key={z} at={[0, upper + 4.56, z]} size={[20.4, 0.25, 0.15]} color={sage} />
       ))}
       {[-10.1, 10.1].map((x) => (
-        <Block key={x} at={[x, 4.56, 0]} size={[0.15, 0.25, 12.2]} color={sage} />
+        <Block key={x} at={[x, upper + 4.56, 0]} size={[0.15, 0.25, 12.2]} color={sage} />
       ))}
       <Block at={[0, 3.58, 6]} size={[20, 1.45, 0.23]} color={brick} />
+      <Block at={[0, 4.24 + upper / 2, 6]} size={[20, upper, 0.23]} color={brick} />
       <WorldInstances items={mortar} tone="wall" color="#ba896e" castShadow={false} />
+      <group position-y={upper}>
+        <WorldInstances items={mortar} tone="wall" color="#ba896e" castShadow={false} />
+      </group>
+      {[-5.65, 5.65].map((x) => (
+        <group key={x} position={[x, 5.62, 6.18]}>
+          <Block at={[0, 0, -0.025]} size={[6.84, 2.12, 0.1]} color={oak} />
+          <Glazing at={[0, 0, 0.064]} width={6.6} height={1.93} panes={4} />
+        </group>
+      ))}
       <Block at={[0, 2.9, 6.38]} size={[19.7, 0.17, 0.87]} color={sage} />
       <CanvasLabel text="YOUTH ARTS CENTRE" position={[0, 3.57, 6.145]} fontSize={1.18} />
       {[-5.67, 5.67].map((x) => (
         <Glazing key={x} at={[x, 1.43, 6]} width={8.47} height={2.79} panes={4} />
       ))}
-      <Block at={[0, 2.12, -6]} size={[20, 4.24, 0.23]} color={brick} />
-      <Block at={[-10, 2.12, 0]} size={[0.23, 4.24, 12]} color={brick} />
-      <Block at={[10, 2.12, -2.9]} size={[0.23, 4.24, 6.2]} color={brick} />
-      <Block at={[10, 3.56, 3.05]} size={[0.23, 1.42, 5.9]} color={brick} />
+      <Block at={[0, 2.12 + upper / 2, -6]} size={[20, 4.24 + upper, 0.23]} color={brick} />
+      <Block at={[-10, 2.12 + upper / 2, 0]} size={[0.23, 4.24 + upper, 12]} color={brick} />
+      <Block at={[10, 2.12 + upper / 2, -2.9]} size={[0.23, 4.24 + upper, 6.2]} color={brick} />
+      <Block at={[10, 3.56 + upper / 2, 3.05]} size={[0.23, 1.42 + upper, 5.9]} color={brick} />
       <group position={[10, 1.45, 3.05]} rotation-y={Math.PI / 2}>
         <Glazing at={[0, 0, 0]} width={5.9} height={2.76} />
       </group>
-      <Block at={[-0.8, 4.56, -0.8]} size={[7.3, 0.21, 1.45]} color={sage} />
+      <Block at={[-0.8, upper + 4.56, -0.8]} size={[7.3, 0.21, 1.45]} color={sage} />
       {[-3.75, -2.57, -1.39, -0.21, 0.97, 2.15].map((x) => (
-        <Block key={x} at={[x, 4.73, -0.8]} size={[1.1, 0.16, 1.25]} color={glass} />
+        <Block key={x} at={[x, upper + 4.73, -0.8]} size={[1.1, 0.16, 1.25]} color={glass} />
       ))}
       {[-7, 6.4].map((x) => (
-        <Block key={x} at={[x, 4.6, -3.9]} size={[1.42, 0.51, 1.1]} color="#a1a49a" />
+        <Block key={x} at={[x, upper + 4.6, -3.9]} size={[1.42, 0.51, 1.1]} color="#a1a49a" />
       ))}
       {artsPlanters.map(({ x, z, width, depth }) => (
         <Block key={x} at={[x, 0.18, z]} size={[width, 0.36, depth]} color={sage} />
@@ -283,80 +328,206 @@ function Exterior() {
   );
 }
 
+function Staircase({ onStairs, upperView = false }: { onStairs: () => void; upperView?: boolean }) {
+  const rise = ARTS_CENTRE.upperHeight / 2;
+  const [lower, upper] = artsStairFlights;
+  return (
+    <group onClick={onPick(onStairs)}>
+      {(upperView ? [upper] : artsStairFlights).map(({ x, startZ, endZ, bottom }) => {
+        const run = endZ - startZ;
+        return (
+          <group key={x}>
+            {Array.from({ length: 9 }, (_, index) => {
+              const top = bottom + (rise * (index + 1)) / 9;
+              return (
+                <Block
+                  key={index}
+                  at={[x, top / 2, startZ + (run * (index + 0.5)) / 9]}
+                  size={[1.55, top, Math.abs(run) / 9 + 0.01]}
+                  color={oak}
+                />
+              );
+            })}
+            {!upperView &&
+              [-0.77, 0.77].map((side) => (
+                <group key={side}>
+                  {[0, 0.5, 1].map((progress) => (
+                    <Block
+                      key={progress}
+                      at={[x + side, bottom + rise * progress + 0.44, startZ + run * progress]}
+                      size={[0.065, 0.88, 0.065]}
+                      color={sage}
+                    />
+                  ))}
+                  <group
+                    position={[x + side, bottom + rise / 2 + 0.88, (startZ + endZ) / 2]}
+                    rotation-x={-Math.atan(rise / run)}
+                  >
+                    <Block at={[0, 0, 0]} size={[0.09, 0.08, Math.hypot(run, rise)]} color={sage} />
+                  </group>
+                </group>
+              ))}
+          </group>
+        );
+      })}
+      {!upperView && (
+        <>
+          <Block
+            at={[(lower.x + upper.x) / 2, rise - 0.095, lower.endZ]}
+            size={[4.55, 0.19, 0.84]}
+            color={oak}
+          />
+          <Block
+            at={[upper.x, ARTS_CENTRE.upperHeight - 0.085, 1.76]}
+            size={[1.55, 0.17, 0.82]}
+            color={oak}
+          />
+          <CanvasLabel
+            text="UP TO STUDIOS"
+            position={[lower.x, 2.1, lower.startZ + 0.19]}
+            fontSize={0.5}
+          />
+        </>
+      )}
+    </group>
+  );
+}
+
+const { xMin, xMax, zMin, zMax } = artsStairOpening;
+
 export function YouthArtsCentreScene({
-  inside,
+  area,
   doorOpen,
   onDoor,
+  onStairs,
   onWalk,
   onVisit,
 }: {
-  inside: boolean;
+  area: ArtsArea;
   doorOpen: boolean;
   onDoor: () => void;
+  onStairs: () => void;
   onWalk: (point: WalkPoint) => void;
   onVisit: (label: string, point: WalkPoint) => void;
 }) {
+  const outside = area === "courtyard";
+  const upstairs = area === "studios";
+  const level = upstairs ? ARTS_CENTRE.upperHeight : 0;
+  const floor: [number, number, number, number][] = upstairs
+    ? [
+        [-10, xMin, -6, 6],
+        [xMax, 10, -6, 6],
+        [xMin, xMax, -6, zMin],
+        [xMin, xMax, zMax, 6],
+      ]
+    : [[-10, 10, outside ? 6 : -6, outside ? 13 : 6]];
   return (
     <>
-      <color attach="background" args={[inside ? "#e6daca" : "#d1dcc9"]} />
+      <color attach="background" args={[outside ? "#d1dcc9" : "#e6daca"]} />
       <hemisphereLight args={["#fff1da", "#8d9684", 2.05]} />
       <directionalLight position={[-10, 17, 12]} intensity={1.8} color="#fff1dd" />
-      <mesh
-        position={[0, -0.077, inside ? 0 : 9.5]}
-        onClick={(event) => {
-          if (event.delta < 6) {
-            event.stopPropagation();
-            onWalk([event.point.x, event.point.z]);
-          }
-        }}
-      >
-        <boxGeometry args={[ARTS_CENTRE.width, 0.15, inside ? ARTS_CENTRE.depth : 7]} />
-        <meshStandardMaterial color={inside ? plaster : "#b8876d"} />
-      </mesh>
-      {inside ? (
-        <>
-          <Block at={[0, 1.6, -6]} size={[20, 3.2, 0.21]} color={oak} />
+      {floor.map(([left, right, near, far]) => (
+        <mesh
+          key={left + ":" + near}
+          position={[(left + right) / 2, level - 0.077, (near + far) / 2]}
+          onClick={(event) => {
+            if (event.delta < 6) {
+              event.stopPropagation();
+              onWalk([event.point.x, event.point.z]);
+            }
+          }}
+        >
+          <boxGeometry args={[right - left, 0.15, far - near]} />
+          <meshStandardMaterial color={outside ? "#b8876d" : upstairs ? "#c1b79d" : plaster} />
+        </mesh>
+      ))}
+      {outside && <Exterior />}
+      {upstairs && <Staircase upperView onStairs={onStairs} />}
+      {!upstairs && <Entrance open={doorOpen} onDoor={onDoor} />}
+      {!outside && (
+        <group position-y={level}>
+          <Block at={[0, 1.6, -6]} size={[20, 3.2, 0.21]} color={upstairs ? sage : oak} />
           <Block at={[-10, 0.42, 0]} size={[0.18, 0.84, 12]} color={sage} />
           <Block at={[10, 0.18, 0]} size={[0.18, 0.36, 12]} color={sage} />
           {[-5.67, 5.67].map((x) => (
             <Block key={x} at={[x, 0.17, 6]} size={[8.47, 0.34, 0.2]} color={sage} />
           ))}
           <Glazing at={[-5.45, 1.98, -5.87]} width={6.5} height={1.73} />
-          {artsPartitions.map(({ x, z, width, depth }) => (
-            <group key={x} position={[x, 1.04, z]} rotation-y={depth > width ? Math.PI / 2 : 0}>
-              <Glazing at={[0, 0, 0]} width={Math.max(width, depth)} height={2.08} />
-              <Block at={[0, -0.78, 0]} size={[Math.max(width, depth), 0.52, 0.14]} color={sage} />
-            </group>
-          ))}
-          <CanvasLabel
-            text="ART WORKSHOP"
-            position={[-5.35, 2.52, -1.07]}
-            fontSize={0.54}
-            color={ink}
-          />
-          <CanvasLabel
-            text="MUSIC STUDIO"
-            position={[5.35, 2.52, -1.07]}
-            fontSize={0.54}
-            color={ink}
-          />
-          {[3, 4, 5, 6, 7, 8].map((x) => (
-            <Block
-              key={x}
-              at={[x, 2.02, -5.86]}
-              size={[0.74, 1.28, 0.14]}
-              color={x % 2 ? sage : ink}
-            />
-          ))}
-        </>
-      ) : (
-        <Exterior />
+          {upstairs ? (
+            <>
+              {artsPartitions.map(({ x, z, width, depth }) => (
+                <group key={x} position={[x, 1.04, z]} rotation-y={depth > width ? Math.PI / 2 : 0}>
+                  <Glazing at={[0, 0, 0]} width={Math.max(width, depth)} height={2.08} />
+                  <Block
+                    at={[0, -0.78, 0]}
+                    size={[Math.max(width, depth), 0.52, 0.14]}
+                    color={sage}
+                  />
+                </group>
+              ))}
+              <CanvasLabel
+                text="ART WORKSHOP"
+                position={[-5.35, 2.52, -1.07]}
+                fontSize={0.54}
+                color={ink}
+              />
+              <CanvasLabel
+                text="MUSIC STUDIO"
+                position={[6.5, 2.52, -1.07]}
+                fontSize={0.54}
+                color={ink}
+              />
+              {[3, 4, 5, 6, 7, 8].map((x) => (
+                <Block
+                  key={x}
+                  at={[x, 2.02, -5.86]}
+                  size={[0.74, 1.28, 0.14]}
+                  color={x % 2 ? oak : ink}
+                />
+              ))}
+              <group onClick={onPick(onStairs)}>
+                {[xMin, xMax].map((x) => (
+                  <Block
+                    key={x}
+                    at={[x, 0.51, (zMin + zMax) / 2]}
+                    size={[0.07, 1.02, zMax - zMin]}
+                    color={sage}
+                    opacity={0.74}
+                  />
+                ))}
+                <Block
+                  at={[(xMin + xMax) / 2, 0.51, zMin]}
+                  size={[xMax - xMin, 1.02, 0.075]}
+                  color={sage}
+                />
+                <Block at={[4.5, -0.04, 1.78]} size={[1.55, 0.08, 0.78]} color={oak} />
+                <CanvasLabel
+                  text="STAIRS DOWN"
+                  position={[4.5, 1.1, zMin + 0.08]}
+                  fontSize={0.53}
+                />
+              </group>
+            </>
+          ) : (
+            <>
+              <CanvasLabel
+                text="EXHIBITION HALL"
+                position={[-5.5, 3.01, -5.87]}
+                fontSize={0.61}
+                color={plaster}
+              />
+              {[-8, -6.4, -4.8, -3.2, -1.6].map((x, i) => (
+                <Artwork key={x} at={[x, 1.01, -5.84]} color={i % 2 ? sage : brick} />
+              ))}
+              <Staircase onStairs={onStairs} />
+            </>
+          )}
+        </group>
       )}
-      <Entrance open={doorOpen} onDoor={onDoor} />
-      {artsFixtures[inside ? "interior" : "courtyard"].map((item) => (
+      {artsFixtures[area].map((item) => (
         <group
           key={item.kind}
-          position={[item.x, 0, item.z]}
+          position={[item.x, level, item.z]}
           onClick={onPick(() => onVisit(item.label, item.approach))}
         >
           <Fixture kind={item.kind} />
@@ -367,11 +538,11 @@ export function YouthArtsCentreScene({
 }
 
 export function ArtsCentreCamera({
-  inside,
+  area,
   player,
   wide,
 }: {
-  inside: boolean;
+  area: ArtsArea;
   player: Point;
   wide: boolean;
 }) {
@@ -381,10 +552,11 @@ export function ArtsCentreCamera({
   const ready = useRef(false);
   useFrame(({ camera, size, invalidate }, delta) => {
     const portrait = Math.max(1, 0.98 / Math.max(0.3, size.width / size.height));
-    const distance = (inside ? 1 : 1.4) * portrait;
+    const inside = area !== "courtyard";
+    const distance = (inside ? 1.08 : 1.52) * portrait;
     desired.current.set(
-      wide ? 0 : player[0] * 0.45,
-      inside ? 0.6 : 1.5,
+      wide ? 0 : player[0] * 0.34,
+      inside ? player[1] + 0.65 : 2.7,
       inside ? player[2] * 0.4 : 3.85 + (wide ? 0 : player[2] - 10) * 0.22,
     );
     const blend =

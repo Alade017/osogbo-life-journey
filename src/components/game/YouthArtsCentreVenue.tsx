@@ -6,7 +6,14 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
 import { Button } from "@/components/ui/button";
-import { ARTS_CENTRE, artsFixtures, artsRoute } from "@/game/arts-centre-lot";
+import {
+  ARTS_CENTRE,
+  ARTS_FOOT_CLEARANCE,
+  artsFixtures,
+  artsRoute,
+  artsStairPath,
+  type ArtsArea,
+} from "@/game/arts-centre-lot";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -15,7 +22,17 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
+const worldPoint = ([x, z]: WalkPoint, area: ArtsArea): [number, number, number] => [
+  x,
+  ARTS_FOOT_CLEARANCE + (area === "studios" ? ARTS_CENTRE.upperHeight : 0),
+  z,
+];
+
+const areaNames: Record<ArtsArea, string> = {
+  courtyard: "Courtyard",
+  gallery: "Ground floor · Lobby and exhibition hall",
+  studios: "Upper floor · Art and music studios",
+};
 
 export function YouthArtsCentreVenue({
   locationName,
@@ -36,8 +53,9 @@ export function YouthArtsCentreVenue({
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("youth-arts-centre", worldPoint(ARTS_CENTRE.spawn));
-  const [inside, setInside] = useState(false);
+  const walker = useHouseMovement("youth-arts-centre", worldPoint(ARTS_CENTRE.spawn, "courtyard"));
+  const [area, setArea] = useState<ArtsArea>("courtyard");
+  const [descending, setDescending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);
   const [wide, setWide] = useState(true);
@@ -48,7 +66,7 @@ export function YouthArtsCentreVenue({
   const request = useRef(0);
   const markReady = useCallback(() => setReady(true), []);
   const markFailed = useCallback(() => setFailed(true), []);
-  const area = inside ? "Gallery and studios" : "Courtyard";
+  const sceneArea = descending ? "gallery" : area;
 
   useEffect(() => {
     if (!ready) return;
@@ -65,7 +83,7 @@ export function YouthArtsCentreVenue({
 
   function pathTo(point: WalkPoint) {
     const [x, , z] = walker.positionRef.current;
-    return artsRoute([x, z], point, inside)?.map(worldPoint);
+    return artsRoute([x, z], point, area)?.map((step) => worldPoint(step, area));
   }
 
   async function walkTo(point: WalkPoint, label?: string) {
@@ -81,14 +99,31 @@ export function YouthArtsCentreVenue({
     if ((await walker.walk(path)) && request.current === ticket && label) setStatus(label);
   }
 
-  async function crossDoor() {
-    if (crossing.current) return;
-    const approach = inside ? ARTS_CENTRE.lobby : ARTS_CENTRE.porch;
+  async function cross(kind: "entrance" | "stairs") {
+    const entrance = kind === "entrance";
+    if (crossing.current || (entrance ? area === "studios" : area === "courtyard")) return;
+    const fromCourtyard = area === "courtyard";
+    const fromStudios = area === "studios";
+    const approach = entrance
+      ? fromCourtyard
+        ? ARTS_CENTRE.porch
+        : ARTS_CENTRE.lobby
+      : fromStudios
+        ? ARTS_CENTRE.upperLanding
+        : ARTS_CENTRE.stairFoot;
     const path = pathTo(approach);
     if (!path) {
-      setStatus("The entrance path is blocked.");
+      setStatus("The passage is blocked.");
       return;
     }
+
+    const destination: ArtsArea = entrance
+      ? fromCourtyard
+        ? "gallery"
+        : "courtyard"
+      : fromStudios
+        ? "gallery"
+        : "studios";
     crossing.current = true;
     const ticket = ++request.current;
     setBusy(true);
@@ -96,17 +131,22 @@ export function YouthArtsCentreVenue({
     setStatus("");
     try {
       if (!(await walker.walk(path)) || request.current !== ticket) return;
-      setDoorOpen(true);
-      const arrived = await walker.walk([
-        worldPoint(inside ? ARTS_CENTRE.porch : ARTS_CENTRE.lobby),
-      ]);
+      if (entrance) setDoorOpen(true);
+      else if (fromStudios) setDescending(true);
+      const passage = entrance
+        ? [worldPoint(fromCourtyard ? ARTS_CENTRE.lobby : ARTS_CENTRE.porch, destination)]
+        : fromStudios
+          ? [...artsStairPath].reverse().concat([worldPoint(ARTS_CENTRE.stairFoot, destination)])
+          : artsStairPath;
+      const arrived = await walker.walk(passage);
       if (request.current !== ticket) return;
-      if (arrived) setInside(!inside);
-      else walker.place(worldPoint(approach));
+      if (arrived) setArea(destination);
+      else walker.place(worldPoint(approach, area));
     } finally {
       if (request.current === ticket) {
         crossing.current = false;
         setDoorOpen(false);
+        setDescending(false);
         setBusy(false);
       }
     }
@@ -116,7 +156,7 @@ export function YouthArtsCentreVenue({
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
         <h2 className="font-bold">{locationName}</h2>
-        <span className="text-xs text-muted-foreground">{area}</span>
+        <span className="text-xs text-muted-foreground">{areaNames[area]}</span>
       </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
@@ -127,14 +167,15 @@ export function YouthArtsCentreVenue({
             gl={{ antialias: false, powerPreference: "low-power" }}
             onSceneError={markFailed}
             fallback={<p>The arts centre scene is unavailable.</p>}
-            aria-label={area}
+            aria-label={areaNames[sceneArea]}
           >
             <WorldSceneReady onReady={markReady} />
-            <ArtsCentreCamera inside={inside} player={walker.position} wide={wide} />
+            <ArtsCentreCamera area={sceneArea} player={walker.position} wide={wide} />
             <YouthArtsCentreScene
-              inside={inside}
+              area={sceneArea}
               doorOpen={doorOpen}
-              onDoor={() => void crossDoor()}
+              onDoor={() => void cross("entrance")}
+              onStairs={() => void cross("stairs")}
               onWalk={(point) => void walkTo(point)}
               onVisit={(label, point) => void walkTo(point, label)}
             />
@@ -154,23 +195,44 @@ export function YouthArtsCentreVenue({
       </div>
       <div data-venue-controls>
         {failed && <p role="alert">The 3D arts centre scene could not load.</p>}
-        <Button
-          size="sm"
-          className="rounded-full"
-          disabled={busy || failed}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to courtyard" : "Enter arts centre"}
-        </Button>
-        {onOpenEvents && !inside && (
-          <Button size="sm" className="ml-2 rounded-full" variant="outline" onClick={onOpenEvents}>
-            Courtyard events
-          </Button>
-        )}
+        <div className="flex! flex-wrap gap-2! pt-0!">
+          {area !== "studios" && (
+            <Button
+              size="sm"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void cross("entrance")}
+            >
+              {area === "courtyard" ? "Enter arts centre" : "Return to courtyard"}
+            </Button>
+          )}
+          {area !== "courtyard" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void cross("stairs")}
+            >
+              {area === "studios" ? "Down to exhibition hall" : "Up to studios"}
+            </Button>
+          )}
+          {onOpenEvents && area === "courtyard" && (
+            <Button size="sm" variant="outline" className="rounded-full" onClick={onOpenEvents}>
+              Courtyard events
+            </Button>
+          )}
+        </div>
         <details key={area} className="mt-1">
-          <summary>{inside ? "Gallery and studio destinations" : "Courtyard destinations"}</summary>
+          <summary>
+            {area === "courtyard"
+              ? "Courtyard destinations"
+              : area === "gallery"
+                ? "Gallery destinations"
+                : "Studio destinations"}
+          </summary>
           <div className="flex flex-wrap gap-1">
-            {artsFixtures[inside ? "interior" : "courtyard"].map(({ kind, label, approach }) => (
+            {artsFixtures[area].map(({ kind, label, approach }) => (
               <Button
                 key={kind}
                 size="sm"
