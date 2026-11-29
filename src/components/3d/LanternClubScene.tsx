@@ -2,6 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
+import { LanternDiscoLights } from "./LanternDiscoLights";
 import { WorldInstances, type WorldInstance } from "./WorldScene";
 import {
   CLUB,
@@ -414,6 +415,7 @@ export function LanternClubScene({
               <Block at={[x, 1.86, -7.805]} size={[0.12, 0.25, 0.13]} color={warm} shine />
             </group>
           ))}
+          <LanternDiscoLights />
           <DanceFloor
             onDance={() => {
               if (area === "club") onDance();
