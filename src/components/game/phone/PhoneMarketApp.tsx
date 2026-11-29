@@ -6,9 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { useWorldClock } from "@/hooks/use-world-clock";
-import { StallIncomePanel } from "@/components/game/StallIncomePanel";
-import { stallIncomeKey } from "@/lib/stall-income-service";
 import { PublicStallDirectory } from "./PublicStallDirectory";
+import { StallManagerPanel } from "./StallManagerPanel";
+import { StallSupplyPanel } from "./StallSupplyPanel";
 import {
   getMarketStallRentStatus,
   getMyPlayerStall,
@@ -121,8 +121,8 @@ function MarketAppContent({ characterId }: { characterId: string }) {
       queryClient.invalidateQueries({ queryKey: q.inventory().queryKey }),
       queryClient.invalidateQueries({ queryKey: ["transactions"] }),
     ]);
-    if (character?.user_id)
-      await queryClient.invalidateQueries({ queryKey: stallIncomeKey(character.user_id) });
+    await queryClient.invalidateQueries({ queryKey: ["stallOverview"] });
+    await queryClient.invalidateQueries({ queryKey: ["marketStock"] });
   };
   const rentMutation = useMutation({
     mutationFn: () => rentMarketStall(),
@@ -529,9 +529,8 @@ function MarketAppContent({ characterId }: { characterId: string }) {
               </div>
             )}
 
-            {character?.user_id && (
-              <StallIncomePanel key={character.user_id} userId={character.user_id} />
-            )}
+            <StallManagerPanel />
+            <StallSupplyPanel />
             {(stockManagement.pending || stockManagement.storageError) && (
               <div role="status" className="phone-card space-y-2 p-3">
                 <p>

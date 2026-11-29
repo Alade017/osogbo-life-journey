@@ -107,10 +107,16 @@ describe("stall supply: individual and bulk buying", () => {
       "select id from public.stall_suppliers where slug='oja-oba-electronics-depot'",
     );
     const phone = await scalar<string>("select id from public.inventory_items where slug='phone'");
-    await db.query("update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1", [uid]);
+    await db.query(
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      [uid],
+    );
     await denied(
       () =>
-        db.query("select public.buy_stall_supply($1,$2,'bulk',29,gen_random_uuid())", [supplier, phone]),
+        db.query("select public.buy_stall_supply($1,$2,'bulk',29,gen_random_uuid())", [
+          supplier,
+          phone,
+        ]),
       "BULK_QUANTITY_OUT_OF_RANGE",
     );
     const receipt = await scalar<{ goodsMinor: number; feeMinor: number; totalMinor: number }>(
@@ -127,9 +133,17 @@ describe("stall supply: individual and bulk buying", () => {
       "select id from public.stall_suppliers where slug='oja-oba-electronics-depot'",
     );
     const phone = await scalar<string>("select id from public.inventory_items where slug='phone'");
-    await db.query("update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1", [uid]);
-    await db.query("select public.buy_stall_supply($1,$2,'bulk',30,gen_random_uuid())", [supplier, phone]);
-    const before = await scalar<{ stock: unknown[]; inTransit: unknown[] }>("public.get_my_market_stock()::jsonb");
+    await db.query(
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      [uid],
+    );
+    await db.query("select public.buy_stall_supply($1,$2,'bulk',30,gen_random_uuid())", [
+      supplier,
+      phone,
+    ]);
+    const before = await scalar<{ stock: unknown[]; inTransit: unknown[] }>(
+      "public.get_my_market_stock()::jsonb",
+    );
     expect(before.stock).toHaveLength(0);
     expect(before.inTransit).toHaveLength(1);
 
@@ -145,8 +159,13 @@ describe("stall supply: individual and bulk buying", () => {
     const supplier = await scalar<string>(
       "select id from public.stall_suppliers where slug='oja-oba-drinks-depot'",
     );
-    const bottle = await scalar<string>("select id from public.inventory_items where slug='water_bottle'");
-    await db.query("update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1", [uid]);
+    const bottle = await scalar<string>(
+      "select id from public.inventory_items where slug='water_bottle'",
+    );
+    await db.query(
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      [uid],
+    );
     const request = "44444444-4444-4444-8444-444444444444";
     const first = await scalar<{ totalMinor: number; duplicate: boolean }>(
       "public.buy_stall_supply($1,$2,'individual',2,$3)::jsonb",
@@ -173,14 +192,18 @@ describe("stall sales, salesmen, takings and hours", () => {
   });
 
   it("settles NPC sales into takings for completed open hours", async () => {
-    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [uid]);
-    const cotton = await scalar<string>("select id from public.inventory_items where slug='adire_cotton'");
+    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [
+      uid,
+    ]);
+    const cotton = await scalar<string>(
+      "select id from public.inventory_items where slug='adire_cotton'",
+    );
     await db.query(
       "insert into public.stall_items(stall_id,item_id,reference_buy_price,price_minor,quantity) values($1,$2,500,800,50)",
       [stall, cotton],
     );
     await db.query(
-      "update public.player_stalls set is_open=true, sales_settled_at=now()-interval '6 hours' where id=$1",
+      "update public.player_stalls set is_open=true, sales_settled_at=now()-interval '24 hours' where id=$1",
       [stall],
     );
     const overview = await scalar<{ takingsMinor: number; salesToday: { units: number } }>(
@@ -188,64 +211,115 @@ describe("stall sales, salesmen, takings and hours", () => {
     );
     expect(overview.takingsMinor).toBeGreaterThan(0);
     expect(overview.salesToday.units).toBeGreaterThan(0);
-    const sales = await scalar<number>("select count(*)::int from public.stall_sales where stall_id=$1 and buyer_kind='npc'", [stall]);
+    const sales = await scalar<number>(
+      "select count(*)::int from public.stall_sales where stall_id=$1 and buyer_kind='npc'",
+      [stall],
+    );
     expect(sales).toBeGreaterThan(0);
   });
 
   it("pays player purchases into takings and not into the seller's wallet", async () => {
-    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [uid]);
-    const cotton = await scalar<string>("select id from public.inventory_items where slug='adire_cotton'");
+    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [
+      uid,
+    ]);
+    const cotton = await scalar<string>(
+      "select id from public.inventory_items where slug='adire_cotton'",
+    );
     const item = (
       await db.query<{ id: string }>(
         "insert into public.stall_items(stall_id,item_id,reference_buy_price,price_minor,quantity) values($1,$2,500,800,10) returning id",
         [stall, cotton],
       )
     ).rows[0]!.id;
-    const sellerBefore = await scalar<number>("select balance from public.wallets where user_id=$1", [uid]);
-    const takingsBefore = await scalar<number>("select takings_minor from public.player_stalls where id=$1", [stall]);
-    await db.query("update public.player_stalls set is_open=true, sales_settled_at=now() where id=$1", [stall]);
-    await db.query("update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1", [rival]);
+    const sellerBefore = await scalar<number>(
+      "select balance from public.wallets where user_id=$1",
+      [uid],
+    );
+    const takingsBefore = await scalar<number>(
+      "select takings_minor from public.player_stalls where id=$1",
+      [stall],
+    );
+    await db.query(
+      "update public.player_stalls set is_open=true, sales_settled_at=now() where id=$1",
+      [stall],
+    );
+    await db.query(
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      [rival],
+    );
     await asUser(rival);
     await db.query("select public.purchase_player_stall_item(gen_random_uuid(),$1,1)", [item]);
     await asUser(uid);
-    expect(await scalar<number>("select balance from public.wallets where user_id=$1", [uid])).toBe(sellerBefore);
-    expect(await scalar<number>("select takings_minor from public.player_stalls where id=$1", [stall])).toBeGreaterThan(takingsBefore);
+    expect(await scalar<number>("select balance from public.wallets where user_id=$1", [uid])).toBe(
+      sellerBefore,
+    );
+    expect(
+      await scalar<number>("select takings_minor from public.player_stalls where id=$1", [stall]),
+    ).toBeGreaterThan(takingsBefore);
   });
 
   it("charges a weekly wage from takings and turns unpaid wages into arrears", async () => {
-    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [uid]);
+    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [
+      uid,
+    ]);
     await db.query("update public.player_stalls set takings_minor=0 where id=$1", [stall]);
     await db.query("select public.hire_stall_salesman('Tunde Ade')");
-    await db.query("update public.stall_salesmen set next_wage_due=now()-interval '1 day' where stall_id=$1", [stall]);
+    await db.query(
+      "update public.stall_salesmen set next_wage_due=now()-interval '1 day' where stall_id=$1",
+      [stall],
+    );
     await db.query("select public._settle_stall_sales($1)", [stall]);
-    const man = (await db.query<{ arrears_minor: string }>("select arrears_minor from public.stall_salesmen where stall_id=$1", [stall])).rows[0]!;
+    const man = (
+      await db.query<{ arrears_minor: string }>(
+        "select arrears_minor from public.stall_salesmen where stall_id=$1",
+        [stall],
+      )
+    ).rows[0]!;
     expect(Number(man.arrears_minor)).toBe(50000);
 
     await db.query("update public.player_stalls set takings_minor=60000 where id=$1", [stall]);
     await db.query("select public._settle_stall_sales($1)", [stall]);
-    const cleared = (await db.query<{ arrears_minor: string }>("select arrears_minor from public.stall_salesmen where stall_id=$1", [stall])).rows[0]!;
+    const cleared = (
+      await db.query<{ arrears_minor: string }>(
+        "select arrears_minor from public.stall_salesmen where stall_id=$1",
+        [stall],
+      )
+    ).rows[0]!;
     expect(Number(cleared.arrears_minor)).toBe(0);
   });
 
   it("withdraws takings into the wallet and refuses to overdraw", async () => {
-    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [uid]);
+    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [
+      uid,
+    ]);
     await db.query("update public.player_stalls set takings_minor=5000 where id=$1", [stall]);
     await db.query("update public.player_stalls set sales_settled_at=now() where id=$1", [stall]);
-    const before = await scalar<number>("select balance from public.wallets where user_id=$1", [uid]);
+    const before = await scalar<number>("select balance from public.wallets where user_id=$1", [
+      uid,
+    ]);
     await denied(
       () => db.query("select public.withdraw_stall_takings(9000, gen_random_uuid())"),
       "INSUFFICIENT_TAKINGS",
     );
     await db.query("select public.withdraw_stall_takings(2000, gen_random_uuid())");
-    expect(await scalar<number>("select balance from public.wallets where user_id=$1", [uid])).toBe(before + 2000);
-    expect(await scalar<number>("select takings_minor from public.player_stalls where id=$1", [stall])).toBe(3000);
+    expect(await scalar<number>("select balance from public.wallets where user_id=$1", [uid])).toBe(
+      before + 2000,
+    );
+    expect(
+      await scalar<number>("select takings_minor from public.player_stalls where id=$1", [stall]),
+    ).toBe(3000);
   });
 
   it("allows at most two salesmen per stall", async () => {
-    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [uid]);
+    const stall = await scalar<string>("select id from public.player_stalls where user_id=$1", [
+      uid,
+    ]);
     await db.query("delete from public.stall_salesmen where stall_id=$1", [stall]);
     await db.query("select public.hire_stall_salesman('Ada Ngozi')");
     await db.query("select public.hire_stall_salesman('Bola Hassan')");
-    await denied(() => db.query("select public.hire_stall_salesman('Chidi Eze')"), "SALESMAN_LIMIT");
+    await denied(
+      () => db.query("select public.hire_stall_salesman('Chidi Eze')"),
+      "SALESMAN_LIMIT",
+    );
   });
 });

@@ -24,8 +24,11 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ select: async () => ({ data: [], error: null }) }), rpc: vi.fn() },
 }));
 vi.mock("sonner", () => ({ toast: { error: api.error, success: api.success } }));
-vi.mock("@/components/game/StallIncomePanel", () => ({
-  StallIncomePanel: () => <div>Passive income</div>,
+vi.mock("@/components/game/phone/StallManagerPanel", () => ({
+  StallManagerPanel: () => <div>Stall manager</div>,
+}));
+vi.mock("@/components/game/phone/StallSupplyPanel", () => ({
+  StallSupplyPanel: () => <div>Stock suppliers</div>,
 }));
 vi.mock("@/components/game/phone/PublicStallDirectory", () => ({
   PublicStallDirectory: () => <div>Player stalls</div>,
