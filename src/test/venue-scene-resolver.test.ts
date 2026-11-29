@@ -73,6 +73,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("sports-ground", venue)).toBe("sportsGround");
   });
 
+  it("opens Fish Market in its distinct trading hall scene", () => {
+    const venue = getLocationVenueDesign("fish-market", "Fish Market");
+    expect(resolveVenueScene("fish-market", venue)).toBe("fishMarket");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");

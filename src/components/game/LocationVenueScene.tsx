@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
 const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
@@ -604,6 +605,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fishMarket" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the Fish Market"
+              detail="Preparing the courtyard…"
+            />
+          }
+        >
+          <FishMarketVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );
