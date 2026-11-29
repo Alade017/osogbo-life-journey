@@ -34,16 +34,6 @@ const placeSeed = [
     true,
   ],
   [
-    "ataoja",
-    "ataoja-palace",
-    "Ataoja Palace",
-    "services",
-    475,
-    170,
-    "TripTap: palace on Ilesha Road",
-    true,
-  ],
-  [
     "oke-baale",
     "oke-baale-local-government-hq",
     "Oke-Baale Local Government Headquarters",

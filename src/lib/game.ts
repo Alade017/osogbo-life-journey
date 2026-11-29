@@ -8,6 +8,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
@@ -313,8 +314,12 @@ export const q = {
       queryKey: ["locations"],
       staleTime: 5 * 60_000,
       queryFn: async () =>
-        unwrap(
-          await supabase.from("locations").select("*").eq("is_active", true).order("sort_order"),
+        (
+          unwrap(
+            await supabase.from("locations").select("*").eq("is_active", true).order("sort_order"),
+          ) ?? []
+        ).map((location) =>
+          location.slug === veterinaryClinic.slug ? { ...location, ...veterinaryClinic } : location,
         ),
     }),
   mapLocations: (bounds?: MapLocationBounds) =>

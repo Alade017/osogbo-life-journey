@@ -56,13 +56,29 @@ describe("location venue scene", () => {
     vi.useRealTimers();
   });
 
+  it("opens the dedicated veterinary clinic even with a saved hospital name", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    render(
+      <QueryClientProvider client={client}>
+        <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Enter clinic" })).toBeEnabled();
+    expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
 
     expect(screen.getByText("Opening the venue")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("status").filter((node) => node.textContent?.includes("Opening the venue")),
+      screen
+        .getAllByRole("status")
+        .filter((node) => node.textContent?.includes("Opening the venue")),
     ).toHaveLength(1);
 
     act(() => {
@@ -496,6 +512,8 @@ describe("venue scene transitions", () => {
 function render(ui: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return renderUi(ui, {
-    wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
   });
 }

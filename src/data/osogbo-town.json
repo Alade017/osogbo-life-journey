@@ -1988,23 +1988,6 @@
       "availabilityReason": "Map landmark linked to an existing game destination."
     },
     {
-      "id": "ataoja-palace",
-      "label": "Ataoja Palace",
-      "category": "services",
-      "districtId": "ataoja",
-      "locationSlug": "government-area",
-      "x": 3201,
-      "y": 745,
-      "verify": false,
-      "grid": {
-        "x": 29,
-        "z": 10
-      },
-      "actions": [],
-      "mapObjectType": "landmark",
-      "availabilityReason": "Map landmark linked to an existing game destination."
-    },
-    {
       "id": "oke-baale-local-government-hq",
       "label": "Oke-Baale Local Government HQ",
       "category": "services",
@@ -2017,6 +2000,24 @@
         "x": 2,
         "z": 21
       },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
+      "id": "state-hospital",
+      "label": "Osun Specialist Hospital",
+      "category": "health",
+      "districtId": "oke-baale",
+      "locationSlug": "state-hospital",
+      "x": 363,
+      "y": 1570,
+      "verify": false,
+      "grid": {
+        "x": 4,
+        "z": 21
+      },
+      "neighborhoodAnchor": false,
       "actions": [],
       "mapObjectType": "landmark",
       "availabilityReason": "Map landmark linked to an existing game destination."
@@ -2171,7 +2172,7 @@
     },
     {
       "id": "general-hospital",
-      "label": "General Hospital",
+      "label": "Osun Veterinary Clinic",
       "category": "health",
       "districtId": "river-quarter",
       "locationSlug": "general-hospital",

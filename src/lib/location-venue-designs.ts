@@ -1,3 +1,6 @@
+import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
 import type { BankInteriorVariant } from "@/game/bank-interiors";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
@@ -530,6 +533,40 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
+  stadium: {
+    name: "Osogbo Township Stadium",
+    description:
+      "A terracotta and timber stadium with a football pitch, athletics track, covered grandstand and changing rooms.",
+    floorColor: "#b7a183",
+    wallColor: "#e8cda8",
+    accentColor: "#28644e",
+    fixtures: [
+      fixture(
+        "stadium-pitch",
+        "Football pitch",
+        "The football field inside the six-lane track.",
+        "display",
+        0,
+        1,
+      ),
+      fixture(
+        "stadium-stands",
+        "Grandstand",
+        "Covered spectator seating reached by stairs.",
+        "seat",
+        -2.7,
+        -1.8,
+      ),
+      fixture(
+        "stadium-tunnel",
+        "Players’ tunnel",
+        "The passage linking the changing rooms and pitch.",
+        "display",
+        2.7,
+        -1.8,
+      ),
+    ],
+  },
   "sports-ground": {
     name: "Sports pavilion",
     description: "A small pavilion opening onto a marked practice area.",
@@ -593,6 +630,52 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         -0.6,
       ),
     ],
+  },
+  [veterinaryClinic.slug]: {
+    name: veterinaryClinic.name,
+    description: veterinaryClinic.description,
+    floorColor: "#cdd9d0",
+    wallColor: "#e7eee8",
+    accentColor: "#3f7961",
+    fixtures: [
+      fixture(
+        "vet-reception",
+        "Reception",
+        "The clinic’s arrival and check-in area.",
+        "counter",
+        0,
+        -2,
+      ),
+      fixture(
+        "vet-waiting",
+        "Waiting area",
+        "A seating area for visitors and their pets.",
+        "bench",
+        -2.5,
+        1.2,
+      ),
+      fixture(
+        "vet-exam",
+        "Examination room",
+        "A room for veterinary consultations.",
+        "display",
+        2.5,
+        0,
+      ),
+    ],
+  },
+  [specialistHospital.slug]: {
+    scene: "healthcare",
+    sceneSize: { width: hospital.width, depth: hospital.depth },
+    name: specialistHospital.name,
+    description:
+      "A two-storey hospital with emergency care, diagnostics, wards and consultation rooms.",
+    floorColor: "#d3c4ac",
+    wallColor: "#ddc9a9",
+    accentColor: "#76a5aa",
+    fixtures: [...hospitalRooms[0], ...hospitalRooms[1]].map((room) =>
+      fixture(room.id, room.label, hospitalRoomNotes[room.use], "display", ...room.point),
+    ),
   },
   "sunrise-health-post": {
     scene: "healthcare",
@@ -1041,16 +1124,12 @@ const fallbackVenue: LocationVenueDesign = {
 };
 
 export function getLocationVenueDesign(slug: string, locationName: string): LocationVenueDesign {
-  const design: LocationVenueDesign =
-    venues[slug] ??
-    (["state-hospital", "general-hospital"].includes(slug)
-      ? Object.assign({}, venues["sunrise-health-post"], { name: locationName })
-      : fallbackVenue);
+  const design = venues[slug] ?? fallbackVenue;
   return design === fallbackVenue ? { ...fallbackVenue, name: locationName } : design;
 }
 
 export function hasLocationVenueDesign(slug: string) {
-  return Object.hasOwn(venues, slug) || ["state-hospital", "general-hospital"].includes(slug);
+  return Object.hasOwn(venues, slug);
 }
 
 /**
