@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocationVenueScene } from "@/components/game/LocationVenueScene";
@@ -54,12 +55,18 @@ describe("location venue scene", () => {
     vi.useRealTimers();
   });
 
-  it("shows the veterinary clinic arrival card even with a saved hospital name", () => {
+  it("opens the dedicated veterinary clinic even with a saved hospital name", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
     render(
-      <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />,
+      <QueryClientProvider client={client}>
+        <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />
+      </QueryClientProvider>,
     );
-    expect(screen.getByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
-    expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Enter clinic" })).toBeEnabled();
+    expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {

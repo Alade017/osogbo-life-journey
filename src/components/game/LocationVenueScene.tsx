@@ -44,6 +44,7 @@ const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
 const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
 const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
 const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
+const VeterinaryClinicVenue = lazy(venueSceneLoaders.veterinaryClinic);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
@@ -554,19 +555,6 @@ export function LocationVenueScene(props: {
   onOpenEvents?: () => void;
   onOpenActivities?: () => void;
 }) {
-  if (props.slug === veterinaryClinic.slug) {
-    return (
-      <section
-        className="destination-venue-root grid place-items-center"
-        aria-label={veterinaryClinic.name}
-      >
-        <div className="game-panel mx-4 max-w-sm space-y-1 p-5">
-          <h2 className="font-bold">{veterinaryClinic.name}</h2>
-          <p className="text-sm text-muted-foreground">The clinic scene is in development.</p>
-        </div>
-      </section>
-    );
-  }
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
   const sceneIdentity = getVenueSceneIdentity({
@@ -795,6 +783,18 @@ export function LocationVenueScene(props: {
     );
   }
 
+  if (sceneKind === "veterinaryClinic") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={veterinaryClinic.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Veterinary Clinic" />}>
+          <VeterinaryClinicVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
   if (sceneKind === "clinic") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
