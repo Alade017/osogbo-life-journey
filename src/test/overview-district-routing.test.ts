@@ -26,6 +26,14 @@ describe("replacement overview routing", () => {
       "ota-efun-testing-ground",
     );
   });
+  it("labels the veterinary clinic without changing the existing destination", () => {
+    const id = "general-hospital";
+    expect(overviewLandmarks.find((place) => place.id === id)?.label).toBe(
+      "Osun Veterinary Clinic",
+    );
+    expect(MAP_LANDMARK_LOCATION_SLUG[id]).toBe(id);
+    expect(layout.places.find((place) => place.placeId === id)?.profile).toBe("clinic");
+  });
   it("retains all catalog gameplay IDs without duplicates", () => {
     expect(overviewLandmarks.map((p) => p.id).sort()).toEqual(
       catalog.places.map((p) => p.id).sort(),

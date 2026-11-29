@@ -1,3 +1,4 @@
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
@@ -553,6 +554,19 @@ export function LocationVenueScene(props: {
   onOpenEvents?: () => void;
   onOpenActivities?: () => void;
 }) {
+  if (props.slug === veterinaryClinic.slug) {
+    return (
+      <section
+        className="destination-venue-root grid place-items-center"
+        aria-label={veterinaryClinic.name}
+      >
+        <div className="game-panel mx-4 max-w-sm space-y-1 p-5">
+          <h2 className="font-bold">{veterinaryClinic.name}</h2>
+          <p className="text-sm text-muted-foreground">The clinic scene is in development.</p>
+        </div>
+      </section>
+    );
+  }
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
   const sceneIdentity = getVenueSceneIdentity({

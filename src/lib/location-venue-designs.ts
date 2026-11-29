@@ -1,3 +1,4 @@
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
 import type { BankInteriorVariant } from "@/game/bank-interiors";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
@@ -628,6 +629,39 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
+  [veterinaryClinic.slug]: {
+    name: veterinaryClinic.name,
+    description: veterinaryClinic.description,
+    floorColor: "#cdd9d0",
+    wallColor: "#e7eee8",
+    accentColor: "#3f7961",
+    fixtures: [
+      fixture(
+        "vet-reception",
+        "Reception",
+        "The clinic’s arrival and check-in area.",
+        "counter",
+        0,
+        -2,
+      ),
+      fixture(
+        "vet-waiting",
+        "Waiting area",
+        "A seating area for visitors and their pets.",
+        "bench",
+        -2.5,
+        1.2,
+      ),
+      fixture(
+        "vet-exam",
+        "Examination room",
+        "A room for veterinary consultations.",
+        "display",
+        2.5,
+        0,
+      ),
+    ],
+  },
   "sunrise-health-post": {
     scene: "healthcare",
     sceneSize: { width: 12, depth: 9 },
@@ -1077,14 +1111,14 @@ const fallbackVenue: LocationVenueDesign = {
 export function getLocationVenueDesign(slug: string, locationName: string): LocationVenueDesign {
   const design: LocationVenueDesign =
     venues[slug] ??
-    (["state-hospital", "general-hospital"].includes(slug)
+    (slug === "state-hospital"
       ? Object.assign({}, venues["sunrise-health-post"], { name: locationName })
       : fallbackVenue);
   return design === fallbackVenue ? { ...fallbackVenue, name: locationName } : design;
 }
 
 export function hasLocationVenueDesign(slug: string) {
-  return Object.hasOwn(venues, slug) || ["state-hospital", "general-hospital"].includes(slug);
+  return Object.hasOwn(venues, slug) || slug === "state-hospital";
 }
 
 /**

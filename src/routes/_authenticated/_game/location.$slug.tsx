@@ -1,3 +1,4 @@
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -157,10 +158,11 @@ function LocationPage() {
             : current,
         );
       }
+      const destinationName = slug === veterinaryClinic.slug ? veterinaryClinic.name : r.location;
       toast.success(
         r.first_visit
-          ? `Arrived in ${r.location} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`
-          : `Arrived in ${r.location} · ${r.mode} · −${formatNaira(r.fare)}`,
+          ? `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`
+          : `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)}`,
       );
     },
     onError: (error) => dispatchTravel({ type: "fail", message: error.message }),

@@ -54,6 +54,14 @@ describe("location venue scene", () => {
     vi.useRealTimers();
   });
 
+  it("shows the veterinary clinic arrival card even with a saved hospital name", () => {
+    render(
+      <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />,
+    );
+    expect(screen.getByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
+    expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

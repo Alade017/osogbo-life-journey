@@ -420,7 +420,7 @@
     },
     {
       "id": "general-hospital",
-      "label": "General Hospital",
+      "label": "Osun Veterinary Clinic",
       "districtId": "riverside",
       "legacyDistrictId": "river-quarter",
       "category": "health"
