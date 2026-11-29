@@ -52,6 +52,7 @@ beforeAll(async () => {
     "supabase/migrations/20261129170345_stall_suppliers_and_bulk_supply.sql",
     "supabase/migrations/20261129175251_stall_sales_salesmen_takings.sql",
     "supabase/migrations/20261129190543_stall_categories_six_short_labels.sql",
+    "supabase/migrations/20261129192833_stall_depot_map_locations.sql",
   ])
     await db.exec(readFileSync(file, "utf8"));
 
@@ -113,7 +114,7 @@ describe("stall supply: individual and bulk buying", () => {
     );
     const phone = await scalar<string>("select id from public.inventory_items where slug='phone'");
     await db.query(
-      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-electronics-depot') where user_id=$1",
       [uid],
     );
     await denied(
@@ -139,7 +140,7 @@ describe("stall supply: individual and bulk buying", () => {
     );
     const phone = await scalar<string>("select id from public.inventory_items where slug='phone'");
     await db.query(
-      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-electronics-depot') where user_id=$1",
       [uid],
     );
     await db.query("select public.buy_stall_supply($1,$2,'bulk',30,gen_random_uuid())", [
@@ -168,7 +169,7 @@ describe("stall supply: individual and bulk buying", () => {
       "select id from public.inventory_items where slug='water_bottle'",
     );
     await db.query(
-      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-drinks-depot') where user_id=$1",
       [uid],
     );
     const request = "44444444-4444-4444-8444-444444444444";
@@ -249,7 +250,7 @@ describe("stall sales, salesmen, takings and hours", () => {
       [stall],
     );
     await db.query(
-      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba') where user_id=$1",
+      "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-electronics-depot') where user_id=$1",
       [rival],
     );
     await asUser(rival);
