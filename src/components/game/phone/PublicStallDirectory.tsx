@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatNaira, q } from "@/lib/game";
+import { Button } from "@/components/ui/button";
+import { purchaseTotal } from "@/lib/economy-service";
 import { getPublicStalls, publicStallKey, type PublicStall } from "@/lib/public-stall-service";
 import {
   getPublicStallStock,
@@ -12,9 +14,11 @@ import {
 
 export function PublicStallDirectory({ accountId }: { accountId: string }) {
   const queryClient = useQueryClient();
+  const uid = useId();
+  const buying = useRef(false);
   const [category, setCategory] = useState<PublicStallCategory | null>(null);
   const [stockStall, setStockStall] = useState<PublicStall | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const [visible, setVisible] = useState(
     () => typeof document === "undefined" || document.visibilityState !== "hidden",
@@ -47,11 +51,16 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
     enabled: !!stockStall && online && visible,
     retry: false,
   });
+  const wallet = useQuery({ ...q.wallet(), enabled: !!stockStall && online && visible });
   const purchase = useMutation({
-    mutationFn: purchasePlayerStallItem,
-    onSuccess: async (receipt) => {
+    mutationFn: ({
+      stallId: _stallId,
+      ...input
+    }: Parameters<typeof purchasePlayerStallItem>[0] & { stallId: string }) =>
+      purchasePlayerStallItem(input),
+    onSuccess: async (receipt, { stallId }) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["publicStallStock", stockStall?.id] }),
+        queryClient.invalidateQueries({ queryKey: ["publicStallStock", stallId] }),
         queryClient.invalidateQueries({ queryKey: q.wallet().queryKey }),
         queryClient.invalidateQueries({ queryKey: q.inventory().queryKey }),
         queryClient.invalidateQueries({ queryKey: ["transactions"] }),
@@ -61,6 +70,9 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
       );
     },
     onError: (error: Error) => toast.error(error.message.replaceAll("_", " ")),
+    onSettled: () => {
+      buying.current = false;
+    },
   });
   const rows = listing.data?.pages.flatMap((page) => page.items) ?? [];
   return (
@@ -192,8 +204,38 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
                 {!stock.isPending && !stock.isError && stock.data?.length === 0 && (
                   <p role="status">This stall has no stock available right now.</p>
                 )}
+                {wallet.isError && (
+                  <div role="alert" className="flex flex-wrap items-center gap-2 text-xs">
+                    Wallet could not load.
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void wallet.refetch()}
+                    >
+                      Reload wallet
+                    </Button>
+                  </div>
+                )}
+                {purchase.isError && purchase.variables?.stallId === row.id && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {purchase.error.message.replaceAll("_", " ")}
+                  </p>
+                )}
                 {stock.data?.map((item) => {
-                  const quantity = quantities[item.id] ?? 1;
+                  const quantity = Number(quantities[item.id] ?? 1);
+                  const max = Math.min(20, item.quantity);
+                  const quote = purchaseTotal(item.priceMinor, quantity, wallet.data?.balance ?? 0);
+                  const issue = !online
+                    ? "Connect to buy."
+                    : max < 1
+                      ? "Sold out."
+                      : !wallet.data
+                        ? "Cash balance is unavailable."
+                        : !Number.isSafeInteger(quantity) || quantity < 1 || quantity > max
+                          ? `Choose a whole quantity from 1 to ${max}.`
+                          : quote.error;
+                  const hintId = `${uid}-${item.id}-issue`;
                   return (
                     <div
                       className="flex min-w-0 flex-wrap items-center justify-between gap-2"
@@ -205,39 +247,54 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
                           {formatNaira(item.priceMinor)} · {item.quantity} available
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <input
                           aria-label={`Quantity of ${item.name}`}
+                          aria-describedby={issue ? hintId : undefined}
                           type="number"
+                          inputMode="numeric"
                           min={1}
-                          max={Math.min(20, item.quantity)}
-                          value={quantity}
+                          max={max}
+                          step={1}
+                          disabled={!online || max < 1 || purchase.isPending}
+                          value={quantities[item.id] ?? 1}
                           onChange={(event) =>
                             setQuantities((current) => ({
                               ...current,
-                              [item.id]: Math.max(
-                                1,
-                                Math.min(20, item.quantity, Number(event.target.value)),
-                              ),
+                              [item.id]: event.target.value,
                             }))
                           }
-                          className="w-14 rounded border bg-background px-2 py-1 text-xs"
+                          className="h-11 w-14 rounded-lg border border-border bg-background px-2 text-sm"
                         />
-                        <button
+                        <span className="text-xs tabular-nums">
+                          Total <strong>{quote.total ? formatNaira(quote.total) : "—"}</strong>
+                        </span>
+                        <Button
                           type="button"
-                          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                          disabled={!online || purchase.isPending || quantity > item.quantity}
-                          onClick={() =>
+                          size="sm"
+                          disabled={!!issue || purchase.isPending}
+                          aria-describedby={issue ? hintId : undefined}
+                          onClick={() => {
+                            if (issue || buying.current) return;
+                            buying.current = true;
                             purchase.mutate({
+                              stallId: row.id,
                               stallItemId: item.id,
                               quantity,
                               requestId: crypto.randomUUID(),
-                            })
-                          }
+                            });
+                          }}
                         >
-                          Buy
-                        </button>
+                          {purchase.isPending && purchase.variables?.stallItemId === item.id
+                            ? "Buying…"
+                            : "Buy"}
+                        </Button>
                       </div>
+                      {issue && (
+                        <p id={hintId} className="basis-full text-xs text-muted-foreground">
+                          {issue}
+                        </p>
+                      )}
                     </div>
                   );
                 })}

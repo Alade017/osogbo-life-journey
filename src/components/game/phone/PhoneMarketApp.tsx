@@ -1,11 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Store, ShoppingBag, Sparkles, Check, Package, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
-import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
-import { useWorldClock } from "@/hooks/use-world-clock";
+import { formatNaira, q } from "@/lib/game";
+import { ShopCatalogue } from "@/components/game/ShopCatalogue";
 import { StallIncomePanel } from "@/components/game/StallIncomePanel";
 import { stallIncomeKey } from "@/lib/stall-income-service";
 import { PublicStallDirectory } from "./PublicStallDirectory";
@@ -49,13 +48,8 @@ export function PhoneMarketApp() {
 function MarketAppContent({ characterId }: { characterId: string }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"stalls" | "shops" | "players">("stalls");
-  const [shopsOpen, setShopsOpen] = useState(false);
   const { data: character } = useQuery(q.character());
-  const { data: wallet } = useQuery(q.wallet());
   const { data: inventory } = useQuery(q.inventory());
-  const { data: shopItems, isLoading: shopsLoading } = useQuery(q.shopItems());
-  const { data: locations } = useQuery(q.locations());
-  const { data: worldTime } = useWorldClock();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
 
   const stallQuery = useQuery({
@@ -161,31 +155,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
     },
     onError: (err) => toast.error(marketStallErrorMessage(err)),
   });
-  // Shop purchase and sell
-  const purchase = useGameAction(rpc.purchaseShopItem, {
-    onSuccess: () => toast.success("Item purchased successfully."),
-  });
-  const sell = useGameAction(rpc.sellInventoryItem, {
-    onSuccess: () => toast.success("Item sold. Cash added to your wallet."),
-  });
-
-  const currentLocation = locations?.find((loc) => loc.id === character?.current_location_id);
-  const currentShops = useMemo(
-    () =>
-      shopItems?.filter(
-        (offer) =>
-          !!offer.shop &&
-          (!currentLocation || offer.shop.location_id === currentLocation.id) &&
-          shopIsOpen(
-            offer.shop.is_open,
-            offer.shop.opening_hour,
-            offer.shop.closing_hour,
-            worldTime?.hour ?? 12,
-          ),
-      ) ?? [],
-    [shopItems, currentLocation, worldTime?.hour],
-  );
-
   return (
     <div className="phone-sub-app market-app" role="region" aria-label="Market and Stall Rental">
       <div className="phone-sub-header">
@@ -212,10 +181,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
             type="button"
             aria-pressed={tab === "shops"}
             className={tab === "shops" ? "is-active" : ""}
-            onClick={() => {
-              setTab("shops");
-              setShopsOpen(false);
-            }}
+            onClick={() => setTab("shops")}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span>City Shops</span>
@@ -233,11 +199,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
       </div>
 
       <div className="phone-sub-content">
-        {tab === "shops" && !shopsOpen && (
-          <p className="market-interaction-tip">
-            Choose a city shop to browse available goods and prices.
-          </p>
-        )}
         {tab === "players" ? (
           character?.user_id ? (
             <PublicStallDirectory key={character.user_id} accountId={character.user_id} />
@@ -796,191 +757,9 @@ function MarketAppContent({ characterId }: { characterId: string }) {
               </div>
             </div>
           </div>
-        ) : shopsOpen ? (
-          <div className="market-app-section space-y-4 p-3">
-            <button type="button" className="market-app-back" onClick={() => setShopsOpen(false)}>
-              ← Back to Market
-            </button>
-            <p className="market-interaction-tip">
-              Choose a quantity, then review the total before buying.
-            </p>
-            <div className="market-app-shop-summary flex items-center justify-between text-xs px-1">
-              <span className="font-semibold text-muted-foreground">
-                Wallet Cash:{" "}
-                <strong className="text-foreground">{formatNaira(wallet?.balance)}</strong>
-              </span>
-              <span>{currentLocation?.name ?? "Osogbo District"}</span>
-            </div>
-
-            {currentShops.length > 0 ? (
-              <div className="space-y-3">
-                {currentShops.map((offer) => {
-                  const item = offer.item;
-                  const unitPrice = offer.buy_price ?? item?.buy_price ?? 0;
-                  const minimumQuantity = offer.minimum_quantity ?? 1;
-                  const quantity = quantities[offer.id] ?? minimumQuantity;
-                  const quote = purchaseTotal(unitPrice, quantity, wallet?.balance ?? 0);
-                  const canBuy =
-                    item &&
-                    unitPrice > 0 &&
-                    quantity >= minimumQuantity &&
-                    (offer.stock === null || offer.stock >= quantity) &&
-                    !quote.error;
-                  const purchaseIssue =
-                    !item || unitPrice <= 0
-                      ? "This item is not available for purchase."
-                      : offer.stock !== null && offer.stock < quantity
-                        ? "Not enough stock for the selected quantity."
-                        : quote.error;
-
-                  return (
-                    <div
-                      key={offer.id}
-                      className="phone-card market-app-product market-app-offer p-3"
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <span className="p-2 rounded-lg bg-primary/10 text-primary flex-none">
-                          <ShoppingBag className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h4 className="font-bold text-sm">{item?.name ?? "Market Goods"}</h4>
-                          <p className="text-xs text-muted-foreground">{item?.description}</p>
-                          <span className="text-xs font-bold text-primary mt-1 block">
-                            {formatNaira(unitPrice)} each
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="market-app-purchase-row flex items-center justify-between gap-2 pt-1 border-t border-border/40">
-                        <div className="flex items-center gap-2">
-                          <label
-                            htmlFor={`market-quantity-${offer.id}`}
-                            className="text-xs text-muted-foreground"
-                          >
-                            Qty:
-                          </label>
-                          <input
-                            id={`market-quantity-${offer.id}`}
-                            aria-describedby={
-                              purchaseIssue ? `market-purchase-issue-${offer.id}` : undefined
-                            }
-                            type="number"
-                            min={minimumQuantity}
-                            max={item?.stackable ? item.max_stack : 1}
-                            value={quantity}
-                            onChange={(e) =>
-                              setQuantities((old) => ({
-                                ...old,
-                                [offer.id]: Math.max(minimumQuantity, Number(e.target.value)),
-                              }))
-                            }
-                            className="w-14 px-2 py-1 text-xs rounded border border-border bg-background"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="market-app-purchase-total text-xs font-bold"
-                            aria-label={`Total: ${formatNaira(quote.total)}`}
-                          >
-                            {formatNaira(quote.total)}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={!canBuy || purchase.isPending}
-                            aria-describedby={
-                              purchaseIssue ? `market-purchase-issue-${offer.id}` : undefined
-                            }
-                            onClick={() =>
-                              purchase.mutate({
-                                shopItemId: offer.id,
-                                quantity,
-                                requestId: crypto.randomUUID(),
-                              })
-                            }
-                            className="market-app-buy text-xs font-bold px-3 py-1.5 rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
-                          >
-                            Buy
-                          </button>
-                        </div>
-                      </div>
-                      {purchaseIssue && (
-                        <p
-                          id={`market-purchase-issue-${offer.id}`}
-                          className="market-app-purchase-hint text-xs text-muted-foreground"
-                        >
-                          {purchaseIssue}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="phone-empty-state">
-                <Store className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="font-bold text-sm">No shops currently open in this district</p>
-                <small className="text-xs text-muted-foreground">
-                  Visit Oja-Oba Market, Sabo, or Osun Mall to browse city store inventory.
-                </small>
-              </div>
-            )}
-
-            {/* Inventory Selling Section */}
-            {inventory && inventory.length > 0 && (
-              <div className="pt-2 border-t border-border/50">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-                  Sell Carried Items
-                </h4>
-                <div className="space-y-2">
-                  {inventory
-                    .filter((entry) => entry.item?.sellable)
-                    .map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="phone-card market-app-product flex items-center justify-between p-2.5"
-                      >
-                        <div className="min-w-0">
-                          <span className="font-bold text-xs block truncate">
-                            {entry.item?.name}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground">
-                            {entry.quantity} in bag · {formatNaira(entry.item?.sell_price ?? 0)}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={sell.isPending}
-                          onClick={() => {
-                            const firstShop = currentShops[0]?.shop_id;
-                            if (firstShop) {
-                              sell.mutate({
-                                shopId: firstShop,
-                                inventoryId: entry.id,
-                                quantity: 1,
-                              });
-                            } else {
-                              toast.info("Visit a local market shop to sell your items.");
-                            }
-                          }}
-                          className="text-xs font-bold px-2.5 py-1 rounded bg-leaf text-foreground border border-border"
-                        >
-                          Sell 1
-                        </button>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-          </div>
         ) : (
           <div className="market-app-section p-3">
-            <button
-              type="button"
-              className="market-app-shop-link"
-              onClick={() => setShopsOpen(true)}
-            >
-              Go to City Shops <span aria-hidden="true">→</span>
-            </button>
+            <ShopCatalogue compact />
           </div>
         )}
       </div>

@@ -35,7 +35,13 @@ const row = {
   goods: "Handmade beads",
   category: "crafts",
 };
-const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+const client = () => {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: Infinity } },
+  });
+  qc.setQueryData(["wallet"], { balance: 10000 });
+  return qc;
+};
 const wrap = (id = a, c = client()) => (
   <QueryClientProvider client={c}>
     <PublicStallDirectory key={id} accountId={id} />
@@ -146,4 +152,19 @@ it("loads public stock and purchases without exposing owner controls", async () 
       requestId: expect.any(String),
     });
   });
+});
+
+it("shows the total and blocks fractional quantities and orders above the wallet balance", async () => {
+  const c = client();
+  c.setQueryData(["wallet"], { balance: 800 });
+  render(wrap(a, c));
+  await screen.findByText("Bisi's beads");
+  fireEvent.click(screen.getByRole("button", { name: "View stock" }));
+  const quantity = await screen.findByRole("spinbutton", { name: "Quantity of Beaded bracelet" });
+  fireEvent.change(quantity, { target: { value: "1.5" } });
+  expect(screen.getByRole("button", { name: "Buy" })).toBeDisabled();
+  fireEvent.change(quantity, { target: { value: "2" } });
+  expect(screen.getByText("₦1,000", { exact: true })).toBeInTheDocument();
+  expect(screen.getByText("You do not have enough cash.")).toBeInTheDocument();
+  expect(purchasePlayerStallItem).not.toHaveBeenCalled();
 });

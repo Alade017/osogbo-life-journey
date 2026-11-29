@@ -328,7 +328,7 @@ export function OsunMallVenue({
           <DialogTitle>Osun Mall Supermarket</DialogTitle>
           <DialogDescription>Browse available stock at the supermarket.</DialogDescription>
           <Suspense fallback={<p role="status">Loading shop offers…</p>}>
-            <SupermarketCatalog shopSlug="osun-mall-wholesale" />
+            <SupermarketCatalog embedded shopSlug="osun-mall-wholesale" />
           </Suspense>
         </DialogContent>
       </Dialog>

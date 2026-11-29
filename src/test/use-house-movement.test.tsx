@@ -40,3 +40,26 @@ it("ignores a corrupted saved value and uses the default spot", () => {
   const { result } = renderHook(() => useHouseMovement("house-a", initial));
   expect(result.current.position).toEqual(initial);
 });
+
+it("restores a settled upstairs position without saving a later door animation", () => {
+  const bounds = { width: 8, depth: 8, upstairs: true };
+  const first = renderHook(() => useHouseMovement("duplex", initial, bounds));
+  act(() => first.result.current.place([1.5, 0.06, -2], { floor: 1 }));
+  act(() => first.result.current.place([0, 0.06, -5], { temporary: true }));
+  first.unmount();
+
+  const reloaded = renderHook(() => useHouseMovement("duplex", initial, bounds));
+  expect(reloaded.result.current.floor).toBe(1);
+  expect(reloaded.result.current.position).toEqual([1.5, 0.06, -2]);
+});
+
+it("rejects old saved positions beyond the entrance or in mid-stair", () => {
+  const bounds = { width: 8, depth: 8, upstairs: true };
+  window.sessionStorage.setItem("osun:house:position:outside", "[0,0.06,-5]");
+  window.sessionStorage.setItem("osun:house:position:stairs", "[0,1.5,-2]");
+  for (const key of ["outside", "stairs"]) {
+    const { result } = renderHook(() => useHouseMovement(key, initial, bounds));
+    expect(result.current.position).toEqual(initial);
+    expect(result.current.floor).toBe(0);
+  }
+});
