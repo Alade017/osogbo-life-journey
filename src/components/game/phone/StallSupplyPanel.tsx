@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { formatNaira, q } from "@/lib/game";
+import { formatNaira, q, rpc } from "@/lib/game";
+import { STALL_CATEGORY_OPTIONS, type StallCategory } from "@/lib/market-stall-service";
+import { TRAVEL_MODES, TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
+import { getMyStallOverview } from "@/lib/stall-supply-service";
 import {
   BULK_MAXIMUM,
   BULK_MINIMUM,
@@ -21,6 +24,15 @@ type Choice = { mode: SupplyMode; quantity: string };
 
 const suppliersKey = ["stallSuppliers"] as const;
 const marketStockKey = ["marketStock"] as const;
+const overviewKey = ["stallOverview"] as const;
+
+/** The player's depots for their stall category. Falls back to every depot when none sells that category. */
+async function loadDepots(category: StallCategory | null) {
+  if (!category) return { depots: await listStallSuppliers(null), matched: null };
+  const matched = await listStallSuppliers(category);
+  if (matched.length > 0) return { depots: matched, matched: true };
+  return { depots: await listStallSuppliers(null), matched: false };
+}
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
@@ -34,11 +46,32 @@ function rangeFor(mode: SupplyMode) {
 export function StallSupplyPanel() {
   const client = useQueryClient();
   const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [travelMode, setTravelMode] = useState<TravelMode>("danfo");
+  const overview = useQuery({
+    queryKey: overviewKey,
+    queryFn: getMyStallOverview,
+    retry: false,
+  });
+  const stallCategory = overview.data?.hasStall ? (overview.data.category as StallCategory) : null;
+  const stallLabel = STALL_CATEGORY_OPTIONS.find((option) => option.id === stallCategory)?.label;
   const suppliers = useQuery({
-    queryKey: suppliersKey,
-    queryFn: listStallSuppliers,
+    queryKey: [...suppliersKey, stallCategory ?? "all"],
+    queryFn: () => loadDepots(stallCategory),
+    enabled: !overview.isPending,
     refetchInterval: 60_000,
     retry: false,
+  });
+  const travel = useMutation({
+    mutationFn: ({ locationId, mode }: { locationId: string; mode: TravelMode }) =>
+      rpc.travelToLocation({ locationId, mode }),
+    onSuccess: async (result) => {
+      toast.success(`You are at ${result.location}. The trip cost ${formatNaira(result.fare)}.`);
+      await Promise.all([
+        client.invalidateQueries({ queryKey: suppliersKey }),
+        client.invalidateQueries({ queryKey: q.character().queryKey }),
+      ]);
+    },
+    onError: (error: Error) => toast.error(error.message || "You could not travel there."),
   });
   const market = useQuery({
     queryKey: marketStockKey,
@@ -71,11 +104,11 @@ export function StallSupplyPanel() {
   const setChoice = (key: string, next: Partial<Choice>, current: Choice) =>
     setChoices((prev) => ({ ...prev, [key]: { ...current, ...next } }));
 
-  if (suppliers.isPending) return <p role="status">Loading suppliers…</p>;
+  if (suppliers.isPending) return <p role="status">Loading depots…</p>;
   if (suppliers.isError)
     return (
       <div role="alert" className="phone-card space-y-2 p-3">
-        <p>Suppliers could not load.</p>
+        <p>Depots could not load.</p>
         <button type="button" onClick={() => void suppliers.refetch()}>
           Retry suppliers
         </button>
@@ -84,10 +117,33 @@ export function StallSupplyPanel() {
 
   return (
     <section aria-label="Stock suppliers" className="space-y-3">
-      <h3>Buy stock from suppliers</h3>
-      {suppliers.data.length === 0 && <p>No suppliers are trading right now.</p>}
+      <div>
+        <h3>Buy stock from depots</h3>
+        <p className="text-xs text-muted-foreground">
+          {suppliers.data.matched === true && stallLabel && `Depots that sell ${stallLabel}.`}
+          {suppliers.data.matched === false &&
+            stallLabel &&
+            `No depot sells ${stallLabel} yet. Showing every depot.`}
+          {suppliers.data.matched === null && "Every depot in town."}
+        </p>
+      </div>
+      <label className="flex items-center gap-2 text-xs">
+        Travel by{" "}
+        <select
+          aria-label="Travel mode to depot"
+          value={travelMode}
+          onChange={(event) => setTravelMode(event.target.value as TravelMode)}
+        >
+          {TRAVEL_MODES.map((mode) => (
+            <option key={mode} value={mode}>
+              {TRAVEL_MODE_DETAILS[mode].label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {suppliers.data.depots.length === 0 && <p>No depots are trading right now.</p>}
 
-      {suppliers.data.map((supplier) => (
+      {suppliers.data.depots.map((supplier) => (
         <div key={supplier.id} className="phone-card space-y-2 p-3">
           <p>
             <strong>{supplier.name}</strong>
@@ -97,6 +153,15 @@ export function StallSupplyPanel() {
               {supplier.atLocation ? "You are here" : "Travel here to buy"}
             </span>
           </p>
+          {!supplier.atLocation && (
+            <button
+              type="button"
+              disabled={travel.isPending}
+              onClick={() => travel.mutate({ locationId: supplier.locationId, mode: travelMode })}
+            >
+              {travel.isPending ? "Travelling…" : `Travel to ${supplier.name}`}
+            </button>
+          )}
           {supplier.goods.map((good) => {
             const key = `${supplier.id}:${good.itemId}`;
             const choice = choiceFor(supplier, good);

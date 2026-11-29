@@ -2,10 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { buy, listSuppliers, marketStock } = vi.hoisted(() => ({
+const { buy, listSuppliers, marketStock, overview, travel } = vi.hoisted(() => ({
   buy: vi.fn(),
   listSuppliers: vi.fn(),
   marketStock: vi.fn(),
+  overview: vi.fn(),
+  travel: vi.fn(),
 }));
 
 vi.mock("@/lib/game", () => ({
@@ -13,7 +15,9 @@ vi.mock("@/lib/game", () => ({
   q: {
     wallet: () => ({ queryKey: ["wallet"] }),
     inventory: () => ({ queryKey: ["inventory"] }),
+    character: () => ({ queryKey: ["character"] }),
   },
+  rpc: { travelToLocation: travel },
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/stall-supply-service", async (importOriginal) => {
@@ -23,6 +27,7 @@ vi.mock("@/lib/stall-supply-service", async (importOriginal) => {
     buyStallSupply: buy,
     listStallSuppliers: listSuppliers,
     getMyMarketStock: marketStock,
+    getMyStallOverview: overview,
   };
 });
 
@@ -69,6 +74,8 @@ function setup() {
 beforeEach(() => {
   vi.resetAllMocks();
   marketStock.mockResolvedValue({ stock: [], inTransit: [] });
+  overview.mockResolvedValue({ hasStall: false });
+  travel.mockResolvedValue({ location: "Oja-Oba", mode: "danfo", fare: 300 });
   buy.mockResolvedValue({ mode: "bulk", item: "Phone", quantity: 30, duplicate: false });
 });
 
@@ -120,6 +127,24 @@ describe("stock supplier panel", () => {
     expect(screen.getByRole("button", { name: "Buy in bulk" })).toBeDisabled();
     fireEvent.change(quantity, { target: { value: "0100" } });
     expect(quantity.value).toBe("100");
+  });
+
+  it("asks only for depots that sell the player's stall category", async () => {
+    overview.mockResolvedValue({ hasStall: true, category: "phones" });
+    listSuppliers.mockResolvedValue([supplier()]);
+    setup();
+    expect(await screen.findByText(/Depots that sell Electronics/)).toBeInTheDocument();
+    expect(listSuppliers).toHaveBeenCalledWith("phones");
+  });
+
+  it("travels to a depot the player is not at", async () => {
+    listSuppliers.mockResolvedValue([supplier({ atLocation: false })]);
+    setup();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Travel to Oja-Oba Electronics Depot" }),
+    );
+    await waitFor(() => expect(travel).toHaveBeenCalled());
+    expect(travel.mock.calls[0]?.[0]).toEqual({ locationId: "loc-1", mode: "danfo" });
   });
 
   it("blocks buying when the player is not at the supplier", async () => {

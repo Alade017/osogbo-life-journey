@@ -150,8 +150,9 @@ async function callRpc(name: string, args: Record<string, unknown>): Promise<unk
   return data;
 }
 
-export async function listStallSuppliers(): Promise<StallSupplier[]> {
-  return (await callRpc("list_stall_suppliers", { p_category: null })) as StallSupplier[];
+/** Depots that trade in one stall category, or every depot when no category is given. */
+export async function listStallSuppliers(category: string | null = null): Promise<StallSupplier[]> {
+  return (await callRpc("list_stall_suppliers", { p_category: category })) as StallSupplier[];
 }
 
 export async function getMyMarketStock(): Promise<MarketStock> {
