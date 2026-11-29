@@ -22,12 +22,29 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-function tick() {
-  now += 50;
+function runFrame(stamp: number) {
   const pending = [...frames.values()];
   frames.clear();
-  act(() => pending.forEach((f) => f(now)));
+  act(() => pending.forEach((f) => f(stamp)));
 }
+function tick() {
+  now += 50;
+  runFrame(now);
+}
+it("keeps the starting waypoint valid when the first frame predates the click", async () => {
+  now = 100;
+  const origin = [0, 0.06, 0] as [number, number, number];
+  const { result } = renderHook(() => useHouseMovement("room", origin));
+  let arrived!: Promise<boolean>;
+  act(() => {
+    arrived = result.current.walk([origin, [0.25, 0.06, 0]]);
+  });
+  runFrame(98);
+  expect(result.current.position).toEqual(origin);
+  for (let i = 0; i < 3; i++) tick();
+  expect(await arrived).toBe(true);
+  expect(result.current.position).toEqual([0.25, 0.06, 0]);
+});
 it("interpolates height along a stair path and reaches the elevated landing", async () => {
   const { result } = renderHook(() => useHouseMovement("stairs", [0, 0.06, 0]));
   let arrived!: Promise<boolean>;

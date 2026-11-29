@@ -41,8 +41,10 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint, metresPer
           paint = 0;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
-          let remaining = Math.min(0.08, (now - last) / 1000) * metresPerSecond;
-          last = now;
+          // A frame requested by an input event can carry a timestamp older than that event.
+          const frameTime = Math.max(last, now);
+          let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
+          last = frameTime;
           while (segment < path.length) {
             const to = path[segment]!,
               from = current.current,
