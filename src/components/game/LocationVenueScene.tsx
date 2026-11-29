@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
 const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
 const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
@@ -600,6 +601,26 @@ export function LocationVenueScene(props: {
           <YouthArtsCentreVenue
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "nightclub" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Lantern Club"
+              detail="Preparing the dance floor…"
+            />
+          }
+        >
+          <LanternClubVenue
+            locationName={props.locationName}
+            hasPartyPage={Boolean(props.locationId)}
           />
         </Suspense>
       </VenueSceneBoundary>
