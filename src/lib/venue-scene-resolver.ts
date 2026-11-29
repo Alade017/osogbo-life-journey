@@ -3,6 +3,7 @@ import type { LocationVenueDesign } from "@/lib/location-venue-designs";
 export type VenueSceneKind =
   | "mall"
   | "clinic"
+  | "sportsGround"
   | "nightclub"
   | "fuelStation"
   | "hotel"
@@ -30,6 +31,7 @@ export function resolveVenueScene(
   locationId?: string,
 ): VenueSceneKind {
   if (slug === "youth-arts-centre") return "artsCentre";
+  if (slug === "sports-ground") return "sportsGround";
   if (slug === "lantern-club") return "nightclub";
   if (slug === "fuel-and-go") return "fuelStation";
   if (slug === "lagoon-hotel") return "hotel";

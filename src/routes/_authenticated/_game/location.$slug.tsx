@@ -129,6 +129,7 @@ function LocationPage() {
   const destinationFrame = useDestinationSceneFrame(isHere);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
+  const sportsActivities = useRef<HTMLDivElement>(null);
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -354,6 +355,12 @@ function LocationPage() {
           locationName={loc.name}
           locationId={loc.id}
           immersive
+          {...(slug === "sports-ground" && {
+            onOpenActivities: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              sportsActivities.current?.focus();
+            },
+          })}
           {...(slug === "youth-arts-centre" && {
             onOpenEvents: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;
@@ -489,9 +496,14 @@ function LocationPage() {
             </nav>
           )}
 
-          {loc.type !== "bank" && (
-            <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
-          )}
+          {loc.type !== "bank" &&
+            (slug === "sports-ground" && isHere ? (
+              <div ref={sportsActivities} tabIndex={-1} aria-label="Sports ground activities">
+                <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+              </div>
+            ) : (
+              <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+            ))}
           {slug === "youth-arts-centre" && isHere ? (
             <div ref={eventSection} tabIndex={-1} aria-label="City events">
               <CityEventParticipation slug={slug} isHere showAvailability />

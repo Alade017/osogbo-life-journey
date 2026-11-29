@@ -68,6 +68,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("lantern-club", venue)).toBe("nightclub");
   });
 
+  it("opens the Community Sports Ground in its compound scene", () => {
+    const venue = getLocationVenueDesign("sports-ground", "Community Sports Ground");
+    expect(resolveVenueScene("sports-ground", venue)).toBe("sportsGround");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");

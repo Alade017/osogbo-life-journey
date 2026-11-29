@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
 const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
@@ -547,6 +548,7 @@ export function LocationVenueScene(props: {
   onBrowseMarket?: () => void;
   onBankServices?: () => void;
   onOpenEvents?: () => void;
+  onOpenActivities?: () => void;
 }) {
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
@@ -601,6 +603,26 @@ export function LocationVenueScene(props: {
           <YouthArtsCentreVenue
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "sportsGround" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the sports ground"
+              detail="Preparing the compound…"
+            />
+          }
+        >
+          <CommunitySportsGroundVenue
+            locationName={props.locationName}
+            onOpenActivities={props.onOpenActivities}
           />
         </Suspense>
       </VenueSceneBoundary>
