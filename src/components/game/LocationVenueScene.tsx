@@ -31,6 +31,7 @@ const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
+const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
@@ -573,6 +574,20 @@ export function LocationVenueScene(props: {
           }
         >
           <OsunMallVenue locationId={props.locationId} locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "pharmacy") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening the pharmacy" detail="Preparing the courtyard…" />
+          }
+        >
+          <CommunityPharmacyVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );

@@ -24,6 +24,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("test-venue", { ...base, ...design })).toBe(expected);
   });
 
+  it("opens Community Pharmacy on its dedicated lot", () => {
+    const pharmacy = getLocationVenueDesign("community-pharmacy", "Community Pharmacy");
+    expect(resolveVenueScene("community-pharmacy", pharmacy)).toBe("pharmacy");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");
