@@ -16,7 +16,8 @@ import {
   type SupplierGood,
 } from "@/lib/stall-supply-service";
 
-type Choice = { mode: SupplyMode; quantity: number };
+// Quantity is kept as typed text so a cleared field stays empty instead of turning into 0.
+type Choice = { mode: SupplyMode; quantity: string };
 
 const suppliersKey = ["stallSuppliers"] as const;
 const marketStockKey = ["marketStock"] as const;
@@ -65,7 +66,7 @@ export function StallSupplyPanel() {
   });
 
   const choiceFor = (supplier: StallSupplier, good: SupplierGood): Choice =>
-    choices[`${supplier.id}:${good.itemId}`] ?? { mode: "individual", quantity: 1 };
+    choices[`${supplier.id}:${good.itemId}`] ?? { mode: "individual", quantity: "1" };
 
   const setChoice = (key: string, next: Partial<Choice>, current: Choice) =>
     setChoices((prev) => ({ ...prev, [key]: { ...current, ...next } }));
@@ -101,12 +102,13 @@ export function StallSupplyPanel() {
             const choice = choiceFor(supplier, good);
             const range = rangeFor(choice.mode);
             const unit = choice.mode === "bulk" ? good.bulkPrice : good.retailPrice;
-            const priced = supplyTotal(choice.mode, unit, choice.quantity);
+            const quantity = Number(choice.quantity);
+            const priced = supplyTotal(choice.mode, unit, quantity);
             const valid =
-              Number.isInteger(choice.quantity) &&
-              choice.quantity >= range.min &&
-              choice.quantity <= Math.min(range.max, good.stock) &&
-              (choice.mode === "bulk" || good.stackable || choice.quantity === 1);
+              /^[1-9]\d*$/.test(choice.quantity) &&
+              quantity >= range.min &&
+              quantity <= Math.min(range.max, good.stock) &&
+              (choice.mode === "bulk" || good.stackable || quantity === 1);
             const canBuy = supplier.isOpen && supplier.atLocation && valid && !buy.isPending;
 
             return (
@@ -122,7 +124,7 @@ export function StallSupplyPanel() {
                     value={choice.mode}
                     onChange={(event) => {
                       const mode = event.target.value as SupplyMode;
-                      setChoice(key, { mode, quantity: rangeFor(mode).min }, choice);
+                      setChoice(key, { mode, quantity: String(rangeFor(mode).min) }, choice);
                     }}
                   >
                     <option value="individual">Individual</option>
@@ -136,9 +138,17 @@ export function StallSupplyPanel() {
                     type="number"
                     min={range.min}
                     max={Math.min(range.max, good.stock)}
+                    inputMode="numeric"
                     value={choice.quantity}
                     onChange={(event) =>
-                      setChoice(key, { quantity: Number(event.target.value) }, choice)
+                      setChoice(
+                        key,
+                        {
+                          // Digits only, and no leading zeros, so "0100" can never appear.
+                          quantity: event.target.value.replace(/\D/g, "").replace(/^0+/, ""),
+                        },
+                        choice,
+                      )
                     }
                   />
                 </label>
@@ -160,7 +170,7 @@ export function StallSupplyPanel() {
                       supplierId: supplier.id,
                       itemId: good.itemId,
                       mode: choice.mode,
-                      quantity: choice.quantity,
+                      quantity,
                     })
                   }
                 >

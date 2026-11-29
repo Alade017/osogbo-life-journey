@@ -108,6 +108,20 @@ describe("stock supplier panel", () => {
     });
   });
 
+  it("keeps a cleared quantity empty and never shows a leading zero", async () => {
+    listSuppliers.mockResolvedValue([supplier()]);
+    setup();
+    fireEvent.change(await screen.findByLabelText("Buying mode for Phone"), {
+      target: { value: "bulk" },
+    });
+    const quantity = screen.getByLabelText("Quantity of Phone") as HTMLInputElement;
+    fireEvent.change(quantity, { target: { value: "" } });
+    expect(quantity.value).toBe("");
+    expect(screen.getByRole("button", { name: "Buy in bulk" })).toBeDisabled();
+    fireEvent.change(quantity, { target: { value: "0100" } });
+    expect(quantity.value).toBe("100");
+  });
+
   it("blocks buying when the player is not at the supplier", async () => {
     listSuppliers.mockResolvedValue([supplier({ atLocation: false })]);
     setup();

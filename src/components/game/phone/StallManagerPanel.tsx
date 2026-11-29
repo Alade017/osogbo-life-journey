@@ -15,13 +15,17 @@ import {
 const overviewKey = ["stallOverview"] as const;
 const marketStockKey = ["marketStock"] as const;
 
+// Number inputs are kept as typed digits so a cleared field stays empty instead of becoming 0.
+const digitsOnly = (value: string) => value.replace(/\D/g, "").replace(/^0+/, "");
+const isWholeNumber = (text: string) => /^[1-9]\d*$/.test(text);
+
 export function StallManagerPanel() {
   const client = useQueryClient();
-  const [withdrawAmount, setWithdrawAmount] = useState(0);
+  const [withdrawAmount, setWithdrawAmount] = useState("");
   const [salesmanName, setSalesmanName] = useState("");
   const [stockItem, setStockItem] = useState("");
-  const [stockQuantity, setStockQuantity] = useState(1);
-  const [stockPrice, setStockPrice] = useState(0);
+  const [stockQuantity, setStockQuantity] = useState("1");
+  const [stockPrice, setStockPrice] = useState("");
 
   const overview = useQuery({
     queryKey: overviewKey,
@@ -48,7 +52,7 @@ export function StallManagerPanel() {
     mutationFn: (amountMinor: number) => withdrawStallTakings({ amountMinor }),
     onSuccess: async () => {
       toast.success("Takings moved to your wallet.");
-      setWithdrawAmount(0);
+      setWithdrawAmount("");
       await refresh();
     },
     onError,
@@ -112,27 +116,25 @@ export function StallManagerPanel() {
           className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            withdraw.mutate(withdrawAmount);
+            withdraw.mutate(Number(withdrawAmount));
           }}
         >
           <label>
             Withdraw{" "}
             <input
               aria-label="Amount to withdraw"
-              type="number"
-              min={1}
-              max={stall.takingsMinor}
+              type="text"
+              inputMode="numeric"
               value={withdrawAmount}
-              onChange={(event) => setWithdrawAmount(Number(event.target.value))}
+              onChange={(event) => setWithdrawAmount(digitsOnly(event.target.value))}
             />
           </label>
           <button
             type="submit"
             disabled={
               withdraw.isPending ||
-              !Number.isInteger(withdrawAmount) ||
-              withdrawAmount < 1 ||
-              withdrawAmount > stall.takingsMinor
+              !isWholeNumber(withdrawAmount) ||
+              Number(withdrawAmount) > stall.takingsMinor
             }
           >
             {withdraw.isPending ? "Withdrawing…" : "Move to wallet"}
@@ -152,7 +154,11 @@ export function StallManagerPanel() {
           className="space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
-            stock.mutate({ itemId: stockItem, quantity: stockQuantity, priceMinor: stockPrice });
+            stock.mutate({
+              itemId: stockItem,
+              quantity: Number(stockQuantity),
+              priceMinor: Number(stockPrice),
+            });
           }}
         >
           <label>
@@ -174,25 +180,33 @@ export function StallManagerPanel() {
             Quantity{" "}
             <input
               aria-label="Quantity to stock"
-              type="number"
-              min={1}
-              max={999}
+              type="text"
+              inputMode="numeric"
               value={stockQuantity}
-              onChange={(event) => setStockQuantity(Number(event.target.value))}
+              onChange={(event) => setStockQuantity(digitsOnly(event.target.value))}
             />
           </label>
           <label>
             Price{" "}
             <input
               aria-label="Price per piece"
-              type="number"
-              min={1}
+              type="text"
+              inputMode="numeric"
               value={stockPrice}
-              onChange={(event) => setStockPrice(Number(event.target.value))}
+              onChange={(event) => setStockPrice(digitsOnly(event.target.value))}
             />
           </label>
           <p>Price must be between 1 and 5 times the item's buy price.</p>
-          <button type="submit" disabled={stock.isPending || !stockItem || stockPrice < 1}>
+          <button
+            type="submit"
+            disabled={
+              stock.isPending ||
+              !stockItem ||
+              !isWholeNumber(stockQuantity) ||
+              Number(stockQuantity) > 999 ||
+              !isWholeNumber(stockPrice)
+            }
+          >
             {stock.isPending ? "Stocking…" : "Put on stall"}
           </button>
         </form>
