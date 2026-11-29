@@ -573,18 +573,6 @@
         "buildingType": "transport"
       },
       {
-        "placeId": "eastside-produce-coop",
-        "x": 19,
-        "z": 5,
-        "buildingType": "market"
-      },
-      {
-        "placeId": "adire-makers-yard",
-        "x": 17,
-        "z": 10,
-        "buildingType": "services"
-      },
-      {
         "placeId": "neighborhood-play-park",
         "x": 17,
         "z": 13,
@@ -1849,78 +1837,8 @@
       ]
     },
     {
-      "id": "eastside-produce-coop",
-      "label": "Eastside Produce Co-op",
-      "category": "food",
-      "districtId": "river-quarter",
-      "locationSlug": "eastside-produce-coop",
-      "x": 908,
-      "y": 370,
-      "verify": false,
-      "grid": {
-        "x": 19,
-        "z": 5
-      },
-      "buildingType": "market",
-      "actions": [
-        {
-          "id": "eastside-produce-coop-sort",
-          "label": "Sort the produce crates",
-          "description": "Sort and stack crates at the co-op for the day's traders.",
-          "time_cost_minutes": 45,
-          "money_minor": {
-            "min": -350,
-            "max": -250
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 19
-          },
-          "cooldown_game_minutes": 120,
-          "verify": false
-        }
-      ]
-    },
-    {
-      "id": "adire-makers-yard",
-      "label": "Adire Makers' Yard",
-      "category": "school",
-      "districtId": "east-gate",
-      "locationSlug": "adire-makers-yard",
-      "x": 1861,
-      "y": 745,
-      "verify": false,
-      "grid": {
-        "x": 17,
-        "z": 10
-      },
-      "buildingType": "services",
-      "actions": [
-        {
-          "id": "adire-makers-yard-dye-class",
-          "label": "Join an adire dye class",
-          "description": "Pay for a short class and try a traditional indigo pattern.",
-          "time_cost_minutes": 60,
-          "money_minor": {
-            "min": 150,
-            "max": 150
-          },
-          "mood_effect": 3,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 9,
-            "end": 18
-          },
-          "cooldown_game_minutes": 180,
-          "verify": false
-        }
-      ]
-    },
-    {
       "id": "neighborhood-play-park",
-      "label": "Neighbourhood Play Park",
+      "label": "Pulse Play Park",
       "category": "sport",
       "districtId": "east-gate",
       "locationSlug": "neighborhood-play-park",

@@ -33,6 +33,8 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
+const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
 const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
 const WorkplaceScene = lazy(venueSceneLoaders.workplace);
@@ -1076,6 +1078,35 @@ export function LocationVenueScene(props: {
           <LanternClubVenue
             locationName={props.locationName}
             hasPartyPage={Boolean(props.locationId)}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "pulsePlayPark" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={<WorldLoadingIndicator title="Opening Pulse Play Park" detail="Preparing the park grounds…" />}
+        >
+          <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "eastTransitTerminal" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening the terminal" detail="Preparing the bus bays…" />
+          }
+        >
+          <EastTransitTerminalVenue
+            locationName={props.locationName}
+            onOpenActivities={props.onOpenActivities}
           />
         </Suspense>
       </VenueSceneBoundary>

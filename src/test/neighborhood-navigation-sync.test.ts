@@ -28,7 +28,8 @@ describe("neighborhood navigation and location registry", () => {
   });
 
   it("links all 6 map landmarks cleanly to valid zones with reachable entrances and Keke drop-offs", () => {
-    expect(NEIGHBORHOOD_LANDMARKS).toHaveLength(6);
+    expect(NEIGHBORHOOD_LANDMARKS).toHaveLength(5);
+    expect(NEIGHBORHOOD_LANDMARKS.map(({ id }) => id)).not.toContain("adire-makers-yard");
 
     for (const landmark of NEIGHBORHOOD_LANDMARKS) {
       expect(findInteractableZone(landmark.primaryZoneId)).not.toBeNull();

@@ -36,8 +36,6 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "fish-market": "fish-market",
   "mosque-square": "oja-oba",
   "east-transit-terminal": "east-transit-terminal",
-  "eastside-produce-coop": "eastside-produce-coop",
-  "adire-makers-yard": "adire-makers-yard",
   "neighborhood-play-park": "neighborhood-play-park",
   "oja-oba-market": "oja-oba",
   "ataoja-police-station": "government-area",

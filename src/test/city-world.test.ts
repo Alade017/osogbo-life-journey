@@ -16,12 +16,13 @@ import {
   stableCityOffset,
 } from "@/lib/city-world";
 import townData from "@/data/osogbo-town.json";
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
 
 describe("fictional city world model", () => {
   it("defines all blueprint destinations with normalized anchors and valid connections", () => {
     const nodes = Object.values(OSOGBO_WORLD_NODES);
     const slugs = new Set(nodes.map((node) => node.slug));
-    expect(nodes).toHaveLength(23);
+    expect(nodes).toHaveLength(21);
     expect(slugs.size).toBe(nodes.length);
     for (const node of nodes) {
       expect(node.anchor.x).toBeGreaterThanOrEqual(0);
@@ -61,8 +62,6 @@ describe("fictional city world model", () => {
         "harvest-tech-hub",
         "old-town-library",
         "east-transit-terminal",
-        "eastside-produce-coop",
-        "adire-makers-yard",
         "neighborhood-play-park",
         "state-hospital",
         "student-district",
@@ -72,6 +71,18 @@ describe("fictional city world model", () => {
       expect(node.slug).toBe(id);
     }
   });
+
+  it.each(["adire-makers-yard", "eastside-produce-coop"])(
+    "omits retired destination %s from map landmarks and destination links",
+    (slug) => {
+      expect(
+        townData.landmarks.some(
+          (landmark) => landmark.id === slug || landmark.locationSlug === slug,
+        ),
+      ).toBe(false);
+      expect(MAP_LANDMARK_LOCATION_SLUG).not.toHaveProperty(slug);
+    },
+  );
 
   it("projects stable world coordinates into an isometric scene", () => {
     expect(cityWorldToIso({ x: 7, y: 5 })).toEqual({ x: 562, y: 298 });
@@ -126,8 +137,6 @@ describe("fictional city world model", () => {
       "harvest-tech-hub",
       "old-town-library",
       "east-transit-terminal",
-      "eastside-produce-coop",
-      "adire-makers-yard",
       "neighborhood-play-park",
     ]) {
       expect(mapLocationSlugs.has(slug)).toBe(true);
@@ -135,7 +144,6 @@ describe("fictional city world model", () => {
       expect(cityEntranceForLocation(slug).x).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxX);
       expect(cityEntranceForLocation(slug).y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
-    expect(cityDistrictForLocation("adire-makers-yard")).toBe("east-commons");
     expect(cityDistrictForLocation("neighborhood-play-park")).toBe("east-commons");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({

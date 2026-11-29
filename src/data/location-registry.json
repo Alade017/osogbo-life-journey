@@ -1,21 +1,6 @@
 {
   "locations": [
     {
-      "slug": "adire-makers-yard",
-      "name": "Adire Makers' Yard",
-      "category": "education",
-      "canvas_x": 0.9,
-      "canvas_y": 0.75,
-      "neighbor_slugs": [
-        "eastside-produce-coop",
-        "harvest-tech-hub",
-        "old-town-library",
-        "neighborhood-play-park"
-      ],
-      "is_active": true,
-      "source": "20261105090000_expand_east_map_destinations.sql"
-    },
-    {
       "slug": "cedar-bank",
       "name": "Cedar Bank",
       "category": "commercial",
@@ -85,23 +70,7 @@
       "canvas_y": 0.25,
       "neighbor_slugs": [
         "riverside-food-court",
-        "eastside-produce-coop",
         "harvest-tech-hub"
-      ],
-      "is_active": true,
-      "source": "20261105090000_expand_east_map_destinations.sql"
-    },
-    {
-      "slug": "eastside-produce-coop",
-      "name": "Eastside Produce Co-op",
-      "category": "commercial",
-      "canvas_x": 0.95,
-      "canvas_y": 0.5,
-      "neighbor_slugs": [
-        "east-transit-terminal",
-        "riverside-food-court",
-        "sunrise-health-post",
-        "adire-makers-yard"
       ],
       "is_active": true,
       "source": "20261105090000_expand_east_map_destinations.sql"
@@ -174,12 +143,11 @@
     },
     {
       "slug": "neighborhood-play-park",
-      "name": "Neighbourhood Play Park",
+      "name": "Pulse Play Park",
       "category": "recreation",
       "canvas_x": 0.98,
       "canvas_y": 0.94,
       "neighbor_slugs": [
-        "adire-makers-yard",
         "old-town-library",
         "rural-outskirts",
         "airport-terminal"

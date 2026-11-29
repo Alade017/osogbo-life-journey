@@ -1,3 +1,4 @@
+import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
 import { getAdvertisingMarket } from "@/lib/advertising-service";
 // Client-side data access for OSUN LIFE.
@@ -12,6 +13,9 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
+
+// Saved visits can still reference these retired destinations.
+const RETIRED_LOCATION_SLUGS = "(adire-makers-yard,eastside-produce-coop)";
 
 export type Character = Database["public"]["Tables"]["characters"]["Row"];
 export type Job = Database["public"]["Tables"]["jobs"]["Row"];
@@ -316,11 +320,19 @@ export const q = {
       queryFn: async () =>
         (
           unwrap(
-            await supabase.from("locations").select("*").eq("is_active", true).order("sort_order"),
+            await supabase
+              .from("locations")
+              .select("*")
+              .eq("is_active", true)
+              .not("slug", "in", RETIRED_LOCATION_SLUGS)
+              .order("sort_order"),
           ) ?? []
-        ).map((location) =>
-          location.slug === veterinaryClinic.slug ? { ...location, ...veterinaryClinic } : location,
-        ),
+        ).map((location) => {
+          if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
+          if (location.slug === pulsePlayPark.slug)
+            return { ...location, name: pulsePlayPark.name };
+          return location;
+        }),
     }),
   mapLocations: (bounds?: MapLocationBounds) =>
     queryOptions({
@@ -336,7 +348,8 @@ export const q = {
             .select(
               "id,name,slug,type,description,latitude,longitude,icon,image_url,is_active,interaction_radius_m,level_required,metadata",
             )
-            .eq("is_active", true);
+            .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS);
           if (bounds) {
             request = request
               .gte("latitude", bounds.south)
@@ -367,6 +380,7 @@ export const q = {
             )
             .eq("id", id)
             .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .maybeSingle(),
         );
         return location ? normalizeCityLocation(location) : null;
@@ -379,20 +393,28 @@ export const q = {
       staleTime: 30_000,
       retry: false,
       queryFn: async () => {
-        const locations = unwrap(
-          await supabase
+        const request = () =>
+          supabase
             .from("locations")
             .select(
               "id,name,slug,type,description,latitude,longitude,icon,image_url,is_active,interaction_radius_m,level_required,metadata",
             )
             .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
-            .not("longitude", "is", null)
+            .not("longitude", "is", null);
+        const parkMatches = pulsePlayPark.name.toLowerCase().includes(search.trim().toLowerCase());
+        const [result, parkResult] = await Promise.all([
+          request()
+            .neq("slug", pulsePlayPark.slug)
             .ilike("name", `%${search}%`)
             .order("name")
             .limit(10),
-        );
-        return (locations ?? []).map(normalizeCityLocation);
+          parkMatches ? request().eq("slug", pulsePlayPark.slug).maybeSingle() : null,
+        ]);
+        const locations = unwrap(result) ?? [];
+        const park = parkResult ? unwrap(parkResult) : null;
+        return (park ? [park, ...locations].slice(0, 10) : locations).map(normalizeCityLocation);
       },
     }),
   visits: () =>
