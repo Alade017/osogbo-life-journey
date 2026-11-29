@@ -2013,10 +2013,6 @@
       "x": 363,
       "y": 1570,
       "verify": false,
-      "grid": {
-        "x": 4,
-        "z": 21
-      },
       "actions": [],
       "mapObjectType": "landmark",
       "availabilityReason": "Map landmark linked to an existing game destination."
