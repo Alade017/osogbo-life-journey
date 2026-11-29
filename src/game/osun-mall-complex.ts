@@ -14,6 +14,10 @@ export type MallFootprint = { x: number; z: number; width: number; depth: number
 export const MALL_COMPLEX = {
   width: 37,
   depth: 24,
+  wingInnerEdge: 10.4,
+  wingFront: 13.5,
+  atriumFront: 11.1,
+  upperAtriumFront: 9.2,
   atriumWidth: 11,
   atriumDepth: 10.6,
   spawn: [0, 17.5] as WalkPoint,
@@ -56,18 +60,51 @@ export const MALL_PARKED_CARS = [-14.5, -10.5, 10.5, 14.5].map((x) => ({
   width: 2.45,
   depth: 4.3,
 }));
+export const mallParkingColumns = [-17.2, -10.7, -3.6, 3.6, 10.7, 17.2].flatMap((x) =>
+  [-9.7, 11.3].map((z) => ({ x, z, width: 0.5, depth: 0.5 })),
+);
+export const mallUnderCoverCars = [-16, -12.8, -9.6].map((x) => ({
+  x,
+  z: 8,
+  width: 2.25,
+  depth: 4.25,
+}));
+export const mallLoadingBay = { x: 14.3, z: 1.5, width: 5.9, depth: 9 };
+export const mallEntryPanels = [-1, 1].map((side) => ({
+  x: side * 3.13,
+  z: 11.55,
+  width: 1.15,
+  depth: 0.22,
+}));
+
 export const mallShopFixtures = {
-  groceryDisplays: [-16, -12.8].map((x) => ({ x, z: -4.6, width: 1.25, depth: 4.3 })),
+  groceryDisplays: [-16.8, -14.4, -12, -9.9].map((x) => ({ x, z: -6, width: 1.15, depth: 5.5 })),
+  groceryCheckout: { x: -15.7, z: 3.1, width: 3.3, depth: 0.9 },
   electronics: [
     { x: 15.35, z: -4.8, width: 3.9, depth: 1.5 },
     { x: 15.4, z: 5.15, width: 3.65, depth: 2.25 },
+    { x: 17.3, z: -0.7, width: 1.65, depth: 4.65 },
+    { x: 12, z: -1.8, width: 1.9, depth: 1.3 },
+    { x: 16.4, z: 9.75, width: 2.5, depth: 1.25 },
   ],
   directory: { x: 0, z: 4.95, width: 3.35, depth: 1.15 },
-  foodTables: [-16.1, -12.7, -9.8].flatMap((x) =>
-    [-4.9, 2.5].map((z) => ({ x, z, width: 1.92, depth: 2.27 })),
+  foodTables: [-16.6, -13.8, -11].flatMap((x) =>
+    [-5.6, -2.5, 3.25, 7.2].map((z) => ({ x, z, width: 1.92, depth: 2.27 })),
   ),
   foodCounter: { x: -13.8, z: -9.15, width: 7.3, depth: 1.65 },
-  fashion: [12, 15.9].map((x) => ({ x, z: -9, width: 2.7, depth: 1.45 })),
+  fashion: [
+    ...[12, 15.9].map((x) => ({ x, z: -9, width: 2.7, depth: 1.45 })),
+    { x: 16.5, z: -3.6, width: 2.65, depth: 1.45 },
+  ],
+  fashionDisplays: [
+    { x: 11, z: -3, width: 1.3, depth: 1.2 },
+    { x: 15.9, z: 0.6, width: 2.9, depth: 1.25 },
+  ],
+  arcadeScreen: { x: 15.55, z: 2.3, width: 5.2, depth: 0.55 },
+  arcadeSeats: [
+    { x: 15.75, z: 4.15, width: 2.9, depth: 0.8 },
+    { x: 15.75, z: 6.25, width: 2.9, depth: 0.8 },
+  ],
   arcade: [11.8, 14.1, 16.4].map((x) => ({ x, z: 8.1, width: 1.45, depth: 1.42 })),
   mezzanine: [-13.6, 13.6].map((x) => ({ x, z: 6.2, width: 4.15, depth: 1.4 })),
 };
@@ -80,9 +117,17 @@ export const mallPlanters = [
 ];
 
 const furniture = [
-  [...MALL_PARKED_CARS, ...mallPlanters],
+  [
+    ...MALL_PARKED_CARS,
+    ...mallUnderCoverCars,
+    ...mallParkingColumns,
+    ...mallEntryPanels,
+    ...mallPlanters,
+    mallLoadingBay,
+  ],
   [
     ...mallShopFixtures.groceryDisplays,
+    mallShopFixtures.groceryCheckout,
     ...mallShopFixtures.electronics,
     mallShopFixtures.directory,
   ],
@@ -91,9 +136,16 @@ const furniture = [
     ...mallShopFixtures.foodTables,
     mallShopFixtures.foodCounter,
     ...mallShopFixtures.fashion,
+    ...mallShopFixtures.fashionDisplays,
+    mallShopFixtures.arcadeScreen,
+    ...mallShopFixtures.arcadeSeats,
     ...mallShopFixtures.arcade,
   ],
 ];
+
+export function mallDeckFront(level: MallLevel) {
+  return level === 3 ? MALL_COMPLEX.upperAtriumFront : MALL_COMPLEX.atriumFront;
+}
 
 function nearFootprint([x, z]: WalkPoint, rect: MallFootprint) {
   return (
@@ -124,7 +176,12 @@ export function canWalkInMallComplex(level: MallLevel, point: WalkPoint) {
     !Number.isFinite(z) ||
     Math.abs(x) > MALL_COMPLEX.width / 2 - 0.5 ||
     z < -MALL_COMPLEX.depth / 2 + 0.5 ||
-    z > (level === 0 ? 18.5 : 11.5)
+    z >
+      (level === 0
+        ? 18.5
+        : (Math.abs(x) >= MALL_COMPLEX.wingInnerEdge + 0.35
+            ? MALL_COMPLEX.wingFront
+            : mallDeckFront(level)) - 0.5)
   )
     return false;
   if (
@@ -137,7 +194,6 @@ export function canWalkInMallComplex(level: MallLevel, point: WalkPoint) {
     })
   )
     return false;
-  if (level === 0 && Math.abs(z - 11.7) < 0.55 && Math.abs(x) > 2.55) return false;
   if (
     mallEscalators.some(
       (escalator) =>

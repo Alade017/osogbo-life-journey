@@ -20,6 +20,8 @@ describe("Osun Mall atrium layout", () => {
     }
     expect(canWalkInMallComplex(0, [3.5, 11.7])).toBe(false);
     expect(canWalkInMallComplex(0, [0, 11.7])).toBe(true);
+    expect(routeInMallComplex(0, MALL_COMPLEX.spawn, [-12.8, 10.9])?.at(-1)).toEqual([-12.8, 10.9]);
+    expect(canWalkInMallComplex(0, [14.3, 1.5])).toBe(false);
   });
 
   it("allows walking both ways between landings and each destination on the same floor", () => {
@@ -51,5 +53,8 @@ describe("Osun Mall atrium layout", () => {
     expect(routeInMallComplex(3, [13, 3], [0, 0])).toBeNull();
     expect(canWalkInMallComplex(1, [-7.7, 2])).toBe(false);
     expect(canWalkInMallComplex(1, [15.4, 5.15])).toBe(false);
+    expect(canWalkInMallComplex(3, [0, 10])).toBe(false);
+    expect(canWalkInMallComplex(3, [12, 11])).toBe(true);
+    expect(canWalkInMallComplex(3, [15.55, 2.3])).toBe(false);
   });
 });
