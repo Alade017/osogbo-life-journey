@@ -31,6 +31,7 @@ const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
+const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
 const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
@@ -574,6 +575,20 @@ export function LocationVenueScene(props: {
           }
         >
           <OsunMallVenue locationId={props.locationId} locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "library" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening the library" detail="Preparing the forecourt…" />
+          }
+        >
+          <OldTownLibraryVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );

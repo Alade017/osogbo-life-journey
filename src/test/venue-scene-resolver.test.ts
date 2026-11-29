@@ -29,6 +29,15 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("community-pharmacy", pharmacy)).toBe("pharmacy");
   });
 
+  it("opens Old Town Library on its dedicated lot", () => {
+    expect(
+      resolveVenueScene(
+        "old-town-library",
+        getLocationVenueDesign("old-town-library", "Old Town Library"),
+      ),
+    ).toBe("library");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");
