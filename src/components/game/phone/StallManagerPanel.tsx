@@ -113,13 +113,13 @@ export function StallManagerPanel() {
           {formatNaira(stall.salesToday.amountMinor)}
         </p>
         <form
-          className="flex gap-2"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             withdraw.mutate(Number(withdrawAmount));
           }}
         >
-          <label>
+          <label className="flex items-center gap-2">
             Withdraw{" "}
             <input
               aria-label="Amount to withdraw"

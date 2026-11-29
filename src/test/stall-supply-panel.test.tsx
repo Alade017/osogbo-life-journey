@@ -126,6 +126,6 @@ describe("stock supplier panel", () => {
     listSuppliers.mockResolvedValue([supplier({ atLocation: false })]);
     setup();
     expect(await screen.findByText(/Travel here to buy/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy one order" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Buy individually" })).toBeDisabled();
   });
 });

@@ -117,41 +117,43 @@ export function StallSupplyPanel() {
                   {good.name} · retail {formatNaira(good.retailPrice)} · bulk{" "}
                   {formatNaira(good.bulkPrice)} · {good.stock} in stock
                 </p>
-                <label>
-                  Mode{" "}
-                  <select
-                    aria-label={`Buying mode for ${good.name}`}
-                    value={choice.mode}
-                    onChange={(event) => {
-                      const mode = event.target.value as SupplyMode;
-                      setChoice(key, { mode, quantity: String(rangeFor(mode).min) }, choice);
-                    }}
-                  >
-                    <option value="individual">Individual</option>
-                    <option value="bulk">Bulk (30+)</option>
-                  </select>
-                </label>{" "}
-                <label>
-                  Quantity{" "}
-                  <input
-                    aria-label={`Quantity of ${good.name}`}
-                    type="number"
-                    min={range.min}
-                    max={Math.min(range.max, good.stock)}
-                    inputMode="numeric"
-                    value={choice.quantity}
-                    onChange={(event) =>
-                      setChoice(
-                        key,
-                        {
-                          // Digits only, and no leading zeros, so "0100" can never appear.
-                          quantity: event.target.value.replace(/\D/g, "").replace(/^0+/, ""),
-                        },
-                        choice,
-                      )
-                    }
-                  />
-                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label>
+                    Mode{" "}
+                    <select
+                      aria-label={`Buying mode for ${good.name}`}
+                      value={choice.mode}
+                      onChange={(event) => {
+                        const mode = event.target.value as SupplyMode;
+                        setChoice(key, { mode, quantity: String(rangeFor(mode).min) }, choice);
+                      }}
+                    >
+                      <option value="individual">Individual</option>
+                      <option value="bulk">Bulk (30+)</option>
+                    </select>
+                  </label>{" "}
+                  <label>
+                    Quantity{" "}
+                    <input
+                      aria-label={`Quantity of ${good.name}`}
+                      type="number"
+                      min={range.min}
+                      max={Math.min(range.max, good.stock)}
+                      inputMode="numeric"
+                      value={choice.quantity}
+                      onChange={(event) =>
+                        setChoice(
+                          key,
+                          {
+                            // Digits only, and no leading zeros, so "0100" can never appear.
+                            quantity: event.target.value.replace(/\D/g, "").replace(/^0+/, ""),
+                          },
+                          choice,
+                        )
+                      }
+                    />
+                  </label>
+                </div>
                 {choice.mode === "bulk" && (
                   <p>
                     Bulk orders start at {BULK_MINIMUM} pieces. A 5% delivery fee applies, and the
@@ -176,7 +178,9 @@ export function StallSupplyPanel() {
                 >
                   {buy.isPending
                     ? "Buying…"
-                    : `Buy ${choice.mode === "bulk" ? "in bulk" : "one order"}`}
+                    : choice.mode === "bulk"
+                      ? "Buy in bulk"
+                      : "Buy individually"}
                 </button>
               </div>
             );

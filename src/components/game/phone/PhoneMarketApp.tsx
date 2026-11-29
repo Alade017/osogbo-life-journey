@@ -272,11 +272,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
       </div>
 
       <div className="phone-sub-content">
-        {tab === "shops" && !shopsOpen && (
-          <p className="market-interaction-tip">
-            Choose a city shop to browse available goods and prices.
-          </p>
-        )}
         {tab === "players" ? (
           character?.user_id ? (
             <PublicStallDirectory key={character.user_id} accountId={character.user_id} />
@@ -996,7 +991,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
               className="market-app-shop-link"
               onClick={() => setShopsOpen(true)}
             >
-              Go to City Shops <span aria-hidden="true">→</span>
+              Browse city shops <span aria-hidden="true">→</span>
             </button>
           </div>
         )}
