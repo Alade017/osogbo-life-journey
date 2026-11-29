@@ -29,9 +29,8 @@
       "name": "Oja-Oba",
       "identity": "royal-heritage",
       "density": "high",
-      "architecture": "traditional compounds, palace courtyards, market stalls",
+      "architecture": "traditional compounds, shaded courtyards, market stalls",
       "requiredAnchors": [
-        "Ataoja’s Palace",
         "Oja-Oba Central Market",
         "Central Mosque"
       ],
@@ -352,13 +351,6 @@
     {
       "id": "ataoja-police-station",
       "label": "Ataoja Police Station",
-      "districtId": "oja-oba",
-      "legacyDistrictId": "ataoja",
-      "category": "services"
-    },
-    {
-      "id": "ataoja-palace",
-      "label": "Ataoja Palace",
       "districtId": "oja-oba",
       "legacyDistrictId": "ataoja",
       "category": "services"
@@ -750,11 +742,6 @@
     {
       "districtId": "oja-oba",
       "anchors": [
-        {
-          "label": "Ataoja’s Palace",
-          "status": "existing",
-          "referenceId": "ataoja-palace"
-        },
         {
           "label": "Oja-Oba Central Market",
           "status": "existing",

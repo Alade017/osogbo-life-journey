@@ -362,7 +362,7 @@ export const NEIGHBORHOOD_LANDMARKS: readonly NeighborhoodLandmarkSpec[] = [
       {
         id: "district-routes",
         label: "Osogbo District Connections",
-        detail: "Transfer straight to Oja-Oba, Ataoja Palace, or Oke-Fia.",
+        detail: "Transfer straight to Oja-Oba or Oke-Fia.",
         kind: "transit",
       },
     ],

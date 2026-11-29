@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import catalog from "@/data/osogbo-district-catalog.json";
 import layout from "@/data/osogbo-overview-layout.json";
+import town from "@/data/osogbo-town.json";
+import legacyMap from "@/data/osogbo-map.json";
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
 import {
   overviewDistrictId,
   overviewDistricts,
@@ -18,7 +21,7 @@ describe("replacement overview routing", () => {
   });
   it("honors individual venue assignments over legacy district grouping", () => {
     expect(overviewDistrictId("learning-quarter", "osun-mall")).toBe("ogo-oluwa");
-    expect(overviewDistrictId("ataoja", "ataoja-palace")).toBe("oja-oba");
+    expect(overviewDistrictId("ataoja", "ataoja-police-station")).toBe("oja-oba");
     expect(overviewDistrictId("ogo-oluwa", "osogbo-township-stadium")).toBe(
       "ota-efun-testing-ground",
     );
@@ -35,6 +38,20 @@ describe("replacement overview routing", () => {
     }
     expect(overviewPlacePosition("baruwa-street")).toBeUndefined();
     expect(overviewDistrictId("aleku-wodo", "aleku-wodo-road-network")).toBeUndefined();
+  });
+  it("omits Ataoja Palace from the overview, local maps and travel links", () => {
+    const palaceId = "ataoja-palace";
+    expect(overviewHasPlace(palaceId)).toBe(false);
+    expect(overviewPlacePosition(palaceId)).toBeUndefined();
+    expect(town.landmarks.some(({ id }) => id === palaceId)).toBe(false);
+    for (const district of legacyMap.districts) {
+      expect(district.landmarks.some(({ id }) => id === palaceId)).toBe(false);
+      expect(district.buildings?.map(({ landmark_id }) => landmark_id) ?? []).not.toContain(
+        palaceId,
+      );
+    }
+    expect(MAP_LANDMARK_LOCATION_SLUG[palaceId]).toBeUndefined();
+    expect(overviewHasPlace("ataoja-police-station")).toBe(true);
   });
   it("provides overview focus positions for every retained venue", () => {
     for (const place of catalog.places) {

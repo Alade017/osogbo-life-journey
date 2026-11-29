@@ -187,21 +187,6 @@
       "status": "existing-reference"
     },
     {
-      "placeId": "ataoja-palace",
-      "districtId": "oja-oba",
-      "position": {
-        "x": 39.875,
-        "z": 53.3333
-      },
-      "footprint": {
-        "width": 4.255,
-        "depth": 4.9333
-      },
-      "rotationY": 0,
-      "profile": "yoruba-palace",
-      "status": "existing-reference"
-    },
-    {
       "placeId": "central-mosque",
       "districtId": "oja-oba",
       "position": {
