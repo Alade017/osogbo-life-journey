@@ -69,7 +69,7 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
         <h3 className="text-sm font-bold">Player stalls</h3>
         <button
           type="button"
-          className="text-xs underline"
+          className="market-app-action"
           disabled={!online || listing.isFetching}
           onClick={() => void listing.refetch()}
         >
@@ -182,7 +182,7 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
                     Stock is unavailable.{" "}
                     <button
                       type="button"
-                      className="underline"
+                      className="market-app-action"
                       onClick={() => void stock.refetch()}
                     >
                       Try again

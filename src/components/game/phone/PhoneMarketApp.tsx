@@ -277,7 +277,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                       <p>{rentQuery.error.message}</p>
                       <button
                         type="button"
-                        className="text-xs underline"
+                        className="market-app-action"
                         onClick={() => void rentQuery.refetch()}
                       >
                         Try again
@@ -436,9 +436,17 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                           }}
                           options={STALL_CATEGORY_OPTIONS.map((cat) => ({
                             value: cat.id,
-                            label: `${cat.label} (${cat.desc})`,
+                            label: cat.label,
                           }))}
                         />
+                        {selectedCategory && (
+                          <p className="text-[11px] text-muted-foreground mt-1">
+                            {
+                              STALL_CATEGORY_OPTIONS.find((cat) => cat.id === selectedCategory)
+                                ?.desc
+                            }
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -596,7 +604,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         <p>Your stall stock could not be loaded.</p>
                         <button
                           type="button"
-                          className="text-xs underline"
+                          className="market-app-action"
                           onClick={() => void stockQuery.refetch()}
                         >
                           Try again

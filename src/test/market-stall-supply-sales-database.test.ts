@@ -51,6 +51,7 @@ beforeAll(async () => {
     "supabase/migrations/20261122210000_record_live_behaviour_functions.sql",
     "supabase/migrations/20261129170345_stall_suppliers_and_bulk_supply.sql",
     "supabase/migrations/20261129175251_stall_sales_salesmen_takings.sql",
+    "supabase/migrations/20261129190543_stall_categories_six_short_labels.sql",
   ])
     await db.exec(readFileSync(file, "utf8"));
 
@@ -68,8 +69,12 @@ beforeAll(async () => {
   await db.query("update wallets set balance=2000000 where user_id=$1", [uid]);
   await asUser(uid);
   await db.query("select public.rent_market_stall($1::uuid)", [id(1)]);
+  // Equal open and close hours mean always open, so these tests do not depend on the real clock.
+  await db.exec("update public.stall_suppliers set open_hour = 0, close_hour = 0;");
   // Saved closed so the setup works at any real time of day; tests open it explicitly.
-  await db.query("select public.save_player_stall('Test Stall','Handcrafted Beads & Art',false)");
+  await db.query(
+    "select public.save_player_stall('Test Stall','Household Goods, Plastics & Hardware',false)",
+  );
   await asUser(rival);
   await db.query("select public.rent_market_stall($1::uuid)", [id(2)]);
   await asUser(uid);

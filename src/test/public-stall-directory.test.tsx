@@ -18,11 +18,12 @@ vi.mock("@/lib/market-stall-service", () => ({
   getPublicStallStock,
   purchasePlayerStallItem,
   STALL_CATEGORY_OPTIONS: [
-    { id: "fabrics", label: "Adire & Ankara Fabrics" },
-    { id: "groceries", label: "Fresh Market Produce" },
-    { id: "phones", label: "Phone Care & Accessories" },
-    { id: "hospitality", label: "Street Food & Cold Drinks" },
-    { id: "crafts", label: "Handcrafted Beads & Art" },
+    { id: "groceries", label: "Foodstuff & Agricultural Produce" },
+    { id: "fish", label: "Fresh Fish, Meat & Protein" },
+    { id: "hospitality", label: "Street Food & Quick-Bite Vendors" },
+    { id: "fabrics", label: "Fabrics, Fashion & Cultural Attire" },
+    { id: "phones", label: "Electronics, Phone Accessories & Repairs" },
+    { id: "household", label: "Household Goods, Plastics & Hardware" },
   ],
 }));
 import { PublicStallDirectory } from "@/components/game/phone/PublicStallDirectory";
@@ -33,7 +34,7 @@ const row = {
   ownerName: "Bisi",
   name: "Bisi's beads",
   goods: "Handmade beads",
-  category: "crafts",
+  category: "household",
 };
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
 const wrap = (id = a, c = client()) => (
@@ -124,7 +125,7 @@ it("does not poll while hidden and refreshes after becoming visible", async () =
 it("filters the directory by a server-validated category", async () => {
   render(wrap());
   await screen.findByText("Bisi's beads");
-  fireEvent.click(screen.getByRole("button", { name: "Adire & Ankara Fabrics" }));
+  fireEvent.click(screen.getByRole("button", { name: "Fabrics, Fashion & Cultural Attire" }));
   await waitFor(() => expect(getPublicStalls).toHaveBeenLastCalledWith(a, null, "fabrics"));
 });
 
