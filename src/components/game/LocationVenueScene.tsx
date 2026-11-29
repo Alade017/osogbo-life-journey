@@ -32,6 +32,7 @@ const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
+const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
 const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
 const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
 const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
@@ -599,6 +600,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenEvents={props.onOpenEvents}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "hotel" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Lagoon Hotel"
+              detail="Preparing the hotel entrance…"
+            />
+          }
+        >
+          <LagoonHotelVenue locationName={props.locationName} />
         </Suspense>
       </VenueSceneBoundary>
     );

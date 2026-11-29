@@ -1,0 +1,126 @@
+import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+
+export const hotelFloors = [0, 1, 2, 3] as const;
+export type HotelFloor = (typeof hotelFloors)[number];
+export type HotelArea = "forecourt" | HotelFloor;
+export type HotelPoint = [number, number, number];
+
+export const HOTEL = {
+  rise: 3.55,
+  front: 6,
+  width: 19,
+  depth: 12,
+  spawn: [0, 11] as WalkPoint,
+  porch: [0, 7] as WalkPoint,
+  lobby: [0, 5] as WalkPoint,
+  stairs: [7.5, 0] as WalkPoint,
+  liftApproach: [6.5, 1.5] as WalkPoint,
+  liftCabin: [6.5, 3.5] as WalkPoint,
+};
+export const floorName = (floor: HotelFloor) => (floor === 0 ? "Ground floor" : `Floor ${floor}`);
+export const floorY = (area: HotelArea) => (area === "forecourt" ? 0 : area * HOTEL.rise);
+export const hotelPoint = ([x, z]: WalkPoint, area: HotelArea): HotelPoint => [
+  x,
+  floorY(area) + 0.025,
+  z,
+];
+
+export const hotelFlights = [
+  { x: 7.5, from: -0.6, to: -4.5, offset: 0 },
+  { x: 4.5, from: -4.5, to: -0.6, offset: HOTEL.rise / 2 },
+] as const;
+
+export function stairPath(from: HotelFloor, to: HotelFloor): HotelPoint[] {
+  const lowerFloor = from < to ? from : to;
+  const upperFloor = from < to ? to : from;
+  const base = hotelPoint(HOTEL.stairs, lowerFloor)[1];
+  const top = hotelPoint(upperStairApproach, upperFloor)[1];
+  const [lower, upper] = hotelFlights;
+  const path: HotelPoint[] = [
+    [7.5, base, 0],
+    [lower.x, base, lower.from],
+    [lower.x, base + upper.offset, lower.to],
+    [upper.x, base + upper.offset, upper.from],
+    [upper.x, top, upper.to],
+    [upper.x, top, 0],
+  ];
+  return to > from ? path : path.reverse();
+}
+export const upperStairApproach: WalkPoint = [4.5, 0];
+
+export const hotelLobby = [
+  {
+    id: "reception",
+    label: "Reception",
+    x: -4.55,
+    z: -3.9,
+    width: 5.3,
+    depth: 1.2,
+    approach: [-4.5, -2.5],
+  },
+  {
+    id: "waiting",
+    label: "Waiting room",
+    x: -6.4,
+    z: 3.25,
+    width: 3.4,
+    depth: 2.2,
+    approach: [-6, 1.5],
+  },
+  { id: "lounge", label: "Lounge", x: 0, z: 2.8, width: 3.6, depth: 1.6, approach: [0, 1.5] },
+] as const;
+export type HotelStation = (typeof hotelLobby)[number];
+
+export const hotelRooms = [-6.6, -3.2, 0.2].map((x, index) => ({
+  x,
+  index,
+  door: [x, -1.45] as WalkPoint,
+  approach: [Math.round(x * 2) / 2, -2.5] as WalkPoint,
+}));
+export type HotelRoom = (typeof hotelRooms)[number];
+export const roomNumber = (floor: HotelFloor, index: number) => floor * 100 + index + 1;
+export const hotelLandscaping = [
+  { x: -6.8, z: 9.5, width: 2.3, depth: 3 },
+  { x: 6.8, z: 9.5, width: 2.3, depth: 3 },
+] as const;
+export const waitingPartitions = [-8.32, -4.48].map((x) => ({
+  x,
+  z: 3.28,
+  width: 0.14,
+  depth: 2.5,
+}));
+const lobbyObstacles = [...hotelLobby, ...waitingPartitions];
+const forecourtObstacles = [
+  ...hotelLandscaping,
+  ...[-3.35, 3.35].map((x) => ({ x, z: 8.75, width: 0.34, depth: 0.34 })),
+];
+const cabin = { x: 6.5, z: 3.75, width: 2.35, depth: 2.5 };
+
+function clearBox(
+  x: number,
+  z: number,
+  item: { x: number; z: number; width: number; depth: number },
+) {
+  return (
+    Math.abs(x - item.x) > item.width / 2 + 0.26 || Math.abs(z - item.z) > item.depth / 2 + 0.26
+  );
+}
+
+export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
+  return findGridWalkPath(from, to, ([x, z]) => {
+    if (Math.abs(x) > 9 || (area === "forecourt" ? z < 6.5 || z > 12 : Math.abs(z) > 5.5))
+      return false;
+    if (area === "forecourt") return forecourtObstacles.every((item) => clearBox(x, z, item));
+    if (!clearBox(x, z, cabin)) return false;
+    if (x >= 3.45 && x <= 8.6 && z >= -5 && z <= -0.25) return false;
+    if (area === 0) return lobbyObstacles.every((item) => clearBox(x, z, item));
+    if (z < -1.1) {
+      const room = hotelRooms.find((item) => Math.abs(x - item.x) < 1.35);
+      if (!room) return false;
+      if (z > -1.8 && Math.abs(x - room.x) > 0.57) return false;
+      if (!clearBox(x, z, { x: room.x - 0.39, z: -4.45, width: 1.47, depth: 1.93 })) return false;
+      if (!clearBox(x, z, { x: room.x + 0.97, z: -4.45, width: 0.7, depth: 1.7 })) return false;
+    }
+    return true;
+  });
+}

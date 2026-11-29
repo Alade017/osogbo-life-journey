@@ -53,6 +53,11 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("cinema-star", venue)).toBe("cinema");
   });
 
+  it("opens Lagoon Hotel in its dedicated venue", () => {
+    const venue = getLocationVenueDesign("lagoon-hotel", "Lagoon Hotel");
+    expect(resolveVenueScene("lagoon-hotel", venue)).toBe("hotel");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");
