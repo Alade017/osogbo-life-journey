@@ -127,6 +127,8 @@ function LocationPage() {
   const travelMessage = [routeMessage, conditions.explanation].filter(Boolean).join(" ") || null;
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const destinationFrame = useDestinationSceneFrame(isHere);
+  const servicesPanel = useRef<HTMLDetailsElement>(null);
+  const eventSection = useRef<HTMLDivElement>(null);
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -352,6 +354,12 @@ function LocationPage() {
           locationName={loc.name}
           locationId={loc.id}
           immersive
+          {...(slug === "youth-arts-centre" && {
+            onOpenEvents: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              eventSection.current?.focus();
+            },
+          })}
         />
       ) : (
         <section className="game-panel flex flex-wrap items-center justify-between gap-3 p-4">
@@ -402,6 +410,7 @@ function LocationPage() {
       )}
 
       <details
+        ref={servicesPanel}
         name={isHere ? "destination-panels" : undefined}
         className={isHere ? "destination-services" : "space-y-4"}
         open={!isHere}
@@ -483,7 +492,13 @@ function LocationPage() {
           {loc.type !== "bank" && (
             <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
           )}
-          <CityEventParticipation slug={slug} isHere={isHere} />
+          {slug === "youth-arts-centre" && isHere ? (
+            <div ref={eventSection} tabIndex={-1} aria-label="City events">
+              <CityEventParticipation slug={slug} isHere showAvailability />
+            </div>
+          ) : (
+            <CityEventParticipation slug={slug} isHere={isHere} />
+          )}
           <PartyVenuePanel locationId={loc.id} />
         </div>
       </details>

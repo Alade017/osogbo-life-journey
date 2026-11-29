@@ -5,6 +5,7 @@ export type VenueSceneKind =
   | "clinic"
   | "pharmacy"
   | "library"
+  | "artsCentre"
   | "worship"
   | "campus"
   | "civic"
@@ -23,6 +24,7 @@ export function resolveVenueScene(
   venue: LocationVenueDesign,
   locationId?: string,
 ): VenueSceneKind {
+  if (slug === "youth-arts-centre") return "artsCentre";
   if (slug === "old-town-library") return "library";
   if (slug === "community-pharmacy") return "pharmacy";
   if (slug === "osun-mall" && locationId) return "mall";

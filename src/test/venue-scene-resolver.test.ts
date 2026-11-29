@@ -38,6 +38,11 @@ describe("resolveVenueScene", () => {
     ).toBe("library");
   });
 
+  it("opens Youth Arts Centre on its walkable lot", () => {
+    const venue = getLocationVenueDesign("youth-arts-centre", "Youth Arts Centre");
+    expect(resolveVenueScene("youth-arts-centre", venue)).toBe("artsCentre");
+  });
+
   it("requires a location ID for the mall", () => {
     expect(resolveVenueScene("osun-mall", base, "location-1")).toBe("mall");
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");

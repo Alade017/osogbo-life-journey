@@ -26,6 +26,9 @@ const loaders = {
   market: createPreloadableLoader(() =>
     import("@/components/3d/MarketTradingScene").then((m) => ({ default: m.MarketTradingHall })),
   ),
+  artsCentre: createPreloadableLoader(() =>
+    import("./YouthArtsCentreVenue").then((m) => ({ default: m.YouthArtsCentreVenue })),
+  ),
   library: createPreloadableLoader(() =>
     import("./OldTownLibraryVenue").then((m) => ({ default: m.OldTownLibraryVenue })),
   ),
