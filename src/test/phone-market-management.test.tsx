@@ -177,6 +177,7 @@ it("displays sold-out listings with restock and remove controls", async () => {
     },
   ]);
   setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   expect(await screen.findByText(/Sold out/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Remove" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Put on stall" })).toBeEnabled();
@@ -187,6 +188,7 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
     throw new Error("offline");
   });
   const view = setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   const button = await screen.findByRole("button", { name: "Put on stall" });
   fireEvent.click(button);
   fireEvent.click(button);
@@ -195,6 +197,7 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
   const first = api.manage.mock.calls[0]![0];
   view.unmount();
   setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   const retry = await screen.findByRole("button", { name: "Retry stock update" });
   expect(await screen.findByRole("button", { name: "Put on stall" })).toBeDisabled();
   fireEvent.click(retry);
@@ -204,6 +207,7 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
 });
 it("does not submit if request storage fails", async () => {
   setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   const button = await screen.findByRole("button", { name: "Put on stall" });
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("disabled");
@@ -214,6 +218,7 @@ it("does not submit if request storage fails", async () => {
 });
 it("replays the saved request if inventory refresh fails after confirmation", async () => {
   const { client } = setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   const button = await screen.findByRole("button", { name: "Put on stall" });
   const invalidate = vi
     .spyOn(client, "invalidateQueries")
