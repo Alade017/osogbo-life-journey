@@ -1839,27 +1839,102 @@ body:has(.phone-ui-refresh) :is(
   }
 }
 
-.phone-screen-home .phone-app-grid {
-  grid-template-rows: repeat(5, minmax(64px, 1fr));
-  align-content: stretch;
-  gap: clamp(12px, 2.6vh, 22px) clamp(10px, 3.4vw, 18px);
-  padding: clamp(14px, 3.4vh, 30px) clamp(12px, 4vw, 22px);
+.phone-ui-refresh .phone-screen-home {
+  --launcher-tile-size: 67px;
 }
 
-.phone-screen-home .phone-app-grid {
-  padding-bottom: clamp(44px, 9vh, 72px);
+.phone-ui-refresh .phone-screen-home[data-tile-style="circle"] {
+  --launcher-tile-size: 63px;
 }
 
-.phone-screen-home .phone-app {
-  font-size: clamp(9px, 2.5vw, 11px);
-  hyphens: none;
-  overflow-wrap: normal;
-  word-break: normal;
+.phone-ui-refresh .phone-screen-home .phone-app-grid {
+  box-sizing: border-box;
+  height: 100%;
+  grid-template-rows: repeat(4, minmax(calc(var(--launcher-tile-size) + 1.2rem), 1fr));
+  align-items: center;
+  gap: clamp(4px, 0.75dvh, 8px) clamp(4px, 1.3vw, 10px);
+  padding: 0.35rem clamp(5px, 2vw, 12px) 0.5rem;
+  background: transparent;
 }
 
-.phone-screen-home .phone-app {
-  font-size: clamp(8.5px, 2.2vw, 10px);
-  letter-spacing: -0.03em;
+.phone-ui-refresh .phone-screen-home [data-compact-launcher] .phone-app-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(calc(var(--launcher-tile-size) + 1.2rem), 1fr));
+}
+
+.phone-ui-refresh .phone-screen-home .phone-app .phone-app-icon {
+  width: min(100%, var(--launcher-tile-size));
+  height: auto;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+}
+
+.phone-screen-home:not([data-tile-style="circle"]) .phone-app-icon {
+  border-radius: clamp(14px, 4.2vw, 19px);
+}
+
+.phone-app-search {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0.5rem;
+  margin: 0.6rem 1.125rem 0.35rem;
+  padding-inline: 0.75rem 0.125rem;
+  border: 1px solid #bccbde;
+  border-radius: 999px;
+  background: var(--card);
+  color: #334155;
+}
+
+.phone-app-search:focus-within {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: 1px;
+}
+
+.phone-app-search > svg {
+  flex: none;
+}
+
+.phone-app-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  color: #0f172a;
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+}
+
+.phone-app-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.phone-app-search button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.phone-app-search button:focus-visible {
+  outline: 2px solid var(--brand-royal);
+  outline-offset: -3px;
+}
+
+.phone-app-search-empty {
+  width: 100%;
+  padding: 1rem 1.125rem;
+  color: #334155;
+  font-size: 0.875rem;
+}
+
+.phone-ui-refresh .phone-screen-home .phone-app {
+  min-height: 0;
+  font-size: clamp(9px, 2.2vw, 11px);
+  letter-spacing: -0.015em;
   padding-inline: 0;
 }
 
@@ -1925,4 +2000,20 @@ body:has(.phone-ui-refresh) :is(
   box-shadow:
     0 6px 12px -8px rgb(15 35 65 / 45%),
     inset 0 1px 0 rgb(255 255 255 / 50%);
+}
+
+@media (max-height: 700px) {
+  .phone-screen-home .phone-home-clock strong {
+    font-size: clamp(2.5rem, 7.7dvh, 3.375rem);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .phone-screen-home .phone-home-clock {
+    padding-top: 0.25rem;
+  }
+
+  .phone-screen-home .phone-home-clock strong {
+    font-size: 2rem;
+  }
 }
