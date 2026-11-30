@@ -976,3 +976,34 @@ body:has(.neighborhood-page) {
 @media (pointer: fine) {
   .neighborhood-controls-row .player-movement-controls { display: none; }
 }
+
+/* Market scene pills: stacked above the primary interaction pill. */
+.neighborhood-scene-pills {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 66px);
+  display: flex;
+  gap: 8px;
+}
+
+.neighborhood-scene-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--shape-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 22%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.neighborhood-scene-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

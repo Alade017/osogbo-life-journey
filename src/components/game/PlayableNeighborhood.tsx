@@ -19,6 +19,7 @@ import {
   Landmark,
   Map as MapIcon,
   MessageCircle,
+  ShoppingBag,
   Store,
   Users,
 } from "lucide-react";
@@ -1474,6 +1475,28 @@ export function PlayableNeighborhood() {
                               : `Explore ${nearbyObject?.name ?? ""}`}
                     <kbd>E</kbd>
                   </button>
+                )}
+                {nearbyZoneMatch?.zone.category === "market" && (
+                  <div
+                    className="neighborhood-scene-pills"
+                    role="group"
+                    aria-label="Market actions"
+                  >
+                    <Link to="/inventory" className="neighborhood-scene-pill">
+                      <ShoppingBag size={15} aria-hidden="true" /> Bag
+                    </Link>
+                    {nearbyZoneMatch.zone.actions.some(
+                      (action) => (action.needDeltas?.hunger ?? 0) > 0,
+                    ) && (
+                      <button
+                        type="button"
+                        className="neighborhood-scene-pill"
+                        onClick={openInteraction}
+                      >
+                        <Store size={15} aria-hidden="true" /> Eat
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
               {(activeNpcs.length > 0 || zoneNpcs.length > 0) && (
