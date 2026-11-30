@@ -1,3 +1,6 @@
+import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
+import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
 import { getAdvertisingMarket } from "@/lib/advertising-service";
 // Client-side data access for OSUN LIFE.
@@ -8,6 +11,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
@@ -313,9 +317,23 @@ export const q = {
       queryKey: ["locations"],
       staleTime: 5 * 60_000,
       queryFn: async () =>
-        unwrap(
-          await supabase.from("locations").select("*").eq("is_active", true).order("sort_order"),
-        ),
+        (
+          unwrap(
+            await supabase
+              .from("locations")
+              .select("*")
+              .eq("is_active", true)
+              .not("slug", "in", RETIRED_LOCATION_SLUGS)
+              .order("sort_order"),
+          ) ?? []
+        ).map((location) => {
+          if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
+          if (location.slug === OLAIYA_LOCATION.slug)
+            return { ...location, name: OLAIYA_LOCATION.name };
+          if (location.slug === pulsePlayPark.slug)
+            return { ...location, name: pulsePlayPark.name };
+          return location;
+        }),
     }),
   mapLocations: (bounds?: MapLocationBounds) =>
     queryOptions({
@@ -331,7 +349,8 @@ export const q = {
             .select(
               "id,name,slug,type,description,latitude,longitude,icon,image_url,is_active,interaction_radius_m,level_required,metadata",
             )
-            .eq("is_active", true);
+            .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS);
           if (bounds) {
             request = request
               .gte("latitude", bounds.south)
@@ -362,6 +381,7 @@ export const q = {
             )
             .eq("id", id)
             .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .maybeSingle(),
         );
         return location ? normalizeCityLocation(location) : null;
@@ -374,20 +394,31 @@ export const q = {
       staleTime: 30_000,
       retry: false,
       queryFn: async () => {
-        const locations = unwrap(
-          await supabase
+        const request = () =>
+          supabase
             .from("locations")
             .select(
               "id,name,slug,type,description,latitude,longitude,icon,image_url,is_active,interaction_radius_m,level_required,metadata",
             )
             .eq("is_active", true)
+            .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
-            .not("longitude", "is", null)
+            .not("longitude", "is", null);
+        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const matchingSlugs = displayNames
+          .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
+          .map(({ slug }) => slug);
+        const hiddenNames = `(${displayNames.map(({ slug }) => slug).join(",")})`;
+        const [result, renamedResult] = await Promise.all([
+          request()
+            .not("slug", "in", hiddenNames)
             .ilike("name", `%${search}%`)
             .order("name")
             .limit(10),
-        );
-        return (locations ?? []).map(normalizeCityLocation);
+          matchingSlugs.length ? request().in("slug", matchingSlugs).order("name") : null,
+        ]);
+        const renamed = renamedResult ? (unwrap(renamedResult) ?? []) : [];
+        return [...renamed, ...(unwrap(result) ?? [])].slice(0, 10).map(normalizeCityLocation);
       },
     }),
   visits: () =>

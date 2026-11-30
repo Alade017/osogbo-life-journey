@@ -1,24 +1,100 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoomPoint } from "@/game/house-navigation";
-export function useHouseMovement(resetKey: string, initial: RoomPoint) {
-  const [position, setPosition] = useState<RoomPoint>(initial),
-    [walking, setWalking] = useState(false);
+
+type HouseFloor = 0 | 1;
+type HouseBounds = { width: number; depth: number; upstairs: boolean };
+type SavedPosition = { point: RoomPoint; floor: HouseFloor };
+type PlacementOptions = { floor?: HouseFloor; temporary?: boolean };
+
+const POSITION_KEY_PREFIX = "osun:house:position:";
+
+/** Last resting spot in a house, kept per house for this browser tab so a refresh resumes there. */
+function readSavedPosition(houseKey: string, bounds?: HouseBounds): SavedPosition | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(POSITION_KEY_PREFIX + houseKey);
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value) || ![3, 4].includes(value.length)) return null;
+    const [x, y, z, level] = value;
+    if (![x, y, z].every((part) => typeof part === "number" && Number.isFinite(part))) return null;
+    if (level !== undefined && level !== 0 && level !== 1) return null;
+    if (
+      bounds &&
+      (Math.abs(x) > bounds.width / 2 ||
+        Math.abs(z) > bounds.depth / 2 ||
+        Math.abs(y - 0.06) > 0.01 ||
+        (level === 1 && !bounds.upstairs))
+    )
+      return null;
+    return { point: [x, y, z], floor: level ?? 0 };
+  } catch {
+    return null;
+  }
+}
+
+function savePosition(houseKey: string, point: RoomPoint, floor: HouseFloor): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      POSITION_KEY_PREFIX + houseKey,
+      JSON.stringify([...point, floor]),
+    );
+  } catch {
+    // Storage can be full or disabled; the character then simply starts at the default spot.
+  }
+}
+
+export function useHouseMovement(resetKey: string, initial: RoomPoint, bounds?: HouseBounds) {
+  return useMovement(resetKey, initial, 2.2, true, bounds);
+}
+
+export function useVenueMovement(resetKey: string, initial: RoomPoint, metresPerSecond = 2.2) {
+  return useMovement(resetKey, initial, metresPerSecond, false);
+}
+
+function useMovement(
+  resetKey: string,
+  initial: RoomPoint,
+  metresPerSecond: number,
+  persist: boolean,
+  bounds?: HouseBounds,
+) {
+  const [saved] = useState(() => (persist ? readSavedPosition(resetKey, bounds) : null));
+  const [position, setPosition] = useState<RoomPoint>(saved?.point ?? initial);
+  const [floor, setFloor] = useState<HouseFloor>(saved?.floor ?? 0);
+  const floorRef = useRef(floor);
+  const [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
   const current = useRef(position),
+    resting = useRef(position),
     frame = useRef(0),
-    resolve = useRef<((arrived: boolean) => void) | null>(null);
-  const cancel = useCallback(() => {
-    cancelAnimationFrame(frame.current);
-    resolve.current?.(false);
-    resolve.current = null;
-    setWalking(false);
-  }, []);
+    resolve = useRef<((arrived: boolean) => void) | null>(null),
+    houseKey = useRef(resetKey);
+  houseKey.current = resetKey;
+  const cancel = useCallback(
+    (restore = true) => {
+      cancelAnimationFrame(frame.current);
+      resolve.current?.(false);
+      resolve.current = null;
+      if (persist && restore) {
+        current.current = resting.current;
+        setPosition([...resting.current]);
+      }
+      setWalking(false);
+    },
+    [persist],
+  );
   useEffect(() => {
     cancel();
-    current.current = initial;
-    setPosition(initial);
+    const start = persist ? readSavedPosition(resetKey, bounds) : null;
+    current.current = start?.point ?? initial;
+    resting.current = current.current;
+    floorRef.current = start?.floor ?? 0;
+    setPosition(current.current);
+    setFloor(floorRef.current);
     return cancel;
-  }, [resetKey, cancel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [resetKey, cancel, persist]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const stop = () => {
       if (document.hidden || !navigator.onLine) cancel();
@@ -31,8 +107,9 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
     };
   }, [cancel]);
   const walk = useCallback(
-    (path: RoomPoint[]) => {
-      cancel();
+    (path: RoomPoint[], temporary = false) => {
+      cancel(false);
+      resting.current = current.current;
       setWalking(true);
       return new Promise<boolean>((done) => {
         resolve.current = done;
@@ -41,8 +118,10 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
           paint = 0;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
-          let remaining = Math.min(0.08, (now - last) / 1000) * 2.2;
-          last = now;
+          // A frame requested by an input event can carry a timestamp older than that event.
+          const frameTime = Math.max(last, now);
+          let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
+          last = frameTime;
           while (segment < path.length) {
             const to = path[segment]!,
               from = current.current,
@@ -52,11 +131,18 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
               distance = Math.hypot(dx, dy, dz);
             if (Math.hypot(dx, dz) > 0.001) {
               setFacing(
-              Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : dz > 0 ? "south" : "north",
-            );
+                Math.abs(dx) > Math.abs(dz)
+                  ? dx > 0
+                    ? "east"
+                    : "west"
+                  : dz > 0
+                    ? "south"
+                    : "north",
+              );
             }
             if (distance <= remaining || reduced) {
               current.current = to;
+              resting.current = to;
               remaining -= distance;
               segment++;
               continue;
@@ -75,22 +161,30 @@ export function useHouseMovement(resetKey: string, initial: RoomPoint) {
           if (segment === path.length) {
             setWalking(false);
             resolve.current = null;
+            if (persist && !temporary)
+              savePosition(houseKey.current, resting.current, floorRef.current);
             done(true);
           } else frame.current = requestAnimationFrame(tick);
         };
         frame.current = requestAnimationFrame(tick);
       });
     },
-    [cancel],
+    [cancel, metresPerSecond, persist],
   );
   /** Puts the character at a point without walking, e.g. just inside the door when entering. */
   const place = useCallback(
-    (point: RoomPoint) => {
-      cancel();
+    (point: RoomPoint, options?: PlacementOptions) => {
+      cancel(false);
       current.current = point;
+      resting.current = point;
+      if (options?.floor !== undefined) {
+        floorRef.current = options.floor;
+        setFloor(options.floor);
+      }
+      if (persist && !options?.temporary) savePosition(houseKey.current, point, floorRef.current);
       setPosition(point);
     },
-    [cancel],
+    [cancel, persist],
   );
-  return { position, positionRef: current, walking, facing, walk, cancel, place };
+  return { position, floor, positionRef: current, walking, facing, walk, cancel, place };
 }

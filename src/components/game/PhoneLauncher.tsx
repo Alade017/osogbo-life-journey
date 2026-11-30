@@ -22,7 +22,9 @@ import {
   GraduationCap,
   HandCoins,
   Handshake,
+  Activity,
   HeartPulse,
+  House,
   HousePlus,
   MapPinned,
   MessageCircleCheck,
@@ -35,11 +37,10 @@ import {
   Trophy,
   UtensilsCrossed,
   Landmark,
-  Settings,
   Store,
   Smartphone,
+  Search,
   SlidersHorizontal,
-  UserRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -60,6 +61,7 @@ import {
   useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
   lazy,
   Suspense,
   type ReactNode,
@@ -116,14 +118,8 @@ const CareerLifeApp = lazy(() =>
 const EducationPage = lazy(() =>
   import("@/routes/_authenticated/_game/education").then((m) => ({ default: m.EducationPage })),
 );
-const ProfilePage = lazy(() =>
-  import("@/routes/_authenticated/_game/profile").then((m) => ({ default: m.ProfilePage })),
-);
 const SupportApp = lazy(() =>
   import("@/components/game/phone/SupportApp").then((m) => ({ default: m.SupportApp })),
-);
-const SettingsPage = lazy(() =>
-  import("@/routes/_authenticated/_game/settings").then((m) => ({ default: m.SettingsPage })),
 );
 const BusinessInvestmentApp = lazy(() =>
   import("@/components/game/BusinessInvestmentApp").then((m) => ({
@@ -141,6 +137,15 @@ const CommunityPhoneApps = lazy(() =>
 const PhoneCommunityServices = lazy(() => import("@/components/game/phone/PhoneCommunityServices"));
 const CityServicesApp = lazy(() => import("@/components/game/phone/CityServicesApp"));
 const CameraApp = lazy(() => import("@/components/game/phone/CameraApp"));
+const NestaApp = lazy(() =>
+  import("@/components/game/phone/NestaApp").then((m) => ({ default: m.NestaApp })),
+);
+const GigWorkApp = lazy(() =>
+  import("@/components/game/phone/GigWorkApp").then((m) => ({ default: m.GigWorkApp })),
+);
+const VitalStatApp = lazy(() =>
+  import("@/components/game/phone/VitalStatApp").then((m) => ({ default: m.VitalStatApp })),
+);
 const PropertyExchangeApp = lazy(() => import("@/components/game/phone/PropertyExchangeApp"));
 
 type PhoneAppDefinition = {
@@ -163,39 +168,45 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Education", icon: GraduationCap, tone: "phone-app-blue" },
   { label: "Food Delivery", icon: UtensilsCrossed, tone: "phone-app-coral" },
   { label: "Games", icon: Gamepad2, tone: "phone-app-coral" },
+  { label: "Gig Work", icon: BriefcaseBusiness, tone: "phone-app-gold" },
   { label: "Invest", icon: ChartNoAxesCombined, tone: "phone-app-gold" },
   { label: "Leaderboard", icon: Trophy, tone: "phone-app-gold" },
   { label: "Map", icon: MapPinned, tone: "phone-app-blue", emphasis: "important" },
   { label: "Market", icon: Store, tone: "phone-app-coral", emphasis: "important" },
   { label: "Messages", icon: MessageCircleCheck, tone: "phone-app-green", emphasis: "important" },
   { label: "Missions", icon: Target, tone: "phone-app-gold", emphasis: "important" },
+  { label: "Nesta", icon: House, tone: "phone-app-blue", emphasis: "important" },
   { label: "Notifications", icon: Bell, tone: "phone-app-gold", emphasis: "utility" },
   { label: "Okada Rides", icon: Bike, tone: "phone-app-green" },
   { label: "Osun Gist", icon: Newspaper, tone: "phone-app-blue" },
   { label: "Party", icon: PartyPopper, tone: "phone-app-coral" },
-  { label: "Profile", icon: UserRound, tone: "phone-app-muted", emphasis: "utility" },
   { label: "Property", icon: HousePlus, tone: "phone-app-green" },
   { label: "Property Exchange", icon: Handshake, tone: "phone-app-gold", emphasis: "important" },
   { label: "Real Estate", icon: Building2, tone: "phone-app-green" },
-  { label: "Settings", icon: Settings, tone: "phone-app-muted", emphasis: "utility" },
   { label: "Support", icon: MessageCircle, tone: "phone-app-blue", emphasis: "utility" },
   { label: "Town News", icon: Newspaper, tone: "phone-app-blue" },
+  { label: "VitalStat", icon: Activity, tone: "phone-app-green" },
 ] as const;
 
-const APPS_PER_PAGE = 20;
+const STANDARD_APPS_PER_PAGE = 16;
+const COMPACT_APPS_PER_PAGE = 9;
+const COMPACT_LAUNCHER_QUERY =
+  "(max-width: 360px), (orientation: landscape) and (max-height: 500px)";
+
+function subscribeCompactLauncher(onChange: () => void) {
+  const media = window.matchMedia(COMPACT_LAUNCHER_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function isCompactLauncher() {
+  return window.matchMedia(COMPACT_LAUNCHER_QUERY).matches;
+}
 
 const COMMUNITY_APPS = new Set<CommunityPhoneApp>(["Leaderboard", "Town News"]);
 
 /** Apps restyled to the Settings design (cards, sections, rows). Others keep their current look. */
-const SETTINGS_STYLE_APPS = new Set([
-  "Profile",
-  "Settings",
-  "Support",
-  "Town News",
-  "Market",
-  "Education",
-  "Bank",
-]);
+const SETTINGS_STYLE_APPS = new Set(["Support", "Town News", "Market", "Education", "Bank"]);
 
 class PhoneAppBoundary extends Component<
   { appName: string; onHome: () => void; children: ReactNode },
@@ -263,10 +274,19 @@ export function PhoneLauncher({
   const [internalOpen, setInternalOpen] = useState(false);
   const [launcherPage, setLauncherPage] = useState(0);
   const launcherScrollRef = useRef<HTMLDivElement>(null);
-  const launcherPageRef = useRef(0);
-  const swipeStartRef = useRef<{ x: number; y: number; page: number } | null>(null);
-  const wheelTravelRef = useRef(0);
-  const lastWheelPageRef = useRef(0);
+  const [appSearch, setAppSearch] = useState("");
+  const compactLauncher = useSyncExternalStore(
+    subscribeCompactLauncher,
+    isCompactLauncher,
+    () => false,
+  );
+  const appsPerPage = compactLauncher ? COMPACT_APPS_PER_PAGE : STANDARD_APPS_PER_PAGE;
+
+  useEffect(() => {
+    if (launcherScrollRef.current) launcherScrollRef.current.scrollLeft = 0;
+    setLauncherPage(0);
+  }, [compactLauncher]);
+  const appSearchRef = useRef<HTMLInputElement>(null);
   const [messagePlayerId, setMessagePlayerId] = useState<string | undefined>();
   const dialogOpen = open ?? internalOpen;
   const requestedApp = requestedNavigation?.app;
@@ -282,10 +302,26 @@ export function PhoneLauncher({
   const launcherApps: readonly PhoneAppDefinition[] = shortcutEditor
     ? [{ label: "Shortcuts", icon: SlidersHorizontal, tone: "phone-app-muted" }, ...PHONE_APPS]
     : PHONE_APPS;
+  const searchWords = appSearch.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const matchingApps = searchWords.length
+    ? launcherApps.filter(({ label }) =>
+        searchWords.every((word) => label.toLocaleLowerCase().includes(word)),
+      )
+    : launcherApps;
   const launcherPages = Array.from(
-    { length: Math.ceil(launcherApps.length / APPS_PER_PAGE) },
-    (_, index) => launcherApps.slice(index * APPS_PER_PAGE, (index + 1) * APPS_PER_PAGE),
+    { length: Math.ceil(matchingApps.length / appsPerPage) },
+    (_, index) => matchingApps.slice(index * appsPerPage, (index + 1) * appsPerPage),
   );
+
+  function updateAppSearch(value: string) {
+    const scrollArea = launcherScrollRef.current;
+    if (scrollArea) {
+      scrollArea.scrollLeft = 0;
+      scrollArea.scrollTop = 0;
+    }
+    setLauncherPage(0);
+    setAppSearch(value);
+  }
 
   const scrollToLauncherPage = (page: number) => {
     const scrollArea = launcherScrollRef.current;
@@ -293,12 +329,11 @@ export function PhoneLauncher({
     const nextPage = Math.max(0, Math.min(page, launcherPages.length - 1));
     scrollArea.scrollTo({
       left: nextPage * scrollArea.clientWidth,
+      top: 0,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
     });
-    launcherPageRef.current = nextPage;
-    setLauncherPage(nextPage);
   };
 
   const setPhoneOpen = useCallback(
@@ -316,6 +351,8 @@ export function PhoneLauncher({
     if (!dialogOpen) {
       dispatchNavigation({ type: "close" });
       setMessagePlayerId(undefined);
+      setAppSearch("");
+      setLauncherPage(0);
     }
   }, [dialogOpen]);
 
@@ -410,6 +447,14 @@ export function PhoneLauncher({
         timeZone: OSOGBO_TIME_ZONE,
       }).format(now)
     : "--:--";
+  const homeDate = now
+    ? new Intl.DateTimeFormat("en-NG", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: OSOGBO_TIME_ZONE,
+      }).format(now)
+    : "";
 
   const goBack = () => {
     playGameSound("ui");
@@ -469,7 +514,6 @@ export function PhoneLauncher({
     }
 
     if (appName === "People") return <PlayerSocial initialTab="players" phoneMode />;
-    if (appName === "Profile") return <ProfilePage />;
 
     if (appName === "Market" || appName === "Market Stalls") {
       return <PhoneMarketApp />;
@@ -486,6 +530,9 @@ export function PhoneLauncher({
     if (appName === "Education" || appName === "Courses") return <EducationPage phoneMode />;
     if (appName === "City Services") return <CityServicesApp />;
     if (appName === "Camera") return <CameraApp />;
+    if (appName === "VitalStat") return <VitalStatApp />;
+    if (appName === "Gig Work") return <GigWorkApp />;
+    if (appName === "Nesta") return <NestaApp onOpenApp={(app) => openApp(app)} />;
     if (appName === "Property Exchange") return <PropertyExchangeApp />;
 
     if (appName === "Bank") {
@@ -630,7 +677,6 @@ export function PhoneLauncher({
     }
 
     if (appName === "Games") return <GamesApp />;
-    if (appName === "Settings") return <SettingsPage />;
     if (appName === "Osun Gist") return <OsunGistApp />;
     if (appName === "Support") return <SupportApp onHome={returnHome} />;
 
@@ -670,51 +716,60 @@ export function PhoneLauncher({
           className="phone-launcher-home"
           style={{ display: navigation.app === null ? undefined : "none" }}
         >
+          <div className="phone-home-clock">
+            <strong>{phoneTime}</strong>
+            <span>{homeDate}</span>
+          </div>
+          <div className="phone-app-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              ref={appSearchRef}
+              type="search"
+              inputMode="search"
+              aria-label="Search apps"
+              placeholder="Search apps"
+              value={appSearch}
+              onChange={(event) => updateAppSearch(event.currentTarget.value)}
+            />
+            {appSearch && (
+              <button
+                type="button"
+                aria-label="Clear app search"
+                onClick={() => {
+                  updateAppSearch("");
+                  appSearchRef.current?.focus();
+                }}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <div
             ref={launcherScrollRef}
             className="phone-app-pages"
             aria-label="Phone apps"
-            onWheel={(event) => {
-              const travel = event.shiftKey ? event.deltaY : event.deltaX;
-              if (Math.abs(travel) < 1) return;
-              event.preventDefault();
-              if (Date.now() - lastWheelPageRef.current < 550) return;
-              wheelTravelRef.current += travel;
-              if (Math.abs(wheelTravelRef.current) < 90) return;
-              scrollToLauncherPage(launcherPageRef.current + Math.sign(wheelTravelRef.current));
-              wheelTravelRef.current = 0;
-              lastWheelPageRef.current = Date.now();
-            }}
-            onTouchStart={(event) => {
-              const touch = event.touches[0];
-              if (touch)
-                swipeStartRef.current = {
-                  x: touch.clientX,
-                  y: touch.clientY,
-                  page: launcherPageRef.current,
-                };
-            }}
-            onTouchEnd={(event) => {
-              const start = swipeStartRef.current;
-              const touch = event.changedTouches[0];
-              swipeStartRef.current = null;
-              if (!start || !touch) return;
-              const dx = start.x - touch.clientX;
-              if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(start.y - touch.clientY)) return;
-              scrollToLauncherPage(start.page + Math.sign(dx));
-            }}
+            data-compact-launcher={compactLauncher || undefined}
             onScroll={(event) => {
               const area = event.currentTarget;
-              if (area.clientWidth) {
+              if (area.clientWidth && launcherPages.length) {
                 const page = Math.min(
                   launcherPages.length - 1,
-                  Math.round(area.scrollLeft / area.clientWidth),
+                  Math.max(0, Math.round(area.scrollLeft / area.clientWidth)),
                 );
-                launcherPageRef.current = page;
                 setLauncherPage(page);
               }
             }}
           >
+            {searchWords.length > 0 && (
+              <p
+                className={matchingApps.length ? "sr-only" : "phone-app-search-empty"}
+                role="status"
+              >
+                {matchingApps.length
+                  ? `${matchingApps.length} ${matchingApps.length === 1 ? "app" : "apps"} found`
+                  : "No apps match your search."}
+              </p>
+            )}
             {launcherPages.map((apps, pageIndex) => (
               <div
                 className="phone-app-grid"
@@ -842,9 +897,7 @@ export function PhoneLauncher({
         // Opening from the Phone button always starts on the app grid; apps opened by an event still open directly.
         if (next) {
           dispatchNavigation({ type: "home" });
-          setLauncherPage(0);
-          launcherPageRef.current = 0;
-          launcherScrollRef.current?.scrollTo({ left: 0 });
+          updateAppSearch("");
         }
         setPhoneOpen(next);
       }}
@@ -869,6 +922,12 @@ export function PhoneLauncher({
         <DialogPrimitive.Content
           className="phone-dialog-shell phone-dialog-shell-solo"
           style={{ zIndex: "var(--game-dialog-layer)" }}
+          onOpenAutoFocus={(event) => {
+            if (navigation.app !== null || requestedApp) return;
+            // Focus the dialog without opening the mobile keyboard.
+            event.preventDefault();
+            appSearchRef.current?.closest<HTMLElement>('[role="dialog"]')?.focus();
+          }}
         >
           <div className="phone-dialog phone-ui-refresh phone-dock-surface">{phoneContent}</div>
           <DialogClose

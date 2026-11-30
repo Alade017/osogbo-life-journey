@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Vector3, type Camera, type Group } from "three";
 import type { Appearance } from "@/game/avatar-appearance";
@@ -7,10 +7,11 @@ import {
   advanceCrowd,
   getShopperById,
   isPaying,
+  payingCashierId,
   MALL_CROWD_TARGET,
   type MallShopper,
 } from "@/game/mall-crowd";
-import { createWalker, stepWalker, type MallWalker } from "@/game/mall-movement";
+import { createWalker, stepWalker, isSegmentWalkable, type MallWalker } from "@/game/mall-movement";
 import {
   MALL_BOUNDS,
   MALL_ENTRANCE,
@@ -20,8 +21,10 @@ import {
   type MallRect,
 } from "@/game/osun-mall-layout";
 import { staffLook, type MallGender } from "@/game/mall-appearance";
-import { MALL_PROPS, type MallPropId, type MallTarget } from "@/game/mall-reactions";
+import { MALL_PROPS, MALL_CHAT_RADIUS, type MallPropId, type MallTarget } from "@/game/mall-reactions";
 import type { AvatarEquipment } from "@/components/game/Avatar";
+import { CanvasLabel } from "./CanvasLabel";
+import { MallGroceryShelves } from "./MallGroceryShelves";
 import { WorldCharacter } from "./WorldCharacter";
 import { WorldLighting, WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -157,7 +160,9 @@ function MallInterior({
       {/* Back wall and side walls; the front is open to the street. */}
       <Block at={[0, 1.8, -7]} size={[16, 3.6, 0.18]} color="#d9c9a8" />
       <Block at={[-8, 1.8, 0]} size={[0.18, 3.6, 14]} color="#d9c9a8" />
-      <Block at={[8, 1.8, 0]} size={[0.18, 3.6, 14]} color="#d9c9a8" />
+      <Block at={[8, 0.75, 0]} size={[0.18, 1.5, 14]} color="#d9c9a8" />
+      <Block at={[3.78, 2.73, -6.88]} size={[6.1, 0.58, 0.08]} color="#87674e" />
+      <CanvasLabel text="OSUN MALL SUPERMARKET" position={[3.78, 2.73, -6.827]} fontSize={1.34} />
       {MALL_RESTRICTED_ZONES.map((zone) => {
         const cx = (zone.minX + zone.maxX) / 2;
         const cz = (zone.minZ + zone.maxZ) / 2;
@@ -175,16 +180,68 @@ function MallInterior({
           </group>
         );
       })}
-      {MALL_OBSTACLES.map((rect) => {
+      {MALL_OBSTACLES.map((rect, index) => {
+        const x = (rect.minX + rect.maxX) / 2;
+        const z = (rect.minZ + rect.maxZ) / 2;
+        const w = rect.maxX - rect.minX;
+        const d = rect.maxZ - rect.minZ;
         const h = fixtureHeight(rect);
         const target = targetForFixture(rect.id);
+        if (target?.kind === "shelf") {
+          return (
+            <group key={rect.id} position={[x, 0, z]}>
+              <group rotation-y={w >= d ? Math.PI / 2 : 0}>
+                <MallGroceryShelves
+                  width={Math.min(w, d)}
+                  length={Math.max(w, d)}
+                  assortment={index}
+                />
+              </group>
+              <mesh
+                position={[0, h / 2, 0]}
+                onClick={(event) => {
+                  if (!isClick(event)) return;
+                  event.stopPropagation();
+                  onInteract(target);
+                }}
+              >
+                <boxGeometry args={[w, h, d]} />
+                <meshBasicMaterial visible={false} />
+              </mesh>
+            </group>
+          );
+        }
+        if (target?.kind === "till") {
+          return (
+            <group key={rect.id}>
+              <Block
+                at={[x, h / 2, z]}
+                size={[w, h, d]}
+                tone="timber"
+                color="#a77e60"
+                onClick={() => onInteract(target)}
+              />
+              <Block
+                at={[x, h + 0.045, z]}
+                size={[w, 0.09, d]}
+                tone="slate"
+                color={accent}
+                onClick={() => onInteract(target)}
+              />
+              <CanvasLabel
+                text="CHECKOUT"
+                position={[x, h * 0.61, rect.maxZ + 0.018]}
+                fontSize={0.72}
+              />
+            </group>
+          );
+        }
         return (
           <Block
             key={rect.id}
-            at={[(rect.minX + rect.maxX) / 2, h / 2, (rect.minZ + rect.maxZ) / 2]}
-            size={[rect.maxX - rect.minX, h, rect.maxZ - rect.minZ]}
-            tone={rect.id === "mall-checkout" ? "slate" : "linen"}
-            color={rect.id === "mall-checkout" ? accent : undefined}
+            at={[x, h / 2, z]}
+            size={[w, h, d]}
+            tone="linen"
             onClick={target ? () => onInteract(target) : undefined}
           />
         );
@@ -202,10 +259,11 @@ function MallStaffLayer({
   onInteract: (target: MallTarget) => void;
 }) {
   // Cashiers reach forward to take money whenever a shopper is paying at a till.
-  const [paying, setPaying] = useState(false);
+  const [paying, setPaying] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setPaying(sim.current.shoppers.some((shopper) => isPaying(shopper.walker)));
+      const next = new Set(sim.current.shoppers.map(shopper => payingCashierId(shopper.walker)).filter((id): id is string => id !== null));
+      setPaying(previous => previous.size === next.size && [...next].every(id => previous.has(id)) ? previous : next);
     }, SNAPSHOT_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [sim]);
@@ -228,7 +286,7 @@ function MallStaffLayer({
               appearance={look.appearance}
               name={member.id}
               facing={member.facing}
-              animation={member.role === "till" ? (paying ? "interact" : "work") : "idle"}
+              animation={member.role === "till" ? (paying.has(member.id) ? "interact" : "work") : "idle"}
               position={[0, 0, 0]}
             />
           </group>
@@ -239,11 +297,11 @@ function MallStaffLayer({
 }
 
 /** One shopper. Position comes from the simulation every frame; only animation is React state. */
-function ShopperFigure({
+const ShopperFigure = memo(function ShopperFigure({
   id,
   moving,
   paying,
-  lookAt,
+  distant,
   gender,
   appearance,
   sim,
@@ -252,20 +310,24 @@ function ShopperFigure({
   id: string;
   moving: boolean;
   paying: boolean;
-  /** Local point to turn toward, relative to this shopper; null when facing ahead. */
-  lookAt: readonly [number, number, number] | null;
+  distant: boolean;
   gender: MallGender;
   appearance: Appearance;
   sim: { current: MallSim };
   onInteract: (target: MallTarget) => void;
 }) {
   const group = useRef<Group>(null);
-  useFrame(() => {
+  useFrame((_, delta) => {
     const shopper = getShopperById(sim.current.shoppers, id);
     const node = group.current;
     if (!node) return;
     node.visible = Boolean(shopper);
-    if (shopper) node.position.set(shopper.walker.pos[0], 0, shopper.walker.pos[1]);
+    if (!shopper) return;
+    node.position.set(shopper.walker.pos[0], 0, shopper.walker.pos[1]);
+    const target = shopper.walker.moving ? null : lookTargetFor(shopper, sim.current.player.pos);
+    const yaw = target && !shopper.walker.moving ? Math.atan2(target[0], target[2]) : shopper.heading ?? 0;
+    const difference = Math.atan2(Math.sin(yaw - node.rotation.y), Math.cos(yaw - node.rotation.y));
+    node.rotation.y += difference * (1 - Math.exp(-10 * Math.min(delta, 0.1)));
   });
   return (
     <group
@@ -282,13 +344,13 @@ function ShopperFigure({
         name={id}
         facing="south"
         animation={paying ? "interact" : moving ? "walk" : "idle"}
-        lookAt={lookAt}
+        poseUpdateInterval={distant ? 1 / 15 : 0}
         held={paying ? <PaymentNote /> : null}
         position={[0, 0, 0]}
       />
     </group>
   );
-}
+});
 
 /** The card or note a shopper hands over at the till. */
 function PaymentNote() {
@@ -320,7 +382,7 @@ function lookTargetFor(
     if (nearest) return [nearest[0] - sx, 0, nearest[1] - sz];
   }
   const toPlayer = Math.hypot(player[0] - sx, player[1] - sz);
-  if (toPlayer < 6) return [player[0] - sx, 0, player[1] - sz];
+  if (toPlayer < MALL_CHAT_RADIUS && toPlayer > 0.01 && isSegmentWalkable(shopper.walker.pos, player)) return [player[0] - sx, 0, player[1] - sz];
   return null;
 }
 
@@ -344,8 +406,10 @@ function PlacedPropsLayer({ placed }: { placed: readonly PlacedProp[] }) {
 function CrowdLayer({
   sim,
   onInteract,
+  crowdTarget,
 }: {
   sim: { current: MallSim };
+  crowdTarget: number;
   onInteract: (target: MallTarget) => void;
 }) {
   const [snapshot, setSnapshot] = useState<
@@ -353,7 +417,7 @@ function CrowdLayer({
       id: string;
       moving: boolean;
       paying: boolean;
-      lookAt: readonly [number, number, number] | null;
+      distant: boolean;
       gender: MallGender;
       appearance: Appearance;
     }>
@@ -364,7 +428,8 @@ function CrowdLayer({
       state.shoppers,
       Math.min(delta, 0.1),
       state.nextSeed,
-      MALL_CROWD_TARGET,
+      crowdTarget,
+      [state.player.pos, ...state.people.map(person => person.position)],
     );
     state.shoppers = next.shoppers;
     state.nextSeed = next.nextSeed;
@@ -372,16 +437,19 @@ function CrowdLayer({
   useEffect(() => {
     const timer = window.setInterval(() => {
       const player = sim.current.player.pos;
-      setSnapshot(
-        sim.current.shoppers.map((shopper) => ({
-          id: shopper.id,
-          moving: shopper.walker.moving,
-          paying: isPaying(shopper.walker),
-          lookAt: lookTargetFor(shopper, player),
-          gender: shopper.gender,
-          appearance: shopper.appearance,
-        })),
-      );
+      const next = sim.current.shoppers.map((shopper) => ({
+        id: shopper.id,
+        moving: shopper.walker.moving,
+        paying: isPaying(shopper.walker),
+        distant: Math.hypot(shopper.walker.pos[0] - player[0], shopper.walker.pos[1] - player[1]) > MALL_CHAT_RADIUS * 4,
+        gender: shopper.gender,
+        appearance: shopper.appearance,
+      }));
+      setSnapshot(previous => previous.length === next.length && next.every((shopper, index) => {
+        const old = previous[index];
+        return old?.id === shopper.id && old.moving === shopper.moving &&
+          old.paying === shopper.paying && old.distant === shopper.distant && old.gender === shopper.gender && old.appearance === shopper.appearance;
+      }) ? previous : next);
     }, SNAPSHOT_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [sim]);
@@ -393,7 +461,7 @@ function CrowdLayer({
           id={shopper.id}
           moving={shopper.moving}
           paying={shopper.paying}
-          lookAt={shopper.lookAt}
+          distant={shopper.distant}
           gender={shopper.gender}
           appearance={shopper.appearance}
           sim={sim}
@@ -521,6 +589,7 @@ function OsunMallContents({
   onInteract,
   cameraRef,
   accent,
+  crowdTarget = MALL_CROWD_TARGET,
 }: {
   sim: { current: MallSim };
   people: MallPerson[];
@@ -534,6 +603,7 @@ function OsunMallContents({
   onInteract: (target: MallTarget) => void;
   cameraRef: { current: Camera | null };
   accent: string;
+  crowdTarget?: number;
 }) {
   return (
     <>
@@ -543,7 +613,7 @@ function OsunMallContents({
       <MallInterior onWalk={onWalk} onInteract={onInteract} accent={accent} />
       <MallStaffLayer sim={sim} onInteract={onInteract} />
       <PlacedPropsLayer placed={placed} />
-      <CrowdLayer sim={sim} onInteract={onInteract} />
+      <CrowdLayer sim={sim} onInteract={onInteract} crowdTarget={crowdTarget} />
       {people.map((person) => (
         <RemoteFigure key={person.sessionId} person={person} />
       ))}

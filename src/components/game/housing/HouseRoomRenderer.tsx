@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 import type { HouseRoomRendererProps } from "./house-room-contract";
 import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 
@@ -14,6 +14,13 @@ class RendererBoundary extends Component<
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  override componentDidCatch(error: Error, info: { componentStack?: string | null }) {
+    console.error(
+      "House 3D room failed and was replaced by the controls:",
+      error,
+      info.componentStack,
+    );
+  }
   override componentDidUpdate(previous: Readonly<{ resetKey: string }>) {
     if (previous.resetKey !== this.props.resetKey && this.state.failed)
       this.setState({ failed: false });
@@ -24,6 +31,8 @@ class RendererBoundary extends Component<
 }
 
 function RoomControls(props: HouseRoomRendererProps & { inputBlocked: boolean }) {
+  const notify = props.onSceneAvailability;
+  useEffect(() => notify?.(false), [notify]);
   return (
     <div
       className="house-3d-scene house-renderer-unavailable"

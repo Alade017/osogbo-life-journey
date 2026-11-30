@@ -1,0 +1,668 @@
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { memo, useRef } from "react";
+import { Path, Shape, Vector3 } from "three";
+import { CanvasLabel } from "./CanvasLabel";
+import { VenueVisitor } from "./VenueVisitor";
+import { ProceduralProp } from "./props/ProceduralProp";
+import { palmTreeParts } from "./props/procedural-props";
+import { WorldCars, WorldInstances, WorldTrees } from "./WorldScene";
+import {
+  hospital,
+  hospitalAmbulance,
+  hospitalBeds,
+  hospitalDoorZ,
+  hospitalFurnishings,
+  hospitalLiftBounds,
+  hospitalParking,
+  hospitalRooms,
+  hospitalStairSteps,
+  hospitalStairVoid,
+  hospitalWalls,
+  type HospitalArea,
+  type HospitalRoom,
+} from "@/game/specialist-hospital";
+import type { WalkPoint } from "@/game/grid-walk-path";
+import type { RoomPoint } from "@/game/house-navigation";
+
+type Point = [number, number, number];
+const limestone = "#ddc9a9";
+const white = "#f4e9d5";
+const bronze = "#585047";
+const glazing = "#b2b4a4";
+const ink = "#20383d";
+const teal = "#76a5aa";
+const wood = "#a77e5c";
+const roomFloor = {
+  reception: "#d4b78c",
+  waiting: "#d7c7ad",
+  beds: "#c3d4d3",
+  theatre: "#93bcc6",
+  consultation: "#dbc6a6",
+  diagnostics: "#d2d5d6",
+};
+
+function Box({
+  at,
+  size,
+  color,
+  glass = false,
+}: {
+  at: Point;
+  size: Point;
+  color: string;
+  glass?: boolean;
+}) {
+  return (
+    <mesh position={at}>
+      <boxGeometry args={size} />
+      <meshStandardMaterial
+        color={color}
+        roughness={glass ? 0.34 : 0.79}
+        transparent={glass}
+        opacity={glass ? 0.31 : 1}
+        depthWrite={!glass}
+      />
+    </mesh>
+  );
+}
+
+function pick(event: ThreeEvent<MouseEvent>, action: () => void) {
+  if (event.delta > 5) return;
+  event.stopPropagation();
+  action();
+}
+
+function Sign({
+  text,
+  at,
+  height,
+  color = ink,
+}: {
+  text: string;
+  at: Point;
+  height: number;
+  color?: string;
+}) {
+  return <CanvasLabel text={text} position={at} fontSize={height} color={color} />;
+}
+
+function Glazing({
+  at,
+  width,
+  height,
+  panes,
+}: {
+  at: Point;
+  width: number;
+  height: number;
+  panes: number;
+}) {
+  return (
+    <group position={at}>
+      <Box at={[0, 0, 0]} size={[width, height, 0.09]} color={glazing} glass />
+      <WorldInstances
+        tone="wall"
+        color={bronze}
+        castShadow={false}
+        items={Array.from({ length: panes + 1 }, (_, i) => ({
+          position: [(i / panes - 0.5) * width, 0, 0.061],
+          scale: [0.075, height, 0.12],
+        }))}
+      />
+      {[-0.5, 0, 0.5].map((level) => (
+        <Box
+          key={level}
+          at={[0, level * height, 0.062]}
+          size={[width, 0.07, 0.12]}
+          color={bronze}
+        />
+      ))}
+    </group>
+  );
+}
+
+function Entrance({ open, action }: { open: boolean; action?: () => void }) {
+  return (
+    <group
+      position={[0, 0, 10.99]}
+      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}
+    >
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * (open ? 2.05 : 0.82), 0, 0.15]}>
+          <Glazing at={[0, 1.49, 0]} width={1.59} height={2.95} panes={1} />
+          <Box at={[-side * 0.52, 1.43, 0.09]} size={[0.07, 0.5, 0.12]} color={bronze} />
+        </group>
+      ))}
+      <Box at={[0, 3.02, 0]} size={[5.68, 0.19, 0.21]} color={bronze} />
+    </group>
+  );
+}
+
+const carPositions = hospitalParking
+  .filter((_, i) => i !== 3)
+  .map(({ x, z }): Point => [x, z, Math.PI / 2]);
+const exteriorTrees = [
+  [-20, -8],
+  [-20, 0],
+  [-20, 18.3],
+  [-9, -13],
+  [0, -13],
+  [12, -13],
+  [20, -11],
+  [20, 0],
+  [20, 9],
+  [-7.4, 12],
+  [9.5, 11.8],
+  [-20, 23],
+  [20, 24],
+].map(([x, z], i) => ({
+  position: [x!, z!] as [number, number],
+  height: i % 3 === 0 ? 4.6 : 3.3,
+  canopyScale: 1.05,
+}));
+
+const palms = palmTreeParts({ height: 4.8, frondLength: 2.15 });
+
+function Ambulance() {
+  const { x, z } = hospitalAmbulance;
+  return (
+    <group position={[x, 0, z]}>
+      <Box at={[0, 0.47, 0]} size={[2.17, 0.44, 4.88]} color={ink} />
+      <Box at={[0, 1.4, -0.54]} size={[2.2, 1.78, 3.36]} color="#f5f2e6" />
+      <Box at={[0, 1.12, 1.69]} size={[2.09, 1.22, 1.55]} color="#f5f2e6" />
+      <Box at={[0, 1.45, 2.475]} size={[1.82, 0.51, 0.04]} color="#53737e" />
+      <Box at={[0, 0.86, 2.485]} size={[1.94, 0.19, 0.04]} color="#ce4947" />
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <Box at={[1.112 * side, 1.12, -0.54]} size={[0.025, 0.25, 3.36]} color="#ce4947" />
+          <Box
+            at={[side * 0.46, 2.34, 0.55]}
+            size={[0.8, 0.12, 0.27]}
+            color={side < 0 ? "#bd3738" : "#2f67aa"}
+          />
+        </group>
+      ))}
+      {[-1, 1].flatMap((x) =>
+        [-1.43, 1.48].map((z) => (
+          <mesh key={x + ":" + z} position={[x, 0.41, z]} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.39, 0.39, 0.24, 12]} />
+            <meshStandardMaterial color="#242828" />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+}
+
+function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterior: boolean }) {
+  return (
+    <>
+      <mesh
+        position={[0, -0.27, 5.4]}
+        onClick={(event) => pick(event, () => walk([event.point.x, event.point.z]))}
+      >
+        <boxGeometry args={[45, 0.5, 41.8]} />
+        <meshStandardMaterial color="#484e53" />
+      </mesh>
+      <Box at={[0, 0.017, 13.1]} size={[5.9, 0.035, 4.9]} color="#d7c6ab" />
+      <Box at={[0, 0.012, 11.15]} size={[33.8, 0.02, 2.2]} color="#d7c6ab" />
+      <WorldInstances
+        tone="wall"
+        color="#eee8da"
+        castShadow={false}
+        items={[6.1, 10.5, 14.9, 19.3].flatMap((x) =>
+          [14.7, 22.35].map((z) => ({ position: [x, 0.022, z], scale: [0.075, 0.017, 4.1] })),
+        )}
+      />
+      <WorldCars positions={carPositions} size={4} colorOffset={1} />
+      {hospitalBeds.map(({ x, z, w, d }) => (
+        <group key={x}>
+          <Box at={[x, 0.14, z]} size={[w, 0.29, d]} color={limestone} />
+          <Box at={[x, 0.29, z]} size={[w - 0.17, 0.06, d - 0.17]} color="#607d4e" />
+          <WorldInstances
+            tone="wall"
+            color="#718c51"
+            shape="sphere"
+            castShadow={false}
+            items={Array.from({ length: 7 }, (_, i) => ({
+              position: [
+                x + (w > d ? ((i - 3) * w) / 7.5 : 0),
+                0.49,
+                z + (d > w ? ((i - 3) * d) / 7.5 : 0),
+              ],
+              scale: [0.53, 0.41, 0.54],
+            }))}
+          />
+        </group>
+      ))}
+      {exterior && (
+        <>
+          <WorldTrees positions={exteriorTrees} />
+          {[-7.4, 9.5].map((x) => (
+            <ProceduralProp key={x} position={[x, 0, 11.95]} parts={palms} />
+          ))}
+          <VenueVisitor position={[2.6, 0.04, 14.7]} facing="east" uniformColor="#e6e2d7" />
+        </>
+      )}
+      <Ambulance />
+      <Box at={[-15.9, 3.75, 12.43]} size={[9.85, 0.55, 5.95]} color={limestone} />
+      <Box at={[-15.9, 3.79, 15.43]} size={[9.91, 0.45, 0.12]} color={white} />
+      <Sign text="AMBULANCE" at={[-15.9, 3.8, 15.51]} height={1.13} color="#b43136" />
+      {[-20.25, -11.65].map((x) => (
+        <Box key={x} at={[x, 1.75, 14.75]} size={[0.51, 3.5, 0.55]} color={limestone} />
+      ))}
+    </>
+  );
+}
+
+function Exterior() {
+  const y = hospital.rise;
+  return (
+    <>
+      <Box at={[0, y + 1.99, -11]} size={[34, 4.24, 0.34]} color={limestone} />
+      <Box at={[0, 2, -11]} size={[34, 4, 0.34]} color={limestone} />
+      <Box at={[0, 8.48, 0]} size={[34.35, 0.37, 22.33]} color="#888886" />
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <Box at={[side * 17, 4.25, 0]} size={[0.41, 8.5, 22]} color={limestone} />
+          <Box at={[side * 17.13, 8.68, 0]} size={[0.39, 0.5, 22.5]} color={limestone} />
+          <Box at={[side * 11.1, 8.25, 11.12]} size={[11.65, 0.62, 0.49]} color={limestone} />
+          <Glazing at={[side * 11.2, 4.23, 11.09]} width={11.04} height={7.52} panes={8} />
+          <Box at={[side * 16.85, 4.25, 11.18]} size={[0.5, 8.5, 0.5]} color={limestone} />
+          <Box at={[side * 5.42, 4.48, 11.28]} size={[0.65, 8.96, 0.75]} color={limestone} />
+          {[-7, -2.7, 1.6, 5.9].map((z) =>
+            [2.5, 6.2].map((height) => (
+              <group
+                key={z + ":" + height}
+                position={[side * 17.23, height, z]}
+                rotation-y={(side * Math.PI) / 2}
+              >
+                <Glazing at={[0, 0, 0]} width={2.15} height={1.65} panes={3} />
+              </group>
+            )),
+          )}
+        </group>
+      ))}
+      <Glazing at={[0, 6.13, 11.27]} width={10.45} height={3.18} panes={8} />
+      <Glazing at={[0, 1.65, 11.015]} width={10.4} height={3.1} panes={8} />
+      <Box at={[0, 3.54, 12.07]} size={[10.7, 0.28, 2.43]} color={limestone} />
+      <Box at={[0, 8.5, 11.26]} size={[11.57, 1.03, 0.76]} color={limestone} />
+      <Sign text="OSUN SPECIALIST HOSPITAL" at={[0, 8.54, 11.657]} height={1.84} />
+      <Box at={[0, 8.71, -11.13]} size={[34.53, 0.47, 0.39]} color={limestone} />
+      <Box at={[-7.4, 9.71, -2.4]} size={[6.15, 2.12, 5.48]} color={limestone} />
+      <Box at={[-7.4, 10.79, -2.4]} size={[6.25, 0.14, 5.61]} color="#aaa9a2" />
+      <group position={[7.6, 9.16, -5.1]}>
+        <Box at={[0, 0, 0]} size={[12.1, 0.24, 9.45]} color="#5c5d67" />
+        {[
+          [-5.85, 0],
+          [5.85, 0],
+          [-5.85, -4.5],
+          [5.85, -4.5],
+          [-5.85, 4.5],
+          [5.85, 4.5],
+        ].map(([x, z]) => (
+          <Box key={x + ":" + z} at={[x!, 0.19, z!]} size={[0.17, 0.16, 0.17]} color="#d25c50" />
+        ))}
+        <mesh position={[0, 0.132, 0]} rotation-x={-Math.PI / 2}>
+          <ringGeometry args={[3.04, 3.145, 48]} />
+          <meshBasicMaterial color="#efd58d" />
+        </mesh>
+        {[-0.79, 0.79].map((x) => (
+          <Box key={x} at={[x, 0.135, 0]} size={[0.25, 0.025, 2.45]} color="#fff5de" />
+        ))}
+        <Box at={[0, 0.135, 0]} size={[1.63, 0.025, 0.29]} color="#fff5de" />
+      </group>
+    </>
+  );
+}
+
+const topSlab = new Shape();
+topSlab.moveTo(-17, -11);
+topSlab.lineTo(17, -11);
+topSlab.lineTo(17, 11);
+topSlab.lineTo(-17, 11);
+topSlab.closePath();
+const { x, z, w, d } = hospitalStairVoid;
+const opening = new Path();
+opening.moveTo(x - w / 2, -z - d / 2);
+opening.lineTo(x - w / 2, -z + d / 2);
+opening.lineTo(x + w / 2, -z + d / 2);
+opening.lineTo(x + w / 2, -z - d / 2);
+opening.closePath();
+topSlab.holes.push(opening);
+
+function Bed({ x, y, z, theatre = false }: { x: number; y: number; z: number; theatre?: boolean }) {
+  return (
+    <group position={[x, y, z]}>
+      <Box at={[0, 0.29, 0]} size={[0.66, 0.55, 1.85]} color="#688083" />
+      <Box at={[0, 0.62, 0]} size={[1.29, 0.19, 2.57]} color="#e1eee9" />
+      <Box
+        at={[0, 0.757, -0.27]}
+        size={[1.17, 0.13, 1.58]}
+        color={theatre ? "#3c6d74" : "#9fc4c7"}
+      />
+      <Box at={[0, 0.755, 0.77]} size={[0.88, 0.15, 0.5]} color={white} />
+      {[-0.61, 0.61].map((side) => (
+        <Box key={side} at={[side, 0.85, -0.2]} size={[0.07, 0.13, 1.42]} color="#e6eee8" />
+      ))}
+      <Box at={[0, 1.12, -1.22]} size={[1.19, 0.58, 0.096]} color="#dce7e3" />
+      {!theatre && <Box at={[-0.26, 1.26, -1.14]} size={[0.46, 0.27, 0.045]} color="#335453" />}
+    </group>
+  );
+}
+
+function FurnishRoom({ room, y }: { room: HospitalRoom; y: number }) {
+  return (
+    <>
+      {hospitalFurnishings(room).map(({ x, z, w, d }, i) => {
+        const key = x + ":" + z;
+        if (
+          room.use === "beds" ||
+          (room.use === "theatre" && i === 0) ||
+          (room.use === "consultation" && i === 1)
+        ) {
+          return (
+            <group key={key} position={[x, y, z]} rotation-y={room.rect.z > 0 ? Math.PI : 0}>
+              <Bed x={0} y={0} z={0} theatre={room.use === "theatre"} />
+              {room.use === "beds" && (
+                <>
+                  <Box at={[-0.77, 1.53, -0.38]} size={[0.056, 2.02, 1.65]} color="#afc6c8" />
+                  <Box at={[-0.77, 2.58, -0.39]} size={[0.079, 0.065, 1.83]} color="#768b8a" />
+                </>
+              )}
+              {room.use === "theatre" &&
+                [-0.6, 0.73].map((offset) => (
+                  <group key={offset}>
+                    <Box at={[offset, 2.75, -0.6]} size={[0.08, 0.82, 0.08]} color={white} />
+                    <mesh position={[offset, 2.28, -0.6]}>
+                      <cylinderGeometry args={[0.36, 0.41, 0.13, 16]} />
+                      <meshStandardMaterial color="#eff1e5" />
+                    </mesh>
+                  </group>
+                ))}
+            </group>
+          );
+        }
+        if (room.use === "waiting")
+          return (
+            <group key={key}>
+              <Box at={[x, y + 0.39, z]} size={[w, 0.13, d]} color={wood} />
+              <Box at={[x, y + 0.67, z - d / 2 + 0.055]} size={[w, 0.43, 0.11]} color="#987557" />
+              {[-0.38, 0, 0.38].map((part) => (
+                <Box
+                  key={part}
+                  at={[x + part * w, y + 0.19, z]}
+                  size={[0.11, 0.35, 0.61]}
+                  color={bronze}
+                />
+              ))}
+            </group>
+          );
+        return (
+          <group key={key}>
+            <Box
+              at={[x, y + 0.465, z]}
+              size={[w, 0.93, d * 0.84]}
+              color={room.use === "theatre" || room.use === "diagnostics" ? teal : wood}
+            />
+            <Box at={[x, y + 0.97, z]} size={[w + 0.08, 0.105, d]} color={white} />
+            <Box at={[x - w * 0.22, y + 1.25, z]} size={[0.54, 0.38, 0.11]} color="#476369" />
+            {room.use === "reception" && (
+              <>
+                <WorldInstances
+                  tone="wall"
+                  color="#bf9870"
+                  castShadow={false}
+                  items={Array.from({ length: 19 }, (_, i) => ({
+                    position: [x + (i - 9) * 0.24, y + 0.485, z + d * 0.426],
+                    scale: [0.057, 0.83, 0.075],
+                  }))}
+                />
+                <Sign text="RECEPTION" at={[x, y + 1.62, z + d / 2]} height={0.89} />
+              </>
+            )}
+          </group>
+        );
+      })}
+    </>
+  );
+}
+
+function RoomDoor({
+  room,
+  y,
+  open,
+  action,
+}: {
+  room: HospitalRoom;
+  y: number;
+  open: boolean;
+  action?: () => void;
+}) {
+  const width = room.id === "reception" ? 2.95 : 1.7;
+  const z = hospitalDoorZ(room);
+  return (
+    <group
+      position={[room.doorX, y, z]}
+      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}
+    >
+      <Box at={[0, 1.39, 0]} size={[width + 0.16, 0.17, 0.2]} color={wood} />
+      <Box at={[0, 1.49, 0.12]} size={[width + 0.64, 0.22, 0.06]} color={white} />
+      <Sign text={room.label.toUpperCase()} at={[0, 1.5, 0.16]} height={0.51} />
+      {room.id !== "reception" && (
+        <group position={[-width / 2, 0, 0]} rotation-y={open ? (-Math.sign(z) * Math.PI) / 2 : 0}>
+          <Box at={[width / 2, 0.59, 0]} size={[width - 0.05, 1.18, 0.07]} color={wood} />
+          <Box at={[width - 0.19, 0.71, 0.052]} size={[0.1, 0.07, 0.09]} color={white} />
+        </group>
+      )}
+    </group>
+  );
+}
+
+function VerticalCore({
+  floor,
+  liftOpen,
+  stairs,
+  lift,
+}: {
+  floor: 0 | 1;
+  liftOpen: boolean;
+  stairs: () => void;
+  lift: () => void;
+}) {
+  const y = floor * hospital.rise;
+  return (
+    <>
+      <group onClick={(event) => pick(event, stairs)}>
+        <WorldInstances
+          tone="wall"
+          color="#aaa095"
+          castShadow={false}
+          items={hospitalStairSteps.map(([x, y, z]) => ({
+            position: [x, y - 0.11, z],
+            scale: [2.06, 0.22, 0.4],
+          }))}
+        />
+        {[-1, 1].map((side) => (
+          <group
+            key={side}
+            position={[
+              hospital.stairX + side * 1.045,
+              hospital.rise / 2,
+              (hospital.stairBottom + hospital.stairTop) / 2,
+            ]}
+            rotation-x={Math.atan2(hospital.rise, hospital.stairBottom - hospital.stairTop)}
+          >
+            <Box at={[0, 0.73, 0]} size={[0.1, 0.095, 7.9]} color={bronze} />
+          </group>
+        ))}
+        <Box
+          at={[hospital.stairX, y + 0.12, floor === 0 ? -1.86 : -9.54]}
+          size={[2.21, 0.18, 0.64]}
+          color={teal}
+        />
+      </group>
+      <group
+        position={[hospitalLiftBounds.x, y, hospitalLiftBounds.z]}
+        onClick={(event) => pick(event, lift)}
+      >
+        <Box at={[0, 1.36, -1.62]} size={[2.8, 2.73, 0.15]} color="#b2ada1" />
+        {[-1, 1].map((side) => (
+          <group key={side}>
+            <Box at={[side * 1.36, 1.36, 0]} size={[0.13, 2.73, 3.42]} color="#948d83" />
+            <Box
+              at={[side * (liftOpen ? 1.11 : 0.54), 1.1, 1.64]}
+              size={[liftOpen ? 0.54 : 1.06, 2.18, 0.11]}
+              color="#776e65"
+            />
+          </group>
+        ))}
+        <Box at={[0, 2.43, 1.67]} size={[2.73, 0.43, 0.16]} color={limestone} />
+        <Sign text="LIFT" at={[0, 2.44, 1.771]} height={0.52} />
+      </group>
+    </>
+  );
+}
+
+export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
+  area,
+  entranceOpen,
+  liftOpen,
+  doors,
+  onWalk,
+  onEntry,
+  onRoom,
+  onStairs,
+  onLift,
+}: {
+  area: HospitalArea;
+  entranceOpen: boolean;
+  liftOpen: boolean;
+  doors: string[];
+  onWalk: (point: WalkPoint) => void;
+  onEntry: () => void;
+  onRoom: (room: HospitalRoom) => void;
+  onStairs: () => void;
+  onLift: () => void;
+}) {
+  const outside = area === "grounds";
+  const top = area === 1;
+  return (
+    <>
+      <color attach="background" args={[outside ? "#bcccbf" : "#e2dacf"]} />
+      <hemisphereLight args={["#fff1d9", "#7a7167", 2.04]} />
+      <directionalLight position={[-11, 21, 17]} color="#ffedd1" intensity={1.7} />
+      <Grounds exterior={outside} walk={onWalk} />
+      {([0, 1] as const)
+        .filter((floor) => floor === 0 || top || outside)
+        .map((floor) => {
+          const y = floor * hospital.rise;
+          const action =
+            area === floor
+              ? {
+                  onClick: (event: ThreeEvent<MouseEvent>) =>
+                    pick(event, () => onWalk([event.point.x, event.point.z])),
+                }
+              : {};
+          return (
+            <group key={floor}>
+              {floor === 0 ? (
+                <mesh position={[0, -0.14, 0]} {...action}>
+                  <boxGeometry args={[34, 0.28, 22]} />
+                  <meshStandardMaterial color="#d3c4ac" />
+                </mesh>
+              ) : (
+                <mesh position={[0, y - 0.26, 0]} rotation-x={-Math.PI / 2} {...action}>
+                  <extrudeGeometry args={[topSlab, { depth: 0.26, bevelEnabled: false }]} />
+                  <meshStandardMaterial color="#d6cbb6" />
+                </mesh>
+              )}
+              <Box at={[0, y + 1.58, -10.95]} size={[34, 3.17, 0.18]} color={limestone} />
+              {hospitalWalls(floor).map(({ x, z, w, d }, i) => (
+                <Box
+                  key={i}
+                  at={[x, y + (outside ? 1.35 : 0.68), z]}
+                  size={[w, outside ? 2.7 : 1.36, d]}
+                  color={white}
+                />
+              ))}
+              {hospitalRooms[floor].map((room) => (
+                <group key={room.id}>
+                  <Box
+                    at={[room.rect.x, y + 0.011, room.rect.z]}
+                    size={[room.rect.w - 0.17, 0.02, room.rect.d]}
+                    color={roomFloor[room.use]}
+                  />
+                  <FurnishRoom room={room} y={y} />
+                  <RoomDoor
+                    room={room}
+                    y={y}
+                    open={doors.includes(room.id)}
+                    {...(area === floor && { action: () => onRoom(room) })}
+                  />
+                </group>
+              ))}
+            </group>
+          );
+        })}
+      {outside && <Exterior />}
+      <Entrance open={entranceOpen} {...(!top && { action: onEntry })} />
+      {!outside && (
+        <>
+          {area === 0 ? (
+            <VenueVisitor position={[-1.35, 0.04, 3.02]} facing="south" uniformColor="#ebdfca" />
+          ) : (
+            <VenueVisitor
+              position={[-8.8, hospital.rise + 0.04, -5.8]}
+              facing="west"
+              uniformColor="#78a5aa"
+            />
+          )}
+        </>
+      )}
+      {!outside && (
+        <VerticalCore floor={area} liftOpen={liftOpen} stairs={onStairs} lift={onLift} />
+      )}
+    </>
+  );
+});
+
+export function SpecialistHospitalCamera({
+  area,
+  player,
+}: {
+  area: HospitalArea;
+  player: RoomPoint;
+}) {
+  const focus = useRef(new Vector3()),
+    target = useRef(new Vector3()),
+    goal = useRef(new Vector3());
+  const initialized = useRef(false);
+  useFrame(({ camera, size, invalidate }, delta) => {
+    const outside = area === "grounds";
+    const zoom = Math.max(1, (outside ? 1.03 : 0.76) / (size.width / size.height));
+    target.current.set(
+      player[0] * (outside ? 0.16 : 0.67),
+      outside ? 3.2 : player[1] + 0.42,
+      outside ? 4 : player[2] * 0.62,
+    );
+    const t =
+      !initialized.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 1
+        : 1 - Math.exp(-Math.min(delta, 0.08) * 7);
+    focus.current.lerp(target.current, t);
+    goal.current
+      .set((outside ? -25 : 13) * zoom, (outside ? 26 : 21) * zoom, (outside ? 47 : 26) * zoom)
+      .add(focus.current);
+    camera.position.lerp(goal.current, t);
+    camera.lookAt(focus.current);
+    initialized.current = true;
+    if (
+      focus.current.distanceToSquared(target.current) +
+        camera.position.distanceToSquared(goal.current) >
+      0.0003
+    )
+      invalidate();
+  });
+  return null;
+}

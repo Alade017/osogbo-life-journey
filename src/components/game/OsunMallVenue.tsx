@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useQuery } from "@tanstack/react-query";
 import { OsunMallStreet } from "./OsunMallStreet";
+import { OsunMallComplex } from "./OsunMallComplex";
+import { MALL_COMPLEX, mallStopById, type MallRoomPoint } from "@/game/osun-mall-complex";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Camera } from "three";
 import { MallBubbleLayer } from "./MallBubbleLayer";
 import {
@@ -13,7 +17,14 @@ import {
 import type { Appearance } from "@/game/avatar-appearance";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { createWalker, type MallWalker } from "@/game/mall-movement";
-import { MALL_PROPS, reactionFor, type MallPropId, type MallTarget } from "@/game/mall-reactions";
+import {
+  MALL_PROPS,
+  reactionFor,
+  canChatWithShopper,
+  shopperReaction,
+  type MallPropId,
+  type MallTarget,
+} from "@/game/mall-reactions";
 import {
   addBubble,
   bubbleTargetFor,
@@ -28,8 +39,17 @@ import {
   restrictedZoneAt,
 } from "@/game/osun-mall-layout";
 import { q } from "@/lib/game";
+import { normalizeEquippedItems } from "@/lib/equipment-service";
+import { useOptionalGameTime } from "./GameTimeProvider";
+import { gameTimeFromCharacter, INITIAL_GAME_TIME } from "@/lib/game-time";
+import { weatherForDay } from "@/lib/world-simulation";
+import { mallCrowdTarget, getShopperById } from "@/game/mall-crowd";
 import { joinMallRoom } from "@/lib/multiplayer-service";
 import { reportMallZone } from "@/lib/osun-mall-presence";
+
+const SupermarketCatalog = lazy(() =>
+  import("@/routes/_authenticated/_game/market").then((module) => ({ default: module.MarketPage })),
+);
 
 type MallRoomHandle = Awaited<ReturnType<typeof joinMallRoom>>;
 
@@ -50,12 +70,22 @@ export function OsunMallVenue({
   const sim = useRef(createMallSim());
   const roomRef = useRef<MallRoomHandle | null>(null);
   const { data: character } = useQuery(q.character());
+  const gameClock = useOptionalGameTime();
+  const gameTime =
+    gameClock?.simulation.gameTime ??
+    (character ? gameTimeFromCharacter(character) : INITIAL_GAME_TIME);
+  const crowdTarget = mallCrowdTarget(gameTime, weatherForDay(gameTime.day));
   const { data: equipment } = useQuery(q.equipment());
-  const playerEquipment = (equipment ?? []).map((row) => ({ slot: row.slot }));
+  const playerEquipment = normalizeEquippedItems(equipment);
   const [status, setStatus] = useState<"joining" | "ready" | "offline">("joining");
   const [message, setMessage] = useState<string | null>(null);
-  // Outside, the visitor is on the street; the mall room is only joined while inside.
-  const [outside, setOutside] = useState(false);
+  const [area, setArea] = useState<"complex" | "supermarket" | "pickup">("complex");
+  const [complexStart, setComplexStart] = useState<MallRoomPoint>({
+    level: 0,
+    point: MALL_COMPLEX.spawn,
+  });
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const inSupermarket = area === "supermarket";
   const [playerMoving, setPlayerMoving] = useState(false);
   const [people, setPeople] = useState<MallPerson[]>([]);
   const [log, setLog] = useState<string[]>([]);
@@ -66,7 +96,7 @@ export function OsunMallVenue({
   const cameraRef = useRef<Camera | null>(null);
 
   useEffect(() => {
-    if (outside) return undefined;
+    if (!inSupermarket) return;
     let cancelled = false;
     let joined: MallRoomHandle | null = null;
     joinMallRoom(locationId)
@@ -105,27 +135,54 @@ export function OsunMallVenue({
       roomRef.current = null;
       setPeople([]);
     };
-  }, [locationId, outside]);
+  }, [locationId, inSupermarket]);
+
+  // Keep the simulation visitor list synchronized with received multiplayer presence.
+  useEffect(() => {
+    sim.current.people = people;
+  }, [people]);
 
   // The walking state drives the animation, so React sees it a few times a second, not every frame.
   useEffect(() => {
+    if (!inSupermarket) return;
     const timer = window.setInterval(() => setPlayerMoving(sim.current.player.moving), 250);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [inSupermarket]);
 
   // Bubbles fade out after a few seconds. Pruning returns the same list when nothing expired.
   useEffect(() => {
+    if (!inSupermarket) return;
     const timer = window.setInterval(() => {
       setBubbles((previous) => pruneBubbles(previous, performance.now()));
     }, 250);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [inSupermarket]);
 
   // Inside the mall, the server should not accept rides from the street until the visitor leaves.
   useEffect(() => {
-    if (outside) return;
+    if (area === "pickup") return;
     reportMallZone("mall").catch(() => undefined);
-  }, [outside]);
+  }, [area]);
+
+  const enterSupermarket = useCallback(() => {
+    sim.current.player.pos = [MALL_ENTRANCE[0], MALL_ENTRANCE[1]];
+    sim.current.player.walker = null;
+    sim.current.player.moving = false;
+    setPlayerMoving(false);
+    setStatus("joining");
+    setBubbles([]);
+    setMessage(null);
+    setArea("supermarket");
+  }, []);
+
+  const enterPickup = useCallback(() => setArea("pickup"), []);
+  const enterComplex = useCallback(() => {
+    setComplexStart(
+      area === "supermarket" ? mallStopById.supermarket : { level: 0, point: MALL_COMPLEX.spawn },
+    );
+    setCatalogOpen(false);
+    setArea("complex");
+  }, [area]);
 
   /** Shows one line in a speech bubble above the character it belongs to. */
   const say = (targetId: string, text: string) => {
@@ -156,8 +213,29 @@ export function OsunMallVenue({
   };
 
   const onInteract = (target: MallTarget) => {
+    const shopper =
+      target.kind === "shopper" ? getShopperById(sim.current.shoppers, target.id) : undefined;
+    if (
+      target.kind === "shopper" &&
+      (!shopper ||
+        !canChatWithShopper(
+          sim.current.player.pos,
+          shopper.walker,
+          shopper.awaitingCheckout === true && shopper.walker.done,
+        ))
+    ) {
+      setMessage("Move closer to the shopper to talk.");
+      return;
+    }
+    setMessage(null);
     clicks.current += 1;
-    const line = reactionFor(target, clicks.current);
+    const line = shopper
+      ? shopperReaction(
+          shopper.walker,
+          clicks.current,
+          shopper.awaitingCheckout === true && shopper.walker.done,
+        )
+      : reactionFor(target, clicks.current);
     setLog((previous) => [line, ...previous].slice(0, LOG_LENGTH));
     say(bubbleTargetFor(target, sim.current.player.pos), line);
   };
@@ -171,14 +249,19 @@ export function OsunMallVenue({
     say(PLAYER_BUBBLE_ID, line);
   };
 
-  if (outside) {
-    const enterMall = () => {
-      // Back inside, the visitor starts at the entrance again.
-      sim.current.player.pos = [MALL_ENTRANCE[0], MALL_ENTRANCE[1]];
-      sim.current.player.walker = null;
-      setOutside(false);
-    };
-    return <OsunMallStreet onEnterMall={enterMall} accent="#c2410c" />;
+  if (area === "pickup") {
+    return <OsunMallStreet onEnterMall={enterComplex} accent="#c2410c" />;
+  }
+
+  if (area === "complex") {
+    return (
+      <OsunMallComplex
+        start={complexStart}
+        name={locationName}
+        onSupermarket={enterSupermarket}
+        onPickup={enterPickup}
+      />
+    );
   }
 
   return (
@@ -195,6 +278,7 @@ export function OsunMallVenue({
           aria-label="Osun Mall interior. Tap the floor to walk, or tap a shelf, till or person."
         >
           <OsunMall3D
+            crowdTarget={crowdTarget}
             sim={sim}
             people={people}
             playerMoving={playerMoving}
@@ -220,15 +304,34 @@ export function OsunMallVenue({
       </div>
 
       {/* Controls sit on the scene, the way the house does: no page chrome around it. */}
-      <div className="pointer-events-none absolute right-3 top-3">
-        <button
+      <div className="pointer-events-none absolute right-3 top-12 flex flex-wrap justify-end gap-1">
+        <Button
           type="button"
-          onClick={() => setOutside(true)}
-          className="pointer-events-auto rounded-lg border-2 border-edge bg-background/90 px-3 py-1 text-sm font-semibold"
+          size="sm"
+          className="pointer-events-auto rounded-full"
+          onClick={() => setCatalogOpen(true)}
         >
-          Leave mall
-        </button>
+          Browse supermarket
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="pointer-events-auto rounded-full"
+          onClick={enterComplex}
+        >
+          Back to atrium
+        </Button>
       </div>
+      <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
+        <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
+          <DialogTitle>Osun Mall Supermarket</DialogTitle>
+          <DialogDescription>Browse available stock at the supermarket.</DialogDescription>
+          <Suspense fallback={<p role="status">Loading shop offers…</p>}>
+            <SupermarketCatalog embedded shopSlug="osun-mall-wholesale" />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
         {message && (

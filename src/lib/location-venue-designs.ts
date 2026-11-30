@@ -1,3 +1,6 @@
+import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
 import type { BankInteriorVariant } from "@/game/bank-interiors";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
@@ -530,6 +533,40 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
+  stadium: {
+    name: "Osogbo Township Stadium",
+    description:
+      "A terracotta and timber stadium with a football pitch, athletics track, covered grandstand and changing rooms.",
+    floorColor: "#b7a183",
+    wallColor: "#e8cda8",
+    accentColor: "#28644e",
+    fixtures: [
+      fixture(
+        "stadium-pitch",
+        "Football pitch",
+        "The football field inside the six-lane track.",
+        "display",
+        0,
+        1,
+      ),
+      fixture(
+        "stadium-stands",
+        "Grandstand",
+        "Covered spectator seating reached by stairs.",
+        "seat",
+        -2.7,
+        -1.8,
+      ),
+      fixture(
+        "stadium-tunnel",
+        "Players’ tunnel",
+        "The passage linking the changing rooms and pitch.",
+        "display",
+        2.7,
+        -1.8,
+      ),
+    ],
+  },
   "sports-ground": {
     name: "Sports pavilion",
     description: "A small pavilion opening onto a marked practice area.",
@@ -594,26 +631,51 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "sunrise-health-post": {
-    scene: "healthcare",
-    sceneSize: { width: 12, depth: 9 },
-    name: "Sunrise health post",
-    description: "A small health post with reception, care space and patient seating.",
-    floorColor: "#d2e0d7",
-    wallColor: "#e9f0e9",
-    accentColor: "#5c9679",
+  [veterinaryClinic.slug]: {
+    name: veterinaryClinic.name,
+    description: veterinaryClinic.description,
+    floorColor: "#cdd9d0",
+    wallColor: "#e7eee8",
+    accentColor: "#3f7961",
     fixtures: [
       fixture(
-        "sunrise-reception",
+        "vet-reception",
         "Reception",
-        "The health post information desk.",
+        "The clinic’s arrival and check-in area.",
         "counter",
-        -2.7,
-        -1.2,
+        0,
+        -2,
       ),
-      fixture("sunrise-care", "Care station", "A compact care area.", "display", 2.7, -1.2),
-      fixture("sunrise-seats", "Patient seating", "A small waiting area.", "seat", 0, 0.9),
+      fixture(
+        "vet-waiting",
+        "Waiting area",
+        "A seating area for visitors and their pets.",
+        "bench",
+        -2.5,
+        1.2,
+      ),
+      fixture(
+        "vet-exam",
+        "Examination room",
+        "A room for veterinary consultations.",
+        "display",
+        2.5,
+        0,
+      ),
     ],
+  },
+  [specialistHospital.slug]: {
+    scene: "healthcare",
+    sceneSize: { width: hospital.width, depth: hospital.depth },
+    name: specialistHospital.name,
+    description:
+      "A two-storey hospital with emergency care, diagnostics, wards and consultation rooms.",
+    floorColor: "#d3c4ac",
+    wallColor: "#ddc9a9",
+    accentColor: "#76a5aa",
+    fixtures: [...hospitalRooms[0], ...hospitalRooms[1]].map((room) =>
+      fixture(room.id, room.label, hospitalRoomNotes[room.use], "display", ...room.point),
+    ),
   },
   "harvest-tech-hub": {
     scene: "workplace",
@@ -888,10 +950,11 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
   },
   "east-transit-terminal": {
     name: "East Transit Terminal",
-    description: "A broad passenger concourse with route information and a sheltered platform.",
-    floorColor: "#c5c6bd",
-    wallColor: "#dcdfd5",
-    accentColor: "#4e7e89",
+    description:
+      "A timber terminal with sheltered minibus bays, a ticketing hall and a dispatch window.",
+    floorColor: "#e5d5b8",
+    wallColor: "#ece2cf",
+    accentColor: "#326354",
     fixtures: [
       fixture(
         "terminal-counter",
@@ -919,75 +982,10 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "eastside-produce-coop": {
-    name: "Eastside Produce Co-op",
-    description: "A cooperative market floor for growers, buyers and shared produce displays.",
-    floorColor: "#c8bd9b",
-    wallColor: "#e5d9bb",
-    accentColor: "#78854e",
-    fixtures: [
-      fixture(
-        "produce-coop-counter",
-        "Co-op counter",
-        "A shared produce service counter.",
-        "counter",
-        -2.7,
-        -1.2,
-      ),
-      fixture(
-        "produce-coop-table",
-        "Produce display",
-        "A central table for market goods.",
-        "table",
-        0,
-        0.7,
-      ),
-      fixture(
-        "produce-coop-planter",
-        "Garden crates",
-        "A planted edge for the open market.",
-        "planter",
-        2.7,
-        0.7,
-      ),
-    ],
-  },
-  "adire-makers-yard": {
-    name: "Adire Makers' Yard",
-    description: "A textile workshop with shared worktables, materials and finished pieces.",
-    floorColor: "#c9b8a4",
-    wallColor: "#e7d8c6",
-    accentColor: "#8c5c74",
-    fixtures: [
-      fixture(
-        "adire-worktable",
-        "Dye worktable",
-        "A shared surface for textile work.",
-        "table",
-        -2.7,
-        0.8,
-      ),
-      fixture(
-        "adire-materials",
-        "Textile shelf",
-        "Materials and tools for the workshop.",
-        "shelf",
-        2.7,
-        0.7,
-      ),
-      fixture(
-        "adire-gallery",
-        "Finished textiles",
-        "A display for completed patterns.",
-        "display",
-        0,
-        -1.6,
-      ),
-    ],
-  },
   "neighborhood-play-park": {
-    name: "Neighbourhood Play Park",
-    description: "An open community recreation space with seating and planted edges.",
+    name: "Pulse Play Park",
+    description:
+      "An outdoor recreation park with timber play towers, a splash pad, football pitch and a snack pavilion.",
     floorColor: "#91a47e",
     wallColor: "#d7e0cb",
     accentColor: "#5b8154",
@@ -1041,16 +1039,12 @@ const fallbackVenue: LocationVenueDesign = {
 };
 
 export function getLocationVenueDesign(slug: string, locationName: string): LocationVenueDesign {
-  const design: LocationVenueDesign =
-    venues[slug] ??
-    (["state-hospital", "general-hospital"].includes(slug)
-      ? Object.assign({}, venues["sunrise-health-post"], { name: locationName })
-      : fallbackVenue);
+  const design = venues[slug] ?? fallbackVenue;
   return design === fallbackVenue ? { ...fallbackVenue, name: locationName } : design;
 }
 
 export function hasLocationVenueDesign(slug: string) {
-  return Object.hasOwn(venues, slug) || ["state-hospital", "general-hospital"].includes(slug);
+  return Object.hasOwn(venues, slug);
 }
 
 /**

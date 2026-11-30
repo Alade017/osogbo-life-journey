@@ -1,3 +1,6 @@
+import town from "@/data/osogbo-town.json";
+import { OLAIYA_LOCATION, osogboDistrictForPlace } from "@/lib/osogbo-districts";
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 export type CityWorldPosition = { x: number; y: number };
 export type WorldMapCategory =
   | "residential"
@@ -46,7 +49,7 @@ export const CITY_WORLD_BOUNDS = { minX: 0, maxX: 20, minY: 0, maxY: 16 } as con
 export const OSOGBO_WORLD_NODES = {
   "city-centre": {
     slug: "city-centre",
-    name: "Central Crossing",
+    name: OLAIYA_LOCATION.name,
     category: "commercial",
     anchor: { x: 0.5, y: 0.47 },
     world: { x: 7, y: 6 },
@@ -73,7 +76,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "government-area": {
     slug: "government-area",
-    name: "Civic Services District",
+    name: "Abere & Ring Road",
     category: "government",
     anchor: { x: 0.38, y: 0.21 },
     world: { x: 5.32, y: 2.52 },
@@ -118,7 +121,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "state-hospital": {
     slug: "state-hospital",
-    name: "Green Cross Clinic",
+    name: specialistHospital.name,
     category: "health",
     anchor: { x: 0.32, y: 0.44 },
     world: { x: 4.48, y: 5.28 },
@@ -227,25 +230,9 @@ export const OSOGBO_WORLD_NODES = {
     category: "commercial",
     anchor: { x: 0.8, y: 0.125 },
     world: { x: 16, y: 2 },
-    neighbors: [
-      "atiku",
-      "sunrise-health-post",
-      "harvest-tech-hub",
-      "east-transit-terminal",
-      "eastside-produce-coop",
-    ],
+    neighbors: ["atiku", "harvest-tech-hub", "east-transit-terminal"],
     jobContracts: [],
     entryLoops: ["shop", "social"],
-  },
-  "sunrise-health-post": {
-    slug: "sunrise-health-post",
-    name: "Sunrise Health Post",
-    category: "health",
-    anchor: { x: 1, y: 0.125 },
-    world: { x: 20, y: 2 },
-    neighbors: ["riverside-food-court", "old-town-library", "eastside-produce-coop"],
-    jobContracts: [],
-    entryLoops: ["recover", "work"],
   },
   "harvest-tech-hub": {
     slug: "harvest-tech-hub",
@@ -259,7 +246,6 @@ export const OSOGBO_WORLD_NODES = {
       "riverside-food-court",
       "old-town-library",
       "east-transit-terminal",
-      "adire-makers-yard",
     ],
     jobContracts: [],
     entryLoops: ["study", "work", "social"],
@@ -270,12 +256,7 @@ export const OSOGBO_WORLD_NODES = {
     category: "education",
     anchor: { x: 1, y: 0.4375 },
     world: { x: 20, y: 7 },
-    neighbors: [
-      "sunrise-health-post",
-      "harvest-tech-hub",
-      "adire-makers-yard",
-      "neighborhood-play-park",
-    ],
+    neighbors: ["harvest-tech-hub", "neighborhood-play-park"],
     jobContracts: [],
     entryLoops: ["study", "social"],
   },
@@ -285,219 +266,95 @@ export const OSOGBO_WORLD_NODES = {
     category: "transport",
     anchor: { x: 0.87, y: 0.22 },
     world: { x: 18, y: 4 },
-    neighbors: [
-      "riverside-food-court",
-      "sunrise-health-post",
-      "harvest-tech-hub",
-      "atiku",
-      "eastside-produce-coop",
-    ],
+    neighbors: ["riverside-food-court", "harvest-tech-hub", "atiku"],
     jobContracts: [],
     entryLoops: ["travel", "work", "social"],
   },
-  "eastside-produce-coop": {
-    slug: "eastside-produce-coop",
-    name: "Eastside Produce Co-op",
-    category: "commercial",
-    anchor: { x: 0.96, y: 0.36 },
-    world: { x: 19, y: 8 },
-    neighbors: [
-      "east-transit-terminal",
-      "riverside-food-court",
-      "sunrise-health-post",
-      "adire-makers-yard",
-    ],
-    jobContracts: [],
-    entryLoops: ["shop", "work", "social"],
-  },
-  "adire-makers-yard": {
-    slug: "adire-makers-yard",
-    name: "Adire Makers' Yard",
-    category: "education",
-    anchor: { x: 0.87, y: 0.72 },
-    world: { x: 18, y: 12 },
-    neighbors: [
-      "eastside-produce-coop",
-      "harvest-tech-hub",
-      "old-town-library",
-      "neighborhood-play-park",
-    ],
-    jobContracts: [],
-    entryLoops: ["study", "work", "social"],
-  },
   "neighborhood-play-park": {
     slug: "neighborhood-play-park",
-    name: "Neighbourhood Play Park",
+    name: "Pulse Play Park",
     category: "recreation",
     anchor: { x: 0.96, y: 0.9 },
     world: { x: 20, y: 15 },
-    neighbors: ["adire-makers-yard", "old-town-library", "rural-outskirts", "airport-terminal"],
+    neighbors: ["old-town-library", "rural-outskirts", "airport-terminal"],
     jobContracts: [],
     entryLoops: ["explore", "social"],
   },
 } as const satisfies Readonly<Record<string, WorldBlueprintNode>>;
 
-export const CITY_DISTRICTS: CityWorldDistrict[] = [
-  {
-    id: "central",
-    name: "Central Crossing",
-    tone: "central",
-    center: { x: 7, y: 5 },
-    radius: { x: 2.5, y: 2 },
-    detail: "Roundabouts, bus horns, banks and street-side businesses.",
+export const CITY_DISTRICTS: CityWorldDistrict[] = town.districts.map(
+  ({ id, name, theme, description, gridArea }) => {
+    const xScale = CITY_WORLD_BOUNDS.maxX / town.meta.grid.columns;
+    const yScale = CITY_WORLD_BOUNDS.maxY / town.meta.grid.rows;
+    return {
+      id,
+      name,
+      tone: theme,
+      detail: description,
+      center: {
+        x: (gridArea.x + gridArea.width / 2) * xScale,
+        y: (gridArea.z + gridArea.depth / 2) * yScale,
+      },
+      radius: { x: (gridArea.width * xScale) / 2, y: (gridArea.depth * yScale) / 2 },
+    };
   },
-  {
-    id: "market",
-    name: "Market Square",
-    tone: "market",
-    center: { x: 3, y: 4 },
-    radius: { x: 2.2, y: 2 },
-    detail: "A busy maze of stalls, food sellers and market lanes.",
-  },
-  {
-    id: "commercial",
-    name: "Commercial District",
-    tone: "commercial",
-    center: { x: 10.5, y: 3 },
-    radius: { x: 2.5, y: 1.8 },
-    detail: "Small offices, repair shops and late-opening restaurants.",
-  },
-  {
-    id: "transport",
-    name: "Transport District",
-    tone: "transport",
-    center: { x: 2, y: 8 },
-    radius: { x: 2, y: 1.8 },
-    detail: "Danfo ranks, keke stands and the sound of engines warming up.",
-  },
-  {
-    id: "university",
-    name: "Campus Quarter",
-    tone: "university",
-    center: { x: 5, y: 10 },
-    radius: { x: 2.4, y: 1.6 },
-    detail: "Campus footpaths, hostels and students heading to class.",
-  },
-  {
-    id: "residential",
-    name: "Residential District",
-    tone: "residential",
-    center: { x: 10.5, y: 9 },
-    radius: { x: 2.5, y: 2 },
-    detail: "Courtyard homes, corner shops and neighbours out for a chat.",
-  },
-  {
-    id: "business",
-    name: "Business District",
-    tone: "business",
-    center: { x: 9, y: 6 },
-    radius: { x: 2, y: 1.6 },
-    detail: "Workplaces, civic services and a crowded lunchtime rush.",
-  },
-  {
-    id: "culture",
-    name: "Arts Quarter",
-    tone: "culture",
-    center: { x: 1, y: 1.5 },
-    radius: { x: 2, y: 1.5 },
-    detail: "Art spaces, community gatherings and festival grounds.",
-  },
-  {
-    id: "outskirts",
-    name: "Rural Outskirts",
-    tone: "outskirts",
-    center: { x: 13, y: 11 },
-    radius: { x: 1.6, y: 1.2 },
-    detail: "Quieter roads, open courtyards and small local farms.",
-  },
-  {
-    id: "east-corridor",
-    name: "East Corridor",
-    tone: "commercial",
-    center: { x: 18, y: 4.5 },
-    radius: { x: 2.5, y: 3.5 },
-    detail: "Food, care and learning spaces along the city's eastern edge.",
-  },
-  {
-    id: "east-commons",
-    name: "East Commons",
-    tone: "residential",
-    center: { x: 18.5, y: 13.5 },
-    radius: { x: 2, y: 2.2 },
-    detail: "A neighbourhood park and maker spaces on the eastern route.",
-  },
-];
+);
 
 export const WORLD_LOCATION_NODES: Record<
   string,
   { districtId: string; position: CityWorldPosition; entrance: CityWorldPosition }
 > = {
-  "city-centre": { districtId: "central", position: { x: 7, y: 5 }, entrance: { x: 7, y: 6 } },
-  "oja-oba": { districtId: "market", position: { x: 3, y: 4 }, entrance: { x: 3, y: 5 } },
-  "oke-fia": { districtId: "commercial", position: { x: 11, y: 3 }, entrance: { x: 10, y: 3 } },
-  "old-garage": { districtId: "transport", position: { x: 2, y: 8 }, entrance: { x: 3, y: 8 } },
+  "city-centre": { districtId: "olaiya", position: { x: 7, y: 5 }, entrance: { x: 7, y: 6 } },
+  "oja-oba": { districtId: "oja-oba", position: { x: 3, y: 4 }, entrance: { x: 3, y: 5 } },
+  "oke-fia": { districtId: "oke-fia", position: { x: 11, y: 3 }, entrance: { x: 10, y: 3 } },
+  "old-garage": { districtId: "old-garage", position: { x: 2, y: 8 }, entrance: { x: 3, y: 8 } },
   "student-district": {
-    districtId: "university",
+    districtId: "ota-efun-testing-ground",
     position: { x: 5, y: 10 },
     entrance: { x: 5, y: 9 },
   },
   residential: {
-    districtId: "residential",
+    districtId: "isale-aro",
     position: { x: 10, y: 9 },
     entrance: { x: 9, y: 9 },
   },
   "business-district": {
-    districtId: "business",
+    districtId: "ogo-oluwa",
     position: { x: 9, y: 6 },
     entrance: { x: 8, y: 6 },
   },
   "cultural-district": {
-    districtId: "culture",
+    districtId: "riverside",
     position: { x: 1, y: 2 },
     entrance: { x: 2, y: 2 },
   },
   "rural-outskirts": {
-    districtId: "outskirts",
+    districtId: "oke-baale",
     position: { x: 13, y: 11 },
     entrance: { x: 12, y: 11 },
   },
   "riverside-food-court": {
-    districtId: "east-corridor",
+    districtId: "riverside",
     position: { x: 16, y: 2 },
     entrance: { x: 16, y: 3 },
   },
-  "sunrise-health-post": {
-    districtId: "east-corridor",
-    position: { x: 20, y: 2 },
-    entrance: { x: 19, y: 2 },
-  },
   "harvest-tech-hub": {
-    districtId: "east-corridor",
+    districtId: "riverside",
     position: { x: 16, y: 7 },
     entrance: { x: 16, y: 8 },
   },
   "old-town-library": {
-    districtId: "east-corridor",
+    districtId: "riverside",
     position: { x: 20, y: 7 },
     entrance: { x: 19, y: 7 },
   },
   "east-transit-terminal": {
-    districtId: "east-corridor",
+    districtId: "riverside",
     position: { x: 18, y: 4 },
     entrance: { x: 18, y: 5 },
   },
-  "eastside-produce-coop": {
-    districtId: "east-corridor",
-    position: { x: 19, y: 8 },
-    entrance: { x: 18, y: 8 },
-  },
-  "adire-makers-yard": {
-    districtId: "east-commons",
-    position: { x: 18, y: 12 },
-    entrance: { x: 17, y: 12 },
-  },
   "neighborhood-play-park": {
-    districtId: "east-commons",
+    districtId: "oke-fia",
     position: { x: 20, y: 15 },
     entrance: { x: 19, y: 15 },
   },
@@ -641,7 +498,7 @@ export function cityEntranceForLocation(slug: string) {
 }
 
 export function cityDistrictForLocation(slug: string) {
-  return WORLD_LOCATION_NODES[slug]?.districtId ?? "central";
+  return osogboDistrictForPlace(slug) ?? WORLD_LOCATION_NODES[slug]?.districtId ?? "olaiya";
 }
 
 export function findCityRoadPath(

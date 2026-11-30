@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { trafficFrameSeconds, trafficSpeed, trafficBrakingSpeed, trafficHeading, TRAFFIC_MOTION } from "@/game/town-traffic-motion";
+import {
+  trafficFrameSeconds,
+  trafficSpeed,
+  trafficBrakingSpeed,
+  trafficHeading,
+  TRAFFIC_MOTION,
+} from "@/game/town-traffic-motion";
 
 describe("ambient traffic dynamics", () => {
   it("bounds suspended frames and rejects invalid time", () => {

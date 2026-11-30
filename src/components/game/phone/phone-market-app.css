@@ -420,7 +420,12 @@
 }
 
 /* UI-18: Consistent primary and unavailable states. */
-.market-app :is(.market-app-tabs button, .market-app-product button, .market-app-product input):focus-visible {
+.market-app
+  :is(
+    .market-app-tabs button,
+    .market-app-product button,
+    .market-app-product input
+  ):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -436,7 +441,6 @@
     transition: none;
   }
 }
-
 
 /* Keep the market's seller controls inside narrow handset viewports. */
 .market-app,
@@ -481,7 +485,6 @@
   }
 }
 
-
 .market-app .market-app-lease-gate {
   display: grid;
   gap: 0.45rem;
@@ -520,4 +523,28 @@
   background: color-mix(in srgb, var(--destructive) 8%, var(--card));
   font-size: 0.75rem;
   overflow-wrap: anywhere;
+}
+
+/* Market buttons share one look: a bordered, labelled control instead of bare text.
+   Unclassed buttons in the stall panels get it too, so none read as plain text. */
+.market-app button:not([class]),
+.market-app .market-app-action {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 0.5px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.market-app button:not([class]):disabled,
+.market-app .market-app-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

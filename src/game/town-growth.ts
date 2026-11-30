@@ -1,3 +1,5 @@
+import { districtAreas, type DistrictFootprint } from "@/lib/osogbo-districts";
+
 /**
  * Adds a district to the town map and grows the map when there is no free room.
  * Pure data functions: they take the town file and return a new one. Nothing here touches the
@@ -16,15 +18,14 @@ export interface TownGridData {
     waterCells: number[][];
     buildings: { placeId: string; x: number; z: number; buildingType?: string }[];
   };
-  districts: {
+  districts: (DistrictFootprint & {
     id: string;
     name: string;
     theme: string;
     traffic: string;
     description: string;
     shape: number[][];
-    gridArea: { x: number; z: number; width: number; depth: number };
-  }[];
+  })[];
   landmarks: { id: string; grid: { x: number; z: number } }[];
 }
 
@@ -58,8 +59,9 @@ function blockedCells(town: TownGridData) {
   }
   for (const landmark of town.landmarks) add(landmark.grid.x, landmark.grid.z);
   for (const district of town.districts) {
-    const a = district.gridArea;
-    for (let z = a.z; z < a.z + a.depth; z++) for (let x = a.x; x < a.x + a.width; x++) add(x, z);
+    for (const a of districtAreas(district)) {
+      for (let z = a.z; z < a.z + a.depth; z++) for (let x = a.x; x < a.x + a.width; x++) add(x, z);
+    }
   }
   return blocked;
 }

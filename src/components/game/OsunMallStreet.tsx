@@ -2,6 +2,7 @@ import { WorldCamera } from "@/components/3d/WorldScene";
 import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { toast } from "sonner";
 import {
   OsunMallStreet3D,
@@ -13,7 +14,7 @@ import type { Appearance } from "@/game/avatar-appearance";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
   OKADA_DESTINATIONS,
-  OKADA_HOME,
+  okadaDestinationLabel,
   rideProgress,
   type OkadaRideStatus,
 } from "@/game/okada-destinations";
@@ -50,6 +51,8 @@ export function OsunMallStreet({
   const [riderOpen, setRiderOpen] = useState(false);
   const [destination, setDestination] = useState("");
   const { data: character } = useQuery(q.character());
+  const { data: equipment } = useQuery(q.equipment());
+  const playerEquipment = normalizeEquippedItems(equipment);
   const { data: wallet } = useQuery(q.wallet());
 
   const fareQuery = useQuery({
@@ -192,9 +195,12 @@ export function OsunMallStreet({
           <OsunMallStreet3D
             sim={sim}
             playerAppearance={playerAppearance}
+            playerEquipment={playerEquipment}
             playerGender={character?.gender ?? "nonbinary"}
             onWalk={onWalk}
-            onEnterMall={() => { if (sim.current.passenger === "walking") onEnterMall(); }}
+            onEnterMall={() => {
+              if (sim.current.passenger === "walking") onEnterMall();
+            }}
             onRider={() => setRiderOpen(true)}
             riderTarget={riderTarget}
             assignedRideId={assignedRideId}
@@ -256,7 +262,7 @@ export function OsunMallStreet({
                     <option value="">Choose a destination</option>
                     {OKADA_DESTINATIONS.map((place) => (
                       <option key={place} value={place}>
-                        {place === OKADA_HOME ? "Home" : place}
+                        {okadaDestinationLabel(place)}
                       </option>
                     ))}
                   </select>
@@ -290,9 +296,7 @@ export function OsunMallStreet({
                   return (
                     <li key={ride.id} className="rounded-md border border-edge p-2">
                       <div className="flex items-center justify-between gap-2">
-                        <strong>
-                          {ride.destination === OKADA_HOME ? "Home" : ride.destination}
-                        </strong>
+                        <strong>{okadaDestinationLabel(ride.destination)}</strong>
                         <span className="text-xs">{formatNaira(ride.fare_minor)}</span>
                       </div>
                       <p className="text-muted-foreground">{progress.label}</p>

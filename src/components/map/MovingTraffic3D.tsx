@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import { TownTrafficOccupancy, TRAFFIC_FOOTPRINTS } from "@/game/town-traffic-occupancy";
-import { TRAFFIC_MOTION, trafficFrameSeconds, trafficSpeed, trafficBrakingSpeed, trafficHeading } from "@/game/town-traffic-motion";
+import {
+  TRAFFIC_MOTION,
+  trafficFrameSeconds,
+  trafficSpeed,
+  trafficBrakingSpeed,
+  trafficHeading,
+} from "@/game/town-traffic-motion";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 import { WorldMaterial } from "@/components/3d/WorldScene";
 import {
@@ -213,13 +219,17 @@ function TrafficVehicle({
     const outgoing = Math.atan2(nextEnd[0] - segmentEnd[0], nextEnd[1] - segmentEnd[1]);
     const turn = Math.abs(Math.atan2(Math.sin(outgoing - incoming), Math.cos(outgoing - incoming)));
     const cornerSpeed = cruise * (1 - 0.55 * Math.min(1, turn / (Math.PI / 2)));
-    let targetSpeed = Math.min(cruise, Math.sqrt(cornerSpeed ** 2 + 2 * TRAFFIC_MOTION.braking * Math.max(0, remainingToJunction)));
+    let targetSpeed = Math.min(
+      cruise,
+      Math.sqrt(cornerSpeed ** 2 + 2 * TRAFFIC_MOTION.braking * Math.max(0, remainingToJunction)),
+    );
     let travelLimit = remainingToJunction;
     const stopDistance = Math.max(0, remainingToJunction - clearanceDistance);
     const requestDistance = cruise ** 2 / (2 * TRAFFIC_MOTION.braking) + cruise * dt;
     if (nextJunction && stopDistance <= requestDistance) {
       // Keep at most one reservation per actor, even on short segments.
-      const granted = (!activeJunction.current || activeJunction.current === nextJunction) &&
+      const granted =
+        (!activeJunction.current || activeJunction.current === nextJunction) &&
         crossingScheduler.request(nextJunction, config.id, "vehicle");
       if (!granted) {
         targetSpeed = Math.min(targetSpeed, trafficBrakingSpeed(stopDistance));

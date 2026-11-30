@@ -76,7 +76,9 @@ export function transactionTitle(type: string, fallback: string, category?: stri
 }
 
 export function shopIsOpen(open: boolean, openingHour: number, closingHour: number, hour: number) {
-  if (!open || hour < 0 || hour > 23 || openingHour === closingHour) return false;
+  if (!open) return false;
+  if (openingHour === closingHour) return true;
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) return false;
   return openingHour < closingHour
     ? hour >= openingHour && hour < closingHour
     : hour >= openingHour || hour < closingHour;

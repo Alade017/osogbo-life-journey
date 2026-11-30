@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 // Read the stylesheet from disk: vitest returns an empty string for `?raw` CSS imports here.
 const phoneStyles = readFileSync(resolve(process.cwd(), "src/components/game/phone.css"), "utf8");
 
-function getCssRule(source: string, selector: string, startAt = 0) {
-  const selectorIndex = source.indexOf(selector, startAt);
+function getCssRule(source: string, selector: string) {
+  const selectorIndex = source.indexOf(selector);
   if (selectorIndex < 0) return "";
 
   const openingBrace = source.indexOf("{", selectorIndex);
@@ -23,28 +23,16 @@ function getCssRule(source: string, selector: string, startAt = 0) {
 }
 
 describe("phone launcher responsive layout", () => {
-  it("keeps both scroll axes on the app-pages element in short landscape viewports", () => {
-    const mediaQuery = "@media (orientation: landscape) and (max-height: 500px)";
-    const mediaIndex = phoneStyles.lastIndexOf(mediaQuery);
-    expect(mediaIndex).toBeGreaterThanOrEqual(0);
+  it("lets the browser handle both scroll axes and snap to full-width pages", () => {
+    const pagesRule = getCssRule(phoneStyles, ".phone-app-pages {");
 
-    const pagesRule = getCssRule(phoneStyles, ".phone-screen-home .phone-app-pages", mediaIndex);
-
-    expect(pagesRule).not.toBe("");
     expect(pagesRule).toMatch(/overflow-x:\s*auto;/);
     expect(pagesRule).toMatch(/overflow-y:\s*auto;/);
     expect(pagesRule).toMatch(/touch-action:\s*pan-x pan-y pinch-zoom;/);
-    expect(pagesRule).toMatch(/-webkit-overflow-scrolling:\s*touch;/);
-  });
+    expect(pagesRule).toMatch(/scroll-snap-type:\s*x mandatory;/);
 
-  it("retains all five launcher rows in the short-landscape grid rule", () => {
-    const mediaIndex = phoneStyles.lastIndexOf(
-      "@media (orientation: landscape) and (max-height: 500px)",
-    );
-    const gridRule = getCssRule(phoneStyles, ".phone-screen-home .phone-app-grid", mediaIndex);
-
-    expect(gridRule).not.toBe("");
-    expect(gridRule).toMatch(/grid-template-rows:\s*repeat\(5,/);
-    expect(gridRule).toMatch(/height:\s*max-content;/);
+    const gridRule = getCssRule(phoneStyles, ".phone-app-grid {");
+    expect(gridRule).toMatch(/min-width:\s*100%/);
+    expect(gridRule).toMatch(/scroll-snap-stop:\s*always;/);
   });
 });

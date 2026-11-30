@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import type { Appearance } from "@/game/avatar-appearance";
+import type { AvatarEquipment } from "@/components/game/Avatar";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { shopperLook } from "@/game/mall-appearance";
 import { createWalker, stepWalker, type MallWalker } from "@/game/mall-movement";
@@ -13,8 +14,21 @@ import {
   findStreetPath,
   findOkadaPickup,
 } from "@/game/osun-mall-street-layout";
-import { trafficFrameSeconds, trafficSpeed, trafficBrakingSpeed, trafficHeading } from "@/game/town-traffic-motion";
-import { bikePoint, boardingPath, mountProgress, MOUNT_SECONDS, OKADA_SEAT, PASSENGER_SEAT_Z, type PassengerPhase } from "@/game/okada-passenger";
+import {
+  trafficFrameSeconds,
+  trafficSpeed,
+  trafficBrakingSpeed,
+  trafficHeading,
+} from "@/game/town-traffic-motion";
+import {
+  bikePoint,
+  boardingPath,
+  mountProgress,
+  MOUNT_SECONDS,
+  OKADA_SEAT,
+  PASSENGER_SEAT_Z,
+  type PassengerPhase,
+} from "@/game/okada-passenger";
 import { WorldCharacter } from "./WorldCharacter";
 import { WorldLighting, WorldMaterial } from "./WorldScene";
 
@@ -50,17 +64,32 @@ const RIDER_APPEARANCE: Appearance = {
 };
 
 /** The bike and its seated rider share one moving root. Local motion never confirms a ride. */
-function OkadaRider({ onRider, target, sim, assignedRideId }: { onRider: () => void; target: WalkPoint | null; sim: { current: StreetSim }; assignedRideId: string | null }) {
+function OkadaRider({
+  onRider,
+  target,
+  sim,
+  assignedRideId,
+}: {
+  onRider: () => void;
+  target: WalkPoint | null;
+  sim: { current: StreetSim };
+  assignedRideId: string | null;
+}) {
   const group = useRef<Group>(null);
   const lastPhase = useRef<PassengerPhase>("walking");
   const rider = useRef<{ pos: WalkPoint; walker: MallWalker | null; speed: number; yaw: number }>({
-    pos: STREET_RIDER_SPOT, walker: null, speed: 0, yaw: 0,
+    pos: STREET_RIDER_SPOT,
+    walker: null,
+    speed: 0,
+    yaw: 0,
   });
   useEffect(() => {
     const state = rider.current;
     if (sim.current.passenger !== "walking") return;
     sim.current.bike.stopped = false;
-    const path = target ? findOkadaPickup(state.pos, target) : findStreetPath(state.pos, STREET_RIDER_SPOT);
+    const path = target
+      ? findOkadaPickup(state.pos, target)
+      : findStreetPath(state.pos, STREET_RIDER_SPOT);
     state.walker = path ? createWalker(state.pos, path) : null;
     if (!path) state.speed = 0;
   }, [target, sim]);
@@ -77,47 +106,80 @@ function OkadaRider({ onRider, target, sim, assignedRideId }: { onRider: () => v
       state.speed = 0;
     }
     if (state.walker && dt > 0) {
-      const remaining = state.walker.points.slice(state.walker.next).reduce((acc, point) => ({
-        pos: point, distance: acc.distance + Math.hypot(point[0]-acc.pos[0],point[1]-acc.pos[1]),
-      }), {pos: state.pos, distance: 0}).distance;
-      state.speed = trafficSpeed(state.speed, Math.min(state.walker.speed, trafficBrakingSpeed(remaining)), dt);
-      const next = stepWalker({...state.walker, speed: state.speed}, dt);
-      const dx = next.pos[0]-state.pos[0], dz = next.pos[1]-state.pos[1];
-      if (Math.hypot(dx,dz)>0.00001) state.yaw = trafficHeading(state.yaw, Math.atan2(dx,dz), dt);
+      const remaining = state.walker.points.slice(state.walker.next).reduce(
+        (acc, point) => ({
+          pos: point,
+          distance: acc.distance + Math.hypot(point[0] - acc.pos[0], point[1] - acc.pos[1]),
+        }),
+        { pos: state.pos, distance: 0 },
+      ).distance;
+      state.speed = trafficSpeed(
+        state.speed,
+        Math.min(state.walker.speed, trafficBrakingSpeed(remaining)),
+        dt,
+      );
+      const next = stepWalker({ ...state.walker, speed: state.speed }, dt);
+      const dx = next.pos[0] - state.pos[0],
+        dz = next.pos[1] - state.pos[1];
+      if (Math.hypot(dx, dz) > 0.00001)
+        state.yaw = trafficHeading(state.yaw, Math.atan2(dx, dz), dt);
       state.pos = next.pos;
-      state.walker = next.done ? null : {...next, speed: state.walker.speed};
+      state.walker = next.done ? null : { ...next, speed: state.walker.speed };
       if (next.done) state.speed = 0;
     }
-    sim.current.bike = { pos: state.pos, yaw: state.yaw, stopped: Boolean(assignedRideId && target && !state.walker && Math.hypot(state.pos[0]-target[0],state.pos[1]-target[1]) <= 1.3) };
+    sim.current.bike = {
+      pos: state.pos,
+      yaw: state.yaw,
+      stopped: Boolean(
+        assignedRideId &&
+        target &&
+        !state.walker &&
+        Math.hypot(state.pos[0] - target[0], state.pos[1] - target[1]) <= 1.3,
+      ),
+    };
     if (group.current) {
-      group.current.position.set(state.pos[0],0,state.pos[1]);
+      group.current.position.set(state.pos[0], 0, state.pos[1]);
       group.current.rotation.y = state.yaw;
     }
   });
   return (
-    <group ref={group} position={[STREET_RIDER_SPOT[0],0,STREET_RIDER_SPOT[1]]}
-      onClick={event => { if (!isClick(event)) return; event.stopPropagation(); onRider(); }}>
+    <group
+      ref={group}
+      position={[STREET_RIDER_SPOT[0], 0, STREET_RIDER_SPOT[1]]}
+      onClick={(event) => {
+        if (!isClick(event)) return;
+        event.stopPropagation();
+        onRider();
+      }}
+    >
       {/* Longitudinal axis matches the character's forward direction. */}
-      <mesh position={[0,0.47,0.08]} castShadow>
-        <boxGeometry args={[0.28,0.28,0.85]} />
+      <mesh position={[0, 0.47, 0.08]} castShadow>
+        <boxGeometry args={[0.28, 0.28, 0.85]} />
         <meshStandardMaterial color="#f5c400" roughness={0.6} />
       </mesh>
-      <mesh position={[0,OKADA_SEAT.height,OKADA_SEAT.centerZ]} castShadow>
-        <boxGeometry args={[0.3,OKADA_SEAT.thickness,OKADA_SEAT.length]} />
+      <mesh position={[0, OKADA_SEAT.height, OKADA_SEAT.centerZ]} castShadow>
+        <boxGeometry args={[0.3, OKADA_SEAT.thickness, OKADA_SEAT.length]} />
         <WorldMaterial tone="road" />
       </mesh>
-      <mesh position={[0,0.88,0.43]}>
-        <boxGeometry args={[0.62,0.06,0.08]} />
+      <mesh position={[0, 0.88, 0.43]}>
+        <boxGeometry args={[0.62, 0.06, 0.08]} />
         <WorldMaterial tone="metal" />
       </mesh>
-      {[-0.48,0.48].map(z => (
-        <mesh key={z} position={[0,0.24,z]} rotation={[0,0,Math.PI/2]} castShadow>
-          <cylinderGeometry args={[0.24,0.24,0.12,12]} />
+      {[-0.48, 0.48].map((z) => (
+        <mesh key={z} position={[0, 0.24, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.24, 0.24, 0.12, 12]} />
           <WorldMaterial tone="road" />
         </mesh>
       ))}
-      <WorldCharacter name="Okada rider" gender="male" appearance={RIDER_APPEARANCE}
-        facing="south" taskPose="motorcycleDriver" seatHeight={OKADA_SEAT.height + OKADA_SEAT.thickness / 2} position={[0,0,OKADA_SEAT.centerZ + OKADA_SEAT.length / 4]} />
+      <WorldCharacter
+        name="Okada rider"
+        gender="male"
+        appearance={RIDER_APPEARANCE}
+        facing="south"
+        taskPose="motorcycleDriver"
+        seatHeight={OKADA_SEAT.height + OKADA_SEAT.thickness / 2}
+        position={[0, 0, OKADA_SEAT.centerZ + OKADA_SEAT.length / 4]}
+      />
     </group>
   );
 }
@@ -128,17 +190,22 @@ function StreetPlayer({
   appearance,
   gender,
   assignedRideId,
+  equipment,
 }: {
   assignedRideId: string | null;
   sim: { current: StreetSim };
   appearance: Appearance;
   gender: string;
+  equipment: readonly AvatarEquipment[];
 }) {
   const group = useRef<Group>(null);
   const [passenger, setPassenger] = useState<PassengerPhase>("walking");
   const transition = useRef<{ from: WalkPoint; to: WalkPoint; elapsed: number } | null>(null);
   const activeRide = useRef<string | null>(null);
-  const setPhase = (phase: PassengerPhase) => { sim.current.passenger = phase; setPassenger(phase); };
+  const setPhase = (phase: PassengerPhase) => {
+    sim.current.passenger = phase;
+    setPassenger(phase);
+  };
   const [pose, setPose] = useState({ moving: false, facing: "south" });
   const poseRef = useRef(pose);
   const updatePose = (moving: boolean, dx: number, dz: number) => {
@@ -171,34 +238,47 @@ function StreetPlayer({
         setPhase("approaching");
       }
     } else if (phase === "approaching" && activeRide.current !== assignedRideId) {
-      player.walker = null; player.moving = false; setPhase("walking");
+      player.walker = null;
+      player.moving = false;
+      setPhase("walking");
     } else if (phase === "approaching" && !player.walker) {
       transition.current = { from: player.pos, to: seat, elapsed: 0 };
       setPhase("mounting");
-    } else if ((phase === "mounting" || phase === "mounted") && activeRide.current !== assignedRideId) {
+    } else if (
+      (phase === "mounting" || phase === "mounted") &&
+      activeRide.current !== assignedRideId
+    ) {
       const path = boardingPath(player.pos, bike.pos, bike.yaw);
       const landing = path?.at(-1) ?? transition.current?.from;
       if (landing) {
         transition.current = { from: player.pos, to: landing, elapsed: 0 };
         setPhase("dismounting");
-      } else { setPhase("walking"); }
+      } else {
+        setPhase("walking");
+      }
     } else if (phase === "mounting" || phase === "dismounting") {
       const motion = transition.current;
       if (motion) {
         motion.elapsed += dt;
         const t = mountProgress(motion.elapsed);
-        player.pos = [motion.from[0]+(motion.to[0]-motion.from[0])*t, motion.from[1]+(motion.to[1]-motion.from[1])*t];
-        group.current?.position.set(player.pos[0], Math.sin(t*Math.PI)*0.16, player.pos[1]);
+        player.pos = [
+          motion.from[0] + (motion.to[0] - motion.from[0]) * t,
+          motion.from[1] + (motion.to[1] - motion.from[1]) * t,
+        ];
+        group.current?.position.set(player.pos[0], Math.sin(t * Math.PI) * 0.16, player.pos[1]);
         if (group.current) group.current.rotation.y = bike.yaw;
         if (motion.elapsed >= MOUNT_SECONDS) {
           setPhase(phase === "mounting" ? "mounted" : "walking");
-          if (phase === "dismounting") { activeRide.current = null; transition.current = null; }
+          if (phase === "dismounting") {
+            activeRide.current = null;
+            transition.current = null;
+          }
         }
       }
       return;
     } else if (phase === "mounted") {
       player.pos = seat;
-      group.current?.position.set(seat[0],0,seat[1]);
+      group.current?.position.set(seat[0], 0, seat[1]);
       if (group.current) group.current.rotation.y = bike.yaw;
       return;
     }
@@ -220,9 +300,18 @@ function StreetPlayer({
         name="You"
         gender={gender}
         appearance={appearance}
-        facing={passenger === "mounted" || passenger === "mounting" || passenger === "dismounting" ? "south" : pose.facing}
-        taskPose={passenger === "mounted" || passenger === "mounting" ? "motorcyclePassenger" : undefined}
-        {...(passenger === "mounted" || passenger === "mounting" ? { seatHeight: OKADA_SEAT.height + OKADA_SEAT.thickness / 2 } : {})}
+        equipment={equipment}
+        facing={
+          passenger === "mounted" || passenger === "mounting" || passenger === "dismounting"
+            ? "south"
+            : pose.facing
+        }
+        taskPose={
+          passenger === "mounted" || passenger === "mounting" ? "motorcyclePassenger" : undefined
+        }
+        {...(passenger === "mounted" || passenger === "mounting"
+          ? { seatHeight: OKADA_SEAT.height + OKADA_SEAT.thickness / 2 }
+          : {})}
         animation={pose.moving ? "walk" : "idle"}
         position={[0, 0, 0]}
       />
@@ -235,6 +324,7 @@ export function OsunMallStreet3D({
   sim,
   playerAppearance,
   playerGender,
+  playerEquipment,
   onWalk,
   onEnterMall,
   onRider,
@@ -244,6 +334,7 @@ export function OsunMallStreet3D({
   sim: { current: StreetSim };
   playerAppearance: Appearance;
   playerGender: string;
+  playerEquipment: readonly AvatarEquipment[];
   onWalk: (point: WalkPoint) => void;
   onEnterMall: () => void;
   /** Where the rider should come to, when a ride has been found; null to wait at the stand. */
@@ -279,7 +370,12 @@ export function OsunMallStreet3D({
       </mesh>
 
       <MallStreetArchitecture onEnterMall={onEnterMall} />
-      <OkadaRider onRider={onRider} target={riderTarget} sim={sim} assignedRideId={assignedRideId} />
+      <OkadaRider
+        onRider={onRider}
+        target={riderTarget}
+        sim={sim}
+        assignedRideId={assignedRideId}
+      />
 
       {STREET_PEDESTRIANS.map((spot, index) => {
         const look = shopperLook(index + 40);
@@ -297,7 +393,13 @@ export function OsunMallStreet3D({
         );
       })}
 
-      <StreetPlayer sim={sim} appearance={playerAppearance} gender={playerGender} assignedRideId={assignedRideId} />
+      <StreetPlayer
+        sim={sim}
+        appearance={playerAppearance}
+        gender={playerGender}
+        assignedRideId={assignedRideId}
+        equipment={playerEquipment}
+      />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { isRetiredLocation } from "@/lib/retired-locations";
 import townData from "@/data/osogbo-town.json";
 import legacyMapData from "@/data/osogbo-map.json";
 import type { MapPlaceAction } from "@/components/map/map-types";
@@ -51,6 +52,9 @@ export function createMapPlaceActionHandler(dependencies: Dependencies) {
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(actionId)
     )
       return Response.json({ error: { code: "UNKNOWN_ACTION" } }, { status: 404 });
+    if (isRetiredLocation(landmarkId)) {
+      return Response.json({ error: { code: "UNKNOWN_LANDMARK" } }, { status: 404 });
+    }
     if (!dependencies.verifyAccess && !findMapPlaceAction(landmarkId, actionId))
       return Response.json({ error: { code: "UNKNOWN_ACTION" } }, { status: 404 });
     const requestId = request.headers.get("Idempotency-Key")?.trim();

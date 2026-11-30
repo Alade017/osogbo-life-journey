@@ -9,7 +9,7 @@ const row = {
   ownerName: "Bisi",
   name: "Bisi's beads",
   goods: "Handmade beads",
-  category: "crafts",
+  category: "household",
 };
 beforeEach(() => {
   rpc.mockReset().mockResolvedValue({ data: { items: [row], nextCursor: null } });

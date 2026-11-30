@@ -1,3 +1,4 @@
+import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { neighborhoodSceneBounds, type WorldPoint } from "../game/neighborhood-model.ts";
 import { findInteractableZone } from "../game/neighborhood-interactions.ts";
 import type { NeighborhoodZoneTag } from "../game/neighborhood-interactions.ts";
@@ -151,42 +152,6 @@ function buildLandmark(spec: {
 }
 
 export const NEIGHBORHOOD_LANDMARKS: readonly NeighborhoodLandmarkSpec[] = [
-  buildLandmark({
-    id: "adire-makers-yard",
-    name: "Adire Makers' Yard",
-    shortLabel: "Adire Yard",
-    zoneTag: "ADIRE_MARKET",
-    zoneCategory: "work-hustle",
-    badgeLabel: "Craft & Hustle",
-    accentColor: "#16225C",
-    description:
-      "Traditional cassava-resist indigo dye vats under a zinc shed paired with sun-cured drying racks along Left Outer Strip.",
-    scenePoint: { x: 1190, y: 160 },
-    dropOffPoint: { x: 1190, y: 300 },
-    kekeFare: 150,
-    primaryZoneId: "zone-adire-vats",
-    zoneIds: ["zone-adire-vats", "zone-adire-racks"],
-    activities: [
-      {
-        id: "dye-adire-cloth",
-        label: "Dye Adire Cloth",
-        detail: "Steep cotton in deep indigo vats to craft Adire Eleko cloth.",
-        kind: "craft",
-      },
-      {
-        id: "adire-artisan-shift",
-        label: "Work Adire Artisan Shift",
-        detail: "Assist local dyers for ₦3,400 pay and craft XP.",
-        kind: "shift",
-      },
-      {
-        id: "fold-adire-scarf",
-        label: "Craft Indigo Adire Scarf",
-        detail: "Sun-dry and fold indigo scarves on the wooden racks.",
-        kind: "craft",
-      },
-    ],
-  }),
   buildLandmark({
     id: "filling-station-mart",
     name: "Filling Station & Mini-Mart",
@@ -362,7 +327,7 @@ export const NEIGHBORHOOD_LANDMARKS: readonly NeighborhoodLandmarkSpec[] = [
       {
         id: "district-routes",
         label: "Osogbo District Connections",
-        detail: "Transfer straight to Oja-Oba, Ataoja Palace, or Oke-Fia.",
+        detail: "Transfer straight to Oja-Oba or Oke-Fia.",
         kind: "transit",
       },
     ],
@@ -397,7 +362,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
   {
     id: "state-hospital",
     landmarkId: "state-hospital-gate",
-    name: "State Hospital",
+    name: specialistHospital.name,
     directionLabel: "South · 7 min ride",
     compassPosition: "south",
     summary: "Osun healthcare clinics, recovery & pharmacy corridor.",

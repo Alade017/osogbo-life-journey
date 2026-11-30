@@ -1,3 +1,7 @@
+import { pulsePlayPark } from "@/game/pulse-play-park";
+import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -72,7 +76,14 @@ function LocationPage() {
     ...q.playerSkills(),
     enabled: !!character && hasSkillRequirements,
   });
-  const loc = locations?.find((l) => l.slug === slug);
+  const savedLocation = locations?.find((l) => l.slug === slug);
+  const loc = useMemo(
+    () =>
+      savedLocation && slug === specialistHospital.slug
+        ? { ...savedLocation, name: specialistHospital.name }
+        : savedLocation,
+    [savedLocation, slug],
+  );
   const availableModes = useMemo(() => (loc ? getAvailableTravelModes(loc.metadata) : []), [loc]);
   const origin = locations?.find((location) => location.id === character?.current_location_id);
   const savedPlayerCoordinates =
@@ -127,6 +138,10 @@ function LocationPage() {
   const travelMessage = [routeMessage, conditions.explanation].filter(Boolean).join(" ") || null;
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const destinationFrame = useDestinationSceneFrame(isHere);
+  const servicesPanel = useRef<HTMLDetailsElement>(null);
+  const eventSection = useRef<HTMLDivElement>(null);
+  const sceneActivities = useRef<HTMLDivElement>(null);
+  const hasSceneActivities = slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -154,10 +169,16 @@ function LocationPage() {
             : current,
         );
       }
+      const destinationName =
+        loc && slug === specialistHospital.slug
+          ? loc.name
+          : slug === veterinaryClinic.slug
+            ? veterinaryClinic.name
+            : r.location;
       toast.success(
         r.first_visit
-          ? `Arrived in ${r.location} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`
-          : `Arrived in ${r.location} · ${r.mode} · −${formatNaira(r.fare)}`,
+          ? `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`
+          : `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)}`,
       );
     },
     onError: (error) => dispatchTravel({ type: "fail", message: error.message }),
@@ -352,6 +373,18 @@ function LocationPage() {
           locationName={loc.name}
           locationId={loc.id}
           immersive
+          {...(hasSceneActivities && {
+            onOpenActivities: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              sceneActivities.current?.focus();
+            },
+          })}
+          {...(slug === "youth-arts-centre" && {
+            onOpenEvents: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              eventSection.current?.focus();
+            },
+          })}
         />
       ) : (
         <section className="game-panel flex flex-wrap items-center justify-between gap-3 p-4">
@@ -402,6 +435,7 @@ function LocationPage() {
       )}
 
       <details
+        ref={servicesPanel}
         name={isHere ? "destination-panels" : undefined}
         className={isHere ? "destination-services" : "space-y-4"}
         open={!isHere}
@@ -480,10 +514,21 @@ function LocationPage() {
             </nav>
           )}
 
-          {loc.type !== "bank" && (
-            <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+          {loc.type !== "bank" &&
+            (hasSceneActivities && isHere ? (
+              <div ref={sceneActivities} tabIndex={-1} aria-label={`${loc.name} activities`}>
+                <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+              </div>
+            ) : (
+              <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+            ))}
+          {slug === "youth-arts-centre" && isHere ? (
+            <div ref={eventSection} tabIndex={-1} aria-label="City events">
+              <CityEventParticipation slug={slug} isHere showAvailability />
+            </div>
+          ) : (
+            <CityEventParticipation slug={slug} isHere={isHere} />
           )}
-          <CityEventParticipation slug={slug} isHere={isHere} />
           <PartyVenuePanel locationId={loc.id} />
         </div>
       </details>

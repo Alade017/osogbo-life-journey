@@ -50,7 +50,6 @@ import {
   houseWallsDefaultClosed,
   houseRoomViews,
   roomViewContains,
-  WHOLE_HOME_LABEL,
 } from "@/components/game/housing/house-room-contract";
 import { HouseEditSheets } from "@/components/game/housing/HouseEditSheets";
 import { HouseCatalogue } from "@/components/game/housing/HouseCatalogue";
@@ -77,6 +76,8 @@ import { homeFurnitureAction, homeFurnitureActions } from "@/lib/home-furniture-
 
 /** Length of the door swing, matching the door animation in the room. */
 const DOOR_SWING_MS = 650;
+/** Entry stops this far past the back wall: beyond the open door leaf (1.12 m wide) so nobody stands in the door. */
+const ENTRY_STOP_DEPTH = 1.25;
 import { foodDeliveryService } from "@/lib/food-delivery-service";
 import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
 import { HousingReliefPanel } from "@/components/game/housing/HousingReliefPanel";
@@ -89,6 +90,8 @@ import type { Appearance } from "@/game/avatar-appearance";
 import housingData from "@/data/housing.json";
 import { avatarAnimationForActivity } from "@/game/character-animation";
 import { formatNaira, q, rpc } from "@/lib/game";
+import { EQUIPMENT_REFRESH_EVENT } from "@/lib/equipment-service";
+import { publicWornEquipment } from "@/game/wearable-outfits";
 import {
   runHomeDepartureAfterWalk,
   takeDepartureFromHomeWhenReady,
@@ -373,6 +376,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const queryClient = useQueryClient();
   const gameTime = useGameTime();
   const { data: character, isLoading: characterLoading } = useQuery(q.character());
+  const equipmentQuery = useQuery({ ...q.equipment(), enabled: !!character });
   const { data: wallet } = useQuery(q.wallet());
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const [editing, setEditing] = useState(false);
@@ -435,6 +439,21 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [refreshHouseState]);
+
+  // Inventory equip/unequip announces a refresh; the house avatar must follow it straight away.
+  useEffect(() => {
+    const onEquipmentChanged = () => {
+      void queryClient.invalidateQueries({ queryKey: q.equipment().queryKey });
+      void queryClient.invalidateQueries({ queryKey: q.character().queryKey });
+      if (character?.id)
+        void queryClient.invalidateQueries({
+          queryKey: houseStateQueryKey(character.id),
+          exact: true,
+        });
+    };
+    window.addEventListener(EQUIPMENT_REFRESH_EVENT, onEquipmentChanged);
+    return () => window.removeEventListener(EQUIPMENT_REFRESH_EVENT, onEquipmentChanged);
+  }, [character?.id, queryClient]);
 
   const stateQuery = useQuery({
     queryKey: character?.id
@@ -710,7 +729,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         queryClient.invalidateQueries({ queryKey: q.wallet().queryKey }),
       ]);
       setActivityError("");
-      toast.success(command === "enter_player_home" ? "You're home." : "You went outside.");
+      if (command === "leave_player_home") toast.success("You went outside.");
     },
     onError: (error: Error, command) => {
       if (command === "enter_player_home") endTransition();
@@ -730,24 +749,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [roomWidth, roomDepth] =
     HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "shared-room"] ??
     HOUSE_ROOM_SIZE["shared-room"]!;
-  const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18]);
-  // The room view shows one room close up. It follows the character until a room or the whole home is picked.
-  const [activeFloor, setActiveFloor] = useState<0 | 1>(0);
+  const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
+  const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18], {
+    width: roomWidth,
+    depth: roomDepth,
+    upstairs: !!stairs,
+  });
+  const [visualFloor, setVisualFloor] = useState<0 | 1 | null>(null);
+  const activeFloor = visualFloor ?? (stairs ? movement.floor : 0);
   const [climbingStairs, setClimbingStairs] = useState(false);
   const roomViews = serverState?.house
     ? houseRoomViews(serverState.house.house_type_id, roomWidth, roomDepth, activeFloor)
     : [];
-  const [pinnedRoom, setPinnedRoom] = useState<string | null | undefined>(undefined);
-  useEffect(() => {
-    setActiveFloor(0);
-    setPinnedRoom(undefined);
-  }, [serverState?.house?.id]);
-  const followedRoom =
-    roomViews.find((room) => roomViewContains(room, movement.position[0], movement.position[2]))
-      ?.id ??
-    roomViews[0]?.id ??
-    null;
-  const roomView = pinnedRoom === undefined ? followedRoom : pinnedRoom;
   const [walkingTask, setWalkingTask] = useState<string | null>(null);
   const interactionVersion = useRef(0);
   const interactionLock = useRef(false);
@@ -765,7 +778,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     slots,
     activeFloor,
   );
-  const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
   /** Walk to the stairs, climb them, then switch to the other floor at the far end. */
   const climbStairs = async (): Promise<boolean> => {
     if (!stairs || editing || taskBusy || isOffline || !isInsideHome || interactionLock.current)
@@ -773,21 +785,25 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     interactionLock.current = true;
     setClimbingStairs(true);
     setSelectedPlacement(null);
-    setPinnedRoom(null);
     setActivityError("");
+    let landingFloor = activeFloor;
     try {
       const arrived = await runHouseStairTransition({
         stairs,
         fromFloor: activeFloor,
         approach: (point) => walkTo(point),
-        walk: movement.walk,
-        setFloor: setActiveFloor,
-        place: movement.place,
+        walk: (path) => movement.walk(path, true),
+        setFloor: (floor) => {
+          landingFloor = floor;
+          setVisualFloor(floor);
+        },
+        place: (point) =>
+          movement.place(point, point[1] > 0.07 ? { temporary: true } : { floor: landingFloor }),
       });
-      if (arrived) setPinnedRoom(undefined);
       return arrived;
     } finally {
       interactionLock.current = false;
+      setVisualFloor(null);
       setClimbingStairs(false);
     }
   };
@@ -797,7 +813,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const doorSequenceLock = useRef(false);
   const [doorFacing, setDoorFacing] = useState("north");
   const outside = useOutsideTransition();
-  const enteringRan = useRef(false);
+  const [sceneAvailable, setSceneAvailable] = useState<boolean | null>(null);
   /** Walk to the door, open it, confirm the move with the server, then go to the neighbourhood. */
   const goOutside = async () => {
     if (
@@ -828,12 +844,17 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setDoorInteracting(false);
       // The threshold and short exterior leg are reserved for the entrance animation.
       if (
-        !(await movement.walk([
-          [doorX, doorY, doorZ],
-          [doorX, doorY, -roomDepth / 2 - 0.45],
-        ]))
-      )
+        !(await movement.walk(
+          [
+            [doorX, doorY, doorZ],
+            [doorX, doorY, -roomDepth / 2 - 0.45],
+          ],
+          true,
+        ))
+      ) {
+        movement.place([doorX, doorY, doorZ]);
         return;
+      }
       beginTransition("leaving", "Confirming your move", 3);
       await homePresence.mutateAsync("leave_player_home");
       completeTransitionStep("Loading the neighbourhood");
@@ -850,78 +871,75 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   };
   /** Arriving from the neighbourhood: the door opens and the character walks in. */
   useEffect(() => {
-    if (outside.kind !== "entering" || !isInsideHome || !serverState?.house || enteringRan.current)
+    if (
+      outside.kind !== "entering" ||
+      !isInsideHome ||
+      !serverState?.house ||
+      sceneAvailable === null
+    )
       return;
-    enteringRan.current = true;
+    const threshold = houseDoorThreshold(serverState.house.house_type_id, roomWidth, roomDepth);
+    const entryStop: RoomPoint = [threshold[0], threshold[1], -roomDepth / 2 + ENTRY_STOP_DEPTH];
+    if (!sceneAvailable) {
+      movement.place(entryStop, { floor: 0 });
+      endTransition();
+      return;
+    }
+    let active = true;
+    const exterior: RoomPoint = [threshold[0], threshold[1], -roomDepth / 2 - 1.55];
+    const handle: RoomPoint = [threshold[0], threshold[1], -roomDepth / 2 - 0.55];
     doorSequenceLock.current = true;
     setDoorSequence(true);
-    const [doorX, doorY, doorZ] = houseDoorThreshold(
-      serverState.house.house_type_id,
-      roomWidth,
-      roomDepth,
-    );
-    const start: RoomPoint = [0, 0.06, roomDepth * 0.18];
-    setActiveFloor(0);
-    setPinnedRoom(null);
+    setVisualFloor(0);
     setDoorFacing("south");
-    setDoorInteracting(true);
-    completeTransitionStep("Opening the door");
-    const exterior: RoomPoint = [doorX, doorY, -roomDepth / 2 - 0.45];
-    movement.place(exterior);
-    setDoorOpen(true);
+    movement.place(exterior, { temporary: true });
+    const walkLeg = (path: RoomPoint[]) =>
+      runHomeEntryWalk({
+        path,
+        walk: (points) => movement.walk(points, true),
+        cancel: movement.cancel,
+        place: (point) => {
+          if (active) movement.place(point, { floor: 0 });
+        },
+        fallback: entryStop,
+      });
     void (async () => {
       try {
-        await new Promise<void>((resolve) => window.setTimeout(resolve, DOOR_SWING_MS));
+        if (!(await walkLeg([exterior, handle])) || !active) return;
+        setDoorInteracting(true);
+        completeTransitionStep("Opening the door");
+        setDoorOpen(true);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+          await new Promise<void>((resolve) => window.setTimeout(resolve, DOOR_SWING_MS));
+        if (!active) return;
         setDoorInteracting(false);
         completeTransitionStep("Walking in");
-        const path = findRoomPath(
-          [doorX, doorY, doorZ],
-          start,
-          roomWidth,
-          roomDepth,
-          roomObstacles(
-            serverState.house!.house_type_id,
-            roomWidth,
-            roomDepth,
-            placements.filter((item) => (item.floor ?? 0) === 0),
-            slots,
-            0,
-          ),
-        );
-        if (path) {
-          const arrived = await runHomeEntryWalk({
-            path: [exterior, [doorX, doorY, doorZ], ...path],
-            walk: movement.walk,
-            cancel: movement.cancel,
-            place: movement.place,
-            fallback: [doorX, doorY, doorZ],
-          });
-          if (!arrived)
-            toast.error(
-              "The walk into your home was interrupted. You are back at the entrance; try again.",
-            );
-        } else {
-          movement.place([doorX, doorY, doorZ]);
-          toast.error("The entrance is blocked. Rearrange your furniture to clear the way.");
-        }
-      } catch (error) {
-        movement.cancel();
-        movement.place([doorX, doorY, doorZ]);
-        toast.error(
-          error instanceof Error ? error.message : "The home entrance could not be completed.",
-        );
+        if ((await walkLeg([handle, entryStop])) && active) movement.place(entryStop, { floor: 0 });
+      } catch {
+        if (active) movement.place(entryStop, { floor: 0 });
       } finally {
-        setDoorOpen(false);
-        setDoorInteracting(false);
-        setDoorSequence(false);
-        doorSequenceLock.current = false;
-        endTransition();
-        enteringRan.current = false;
+        if (active) {
+          setVisualFloor(null);
+          setDoorOpen(false);
+          setDoorInteracting(false);
+          setDoorSequence(false);
+          doorSequenceLock.current = false;
+          endTransition();
+        }
       }
     })();
-    // The room is ready once its house data is loaded; the sequence runs once per arrival.
+    return () => {
+      active = false;
+      movement.cancel();
+      setVisualFloor(null);
+      doorSequenceLock.current = false;
+      setDoorSequence(false);
+      setDoorInteracting(false);
+      setDoorOpen(false);
+    };
+    // Movement callbacks are stable; position updates must not restart the approach.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [outside.kind, serverState?.house?.id, isInsideHome]);
+  }, [outside.kind, serverState?.house?.id, isInsideHome, sceneAvailable, roomWidth, roomDepth]);
   /** A trip started from inside: finish the walk and door sequence before requesting server travel. */
   const leaveForTrip = async (departure: HomeDeparture) => {
     if (
@@ -936,10 +954,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     )
       return;
     setActivityError("");
-    if (activeFloor === 1 && !(await climbStairs())) return;
     doorSequenceLock.current = true;
-    setDoorSequence(true);
     try {
+      if (activeFloor === 1 && !(await climbStairs())) return;
+      setDoorSequence(true);
       const [doorX, doorY, doorZ] = houseDoorThreshold(
         serverState.house.house_type_id,
         roomWidth,
@@ -957,10 +975,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             await new Promise<void>((resolve) => window.setTimeout(resolve, DOOR_SWING_MS));
             setDoorInteracting(false);
             if (
-              !(await movement.walk([
-                [doorX, doorY, doorZ],
-                [doorX, doorY, -roomDepth / 2 - 0.45],
-              ]))
+              !(await movement.walk(
+                [
+                  [doorX, doorY, doorZ],
+                  [doorX, doorY, -roomDepth / 2 - 0.45],
+                ],
+                true,
+              ))
             )
               throw new Error("Departure was interrupted.");
             beginTransition("leaving", "Heading out for your trip", 3);
@@ -979,6 +1000,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         );
         if (!departed) return;
       } catch (error) {
+        movement.place([doorX, doorY, doorZ]);
         setDoorOpen(false);
         if (transitionStarted) endTransition();
         setActivityError(error instanceof Error ? error.message : "Travel could not be completed.");
@@ -1158,7 +1180,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         if (clear?.length) movement.place(clear[clear.length - 1]!);
       }
       setSelectedPlacement(null);
-      setPinnedRoom(null);
       setActivityError("");
       toast.success("Furniture rearranged. Walking paths are clear.");
     },
@@ -1328,7 +1349,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     const start = draftStartFor(placement, slots);
     if (!start) return;
     movement.cancel();
-    setPinnedRoom(null);
     setEditing(true);
     setCatalogueOpen(false);
     setSelectedPlacement(placement);
@@ -1608,9 +1628,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     ? Math.min(100, Math.round((displayedElapsed / Math.max(1, taskTiming.duration)) * 100))
     : 0;
 
-  const avatarEquipment = (["head", "top", "bottom", "shoes", "accessory"] as const).flatMap(
-    (slot) => (outfit[slot] ? [{ slot }] : []),
-  );
+  // Full equipment rows (with item details) so the avatar shows the worn item, not just its slot.
+  const avatarEquipment = equipmentQuery.data
+    ? publicWornEquipment(equipmentQuery.data)
+    : (["head", "top", "bottom", "shoes", "accessory"] as const).flatMap((slot) =>
+        outfit[slot] ? [{ slot }] : [],
+      );
   const currentActivity = gameTime.simulation.currentAction;
   const activityFurniture = currentActivity
     ? ACTION_CATALOG[currentActivity.actionId].requiredFurniture
@@ -1820,7 +1843,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                     ? activeSleep
                       ? "Wake up first"
                       : "Go outside"
-                    : "Travel home"}
+                    : "Enter home"}
               </span>
             </button>
           )}
@@ -1834,7 +1857,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             disabled={taskBusy || actionMutation.isPending || (houseOverdue && !editing)}
             onClick={() => {
               movement.cancel();
-              setPinnedRoom(null);
               setCatalogueOpen(!editing);
               setDraftMove(null);
               setEditing((value) => !value);
@@ -1898,62 +1920,21 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             </label>
           )}
         </HomeToolsMenu>
-        {!editing && roomViews.length > 0 && (
-          <div className="house-room-views" role="group" aria-label="Room view">
-            {roomViews.length > 4 ? (
-              <select
-                aria-label="View room"
-                value={roomView ?? "whole"}
-                onChange={(event) =>
-                  setPinnedRoom(event.target.value === "whole" ? null : event.target.value)
-                }
-              >
-                <option value="whole">{WHOLE_HOME_LABEL}</option>
-                {roomViews.map((room) => (
-                  <option key={room.id} value={room.id}>
-                    {room.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <>
-                {roomViews.map((room) => (
-                  <button
-                    key={room.id}
-                    type="button"
-                    aria-pressed={roomView === room.id}
-                    className={roomView === room.id ? "is-active" : undefined}
-                    onClick={() => setPinnedRoom(room.id)}
-                  >
-                    {room.label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  aria-pressed={roomView === null}
-                  className={roomView === null ? "is-active" : undefined}
-                  onClick={() => setPinnedRoom(null)}
-                >
-                  {WHOLE_HOME_LABEL}
-                </button>
-              </>
-            )}
-            {layoutConflicts.length > 0 && (
-              <button
-                type="button"
-                disabled={taskBusy || isOffline}
-                title="Some saved furniture overlaps the new walls. Reposition these items in Arrange."
-                aria-label={`Reposition ${layoutConflicts.length} items overlapping walls`}
-                onClick={() => {
-                  movement.cancel();
-                  setPinnedRoom(null);
-                  setEditing(true);
-                  setSelectedPlacement(layoutConflicts[0] ?? null);
-                }}
-              >
-                Arrange ({layoutConflicts.length})
-              </button>
-            )}
+        {!editing && layoutConflicts.length > 0 && (
+          <div className="house-room-views">
+            <button
+              type="button"
+              disabled={taskBusy || isOffline}
+              title="Some saved furniture overlaps the new walls. Reposition these items in Arrange."
+              aria-label={`Reposition ${layoutConflicts.length} items overlapping walls`}
+              onClick={() => {
+                movement.cancel();
+                setEditing(true);
+                setSelectedPlacement(layoutConflicts[0] ?? null);
+              }}
+            >
+              Arrange ({layoutConflicts.length})
+            </button>
           </div>
         )}
         {!editing && stairs && (
@@ -1972,7 +1953,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         aria-label={`${house.house_type.label} room`}
       >
         <HouseRoomRenderer
-          roomView={roomView}
+          onSceneAvailability={setSceneAvailable}
           guideZone={guide?.zoneBounds ?? null}
           inputBlocked={
             taskBusy ||
@@ -1985,13 +1966,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           lightOn={lightOn}
           wallsClosed={editing ? wallsSetting : false}
           accessoryBand={canonicalHome?.accessoryBand ?? "basic"}
-          showCharacter={isInsideHome}
+          showCharacter={isInsideHome && (outside.kind !== "entering" || doorSequence)}
           characterName={character?.name ?? "Your character"}
           appearance={appearance}
           gender={character?.gender ?? "nonbinary"}
           equipment={avatarEquipment}
-          actorSpawnKey={outside.kind === "entering" && doorOpen ? "arrival" : "resident"}
-          actorPosition={performingPosition}
+          actorSpawnKey={outside.kind === "entering" ? "arrival" : "resident"}
+          actorPosition={doorSequence ? movement.position : performingPosition}
           actorFacing={
             doorInteracting ? doorFacing : currentActivity ? taskFacing : movement.facing
           }
@@ -2063,7 +2044,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
               ) : houseOverdue ? (
                 <p role="status">Rent is overdue. Pay it to change or use this home.</p>
               ) : !gameTime.ready ? (
-                <p role="status">Connecting character needs...</p>
+                <p role="status">{gameTime.syncError ?? "Connecting character needs..."}</p>
               ) : gameTime.sleepElapsedSeconds === null &&
                 !activeSleep &&
                 placements.some(

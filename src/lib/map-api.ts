@@ -1,3 +1,4 @@
+import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
 import type { Activity, Job } from "@/lib/game";
@@ -175,6 +176,13 @@ export async function requestMapLandmark(
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
   return {
     ...result,
+    ...(landmarkId === veterinaryClinic.slug && {
+      landmark: {
+        ...result.landmark,
+        name: veterinaryClinic.name,
+        description: veterinaryClinic.description,
+      },
+    }),
     schedule: parseMapSchedule(
       result.schedule,
       result.actions.map((a) => a.id),
