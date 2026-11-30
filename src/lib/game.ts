@@ -709,6 +709,13 @@ export const rpc = {
         p_request_id: args.requestId,
       }),
     ),
+  haggleShopItem: async (args: { shopItemId: string; requestId: string }) =>
+    unwrap(
+      await supabase.rpc("haggle_shop_item", {
+        p_shop_item_id: args.shopItemId,
+        p_request_id: args.requestId,
+      }),
+    ),
   sellInventoryItem: async (args: { shopId: string; inventoryId: string; quantity: number }) =>
     unwrap(
       await supabase.rpc("sell_inventory_item", {
