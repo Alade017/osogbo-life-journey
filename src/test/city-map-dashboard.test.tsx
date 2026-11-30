@@ -201,6 +201,25 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
 }
 
 describe("isometric town map", () => {
+  it("prepares a career commute without starting travel", async () => {
+    testState.href = "/map?workplace=cedar-bank";
+    renderDashboard("residential");
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    await screen.findByText("Destination access confirmed.");
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
+  it("does not select an unknown workplace or start travel", async () => {
+    testState.href = "/map?workplace=unknown-workplace";
+    renderDashboard("residential");
+    expect(await screen.findByText(/no uniquely available map marker/i)).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
   it("opens the walking route from the town map", () => {
     renderDashboard("oja-oba");
     fireEvent.click(screen.getByRole("button", { name: "Current neighbourhood" }));

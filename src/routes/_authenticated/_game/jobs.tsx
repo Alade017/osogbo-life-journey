@@ -21,6 +21,7 @@ import { JOB_CATEGORIES, JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/j
 import { checkJobEligibility, filterJobListings, jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
 import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
+import { workplaceMapHref } from "@/components/map/map-location-links";
 import { CareerPanel } from "@/components/game/CareerPanel";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob } from "@/lib/career-rules";
@@ -336,9 +337,9 @@ function JobBoardPage() {
             <p role="status" className="text-sm text-muted-foreground">{workplaceStatusMessage(workplaceStatus)}</p>
           ) : !canWorkHere && currentJobLocation ? (
             <Button asChild variant="default" size="lg">
-              <Link to="/location/$slug" params={{ slug: currentJobLocation.slug }}>
-                Travel to {currentJobLocation.name} to work
-              </Link>
+              <a href={workplaceMapHref(currentJobLocation.slug)}>
+                Plan commute to {currentJobLocation.name}
+              </a>
             </Button>
           ) : (
             <Button
@@ -552,9 +553,9 @@ function JobBoardPage() {
                     <p role="status" className="mt-4 text-sm text-muted-foreground">{workplaceStatusMessage(applicationWorkplace)}</p>
                   ) : !isAtLocation && jobLocation ? (
                     <Button asChild variant="plain" className="mt-4">
-                      <Link to="/location/$slug" params={{ slug: jobLocation.slug }}>
-                        Travel here to apply
-                      </Link>
+                      <a href={workplaceMapHref(jobLocation.slug)}>
+                        Plan travel to apply
+                      </a>
                     </Button>
                   ) : (
                     <Button

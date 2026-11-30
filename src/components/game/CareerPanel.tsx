@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BriefcaseBusiness, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { q, rpc, formatNaira, useGameAction } from "@/lib/game";
+import { workplaceMapHref } from "@/components/map/map-location-links";
 import { jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
 import { canPromoteCareer, careerPathForJob, isCareerJob, nextCareerStep } from "@/lib/career-rules";
 import {
@@ -270,9 +270,9 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
             (() => {
               const workplace = locations?.find((item) => item.id === destinationId);
               return destinationStatus === "away" && workplace ? (
-                <Link className="block text-sm font-semibold underline" to="/location/$slug" params={{ slug: workplace.slug }}>
-                  Travel to your workplace
-                </Link>
+                <a className="block text-sm font-semibold underline" href={workplaceMapHref(workplace.slug)}>
+                  Plan commute to your workplace
+                </a>
               ) : (
                 <p className="text-sm text-muted-foreground" role="status">{workplaceStatusMessage(destinationStatus)}</p>
               );
@@ -313,9 +313,9 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                   <p className="text-sm font-bold">Your current workplace</p>
                 ) : status === "away" && location ? (
                   <Button asChild variant="plain" className="w-full">
-                    <Link to="/location/$slug" params={{ slug: location.slug }}>
-                      Travel here to apply
-                    </Link>
+                    <a href={workplaceMapHref(location.slug)}>
+                      Plan travel to apply
+                    </a>
                   </Button>
                 ) : (
                   <Button

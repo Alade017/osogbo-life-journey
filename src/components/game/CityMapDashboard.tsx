@@ -19,7 +19,7 @@ import { useMapTravelController } from "@/components/map/use-map-travel-controll
 import { MapTravelSelector } from "@/components/map/MapTravelSelector";
 import { MapBillboardCampaignDialog } from "@/components/game/CityBillboards";
 import { OsunStateOverview } from "@/components/map/OsunStateOverview";
-import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
+import { MAP_LANDMARK_LOCATION_SLUG, resolveWorkplaceLandmark } from "@/components/map/map-location-links";
 import townData from "@/data/osogbo-town.json";
 import { q, rpc } from "@/lib/game";
 import { INITIAL_GAME_TIME, gameTimeFromCharacter } from "@/lib/game-time";
@@ -112,6 +112,11 @@ export function CityMapDashboard(
   const requestedBillboardId = new URLSearchParams(mapHref.split("?")[1]?.split("#")[0] ?? "").get(
     "billboard",
   );
+  const requestedWorkplace = new URLSearchParams(
+    mapHref.split("?")[1]?.split("#")[0] ?? "",
+  ).get("workplace");
+  const handledWorkplace = useRef<string | null>(null);
+  const [workplaceNotice, setWorkplaceNotice] = useState("");
   const focusedBillboardId = useRef<string | null>(null);
   const character = useQuery(q.character());
   const housingMarkers = useQuery({
@@ -354,6 +359,36 @@ export function CityMapDashboard(
     },
     [availableLandmarks.data, selectDestination, preferredTransport, selectPreferredMode],
   );
+  useEffect(() => {
+    if (!requestedWorkplace) {
+      handledWorkplace.current = null;
+      setWorkplaceNotice("");
+      return;
+    }
+    if (handledWorkplace.current === requestedWorkplace || travelController.busy || travelController.arrivalConfirmed) return;
+    if (offline || locations.isError || availableLandmarks.isError) return;
+    if (!locations.data || !availableLandmarks.data) return;
+    const destination = locations.data.find((location) => location.slug === requestedWorkplace);
+    const landmark = destination
+      ? resolveWorkplaceLandmark(requestedWorkplace, landmarks, availableLandmarks.data)
+      : null;
+    handledWorkplace.current = requestedWorkplace;
+    setMapLevel("town");
+    setSelectedDistrict(null);
+    if (!landmark) {
+      closeTravelSelector();
+      setWorkplaceNotice("This workplace has no uniquely available map marker. Choose its destination details to plan travel.");
+      return;
+    }
+    setWorkplaceNotice("");
+    setSearchTarget({ id: landmark.id, kind: "landmark" });
+    onLandmark(landmark.id);
+    setDestinationTab("travel");
+  }, [
+    requestedWorkplace, offline, locations.data, locations.isError, availableLandmarks.data,
+    availableLandmarks.isError, travelController.busy, travelController.arrivalConfirmed,
+    closeTravelSelector, onLandmark, setDestinationTab,
+  ]);
   const deepLinkedLandmark = useRef<string | null>(null);
   useEffect(() => {
     if (!availableLandmarks.data) return;
@@ -407,6 +442,16 @@ export function CityMapDashboard(
       {!offline && availableLandmarks.isError && (
         <div role="alert" className="map-housing-message">
           Places could not be loaded. Reconnect to browse the town.
+        </div>
+      )}
+      {requestedWorkplace && (workplaceNotice || offline || locations.isError || availableLandmarks.isError) && (
+        <div role="status" className="map-housing-message">
+          <p>{workplaceNotice || "Workplace routing is unavailable while destination data cannot be loaded."}</p>
+          {locations.data?.some((location) => location.slug === requestedWorkplace) && (
+            <button type="button" onClick={() => void navigate({ to: "/location/$slug", params: { slug: requestedWorkplace } })}>
+              Open workplace destination
+            </button>
+          )}
         </div>
       )}
       {mapLevel === "town" ? (
