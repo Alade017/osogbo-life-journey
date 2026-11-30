@@ -11,26 +11,21 @@
 
 .notif-popup {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
   z-index: 201;
   display: flex;
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  height: 40vh;
-  min-height: 30vh;
-  max-height: 50vh;
   padding: 16px;
   border-radius: 22px;
   background: #ffffff;
   color: #0f172a;
   box-shadow: 0 24px 48px -20px rgb(15 35 65 / 45%);
+  /* Position and size are set inline from the screen and the bell (see NotificationsPopup). */
 }
 
 .notif-head {
-  padding-right: 56px;
+  padding-right: 0;
 }
 
 .notif-head h2 {

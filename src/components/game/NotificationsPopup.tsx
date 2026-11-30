@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
@@ -6,8 +6,46 @@ import { q, rpc, useGameAction } from "@/lib/game";
 import {
   closeNotificationsPopup,
   useNotificationsPopup,
+  type NotificationsAnchor,
 } from "@/components/game/notifications-popup-store";
 import "@/components/game/notifications-popup.css";
+
+/** The popup is 30% of the screen width and 50% of its height, and opens beside the bell that opened it. */
+function popupBox(
+  anchor: NotificationsAnchor | null,
+  viewportWidth: number,
+  viewportHeight: number,
+): CSSProperties {
+  const margin = 12;
+  const width = Math.min(Math.max(viewportWidth * 0.3, 260), viewportWidth - margin * 2);
+  const height = viewportHeight * 0.5;
+  if (!anchor) {
+    return { left: (viewportWidth - width) / 2, top: margin, width, height };
+  }
+  const centre = anchor.left + anchor.width / 2;
+  const left = Math.min(Math.max(centre - width / 2, margin), viewportWidth - width - margin);
+  const gap = 10;
+  // Open below the bell when it sits in the top half of the screen, otherwise above it,
+  // so the bell (turned into the cancel button) is never covered by the popup.
+  if (anchor.top + anchor.height / 2 < viewportHeight / 2) {
+    const top = Math.min(anchor.top + anchor.height + gap, viewportHeight - height - margin);
+    return { left, top, width, height };
+  }
+  return { left, bottom: viewportHeight - anchor.top + gap, width, height };
+}
+
+function useViewportSize() {
+  const [size, setSize] = useState(() => ({
+    width: typeof window === "undefined" ? 1280 : window.innerWidth,
+    height: typeof window === "undefined" ? 720 : window.innerHeight,
+  }));
+  useEffect(() => {
+    const update = () => setSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return size;
+}
 
 /**
  * Notifications popup for every bell in the game. It floats over the screen, outside the phone,
@@ -17,6 +55,7 @@ export function NotificationsPopup() {
   const { open, anchor } = useNotificationsPopup();
   const { data: notifications } = useQuery(q.notifications());
   const markRead = useGameAction(rpc.markRead);
+  const viewport = useViewportSize();
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +88,12 @@ export function NotificationsPopup() {
         aria-label="Dismiss notifications"
         onClick={closeNotificationsPopup}
       />
-      <section className="notif-popup" role="dialog" aria-label="Notifications">
+      <section
+        className="notif-popup"
+        role="dialog"
+        aria-label="Notifications"
+        style={popupBox(anchor, viewport.width, viewport.height)}
+      >
         <header className="notif-head">
           <div>
             <h2>Notifications</h2>
