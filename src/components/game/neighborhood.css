@@ -170,6 +170,8 @@
   cursor: not-allowed;
 }
 
+/* Scene action pill: the primary blue pill for the nearest interaction. It slides up when
+   the player approaches and fades out when they walk away. Colours come from theme tokens. */
 .neighborhood-interaction {
   position: absolute;
   z-index: 3;
@@ -180,18 +182,46 @@
   align-items: center;
   gap: 0.5rem;
   transform: translateX(-50%);
-  border: 1.5px solid rgba(242, 178, 28, 0.72);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 22%, transparent);
   border-radius: var(--shape-pill);
-  padding: 0.5rem 0.95rem;
-  background: rgba(22, 34, 92, 0.94);
-  backdrop-filter: blur(12px);
-  color: #faf7f0;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-size: 0.84rem;
   font-weight: 750;
   white-space: nowrap;
   box-shadow:
-    0 10px 24px rgba(22, 34, 92, 0.34),
-    0 0 0 2px rgba(242, 178, 28, 0.22);
+    0 10px 24px -12px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent);
+  cursor: pointer;
+  animation: scene-pill-in 150ms ease-out both;
+}
+
+.neighborhood-interaction:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.neighborhood-interaction:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 3px;
+}
+
+@keyframes scene-pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neighborhood-interaction {
+    animation: none;
+  }
 }
 
 .neighborhood-interaction kbd {
@@ -970,9 +1000,8 @@ body:has(.neighborhood-page) {
   font-weight: 700;
 }
 
-
-
-
 @media (pointer: fine) {
-  .neighborhood-controls-row .player-movement-controls { display: none; }
+  .neighborhood-controls-row .player-movement-controls {
+    display: none;
+  }
 }
