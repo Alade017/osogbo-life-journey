@@ -23,7 +23,7 @@ import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { workplaceMapHref } from "@/components/map/map-location-links";
 import { CareerPanel } from "@/components/game/CareerPanel";
-import type { WorkplaceArrival } from "@/game/career-workplace-arrival";
+import { canUseWorkplaceEntrance, requiresWorkplaceApproach, workplaceApproachHref, type WorkplaceArrival } from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob } from "@/lib/career-rules";
 import { PaletteSelect } from "@/components/ui/palette-select";
@@ -49,7 +49,7 @@ function fmt(ms: number) {
 }
 
 export function JobsPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArrival | undefined } = {}) {
-  return <CareerLifeApp workplaceArrival={workplaceArrival} opportunities={<JobBoardPage />} />;
+  return <CareerLifeApp workplaceArrival={workplaceArrival} opportunities={<JobBoardPage workplaceArrival={workplaceArrival} />} />;
 }
 
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */
@@ -125,7 +125,7 @@ export function PhoneJobList() {
   );
 }
 
-function JobBoardPage() {
+function JobBoardPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArrival | undefined }) {
   const { data: worldTime } = useWorldClock();
   const now = useNow();
   const [search, setSearch] = useState("");
@@ -210,6 +210,7 @@ function JobBoardPage() {
   const currentJobLocation = locations?.find((location) => location.id === currentJob?.location_id);
   const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations, locationQuery);
   const canWorkHere = workplaceStatus === "here" || workplaceStatus === "city-wide";
+  const readyAtWorkplace = workplaceStatus === "city-wide" || (!c.inside_home_property_id && canUseWorkplaceEntrance(currentJob?.location_id, requiresWorkplaceApproach(currentJobLocation), workplaceArrival));
   const currentRequirement = currentJob?.required_course_slug
     ? courses?.find((course) => course.slug === currentJob.required_course_slug)
     : undefined;
@@ -243,7 +244,7 @@ function JobBoardPage() {
     worldTime.hour < currentJob.shift_end_hour;
 
   const canStartShift =
-    !!currentJob && canWorkHere && shiftOpen && currentQualified && !cooling &&
+    !!currentJob && currentJob.is_available && canWorkHere && readyAtWorkplace && shiftOpen && currentQualified && !cooling &&
     !work.isPending && c.energy >= currentJob.energy_cost;
 
   const workSessionOpen = canStartShift && confirmedJobId === currentJob?.id;
@@ -342,6 +343,12 @@ function JobBoardPage() {
                 Plan commute to {currentJobLocation.name}
               </a>
             </Button>
+          ) : !readyAtWorkplace && currentJobLocation ? (
+            <Button asChild size="lg">
+              <a href={c.inside_home_property_id ? "/house" : workplaceApproachHref(currentJobLocation.slug)}>
+                {c.inside_home_property_id ? "Return to your home exit" : "Walk to workplace entrance"}
+              </a>
+            </Button>
           ) : (
             <Button
               variant="default"
@@ -352,7 +359,7 @@ function JobBoardPage() {
                 if (canStartShift) setConfirmedJobId(currentJob.id);
               }}
             >
-              {!shiftOpen ? (
+              {!currentJob.is_available ? "Job unavailable" : !shiftOpen ? (
                 `City shift hours: ${currentJob.shift_start_hour}:00–${currentJob.shift_end_hour}:00`
               ) : !currentQualified ? (
                 (currentEligibility.reasons[0] ??

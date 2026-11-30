@@ -1,3 +1,5 @@
+import { COMMUTE_ARRIVAL_PX } from "./commute-route";
+import type { WorldPoint } from "./neighborhood-model";
 import { playableDistrictForLocation } from "./playable-district";
 
 export type WorkplaceArrival = { locationId: string; atEntrance: boolean };
@@ -18,4 +20,9 @@ export function canUseWorkplaceEntrance(
 
 export function workplaceApproachHref(slug: string): string {
   return "/neighborhood?" + new URLSearchParams({ workplace: slug }).toString();
+}
+
+/** Match the collision-aware route planner's arrival radius, in scene coordinates. */
+export function atCareerEntrance(position: WorldPoint | null, entrance: WorldPoint | null): boolean {
+  return !!position && !!entrance && Math.hypot(position.x - entrance.x, position.y - entrance.y) <= COMMUTE_ARRIVAL_PX;
 }
