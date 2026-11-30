@@ -1590,3 +1590,56 @@
   .house-scene-controls {
   gap: 6px;
 }
+
+/* Reference-style home HUD.
+   1. The top status bar is one floating capsule centred under the top edge.
+   4. The dock shows icons, with the label only on the active link, and a round phone button.
+   5. Scene actions (Shop and Go outside) form one joined pill. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+  justify-content: center;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--home-gutter));
+  margin: 10px auto 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 8px 20px -12px rgb(15 23 42 / 40%);
+}
+
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-link:not(.gbb-active) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-phone {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px -10px rgb(15 23 42 / 45%);
+}
+
+.game-shell.city-game.navigation-redesign.home-hud
+  .house-page.house-page-fill
+  .house-scene-controls {
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 4px 12px -6px rgb(15 23 42 / 35%);
+}
+
+.game-shell.city-game.navigation-redesign.home-hud
+  .house-page.house-page-fill
+  .house-scene-controls
+  :is(.house-edit-toggle, .house-scene-exit) {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
