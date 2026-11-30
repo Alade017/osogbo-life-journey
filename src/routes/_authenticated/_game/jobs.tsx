@@ -18,7 +18,7 @@ import { Chip } from "@/components/game/ui";
 import { CardListSkeleton } from "@/components/game/loading-skeletons";
 import { cn } from "@/lib/utils";
 import { JOB_CATEGORIES, JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/job-activity-model";
-import { checkJobEligibility, filterJobListings } from "@/lib/job-board-service";
+import { checkJobEligibility, filterJobListings, jobWorkplaceStatus } from "@/lib/job-board-service";
 import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { CareerPanel } from "@/components/game/CareerPanel";
@@ -66,7 +66,7 @@ export function PhoneJobList() {
       </div>
     );
   if (isLoading || !jobs) return <CardListSkeleton label="Loading jobs" cards={3} />;
-  const openJobs = jobs.filter((job) => !isCareerJob(job.slug));
+  const openJobs = jobs.filter((job) => job.is_available && !isCareerJob(job.slug));
   const query = search.trim().toLowerCase();
   const visibleJobs = openJobs.filter((job) => {
     const location = locations?.find((item) => item.id === job.location_id);
@@ -201,7 +201,8 @@ function JobBoardPage() {
     current.times_performed >= shiftsForPromotion &&
     (careerSkill?.level ?? 0) >= skillLevelForPromotion;
   const currentJobLocation = locations?.find((location) => location.id === currentJob?.location_id);
-  const canWorkHere = !currentJob?.location_id || c.current_location_id === currentJob.location_id;
+  const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations);
+  const canWorkHere = workplaceStatus === "here" || workplaceStatus === "city-wide";
   const currentRequirement = currentJob?.required_course_slug
     ? courses?.find((course) => course.slug === currentJob.required_course_slug)
     : undefined;
@@ -233,6 +234,10 @@ function JobBoardPage() {
     !!worldTime &&
     worldTime.hour >= currentJob.shift_start_hour &&
     worldTime.hour < currentJob.shift_end_hour;
+
+  const canStartShift =
+    !!currentJob && canWorkHere && shiftOpen && currentQualified && !cooling &&
+    !work.isPending && c.energy >= currentJob.energy_cost;
 
   return (
     <div className="jobs-page">
@@ -294,8 +299,10 @@ function JobBoardPage() {
                 Cancel
               </Button>
               <Button
-                disabled={work.isPending}
-                onClick={() => work.mutate({ requestId: crypto.randomUUID() })}
+                disabled={!canStartShift}
+                onClick={() => {
+                  if (canStartShift) work.mutate({ requestId: crypto.randomUUID() });
+                }}
               >
                 {work.isPending ? "Completing shift…" : "Confirm and work"}
               </Button>
@@ -315,7 +322,9 @@ function JobBoardPage() {
               {currentJob.shift_end_hour}:00
             </p>
           </div>
-          {!canWorkHere && currentJobLocation ? (
+          {workplaceStatus === "unavailable" ? (
+            <p role="status" className="text-sm text-muted-foreground">Workplace location unavailable.</p>
+          ) : !canWorkHere && currentJobLocation ? (
             <Button asChild variant="default" size="lg">
               <Link to="/location/$slug" params={{ slug: currentJobLocation.slug }}>
                 Travel to {currentJobLocation.name} to work
@@ -326,14 +335,10 @@ function JobBoardPage() {
               variant="default"
               size="lg"
               className="jobs-start-button"
-              disabled={
-                !shiftOpen ||
-                !currentQualified ||
-                cooling ||
-                work.isPending ||
-                c.energy < currentJob.energy_cost
-              }
-              onClick={() => setWorkSessionOpen(true)}
+              disabled={!canStartShift}
+              onClick={() => {
+                if (canStartShift) setWorkSessionOpen(true);
+              }}
             >
               {!shiftOpen ? (
                 `City shift hours: ${currentJob.shift_start_hour}:00–${currentJob.shift_end_hour}:00`
@@ -435,7 +440,8 @@ function JobBoardPage() {
               !!myCourses?.some((course) => course.course_id === requiredCourse?.id);
             const jobLocation = locations?.find((location) => location.id === j.location_id);
             const workplace = places?.find((place) => place.id === j.place_id);
-            const isAtLocation = !j.location_id || c.current_location_id === j.location_id;
+            const applicationWorkplace = jobWorkplaceStatus(j.location_id, c.current_location_id, locations);
+            const isAtLocation = applicationWorkplace === "here" || applicationWorkplace === "city-wide";
             const eligibility = checkJobEligibility(
               j,
               { level: c.level, skills: playerSkills ?? [] },
@@ -532,7 +538,9 @@ function JobBoardPage() {
                   )}
                 </div>
                 {!isCurrent &&
-                  (!isAtLocation && jobLocation ? (
+                  (applicationWorkplace === "unavailable" ? (
+                    <p role="status" className="mt-4 text-sm text-muted-foreground">Workplace location unavailable.</p>
+                  ) : !isAtLocation && jobLocation ? (
                     <Button asChild variant="plain" className="mt-4">
                       <Link to="/location/$slug" params={{ slug: jobLocation.slug }}>
                         Travel here to apply
@@ -542,7 +550,7 @@ function JobBoardPage() {
                     <Button
                       variant={locked ? "plain" : "ink"}
                       className="mt-4"
-                      disabled={locked || select.isPending || hasActiveCareer}
+                      disabled={!isAtLocation || locked || select.isPending || hasActiveCareer}
                       onClick={() => select.mutate(j.id)}
                     >
                       {hasActiveCareer

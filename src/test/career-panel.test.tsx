@@ -12,6 +12,7 @@ let employment: {
 }[] = [];
 let shifts: unknown[] = [];
 let skillLevel = 0;
+let workplaceAvailable = true;
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="/jobs">{children}</a>,
@@ -61,7 +62,7 @@ vi.mock("@tanstack/react-query", () => ({
       case "myJobs":
         return { data: employment };
       case "locations":
-        return { data: [{ id: "cedar", slug: "cedar-bank", name: "Cedar Bank" }] };
+        return { data: workplaceAvailable ? [{ id: "cedar", slug: "cedar-bank", name: "Cedar Bank" }] : [] };
       case "playerSkills":
         return { data: [{ skill_slug: "financial_literacy", level: skillLevel }] };
       case "careerCatalog":
@@ -119,6 +120,7 @@ describe("career panel", () => {
     employment = [];
     shifts = [];
     skillLevel = 0;
+    workplaceAvailable = true;
     mutate.mockClear();
   });
   it("shows a bank career listing and applies through the existing job action", () => {
@@ -127,6 +129,15 @@ describe("career panel", () => {
     expect(screen.getByText(/₦3,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Apply for career" }));
     expect(mutate).toHaveBeenCalledWith("job");
+  });
+  it("blocks starting a shift if the workplace record is missing", () => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    workplaceAvailable = false;
+    render(<CareerPanel />);
+    const button = screen.getByRole("button", { name: "Start career shift" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
   });
   it("shows server shift progress without offering early payment", () => {
     employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];

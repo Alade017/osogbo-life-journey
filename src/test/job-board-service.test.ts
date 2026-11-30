@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkJobEligibility, filterJobListings } from "@/lib/job-board-service";
+import { checkJobEligibility, filterJobListings, jobWorkplaceStatus } from "@/lib/job-board-service";
 
 const listings = [
   {
@@ -112,5 +112,21 @@ describe("checkJobEligibility", () => {
         { required: true, completed: true },
       ).eligible,
     ).toBe(true);
+  });
+});
+
+describe("jobWorkplaceStatus", () => {
+  const locations = [{ id: "office" }];
+  it("preserves city-wide roles", () => {
+    expect(jobWorkplaceStatus(null, "home", undefined)).toBe("city-wide");
+  });
+  it("fails closed when a configured workplace is missing or still loading", () => {
+    expect(jobWorkplaceStatus("office", "office", undefined)).toBe("unavailable");
+    expect(jobWorkplaceStatus("office", "home", [])).toBe("unavailable");
+  });
+  it("distinguishes arrival from travel", () => {
+    expect(jobWorkplaceStatus("office", "office", locations)).toBe("here");
+    expect(jobWorkplaceStatus("office", "home", locations)).toBe("away");
+    expect(jobWorkplaceStatus("office", null, locations)).toBe("away");
   });
 });

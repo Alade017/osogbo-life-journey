@@ -121,3 +121,18 @@ it("supports direct HUD links and still allows legacy full-page navigation", asy
   await screen.findByText("Legacy jobs page");
   expect(departed).toHaveBeenCalledOnce();
 });
+
+it.each(["/house?hud=jobs", "/house?hud=phone", "/house?hud=inventory"])(
+  "opens the full career page from %s without an intermediate HUD transition",
+  async (initial) => {
+    const { router } = fixture(initial);
+    await screen.findByText("Home world remains mounted");
+    fireEvent.click(screen.getByRole("link", { name: "Career Life" }));
+    await screen.findByText("Legacy jobs page");
+    expect(screen.getByTestId("href").textContent).toBe("/jobs");
+    expect(screen.getByTestId("panel")).toHaveTextContent("closed");
+    await act(async () => router.history.back());
+    await screen.findByText("Home world remains mounted");
+    expect(screen.getByTestId("href").textContent).toBe(initial);
+  },
+);

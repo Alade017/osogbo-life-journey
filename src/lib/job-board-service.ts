@@ -89,3 +89,14 @@ export function checkJobEligibility(
 
   return { eligible: reasons.length === 0, reasons };
 }
+
+/** A city-wide role has no fixed workplace; a configured workplace must resolve before use. */
+export function jobWorkplaceStatus(
+  locationId: string | null | undefined,
+  playerLocationId: string | null | undefined,
+  locations: readonly { id: string }[] | undefined,
+): "city-wide" | "here" | "away" | "unavailable" {
+  if (!locationId) return "city-wide";
+  if (!locations?.some((location) => location.id === locationId)) return "unavailable";
+  return playerLocationId === locationId ? "here" : "away";
+}

@@ -47,7 +47,7 @@ export function GameMobileNav({
         data-core-action="true"
         activeProps={{ className: "gbb-active" }}
         className="gbb-link"
-        onClick={onNavigate}
+        search={{}}
       >
         <Briefcase className="h-4.75 w-4.75" />
         <span>Career</span>
