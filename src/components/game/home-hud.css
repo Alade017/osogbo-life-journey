@@ -114,11 +114,11 @@
   flex: 0 1 auto;
   align-items: center;
   gap: 18px;
-  min-height: 58px;
-  max-width: 55%;
-  padding: 6px 18px;
+  min-height: 0;
+  max-width: 100%;
+  padding: 4px 6px 4px 12px;
   border: 1px solid var(--home-edge);
-  border-radius: 26px;
+  border-radius: 999px;
   background: var(--home-blue-glass);
   color: var(--primary-foreground);
   box-shadow: var(--home-shadow);
@@ -375,8 +375,8 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 64px;
-  height: 64px;
+  width: var(--home-tools-size);
+  height: var(--home-tools-size);
   border: 1px solid var(--home-edge);
   border-radius: 24px;
   background: var(--home-blue-glass);
@@ -1107,9 +1107,10 @@
     border-radius: 16px;
     font-size: 11px;
   }
+  .game-shell.city-game.navigation-redesign.home-hud {
+    --home-tools-size: 44px;
+  }
   .game-shell.city-game.navigation-redesign.home-hud .home-tools-menu > summary {
-    width: 44px;
-    height: 44px;
     border-radius: 16px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-player-status {
@@ -1530,6 +1531,13 @@
 .game-shell.city-game.navigation-redesign.home-hud {
   --home-control-size: calc(var(--home-dock-height) * 0.7);
   --home-ring-width: calc(var(--home-control-size) * 0.07);
+  --home-tools-size: 64px;
+  --home-stack-gap: 10px;
+}
+
+/* The camera shortcut stacks above the home tools menu, so the two never overlap. */
+.game-shell.city-game.navigation-redesign.home-hud .game-camera-shortcut {
+  bottom: calc(var(--home-bottom) + var(--home-tools-size) + var(--home-stack-gap));
 }
 
 /* 1. The top status bar is one floating capsule centred under the top edge. */
@@ -1656,4 +1664,15 @@
   box-shadow: none;
   font-size: calc(var(--home-control-size) * 0.17);
   font-weight: 700;
+}
+
+/* Compact pills for the city bars: the "Next" event is a pill that sizes to its text. */
+.game-shell.city-game.navigation-redesign.home-hud > .world-environment > .world-event {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.2;
 }
