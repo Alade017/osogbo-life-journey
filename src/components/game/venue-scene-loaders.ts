@@ -11,6 +11,12 @@ const loaders = {
   transport: createPreloadableLoader(() =>
     import("@/components/3d/TransitParkScene").then((m) => ({ default: m.TransitParkScene })),
   ),
+  pulsePlayPark: createPreloadableLoader(() =>
+    import("./PulsePlayParkVenue").then((m) => ({ default: m.PulsePlayParkVenue })),
+  ),
+  eastTransitTerminal: createPreloadableLoader(() =>
+    import("./EastTransitTerminalVenue").then((m) => ({ default: m.EastTransitTerminalVenue })),
+  ),
   healthcare: createPreloadableLoader(() =>
     import("@/components/3d/HealthcareScene").then((m) => ({ default: m.HealthcareScene })),
   ),

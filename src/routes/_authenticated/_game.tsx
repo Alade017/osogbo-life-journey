@@ -12,7 +12,6 @@ import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
-import { InventoryOverlay } from "@/components/game/InventoryOverlay";
 import { Smartphone } from "lucide-react";
 import { useGameViewport } from "@/hooks/use-game-viewport";
 import { GameMobileNav } from "@/components/game/GameMobileNav";
@@ -59,6 +58,11 @@ function GameLayout() {
       typeof (state.location.search as Record<string, unknown>)["visit"] === "string",
   });
   const homeHud = (pathname === "/home" || pathname === "/house") && !visitingFriend;
+  const outsideHud =
+    !visitingFriend &&
+    (pathname.startsWith("/location/") ||
+      pathname.startsWith("/bank/") ||
+      pathname === "/neighborhood");
   const qc = useQueryClient();
   const {
     data: character,
@@ -74,14 +78,8 @@ function GameLayout() {
   const { data: locations } = useQuery({ ...q.locations(), enabled: !!character });
   const { data: equipment } = useQuery({ ...q.equipment(), enabled: !!character });
   const [housingOpen, setHousingOpen] = useState(false);
-  const {
-    phoneOpen,
-    inventoryOpen,
-    phoneRequest,
-    setPhoneOpen,
-    setInventoryOpen,
-    onPhoneNavigation,
-  } = useGameHud();
+  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation, openHud } =
+    useGameHud();
   const [hudIdle, setHudIdle] = useState(false);
   const [hudPanelOpen, setHudPanelOpen] = useState(false);
   const [housingRequested, setHousingRequested] = useState(false);
@@ -92,6 +90,33 @@ function GameLayout() {
   )?.onboarding_step;
   const housingPending = onboardingStep === "housing";
   const unread = notes?.filter((n) => !n.read_at).length ?? 0;
+
+  useEffect(() => {
+    const openAtlas = (event: KeyboardEvent) => {
+      if (
+        !character ||
+        pathname === "/map" ||
+        phoneOpen ||
+        inventoryOpen ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.key.toLowerCase() !== "m"
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest('input, textarea, select, [contenteditable], [role="dialog"]')
+      )
+        return;
+      event.preventDefault();
+      void navigate({ to: "/map" });
+    };
+    window.addEventListener("keydown", openAtlas);
+    return () => window.removeEventListener("keydown", openAtlas);
+  }, [character, pathname, phoneOpen, inventoryOpen, navigate]);
 
   useEffect(() => {
     let timeout = window.setTimeout(() => setHudIdle(true), 4000);
@@ -126,10 +151,10 @@ function GameLayout() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!phoneOpen && !housingOpen && !inventoryOpen) return;
+    if (!phoneOpen && !housingOpen) return;
     setHudPanelOpen(false);
     window.dispatchEvent(new Event("osogbo-hud-dismiss-panels"));
-  }, [phoneOpen, housingOpen, inventoryOpen]);
+  }, [phoneOpen, housingOpen]);
   useEffect(() => {
     configureGameMusic(character?.id ?? null);
     return () => {
@@ -274,7 +299,7 @@ function GameLayout() {
               homeHud && "home-hud",
               profile?.reduced_motion && "reduce-motion",
               phoneOpen && "phone-open",
-              (housingOpen || inventoryOpen) && "hud-menu-open",
+              housingOpen && "hud-menu-open",
               hudPanelOpen && "hud-panel-open",
               hudIdle && "hud-idle",
             )}
@@ -311,15 +336,21 @@ function GameLayout() {
               </div>
             </div>
 
-            {homeHud && <HomePlayerStatus key={player.id} player={player} />}
+            {(homeHud || outsideHud) && (
+              <HomePlayerStatus
+                key={player.id}
+                player={player}
+                variant={homeHud ? "home" : "outside"}
+              />
+            )}
 
             <GameCameraShortcut />
 
             <div className={phoneOpen ? "gbb is-open" : "gbb"}>
               <GameMobileNav
-                hidden={phoneOpen || inventoryOpen}
+                hidden={phoneOpen}
+                onHudOpen={openHud}
                 onNavigate={() => setPhoneOpen(false)}
-                onInventoryOpen={() => setInventoryOpen(true)}
               />
               <PhoneLauncher
                 compact
@@ -330,18 +361,11 @@ function GameLayout() {
                 onOpenChange={setPhoneOpen}
                 dock={
                   <div className="gbb">
-                    <GameMobileNav
-                      onNavigate={() => setPhoneOpen(false)}
-                      onInventoryOpen={() => {
-                        setPhoneOpen(false);
-                        setInventoryOpen(true);
-                      }}
-                    />
+                    <GameMobileNav onNavigate={() => setPhoneOpen(false)} />
                   </div>
                 }
               />
             </div>
-            <InventoryOverlay open={inventoryOpen} onOpenChange={setInventoryOpen} />
             <HousingChooser
               open={housingOpen}
               pending={housingPending || (housingRequested && housingSource === "profile")}

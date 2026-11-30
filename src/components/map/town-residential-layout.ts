@@ -1,3 +1,5 @@
+import { districtContainsCell, type DistrictFootprint } from "@/lib/osogbo-districts";
+
 export type TownHomeStyle = "compound" | "terrace" | "apartment";
 export type TownInfillHome = {
   x: number;
@@ -7,10 +9,9 @@ export type TownInfillHome = {
   districtId: string;
   style: TownHomeStyle;
 };
-export type TownResidentialDistrict = {
+export type TownResidentialDistrict = DistrictFootprint & {
   id: string;
   theme: string;
-  gridArea: { x: number; z: number; width: number; depth: number };
 };
 const FRONTAGES = [
   { dx: 0, dz: 1, rotation: 0 },
@@ -45,13 +46,7 @@ export function townResidentialLayout({
   for (let z = 1; z < rows.length - 1; z++)
     for (let x = 1; x < columns - 1; x++) {
       if (rows[z]![x] !== "g" || reservedCells.some(([rx, rz]) => x === rx && z === rz)) continue;
-      const district = districts.find(
-        (d) =>
-          x >= d.gridArea.x &&
-          x < d.gridArea.x + d.gridArea.width &&
-          z >= d.gridArea.z &&
-          z < d.gridArea.z + d.gridArea.depth,
-      );
+      const district = districts.find((item) => districtContainsCell(item, x, z));
       // Leave inter-district margins as open landscape rather than inventing extra blocks.
       if (districts.length && !district) continue;
       const front =
@@ -68,7 +63,7 @@ export function townResidentialLayout({
       // Garden and fringe districts retain open land between compounds.
       if (["leisure", "outskirts", "school"].includes(theme) && (x + z) % 3 !== 0) continue;
       const style: TownHomeStyle =
-        theme === "transport" || district?.id === "commerce-quarter"
+        theme === "transport" || district?.id === "ogo-oluwa"
           ? "apartment"
           : theme === "market" || theme === "residential"
             ? "terrace"

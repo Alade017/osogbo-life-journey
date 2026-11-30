@@ -22,7 +22,7 @@ import {
   type HospitalArea,
   type HospitalRoom,
 } from "@/game/specialist-hospital";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -41,7 +41,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   }, [character?.appearance]);
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.12, 240), []);
-  const walker = useHouseMovement(
+  const walker = useVenueMovement(
     specialistHospital.slug,
     hospitalPoint(hospital.spawn, "grounds"),
     5,

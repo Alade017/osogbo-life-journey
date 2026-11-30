@@ -1,5 +1,13 @@
-.player-hub-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom));background:rgb(5 19 39 / 58%);backdrop-filter:blur(5px);animation:player-hub-fade 160ms ease-out}
-.player-hub-sheet{display:flex;flex-direction:column;width:min(760px,100%);max-height:min(86dvh,820px);min-height:min(440px,78dvh);overflow:hidden;border:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 18%,var(--border));border-radius:28px 28px 22px 22px;background:var(--card,#fff);color:var(--foreground);box-shadow:0 24px 80px rgb(0 0 0 / 28%);animation:player-hub-rise 220ms cubic-bezier(.2,.8,.2,1)}
+.player-hub-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgb(5 19 39 / 58%);backdrop-filter:blur(5px);animation:player-hub-fade 160ms ease-out}
+.player-hub-sheet{display:flex;flex-direction:column;width:100%;max-height:min(86dvh,820px);min-height:min(440px,78dvh);overflow:hidden;border:0;border-top:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 18%,var(--border));border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);background:var(--card,#fff);color:var(--foreground);box-shadow:0 -18px 48px rgb(0 0 0 / 24%);animation:player-hub-slide-up 260ms cubic-bezier(.2,.8,.2,1)}
+@media (min-width:640px){.player-hub-sheet{width:clamp(18rem,28vw,25rem)}}
+.player-hub-settings{display:grid;gap:12px}
+.player-hub-settings-link{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface-secondary,#f4f7fb);color:var(--foreground);text-decoration:none}
+.player-hub-settings-copy{display:grid;gap:2px;min-width:0;flex:1}
+.player-hub-settings-link>svg,.player-hub-settings-link>span:last-child{flex:none}
+.player-hub-settings-link strong{font-size:14px;font-weight:800}
+.player-hub-settings-link small{color:var(--muted-foreground);font-size:12px}
+.player-hub-settings-link:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .player-hub-sheet.is-expanded{max-height:min(94dvh,900px)}
 .player-hub-grabber{display:flex;align-items:center;justify-content:center;width:100%;min-height:20px;padding:10px 0 4px;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .player-hub-grabber:active{cursor:grabbing}
@@ -17,7 +25,7 @@
 .player-hub-close:focus-visible,.player-hub-tab:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .player-hub-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:var(--card)}
 .player-hub-tabs::-webkit-scrollbar{display:none}
-.player-hub-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;flex:0 0 auto;padding:0 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted-foreground);font-size:12px;font-weight:750;white-space:nowrap}
+ .player-hub-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;flex:0 0 auto;padding:0 13px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted-foreground);font-size:12px;font-weight:750;white-space:nowrap}
 .player-hub-tab[aria-pressed=true]{border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 20%,transparent);background:var(--brand-royal,#0755ad);color:#fff;box-shadow:0 4px 12px rgb(7 65 133 / 18%)}
 .player-hub-content{flex:1;min-height:0;padding:clamp(13px,3vw,22px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .player-hub-profile{display:grid;gap:14px}
@@ -47,7 +55,7 @@
 .player-hub-empty{margin:0;padding:18px;border:1px dashed var(--border);border-radius:15px;color:var(--muted-foreground);font-size:12px;line-height:1.55;text-align:center}
 .player-hub-skill>div:first-child strong{font-size:13px}.player-hub-career-card{display:flex;gap:13px;padding:16px;border:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 20%,var(--border));border-radius:17px;background:linear-gradient(130deg,color-mix(in srgb,var(--brand-royal,#0755ad) 8%,var(--card)),var(--card))}
 .player-hub-career-card>svg{flex:none;color:var(--brand-royal,#0755ad)}.player-hub-career-card>div{display:grid;gap:4px}.player-hub-career-card strong{color:var(--brand-ink,#102c52);font-size:15px}.player-hub-career-card p{margin:0;color:var(--muted-foreground);font-size:12px;line-height:1.45}
-@keyframes player-hub-fade{from{opacity:0}to{opacity:1}}@keyframes player-hub-rise{from{opacity:.7;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes player-hub-fade{from{opacity:0}to{opacity:1}}@keyframes player-hub-rise{from{opacity:.7;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@keyframes player-hub-slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(max-width:420px){.player-hub-backdrop{padding:0 0 max(0px,env(safe-area-inset-bottom))}.player-hub-sheet{width:100%;max-height:88dvh;min-height:min(430px,78dvh);border-radius:25px 25px 0 0}.player-hub-tab{gap:5px;padding-inline:11px;font-size:11px}.player-hub-content{padding:13px}.player-hub-character-stage{height:clamp(180px,30dvh,250px)}}
 @media(orientation:landscape) and (max-height:500px){.player-hub-sheet{max-height:94dvh;min-height:0}.player-hub-header{padding-block:6px}.player-hub-avatar{width:44px;height:44px}.player-hub-content{padding:10px}.player-hub-character-stage{height:150px}}
 @media(prefers-reduced-motion:reduce){.player-hub-backdrop,.player-hub-sheet{animation:none}.player-hub-meter>span{transition:none}}
@@ -61,3 +69,11 @@
 .player-hub-settings .sx-hero{display:none}
 .player-hub-settings .sx-tabs{position:sticky;top:-1px;z-index:2;margin:0;border-radius:13px;background:var(--card)}
 .player-hub-settings .sx-card{box-shadow:none}
+
+/* Inventory is embedded in the Player Hub and inherits its single scroll container. */
+.player-hub-inventory,.player-hub-inventory .pi-page{min-width:0;width:100%;}
+.player-hub-inventory .pi-page{gap:12px;}
+.player-hub-inventory .pi-inventory .pi-hero{grid-template-columns:minmax(0,1fr);}
+.player-hub-inventory .pi-inventory-masthead{grid-template-columns:auto minmax(0,1fr) auto;}
+.player-hub-inventory .pi-inventory-total{white-space:nowrap;}
+@media(max-width:480px){.player-hub-inventory .pi-inventory-masthead{grid-template-columns:auto minmax(0,1fr);}.player-hub-inventory .pi-inventory-total{grid-column:2;justify-self:start;}}

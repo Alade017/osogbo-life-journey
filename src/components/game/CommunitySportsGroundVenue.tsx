@@ -18,7 +18,7 @@ import {
   sportsGroundRoute,
   type SportsDestination,
 } from "@/game/sports-ground-lot";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -44,7 +44,7 @@ export function CommunitySportsGroundVenue({
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(45, 1, 0.1, 245), []);
-  const walker = useHouseMovement("sports-ground", worldPoint(SPORTS_GROUND.spawn));
+  const walker = useVenueMovement("sports-ground", worldPoint(SPORTS_GROUND.spawn));
   const [overview, setOverview] = useState(true);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);

@@ -13,7 +13,6 @@ import { getMarketStallRentStatus, payMarketStallRent } from "@/lib/market-stall
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
 import { normalizeCanonicalHome } from "@/lib/canonical-home";
 import { payHomeRent } from "@/lib/home-rent-service";
-import { stallIncomeKey } from "@/lib/stall-income-service";
 import { pageMeta } from "@/lib/seo";
 import { HomeLink } from "@/components/game/HomeLink";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
@@ -145,8 +144,6 @@ export function PropertyPage() {
         client.invalidateQueries({ queryKey: ["transactions"] }),
         client.invalidateQueries({ queryKey: housingReliefQueryKey(character?.id ?? "") }),
       ]);
-      if (character?.user_id)
-        await client.invalidateQueries({ queryKey: stallIncomeKey(character.user_id) });
       toast.success("Your Oja-Oba stall rent is current. Reopen it when you are ready.");
     },
     onError: (error: Error) => toast.error(error.message.replaceAll("_", " ")),
@@ -421,7 +418,11 @@ export function PropertyPage() {
                       <PropertyHouseCamera width={previewWidth} height={previewHeight} />
                       <WorldLighting size={12} refined contactShadows={false} />
                       <group position={[0, -0.35, 0]}>
-                        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+                        <mesh
+                          rotation={[-Math.PI / 2, 0, 0]}
+                          position={[0, -0.02, 0]}
+                          receiveShadow
+                        >
                           <planeGeometry args={[14, 14]} />
                           <meshStandardMaterial color="#b9a27a" roughness={1} />
                         </mesh>
@@ -439,7 +440,9 @@ export function PropertyPage() {
                   <div className="property-market-card-body">
                     <h3>{selectedPreview.game_properties?.name}</h3>
                     <p>
-                      {selectedPreview.game_properties?.metadata?.district ?? "Residential District"} · Owned
+                      {selectedPreview.game_properties?.metadata?.district ??
+                        "Residential District"}{" "}
+                      · Owned
                     </p>
                   </div>
                 </article>
@@ -459,7 +462,9 @@ export function PropertyPage() {
                           aria-pressed={selectedPreview?.id === row.id}
                           onClick={() => setSelectedPreviewId(row.id)}
                         >
-                          {selectedPreview?.id === row.id ? "Previewing exterior" : "Preview exterior"}
+                          {selectedPreview?.id === row.id
+                            ? "Previewing exterior"
+                            : "Preview exterior"}
                         </button>
                         {row.is_home ? (
                           <HomeLink className="map-primary-button">Open Home</HomeLink>

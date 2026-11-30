@@ -1,8 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useHouseMovement, useVenueMovement } from "@/hooks/use-house-movement";
 let frames: Map<number, FrameRequestCallback>, id: number, now: number;
 beforeEach(() => {
+  window.sessionStorage.clear();
   frames = new Map();
   id = 0;
   now = 0;
@@ -58,7 +59,7 @@ it("interpolates height along a stair path and reaches the elevated landing", as
   expect(await arrived).toBe(true);
   expect(result.current.position).toEqual([0, 1.5, -2]);
 });
-it("keeps its position and resolves false when walking is cancelled", async () => {
+it("rests at the last waypoint reached and resolves false when walking is cancelled", async () => {
   const { result } = renderHook(() => useHouseMovement("room", [0, 0.06, 0]));
   let arrived!: Promise<boolean>;
   act(() => {
@@ -69,12 +70,12 @@ it("keeps its position and resolves false when walking is cancelled", async () =
   });
   tick();
   expect(result.current.walking).toBe(true);
-  const position = [...result.current.position];
   act(() => result.current.cancel());
   expect(await arrived).toBe(false);
   tick();
   expect(result.current.walking).toBe(false);
-  expect(result.current.position).toEqual(position);
+  // No waypoint was reached yet, so the character rests at its start rather than mid-step.
+  expect(result.current.position).toEqual([0, 0.06, 0]);
 });
 it("finishes a route and cancels the previous promise when a new destination is chosen", async () => {
   const { result } = renderHook(() => useHouseMovement("room", [0, 0.06, 0]));
@@ -104,4 +105,19 @@ it("stops pending walking when the room unmounts so the task cannot start after 
   unmount();
   expect(await arrived).toBe(false);
   expect(frames.size).toBe(0);
+});
+
+it("keeps saved house positions separate from a venue's entry floor", () => {
+  const entrance = [0, 0.06, 0] as const;
+  const saved = [2, 3.55, 4] as const;
+  const venue = renderHook(() => useVenueMovement("position-test", [...entrance], 4));
+  act(() => venue.result.current.place([...saved]));
+  venue.unmount();
+  expect(window.sessionStorage.getItem("osun:house:position:position-test")).toBeNull();
+
+  window.sessionStorage.setItem("osun:house:position:position-test", JSON.stringify(saved));
+  const reloadedVenue = renderHook(() => useVenueMovement("position-test", [...entrance], 4));
+  expect(reloadedVenue.result.current.position).toEqual(entrance);
+  const house = renderHook(() => useHouseMovement("position-test", [...entrance]));
+  expect(house.result.current.position).toEqual(saved);
 });

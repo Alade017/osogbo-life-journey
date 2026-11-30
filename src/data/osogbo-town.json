@@ -17,381 +17,528 @@
   },
   "districts": [
     {
-      "id": "market-quarter",
-      "name": "Market quarter",
-      "theme": "market",
-      "traffic": "high",
-      "description": "A lively fictional trading quarter with public services and neighborhood shops.",
-      "shape": [
-        [40, 40],
-        [340, 30],
-        [390, 180],
-        [330, 310],
-        [50, 300],
-        [20, 170]
-      ],
-      "gridArea": {
-        "x": 0,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "civic-quarter",
-      "name": "Civic quarter",
-      "theme": "school",
-      "traffic": "medium",
-      "description": "A fictional civic area for public help desks, community safety and everyday errands.",
-      "shape": [
-        [390, 35],
-        [720, 40],
-        [760, 190],
-        [690, 320],
-        [390, 300],
-        [350, 175]
-      ],
-      "gridArea": {
-        "x": 5,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "commerce-quarter",
-      "name": "Commerce quarter",
-      "theme": "residential",
-      "traffic": "medium",
-      "description": "A fictional business district with small services and neighborhood meeting places.",
-      "shape": [
-        [770, 35],
-        [1140, 55],
-        [1170, 195],
-        [1080, 320],
-        [720, 315],
-        [750, 185]
-      ],
-      "gridArea": {
-        "x": 10,
-        "z": 0,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "central-crossing",
-      "name": "Central crossing",
-      "theme": "transport",
-      "traffic": "high",
-      "description": "A fictional junction where the town's main roads and shared activities meet.",
-      "shape": [
-        [35, 335],
-        [350, 325],
-        [390, 465],
-        [340, 615],
-        [30, 610],
-        [15, 475]
-      ],
-      "gridArea": {
-        "x": 0,
-        "z": 5,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "garden-quarter",
-      "name": "Garden quarter",
-      "theme": "leisure",
-      "traffic": "low",
-      "description": "A fictional green neighborhood with room to relax, exercise and meet friends.",
-      "shape": [
-        [390, 335],
-        [700, 330],
-        [750, 475],
-        [700, 620],
-        [390, 610],
-        [350, 475]
-      ],
-      "gridArea": {
-        "x": 5,
-        "z": 5,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "learning-quarter",
-      "name": "Learning quarter",
-      "theme": "school",
-      "traffic": "medium",
-      "description": "A fictional learning and community area for study, care and skill-building.",
-      "shape": [
-        [760, 330],
-        [1150, 340],
-        [1175, 480],
-        [1090, 620],
-        [720, 615],
-        [750, 475]
-      ],
-      "gridArea": {
-        "x": 10,
-        "z": 5,
-        "width": 4,
-        "depth": 4
-      }
-    },
-    {
-      "id": "transit-quarter",
-      "name": "Transit quarter",
-      "theme": "transport",
-      "traffic": "medium",
-      "description": "A fictional transit and shopping edge with convenient routes around town.",
-      "shape": [
-        [55, 635],
-        [560, 630],
-        [610, 765],
-        [65, 765]
-      ],
-      "gridArea": {
-        "x": 1,
-        "z": 9,
-        "width": 5,
-        "depth": 1
-      }
-    },
-    {
-      "id": "open-fields",
-      "name": "Open fields",
-      "theme": "outskirts",
-      "traffic": "low",
-      "description": "A fictional open edge of town with community sports and quieter roads.",
-      "shape": [
-        [640, 635],
-        [1140, 630],
-        [1135, 765],
-        [590, 765]
-      ],
-      "gridArea": {
-        "x": 8,
-        "z": 9,
-        "width": 5,
-        "depth": 1
-      }
-    },
-    {
-      "id": "river-quarter",
-      "name": "River quarter",
-      "theme": "leisure",
-      "traffic": "medium",
-      "description": "A fictional riverside quarter with food, care and learning spots.",
-      "shape": [
-        [560, 0],
-        [760, 0],
-        [960, 0],
-        [960, 320],
-        [760, 320],
-        [560, 320]
-      ],
-      "gridArea": {
-        "x": 14,
-        "z": 0,
-        "width": 10,
-        "depth": 8
-      }
-    },
-    {
-      "id": "south-quarter",
-      "name": "South quarter",
-      "theme": "residential",
-      "traffic": "medium",
-      "description": "A fictional southern quarter with services and worship spaces.",
-      "shape": [
-        [0, 400],
-        [280, 400],
-        [560, 400],
-        [560, 720],
-        [280, 720],
-        [0, 720]
-      ],
-      "gridArea": {
-        "x": 0,
-        "z": 10,
-        "width": 14,
-        "depth": 8
-      }
-    },
-    {
-      "id": "east-gate",
-      "name": "East gate",
-      "theme": "transport",
-      "traffic": "high",
-      "description": "A fictional gateway with travel, entertainment and work spots.",
-      "shape": [
-        [560, 400],
-        [760, 400],
-        [960, 400],
-        [960, 720],
-        [760, 720],
-        [560, 720]
-      ],
-      "gridArea": {
-        "x": 14,
-        "z": 10,
-        "width": 10,
-        "depth": 8
-      }
-    },
-    {
-      "id": "oja-oba",
-      "name": "Oja-Oba Quarter",
-      "theme": "market",
-      "traffic": "high",
-      "description": "An Osogbo-inspired market and heritage quarter, arranged as an original game district.",
-      "gridArea": {
-        "x": 24,
-        "z": 0,
-        "width": 8,
-        "depth": 8
-      },
-      "shape": [
-        [960, 0],
-        [1280, 0],
-        [1280, 320],
-        [960, 320]
-      ]
-    },
-    {
-      "id": "ataoja",
-      "name": "Ataoja Civic Quarter",
-      "theme": "school",
-      "traffic": "medium",
-      "description": "A civic and cultural game district inspired by the Ataoja area.",
-      "gridArea": {
-        "x": 24,
-        "z": 8,
-        "width": 8,
-        "depth": 10
-      },
-      "shape": [
-        [960, 320],
-        [1280, 320],
-        [1280, 720],
-        [960, 720]
-      ]
-    },
-    {
-      "id": "oke-baale",
-      "name": "Oke-Baale Neighbourhood",
-      "theme": "residential",
-      "traffic": "medium",
-      "description": "A residential and public-service game district inspired by Oke-Baale.",
-      "gridArea": {
-        "x": 0,
-        "z": 18,
-        "width": 8,
-        "depth": 6
-      },
-      "shape": [
-        [0, 720],
-        [320, 720],
-        [320, 960],
-        [0, 960]
-      ]
-    },
-    {
-      "id": "aleku-wodo",
-      "name": "Aleku-Wodo Corridor",
-      "theme": "transport",
-      "traffic": "medium",
-      "description": "A road-oriented game district inspired by the Aleku-Wodo area.",
-      "gridArea": {
-        "x": 8,
-        "z": 18,
-        "width": 8,
-        "depth": 6
-      },
-      "shape": [
-        [320, 720],
-        [640, 720],
-        [640, 960],
-        [320, 960]
-      ]
-    },
-    {
-      "id": "ogo-oluwa",
-      "name": "Ogo-Oluwa Quarter",
-      "theme": "outskirts",
-      "traffic": "low",
-      "description": "A quieter neighbourhood game district inspired by Ogo-Oluwa.",
-      "gridArea": {
-        "x": 16,
-        "z": 18,
-        "width": 8,
-        "depth": 6
-      },
-      "shape": [
-        [640, 720],
-        [960, 720],
-        [960, 960],
-        [640, 960]
-      ]
-    },
-    {
-      "id": "oke-fia",
-      "name": "Oke-Fia Quarter",
-      "theme": "leisure",
-      "traffic": "medium",
-      "description": "A mixed-use game district inspired by Oke-Fia.",
-      "gridArea": {
-        "x": 24,
-        "z": 18,
-        "width": 8,
-        "depth": 6
-      },
-      "shape": [
-        [960, 720],
-        [1280, 720],
-        [1280, 960],
-        [960, 960]
-      ]
-    },
-    {
       "id": "olaiya",
-      "name": "Olaiya",
-      "theme": "residential",
-      "traffic": "medium",
-      "description": "A fictional residential quarter of family homes along quiet streets.",
+      "name": "Olaiya Junction",
+      "theme": "transport",
+      "traffic": "high",
+      "description": "The flyover, major banks, shops and Korope stops meet here.",
       "shape": [
-        [2640, 80],
-        [3120, 80],
-        [3120, 560],
-        [2640, 560]
+        [
+          2640,
+          80
+        ],
+        [
+          3120,
+          80
+        ],
+        [
+          3120,
+          560
+        ],
+        [
+          2640,
+          560
+        ]
       ],
       "gridArea": {
         "x": 33,
         "z": 1,
         "width": 6,
         "depth": 6
-      }
+      },
+      "additionalGridAreas": [
+        {
+          "x": 0,
+          "z": 5,
+          "width": 4,
+          "depth": 2
+        },
+        {
+          "x": 13,
+          "z": 6,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 0,
+          "z": 7,
+          "width": 3,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "oja-oba",
+      "name": "Oja-Oba",
+      "theme": "market",
+      "traffic": "high",
+      "description": "Osogbo’s trading core, with the central market and mosque.",
+      "shape": [
+        [
+          1920,
+          0
+        ],
+        [
+          2560,
+          0
+        ],
+        [
+          2560,
+          1440
+        ],
+        [
+          1920,
+          1440
+        ]
+      ],
+      "gridArea": {
+        "x": 24,
+        "z": 0,
+        "width": 8,
+        "depth": 18
+      },
+      "additionalGridAreas": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 4,
+          "depth": 4
+        },
+        {
+          "x": 7,
+          "z": 14,
+          "width": 1,
+          "depth": 1
+        }
+      ]
     },
     {
       "id": "isale-aro",
       "name": "Isale-Aro",
-      "theme": "market",
-      "traffic": "medium",
-      "description": "A fictional older quarter with lanes of family homes and small trading spots.",
+      "theme": "residential",
+      "traffic": "high",
+      "description": "Family compounds, neighbourhood clinics and street shops.",
       "shape": [
-        [2640, 720],
-        [3120, 720],
-        [3120, 1200],
-        [2640, 1200]
+        [
+          2640,
+          720
+        ],
+        [
+          3120,
+          720
+        ],
+        [
+          3120,
+          1200
+        ],
+        [
+          2640,
+          1200
+        ]
       ],
       "gridArea": {
         "x": 33,
         "z": 9,
         "width": 6,
+        "depth": 6
+      },
+      "additionalGridAreas": [
+        {
+          "x": 3,
+          "z": 7,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 0,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 4,
+          "z": 10,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 10,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 0,
+          "z": 11,
+          "width": 14,
+          "depth": 3
+        },
+        {
+          "x": 0,
+          "z": 14,
+          "width": 7,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 14,
+          "width": 6,
+          "depth": 1
+        },
+        {
+          "x": 0,
+          "z": 15,
+          "width": 14,
+          "depth": 3
+        }
+      ]
+    },
+    {
+      "id": "ogo-oluwa",
+      "name": "Ogo-Oluwa",
+      "theme": "market",
+      "traffic": "medium",
+      "description": "Osun Mall, Baruwa Street, commercial plazas and banks mark the modern corridor.",
+      "shape": [
+        [
+          800,
+          0
+        ],
+        [
+          1120,
+          0
+        ],
+        [
+          1120,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "gridArea": {
+        "x": 10,
+        "z": 0,
+        "width": 4,
+        "depth": 4
+      },
+      "additionalGridAreas": [
+        {
+          "x": 5,
+          "z": 5,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 5,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 5,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 5,
+          "z": 6,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 5,
+          "z": 7,
+          "width": 5,
+          "depth": 2
+        },
+        {
+          "x": 16,
+          "z": 18,
+          "width": 8,
+          "depth": 4
+        },
+        {
+          "x": 16,
+          "z": 22,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 19,
+          "z": 22,
+          "width": 5,
+          "depth": 1
+        },
+        {
+          "x": 16,
+          "z": 23,
+          "width": 8,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "oke-fia",
+      "name": "Oke-Fia",
+      "theme": "transport",
+      "traffic": "medium",
+      "description": "The roundabout links roadside businesses and recreation venues.",
+      "shape": [
+        [
+          1120,
+          800
+        ],
+        [
+          1920,
+          800
+        ],
+        [
+          1920,
+          1440
+        ],
+        [
+          1120,
+          1440
+        ]
+      ],
+      "gridArea": {
+        "x": 14,
+        "z": 10,
+        "width": 10,
+        "depth": 8
+      },
+      "additionalGridAreas": [
+        {
+          "x": 24,
+          "z": 18,
+          "width": 8,
+          "depth": 6
+        }
+      ]
+    },
+    {
+      "id": "old-garage",
+      "name": "Old Garage",
+      "theme": "transport",
+      "traffic": "high",
+      "description": "Motor parks and workshops serve the commuter routes.",
+      "shape": [
+        [
+          80,
+          720
+        ],
+        [
+          480,
+          720
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          80,
+          800
+        ]
+      ],
+      "gridArea": {
+        "x": 1,
+        "z": 9,
+        "width": 5,
+        "depth": 1
+      },
+      "additionalGridAreas": [
+        {
+          "x": 2,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "abere-ring-road",
+      "name": "Abere & Ring Road",
+      "theme": "outskirts",
+      "traffic": "low",
+      "description": "Civic services and administrative buildings sit in open compounds.",
+      "shape": [
+        [
+          400,
+          0
+        ],
+        [
+          720,
+          0
+        ],
+        [
+          720,
+          160
+        ],
+        [
+          400,
+          160
+        ]
+      ],
+      "gridArea": {
+        "x": 5,
+        "z": 0,
+        "width": 4,
+        "depth": 2
+      },
+      "additionalGridAreas": [
+        {
+          "x": 5,
+          "z": 2,
+          "width": 5,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "ota-efun-testing-ground",
+      "name": "Ota-Efun & Testing Ground",
+      "theme": "school",
+      "traffic": "medium",
+      "description": "Training centres, workshops and the township stadium serve the northern district.",
+      "shape": [
+        [
+          1440,
+          1760
+        ],
+        [
+          1520,
+          1760
+        ],
+        [
+          1520,
+          1840
+        ],
+        [
+          1440,
+          1840
+        ]
+      ],
+      "gridArea": {
+        "x": 18,
+        "z": 22,
+        "width": 1,
+        "depth": 1
+      },
+      "additionalGridAreas": [
+        {
+          "x": 12,
+          "z": 5,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 12,
+          "z": 6,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 7,
+          "width": 3,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 8,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 9,
+          "width": 5,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "riverside",
+      "name": "Riverside (Osun Grove Axis)",
+      "theme": "leisure",
+      "traffic": "low",
+      "description": "The Osun River, cultural sites and waterside venues shape this district.",
+      "shape": [
+        [
+          1120,
+          0
+        ],
+        [
+          1920,
+          0
+        ],
+        [
+          1920,
+          480
+        ],
+        [
+          1120,
+          480
+        ]
+      ],
+      "gridArea": {
+        "x": 14,
+        "z": 0,
+        "width": 10,
+        "depth": 6
+      },
+      "additionalGridAreas": [
+        {
+          "x": 7,
+          "z": 5,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 15,
+          "z": 6,
+          "width": 9,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "oke-baale",
+      "name": "Oke-Baale",
+      "theme": "residential",
+      "traffic": "medium",
+      "description": "Residential compounds, public services and the Osogbo School of Art.",
+      "shape": [
+        [
+          0,
+          1440
+        ],
+        [
+          1280,
+          1440
+        ],
+        [
+          1280,
+          1920
+        ],
+        [
+          0,
+          1920
+        ]
+      ],
+      "gridArea": {
+        "x": 0,
+        "z": 18,
+        "width": 16,
         "depth": 6
       }
     }
@@ -425,19 +572,52 @@
       "ggggggrgggggrgggggrgggggrgggggrgrggggggg"
     ],
     "waterCells": [
-      [0, 7],
-      [1, 7],
-      [14, 1],
-      [13, 1]
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        13,
+        1
+      ]
     ],
     "plotCells": [
-      [1, 1],
-      [1, 3],
-      [7, 1],
-      [14, 2],
-      [2, 6],
-      [7, 7],
-      [9, 6]
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        9,
+        6
+      ]
     ],
     "buildings": [
       {
@@ -507,12 +687,6 @@
         "buildingType": "food"
       },
       {
-        "placeId": "sunrise-health-post",
-        "x": 21,
-        "z": 1,
-        "buildingType": "health"
-      },
-      {
         "placeId": "harvest-tech-hub",
         "x": 15,
         "z": 6,
@@ -573,18 +747,6 @@
         "buildingType": "transport"
       },
       {
-        "placeId": "eastside-produce-coop",
-        "x": 19,
-        "z": 5,
-        "buildingType": "market"
-      },
-      {
-        "placeId": "adire-makers-yard",
-        "x": 17,
-        "z": 10,
-        "buildingType": "services"
-      },
-      {
         "placeId": "neighborhood-play-park",
         "x": 17,
         "z": 13,
@@ -592,20 +754,56 @@
       }
     ],
     "treeCells": [
-      [0, 0],
-      [5, 1],
-      [9, 0],
-      [13, 3],
-      [0, 6],
-      [5, 6],
-      [11, 7],
-      [13, 9],
-      [3, 9],
-      [8, 0]
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        13,
+        3
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        11,
+        7
+      ],
+      [
+        13,
+        9
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        8,
+        0
+      ]
     ],
     "carCells": [
-      [4, 4],
-      [10, 4]
+      [
+        4,
+        4
+      ],
+      [
+        10,
+        4
+      ]
     ]
   },
   "landmarks": [
@@ -613,7 +811,7 @@
       "id": "town-market",
       "label": "Town market",
       "category": "market",
-      "districtId": "market-quarter",
+      "districtId": "oja-oba",
       "locationSlug": "town-market",
       "x": 185,
       "y": 145,
@@ -699,7 +897,7 @@
       "id": "civic-court",
       "label": "Civic court",
       "category": "services",
-      "districtId": "civic-quarter",
+      "districtId": "abere-ring-road",
       "locationSlug": "civic-court",
       "x": 520,
       "y": 145,
@@ -785,7 +983,7 @@
       "id": "community-police",
       "label": "Community police station",
       "category": "services",
-      "districtId": "civic-quarter",
+      "districtId": "abere-ring-road",
       "locationSlug": "community-police",
       "x": 670,
       "y": 145,
@@ -870,7 +1068,7 @@
       "id": "cedar-bank",
       "label": "Cedar Bank",
       "category": "services",
-      "districtId": "commerce-quarter",
+      "districtId": "ogo-oluwa",
       "locationSlug": "cedar-bank",
       "x": 930,
       "y": 145,
@@ -955,7 +1153,7 @@
       "id": "meridian-bank",
       "label": "Meridian Bank",
       "category": "services",
-      "districtId": "learning-quarter",
+      "districtId": "olaiya",
       "locationSlug": "meridian-bank",
       "x": 1414,
       "y": 445,
@@ -1040,7 +1238,7 @@
       "id": "lantern-club",
       "label": "Lantern Club",
       "category": "food",
-      "districtId": "garden-quarter",
+      "districtId": "ogo-oluwa",
       "locationSlug": "lantern-club",
       "x": 856,
       "y": 520,
@@ -1126,7 +1324,7 @@
       "id": "community-clinic",
       "label": "Community clinic",
       "category": "health",
-      "districtId": "central-crossing",
+      "districtId": "isale-aro",
       "locationSlug": "community-clinic",
       "x": 297,
       "y": 520,
@@ -1211,7 +1409,7 @@
       "id": "transit-park",
       "label": "Transit park",
       "category": "transport",
-      "districtId": "transit-quarter",
+      "districtId": "old-garage",
       "locationSlug": "transit-park",
       "x": 180,
       "y": 690,
@@ -1296,7 +1494,7 @@
       "id": "osun-mall",
       "label": "Osun Mall",
       "category": "market",
-      "districtId": "learning-quarter",
+      "districtId": "ogo-oluwa",
       "locationSlug": "osun-mall",
       "x": 850,
       "y": 365,
@@ -1347,7 +1545,7 @@
       "id": "sports-ground",
       "label": "Community sports ground",
       "category": "sport",
-      "districtId": "open-fields",
+      "districtId": "ota-efun-testing-ground",
       "locationSlug": "sports-ground",
       "x": 856,
       "y": 670,
@@ -1432,7 +1630,7 @@
       "id": "riverside-food-court",
       "label": "Riverside Food Court",
       "category": "food",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "riverside-food-court",
       "x": 1638,
       "y": 70,
@@ -1464,45 +1662,10 @@
       ]
     },
     {
-      "id": "sunrise-health-post",
-      "label": "Sunrise Health Post",
-      "category": "health",
-      "districtId": "river-quarter",
-      "locationSlug": "sunrise-health-post",
-      "x": 2308,
-      "y": 70,
-      "verify": false,
-      "grid": {
-        "x": 21,
-        "z": 1
-      },
-      "buildingType": "health",
-      "actions": [
-        {
-          "id": "sunrise-health-post-visit",
-          "label": "Look around",
-          "description": "Spend time at Sunrise Health Post.",
-          "time_cost_minutes": 10,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 21
-          },
-          "cooldown_game_minutes": 60,
-          "verify": false
-        }
-      ]
-    },
-    {
       "id": "harvest-tech-hub",
       "label": "Harvest Tech Hub",
       "category": "services",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "harvest-tech-hub",
       "x": 1638,
       "y": 445,
@@ -1537,7 +1700,7 @@
       "id": "old-town-library",
       "label": "Old Town Library",
       "category": "school",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "old-town-library",
       "x": 2308,
       "y": 445,
@@ -1572,7 +1735,7 @@
       "id": "fish-market",
       "label": "Fish Market",
       "category": "market",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "fish-market",
       "x": 967,
       "y": 820,
@@ -1607,7 +1770,7 @@
       "id": "lagoon-hotel",
       "label": "Lagoon Hotel",
       "category": "services",
-      "districtId": "east-gate",
+      "districtId": "oke-fia",
       "locationSlug": "lagoon-hotel",
       "x": 2308,
       "y": 820,
@@ -1642,7 +1805,7 @@
       "id": "cinema-star",
       "label": "Cinema Star",
       "category": "sport",
-      "districtId": "east-gate",
+      "districtId": "oke-fia",
       "locationSlug": "cinema-star",
       "x": 1638,
       "y": 745,
@@ -1677,7 +1840,7 @@
       "id": "fuel-and-go",
       "label": "Fuel and Go Station",
       "category": "transport",
-      "districtId": "east-gate",
+      "districtId": "oke-fia",
       "locationSlug": "fuel-and-go",
       "x": 1638,
       "y": 1045,
@@ -1712,7 +1875,7 @@
       "id": "youth-arts-centre",
       "label": "Youth Arts Centre",
       "category": "school",
-      "districtId": "east-gate",
+      "districtId": "oke-fia",
       "locationSlug": "youth-arts-centre",
       "x": 2308,
       "y": 1045,
@@ -1747,7 +1910,7 @@
       "id": "post-office",
       "label": "Post Office",
       "category": "services",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "post-office",
       "x": 409,
       "y": 1045,
@@ -1817,7 +1980,7 @@
       "id": "east-transit-terminal",
       "label": "East Transit Terminal",
       "category": "transport",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "east-transit-terminal",
       "x": 908,
       "y": 322,
@@ -1849,80 +2012,10 @@
       ]
     },
     {
-      "id": "eastside-produce-coop",
-      "label": "Eastside Produce Co-op",
-      "category": "food",
-      "districtId": "river-quarter",
-      "locationSlug": "eastside-produce-coop",
-      "x": 908,
-      "y": 370,
-      "verify": false,
-      "grid": {
-        "x": 19,
-        "z": 5
-      },
-      "buildingType": "market",
-      "actions": [
-        {
-          "id": "eastside-produce-coop-sort",
-          "label": "Sort the produce crates",
-          "description": "Sort and stack crates at the co-op for the day's traders.",
-          "time_cost_minutes": 45,
-          "money_minor": {
-            "min": -350,
-            "max": -250
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 19
-          },
-          "cooldown_game_minutes": 120,
-          "verify": false
-        }
-      ]
-    },
-    {
-      "id": "adire-makers-yard",
-      "label": "Adire Makers' Yard",
-      "category": "school",
-      "districtId": "east-gate",
-      "locationSlug": "adire-makers-yard",
-      "x": 1861,
-      "y": 745,
-      "verify": false,
-      "grid": {
-        "x": 17,
-        "z": 10
-      },
-      "buildingType": "services",
-      "actions": [
-        {
-          "id": "adire-makers-yard-dye-class",
-          "label": "Join an adire dye class",
-          "description": "Pay for a short class and try a traditional indigo pattern.",
-          "time_cost_minutes": 60,
-          "money_minor": {
-            "min": 150,
-            "max": 150
-          },
-          "mood_effect": 3,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 9,
-            "end": 18
-          },
-          "cooldown_game_minutes": 180,
-          "verify": false
-        }
-      ]
-    },
-    {
       "id": "neighborhood-play-park",
-      "label": "Neighbourhood Play Park",
+      "label": "Pulse Play Park",
       "category": "sport",
-      "districtId": "east-gate",
+      "districtId": "oke-fia",
       "locationSlug": "neighborhood-play-park",
       "x": 688,
       "y": 442,
@@ -1974,7 +2067,7 @@
       "id": "ataoja-police-station",
       "label": "Ataoja Police Station",
       "category": "services",
-      "districtId": "ataoja",
+      "districtId": "oja-oba",
       "locationSlug": "government-area",
       "x": 2978,
       "y": 745,
@@ -2043,7 +2136,7 @@
       "id": "osogbo-township-stadium",
       "label": "Osogbo Township Stadium",
       "category": "sport",
-      "districtId": "ogo-oluwa",
+      "districtId": "ota-efun-testing-ground",
       "locationSlug": "stadium",
       "x": 1973,
       "y": 1645,
@@ -2055,23 +2148,6 @@
       "actions": [],
       "mapObjectType": "landmark",
       "availabilityReason": "Map landmark linked to an existing game destination."
-    },
-    {
-      "id": "aleku-wodo-road-network",
-      "label": "Aleku-Wodo Road Network",
-      "category": "junction",
-      "districtId": "aleku-wodo",
-      "locationSlug": "residential",
-      "x": 1302,
-      "y": 1495,
-      "verify": false,
-      "grid": {
-        "x": 12,
-        "z": 20
-      },
-      "mapObjectType": "junction",
-      "availabilityReason": "Road-network landmark; use it as an orientation point.",
-      "actions": []
     },
     {
       "id": "oke-fia-flyover",
@@ -2094,7 +2170,7 @@
       "id": "art-craft-gallery",
       "label": "Art and Craft Gallery",
       "category": "services",
-      "districtId": "garden-quarter",
+      "districtId": "riverside",
       "locationSlug": "art-craft-gallery",
       "x": 660,
       "y": 366,
@@ -2110,7 +2186,7 @@
       "id": "hair-salon-tailor",
       "label": "Hair Salon and Tailor",
       "category": "services",
-      "districtId": "market-quarter",
+      "districtId": "oja-oba",
       "locationSlug": "hair-salon-tailor",
       "x": 123,
       "y": -1,
@@ -2126,7 +2202,7 @@
       "id": "shrine-garden-park",
       "label": "Shrine Garden Park",
       "category": "services",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "shrine-garden-park",
       "x": 1733,
       "y": 72,
@@ -2142,7 +2218,7 @@
       "id": "osun-festival-grounds",
       "label": "Osun Festival Grounds",
       "category": "sport",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "osun-festival-grounds",
       "x": 1948,
       "y": 72,
@@ -2158,7 +2234,7 @@
       "id": "central-church",
       "label": "Central Church",
       "category": "worship",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "central-church",
       "x": 1948,
       "y": 219,
@@ -2174,7 +2250,7 @@
       "id": "general-hospital",
       "label": "Osun Veterinary Clinic",
       "category": "health",
-      "districtId": "river-quarter",
+      "districtId": "riverside",
       "locationSlug": "general-hospital",
       "x": 2162,
       "y": 219,
@@ -2190,7 +2266,7 @@
       "id": "fuel-station",
       "label": "Fuel Station",
       "category": "transport",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "fuel-station",
       "x": 338,
       "y": 733,
@@ -2206,7 +2282,7 @@
       "id": "okada-stand",
       "label": "Okada Stand",
       "category": "transport",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "okada-stand",
       "x": 660,
       "y": 806,
@@ -2222,7 +2298,7 @@
       "id": "cinema-event-hall",
       "label": "Cinema and Event Hall",
       "category": "services",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "cinema-event-hall",
       "x": -91,
       "y": 1027,
@@ -2238,7 +2314,7 @@
       "id": "post-office-cafe",
       "label": "Post Office and Internet Cafe",
       "category": "services",
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "locationSlug": "post-office-cafe",
       "x": 123,
       "y": 1027,
@@ -2254,7 +2330,7 @@
       "id": "central-mosque",
       "label": "Central Mosque",
       "category": "worship",
-      "districtId": "south-quarter",
+      "districtId": "oja-oba",
       "locationSlug": "central-mosque",
       "x": 660,
       "y": 1027,

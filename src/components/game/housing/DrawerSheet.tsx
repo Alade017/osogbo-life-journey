@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { drawerItemName, type DrawerInventoryRow, type DrawerState } from "@/lib/drawer";
 import "./drawer-sheet.css";
+import "@/components/ui/bottom-sheet.css";
 
 type Props = {
   drawer: DrawerState | null;
@@ -32,7 +33,7 @@ export function DrawerSheet({
   const disabled = offline || pending;
 
   return (
-    <section className="drawer-sheet" role="dialog" aria-label="Drawer">
+    <section className="drawer-sheet app-bottom-sheet" role="dialog" aria-label="Drawer">
       <header className="drawer-sheet-head">
         <div>
           <strong>Drawer</strong>

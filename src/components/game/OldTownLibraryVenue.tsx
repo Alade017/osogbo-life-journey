@@ -18,7 +18,7 @@ import {
   type LibraryArea,
   type LibraryPosition,
 } from "@/game/library-lot";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -46,7 +46,7 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 180), []);
-  const walker = useHouseMovement("old-town-library", worldPoint(LIBRARY.spawn, "courtyard"));
+  const walker = useVenueMovement("old-town-library", worldPoint(LIBRARY.spawn, "courtyard"));
   const [area, setArea] = useState<LibraryArea>("courtyard");
   const [descending, setDescending] = useState(false);
   const [busy, setBusy] = useState(false);

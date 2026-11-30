@@ -1,3 +1,5 @@
+import { pulsePlayPark } from "@/game/pulse-play-park";
+import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
@@ -23,6 +25,8 @@ export type VenueSceneKind =
   | "campus"
   | "civic"
   | "bank"
+  | "pulsePlayPark"
+  | "eastTransitTerminal"
   | "transport"
   | "healthcare"
   | "market"
@@ -45,6 +49,8 @@ export function resolveVenueScene(
   if (slug === "stadium") return "stadium";
   if (slug === "sports-ground") return "sportsGround";
   if (slug === "lantern-club") return "nightclub";
+  if (slug === pulsePlayPark.slug) return "pulsePlayPark";
+  if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
   if (slug === "lagoon-hotel") return "hotel";
   if (slug === "cinema-star") return "cinema";

@@ -1,13 +1,18 @@
+import {
+  districtAreas,
+  districtContainsCell,
+  type DistrictFootprint,
+} from "@/lib/osogbo-districts";
+
 export type TownMapValidationInput = {
   meta: {
     grid: { columns: number; rows: number; cellSize: number };
     legend: Record<string, string>;
   };
-  districts: readonly {
+  districts: readonly (DistrictFootprint & {
     id: string;
-    gridArea: { x: number; z: number; width: number; depth: number };
     shape?: readonly (readonly number[])[];
-  }[];
+  })[];
   grid: {
     cellSize: number;
     rows: readonly string[];
@@ -62,25 +67,25 @@ export function validateTownMapData(data: TownMapValidationInput): string[] {
     z < expectedRows;
 
   const districtIds = new Set<string>();
+  const occupiedDistrictCells = new Map<string, string>();
   for (const district of data.districts) {
     if (!district.id || districtIds.has(district.id))
       errors.push(`District ID is missing or duplicated: "${district.id}".`);
     districtIds.add(district.id);
-    const { x, z, width, depth } = district.gridArea;
-    if (
-      ![x, z, width, depth].every(Number.isFinite) ||
-      !Number.isInteger(x) ||
-      !Number.isInteger(z) ||
-      !Number.isInteger(width) ||
-      !Number.isInteger(depth) ||
-      width < 1 ||
-      depth < 1 ||
-      x < 0 ||
-      z < 0 ||
-      x + width > columns ||
-      z + depth > expectedRows
-    ) {
-      errors.push(`District "${district.id}" has an invalid or out-of-bounds grid area.`);
+    for (const { x, z, width, depth } of districtAreas(district)) {
+      if (!inBounds(x, z) || width < 1 || depth < 1 || !inBounds(x + width - 1, z + depth - 1)) {
+        errors.push(`District "${district.id}" has an invalid or out-of-bounds grid area.`);
+        continue;
+      }
+      for (let dz = z; dz < z + depth; dz++) {
+        for (let dx = x; dx < x + width; dx++) {
+          const cell = `${dx},${dz}`;
+          const previous = occupiedDistrictCells.get(cell);
+          if (previous)
+            errors.push(`District areas "${previous}" and "${district.id}" overlap at ${cell}.`);
+          occupiedDistrictCells.set(cell, district.id);
+        }
+      }
     }
     if (
       district.shape &&
@@ -88,19 +93,6 @@ export function validateTownMapData(data: TownMapValidationInput): string[] {
         district.shape.some((point) => point.length !== 2 || !point.every(Number.isFinite)))
     ) {
       errors.push(`District "${district.id}" has an invalid outline shape.`);
-    }
-  }
-
-  for (let index = 0; index < data.districts.length; index++) {
-    const first = data.districts[index]!;
-    for (const second of data.districts.slice(index + 1)) {
-      const a = first.gridArea;
-      const b = second.gridArea;
-      const overlapX = Math.max(a.x, b.x) < Math.min(a.x + a.width, b.x + b.width);
-      const overlapZ = Math.max(a.z, b.z) < Math.min(a.z + a.depth, b.z + b.depth);
-      if (overlapX && overlapZ) {
-        errors.push(`District areas "${first.id}" and "${second.id}" overlap.`);
-      }
     }
   }
 
@@ -123,13 +115,7 @@ export function validateTownMapData(data: TownMapValidationInput): string[] {
       );
     } else if (landmark.districtId) {
       const district = data.districts.find((item) => item.id === landmark.districtId)!;
-      const area = district.gridArea;
-      if (
-        landmark.grid.x < area.x ||
-        landmark.grid.z < area.z ||
-        landmark.grid.x >= area.x + area.width ||
-        landmark.grid.z >= area.z + area.depth
-      ) {
+      if (!districtContainsCell(district, landmark.grid.x, landmark.grid.z)) {
         errors.push(
           `Landmark "${landmark.id}" is outside its assigned district "${landmark.districtId}".`,
         );

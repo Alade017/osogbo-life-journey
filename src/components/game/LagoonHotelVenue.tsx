@@ -24,7 +24,7 @@ import {
   type HotelFloor,
   type HotelRoom,
 } from "@/game/lagoon-hotel-lot";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -42,7 +42,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 220), []);
-  const walker = useHouseMovement("lagoon-hotel", hotelPoint(HOTEL.spawn, "forecourt"));
+  const walker = useVenueMovement("lagoon-hotel", hotelPoint(HOTEL.spawn, "forecourt"));
   const [area, setArea] = useState<HotelArea>("forecourt");
   const [transitionArea, setTransitionArea] = useState<HotelFloor | null>(null);
   const [entranceOpen, setEntranceOpen] = useState(false);

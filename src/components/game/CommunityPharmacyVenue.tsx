@@ -12,7 +12,7 @@ import type { WalkPoint } from "@/game/grid-walk-path";
 import { PHARMACY, pharmacyFixtures, pharmacyRoute } from "@/game/pharmacy-lot";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
@@ -31,7 +31,7 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("community-pharmacy", worldPoint(PHARMACY.spawn));
+  const walker = useVenueMovement("community-pharmacy", worldPoint(PHARMACY.spawn));
   const [inside, setInside] = useState(false);
   const [crossing, setCrossing] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);

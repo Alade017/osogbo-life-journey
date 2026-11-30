@@ -24,8 +24,11 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ select: async () => ({ data: [], error: null }) }), rpc: vi.fn() },
 }));
 vi.mock("sonner", () => ({ toast: { error: api.error, success: api.success } }));
-vi.mock("@/components/game/StallIncomePanel", () => ({
-  StallIncomePanel: () => <div>Passive income</div>,
+vi.mock("@/components/game/phone/StallManagerPanel", () => ({
+  StallManagerPanel: () => <div>Stall manager</div>,
+}));
+vi.mock("@/components/game/phone/StallSupplyPanel", () => ({
+  StallSupplyPanel: () => <div>Stock suppliers</div>,
 }));
 vi.mock("@/components/game/phone/PublicStallDirectory", () => ({
   PublicStallDirectory: () => <div>Player stalls</div>,
@@ -174,9 +177,10 @@ it("displays sold-out listings with restock and remove controls", async () => {
     },
   ]);
   setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   expect(await screen.findByText(/Sold out/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Remove" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Stock" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Put on stall" })).toBeEnabled();
 });
 it("persists before submission, blocks duplicate clicks and recovers the exact request across remount", async () => {
   api.manage.mockImplementationOnce(async (intent) => {
@@ -184,7 +188,8 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
     throw new Error("offline");
   });
   const view = setup();
-  const button = await screen.findByRole("button", { name: "Stock" });
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
+  const button = await screen.findByRole("button", { name: "Put on stall" });
   fireEvent.click(button);
   fireEvent.click(button);
   await waitFor(() => expect(api.error).toHaveBeenCalled());
@@ -192,8 +197,9 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
   const first = api.manage.mock.calls[0]![0];
   view.unmount();
   setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
   const retry = await screen.findByRole("button", { name: "Retry stock update" });
-  expect(await screen.findByRole("button", { name: "Stock" })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "Put on stall" })).toBeDisabled();
   fireEvent.click(retry);
   await waitFor(() => expect(api.manage).toHaveBeenCalledTimes(2));
   expect(api.manage.mock.calls[1]![0]).toEqual(first);
@@ -201,7 +207,8 @@ it("persists before submission, blocks duplicate clicks and recovers the exact r
 });
 it("does not submit if request storage fails", async () => {
   setup();
-  const button = await screen.findByRole("button", { name: "Stock" });
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
+  const button = await screen.findByRole("button", { name: "Put on stall" });
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("disabled");
   });
@@ -211,7 +218,8 @@ it("does not submit if request storage fails", async () => {
 });
 it("replays the saved request if inventory refresh fails after confirmation", async () => {
   const { client } = setup();
-  const button = await screen.findByRole("button", { name: "Stock" });
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
+  const button = await screen.findByRole("button", { name: "Put on stall" });
   const invalidate = vi
     .spyOn(client, "invalidateQueries")
     .mockRejectedValueOnce(new Error("offline"));

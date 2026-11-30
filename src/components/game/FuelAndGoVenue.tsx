@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { Button } from "@/components/ui/button";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -48,7 +48,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("fuel-and-go", worldPoint(FUEL_AND_GO.spawn));
+  const walker = useVenueMovement("fuel-and-go", worldPoint(FUEL_AND_GO.spawn));
   const [inside, setInside] = useState(false);
   const [crossing, setCrossing] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);

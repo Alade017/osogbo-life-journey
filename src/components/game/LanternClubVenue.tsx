@@ -18,7 +18,7 @@ import {
   type ClubArea,
 } from "@/game/lantern-club-lot";
 import type { WalkPoint } from "@/game/grid-walk-path";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -48,7 +48,7 @@ export function LanternClubVenue({
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 220), []);
-  const walker = useHouseMovement("lantern-club", clubPoint(CLUB.spawn, "forecourt"));
+  const walker = useVenueMovement("lantern-club", clubPoint(CLUB.spawn, "forecourt"));
   const [area, setArea] = useState<ClubArea>("forecourt");
   const [doorOpen, setDoorOpen] = useState(false);
   const [dancing, setDancing] = useState(false);
@@ -231,9 +231,7 @@ export function LanternClubVenue({
           )}
           {area !== "forecourt" && hasPartyPage && (
             <Button asChild size="sm" variant="ghost" className="rounded-full">
-              <Link to="/party" search={{ tab: "clubs" }}>
-                Club activities
-              </Link>
+              <Link to="/party">Club activities</Link>
             </Button>
           )}
         </div>

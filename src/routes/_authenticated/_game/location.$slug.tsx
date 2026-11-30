@@ -1,3 +1,5 @@
+import { pulsePlayPark } from "@/game/pulse-play-park";
+import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
@@ -138,7 +140,9 @@ function LocationPage() {
   const destinationFrame = useDestinationSceneFrame(isHere);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
-  const sportsActivities = useRef<HTMLDivElement>(null);
+  const sceneActivities = useRef<HTMLDivElement>(null);
+  const hasSceneActivities =
+    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -370,10 +374,10 @@ function LocationPage() {
           locationName={loc.name}
           locationId={loc.id}
           immersive
-          {...(slug === "sports-ground" && {
+          {...(hasSceneActivities && {
             onOpenActivities: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;
-              sportsActivities.current?.focus();
+              sceneActivities.current?.focus();
             },
           })}
           {...(slug === "youth-arts-centre" && {
@@ -512,8 +516,8 @@ function LocationPage() {
           )}
 
           {loc.type !== "bank" &&
-            (slug === "sports-ground" && isHere ? (
-              <div ref={sportsActivities} tabIndex={-1} aria-label="Sports ground activities">
+            (hasSceneActivities && isHere ? (
+              <div ref={sceneActivities} tabIndex={-1} aria-label={`${loc.name} activities`}>
                 <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
               </div>
             ) : (

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WorldSceneProvider, WorldSceneViewport } from "@/components/3d/WorldSceneHost";
 import { ResidentialCompoundVenue } from "@/components/game/ResidentialCompoundVenue";
@@ -12,6 +12,23 @@ const state = vi.hoisted(() => ({
   cameras: [] as unknown[],
   walkTo: vi.fn(),
   cancel: vi.fn(),
+  character: { name: "Malik", gender: "male", appearance: {} },
+  equipment: [] as Array<{ id: string; slot: string }>,
+}));
+vi.mock("@tanstack/react-query", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-query")>()),
+  useQuery: (options: { queryKey: readonly unknown[] }) => ({
+    data: options.queryKey[0] === "character" ? state.character : state.equipment,
+  }),
+}));
+vi.mock("@/components/3d/WorldCharacter", () => ({
+  WorldCharacter: ({ name, equipment }: { name?: string; equipment?: unknown[] }) => (
+    <div
+      data-testid="saved-player-character"
+      data-name={name ?? ""}
+      data-equipment-count={equipment?.length ?? 0}
+    />
+  ),
 }));
 vi.mock("@react-three/fiber", async (original) => ({
   ...(await original<typeof import("@react-three/fiber")>()),
@@ -61,6 +78,13 @@ vi.mock("@/hooks/use-clinic-walkthrough", () => ({
     walkTo: state.walkTo,
   }),
 }));
+vi.mock("@/hooks/use-house-movement", () => ({
+  useHouseMovement: () => ({
+    positionRef: { current: [0, 0.06, 0] },
+    walk: () => Promise.resolve(true),
+    cancel: () => {},
+  }),
+}));
 vi.mock("@/components/3d/ResidentialCompoundScene", () => ({
   ResidentialCompoundScene: () => {
     if (state.broken === "compound") throw new Error("Compound failed");
@@ -100,6 +124,8 @@ beforeEach(() => {
   state.cameras = [];
   state.walkTo.mockClear();
   state.cancel.mockClear();
+  state.character = { name: "Malik", gender: "male", appearance: {} };
+  state.equipment = [{ id: "owned-cap", slot: "head" }];
 });
 afterEach(() => {
   cleanup();
@@ -111,15 +137,18 @@ it("marks each venue ready without recreating Canvas and isolates its camera", a
   const view = render(<Game venue="compound" />);
   const renderer = await screen.findByTestId("renderer");
   expect(screen.getByText("Compound content")).toBeVisible();
+  expect(screen.getByTestId("saved-player-character")).toHaveAttribute("data-name", "Malik");
   expect(screen.queryByText("Opening the compound")).toBeNull();
   const compoundCamera = state.cameras.at(-1);
   view.rerender(<Game venue="campus" />);
   expect(await screen.findByText("Campus content")).toBeVisible();
+  expect(screen.getByTestId("saved-player-character")).toHaveAttribute("data-name", "Malik");
   expect(screen.queryByText("Opening the campus")).toBeNull();
   const campusCamera = state.cameras.at(-1);
   expect(campusCamera).not.toBe(compoundCamera);
   view.rerender(<Game venue="clinic" />);
   expect(await screen.findByText("Clinic content")).toBeVisible();
+  expect(screen.getByTestId("saved-player-character")).toHaveAttribute("data-name", "Malik");
   expect(screen.queryByText("Opening the clinic")).toBeNull();
   expect(state.cameras.at(-1)).not.toBe(campusCamera);
   vi.useFakeTimers();
@@ -143,7 +172,7 @@ it.each(["compound", "campus", "clinic"])(
     expect(await screen.findByText(/The 3D scene is unavailable/)).toBeVisible();
     if (venue === "compound") {
       fireEvent.click(screen.getByRole("button", { name: "Enter my home" }));
-      expect(enter).toHaveBeenCalledOnce();
+      await waitFor(() => expect(enter).toHaveBeenCalledOnce());
     } else if (venue === "campus") {
       expect(screen.getByRole("link", { name: "View courses" })).toHaveAttribute(
         "href",

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 const state = vi.hoisted(() => ({ navigate: vi.fn(), href: "/jobs" }));
@@ -99,12 +99,12 @@ it("keeps the navigation out of the phone so the handset shows only the phone", 
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
-it("groups launcher apps into pages of twenty and includes optional Shortcuts", () => {
+it("groups launcher apps into pages of sixteen and includes optional Shortcuts", () => {
   render(<PhoneLauncher shortcutEditor={<div>Editor</div>} />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
 
   const pages = document.querySelectorAll(".phone-app-grid");
-  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([20, 10]);
+  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 14]);
   expect(pages[0]?.querySelector('[aria-label="Open Shortcuts"]')).not.toBeNull();
   expect(screen.getAllByRole("button", { name: /Go to app page/ })).toHaveLength(pages.length);
   expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
@@ -113,7 +113,58 @@ it("groups launcher apps into pages of twenty and includes optional Shortcuts", 
   );
 });
 
-it("moves one launcher page per swipe and closes from the external Cancel button", async () => {
+it("repaginates and returns to the front when the launcher switches to compact mode", () => {
+  const originalMatchMedia = window.matchMedia;
+  const compactQuery = "(max-width: 360px), (orientation: landscape) and (max-height: 500px)";
+  const listeners = new EventTarget();
+  let matches = false;
+  const matchMedia = vi.spyOn(window, "matchMedia");
+  matchMedia.mockImplementation((query) => {
+    const media = originalMatchMedia(query);
+    if (query !== compactQuery) return media;
+    return {
+      ...media,
+      matches,
+      addEventListener: listeners.addEventListener.bind(listeners),
+      removeEventListener: listeners.removeEventListener.bind(listeners),
+    };
+  });
+
+  try {
+    render(<PhoneLauncher />);
+    fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
+    const pages = screen.getByLabelText("Phone apps");
+    Object.defineProperty(pages, "clientWidth", { configurable: true, value: 360 });
+    pages.scrollLeft = 360;
+    fireEvent.scroll(pages);
+    expect(screen.getByRole("button", { name: "Go to app page 2" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    act(() => {
+      matches = true;
+      listeners.dispatchEvent(new Event("change"));
+    });
+
+    expect(pages).toHaveAttribute("data-compact-launcher", "true");
+    expect(
+      Array.from(
+        pages.querySelectorAll(".phone-app-grid"),
+        (page) => page.querySelectorAll(".phone-app").length,
+      ),
+    ).toEqual([9, 9, 9, 2]);
+    expect(pages.scrollLeft).toBe(0);
+    expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  } finally {
+    matchMedia.mockRestore();
+  }
+});
+
+it("tracks native horizontal scrolling and lets page buttons return to the front", async () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   const pages = screen.getByLabelText("Phone apps");
@@ -121,20 +172,14 @@ it("moves one launcher page per swipe and closes from the external Cancel button
   Object.defineProperty(pages, "clientWidth", { configurable: true, value: 360 });
   Object.defineProperty(pages, "scrollTo", { configurable: true, value: scrollTo });
 
-  fireEvent.touchStart(pages, {
-    touches: [{ clientX: 300, clientY: 200 }],
-    changedTouches: [{ clientX: 300, clientY: 200 }],
-  });
-  fireEvent.touchEnd(pages, {
-    touches: [],
-    changedTouches: [{ clientX: 80, clientY: 205 }],
-  });
-  expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 360 }));
-  fireEvent.wheel(pages, { deltaX: 240 });
-  fireEvent.wheel(pages, { deltaX: 240 });
-  // Two pages: a further swipe clamps to the last page instead of moving past it.
-  expect(scrollTo).toHaveBeenCalledTimes(2);
-  expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ left: 360 }));
+  pages.scrollLeft = 360;
+  fireEvent.scroll(pages);
+  expect(screen.getByRole("button", { name: "Go to app page 2" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Go to app page 1" }));
+  expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: 0 }));
 
   const cancel = screen.getByRole("button", { name: "Cancel and close phone" });
   expect(screen.getByRole("dialog")).toContainElement(cancel);
@@ -144,6 +189,32 @@ it("moves one launcher page per swipe and closes from the external Cancel button
   expect(document.querySelector(".phone-status-camera")).not.toBeNull();
   fireEvent.click(cancel);
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+it("searches beyond the first page and resets paging when the query changes", () => {
+  render(<PhoneLauncher />);
+  fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
+  const search = screen.getByRole("searchbox", { name: "Search apps" });
+  const pages = screen.getByLabelText("Phone apps");
+  Object.defineProperty(pages, "clientWidth", { configurable: true, value: 360 });
+  pages.scrollLeft = 360;
+  fireEvent.scroll(pages);
+
+  fireEvent.change(search, { target: { value: "  EXCHANGE property " } });
+  expect(screen.getByRole("button", { name: "Open Property Exchange" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Open Market" })).not.toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("1 app found");
+  expect(pages.scrollLeft).toBe(0);
+
+  fireEvent.change(search, { target: { value: "no matching app" } });
+  expect(screen.getByRole("status")).toHaveTextContent("No apps match your search.");
+  fireEvent.click(screen.getByRole("button", { name: "Clear app search" }));
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue("");
+  expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 it("keeps Profile and Settings out of the phone without changing the remaining apps", () => {

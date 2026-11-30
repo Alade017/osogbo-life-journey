@@ -22,7 +22,7 @@ import {
   type CinemaRow,
 } from "@/game/cinema-star-lot";
 import type { WalkPoint } from "@/game/grid-walk-path";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -54,7 +54,7 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 180), []);
-  const walker = useHouseMovement("cinema-star", cinemaWorldPoint(CINEMA.spawn, "forecourt"));
+  const walker = useVenueMovement("cinema-star", cinemaWorldPoint(CINEMA.spawn, "forecourt"));
   const [area, setArea] = useState<CinemaArea>("forecourt");
   const [openDoor, setOpenDoor] = useState<CinemaDoor | null>(null);
   const [busy, setBusy] = useState(false);

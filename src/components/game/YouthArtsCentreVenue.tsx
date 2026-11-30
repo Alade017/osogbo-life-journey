@@ -17,7 +17,7 @@ import {
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -53,7 +53,7 @@ export function YouthArtsCentreVenue({
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("youth-arts-centre", worldPoint(ARTS_CENTRE.spawn, "courtyard"));
+  const walker = useVenueMovement("youth-arts-centre", worldPoint(ARTS_CENTRE.spawn, "courtyard"));
   const [area, setArea] = useState<ArtsArea>("courtyard");
   const [descending, setDescending] = useState(false);
   const [busy, setBusy] = useState(false);

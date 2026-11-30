@@ -457,21 +457,6 @@
       "status": "reserved"
     },
     {
-      "placeId": "adire-makers-yard",
-      "districtId": "oke-fia",
-      "position": {
-        "x": 15.75,
-        "z": 29.5
-      },
-      "footprint": {
-        "width": 4.81,
-        "depth": 5.18
-      },
-      "rotationY": 0,
-      "profile": "education-block",
-      "status": "existing-reference"
-    },
-    {
       "placeId": "cinema-star",
       "districtId": "oke-fia",
       "position": {
@@ -772,21 +757,6 @@
       "status": "existing-reference"
     },
     {
-      "placeId": "eastside-produce-coop",
-      "districtId": "riverside",
-      "position": {
-        "x": 76.125,
-        "z": 76.875
-      },
-      "footprint": {
-        "width": 4.995,
-        "depth": 5.365
-      },
-      "rotationY": 0,
-      "profile": "eatery",
-      "status": "existing-reference"
-    },
-    {
       "placeId": "general-hospital",
       "districtId": "riverside",
       "position": {
@@ -874,21 +844,6 @@
       },
       "rotationY": 0,
       "profile": "service-building",
-      "status": "existing-reference"
-    },
-    {
-      "placeId": "sunrise-health-post",
-      "districtId": "riverside",
-      "position": {
-        "x": 69.375,
-        "z": 91.375
-      },
-      "footprint": {
-        "width": 4.995,
-        "depth": 5.365
-      },
-      "rotationY": 0,
-      "profile": "clinic",
       "status": "existing-reference"
     },
     {

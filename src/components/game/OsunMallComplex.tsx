@@ -21,7 +21,7 @@ import {
   type MallRoomPoint,
   type MallStop,
 } from "@/game/osun-mall-complex";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -51,7 +51,7 @@ export function OsunMallComplex({
   }, [character?.appearance]);
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.95, 300), []);
-  const { walk, position, positionRef, place, facing, walking, cancel } = useHouseMovement(
+  const { walk, position, positionRef, place, facing, walking, cancel } = useVenueMovement(
     "osun-mall-atrium",
     worldPoint(start.level, start.point),
     4.35,

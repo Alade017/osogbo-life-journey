@@ -18,11 +18,12 @@ vi.mock("@/lib/market-stall-service", () => ({
   getPublicStallStock,
   purchasePlayerStallItem,
   STALL_CATEGORY_OPTIONS: [
-    { id: "fabrics", label: "Adire & Ankara Fabrics" },
-    { id: "groceries", label: "Fresh Market Produce" },
-    { id: "phones", label: "Phone Care & Accessories" },
-    { id: "hospitality", label: "Street Food & Cold Drinks" },
-    { id: "crafts", label: "Handcrafted Beads & Art" },
+    { id: "groceries", label: "Foodstuff & Agricultural Produce" },
+    { id: "fish", label: "Fresh Fish, Meat & Protein" },
+    { id: "hospitality", label: "Street Food & Quick-Bite Vendors" },
+    { id: "fabrics", label: "Fabrics, Fashion & Cultural Attire" },
+    { id: "phones", label: "Electronics, Phone Accessories & Repairs" },
+    { id: "household", label: "Household Goods, Plastics & Hardware" },
   ],
 }));
 import { PublicStallDirectory } from "@/components/game/phone/PublicStallDirectory";
@@ -33,9 +34,15 @@ const row = {
   ownerName: "Bisi",
   name: "Bisi's beads",
   goods: "Handmade beads",
-  category: "crafts",
+  category: "household",
 };
-const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+const client = () => {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: Infinity } },
+  });
+  qc.setQueryData(["wallet"], { balance: 10000 });
+  return qc;
+};
 const wrap = (id = a, c = client()) => (
   <QueryClientProvider client={c}>
     <PublicStallDirectory key={id} accountId={id} />
@@ -124,7 +131,7 @@ it("does not poll while hidden and refreshes after becoming visible", async () =
 it("filters the directory by a server-validated category", async () => {
   render(wrap());
   await screen.findByText("Bisi's beads");
-  fireEvent.click(screen.getByRole("button", { name: "Adire & Ankara Fabrics" }));
+  fireEvent.click(screen.getByRole("button", { name: "Fabrics, Fashion & Cultural Attire" }));
   await waitFor(() => expect(getPublicStalls).toHaveBeenLastCalledWith(a, null, "fabrics"));
 });
 
@@ -146,4 +153,19 @@ it("loads public stock and purchases without exposing owner controls", async () 
       requestId: expect.any(String),
     });
   });
+});
+
+it("shows the total and blocks fractional quantities and orders above the wallet balance", async () => {
+  const c = client();
+  c.setQueryData(["wallet"], { balance: 800 });
+  render(wrap(a, c));
+  await screen.findByText("Bisi's beads");
+  fireEvent.click(screen.getByRole("button", { name: "View stock" }));
+  const quantity = await screen.findByRole("spinbutton", { name: "Quantity of Beaded bracelet" });
+  fireEvent.change(quantity, { target: { value: "1.5" } });
+  expect(screen.getByRole("button", { name: "Buy" })).toBeDisabled();
+  fireEvent.change(quantity, { target: { value: "2" } });
+  expect(screen.getByText("₦1,000", { exact: true })).toBeInTheDocument();
+  expect(screen.getByText("You do not have enough cash.")).toBeInTheDocument();
+  expect(purchasePlayerStallItem).not.toHaveBeenCalled();
 });

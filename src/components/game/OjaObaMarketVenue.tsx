@@ -15,7 +15,7 @@ import {
   ojaObaSectors,
   type OjaObaSector,
 } from "@/game/oja-oba-market";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { useOjaObaPresence } from "@/hooks/use-oja-oba-presence";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
@@ -42,7 +42,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const { facing, position, positionRef, walk, walking, cancel } = useHouseMovement(
+  const { facing, position, positionRef, walk, walking, cancel } = useVenueMovement(
     locationId ?? "oja-oba",
     worldPoint(OJA_OBA_MARKET.spawn),
   );

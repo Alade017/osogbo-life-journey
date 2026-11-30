@@ -10,6 +10,7 @@ import {
 } from "@/lib/life-simulation";
 import type { HousePlacement } from "./HouseRoomScene";
 import { DEFAULT_MEAL_ID, MEALS, MEAL_TIERS } from "@/lib/cooking-menu";
+import "@/components/ui/bottom-sheet.css";
 
 export function HomeAccessoryPanel({
   placement,
@@ -60,7 +61,11 @@ export function HomeAccessoryPanel({
     }
   };
   return (
-    <section className="home-accessory-panel" role="region" aria-label={`${accessoryLabel} action`}>
+    <section
+      className="home-accessory-panel app-bottom-sheet"
+      role="region"
+      aria-label={`${accessoryLabel} action`}
+    >
       <header className="home-accessory-heading">
         <span className="home-accessory-icon">
           {cooking ? <CookingPot size={25} /> : <Sparkles size={25} />}

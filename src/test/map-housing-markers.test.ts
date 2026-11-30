@@ -27,6 +27,7 @@ describe("housing map marker input", () => {
     ).toEqual([
       {
         id: "property-1",
+        districtId: "oja-oba",
         label: "Shared room",
         type: "compound",
         tier: 2,

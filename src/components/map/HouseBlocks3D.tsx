@@ -1,3 +1,4 @@
+import { districtAreas } from "@/lib/osogbo-districts";
 import { TownResidentialBlocks3D } from "./TownResidentialBlocks3D";
 import type { TownInfillHome } from "./town-residential-layout";
 import { useMemo } from "react";
@@ -14,55 +15,17 @@ const DISTRICT_HOUSE_STYLE: Record<
   string,
   { height: number; width: number; depth: number; rotation: number; variant: string }
 > = {
-  "market-quarter": { height: 1.5, width: 1.0, depth: 1.0, rotation: 0, variant: "residential" },
-  "civic-quarter": {
-    height: 1.1,
-    width: 0.95,
-    depth: 0.95,
-    rotation: Math.PI / 2,
-    variant: "residential",
-  },
-  "commerce-quarter": { height: 1.9, width: 1.0, depth: 0.9, rotation: 0, variant: "residential" },
-  "central-crossing": {
-    height: 1.3,
-    width: 0.9,
-    depth: 1.0,
-    rotation: Math.PI / 2,
-    variant: "residential",
-  },
-  "garden-quarter": { height: 0.8, width: 0.85, depth: 0.85, rotation: 0, variant: "residential" },
-  "learning-quarter": {
-    height: 1.2,
-    width: 1.0,
-    depth: 0.8,
-    rotation: Math.PI / 2,
-    variant: "residential",
-  },
-  "transit-quarter": { height: 1.0, width: 0.9, depth: 0.9, rotation: 0, variant: "residential" },
-  "open-fields": {
-    height: 0.6,
-    width: 0.8,
-    depth: 0.8,
-    rotation: Math.PI / 4,
-    variant: "residential",
-  },
-  "river-quarter": {
-    height: 0.9,
-    width: 0.9,
-    depth: 1.0,
-    rotation: Math.PI / 4,
-    variant: "residential",
-  },
-  "south-quarter": {
-    height: 1.4,
-    width: 1.0,
-    depth: 1.0,
-    rotation: Math.PI / 2,
-    variant: "residential",
-  },
-  "east-gate": { height: 1.7, width: 0.9, depth: 0.9, rotation: 0, variant: "residential" },
   "oja-oba": { height: 1.6, width: 1.0, depth: 1.0, rotation: Math.PI / 4, variant: "residential" },
-  ataoja: { height: 1.0, width: 1.0, depth: 0.9, rotation: 0, variant: "residential" },
+  "abere-ring-road": { height: 1, width: 1, depth: 0.9, rotation: 0, variant: "residential" },
+  "ota-efun-testing-ground": {
+    height: 1.2,
+    width: 1,
+    depth: 0.8,
+    rotation: 0,
+    variant: "residential",
+  },
+  "old-garage": { height: 1, width: 0.9, depth: 0.9, rotation: 0, variant: "residential" },
+  riverside: { height: 0.9, width: 0.9, depth: 1, rotation: Math.PI / 4, variant: "residential" },
   "oke-baale": {
     height: 1.2,
     width: 0.95,
@@ -70,7 +33,6 @@ const DISTRICT_HOUSE_STYLE: Record<
     rotation: Math.PI / 2,
     variant: "residential",
   },
-  "aleku-wodo": { height: 0.9, width: 0.85, depth: 1.1, rotation: 0, variant: "residential" },
   "ogo-oluwa": {
     height: 0.7,
     width: 0.9,
@@ -150,12 +112,12 @@ export function HouseBlocks3D({
     }[] = [];
     for (const district of town.districts) {
       const style = DISTRICT_HOUSE_STYLE[district.id] ?? FALLBACK_STYLE;
-      const area = district.gridArea;
-      // Every free cell in the district gets one house, so each district fills with its own street of homes.
-      for (let z = area.z; z < area.z + area.depth; z += 1) {
-        for (let x = area.x; x < area.x + area.width; x += 1) {
-          if (!isFree(x, z)) continue;
-          out.push({ key: `${district.id}-${x}-${z}`, x: x + 0.5, z: z + 0.5, style });
+      for (const area of districtAreas(district)) {
+        for (let z = area.z; z < area.z + area.depth; z += 1) {
+          for (let x = area.x; x < area.x + area.width; x += 1) {
+            if (!isFree(x, z)) continue;
+            out.push({ key: `${district.id}-${x}-${z}`, x: x + 0.5, z: z + 0.5, style });
+          }
         }
       }
     }

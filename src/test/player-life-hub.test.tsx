@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { PlayerState } from "@/lib/player-state";
 
@@ -8,12 +9,43 @@ const queryData = {
   npcRelationships: [{ id: "relationship-1", npc_id: "npc-1", friendship: 12, trust: 9 }],
   npcs: [{ id: "npc-1", name: "Abeni" }],
   jobs: [
-    { id: "job-1", slug: "current-job", name: "Shop Assistant", description: "Works at a local shop." },
+    {
+      id: "job-1",
+      slug: "current-job",
+      name: "Shop Assistant",
+      description: "Works at a local shop.",
+    },
     { id: "job-2", slug: "preferred-job", name: "Teacher", description: "Preferred career path." },
   ],
-  myJobs: [{ id: "employment-1", job_id: "job-1", is_current: true, career_level: 3, times_performed: 8 }],
+  myJobs: [
+    { id: "employment-1", job_id: "job-1", is_current: true, career_level: 3, times_performed: 8 },
+  ],
 };
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    to,
+    children,
+    onClick,
+    className,
+  }: {
+    to: string;
+    children: ReactNode;
+    onClick?: () => void;
+    className?: string;
+  }) => (
+    <a
+      href={to}
+      className={className}
+      onClick={(event) => {
+        event.preventDefault();
+        onClick?.();
+      }}
+    >
+      {children}
+    </a>
+  ),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: { queryKey: [keyof typeof queryData] }) => ({
     data: queryData[options.queryKey[0]],
@@ -22,18 +54,22 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/components/game/GameTimeProvider", () => ({
   useGameTime: () => ({
     ready: true,
-    simulation: { needs: { hunger: 80, energy: 75, hygiene: 70, bladder: 80, fun: 65, social: 60 } },
+    simulation: {
+      needs: { hunger: 80, energy: 75, hygiene: 70, bladder: 80, fun: 65, social: 60 },
+    },
   }),
 }));
 vi.mock("@/hooks/use-missions", () => ({
   useMissions: () => ({
-    data: [{
-      id: "player-mission-1",
-      status: "in_progress",
-      completed_at: null,
-      claimed_at: null,
-      mission: { title: "Visit the market", description: "Explore the local market." },
-    }],
+    data: [
+      {
+        id: "player-mission-1",
+        status: "in_progress",
+        completed_at: null,
+        claimed_at: null,
+        mission: { title: "Visit the market", description: "Explore the local market." },
+      },
+    ],
   }),
 }));
 vi.mock("@/lib/game", () => ({
@@ -46,11 +82,16 @@ vi.mock("@/lib/game", () => ({
     myJobs: () => ({ queryKey: ["myJobs"] }),
   },
 }));
+vi.mock("@/components/game/CharacterWardrobePanel", () => ({
+  CharacterWardrobePanel: () => (
+    <div data-testid="character-wardrobe">Character wardrobe editor</div>
+  ),
+}));
+vi.mock("@/components/game/GameInventoryPanel", () => ({
+  GameInventoryPanel: () => <div data-testid="inventory-panel">Saved inventory content</div>,
+}));
 vi.mock("@/components/3d/CharacterPreview", () => ({
   CharacterPreview: () => <div data-testid="character-preview" />,
-}));
-vi.mock("@/routes/_authenticated/_game/settings", () => ({
-  SettingsPage: () => <div>Embedded settings content</div>,
 }));
 
 import { PlayerLifeHub } from "@/components/game/PlayerLifeHub";
@@ -89,12 +130,14 @@ it("renders saved mission, skill, relationship, and current employment records",
   expect(screen.getByText("Career level 3")).toBeInTheDocument();
 });
 
-it("opens directly on Settings without rendering the Profile panel", () => {
-  render(<PlayerLifeHub player={player} open initialTab="settings" onClose={vi.fn()} />);
-
-  expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByText("Embedded settings content")).toBeInTheDocument();
-  expect(screen.queryByText("Your equipped appearance is shared with your in-world character.")).not.toBeInTheDocument();
+it("exposes Settings as a hub tab, linking to the full settings page", () => {
+  const onClose = vi.fn();
+  render(<PlayerLifeHub player={player} open onClose={onClose} />);
+  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  const link = screen.getByRole("link", { name: /Open full settings/ });
+  expect(link).toHaveAttribute("href", "/settings");
+  fireEvent.click(link);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 it("does not let the synthetic click after a downward drag undo sheet collapse", () => {
@@ -121,10 +164,17 @@ it("moves keyboard focus into the hub and keeps Tab navigation inside it", () =>
 
   const close = screen.getByRole("button", { name: "Close player hub" });
   const handle = screen.getByRole("button", { name: "Expand player hub" });
-  const lastTab = screen.getByRole("button", { name: "Settings" });
+  const lastTab = screen.getByRole("button", { name: "Career" });
   expect(document.activeElement).toBe(close);
 
   lastTab.focus();
   fireEvent.keyDown(lastTab, { key: "Tab" });
   expect(document.activeElement).toBe(handle);
+});
+
+it("opens Inventory as a tab inside the player hub", async () => {
+  render(<PlayerLifeHub player={player} open initialTab="profile" onClose={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Inventory" }));
+  expect(await screen.findByTestId("inventory-panel")).toHaveTextContent("Saved inventory content");
+  expect(screen.getByRole("dialog", { name: "Player life hub" })).toBeInTheDocument();
 });

@@ -10,6 +10,8 @@ export const DISTRICT_SLUGS = [
   "abere-ring-road",
   "ota-efun-testing-ground",
   "riverside",
+  "isale-aro",
+  "oke-baale",
 ] as const;
 
 export type DistrictSlug = (typeof DISTRICT_SLUGS)[number];

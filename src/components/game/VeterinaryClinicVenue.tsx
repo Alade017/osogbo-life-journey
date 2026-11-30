@@ -21,7 +21,7 @@ import {
   type ClinicDoor,
   type ClinicStop,
 } from "@/game/veterinary-clinic-lot";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -43,7 +43,7 @@ export function VeterinaryClinicVenue() {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.55, 220), []);
-  const { cancel, facing, position, positionRef, walk, walking } = useHouseMovement(
+  const { cancel, facing, position, positionRef, walk, walking } = useVenueMovement(
     veterinaryClinic.slug,
     point3(VET_LOT.spawn),
     3.35,

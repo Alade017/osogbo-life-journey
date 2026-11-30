@@ -244,13 +244,6 @@
       "category": "food"
     },
     {
-      "id": "sunrise-health-post",
-      "label": "Sunrise Health Post",
-      "districtId": "riverside",
-      "legacyDistrictId": "river-quarter",
-      "category": "health"
-    },
-    {
       "id": "harvest-tech-hub",
       "label": "Harvest Tech Hub",
       "districtId": "riverside",
@@ -319,20 +312,6 @@
       "districtId": "riverside",
       "legacyDistrictId": "river-quarter",
       "category": "transport"
-    },
-    {
-      "id": "eastside-produce-coop",
-      "label": "Eastside Produce Co-op",
-      "districtId": "riverside",
-      "legacyDistrictId": "river-quarter",
-      "category": "food"
-    },
-    {
-      "id": "adire-makers-yard",
-      "label": "Adire Makers' Yard",
-      "districtId": "oke-fia",
-      "legacyDistrictId": "east-gate",
-      "category": "school"
     },
     {
       "id": "neighborhood-play-park",

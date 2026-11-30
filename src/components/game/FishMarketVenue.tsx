@@ -18,7 +18,7 @@ import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { getLocationVenueDesign, isTradingOpen } from "@/lib/location-venue-designs";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { Button } from "@/components/ui/button";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -39,7 +39,7 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("fish-market", worldPoint(FISH_MARKET.spawn));
+  const walker = useVenueMovement("fish-market", worldPoint(FISH_MARKET.spawn));
   const [inside, setInside] = useState(false);
   const [crossing, setCrossing] = useState(false);
   const time = useOptionalGameTime();

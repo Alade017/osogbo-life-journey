@@ -15,7 +15,7 @@ import {
   stadiumWorldPoint,
   type StadiumStop,
 } from "@/game/stadium-lot";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
@@ -33,7 +33,7 @@ export function StadiumVenue() {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 2, 630), []);
-  const { cancel, facing, position, positionRef, walk, walking } = useHouseMovement(
+  const { cancel, facing, position, positionRef, walk, walking } = useVenueMovement(
     "stadium",
     stadiumWorldPoint(STADIUM.spawn),
     4.8,

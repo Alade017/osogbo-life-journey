@@ -16,7 +16,7 @@ import {
 } from "@/game/post-office-lot";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { Button } from "@/components/ui/button";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -35,7 +35,7 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
-  const walker = useHouseMovement("post-office", worldPoint(POST_OFFICE.spawn));
+  const walker = useVenueMovement("post-office", worldPoint(POST_OFFICE.spawn));
   const [inside, setInside] = useState(false);
   const [crossing, setCrossing] = useState(false);
   const [doorOpen, setDoorOpen] = useState(false);

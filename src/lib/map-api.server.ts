@@ -1,3 +1,5 @@
+import { isRetiredLocation, RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
+
 type MapApiCode =
   | "UNAUTHORIZED"
   | "INVALID_REQUEST"
@@ -75,7 +77,9 @@ export function createMapApiHandlers(dependencies: MapApiDependencies) {
         body && typeof body === "object" && "destination_landmark_id" in body
           ? body.destination_landmark_id
           : undefined;
-      if (!validId(landmarkId)) return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
+      if (!validId(landmarkId) || isRetiredLocation(landmarkId)) {
+        return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
+      }
       const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
       if (!idempotencyKey || idempotencyKey.length < 16 || idempotencyKey.length > 128) {
         return response({ error: { code: "INVALID_IDEMPOTENCY_KEY" } }, 400);
@@ -99,7 +103,9 @@ export function createMapApiHandlers(dependencies: MapApiDependencies) {
     async getLandmark(request: Request, landmarkId: string) {
       const userId = await getUserId(request);
       if (!userId) return response({ error: { code: "UNAUTHORIZED" } }, 401);
-      if (!validId(landmarkId)) return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
+      if (!validId(landmarkId) || isRetiredLocation(landmarkId)) {
+        return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
+      }
       try {
         return response(await dependencies.getLandmark(userId, landmarkId));
       } catch (error) {
@@ -183,7 +189,8 @@ export async function handleMapLandmarksRequest(request: Request) {
     .from("locations")
     .select("id")
     .in("id", locationIds)
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .not("slug", "in", RETIRED_LOCATION_SLUGS);
   if (locationError) return response({ error: { code: "INTERNAL_ERROR" } }, 500);
   const activeIds = new Set((activeLocations ?? []).map((location) => location.id));
   return response({

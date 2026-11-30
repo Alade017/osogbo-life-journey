@@ -6,12 +6,9 @@ import townData from "@/data/osogbo-town.json";
 
 const migration = "supabase/migrations/20261106120000_east_venue_actions.sql";
 const tasksMigration = "supabase/migrations/20261106120200_east_venue_tasks.sql";
-const venueIds = [
-  "east-transit-terminal",
-  "eastside-produce-coop",
-  "adire-makers-yard",
-  "neighborhood-play-park",
-];
+const activeVenueIds = ["east-transit-terminal", "neighborhood-play-park"];
+const retiredVenueIds = ["eastside-produce-coop", "adire-makers-yard"];
+const venueIds = [...activeVenueIds, ...retiredVenueIds];
 
 let db: PGlite;
 
@@ -52,8 +49,8 @@ describe("east venue action seed migration", () => {
     );
   });
 
-  it("stores the same definitions as the client catalogue", async () => {
-    for (const id of venueIds) {
+  it("matches the client catalogue for venues that still appear on the map", async () => {
+    for (const id of activeVenueIds) {
       const place = townData.landmarks.find((landmark) => landmark.id === id);
       expect(place, id).toBeDefined();
       const row = await db.query<{ definition: unknown }>(
@@ -61,6 +58,20 @@ describe("east venue action seed migration", () => {
         [id],
       );
       expect(row.rows[0]?.definition).toEqual(place?.actions[0]);
+    }
+  });
+
+  it("keeps retired venues out of the client catalogue while retaining their stored actions", async () => {
+    for (const id of retiredVenueIds) {
+      expect(
+        townData.landmarks.some((landmark) => landmark.id === id),
+        id,
+      ).toBe(false);
+      const row = await db.query<{ definition: { id: string } }>(
+        `select definition from public.map_landmark_actions where landmark_id = $1`,
+        [id],
+      );
+      expect(row.rows[0]?.definition.id).toMatch(new RegExp(`^${id}-`));
     }
   });
 });
