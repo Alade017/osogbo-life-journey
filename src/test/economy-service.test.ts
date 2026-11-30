@@ -41,6 +41,8 @@ describe("economy service", () => {
     expect(shopIsOpen(true, 8, 20, 20)).toBe(false);
     expect(shopIsOpen(true, 22, 6, 2)).toBe(true);
     expect(shopIsOpen(false, 8, 20, 12)).toBe(false);
+    expect(shopIsOpen(true, 0, 0, 12)).toBe(true);
+    expect(shopIsOpen(true, 8, 20, -1)).toBe(false);
   });
 
   it("keeps a starter rental, food, fare, and recovery shift affordable", () => {

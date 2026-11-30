@@ -1696,7 +1696,7 @@ export function PlayableNeighborhood() {
                           >
                             Back to building actions
                           </button>
-                          <MarketPage shopSlug={selectedShopSlug ?? null} />
+                          <MarketPage embedded shopSlug={selectedShopSlug ?? null} />
                         </>
                       )}
                       {businessView === "bank" && (
