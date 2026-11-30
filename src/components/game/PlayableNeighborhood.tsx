@@ -640,6 +640,8 @@ export function PlayableNeighborhood() {
     currentLocation?.type === "bank" ||
     localPlaces.some((place) => place.category === "bank" || place.category === "atm");
   const hasCareerServices =
+    // Deliberately not filtered on is_available: an unavailable career still shows its entrance,
+    // so the walk happens and the panel explains why clock-in is blocked (CR-05/CR-06).
     jobsQuery.data?.some((job) => job.location_id === currentLocation?.id) ?? false;
   const hasVenueInterior = currentLocation ? hasLocationVenueDesign(currentLocation.slug) : false;
   const hasSelectedVenueInterior = currentLocation

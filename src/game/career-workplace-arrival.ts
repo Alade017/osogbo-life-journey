@@ -5,7 +5,11 @@ import { playableDistrictForLocation } from "./playable-district";
 export type WorkplaceArrival = { locationId: string; atEntrance: boolean };
 type LocationRecord = NonNullable<Parameters<typeof playableDistrictForLocation>[0]>;
 
-/** Only require a physical approach when an authored/generated work entrance exists. */
+/**
+ * Only require a physical approach when an authored/generated work entrance exists.
+ * This is a client-side gameplay rule. The server (start_career_shift, perform_job) checks that
+ * the character is at the job's location, not at its entrance, because it has no position model.
+ */
 export function requiresWorkplaceApproach(location: LocationRecord | undefined): boolean {
   return !!playableDistrictForLocation(location)?.area.objects.some(
     (object) => object.kind === "work",

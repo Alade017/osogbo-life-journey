@@ -5,6 +5,7 @@ import {
   careerStepWait,
   isCareerJob,
   nextCareerStep,
+  shiftWindowOpen,
   type CareerRank,
 } from "@/lib/career-rules";
 
@@ -68,5 +69,19 @@ describe("career shift readiness", () => {
     expect(careerStepWait("invalid", 0)).toBeNull();
     expect(careerStepWait(new Date(1500).toISOString(), 0)).toBe(2);
     expect(careerStepWait(new Date(0).toISOString(), 1000)).toBe(0);
+  });
+});
+
+describe("shiftWindowOpen", () => {
+  it("opens at the start hour and closes at the end hour (end exclusive)", () => {
+    expect(shiftWindowOpen(9, 17, 9)).toBe(true);
+    expect(shiftWindowOpen(9, 17, 16)).toBe(true);
+    expect(shiftWindowOpen(9, 17, 17)).toBe(false);
+    expect(shiftWindowOpen(9, 17, 8)).toBe(false);
+  });
+
+  it("rejects a non-integer or missing game hour", () => {
+    expect(shiftWindowOpen(9, 17, Number.NaN)).toBe(false);
+    expect(shiftWindowOpen(9, 17, 10.5)).toBe(false);
   });
 });

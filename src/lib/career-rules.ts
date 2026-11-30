@@ -41,6 +41,14 @@ export function careerPathForJob(slug: string): string | null {
   return CAREER_JOB_PATHS[slug] ?? null;
 }
 
+/**
+ * The server's shift window: start is inclusive, end is exclusive, and the hour is the
+ * character's own game clock (characters.game_time_hour), never the shared wall clock.
+ */
+export function shiftWindowOpen(startHour: number, endHour: number, gameHour: number): boolean {
+  return Number.isInteger(gameHour) && gameHour >= startHour && gameHour < endHour;
+}
+
 /** Matches the current server's same-day shift window and real-time cooldown. */
 export function careerShiftReadiness(
   job: {
@@ -66,7 +74,7 @@ export function careerShiftReadiness(
     player.game_time_hour > 23
   )
     return blocked("Checking the game clock…");
-  if (player.game_time_hour < job.shift_start_hour || player.game_time_hour >= job.shift_end_hour)
+  if (!shiftWindowOpen(job.shift_start_hour, job.shift_end_hour, player.game_time_hour))
     return blocked(`Shift hours: ${job.shift_start_hour}:00–${job.shift_end_hour}:00.`);
   const readyAt = lastPerformedAt
     ? Date.parse(lastPerformedAt) + job.cooldown_minutes * 60_000

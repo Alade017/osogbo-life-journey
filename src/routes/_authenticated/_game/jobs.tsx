@@ -26,7 +26,6 @@ import {
   workplaceStatusMessage,
 } from "@/lib/job-board-service";
 import { formatGameTime } from "@/lib/game-time";
-import { useWorldClock } from "@/hooks/use-world-clock";
 import { workplaceMapHref } from "@/components/map/map-location-links";
 import { CareerPanel } from "@/components/game/CareerPanel";
 import {
@@ -36,7 +35,7 @@ import {
   type WorkplaceArrival,
 } from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
-import { isCareerJob } from "@/lib/career-rules";
+import { isCareerJob, shiftWindowOpen } from "@/lib/career-rules";
 import { PaletteSelect } from "@/components/ui/palette-select";
 
 export const Route = createFileRoute("/_authenticated/_game/jobs")({
@@ -184,7 +183,6 @@ function JobBoardPage({
   workplaceArrival?: WorkplaceArrival | undefined;
   onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
-  const { data: worldTime } = useWorldClock();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
@@ -322,11 +320,10 @@ function JobBoardPage({
   const currentShiftPay = currentJob
     ? careerShiftPay(currentJob.salary, current?.career_level ?? 1)
     : 0;
+  // Gate on the character's game clock, the same clock the server checks, not the wall clock.
   const shiftOpen =
     !!currentJob &&
-    !!worldTime &&
-    worldTime.hour >= currentJob.shift_start_hour &&
-    worldTime.hour < currentJob.shift_end_hour;
+    shiftWindowOpen(currentJob.shift_start_hour, currentJob.shift_end_hour, c.game_time_hour);
 
   const canStartShift =
     !!currentJob &&
