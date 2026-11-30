@@ -12,6 +12,7 @@ import {
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   Bell,
+  Settings2,
   Bike,
   Camera,
   BriefcaseBusiness,
@@ -65,6 +66,7 @@ import {
   lazy,
   Suspense,
   type ReactNode,
+  useLayoutEffect,
 } from "react";
 import { type CommunityPhoneApp } from "@/components/game/CommunityPhoneApps";
 import { PhoneComingSoonApp } from "@/components/game/phone/PhoneComingSoonApp";
@@ -98,6 +100,11 @@ const PlayerSocial = lazy(() =>
 const PhoneMarketApp = lazy(() => import("@/components/game/phone/PhoneMarketApp"));
 const PhonePartyApp = lazy(() => import("@/components/game/phone/PhonePartyApp"));
 const PhoneBankApp = lazy(() => import("@/components/game/phone/PhoneBankApp"));
+const SettingsPage = lazy(() =>
+  import("@/routes/_authenticated/_game/settings").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
 const PropertyPage = lazy(() =>
   import("@/routes/_authenticated/_game/property").then((m) => ({ default: m.PropertyPage })),
 );
@@ -176,20 +183,21 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Messages", icon: MessageCircleCheck, tone: "phone-app-green", emphasis: "important" },
   { label: "Missions", icon: Target, tone: "phone-app-gold", emphasis: "important" },
   { label: "Nesta", icon: House, tone: "phone-app-blue", emphasis: "important" },
-  { label: "Notifications", icon: Bell, tone: "phone-app-gold", emphasis: "utility" },
   { label: "Okada Rides", icon: Bike, tone: "phone-app-green" },
   { label: "Osun Gist", icon: Newspaper, tone: "phone-app-blue" },
   { label: "Party", icon: PartyPopper, tone: "phone-app-coral" },
   { label: "Property", icon: HousePlus, tone: "phone-app-green" },
   { label: "Property Exchange", icon: Handshake, tone: "phone-app-gold", emphasis: "important" },
   { label: "Real Estate", icon: Building2, tone: "phone-app-green" },
+  { label: "Settings", icon: Settings2, tone: "phone-app-muted" },
   { label: "Support", icon: MessageCircle, tone: "phone-app-blue", emphasis: "utility" },
   { label: "Town News", icon: Newspaper, tone: "phone-app-blue" },
   { label: "VitalStat", icon: Activity, tone: "phone-app-green" },
 ] as const;
 
-const STANDARD_APPS_PER_PAGE = 16;
-const COMPACT_APPS_PER_PAGE = 9;
+// Fallback rows per page before the launcher has been measured.
+const STANDARD_LAUNCHER_ROWS = 4;
+const COMPACT_LAUNCHER_ROWS = 3;
 const COMPACT_LAUNCHER_QUERY =
   "(max-width: 360px), (orientation: landscape) and (max-height: 500px)";
 
@@ -280,7 +288,41 @@ export function PhoneLauncher({
     isCompactLauncher,
     () => false,
   );
-  const appsPerPage = compactLauncher ? COMPACT_APPS_PER_PAGE : STANDARD_APPS_PER_PAGE;
+  // Rows are measured from the real screen height, so an app moves to the next page
+  // instead of making the page scroll vertically.
+  const [measuredLayout, setMeasuredLayout] = useState<{ cols: number; rows: number } | null>(null);
+  useLayoutEffect(() => {
+    const area = launcherScrollRef.current;
+    if (!area || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const grid = area.querySelector<HTMLElement>(".phone-app-grid");
+      if (!grid || !area.clientHeight) return;
+      const style = getComputedStyle(grid);
+      const cols = style.gridTemplateColumns.split(" ").filter(Boolean).length;
+      const gap = parseFloat(style.rowGap) || 0;
+      const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const probe = document.createElement("div");
+      probe.style.cssText =
+        "position:absolute;visibility:hidden;height:calc(var(--launcher-tile-size) + 1.2rem);";
+      grid.appendChild(probe);
+      const rowHeight = probe.offsetHeight;
+      probe.remove();
+      if (!cols || !rowHeight) return;
+      const rows = Math.max(1, Math.floor((area.clientHeight - padding + gap) / (rowHeight + gap)));
+      setMeasuredLayout((previous) =>
+        previous && previous.cols === cols && previous.rows === rows ? previous : { cols, rows },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [compactLauncher]);
+  const launcherRows =
+    measuredLayout?.rows ?? (compactLauncher ? COMPACT_LAUNCHER_ROWS : STANDARD_LAUNCHER_ROWS);
+  const appsPerPage = (measuredLayout?.cols ?? (compactLauncher ? 3 : 4)) * launcherRows;
+  const onFrontPage = launcherPage === 0;
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
     if (launcherScrollRef.current) launcherScrollRef.current.scrollLeft = 0;
@@ -369,6 +411,7 @@ export function PhoneLauncher({
   const { data: profile } = useQuery(q.profile());
   const tileStyle = parseAppTileStyle(profile?.app_tile_style);
   const markRead = useGameAction(rpc.markRead);
+  const unreadCount = notifications?.filter((n) => !n.read_at).length ?? 0;
 
   const missionCount = (missions ?? []).filter(
     (mission) => mission.status === "in_progress" || mission.status === "completed",
@@ -641,37 +684,10 @@ export function PhoneLauncher({
       );
     }
 
-    if (appName === "Notifications") {
+    if (appName === "Settings") {
       return (
-        <div className="phone-sub-app notifications-app">
-          <div className="phone-card notifications-panel">
-            <div className="notifications-head">
-              <h4 className="notifications-heading">Town Notifications</h4>
-              <button
-                type="button"
-                onClick={() => markRead.mutate()}
-                className="notifications-clear"
-              >
-                Mark all read
-              </button>
-            </div>
-            {notifications && notifications.length > 0 ? (
-              <div className="notifications-list">
-                {notifications.map((n) => (
-                  <div key={n.id} className="notifications-item">
-                    <strong className="notifications-kind">
-                      {n.kind.replace(/_/g, " ").toUpperCase()}
-                    </strong>
-                    <p className="notifications-body">
-                      {n.body ?? "Notification update from Osogbo."}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="notifications-state">No notifications yet.</p>
-            )}
-          </div>
+        <div className="phone-sub-app phone-settings-app">
+          <SettingsPage />
         </div>
       );
     }
@@ -716,33 +732,94 @@ export function PhoneLauncher({
           className="phone-launcher-home"
           style={{ display: navigation.app === null ? undefined : "none" }}
         >
-          <div className="phone-home-clock">
-            <strong>{phoneTime}</strong>
-            <span>{homeDate}</span>
+          <div className="phone-home-head">
+            <div className="phone-home-clock">
+              <strong>{phoneTime}</strong>
+              <span>{homeDate}</span>
+            </div>
+            <button
+              type="button"
+              className="phone-notification-button"
+              aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen((open) => !open)}
+            >
+              <Bell size={20} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <i className="phone-notification-badge">{unreadCount > 9 ? "9+" : unreadCount}</i>
+              )}
+            </button>
           </div>
-          <div className="phone-app-search">
-            <Search size={17} aria-hidden="true" />
-            <input
-              ref={appSearchRef}
-              type="search"
-              inputMode="search"
-              aria-label="Search apps"
-              placeholder="Search apps"
-              value={appSearch}
-              onChange={(event) => updateAppSearch(event.currentTarget.value)}
-            />
-            {appSearch && (
+          {notificationsOpen && (
+            <div
+              className="phone-notifications-popup"
+              role="dialog"
+              aria-label="Town notifications"
+            >
+              <div className="notifications-head">
+                <h4 className="notifications-heading">Town Notifications</h4>
+                <button
+                  type="button"
+                  className="phone-notifications-close"
+                  aria-label="Close notifications"
+                  onClick={() => setNotificationsOpen(false)}
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
+              </div>
               <button
                 type="button"
-                aria-label="Clear app search"
-                onClick={() => {
-                  updateAppSearch("");
-                  appSearchRef.current?.focus();
-                }}
+                onClick={() => markRead.mutate()}
+                className="notifications-clear"
               >
-                <X size={17} aria-hidden="true" />
+                Mark all read
               </button>
-            )}
+              {notifications && notifications.length > 0 ? (
+                <div className="notifications-list">
+                  {notifications.map((n) => (
+                    <div key={n.id} className="notifications-item">
+                      <strong className="notifications-kind">
+                        {n.kind.replace(/_/g, " ").toUpperCase()}
+                      </strong>
+                      <p className="notifications-body">
+                        {n.body ?? "Notification update from Osogbo."}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="notifications-state">No notifications yet.</p>
+              )}
+            </div>
+          )}
+          <div
+            aria-hidden={onFrontPage ? undefined : true}
+            style={onFrontPage ? undefined : { visibility: "hidden" }}
+          >
+            <div className="phone-app-search">
+              <Search size={17} aria-hidden="true" />
+              <input
+                ref={appSearchRef}
+                type="search"
+                inputMode="search"
+                aria-label="Search apps"
+                placeholder="Search apps"
+                value={appSearch}
+                onChange={(event) => updateAppSearch(event.currentTarget.value)}
+              />
+              {appSearch && (
+                <button
+                  type="button"
+                  aria-label="Clear app search"
+                  onClick={() => {
+                    updateAppSearch("");
+                    appSearchRef.current?.focus();
+                  }}
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
           <div
             ref={launcherScrollRef}
@@ -775,6 +852,9 @@ export function PhoneLauncher({
                 className="phone-app-grid"
                 key={apps[0]?.label}
                 aria-label={`App page ${pageIndex + 1}`}
+                style={{
+                  gridTemplateRows: `repeat(${launcherRows}, minmax(calc(var(--launcher-tile-size) + 1.2rem), 1fr))`,
+                }}
               >
                 {apps.map((app) => {
                   const Icon = app.icon;
