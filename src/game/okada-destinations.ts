@@ -1,7 +1,13 @@
+import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+
 /**
  * Where an okada rider can take a passenger. The server accepts only these names (it checks
  * "Home" and the location names in the database), so the phone app and the street use this list.
  */
+export function okadaDestinationLabel(destination: string) {
+  return destination === "Central Crossing" ? OLAIYA_LOCATION.name : destination;
+}
+
 export const OKADA_HOME = "Home";
 
 export const OKADA_DESTINATIONS: readonly string[] = [

@@ -62,10 +62,10 @@ describe("city event service", () => {
       expect(() => parseCityEventJoin(bad)).toThrow();
   });
   it("matches explicit districts rather than unrelated venue slugs", () => {
-    expect(cityEventsForDistrict(snapshot.events, "market-quarter")).toHaveLength(1);
+    expect(cityEventsForDistrict(snapshot.events, "oja-oba")).toHaveLength(1);
     expect(cityEventsForDistrict(snapshot.events, "town-market")).toHaveLength(0);
     expect(
-      cityEventsForDistrict([{ ...snapshot.events[0]!, status: "cancelled" }], "market-quarter"),
+      cityEventsForDistrict([{ ...snapshot.events[0]!, status: "cancelled" }], "oja-oba"),
     ).toHaveLength(0);
   });
   it("announces occurrence changes once and detects weather/expiry closures", () => {

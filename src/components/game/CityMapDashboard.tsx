@@ -60,12 +60,12 @@ const quickTravelLandmarkDetails: Record<
   { districtId: string; label: string; category: MapLandmark["category"] }
 > = {
   "olaiya-junction": {
-    districtId: "central-crossing",
+    districtId: "olaiya",
     label: "Olaiya Junction",
     category: "junction",
   },
   "oja-oba-market": {
-    districtId: "market-quarter",
+    districtId: "oja-oba",
     label: "Oja-Oba Market",
     category: "market",
   },

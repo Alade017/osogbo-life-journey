@@ -1,3 +1,5 @@
+import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+import { pulsePlayPark } from "@/game/pulse-play-park";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
   Banknote,
@@ -337,6 +339,8 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,
     }),
+    ...(location.slug === OLAIYA_LOCATION.slug && { name: OLAIYA_LOCATION.name }),
+    ...(location.slug === pulsePlayPark.slug && { name: pulsePlayPark.name }),
     category: getLocationCategory(location),
     availableActions: getLocationActions(location.metadata),
     openingHours: getLocationOpeningHours(location.metadata),

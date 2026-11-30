@@ -53,6 +53,30 @@ describe("map place actions", () => {
     expect(perform.mock.calls[0]![4].money_minor).toEqual({ min: 250, max: 450 });
   });
 
+  it("rejects Sunrise Health Post actions before checking the database", async () => {
+    const verifyAccess = vi.fn();
+    const perform = vi.fn();
+    const handler = createMapPlaceActionHandler({
+      authenticate: async () => "player-1",
+      verifyAccess,
+      perform,
+    });
+    const response = await handler(
+      new Request("http://local/api/map/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+        body: JSON.stringify({
+          landmarkId: "sunrise-health-post",
+          actionId: "sunrise-health-post-visit",
+        }),
+      }),
+    );
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: { code: "UNKNOWN_LANDMARK" } });
+    expect(verifyAccess).not.toHaveBeenCalled();
+    expect(perform).not.toHaveBeenCalled();
+  });
+
   it("rejects stale place action ids without invoking the RPC", async () => {
     const perform = vi.fn();
     const handler = createMapPlaceActionHandler({ authenticate: async () => "player-1", perform });

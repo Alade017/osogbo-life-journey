@@ -5,7 +5,7 @@ describe("district housing composition", () => {
   const rows = ["rrrrrrrrr", "ggggggggg", "rrrrrrrrr", "ggggggggg", "rrrrrrrrr"];
   const districts = [
     { id: "market", theme: "market", gridArea: { x: 0, z: 1, width: 4, depth: 1 } },
-    { id: "commerce-quarter", theme: "residential", gridArea: { x: 4, z: 1, width: 5, depth: 1 } },
+    { id: "ogo-oluwa", theme: "residential", gridArea: { x: 4, z: 1, width: 5, depth: 1 } },
     { id: "south", theme: "residential", gridArea: { x: 0, z: 3, width: 4, depth: 1 } },
     { id: "garden", theme: "leisure", gridArea: { x: 4, z: 3, width: 5, depth: 1 } },
   ];
@@ -14,7 +14,7 @@ describe("district housing composition", () => {
     const homes = townResidentialLayout({ ...input, limit: 4 });
     expect(new Set(homes.map((h) => h.districtId)).size).toBe(4);
     expect(homes.find((h) => h.districtId === "market")?.style).toBe("terrace");
-    expect(homes.find((h) => h.districtId === "commerce-quarter")?.style).toBe("apartment");
+    expect(homes.find((h) => h.districtId === "ogo-oluwa")?.style).toBe("apartment");
     expect(homes.find((h) => h.districtId === "garden")?.style).toBe("compound");
   });
   it("faces each building toward an actual nearby road and preserves garden gaps", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createMapApiHandlers } from "@/lib/map-api.server";
 
 const playerId = "player-8b2c4d";
@@ -72,6 +72,28 @@ describe("map travel API", () => {
     expect(await first.json()).toEqual(await retry.json());
     expect(balance).toBe(750);
     expect(charges).toBe(1);
+  });
+
+  it("does not load or start travel to Sunrise Health Post from a saved link", async () => {
+    const startTravel = vi.fn();
+    const getLandmark = vi.fn();
+    const handlers = createMapApiHandlers({
+      authenticate: async () => playerId,
+      startTravel,
+      getLandmark,
+      logAgeCheck: async () => {},
+    });
+    const retiredId = "sunrise-health-post";
+    const travel = await handlers.postTravel(request(idempotencyKey, retiredId));
+    const detail = await handlers.getLandmark(
+      new Request("http://localhost/api/map/landmarks"),
+      retiredId,
+    );
+
+    expect(travel.status).toBe(404);
+    expect(detail.status).toBe(404);
+    expect(startTravel).not.toHaveBeenCalled();
+    expect(getLandmark).not.toHaveBeenCalled();
   });
 
   it("returns UNKNOWN_LANDMARK for a stale landmark id", async () => {

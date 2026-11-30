@@ -14,14 +14,14 @@
   "riverHalfWidth": 0.77,
   "estates": [
     {
-      "districtId": "south-quarter",
+      "districtId": "isale-aro",
       "x": 2,
       "z": 11,
       "columns": 4,
       "rows": 2,
       "style": "compound"
     },
-    { "districtId": "ataoja", "x": 25, "z": 12, "columns": 6, "rows": 3, "style": "terrace" },
+    { "districtId": "oja-oba", "x": 25, "z": 12, "columns": 6, "rows": 3, "style": "terrace" },
     { "districtId": "oke-baale", "x": 1, "z": 18.9, "columns": 6, "rows": 2, "style": "compound" },
     { "districtId": "olaiya", "x": 33, "z": 9, "columns": 6, "rows": 4, "style": "apartment" }
   ]

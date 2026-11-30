@@ -347,11 +347,39 @@ describe("isometric town map", () => {
     expect(screen.queryByRole("img", { name: "Illustrated town map fallback" })).toBeNull();
   });
 
+  it("opens the approved Riverside district and lists the venues assigned to it", () => {
+    renderDashboard();
+    const districtList = within(screen.getByRole("list", { name: "Districts on the map" }));
+    expect(districtList.getAllByRole("button")).toHaveLength(10);
+    expect(
+      districtList.queryByRole("button", { name: /Central crossing|River quarter|East gate/i }),
+    ).toBeNull();
+
+    fireEvent.click(
+      districtList.getByRole("button", { name: "Riverside (Osun Grove Axis) district" }),
+    );
+    const sheet = within(screen.getByRole("dialog", { name: "Riverside (Osun Grove Axis)" }));
+    expect(sheet.queryByText("Sunrise Health Post")).toBeNull();
+    expect(sheet.getByText("East Transit Terminal")).toBeInTheDocument();
+    expect(sheet.queryByText("Community clinic")).toBeNull();
+  });
+
   it("defines a hand-authored grid and fictional public venues with action definitions", () => {
     expect(townData.meta.grid).toEqual({ columns: 40, rows: 24, cellSize: 2 });
     expect(townData.grid.rows).toHaveLength(24);
     expect(townData.grid.rows.every((row) => row.length === 40)).toBe(true);
-    expect(townData.districts).toHaveLength(19);
+    expect(townData.districts.map(({ name }) => name)).toEqual([
+      "Olaiya Junction",
+      "Oja-Oba",
+      "Isale-Aro",
+      "Ogo-Oluwa",
+      "Oke-Fia",
+      "Old Garage",
+      "Abere & Ring Road",
+      "Ota-Efun & Testing Ground",
+      "Riverside (Osun Grove Axis)",
+      "Oke-Baale",
+    ]);
     expect(townData.landmarks.map((place) => place.label)).toEqual(
       expect.arrayContaining([
         "Civic court",
@@ -373,7 +401,9 @@ describe("isometric town map", () => {
       townData.landmarks.filter((place) => place.category === "worship").map((place) => place.id),
     ).toEqual(["mosque-square", "central-church", "central-mosque"]);
     expect(JSON.stringify(townData)).not.toMatch(/\/models\/city\//);
-    expect(JSON.stringify(townData).toLowerCase()).not.toMatch(/sacred|grove|osun-osogbo/);
+    expect(JSON.stringify(townData.landmarks).toLowerCase()).not.toMatch(
+      /sacred|grove|osun-osogbo/,
+    );
     expect(townData.landmarks.find((place) => place.id === "lantern-club")?.min_age).toBe(18);
   });
 

@@ -22,7 +22,7 @@ describe("Olaiya Junction district", () => {
 
   it("stands on one of the eight spec districts", () => {
     expect(DISTRICT_SLUGS).toContain(layout.slug);
-    expect(DISTRICT_SLUGS).toHaveLength(8);
+    expect(DISTRICT_SLUGS).toHaveLength(10);
   });
 
   it("keeps all 14 town-map places, each with a unique id", () => {
