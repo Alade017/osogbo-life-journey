@@ -13,6 +13,12 @@ describe("workplace map routing", () => {
   });
   it("does not guess between ambiguous district markers", () => {
     const candidates = [{ id: "mosque-square" }, { id: "oja-oba-market" }];
-    expect(resolveWorkplaceLandmark("oja-oba", candidates, candidates.map((item) => item.id))).toBeNull();
+    expect(
+      resolveWorkplaceLandmark(
+        "oja-oba",
+        candidates,
+        candidates.map((item) => item.id),
+      ),
+    ).toBeNull();
   });
 });

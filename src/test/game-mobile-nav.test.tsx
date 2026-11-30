@@ -32,30 +32,31 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameMobileNav } from "@/components/game/GameMobileNav";
 
-it.each([
-  ["Home", "/home"],
-])("%s keeps its full-page route and closes the phone", (label, route) => {
-  const closePhone = vi.fn();
-  render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
-  const link = screen.getByRole("link", { name: label });
-  expect(link).toHaveAttribute("href", route);
-
-  fireEvent.click(link);
-
-  expect(closePhone).toHaveBeenCalledOnce();
-});
-
-it.each([["Map", "/map"], ["Career Life", "/jobs"]])(
-  "%s links directly without issuing a separate phone-close navigation",
+it.each([["Home", "/home"]])(
+  "%s keeps its full-page route and closes the phone",
   (label, route) => {
     const closePhone = vi.fn();
-    render(<GameMobileNav onNavigate={closePhone} />);
+    render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
     const link = screen.getByRole("link", { name: label });
     expect(link).toHaveAttribute("href", route);
+
     fireEvent.click(link);
-    expect(closePhone).not.toHaveBeenCalled();
+
+    expect(closePhone).toHaveBeenCalledOnce();
   },
 );
+
+it.each([
+  ["Map", "/map"],
+  ["Career Life", "/jobs"],
+])("%s links directly without issuing a separate phone-close navigation", (label, route) => {
+  const closePhone = vi.fn();
+  render(<GameMobileNav onNavigate={closePhone} />);
+  const link = screen.getByRole("link", { name: label });
+  expect(link).toHaveAttribute("href", route);
+  fireEvent.click(link);
+  expect(closePhone).not.toHaveBeenCalled();
+});
 
 it("keeps the phone launcher in the same navigation landmark", () => {
   render(

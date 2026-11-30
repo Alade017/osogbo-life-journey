@@ -164,7 +164,13 @@ export function CareerLifeApp({
               )}
             </>
           )}
-          {tab === "Overview" && <CareerPanel mode="current" workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity} />}
+          {tab === "Overview" && (
+            <CareerPanel
+              mode="current"
+              workplaceArrival={workplaceArrival}
+              onWorkActivity={onWorkActivity}
+            />
+          )}
           {tab === "Work history" && (
             <section className="learning-records" aria-label="Career timeline">
               <h2>Activity & pay</h2>

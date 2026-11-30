@@ -19,12 +19,22 @@ import { Chip } from "@/components/game/ui";
 import { CardListSkeleton } from "@/components/game/loading-skeletons";
 import { cn } from "@/lib/utils";
 import { JOB_CATEGORIES, JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/job-activity-model";
-import { checkJobEligibility, filterJobListings, jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
+import {
+  checkJobEligibility,
+  filterJobListings,
+  jobWorkplaceStatus,
+  workplaceStatusMessage,
+} from "@/lib/job-board-service";
 import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { workplaceMapHref } from "@/components/map/map-location-links";
 import { CareerPanel } from "@/components/game/CareerPanel";
-import { canUseWorkplaceEntrance, requiresWorkplaceApproach, workplaceApproachHref, type WorkplaceArrival } from "@/game/career-workplace-arrival";
+import {
+  canUseWorkplaceEntrance,
+  requiresWorkplaceApproach,
+  workplaceApproachHref,
+  type WorkplaceArrival,
+} from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob } from "@/lib/career-rules";
 import { PaletteSelect } from "@/components/ui/palette-select";
@@ -41,13 +51,21 @@ function fmt(ms: number) {
 }
 
 export function JobsPage({
-  workplaceArrival, onWorkActivity,
+  workplaceArrival,
+  onWorkActivity,
 }: {
   workplaceArrival?: WorkplaceArrival | undefined;
   onWorkActivity?: ((working: boolean) => void) | undefined;
 } = {}) {
-  return <CareerLifeApp workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity}
-    opportunities={<JobBoardPage workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity} />} />;
+  return (
+    <CareerLifeApp
+      workplaceArrival={workplaceArrival}
+      onWorkActivity={onWorkActivity}
+      opportunities={
+        <JobBoardPage workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity} />
+      }
+    />
+  );
 }
 
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */
@@ -71,59 +89,101 @@ export function PhoneJobList() {
   const query = search.trim().toLowerCase();
   const visibleJobs = openJobs.filter((job) => {
     const location = locations?.find((item) => item.id === job.location_id);
-    return (category === "all" || resolveJobCategory(job.category, job.slug, job.name) === category) &&
-      [job.name, job.description, location?.name].some((value) => value?.toLowerCase().includes(query));
+    return (
+      (category === "all" || resolveJobCategory(job.category, job.slug, job.name) === category) &&
+      [job.name, job.description, location?.name].some((value) =>
+        value?.toLowerCase().includes(query),
+      )
+    );
   });
   return (
     <>
-    <CareerPanel mode="opportunities" />
-    <section className="phone-job-list" aria-label="Available jobs">
-      <div className="phone-job-list-heading">
-        <h2>Available jobs</h2>
-        <span>
-          {visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}
-        </span>
-      </div>
-      <label className="learning-search">
-        <Search size={16} aria-hidden="true" />
-        <input type="search" aria-label="Search opportunities" placeholder="Search jobs or workplaces" value={search} onChange={(event) => setSearch(event.target.value)} />
-      </label>
-      <label className="phone-job-filter">
-        <span>Category</span>
-        <select value={category} onChange={(event) => setCategory(event.target.value)}>
-          <option value="all">All categories</option>
-          {JOB_CATEGORIES.map((item) => <option key={item} value={item}>{JOB_CATEGORY_LABELS[item]}</option>)}
-        </select>
-      </label>
-      {openJobs.length === 0 ? (
-        <p className="phone-job-state">No jobs are open right now.</p>
-      ) : visibleJobs.length === 0 ? (
-        <p className="phone-job-state" role="status">No jobs match your filters.</p>
-      ) : (
-        <ul>
-          {visibleJobs.map((job) => {
-            const location = locations?.find((item) => item.id === job.location_id);
-            return (
-              <li key={job.id} className="phone-job-row">
-                <span className="phone-job-copy">
-                  <strong>{job.name}</strong>
-                  {location && <small>{location.name}</small>}
-                </span>
-                <strong className="phone-job-pay">{formatNaira(job.salary)}</strong>
-                {location && !locationQuery.isError ? (
-                  <Link className="phone-job-workplace" to="/location/$slug" params={{ slug: location.slug }} aria-label={`View workplace for ${job.name}`}>View workplace</Link>
-                ) : <small className="phone-job-location-state">{job.location_id ? workplaceStatusMessage(jobWorkplaceStatus(job.location_id, undefined, locations, locationQuery)) : "City-wide role"}</small>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+      <CareerPanel mode="opportunities" />
+      <section className="phone-job-list" aria-label="Available jobs">
+        <div className="phone-job-list-heading">
+          <h2>Available jobs</h2>
+          <span>
+            {visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}
+          </span>
+        </div>
+        <label className="learning-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search opportunities"
+            placeholder="Search jobs or workplaces"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label className="phone-job-filter">
+          <span>Category</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="all">All categories</option>
+            {JOB_CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {JOB_CATEGORY_LABELS[item]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {openJobs.length === 0 ? (
+          <p className="phone-job-state">No jobs are open right now.</p>
+        ) : visibleJobs.length === 0 ? (
+          <p className="phone-job-state" role="status">
+            No jobs match your filters.
+          </p>
+        ) : (
+          <ul>
+            {visibleJobs.map((job) => {
+              const location = locations?.find((item) => item.id === job.location_id);
+              return (
+                <li key={job.id} className="phone-job-row">
+                  <span className="phone-job-copy">
+                    <strong>{job.name}</strong>
+                    {location && <small>{location.name}</small>}
+                  </span>
+                  <strong className="phone-job-pay">{formatNaira(job.salary)}</strong>
+                  {location && !locationQuery.isError ? (
+                    <Link
+                      className="phone-job-workplace"
+                      to="/location/$slug"
+                      params={{ slug: location.slug }}
+                      aria-label={`View workplace for ${job.name}`}
+                    >
+                      View workplace
+                    </Link>
+                  ) : (
+                    <small className="phone-job-location-state">
+                      {job.location_id
+                        ? workplaceStatusMessage(
+                            jobWorkplaceStatus(
+                              job.location_id,
+                              undefined,
+                              locations,
+                              locationQuery,
+                            ),
+                          )
+                        : "City-wide role"}
+                    </small>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </>
   );
 }
 
-function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?: WorkplaceArrival | undefined; onWorkActivity?: ((working: boolean) => void) | undefined }) {
+function JobBoardPage({
+  workplaceArrival,
+  onWorkActivity,
+}: {
+  workplaceArrival?: WorkplaceArrival | undefined;
+  onWorkActivity?: ((working: boolean) => void) | undefined;
+}) {
   const { data: worldTime } = useWorldClock();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -182,11 +242,18 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
 
   const timedEmployment = myJobs?.find((entry) => entry.is_current);
   const timedJob = jobs?.find((entry) => entry.id === timedEmployment?.job_id);
-  const deadline = timedJob && timedEmployment?.last_performed_at && !isCareerJob(timedJob.slug)
-    ? Date.parse(timedEmployment.last_performed_at) + timedJob.cooldown_minutes * 60_000 : 0;
+  const deadline =
+    timedJob && timedEmployment?.last_performed_at && !isCareerJob(timedJob.slug)
+      ? Date.parse(timedEmployment.last_performed_at) + timedJob.cooldown_minutes * 60_000
+      : 0;
   const now = useCareerDeadline(deadline);
-  const currentJobLocationForApproach = locations?.find((location) => location.id === timedJob?.location_id);
-  const requiresApproach = useMemo(() => requiresWorkplaceApproach(currentJobLocationForApproach), [currentJobLocationForApproach]);
+  const currentJobLocationForApproach = locations?.find(
+    (location) => location.id === timedJob?.location_id,
+  );
+  const requiresApproach = useMemo(
+    () => requiresWorkplaceApproach(currentJobLocationForApproach),
+    [currentJobLocationForApproach],
+  );
 
   if (jobsError) {
     return (
@@ -218,9 +285,17 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
     current.times_performed >= shiftsForPromotion &&
     (careerSkill?.level ?? 0) >= skillLevelForPromotion;
   const currentJobLocation = locations?.find((location) => location.id === currentJob?.location_id);
-  const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations, locationQuery);
+  const workplaceStatus = jobWorkplaceStatus(
+    currentJob?.location_id,
+    c.current_location_id,
+    locations,
+    locationQuery,
+  );
   const canWorkHere = workplaceStatus === "here" || workplaceStatus === "city-wide";
-  const readyAtWorkplace = workplaceStatus === "city-wide" || (!c.inside_home_property_id && canUseWorkplaceEntrance(currentJob?.location_id, requiresApproach, workplaceArrival));
+  const readyAtWorkplace =
+    workplaceStatus === "city-wide" ||
+    (!c.inside_home_property_id &&
+      canUseWorkplaceEntrance(currentJob?.location_id, requiresApproach, workplaceArrival));
   const currentRequirement = currentJob?.required_course_slug
     ? courses?.find((course) => course.slug === currentJob.required_course_slug)
     : undefined;
@@ -254,8 +329,15 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
     worldTime.hour < currentJob.shift_end_hour;
 
   const canStartShift =
-    !!currentJob && currentJob.is_available && canWorkHere && readyAtWorkplace && shiftOpen && currentQualified && !cooling &&
-    !work.isPending && c.energy >= currentJob.energy_cost;
+    !!currentJob &&
+    currentJob.is_available &&
+    canWorkHere &&
+    readyAtWorkplace &&
+    shiftOpen &&
+    currentQualified &&
+    !cooling &&
+    !work.isPending &&
+    c.energy >= currentJob.energy_cost;
 
   const workSessionOpen = canStartShift && confirmedJobId === currentJob?.id;
   if (confirmedJobId !== null && !workSessionOpen && !work.isPending) {
@@ -282,7 +364,12 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
       <CareerPanel mode="opportunities" />
 
       {currentJob && (
-        <Dialog open={workSessionOpen} onOpenChange={(open) => { if (!open) setConfirmedJobId(null); }}>
+        <Dialog
+          open={workSessionOpen}
+          onOpenChange={(open) => {
+            if (!open) setConfirmedJobId(null);
+          }}
+        >
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Start your shift</DialogTitle>
@@ -346,7 +433,9 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
             </p>
           </div>
           {!canWorkHere && workplaceStatus !== "away" ? (
-            <p role="status" className="text-sm text-muted-foreground">{workplaceStatusMessage(workplaceStatus)}</p>
+            <p role="status" className="text-sm text-muted-foreground">
+              {workplaceStatusMessage(workplaceStatus)}
+            </p>
           ) : !canWorkHere && currentJobLocation ? (
             <Button asChild variant="default" size="lg">
               <a href={workplaceMapHref(currentJobLocation.slug)}>
@@ -355,8 +444,16 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
             </Button>
           ) : !readyAtWorkplace && currentJobLocation ? (
             <Button asChild size="lg">
-              <a href={c.inside_home_property_id ? "/house" : workplaceApproachHref(currentJobLocation.slug)}>
-                {c.inside_home_property_id ? "Return to your home exit" : "Walk to workplace entrance"}
+              <a
+                href={
+                  c.inside_home_property_id
+                    ? "/house"
+                    : workplaceApproachHref(currentJobLocation.slug)
+                }
+              >
+                {c.inside_home_property_id
+                  ? "Return to your home exit"
+                  : "Walk to workplace entrance"}
               </a>
             </Button>
           ) : (
@@ -369,7 +466,9 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
                 if (canStartShift) setConfirmedJobId(currentJob.id);
               }}
             >
-              {!currentJob.is_available ? "Job unavailable" : !shiftOpen ? (
+              {!currentJob.is_available ? (
+                "Job unavailable"
+              ) : !shiftOpen ? (
                 `City shift hours: ${currentJob.shift_start_hour}:00–${currentJob.shift_end_hour}:00`
               ) : !currentQualified ? (
                 (currentEligibility.reasons[0] ??
@@ -469,8 +568,14 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
               !!myCourses?.some((course) => course.course_id === requiredCourse?.id);
             const jobLocation = locations?.find((location) => location.id === j.location_id);
             const workplace = places?.find((place) => place.id === j.place_id);
-            const applicationWorkplace = jobWorkplaceStatus(j.location_id, c.current_location_id, locations, locationQuery);
-            const isAtLocation = applicationWorkplace === "here" || applicationWorkplace === "city-wide";
+            const applicationWorkplace = jobWorkplaceStatus(
+              j.location_id,
+              c.current_location_id,
+              locations,
+              locationQuery,
+            );
+            const isAtLocation =
+              applicationWorkplace === "here" || applicationWorkplace === "city-wide";
             const eligibility = checkJobEligibility(
               j,
               { level: c.level, skills: playerSkills ?? [] },
@@ -568,12 +673,12 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
                 </div>
                 {!isCurrent &&
                   (!isAtLocation && applicationWorkplace !== "away" ? (
-                    <p role="status" className="mt-4 text-sm text-muted-foreground">{workplaceStatusMessage(applicationWorkplace)}</p>
+                    <p role="status" className="mt-4 text-sm text-muted-foreground">
+                      {workplaceStatusMessage(applicationWorkplace)}
+                    </p>
                   ) : !isAtLocation && jobLocation ? (
                     <Button asChild variant="plain" className="mt-4">
-                      <a href={workplaceMapHref(jobLocation.slug)}>
-                        Plan travel to apply
-                      </a>
+                      <a href={workplaceMapHref(jobLocation.slug)}>Plan travel to apply</a>
                     </Button>
                   ) : (
                     <Button

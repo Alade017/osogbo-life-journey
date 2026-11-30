@@ -90,14 +90,19 @@ export function checkJobEligibility(
   return { eligible: reasons.length === 0, reasons };
 }
 
-export type JobWorkplaceStatus = "city-wide" | "here" | "away" | "loading" | "error" | "unavailable";
+export type JobWorkplaceStatus =
+  "city-wide" | "here" | "away" | "loading" | "error" | "unavailable";
 
 export function workplaceStatusMessage(status: JobWorkplaceStatus): string {
   switch (status) {
-    case "loading": return "Loading workplace information…";
-    case "error": return "Workplace information could not be loaded.";
-    case "away": return "Travel to your workplace to continue.";
-    default: return "Workplace location unavailable.";
+    case "loading":
+      return "Loading workplace information…";
+    case "error":
+      return "Workplace information could not be loaded.";
+    case "away":
+      return "Travel to your workplace to continue.";
+    default:
+      return "Workplace location unavailable.";
   }
 }
 

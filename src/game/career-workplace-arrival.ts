@@ -7,7 +7,9 @@ type LocationRecord = NonNullable<Parameters<typeof playableDistrictForLocation>
 
 /** Only require a physical approach when an authored/generated work entrance exists. */
 export function requiresWorkplaceApproach(location: LocationRecord | undefined): boolean {
-  return !!playableDistrictForLocation(location)?.area.objects.some((object) => object.kind === "work");
+  return !!playableDistrictForLocation(location)?.area.objects.some(
+    (object) => object.kind === "work",
+  );
 }
 
 export function canUseWorkplaceEntrance(
@@ -15,7 +17,9 @@ export function canUseWorkplaceEntrance(
   requiresApproach: boolean,
   arrival?: WorkplaceArrival,
 ): boolean {
-  return !requiresApproach || (!!locationId && arrival?.locationId === locationId && arrival.atEntrance);
+  return (
+    !requiresApproach || (!!locationId && arrival?.locationId === locationId && arrival.atEntrance)
+  );
 }
 
 export function workplaceApproachHref(slug: string): string {
@@ -23,6 +27,13 @@ export function workplaceApproachHref(slug: string): string {
 }
 
 /** Match the collision-aware route planner's arrival radius, in scene coordinates. */
-export function atCareerEntrance(position: WorldPoint | null, entrance: WorldPoint | null): boolean {
-  return !!position && !!entrance && Math.hypot(position.x - entrance.x, position.y - entrance.y) <= COMMUTE_ARRIVAL_PX;
+export function atCareerEntrance(
+  position: WorldPoint | null,
+  entrance: WorldPoint | null,
+): boolean {
+  return (
+    !!position &&
+    !!entrance &&
+    Math.hypot(position.x - entrance.x, position.y - entrance.y) <= COMMUTE_ARRIVAL_PX
+  );
 }

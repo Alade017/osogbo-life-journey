@@ -350,7 +350,9 @@ function homeTypeFromRecord(value: unknown) {
 export function PlayableNeighborhood() {
   const navigate = useNavigate();
   const href = useLocation({ select: (location) => location.href });
-  const requestedWorkplace = new URLSearchParams(href.split("?")[1]?.split("#")[0] ?? "").get("workplace");
+  const requestedWorkplace = new URLSearchParams(href.split("?")[1]?.split("#")[0] ?? "").get(
+    "workplace",
+  );
   const handledWorkplace = useRef<string | null>(null);
   const approachOwner = useRef<{ slug: string; targetId: string } | null>(null);
   const [approachAttempt, setApproachAttempt] = useState(0);
@@ -519,7 +521,7 @@ export function PlayableNeighborhood() {
   const actionAnimation = simulation.currentAction
     ? avatarAnimationForActivity(simulation.currentAction.animation)
     : workActivityPending && activePanel === "work" && connectionState === "connected"
-      ? "work" as const
+      ? ("work" as const)
       : undefined;
   const scenePlayers = useMemo(() => {
     const localEquipment =
@@ -638,8 +640,7 @@ export function PlayableNeighborhood() {
     currentLocation?.type === "bank" ||
     localPlaces.some((place) => place.category === "bank" || place.category === "atm");
   const hasCareerServices =
-    jobsQuery.data?.some((job) => job.location_id === currentLocation?.id) ??
-    false;
+    jobsQuery.data?.some((job) => job.location_id === currentLocation?.id) ?? false;
   const hasVenueInterior = currentLocation ? hasLocationVenueDesign(currentLocation.slug) : false;
   const hasSelectedVenueInterior = currentLocation
     ? hasBuildingVenueInterior(currentLocation.slug, selectedShopSlug)
@@ -729,13 +730,19 @@ export function PlayableNeighborhood() {
     return nearestInteraction(playerScenePoint, interactionTargets);
   }, [interactionTargets, playerScenePoint]);
   const workEntrance = useMemo(
-    () => hasCareerServices ? area.objects.find((object) => object.kind === "work") : undefined,
+    () => (hasCareerServices ? area.objects.find((object) => object.kind === "work") : undefined),
     [area, hasCareerServices],
   );
-  const atWorkplaceEntrance = connectionState === "connected" && !!playerScenePoint && !!workEntrance &&
+  const atWorkplaceEntrance =
+    connectionState === "connected" &&
+    !!playerScenePoint &&
+    !!workEntrance &&
     atCareerEntrance(playerScenePoint, workEntrance);
   const workplaceArrival = useMemo(
-    () => currentLocation?.id ? { locationId: currentLocation.id, atEntrance: atWorkplaceEntrance } : undefined,
+    () =>
+      currentLocation?.id
+        ? { locationId: currentLocation.id, atEntrance: atWorkplaceEntrance }
+        : undefined,
     [currentLocation?.id, atWorkplaceEntrance],
   );
   const nearbyNpc =
@@ -1182,7 +1189,10 @@ export function PlayableNeighborhood() {
   // and network movement intents as a normal building tap, never a shift RPC.
   useEffect(() => {
     const previous = approachOwner.current;
-    if (previous && (previous.slug !== requestedWorkplace || previous.slug !== currentLocation?.slug)) {
+    if (
+      previous &&
+      (previous.slug !== requestedWorkplace || previous.slug !== currentLocation?.slug)
+    ) {
       approachOwner.current = null;
       if (pendingTargetId === previous.targetId) {
         autoWalkRouteRef.current = null;
@@ -1196,9 +1206,18 @@ export function PlayableNeighborhood() {
       return;
     }
     const requestKey = `${requestedWorkplace}:${approachAttempt}`;
-    if (handledWorkplace.current === requestKey || currentLocation?.slug !== requestedWorkplace ||
-        connectionState !== "connected" || !player || !district || !scene ||
-        anyModalOpen || commuting || !jobsQuery.data) return;
+    if (
+      handledWorkplace.current === requestKey ||
+      currentLocation?.slug !== requestedWorkplace ||
+      connectionState !== "connected" ||
+      !player ||
+      !district ||
+      !scene ||
+      anyModalOpen ||
+      commuting ||
+      !jobsQuery.data
+    )
+      return;
     handledWorkplace.current = requestKey;
     if (!workEntrance) {
       toast.error("No workplace entrance is available here.");
@@ -1220,8 +1239,22 @@ export function PlayableNeighborhood() {
     } else {
       approachOwner.current = null;
     }
-  }, [requestedWorkplace, approachAttempt, currentLocation?.slug, connectionState, player, district, scene,
-      anyModalOpen, commuting, jobsQuery.data, workEntrance, atWorkplaceEntrance, startPathfindingTo, pendingTargetId]);
+  }, [
+    requestedWorkplace,
+    approachAttempt,
+    currentLocation?.slug,
+    connectionState,
+    player,
+    district,
+    scene,
+    anyModalOpen,
+    commuting,
+    jobsQuery.data,
+    workEntrance,
+    atWorkplaceEntrance,
+    startPathfindingTo,
+    pendingTargetId,
+  ]);
 
   /** Tapping an InteractableZone or ZoneNpc walks to its walkable access point first, then opens the modal. */
   const selectZoneTarget = useCallback(
@@ -1422,7 +1455,8 @@ export function PlayableNeighborhood() {
             <>
               <div className="neighborhood-stage">
                 <Suspense fallback={null}>
-                  {(commuting || (pendingTargetId !== null && pendingTargetId === workEntrance?.id)) && (
+                  {(commuting ||
+                    (pendingTargetId !== null && pendingTargetId === workEntrance?.id)) && (
                     <div className="commute-banner" role="status">
                       Heading to work
                     </div>
@@ -1440,7 +1474,8 @@ export function PlayableNeighborhood() {
                     groundTarget={groundTarget}
                     plannedRoute={groundTarget ? autoWalkRouteRef.current?.route : undefined}
                     commuteTarget={
-                      commuting || (pendingTargetId !== null && pendingTargetId === workEntrance?.id)
+                      commuting ||
+                      (pendingTargetId !== null && pendingTargetId === workEntrance?.id)
                         ? (workEntrance ?? null)
                         : null
                     }
@@ -1815,7 +1850,10 @@ export function PlayableNeighborhood() {
                               Explore workplace interior
                             </button>
                           )}
-                          <JobsPage workplaceArrival={workplaceArrival} onWorkActivity={setWorkActivityPending} />
+                          <JobsPage
+                            workplaceArrival={workplaceArrival}
+                            onWorkActivity={setWorkActivityPending}
+                          />
                         </>
                       ) : currentLocation ? (
                         <>
@@ -1937,11 +1975,20 @@ export function PlayableNeighborhood() {
                 </DialogContent>
               </Dialog>
               <div className="neighborhood-controls-row">
-                {requestedWorkplace === currentLocation?.slug && connectionState === "connected" && workEntrance && !anyModalOpen && !commuting && pendingTargetId !== workEntrance.id && (
-                  <button type="button" className="neighborhood-map-link" onClick={() => setApproachAttempt((attempt) => attempt + 1)}>
-                    {atWorkplaceEntrance ? "Open workplace" : "Retry workplace approach"}
-                  </button>
-                )}
+                {requestedWorkplace === currentLocation?.slug &&
+                  connectionState === "connected" &&
+                  workEntrance &&
+                  !anyModalOpen &&
+                  !commuting &&
+                  pendingTargetId !== workEntrance.id && (
+                    <button
+                      type="button"
+                      className="neighborhood-map-link"
+                      onClick={() => setApproachAttempt((attempt) => attempt + 1)}
+                    >
+                      {atWorkplaceEntrance ? "Open workplace" : "Retry workplace approach"}
+                    </button>
+                  )}
                 {connectionState === "connected" && (
                   <PlayerMovementControls
                     keyboardEnabled={false}

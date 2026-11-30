@@ -72,6 +72,8 @@ export function resolveWorkplaceLandmark<T extends { id: string }>(
   const matches = candidates.filter(
     (candidate) => available.has(candidate.id) && MAP_LANDMARK_LOCATION_SLUG[candidate.id] === slug,
   );
-  return matches.find((candidate) => candidate.id === slug) ??
-    (matches.length === 1 ? matches[0]! : null);
+  return (
+    matches.find((candidate) => candidate.id === slug) ??
+    (matches.length === 1 ? matches[0]! : null)
+  );
 }

@@ -79,8 +79,7 @@ function GameLayout() {
   const { data: locations } = useQuery({ ...q.locations(), enabled: !!character });
   const { data: equipment } = useQuery({ ...q.equipment(), enabled: !!character });
   const [housingOpen, setHousingOpen] = useState(false);
-  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation } =
-    useGameHud();
+  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation } = useGameHud();
   const [hudIdle, setHudIdle] = useState(false);
   const [hudPanelOpen, setHudPanelOpen] = useState(false);
   const [housingRequested, setHousingRequested] = useState(false);
@@ -348,10 +347,7 @@ function GameLayout() {
             <GameCameraShortcut />
 
             <div className={phoneOpen ? "gbb is-open" : "gbb"}>
-              <GameMobileNav
-                hidden={phoneOpen}
-                onNavigate={() => setPhoneOpen(false)}
-              />
+              <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />
               <PhoneLauncher
                 compact
                 className="gbb-phone"

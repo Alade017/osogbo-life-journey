@@ -43,18 +43,34 @@ export function careerPathForJob(slug: string): string | null {
 
 /** Matches the current server's same-day shift window and real-time cooldown. */
 export function careerShiftReadiness(
-  job: { is_available: boolean; shift_start_hour: number; shift_end_hour: number; energy_cost: number; cooldown_minutes: number },
+  job: {
+    is_available: boolean;
+    shift_start_hour: number;
+    shift_end_hour: number;
+    energy_cost: number;
+    cooldown_minutes: number;
+  },
   player: { game_time_hour: number; energy: number },
   lastPerformedAt: string | null | undefined,
   now: number,
 ): { ready: boolean; reason: string | null; readyAt: number | null } {
-  const blocked = (reason: string, readyAt: number | null = null) => ({ ready: false, reason, readyAt });
+  const blocked = (reason: string, readyAt: number | null = null) => ({
+    ready: false,
+    reason,
+    readyAt,
+  });
   if (!job.is_available) return blocked("Career unavailable.");
-  if (!Number.isInteger(player.game_time_hour) || player.game_time_hour < 0 || player.game_time_hour > 23)
+  if (
+    !Number.isInteger(player.game_time_hour) ||
+    player.game_time_hour < 0 ||
+    player.game_time_hour > 23
+  )
     return blocked("Checking the game clock…");
   if (player.game_time_hour < job.shift_start_hour || player.game_time_hour >= job.shift_end_hour)
     return blocked(`Shift hours: ${job.shift_start_hour}:00–${job.shift_end_hour}:00.`);
-  const readyAt = lastPerformedAt ? Date.parse(lastPerformedAt) + job.cooldown_minutes * 60_000 : null;
+  const readyAt = lastPerformedAt
+    ? Date.parse(lastPerformedAt) + job.cooldown_minutes * 60_000
+    : null;
   if (readyAt !== null && !Number.isFinite(readyAt)) return blocked("Checking shift history…");
   if (readyAt !== null && readyAt > now) return blocked("Your next shift is on cooldown.", readyAt);
   if (!Number.isFinite(player.energy) || player.energy < job.energy_cost)

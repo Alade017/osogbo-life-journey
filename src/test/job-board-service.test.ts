@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { checkJobEligibility, filterJobListings, jobWorkplaceStatus } from "@/lib/job-board-service";
+import {
+  checkJobEligibility,
+  filterJobListings,
+  jobWorkplaceStatus,
+} from "@/lib/job-board-service";
 
 const listings = [
   {
