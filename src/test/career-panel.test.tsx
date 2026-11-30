@@ -44,7 +44,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => {
     switch (queryKey[0]) {
       case "character":
-        return { data: { current_location_id: "cedar", level: 1 } };
+        return { data: { current_location_id: "cedar", level: 1, game_time_hour: 8, energy: 100 } };
       case "jobs":
         return {
           data: [
@@ -55,6 +55,10 @@ vi.mock("@tanstack/react-query", () => ({
               description: "Banking",
               location_id: "cedar",
               is_available: true,
+              shift_start_hour: 8,
+              shift_end_hour: 16,
+              energy_cost: 10,
+              cooldown_minutes: 30,
               required_level: 1,
               skill_reward_slug: "financial_literacy",
             },

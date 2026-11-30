@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPromoteCareer, isCareerJob, nextCareerStep, type CareerRank } from "@/lib/career-rules";
+import { canPromoteCareer, careerShiftReadiness, careerStepWait, isCareerJob, nextCareerStep, type CareerRank } from "@/lib/career-rules";
 
 const second: CareerRank = {
   path_slug: "banking",
@@ -37,5 +37,21 @@ describe("career rules", () => {
     expect(isCareerJob("career_meridian_banking")).toBe(true);
     expect(isCareerJob("career_osun_mall_retail")).toBe(true);
     expect(isCareerJob("cedar_bank_teller")).toBe(false);
+  });
+});
+
+describe("career shift readiness", () => {
+  const job = { is_available: true, shift_start_hour: 8, shift_end_hour: 16, energy_cost: 10, cooldown_minutes: 30 };
+  const player = { game_time_hour: 8, energy: 10 };
+  it("honors the existing server schedule, energy, and cooldown rules", () => {
+    expect(careerShiftReadiness(job, player, null, 0).ready).toBe(true);
+    expect(careerShiftReadiness(job, { ...player, game_time_hour: 16 }, null, 0).ready).toBe(false);
+    expect(careerShiftReadiness(job, { ...player, energy: 9 }, null, 0).ready).toBe(false);
+    expect(careerShiftReadiness(job, player, new Date(0).toISOString(), 1000).readyAt).toBe(1800000);
+  });
+  it("does not enable work for invalid server timestamps", () => {
+    expect(careerStepWait("invalid", 0)).toBeNull();
+    expect(careerStepWait(new Date(1500).toISOString(), 0)).toBe(2);
+    expect(careerStepWait(new Date(0).toISOString(), 1000)).toBe(0);
   });
 });

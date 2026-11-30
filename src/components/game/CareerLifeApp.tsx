@@ -24,10 +24,12 @@ export function CareerLifeApp({
   opportunities,
   phone = false,
   workplaceArrival,
+  onWorkActivity,
 }: {
   opportunities: ReactNode;
   phone?: boolean;
   workplaceArrival?: WorkplaceArrival | undefined;
+  onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
   const visibleTabs = phone ? tabs.filter((item) => item.name !== "Learning") : tabs;
   const notice = phone
@@ -162,7 +164,7 @@ export function CareerLifeApp({
               )}
             </>
           )}
-          {tab === "Overview" && <CareerPanel mode="current" workplaceArrival={workplaceArrival} />}
+          {tab === "Overview" && <CareerPanel mode="current" workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity} />}
           {tab === "Work history" && (
             <section className="learning-records" aria-label="Career timeline">
               <h2>Activity & pay</h2>

@@ -407,6 +407,7 @@ export function PlayableNeighborhood() {
   const shopItemsQuery = useQuery({ ...q.shopItems(), enabled: !!currentLocation?.id });
   const jobsQuery = useQuery({ ...q.jobs(), enabled: !!currentLocation?.id });
   const [commuting, setCommuting] = useState(false);
+  const [workActivityPending, setWorkActivityPending] = useState(false);
   const { connectionState, connectionError, players, sessionId, roomRef } =
     useNeighborhoodConnection(
       currentLocation?.id,
@@ -516,7 +517,9 @@ export function PlayableNeighborhood() {
   // Neighbourhood checkpoints are saved by the multiplayer server, not by the browser.
   const actionAnimation = simulation.currentAction
     ? avatarAnimationForActivity(simulation.currentAction.animation)
-    : undefined;
+    : workActivityPending && activePanel === "work" && connectionState === "connected"
+      ? "work" as const
+      : undefined;
   const scenePlayers = useMemo(() => {
     const localEquipment =
       equipmentQuery.data === undefined
@@ -1785,7 +1788,7 @@ export function PlayableNeighborhood() {
                               Explore workplace interior
                             </button>
                           )}
-                          <JobsPage workplaceArrival={currentLocation ? { locationId: currentLocation.id, atEntrance: atWorkplaceEntrance } : undefined} />
+                          <JobsPage workplaceArrival={currentLocation ? { locationId: currentLocation.id, atEntrance: atWorkplaceEntrance } : undefined} onWorkActivity={setWorkActivityPending} />
                         </>
                       ) : currentLocation ? (
                         <>

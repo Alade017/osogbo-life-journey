@@ -48,8 +48,14 @@ function fmt(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function JobsPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArrival | undefined } = {}) {
-  return <CareerLifeApp workplaceArrival={workplaceArrival} opportunities={<JobBoardPage workplaceArrival={workplaceArrival} />} />;
+export function JobsPage({
+  workplaceArrival, onWorkActivity,
+}: {
+  workplaceArrival?: WorkplaceArrival | undefined;
+  onWorkActivity?: ((working: boolean) => void) | undefined;
+} = {}) {
+  return <CareerLifeApp workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity}
+    opportunities={<JobBoardPage workplaceArrival={workplaceArrival} onWorkActivity={onWorkActivity} />} />;
 }
 
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */
@@ -125,7 +131,7 @@ export function PhoneJobList() {
   );
 }
 
-function JobBoardPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArrival | undefined }) {
+function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?: WorkplaceArrival | undefined; onWorkActivity?: ((working: boolean) => void) | undefined }) {
   const { data: worldTime } = useWorldClock();
   const now = useNow();
   const [search, setSearch] = useState("");
@@ -160,6 +166,11 @@ function JobBoardPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArriva
       );
     },
   });
+  useEffect(() => {
+    if (!onWorkActivity) return;
+    onWorkActivity(work.isPending);
+    return () => onWorkActivity(false);
+  }, [onWorkActivity, work.isPending]);
   const promote = useGameAction(rpc.promoteCurrentJob, {
     onSuccess: () => toast.success("Promotion unlocked! Your career level has increased."),
   });
