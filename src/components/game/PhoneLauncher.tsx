@@ -12,7 +12,10 @@ import {
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   Bell,
+  KeyRound,
+  Megaphone,
   Settings2,
+  Wrench,
   Bike,
   Camera,
   BriefcaseBusiness,
@@ -175,7 +178,7 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Education", icon: GraduationCap, tone: "phone-app-blue" },
   { label: "Food Delivery", icon: UtensilsCrossed, tone: "phone-app-coral" },
   { label: "Games", icon: Gamepad2, tone: "phone-app-coral" },
-  { label: "Gig Work", icon: BriefcaseBusiness, tone: "phone-app-gold" },
+  { label: "Gig Work", icon: Wrench, tone: "phone-app-gold" },
   { label: "Invest", icon: ChartNoAxesCombined, tone: "phone-app-gold" },
   { label: "Leaderboard", icon: Trophy, tone: "phone-app-gold" },
   { label: "Map", icon: MapPinned, tone: "phone-app-blue", emphasis: "important" },
@@ -184,11 +187,11 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Missions", icon: Target, tone: "phone-app-gold", emphasis: "important" },
   { label: "Nesta", icon: House, tone: "phone-app-blue", emphasis: "important" },
   { label: "Okada Rides", icon: Bike, tone: "phone-app-green" },
-  { label: "Osun Gist", icon: Newspaper, tone: "phone-app-blue" },
+  { label: "Osun Gist", icon: Megaphone, tone: "phone-app-blue" },
   { label: "Party", icon: PartyPopper, tone: "phone-app-coral" },
   { label: "Property", icon: HousePlus, tone: "phone-app-green" },
   { label: "Property Exchange", icon: Handshake, tone: "phone-app-gold", emphasis: "important" },
-  { label: "Real Estate", icon: Building2, tone: "phone-app-green" },
+  { label: "Real Estate", icon: KeyRound, tone: "phone-app-green" },
   { label: "Settings", icon: Settings2, tone: "phone-app-muted" },
   { label: "Support", icon: MessageCircle, tone: "phone-app-blue", emphasis: "utility" },
   { label: "Town News", icon: Newspaper, tone: "phone-app-blue" },
@@ -288,15 +291,32 @@ export function PhoneLauncher({
     isCompactLauncher,
     () => false,
   );
-  // Rows are measured from the real screen height, so an app moves to the next page
-  // instead of making the page scroll vertically.
-  const [measuredLayout, setMeasuredLayout] = useState<{ cols: number; rows: number } | null>(null);
+  // Rows are measured from the real screen height, so apps fill each page exactly and the
+  // grid never scrolls vertically. The front page keeps the search row, so it holds fewer rows
+  // than the other pages, which have that row's space for apps.
+  const [measuredLayout, setMeasuredLayout] = useState<{
+    cols: number;
+    frontRows: number;
+    fullRows: number;
+  } | null>(null);
+  const onFrontPage = launcherPage === 0;
+  const searchRowRef = useRef<HTMLDivElement>(null);
+  const searchRowHeight = useRef(0);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   useLayoutEffect(() => {
     const area = launcherScrollRef.current;
     if (!area || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       const grid = area.querySelector<HTMLElement>(".phone-app-grid");
       if (!grid || !area.clientHeight) return;
+      const searchRow = searchRowRef.current;
+      if (searchRow && searchRow.offsetHeight) {
+        const rowStyle = getComputedStyle(searchRow);
+        searchRowHeight.current =
+          searchRow.offsetHeight +
+          (parseFloat(rowStyle.marginTop) || 0) +
+          (parseFloat(rowStyle.marginBottom) || 0);
+      }
       const style = getComputedStyle(grid);
       const cols = style.gridTemplateColumns.split(" ").filter(Boolean).length;
       const gap = parseFloat(style.rowGap) || 0;
@@ -308,21 +328,34 @@ export function PhoneLauncher({
       const rowHeight = probe.offsetHeight;
       probe.remove();
       if (!cols || !rowHeight) return;
-      const rows = Math.max(1, Math.floor((area.clientHeight - padding + gap) / (rowHeight + gap)));
+      const rowsIn = (height: number) =>
+        Math.max(1, Math.floor((height - padding + gap) / (rowHeight + gap)));
+      const frontHeight = onFrontPage
+        ? area.clientHeight
+        : area.clientHeight - searchRowHeight.current;
+      const fullHeight = onFrontPage
+        ? area.clientHeight + searchRowHeight.current
+        : area.clientHeight;
+      const next = { cols, frontRows: rowsIn(frontHeight), fullRows: rowsIn(fullHeight) };
       setMeasuredLayout((previous) =>
-        previous && previous.cols === cols && previous.rows === rows ? previous : { cols, rows },
+        previous &&
+        previous.cols === next.cols &&
+        previous.frontRows === next.frontRows &&
+        previous.fullRows === next.fullRows
+          ? previous
+          : next,
       );
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(area);
     return () => observer.disconnect();
-  }, [compactLauncher]);
-  const launcherRows =
-    measuredLayout?.rows ?? (compactLauncher ? COMPACT_LAUNCHER_ROWS : STANDARD_LAUNCHER_ROWS);
-  const appsPerPage = (measuredLayout?.cols ?? (compactLauncher ? 3 : 4)) * launcherRows;
-  const onFrontPage = launcherPage === 0;
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  }, [compactLauncher, onFrontPage]);
+  const cols = measuredLayout?.cols ?? (compactLauncher ? 3 : 4);
+  const frontRows =
+    measuredLayout?.frontRows ?? (compactLauncher ? COMPACT_LAUNCHER_ROWS : STANDARD_LAUNCHER_ROWS);
+  const fullRows = measuredLayout?.fullRows ?? frontRows;
+  const rowsForPage = (pageIndex: number) => (pageIndex === 0 ? frontRows : fullRows);
 
   useEffect(() => {
     if (launcherScrollRef.current) launcherScrollRef.current.scrollLeft = 0;
@@ -350,10 +383,15 @@ export function PhoneLauncher({
         searchWords.every((word) => label.toLocaleLowerCase().includes(word)),
       )
     : launcherApps;
-  const launcherPages = Array.from(
-    { length: Math.ceil(matchingApps.length / appsPerPage) },
-    (_, index) => matchingApps.slice(index * appsPerPage, (index + 1) * appsPerPage),
-  );
+  const launcherPages: PhoneAppDefinition[][] = [];
+  if (matchingApps.length) {
+    const firstPageSize = cols * frontRows;
+    const pageSize = cols * fullRows;
+    launcherPages.push(matchingApps.slice(0, firstPageSize));
+    for (let index = firstPageSize; index < matchingApps.length; index += pageSize) {
+      launcherPages.push(matchingApps.slice(index, index + pageSize));
+    }
+  }
 
   function updateAppSearch(value: string) {
     const scrollArea = launcherScrollRef.current;
@@ -793,8 +831,9 @@ export function PhoneLauncher({
             </div>
           )}
           <div
+            ref={searchRowRef}
             aria-hidden={onFrontPage ? undefined : true}
-            style={onFrontPage ? undefined : { visibility: "hidden" }}
+            style={onFrontPage ? undefined : { display: "none" }}
           >
             <div className="phone-app-search">
               <Search size={17} aria-hidden="true" />
@@ -853,7 +892,7 @@ export function PhoneLauncher({
                 key={apps[0]?.label}
                 aria-label={`App page ${pageIndex + 1}`}
                 style={{
-                  gridTemplateRows: `repeat(${launcherRows}, minmax(calc(var(--launcher-tile-size) + 1.2rem), 1fr))`,
+                  gridTemplateRows: `repeat(${rowsForPage(pageIndex)}, minmax(calc(var(--launcher-tile-size) + 1.2rem), 1fr))`,
                 }}
               >
                 {apps.map((app) => {

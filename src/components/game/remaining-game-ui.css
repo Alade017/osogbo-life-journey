@@ -242,8 +242,8 @@
 }
 
 .phone-ui-refresh .phone-app .phone-app-icon.phone-app-gold {
-  --app-tone: var(--chart-4);
-  --app-glyph: var(--brand-ink);
+  --app-tone: #b45309;
+  --app-glyph: #ffffff;
 }
 
 .phone-ui-refresh .phone-app .phone-app-icon.phone-app-blue {
@@ -263,9 +263,8 @@
 }
 
 .phone-ui-refresh .phone-app .phone-app-icon.phone-app-utility {
-  --app-glyph: var(--app-tone);
-  background: color-mix(in srgb, var(--app-tone) 16%, var(--card));
-  box-shadow: none;
+  --app-glyph: #ffffff;
+  background: var(--app-tone);
 }
 
 .phone-ui-refresh .phone-app-badge {
