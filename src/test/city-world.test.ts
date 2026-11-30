@@ -23,7 +23,7 @@ describe("fictional city world model", () => {
     const nodes = Object.values(OSOGBO_WORLD_NODES);
     const slugs = new Set(nodes.map((node) => node.slug));
     expect(nodes).toHaveLength(20);
-    expect(slugs.has("sunrise-health-post")).toBe(false);
+    expect((slugs as Set<string>).has("sunrise-health-post")).toBe(false);
     expect(slugs.size).toBe(nodes.length);
     for (const node of nodes) {
       expect(node.anchor.x).toBeGreaterThanOrEqual(0);
