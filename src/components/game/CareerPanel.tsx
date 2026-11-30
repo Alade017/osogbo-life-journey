@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { BriefcaseBusiness, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { q, rpc, formatNaira, useGameAction } from "@/lib/game";
+import { canUseWorkplaceEntrance, requiresWorkplaceApproach, workplaceApproachHref, type WorkplaceArrival } from "@/game/career-workplace-arrival";
 import { workplaceMapHref } from "@/components/map/map-location-links";
 import { jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
 import { canPromoteCareer, careerPathForJob, isCareerJob, nextCareerStep } from "@/lib/career-rules";
@@ -18,7 +19,7 @@ import {
   startCareerShift,
 } from "@/lib/career-service";
 
-export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "opportunities" }) {
+export function CareerPanel({ mode = "all", workplaceArrival }: { mode?: "all" | "current" | "opportunities"; workplaceArrival?: WorkplaceArrival | undefined }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -40,13 +41,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
     onSuccess: () => toast.success("Career application accepted"),
   });
   const start = useGameAction(startCareerShift, {
-    onSuccess: (shift) => {
-      toast.success("Shift started");
-      // The neighbourhood screen, when open, asks the server to walk the character to work.
-      window.dispatchEvent(
-        new CustomEvent("osun:commute-to-work", { detail: { shiftId: shift.id } }),
-      );
-    },
+    onSuccess: () => toast.success("Shift started"),
   });
   const step = useGameAction(completeCareerStep, {
     onSuccess: () => toast.success("Work step complete"),
@@ -105,6 +100,11 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
   );
   const destinationId = activeShift?.location_id ?? activeCareer?.location_id;
   const destinationStatus = activeShift ? shiftWorkplaceStatus : currentWorkplaceStatus;
+  const workplace = locations?.find((location) => location.id === destinationId);
+  const requiresApproach = requiresWorkplaceApproach(workplace);
+  const atWorkplaceEntrance = canUseWorkplaceEntrance(destinationId, requiresApproach, workplaceArrival);
+  const insideHome = !!character.inside_home_property_id;
+  const readyAtWorkplace = atWorkplaceEntrance && !insideHome;
   const currentPath = activeCareer ? careerPathForJob(activeCareer.slug) : null;
   const rank = catalog.data.ranks.find(
     (item) => item.path_slug === currentPath && item.level === currentEmployment?.career_level,
@@ -222,6 +222,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                   disabled={
                     pending ||
                     shiftWorkplaceStatus !== "here" ||
+                    !readyAtWorkplace ||
                     now < new Date(activeShift.next_step_at).getTime()
                   }
                   onClick={() =>
@@ -235,6 +236,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                   disabled={
                     pending ||
                     shiftWorkplaceStatus !== "here" ||
+                    !readyAtWorkplace ||
                     now < new Date(activeShift.next_step_at).getTime()
                   }
                   onClick={() => claim.mutate(activeShift.id)}
@@ -260,11 +262,22 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
             </div>
           ) : (
             <Button
-              disabled={pending || currentWorkplaceStatus !== "here"}
+              disabled={pending || currentWorkplaceStatus !== "here" || !readyAtWorkplace || !activeCareer.is_available}
               onClick={() => start.mutate(undefined)}
             >
               {start.isPending ? "Starting…" : "Start career shift"}
             </Button>
+          )}
+          {destinationStatus === "here" && !readyAtWorkplace && workplace && (
+            <div className="space-y-2" role="status">
+              <p className="text-sm text-muted-foreground">{insideHome ? "Leave your home before reporting to work." : "Reach the workplace entrance before clocking in or continuing your shift."}</p>
+              <a className="block text-sm font-semibold underline" href={insideHome ? "/house" : workplaceApproachHref(workplace.slug)}>
+                {insideHome ? "Return to your home exit" : "Walk to workplace entrance"}
+              </a>
+            </div>
+          )}
+          {destinationStatus === "here" && readyAtWorkplace && (
+            <p className="text-sm text-muted-foreground" role="status">{requiresApproach ? "Workplace entrance reached." : "Workplace location confirmed."}</p>
           )}
           {destinationStatus !== "here" &&
             (() => {

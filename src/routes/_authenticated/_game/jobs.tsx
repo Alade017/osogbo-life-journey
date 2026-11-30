@@ -23,6 +23,7 @@ import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { workplaceMapHref } from "@/components/map/map-location-links";
 import { CareerPanel } from "@/components/game/CareerPanel";
+import type { WorkplaceArrival } from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob } from "@/lib/career-rules";
 import { PaletteSelect } from "@/components/ui/palette-select";
@@ -30,7 +31,7 @@ import { PaletteSelect } from "@/components/ui/palette-select";
 export const Route = createFileRoute("/_authenticated/_game/jobs")({
   head: () =>
     pageMeta("Career Life", "Your jobs, work history, earnings, and education in Osogbo."),
-  component: JobsPage,
+  component: () => <JobsPage />,
 });
 
 function useNow() {
@@ -47,8 +48,8 @@ function fmt(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function JobsPage() {
-  return <CareerLifeApp opportunities={<JobBoardPage />} />;
+export function JobsPage({ workplaceArrival }: { workplaceArrival?: WorkplaceArrival | undefined } = {}) {
+  return <CareerLifeApp workplaceArrival={workplaceArrival} opportunities={<JobBoardPage />} />;
 }
 
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */

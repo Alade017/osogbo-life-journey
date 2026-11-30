@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BriefcaseBusiness, GraduationCap, History, TrendingUp } from "lucide-react";
+import type { WorkplaceArrival } from "@/game/career-workplace-arrival";
 import { CareerPanel } from "@/components/game/CareerPanel";
 import { Button } from "@/components/ui/button";
 import { q, formatNaira } from "@/lib/game";
@@ -22,9 +23,11 @@ const tabs = [
 export function CareerLifeApp({
   opportunities,
   phone = false,
+  workplaceArrival,
 }: {
   opportunities: ReactNode;
   phone?: boolean;
+  workplaceArrival?: WorkplaceArrival | undefined;
 }) {
   const visibleTabs = phone ? tabs.filter((item) => item.name !== "Learning") : tabs;
   const notice = phone
@@ -159,7 +162,7 @@ export function CareerLifeApp({
               )}
             </>
           )}
-          {tab === "Overview" && <CareerPanel mode="current" />}
+          {tab === "Overview" && <CareerPanel mode="current" workplaceArrival={workplaceArrival} />}
           {tab === "Work history" && (
             <section className="learning-records" aria-label="Career timeline">
               <h2>Activity & pay</h2>

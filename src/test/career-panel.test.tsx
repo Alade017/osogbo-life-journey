@@ -13,6 +13,7 @@ let employment: {
 let shifts: unknown[] = [];
 let skillLevel = 0;
 let workplaceAvailable = true;
+let physicalWorkplace = false;
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="/jobs">{children}</a>,
@@ -62,7 +63,7 @@ vi.mock("@tanstack/react-query", () => ({
       case "myJobs":
         return { data: employment };
       case "locations":
-        return { data: workplaceAvailable ? [{ id: "cedar", slug: "cedar-bank", name: "Cedar Bank" }] : [] };
+        return { data: workplaceAvailable ? [{ id: "cedar", slug: "cedar-bank", name: "Cedar Bank", ...(physicalWorkplace ? { map_x: 50, map_y: 50, is_active: true, map_category: "commercial" } : {}) }] : [] };
       case "playerSkills":
         return { data: [{ skill_slug: "financial_literacy", level: skillLevel }] };
       case "careerCatalog":
@@ -121,6 +122,7 @@ describe("career panel", () => {
     shifts = [];
     skillLevel = 0;
     workplaceAvailable = true;
+    physicalWorkplace = false;
     mutate.mockClear();
   });
   it("shows a bank career listing and applies through the existing job action", () => {
@@ -148,6 +150,17 @@ describe("career panel", () => {
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(mutate).not.toHaveBeenCalled();
+  });
+  it("requires the matching physical workplace entrance before starting a shift", () => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    physicalWorkplace = true;
+    const view = render(<CareerPanel />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Walk to workplace entrance" })).toHaveAttribute("href", "/neighborhood?workplace=cedar-bank");
+    view.rerender(<CareerPanel workplaceArrival={{ locationId: "other", atEntrance: true }} />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeDisabled();
+    view.rerender(<CareerPanel workplaceArrival={{ locationId: "cedar", atEntrance: true }} />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeEnabled();
   });
   it("shows server shift progress without offering early payment", () => {
     employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
