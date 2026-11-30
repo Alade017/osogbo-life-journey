@@ -15,6 +15,12 @@ type Offer = NonNullable<
   Awaited<ReturnType<NonNullable<ReturnType<typeof q.shopItems>["queryFn"]>>>
 >[number];
 type Purchase = { shopItemId: string; quantity: number; requestId: string };
+/** A shopkeeper quote from haggle_shop_item. A 0% quote means the shopkeeper refused. */
+type HaggleQuote = { discountPct: number; unitPrice: number; expiresAt: number };
+
+function clockTime(ms: number) {
+  return new Date(ms).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
+}
 
 const subscribeOnline = (notify: () => void) => onlineManager.subscribe(notify);
 const readOnline = () => onlineManager.isOnline();
@@ -32,12 +38,18 @@ function ProductCard({
   checkingHours,
   pending,
   busy,
+  quote,
+  haggling,
   onBuy,
+  onHaggle,
 }: {
   offer: Offer;
   owned: number | undefined;
   cash: number | undefined;
   open: boolean;
+  quote: HaggleQuote | undefined;
+  haggling: boolean;
+  onHaggle: (id: string) => void;
   checkingHours: boolean;
   pending: boolean;
   busy: boolean;
@@ -52,8 +64,10 @@ function ProductCard({
   const max = Math.min(99, capacity, item.stackable ? item.max_stack : 1, offer.stock ?? 99);
   const quantity = draft === undefined ? minimum : Number(draft);
   const canChoose = max >= minimum && (max > minimum || quantity !== minimum);
-  const price = offer.buy_price ?? item.buy_price ?? 0;
-  const quote = purchaseTotal(price, quantity, cash ?? 0);
+  const listPrice = offer.buy_price ?? item.buy_price ?? 0;
+  const liveQuote = quote && quote.expiresAt > Date.now() ? quote : null;
+  const price = liveQuote && liveQuote.discountPct > 0 ? liveQuote.unitPrice : listPrice;
+  const total = purchaseTotal(price, quantity, cash ?? 0);
   const issue = !open
     ? checkingHours && shop.is_open
       ? "Shop hours haven’t loaded."
@@ -74,7 +88,7 @@ function ProductCard({
                 ? minimum === max
                   ? `Choose ${minimum}.`
                   : `Choose a whole quantity from ${minimum} to ${max}.`
-                : quote.error;
+                : total.error;
   const art = getItemArt(item.slug);
   const step = (direction: number) => {
     const current = Number.isSafeInteger(quantity) ? quantity : minimum;
@@ -98,7 +112,33 @@ function ProductCard({
           )}
         </div>
       </div>
-      <p className="mt-3 text-sm font-semibold">{formatNaira(price)} each</p>
+      <p className="mt-3 text-sm font-semibold">
+        {formatNaira(price)} each
+        {liveQuote && liveQuote.discountPct > 0 && (
+          <span className="ml-2 text-xs font-normal text-muted-foreground line-through">
+            {formatNaira(listPrice)}
+          </span>
+        )}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {liveQuote ? (
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {liveQuote.discountPct > 0
+              ? `Shopkeeper agreed ${liveQuote.discountPct}% off until ${clockTime(liveQuote.expiresAt)}.`
+              : `Shopkeeper won't budge until ${clockTime(liveQuote.expiresAt)}.`}
+          </p>
+        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!open || busy || haggling || !!liveQuote}
+          aria-label={`Haggle for ${item.name}`}
+          onClick={() => onHaggle(offer.id)}
+        >
+          {haggling ? "Haggling…" : liveQuote ? "Quote agreed" : "Haggle"}
+        </Button>
+      </div>
       <p className="mt-0.5 text-xs text-muted-foreground">
         {offer.stock === null ? "Available" : `${offer.stock} in stock`}
         {minimum > 1 ? ` · Minimum ${minimum}` : ""}
@@ -148,7 +188,7 @@ function ProductCard({
         )}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <span className="text-sm tabular-nums">
-            Total <strong>{quote.total ? formatNaira(quote.total) : "—"}</strong>
+            Total <strong>{total.total ? formatNaira(total.total) : "—"}</strong>
           </span>
           <Button
             type="button"
@@ -240,6 +280,34 @@ export function ShopCatalogue({
   const purchase = useGameAction(rpc.purchaseShopItem, {
     onSuccess: () => toast.success("Purchase complete. Check your inventory."),
   });
+  const haggle = useGameAction(rpc.haggleShopItem);
+  const [quotes, setQuotes] = useState<Record<string, HaggleQuote>>({});
+  const [hagglingId, setHagglingId] = useState<string | null>(null);
+  const requestHaggle = async (id: string) => {
+    if (hagglingId || !readOnline()) return;
+    setHagglingId(id);
+    setTransactionError("");
+    try {
+      const result = (await haggle.mutateAsync({
+        shopItemId: id,
+        requestId: crypto.randomUUID(),
+      })) as { discount_pct: number; unit_price: number; expires_at: string };
+      setQuotes((current) => ({
+        ...current,
+        [id]: {
+          discountPct: result.discount_pct,
+          unitPrice: result.unit_price,
+          expiresAt: Date.parse(result.expires_at),
+        },
+      }));
+    } catch (error) {
+      setTransactionError(
+        error instanceof Error ? error.message : "The shopkeeper would not talk right now.",
+      );
+    } finally {
+      setHagglingId(null);
+    }
+  };
   const sale = useGameAction(rpc.sellInventoryItem, {
     onSuccess: () => toast.success("Item sold. Cash added to your wallet."),
   });
@@ -400,13 +468,24 @@ export function ShopCatalogue({
                 checkingHours={hour === undefined}
                 busy={!online || pendingId !== null}
                 pending={pendingId === offer.id}
+                quote={quotes[offer.id]}
+                haggling={hagglingId === offer.id}
+                onHaggle={(id) => void requestHaggle(id)}
                 onBuy={(id, quantity) => {
                   const input: Purchase = {
                     shopItemId: id,
                     quantity,
                     requestId: crypto.randomUUID(),
                   };
-                  void transact(id, () => purchase.mutateAsync(input));
+                  void transact(id, async () => {
+                    await purchase.mutateAsync(input);
+                    // The server spends the quote with the purchase; drop it from the UI too.
+                    setQuotes((current) => {
+                      const next = { ...current };
+                      delete next[id];
+                      return next;
+                    });
+                  });
                 }}
               />
             ))}

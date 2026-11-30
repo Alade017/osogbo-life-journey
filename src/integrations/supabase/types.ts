@@ -7210,6 +7210,13 @@ export type Database = {
         };
         Returns: Json;
       };
+      haggle_shop_item: {
+        Args: {
+          p_request_id: string;
+          p_shop_item_id: string;
+        };
+        Returns: Json;
+      };
       purchase_shop_item: {
         Args: {
           p_quantity: number;
