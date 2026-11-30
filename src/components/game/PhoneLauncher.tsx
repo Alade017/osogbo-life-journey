@@ -1,4 +1,5 @@
 import { gameWorldHref, type PhoneHudTarget } from "@/lib/game-hud-search";
+import { OPEN_PHONE_NOTIFICATIONS_EVENT } from "@/components/game/phone-notifications-request";
 import { useMissionClaim } from "@/hooks/use-mission-claim";
 import { useMissions } from "@/hooks/use-missions";
 import {
@@ -302,7 +303,8 @@ export function PhoneLauncher({
   const onFrontPage = launcherPage === 0;
   const searchRowRef = useRef<HTMLDivElement>(null);
   const searchRowHeight = useRef(0);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  // The notifications screen replaces the home screen; it never opens inside an app.
+  const [notificationsView, setNotificationsView] = useState(false);
   useLayoutEffect(() => {
     const area = launcherScrollRef.current;
     if (!area || typeof ResizeObserver === "undefined") return;
@@ -374,6 +376,27 @@ export function PhoneLauncher({
         ...(requestedSearch ? { search: requestedSearch } : {}),
       });
   }, [dialogOpen, requestedApp, requestedSearch]);
+
+  // Any bell in the game opens the phone on its home screen with the notifications showing.
+  // An app that is open is closed first, so notifications never appear inside an app.
+  useEffect(() => {
+    const showNotifications = () => {
+      setNotificationsView(true);
+      if (navigation.app !== null) {
+        dispatchNavigation({ type: "home" });
+        onNavigationChange?.({ app: null });
+      }
+    };
+    window.addEventListener(OPEN_PHONE_NOTIFICATIONS_EVENT, showNotifications);
+    return () => window.removeEventListener(OPEN_PHONE_NOTIFICATIONS_EVENT, showNotifications);
+  }, [navigation.app, onNavigationChange]);
+
+  // Closing the phone returns it to the app grid the next time it opens.
+  const wasDialogOpen = useRef(dialogOpen);
+  useEffect(() => {
+    if (wasDialogOpen.current && !dialogOpen) setNotificationsView(false);
+    wasDialogOpen.current = dialogOpen;
+  }, [dialogOpen]);
   const launcherApps: readonly PhoneAppDefinition[] = shortcutEditor
     ? [{ label: "Shortcuts", icon: SlidersHorizontal, tone: "phone-app-muted" }, ...PHONE_APPS]
     : PHONE_APPS;
@@ -770,7 +793,10 @@ export function PhoneLauncher({
           className="phone-launcher-home"
           style={{ display: navigation.app === null ? undefined : "none" }}
         >
-          <div className="phone-home-head">
+          <div
+            className="phone-home-head"
+            style={notificationsView ? { display: "none" } : undefined}
+          >
             <div className="phone-home-clock">
               <strong>{phoneTime}</strong>
               <span>{homeDate}</span>
@@ -779,8 +805,7 @@ export function PhoneLauncher({
               type="button"
               className="phone-notification-button"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
-              aria-expanded={notificationsOpen}
-              onClick={() => setNotificationsOpen((open) => !open)}
+              onClick={() => setNotificationsView(true)}
             >
               <Bell size={20} aria-hidden="true" />
               {unreadCount > 0 && (
@@ -788,60 +813,60 @@ export function PhoneLauncher({
               )}
             </button>
           </div>
-          {notificationsOpen && (
-            <button
-              type="button"
-              className="phone-notifications-backdrop"
-              aria-label="Dismiss notifications"
-              onClick={() => setNotificationsOpen(false)}
-            />
-          )}
-          {notificationsOpen && (
-            <div
-              className="phone-notifications-popup"
-              role="dialog"
-              aria-label="Town notifications"
-            >
-              <div className="notifications-head">
-                <h4 className="notifications-heading">Town Notifications</h4>
+          {notificationsView && (
+            <section className="phone-notifications-screen" aria-label="Notifications">
+              <div className="phone-notifications-top">
+                <h4>Notifications</h4>
                 <button
                   type="button"
                   className="phone-notifications-close"
                   aria-label="Close notifications"
-                  onClick={() => setNotificationsOpen(false)}
+                  onClick={() => setNotificationsView(false)}
                 >
                   <X size={17} aria-hidden="true" />
                 </button>
               </div>
+              <p className="phone-notifications-sub">
+                {unreadCount ? `${unreadCount} unread` : "All caught up"}
+              </p>
               <button
                 type="button"
+                className="phone-notifications-readall"
+                disabled={unreadCount === 0 || markRead.isPending}
                 onClick={() => markRead.mutate()}
-                className="notifications-clear"
               >
-                Mark all read
+                Mark all as read
               </button>
               {notifications && notifications.length > 0 ? (
-                <div className="notifications-list">
+                <ul className="phone-notifications-list">
                   {notifications.map((n) => (
-                    <div key={n.id} className="notifications-item">
-                      <strong className="notifications-kind">
-                        {n.kind.replace(/_/g, " ").toUpperCase()}
-                      </strong>
-                      <p className="notifications-body">
-                        {n.body ?? "Notification update from Osogbo."}
-                      </p>
-                    </div>
+                    <li
+                      key={n.id}
+                      className="phone-notifications-item"
+                      data-unread={!n.read_at || undefined}
+                    >
+                      <strong>{n.title || n.kind.replace(/_/g, " ")}</strong>
+                      <p>{n.body ?? "Notification update from Osogbo."}</p>
+                      <time dateTime={n.created_at}>
+                        {new Date(n.created_at).toLocaleString("en-NG", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                    </li>
                   ))}
-                </div>
+                </ul>
               ) : (
-                <p className="notifications-state">No notifications yet.</p>
+                <p className="phone-notifications-empty">No notifications yet.</p>
               )}
-            </div>
+            </section>
           )}
           <div
             ref={searchRowRef}
-            aria-hidden={onFrontPage ? undefined : true}
-            style={onFrontPage ? undefined : { display: "none" }}
+            aria-hidden={onFrontPage && !notificationsView ? undefined : true}
+            style={onFrontPage && !notificationsView ? undefined : { display: "none" }}
           >
             <div className="phone-app-search">
               <Search size={17} aria-hidden="true" />
@@ -871,6 +896,7 @@ export function PhoneLauncher({
           <div
             ref={launcherScrollRef}
             className="phone-app-pages"
+            style={notificationsView ? { display: "none" } : undefined}
             aria-label="Phone apps"
             data-compact-launcher={compactLauncher || undefined}
             onScroll={(event) => {
