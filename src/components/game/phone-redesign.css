@@ -2076,9 +2076,19 @@ body:has(.phone-ui-refresh) :is(
 }
 
 /* Notification popup, opened from the bell. It sits over the home screen only. */
+.phone-notifications-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  border: 0;
+  padding: 0;
+  background: rgb(15 23 42 / 30%);
+  cursor: default;
+}
+
 .phone-notifications-popup {
   position: absolute;
-  top: 8.5rem;
+  top: 7.5rem;
   left: 12px;
   right: 12px;
   z-index: 30;

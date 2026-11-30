@@ -725,7 +725,7 @@ export function PhoneLauncher({
     if (appName === "Settings") {
       return (
         <div className="phone-sub-app phone-settings-app">
-          <SettingsPage />
+          <SettingsPage embedded />
         </div>
       );
     }
@@ -788,6 +788,14 @@ export function PhoneLauncher({
               )}
             </button>
           </div>
+          {notificationsOpen && (
+            <button
+              type="button"
+              className="phone-notifications-backdrop"
+              aria-label="Dismiss notifications"
+              onClick={() => setNotificationsOpen(false)}
+            />
+          )}
           {notificationsOpen && (
             <div
               className="phone-notifications-popup"
