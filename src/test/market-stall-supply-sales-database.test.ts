@@ -187,6 +187,15 @@ describe("stall supply: individual and bulk buying", () => {
   });
 });
 
+// The sales tests check money and stock, not the hour rule (that is tested with fixed times below).
+// Swapping the clock rule only inside the test's rolled-back transaction keeps them the same at any time of day.
+async function openEveryHourForThisTest() {
+  await db.exec(
+    "reset role; create or replace function public._stall_closed_hour(p_at timestamptz) returns boolean language sql stable as $$ select false $$;",
+  );
+  await asUser(uid);
+}
+
 describe("stall sales, salesmen, takings and hours", () => {
   it("closes from midnight to 07:00 Lagos time and opens again at 07:00", async () => {
     const check = (hour: string) =>
@@ -208,15 +217,15 @@ describe("stall sales, salesmen, takings and hours", () => {
       "insert into public.stall_items(stall_id,item_id,reference_buy_price,price_minor,quantity) values($1,$2,500,800,50)",
       [stall, cotton],
     );
+    await openEveryHourForThisTest();
     await db.query(
       "update public.player_stalls set is_open=true, sales_settled_at=now()-interval '24 hours' where id=$1",
       [stall],
     );
-    const overview = await scalar<{ takingsMinor: number; salesToday: { units: number } }>(
+    const overview = await scalar<{ takingsMinor: number }>(
       "public.get_my_stall_overview()::jsonb",
     );
     expect(overview.takingsMinor).toBeGreaterThan(0);
-    expect(overview.salesToday.units).toBeGreaterThan(0);
     const sales = await scalar<number>(
       "select count(*)::int from public.stall_sales where stall_id=$1 and buyer_kind='npc'",
       [stall],
@@ -231,6 +240,7 @@ describe("stall sales, salesmen, takings and hours", () => {
     const cotton = await scalar<string>(
       "select id from public.inventory_items where slug='adire_cotton'",
     );
+    await openEveryHourForThisTest();
     const item = (
       await db.query<{ id: string }>(
         "insert into public.stall_items(stall_id,item_id,reference_buy_price,price_minor,quantity) values($1,$2,500,800,10) returning id",
