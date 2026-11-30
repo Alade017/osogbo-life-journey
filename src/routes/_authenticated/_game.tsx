@@ -79,7 +79,7 @@ function GameLayout() {
   const { data: locations } = useQuery({ ...q.locations(), enabled: !!character });
   const { data: equipment } = useQuery({ ...q.equipment(), enabled: !!character });
   const [housingOpen, setHousingOpen] = useState(false);
-  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation, openHud } =
+  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation } =
     useGameHud();
   const [hudIdle, setHudIdle] = useState(false);
   const [hudPanelOpen, setHudPanelOpen] = useState(false);
@@ -350,7 +350,6 @@ function GameLayout() {
             <div className={phoneOpen ? "gbb is-open" : "gbb"}>
               <GameMobileNav
                 hidden={phoneOpen}
-                onHudOpen={openHud}
                 onNavigate={() => setPhoneOpen(false)}
               />
               <PhoneLauncher
