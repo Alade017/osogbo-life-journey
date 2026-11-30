@@ -2075,117 +2075,6 @@ body:has(.phone-ui-refresh) :is(
   font-weight: 700;
 }
 
-/* Notifications screen, opened from any bell. It replaces the home screen's apps. */
-.phone-screen-home .phone-notifications-screen {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 8px 16px 16px;
-  color: #0f172a;
-}
-
-.phone-notifications-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.phone-notifications-top h4 {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.phone-notifications-sub {
-  margin: 0;
-  color: #475569;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.phone-notifications-readall {
-  align-self: flex-start;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 9999px;
-  background: #0f172a;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.phone-notifications-readall:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.phone-notifications-close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 9999px;
-  background: #e2e8f0;
-  color: #0f172a;
-  cursor: pointer;
-}
-
-.phone-notifications-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.phone-notifications-item {
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  border: 1px solid rgb(15 23 42 / 10%);
-  border-radius: 16px;
-  background: #ffffff;
-}
-
-.phone-notifications-item[data-unread] {
-  border-color: rgb(180 83 9 / 35%);
-  background: #fff7ed;
-}
-
-.phone-notifications-item strong {
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.phone-notifications-item p {
-  margin: 0;
-  color: #334155;
-  font-size: 0.84rem;
-  line-height: 1.35;
-}
-
-.phone-notifications-item time {
-  color: #64748b;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.phone-notifications-empty {
-  margin: 24px 0 0;
-  color: #64748b;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
 /* The app grid never scrolls vertically: apps that do not fit move to the next page. */
 .phone-screen-home .phone-app-pages {
   overflow-y: hidden;
@@ -2195,4 +2084,73 @@ body:has(.phone-ui-refresh) :is(
 .phone-settings-app {
   overflow-y: auto;
   padding: 12px;
+}
+
+/* Settings inside the phone: one column of sections, whatever the viewport width. */
+.phone-settings-app .sx-page {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+/* Standard switch: grey track when off, royal blue when on, white thumb inside the track. */
+.phone-settings-app [role="switch"] {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  flex: 0 0 auto;
+  width: 46px;
+  min-width: 46px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.phone-settings-app [role="switch"][data-state="checked"] {
+  background: var(--brand-royal, #0755ad);
+}
+
+.phone-settings-app [role="switch"] > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  transform: translateX(0);
+  transition: transform 160ms ease;
+}
+
+.phone-settings-app [role="switch"][data-state="checked"] > span {
+  transform: translateX(18px);
+}
+
+.phone-settings-app [role="switch"]:focus-visible {
+  outline: 2px solid var(--ring, #0755ad);
+  outline-offset: 2px;
+}
+
+.phone-settings-app [role="switch"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-settings-app [role="switch"],
+  .phone-settings-app [role="switch"] > span {
+    transition: none;
+  }
 }

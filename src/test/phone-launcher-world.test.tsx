@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
-import { OPEN_PHONE_NOTIFICATIONS_EVENT } from "@/components/game/phone-notifications-request";
+import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 const state = vi.hoisted(() => ({ navigate: vi.fn(), href: "/jobs" }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => state.navigate,
@@ -290,22 +290,18 @@ it("opens the Camera app from the launcher and from the global shortcut event", 
   expect(await screen.findByText("Camera app content")).toBeVisible();
 });
 
-it("opens the bell as a notifications screen on the home screen, not inside an app", async () => {
-  render(<PhoneLauncher />);
+it("opens the bell's notifications popup over the screen, outside the phone", async () => {
+  render(
+    <>
+      <PhoneLauncher />
+      <NotificationsPopup />
+    </>,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open Settings" }));
-  await waitFor(() => expect(document.querySelector(".phone-app-view")).not.toBeNull());
-
-  act(() => {
-    window.dispatchEvent(new Event(OPEN_PHONE_NOTIFICATIONS_EVENT));
-  });
-  expect(document.querySelector(".phone-app-view")).toBeNull();
-  const screenRegion = screen.getByRole("region", { name: "Notifications" });
-  expect(screenRegion).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Mark all as read" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Open Notifications" })).not.toBeInTheDocument();
-
+  fireEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+  expect(screen.getByRole("dialog", { name: "Notifications" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Close notifications" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Notifications/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Close notifications" }));
-  expect(screen.queryByRole("region", { name: "Notifications" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /^Notifications/ })).toBeInTheDocument();
+  expect(screen.queryByRole("dialog", { name: "Notifications" })).not.toBeInTheDocument();
 });

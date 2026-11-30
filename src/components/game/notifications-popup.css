@@ -1,0 +1,143 @@
+/* Notifications popup: floats over the game screen, never inside the phone. */
+.notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  border: 0;
+  padding: 0;
+  background: rgb(15 23 42 / 35%);
+  cursor: default;
+}
+
+.notif-popup {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 40vh;
+  min-height: 30vh;
+  max-height: 50vh;
+  padding: 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 24px 48px -20px rgb(15 35 65 / 45%);
+}
+
+.notif-head {
+  padding-right: 56px;
+}
+
+.notif-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.notif-head p {
+  margin: 2px 0 0;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.notif-readall {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-readall:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notif-list {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px 2px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notif-item {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid rgb(15 23 42 / 10%);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.notif-item[data-unread] {
+  border-color: rgb(180 83 9 / 35%);
+  background: #fff7ed;
+}
+
+.notif-item strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.notif-item p {
+  margin: 0;
+  color: #334155;
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+
+.notif-item time {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.notif-empty {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.notif-cancel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 202;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 6px 14px -6px rgb(15 35 65 / 40%);
+  cursor: pointer;
+}
+
+.notif-backdrop:focus-visible,
+.notif-cancel:focus-visible,
+.notif-readall:focus-visible {
+  outline: 2px solid #0755ad;
+  outline-offset: 2px;
+}

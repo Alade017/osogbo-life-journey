@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, MapPin, Wallet } from "lucide-react";
 import { formatNaira } from "@/lib/game";
-import { useGameHud } from "@/hooks/use-game-hud";
-import { requestPhoneNotifications } from "@/components/game/phone-notifications-request";
+import {
+  openNotificationsPopup,
+  useNotificationsPopup,
+} from "@/components/game/notifications-popup-store";
 import type { PlayerState } from "@/lib/player-state";
 import { LivingCostsSummary } from "@/components/game/LivingCostsSummary";
 import "@/components/game/home-dashboard-view.css";
@@ -19,7 +21,7 @@ export function HomeDashboard({
   unread: number;
   children: ReactNode;
 }) {
-  const { setPhoneOpen } = useGameHud();
+  const notificationsPopup = useNotificationsPopup();
   return (
     <section className="home-dashboard" aria-label="Player dashboard">
       <div className="hd-stage">
@@ -39,10 +41,8 @@ export function HomeDashboard({
               className="hd-icon-button"
               aria-label={`Notifications, ${unread} unread`}
               title="Notifications"
-              onClick={() => {
-                setPhoneOpen(true);
-                requestPhoneNotifications();
-              }}
+              style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
+              onClick={(event) => openNotificationsPopup(event.currentTarget)}
             >
               <Bell className="h-4.5 w-4.5" aria-hidden="true" />
               {unread > 0 && (

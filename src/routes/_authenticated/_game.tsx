@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
+import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { Smartphone } from "lucide-react";
 import { useGameViewport } from "@/hooks/use-game-viewport";
@@ -60,7 +61,9 @@ function GameLayout() {
   const homeHud = (pathname === "/home" || pathname === "/house") && !visitingFriend;
   const outsideHud =
     !visitingFriend &&
-    (pathname.startsWith("/location/") || pathname.startsWith("/bank/") || pathname === "/neighborhood");
+    (pathname.startsWith("/location/") ||
+      pathname.startsWith("/bank/") ||
+      pathname === "/neighborhood");
   const qc = useQueryClient();
   const {
     data: character,
@@ -76,14 +79,8 @@ function GameLayout() {
   const { data: locations } = useQuery({ ...q.locations(), enabled: !!character });
   const { data: equipment } = useQuery({ ...q.equipment(), enabled: !!character });
   const [housingOpen, setHousingOpen] = useState(false);
-  const {
-    phoneOpen,
-    inventoryOpen,
-    phoneRequest,
-    setPhoneOpen,
-    onPhoneNavigation,
-    openHud,
-  } = useGameHud();
+  const { phoneOpen, inventoryOpen, phoneRequest, setPhoneOpen, onPhoneNavigation, openHud } =
+    useGameHud();
   const [hudIdle, setHudIdle] = useState(false);
   const [hudPanelOpen, setHudPanelOpen] = useState(false);
   const [housingRequested, setHousingRequested] = useState(false);
@@ -341,7 +338,11 @@ function GameLayout() {
             </div>
 
             {(homeHud || outsideHud) && (
-              <HomePlayerStatus key={player.id} player={player} variant={homeHud ? "home" : "outside"} />
+              <HomePlayerStatus
+                key={player.id}
+                player={player}
+                variant={homeHud ? "home" : "outside"}
+              />
             )}
 
             <GameCameraShortcut />
@@ -361,13 +362,12 @@ function GameLayout() {
                 onOpenChange={setPhoneOpen}
                 dock={
                   <div className="gbb">
-                    <GameMobileNav
-                      onNavigate={() => setPhoneOpen(false)}
-                    />
+                    <GameMobileNav onNavigate={() => setPhoneOpen(false)} />
                   </div>
                 }
               />
             </div>
+            <NotificationsPopup />
             <HousingChooser
               open={housingOpen}
               pending={housingPending || (housingRequested && housingSource === "profile")}
