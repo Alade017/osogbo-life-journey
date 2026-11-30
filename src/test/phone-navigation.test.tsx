@@ -143,3 +143,16 @@ it("reserves all world paths and launcher aliases for full-page rendering", () =
   expect(fullPageWorldApp("Neighborhood")).toBe("/neighborhood");
   expect(fullPageWorldApp("Messages")).toBeUndefined();
 });
+
+it("routes a workplace link out of Career Life instead of opening a fallback phone app", () => {
+  const openApp = vi.fn();
+  const openWorld = vi.fn();
+  render(
+    <div onClickCapture={(event) => handlePhoneLinkClick(event, openApp, openWorld)}>
+      <a href="/location/cedar-bank">Travel to workplace</a>
+    </div>,
+  );
+  fireEvent.click(screen.getByRole("link", { name: "Travel to workplace" }));
+  expect(openWorld).toHaveBeenCalledExactlyOnceWith("/location/cedar-bank");
+  expect(openApp).not.toHaveBeenCalled();
+});

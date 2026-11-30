@@ -18,7 +18,7 @@ import { Chip } from "@/components/game/ui";
 import { CardListSkeleton } from "@/components/game/loading-skeletons";
 import { cn } from "@/lib/utils";
 import { JOB_CATEGORIES, JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/job-activity-model";
-import { checkJobEligibility, filterJobListings, jobWorkplaceStatus } from "@/lib/job-board-service";
+import { checkJobEligibility, filterJobListings, jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
 import { formatGameTime } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { CareerPanel } from "@/components/game/CareerPanel";
@@ -55,7 +55,8 @@ export function PhoneJobList() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const { data: jobs, isLoading, isError, refetch } = useQuery(q.jobs());
-  const { data: locations } = useQuery(q.locations());
+  const locationQuery = useQuery(q.locations());
+  const { data: locations } = locationQuery;
   if (isError)
     return (
       <div className="phone-job-state" role="alert">
@@ -74,6 +75,8 @@ export function PhoneJobList() {
       [job.name, job.description, location?.name].some((value) => value?.toLowerCase().includes(query));
   });
   return (
+    <>
+    <CareerPanel mode="opportunities" />
     <section className="phone-job-list" aria-label="Available jobs">
       <div className="phone-job-list-heading">
         <h2>Available jobs</h2>
@@ -107,15 +110,16 @@ export function PhoneJobList() {
                   {location && <small>{location.name}</small>}
                 </span>
                 <strong className="phone-job-pay">{formatNaira(job.salary)}</strong>
-                {location ? (
+                {location && !locationQuery.isError ? (
                   <Link className="phone-job-workplace" to="/location/$slug" params={{ slug: location.slug }} aria-label={`View workplace for ${job.name}`}>View workplace</Link>
-                ) : <small className="phone-job-location-state">Workplace unavailable</small>}
+                ) : <small className="phone-job-location-state">{job.location_id ? workplaceStatusMessage(jobWorkplaceStatus(job.location_id, undefined, locations, locationQuery)) : "City-wide role"}</small>}
               </li>
             );
           })}
         </ul>
       )}
     </section>
+    </>
   );
 }
 
@@ -124,7 +128,7 @@ function JobBoardPage() {
   const now = useNow();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [workSessionOpen, setWorkSessionOpen] = useState(false);
+  const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
   const { data: c } = useQuery(q.character());
   const {
     data: jobs,
@@ -134,7 +138,8 @@ function JobBoardPage() {
     refetch: retryJobs,
   } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
-  const { data: locations } = useQuery(q.locations());
+  const locationQuery = useQuery(q.locations());
+  const { data: locations } = locationQuery;
   const { data: places } = useQuery(q.places());
   const { data: courses } = useQuery(q.educationCourses());
   const { data: myCourses } = useQuery(q.myCourses());
@@ -147,7 +152,7 @@ function JobBoardPage() {
   });
   const work = useGameAction(rpc.performJob, {
     onSuccess: (r) => {
-      setWorkSessionOpen(false);
+      setConfirmedJobId(null);
       toast.success(
         `Shift done! +${formatNaira(r.earned)} · +${r.xp} XP · ${r.duration_minutes} min · ${formatGameTime(r.game_time)}`,
       );
@@ -201,7 +206,7 @@ function JobBoardPage() {
     current.times_performed >= shiftsForPromotion &&
     (careerSkill?.level ?? 0) >= skillLevelForPromotion;
   const currentJobLocation = locations?.find((location) => location.id === currentJob?.location_id);
-  const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations);
+  const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations, locationQuery);
   const canWorkHere = workplaceStatus === "here" || workplaceStatus === "city-wide";
   const currentRequirement = currentJob?.required_course_slug
     ? courses?.find((course) => course.slug === currentJob.required_course_slug)
@@ -239,6 +244,11 @@ function JobBoardPage() {
     !!currentJob && canWorkHere && shiftOpen && currentQualified && !cooling &&
     !work.isPending && c.energy >= currentJob.energy_cost;
 
+  const workSessionOpen = canStartShift && confirmedJobId === currentJob?.id;
+  if (confirmedJobId !== null && !workSessionOpen && !work.isPending) {
+    setConfirmedJobId(null);
+  }
+
   return (
     <div className="jobs-page">
       <header className="jobs-heading">
@@ -259,7 +269,7 @@ function JobBoardPage() {
       <CareerPanel mode="opportunities" />
 
       {currentJob && (
-        <Dialog open={workSessionOpen} onOpenChange={setWorkSessionOpen}>
+        <Dialog open={workSessionOpen} onOpenChange={(open) => { if (!open) setConfirmedJobId(null); }}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Start your shift</DialogTitle>
@@ -295,13 +305,13 @@ function JobBoardPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="plain" onClick={() => setWorkSessionOpen(false)}>
+              <Button variant="plain" onClick={() => setConfirmedJobId(null)}>
                 Cancel
               </Button>
               <Button
-                disabled={!canStartShift}
+                disabled={!workSessionOpen}
                 onClick={() => {
-                  if (canStartShift) work.mutate({ requestId: crypto.randomUUID() });
+                  if (workSessionOpen) work.mutate({ requestId: crypto.randomUUID() });
                 }}
               >
                 {work.isPending ? "Completing shift…" : "Confirm and work"}
@@ -322,8 +332,8 @@ function JobBoardPage() {
               {currentJob.shift_end_hour}:00
             </p>
           </div>
-          {workplaceStatus === "unavailable" ? (
-            <p role="status" className="text-sm text-muted-foreground">Workplace location unavailable.</p>
+          {!canWorkHere && workplaceStatus !== "away" ? (
+            <p role="status" className="text-sm text-muted-foreground">{workplaceStatusMessage(workplaceStatus)}</p>
           ) : !canWorkHere && currentJobLocation ? (
             <Button asChild variant="default" size="lg">
               <Link to="/location/$slug" params={{ slug: currentJobLocation.slug }}>
@@ -337,7 +347,7 @@ function JobBoardPage() {
               className="jobs-start-button"
               disabled={!canStartShift}
               onClick={() => {
-                if (canStartShift) setWorkSessionOpen(true);
+                if (canStartShift) setConfirmedJobId(currentJob.id);
               }}
             >
               {!shiftOpen ? (
@@ -440,7 +450,7 @@ function JobBoardPage() {
               !!myCourses?.some((course) => course.course_id === requiredCourse?.id);
             const jobLocation = locations?.find((location) => location.id === j.location_id);
             const workplace = places?.find((place) => place.id === j.place_id);
-            const applicationWorkplace = jobWorkplaceStatus(j.location_id, c.current_location_id, locations);
+            const applicationWorkplace = jobWorkplaceStatus(j.location_id, c.current_location_id, locations, locationQuery);
             const isAtLocation = applicationWorkplace === "here" || applicationWorkplace === "city-wide";
             const eligibility = checkJobEligibility(
               j,
@@ -538,8 +548,8 @@ function JobBoardPage() {
                   )}
                 </div>
                 {!isCurrent &&
-                  (applicationWorkplace === "unavailable" ? (
-                    <p role="status" className="mt-4 text-sm text-muted-foreground">Workplace location unavailable.</p>
+                  (!isAtLocation && applicationWorkplace !== "away" ? (
+                    <p role="status" className="mt-4 text-sm text-muted-foreground">{workplaceStatusMessage(applicationWorkplace)}</p>
                   ) : !isAtLocation && jobLocation ? (
                     <Button asChild variant="plain" className="mt-4">
                       <Link to="/location/$slug" params={{ slug: jobLocation.slug }}>

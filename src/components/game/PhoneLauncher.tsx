@@ -464,10 +464,10 @@ export function PhoneLauncher({
 
   const openWorld = useCallback(
     (href: string) => {
-      setPhoneOpen(false);
-      void navigate({ href });
+      if (open === undefined) setPhoneOpen(false);
+      void navigate({ href: gameWorldHref(href) });
     },
-    [navigate, setPhoneOpen],
+    [navigate, open, setPhoneOpen],
   );
 
   useEffect(() => {

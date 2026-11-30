@@ -46,13 +46,14 @@ it.each([
 });
 
 it.each([["Map", "/map"], ["Career Life", "/jobs"]])(
-  "%s links directly without issuing a separate phone-close navigation", (label, route) => {
-  const closePhone = vi.fn();
-  render(<GameMobileNav onNavigate={closePhone} />);
-  const link = screen.getByRole("link", { name: label });
-  expect(link).toHaveAttribute("href", route);
-  fireEvent.click(link);
-  expect(closePhone).not.toHaveBeenCalled();
+  "%s links directly without issuing a separate phone-close navigation",
+  (label, route) => {
+    const closePhone = vi.fn();
+    render(<GameMobileNav onNavigate={closePhone} />);
+    const link = screen.getByRole("link", { name: label });
+    expect(link).toHaveAttribute("href", route);
+    fireEvent.click(link);
+    expect(closePhone).not.toHaveBeenCalled();
   },
 );
 

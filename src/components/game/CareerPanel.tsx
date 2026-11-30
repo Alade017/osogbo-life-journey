@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { BriefcaseBusiness, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { q, rpc, formatNaira, useGameAction } from "@/lib/game";
-import { jobWorkplaceStatus } from "@/lib/job-board-service";
+import { jobWorkplaceStatus, workplaceStatusMessage } from "@/lib/job-board-service";
 import { canPromoteCareer, careerPathForJob, isCareerJob, nextCareerStep } from "@/lib/career-rules";
 import {
   cancelCareerShift,
@@ -27,7 +27,8 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
   const { data: character } = useQuery(q.character());
   const { data: jobs } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
-  const { data: locations } = useQuery(q.locations());
+  const locationQuery = useQuery(q.locations());
+  const { data: locations } = locationQuery;
   const { data: skills } = useQuery(q.playerSkills());
   const catalog = useQuery({
     queryKey: ["careerCatalog"],
@@ -94,9 +95,16 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
   const currentEmployment = myJobs?.find((entry) => entry.is_current);
   const currentJob = jobs.find((entry) => entry.id === currentEmployment?.job_id);
   const activeCareer = currentJob && isCareerJob(currentJob.slug) ? currentJob : null;
-  const currentWorkplaceStatus = jobWorkplaceStatus(activeCareer?.location_id, character.current_location_id, locations);
+  const currentWorkplaceStatus = jobWorkplaceStatus(
+    activeCareer?.location_id, character.current_location_id, locations, locationQuery,
+  );
   const careerJobs = jobs.filter((job) => isCareerJob(job.slug) && job.is_available);
   const activeShift = history.data.find((shift) => shift.status === "active");
+  const shiftWorkplaceStatus = jobWorkplaceStatus(
+    activeShift?.location_id, character.current_location_id, locations, locationQuery,
+  );
+  const destinationId = activeShift?.location_id ?? activeCareer?.location_id;
+  const destinationStatus = activeShift ? shiftWorkplaceStatus : currentWorkplaceStatus;
   const currentPath = activeCareer ? careerPathForJob(activeCareer.slug) : null;
   const rank = catalog.data.ranks.find(
     (item) => item.path_slug === currentPath && item.level === currentEmployment?.career_level,
@@ -213,7 +221,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                 <Button
                   disabled={
                     pending ||
-                    character.current_location_id !== activeShift.location_id ||
+                    shiftWorkplaceStatus !== "here" ||
                     now < new Date(activeShift.next_step_at).getTime()
                   }
                   onClick={() =>
@@ -226,7 +234,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                 <Button
                   disabled={
                     pending ||
-                    character.current_location_id !== activeShift.location_id ||
+                    shiftWorkplaceStatus !== "here" ||
                     now < new Date(activeShift.next_step_at).getTime()
                   }
                   onClick={() => claim.mutate(activeShift.id)}
@@ -234,8 +242,8 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                   {claim.isPending ? "Confirming pay…" : "Finish shift and claim pay"}
                 </Button>
               )}
-              {character.current_location_id !== activeShift.location_id && (
-                <p className="text-sm text-clay">Return to your workplace to continue.</p>
+              {shiftWorkplaceStatus !== "here" && (
+                <p className="text-sm text-clay">{workplaceStatusMessage(shiftWorkplaceStatus)}</p>
               )}
               {now < new Date(activeShift.next_step_at).getTime() && (
                 <p className="text-xs text-muted-foreground">
@@ -258,15 +266,15 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
               {start.isPending ? "Starting…" : "Start career shift"}
             </Button>
           )}
-          {currentWorkplaceStatus !== "here" &&
+          {destinationStatus !== "here" &&
             (() => {
-              const workplace = locations?.find((item) => item.id === activeCareer.location_id);
-              return workplace ? (
+              const workplace = locations?.find((item) => item.id === destinationId);
+              return destinationStatus === "away" && workplace ? (
                 <Link className="block text-sm font-semibold underline" to="/location/$slug" params={{ slug: workplace.slug }}>
                   Travel to your workplace
                 </Link>
               ) : (
-                <p className="text-sm text-muted-foreground" role="status">Workplace location unavailable.</p>
+                <p className="text-sm text-muted-foreground" role="status">{workplaceStatusMessage(destinationStatus)}</p>
               );
             })()}
         </div>
@@ -281,7 +289,8 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
               (item) => item.path_slug === pathSlug && item.level === 1,
             );
             const location = locations?.find((item) => item.id === job.location_id);
-            const here = jobWorkplaceStatus(job.location_id, character.current_location_id, locations) === "here";
+            const status = jobWorkplaceStatus(job.location_id, character.current_location_id, locations, locationQuery);
+            const here = status === "here";
             const alreadyEmployed = !!activeCareer && activeCareer.id !== job.id;
             return (
               <article
@@ -302,7 +311,7 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                 </p>
                 {activeCareer?.id === job.id ? (
                   <p className="text-sm font-bold">Your current workplace</p>
-                ) : !here && location ? (
+                ) : status === "away" && location ? (
                   <Button asChild variant="plain" className="w-full">
                     <Link to="/location/$slug" params={{ slug: location.slug }}>
                       Travel here to apply
@@ -315,9 +324,9 @@ export function CareerPanel({ mode = "all" }: { mode?: "all" | "current" | "oppo
                     onClick={() => apply.mutate(job.id)}
                   >
                     {!here
-                      ? "Workplace location unavailable"
+                      ? workplaceStatusMessage(status)
                       : alreadyEmployed
-                      ? "Leave current career first"
+                        ? "Leave current career first"
                       : character.level < job.required_level
                         ? `Requires level ${job.required_level}`
                         : apply.isPending

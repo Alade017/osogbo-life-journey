@@ -139,6 +139,16 @@ describe("career panel", () => {
     fireEvent.click(button);
     expect(mutate).not.toHaveBeenCalled();
   });
+  it.each([1, 3])("blocks active shift action %s when workplace data is missing", (stepCount) => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    workplaceAvailable = false;
+    shifts = [{ id: "shift", location_id: "cedar", status: "active", step_count: stepCount, next_step_at: new Date(0).toISOString() }];
+    render(<CareerPanel />);
+    const button = screen.getByRole("button", { name: stepCount === 3 ? "Finish shift and claim pay" : "Complete step 2" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
+  });
   it("shows server shift progress without offering early payment", () => {
     employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
     shifts = [

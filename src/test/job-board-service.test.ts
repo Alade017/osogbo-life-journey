@@ -121,7 +121,8 @@ describe("jobWorkplaceStatus", () => {
     expect(jobWorkplaceStatus(null, "home", undefined)).toBe("city-wide");
   });
   it("fails closed when a configured workplace is missing or still loading", () => {
-    expect(jobWorkplaceStatus("office", "office", undefined)).toBe("unavailable");
+    expect(jobWorkplaceStatus("office", "office", undefined)).toBe("loading");
+    expect(jobWorkplaceStatus("office", "office", locations, { isError: true })).toBe("error");
     expect(jobWorkplaceStatus("office", "home", [])).toBe("unavailable");
   });
   it("distinguishes arrival from travel", () => {
