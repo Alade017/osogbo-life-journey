@@ -1477,7 +1477,7 @@ export function PlayableNeighborhood() {
                     <kbd>E</kbd>
                   </button>
                 )}
-                {nearbyZoneMatch?.zone.category === "market" && (
+                {!anyModalOpen && nearbyZoneMatch?.zone.category === "market" && (
                   <div
                     className="neighborhood-scene-pills"
                     role="group"
