@@ -34,7 +34,6 @@ import { GameMobileNav } from "@/components/game/GameMobileNav";
 
 it.each([
   ["Home", "/home"],
-  ["Map", "/map"],
   ["Career Life", "/jobs"],
 ])("%s keeps its full-page route and closes the phone", (label, route) => {
   const closePhone = vi.fn();
@@ -45,6 +44,15 @@ it.each([
   fireEvent.click(link);
 
   expect(closePhone).toHaveBeenCalledOnce();
+});
+
+it("links directly to the map without issuing a separate phone-close navigation", () => {
+  const closePhone = vi.fn();
+  render(<GameMobileNav onNavigate={closePhone} />);
+  const link = screen.getByRole("link", { name: "Map" });
+  expect(link).toHaveAttribute("href", "/map");
+  fireEvent.click(link);
+  expect(closePhone).not.toHaveBeenCalled();
 });
 
 it("keeps the phone launcher in the same navigation landmark", () => {

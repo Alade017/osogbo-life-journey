@@ -38,9 +38,7 @@ function fixture(initial: string) {
               ? (hud.phoneRequest.app ?? "phone")
               : "closed"}
         </output>
-        <GameMobileNav
-          onNavigate={() => hud.setPhoneOpen(false)}
-        />
+        <GameMobileNav onNavigate={() => hud.setPhoneOpen(false)} />
         <button onClick={() => hud.setPhoneOpen(false)}>Close phone</button>
         <Outlet />
       </>
@@ -94,6 +92,21 @@ it("opens the full city map directly and supports browser Back/Forward", async (
   await screen.findByText("City map world");
   expect(screen.getByTestId("panel")).toHaveTextContent("closed");
 });
+
+it.each(["/house?hud=phone", "/house?hud=map", "/house?hud=inventory"])(
+  "opens the map and clears the previous HUD from %s",
+  async (initial) => {
+    const { router } = fixture(initial);
+    await screen.findByText("Home world remains mounted");
+    fireEvent.click(screen.getByRole("link", { name: "Map" }));
+    await screen.findByText("City map world");
+    expect(screen.getByTestId("href").textContent).toBe("/map");
+    expect(screen.getByTestId("panel")).toHaveTextContent("closed");
+    await act(async () => router.history.back());
+    await screen.findByText("Home world remains mounted");
+    expect(screen.getByTestId("href").textContent).toBe(initial);
+  },
+);
 
 it("supports direct HUD links and still allows legacy full-page navigation", async () => {
   const { router, mounted, departed } = fixture("/house?hud=jobs");
