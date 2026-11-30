@@ -473,8 +473,8 @@ export function PhoneLauncher({
   useEffect(() => {
     if (worldHref === previousHref.current) return;
     previousHref.current = worldHref;
-    if (isFullPageWorldPath(worldHref.split(/[?#]/)[0]!)) setPhoneOpen(false);
-  }, [worldHref, setPhoneOpen]);
+    if (isFullPageWorldPath(worldHref.split(/[?#]/)[0]!) && (open === undefined || (open && href !== worldHref))) setPhoneOpen(false);
+  }, [worldHref, href, open, setPhoneOpen]);
 
   const openApp = useCallback(
     (appName: string, search?: string) => {

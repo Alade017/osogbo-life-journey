@@ -366,6 +366,7 @@ export function CityMapDashboard(
       return;
     }
     if (handledWorkplace.current === requestedWorkplace || travelController.busy || travelController.arrivalConfirmed) return;
+    setWorkplaceNotice("");
     if (offline || locations.isError || availableLandmarks.isError) return;
     if (!locations.data || !availableLandmarks.data) return;
     const destination = locations.data.find((location) => location.slug === requestedWorkplace);

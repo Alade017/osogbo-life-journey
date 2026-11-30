@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { useCareerDeadline } from "@/hooks/use-career-deadline";
 import { toast } from "sonner";
 import { BriefcaseBusiness, Clock, Lock, MapPin, Search, Star, Zap } from "lucide-react";
 import { q, rpc, formatNaira, careerShiftPay, useGameAction } from "@/lib/game";
@@ -33,15 +34,6 @@ export const Route = createFileRoute("/_authenticated/_game/jobs")({
     pageMeta("Career Life", "Your jobs, work history, earnings, and education in Osogbo."),
   component: () => <JobsPage />,
 });
-
-function useNow() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 function fmt(ms: number) {
   const s = Math.ceil(ms / 1000);
@@ -133,7 +125,6 @@ export function PhoneJobList() {
 
 function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?: WorkplaceArrival | undefined; onWorkActivity?: ((working: boolean) => void) | undefined }) {
   const { data: worldTime } = useWorldClock();
-  const now = useNow();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
@@ -189,6 +180,14 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
     );
   }, [jobs, locations, places, search, category]);
 
+  const timedEmployment = myJobs?.find((entry) => entry.is_current);
+  const timedJob = jobs?.find((entry) => entry.id === timedEmployment?.job_id);
+  const deadline = timedJob && timedEmployment?.last_performed_at && !isCareerJob(timedJob.slug)
+    ? Date.parse(timedEmployment.last_performed_at) + timedJob.cooldown_minutes * 60_000 : 0;
+  const now = useCareerDeadline(deadline);
+  const currentJobLocationForApproach = locations?.find((location) => location.id === timedJob?.location_id);
+  const requiresApproach = useMemo(() => requiresWorkplaceApproach(currentJobLocationForApproach), [currentJobLocationForApproach]);
+
   if (jobsError) {
     return (
       <section className="game-panel mx-auto max-w-xl space-y-3 p-6 text-center" role="alert">
@@ -221,7 +220,7 @@ function JobBoardPage({ workplaceArrival, onWorkActivity }: { workplaceArrival?:
   const currentJobLocation = locations?.find((location) => location.id === currentJob?.location_id);
   const workplaceStatus = jobWorkplaceStatus(currentJob?.location_id, c.current_location_id, locations, locationQuery);
   const canWorkHere = workplaceStatus === "here" || workplaceStatus === "city-wide";
-  const readyAtWorkplace = workplaceStatus === "city-wide" || (!c.inside_home_property_id && canUseWorkplaceEntrance(currentJob?.location_id, requiresWorkplaceApproach(currentJobLocation), workplaceArrival));
+  const readyAtWorkplace = workplaceStatus === "city-wide" || (!c.inside_home_property_id && canUseWorkplaceEntrance(currentJob?.location_id, requiresApproach, workplaceArrival));
   const currentRequirement = currentJob?.required_course_slug
     ? courses?.find((course) => course.slug === currentJob.required_course_slug)
     : undefined;
