@@ -30,7 +30,11 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
-import { SUPPORT_CATEGORIES, submitSupportFeedback, type SupportCategory } from "@/lib/support-service";
+import {
+  SUPPORT_CATEGORIES,
+  submitSupportFeedback,
+  type SupportCategory,
+} from "@/lib/support-service";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -102,7 +106,7 @@ function useSavedFlash() {
   return { saved, flash };
 }
 
-export function SettingsPage() {
+export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
   const fieldId = useId();
   const qc = useQueryClient();
   const { data: profile, isPending, isError, error, isFetching, refetch } = useQuery(q.profile());
@@ -200,196 +204,193 @@ export function SettingsPage() {
 
   return (
     <div className="sx-page" data-reduced={profile.reduced_motion ? "true" : "false"}>
-      <div className="sx-page-heading">
-        <p>OSOGBO LIFE · PLAYER PREFERENCES</p>
-        <h1>Settings</h1>
-        <span>Fine-tune your world, display and account.</span>
-      </div>
-
+      {!embedded && (
+        <div className="sx-page-heading">
+          <p>OSOGBO LIFE · PLAYER PREFERENCES</p>
+          <h1>Settings</h1>
+          <span>Fine-tune your world, display and account.</span>
+        </div>
+      )}
 
       <>
-      <Section
-        id="sx-name"
-        icon={UserRound}
-        title="Display name"
-        description="How other players see you around Osogbo."
-      >
-        <form
-          className="sx-field"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!nameError && nameDirty) savePreferences.mutate({ display_name: trimmedName });
-          }}
+        <Section
+          id="sx-name"
+          icon={UserRound}
+          title="Display name"
+          description="How other players see you around Osogbo."
         >
-          <Label htmlFor={`${fieldId}-name`}>Name</Label>
-          <div className="sx-inline">
-            <Input
-              id={`${fieldId}-name`}
-              className="sx-input"
-              autoComplete="nickname"
-              maxLength={NAME_MAX + 10}
-              value={nameDraft}
-              aria-invalid={!!nameError}
-              aria-describedby={`${fieldId}-hint`}
-              onChange={(event) => setNameDraft(event.target.value)}
-            />
-            <Button
-              type="submit"
-              className="sx-btn-primary"
-              disabled={!nameDirty || !!nameError || savePreferences.isPending}
-            >
-              {savePreferences.isPending ? "Saving…" : "Save name"}
-            </Button>
-          </div>
-          <div className="sx-field-foot">
-            <small id={`${fieldId}-hint`} className={nameError ? "sx-error" : "sx-hint"}>
-              {nameError ?? `${trimmedName.length}/${NAME_MAX} characters`}
-            </small>
-            <SavedPill show={saved === "display_name"} />
-          </div>
-        </form>
-      </Section>
-
-      </>
-
-      <>
-      <Section
-        id="sx-sound"
-        icon={Volume2}
-        title="Sound"
-        description="Tune music, game cues and ambient texture independently."
-        footer={<SavedPill show={saved === "music_enabled" || saved === "effects_enabled"} />}
-      >
-        <AudioControls profile={profile} onSave={(patch) => savePreferences.mutate(patch)} />
-      </Section>
-
-      </>
-
-      <>
-      <Section
-        id="sx-tiles"
-        icon={LayoutGrid}
-        title="App tiles"
-        description="Choose how app icons look on your phone. This follows your account to any device."
-        footer={<SavedPill show={saved === "app_tile_style"} />}
-      >
-        <div
-          className="sx-tile-choices"
-          role="radiogroup"
-          aria-label="App tile style"
-          aria-busy={setTileStyle.isPending}
-        >
-          {(["rounded", "circle"] as const).map((style) => {
-            const selected = parseAppTileStyle(profile.app_tile_style) === style;
-            return (
-              <button
-                key={style}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                className="sx-tile-choice"
-                disabled={setTileStyle.isPending}
-                onClick={() => {
-                  if (!selected) setTileStyle.mutate(style);
-                }}
+          <form
+            className="sx-field"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!nameError && nameDirty) savePreferences.mutate({ display_name: trimmedName });
+            }}
+          >
+            <Label htmlFor={`${fieldId}-name`}>Name</Label>
+            <div className="sx-inline">
+              <Input
+                id={`${fieldId}-name`}
+                className="sx-input"
+                autoComplete="nickname"
+                maxLength={NAME_MAX + 10}
+                value={nameDraft}
+                aria-invalid={!!nameError}
+                aria-describedby={`${fieldId}-hint`}
+                onChange={(event) => setNameDraft(event.target.value)}
+              />
+              <Button
+                type="submit"
+                className="sx-btn-primary"
+                disabled={!nameDirty || !!nameError || savePreferences.isPending}
               >
-                <span className={`sx-tile-sample sx-tile-sample-${style}`} aria-hidden="true">
-                  <Sparkles size={16} />
-                </span>
-                <span>{style === "circle" ? "Circle" : "Rounded"}</span>
-                <span className="sx-tile-choice-state" aria-hidden="true">
-                  {selected ? "Selected" : "\u00a0"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {setTileStyle.isPending && (
-          <p className="sx-tile-save-status" role="status">
-            Saving your phone tile preference…
-          </p>
-        )}
-      </Section>
-
-      <Section
-        id="sx-display"
-        icon={Sparkles}
-        title="Display"
-        description="Choose how much the game moves."
-        footer={<SavedPill show={saved === "reduced_motion"} />}
-      >
-        <div className="sx-row">
-          <div className="sx-row-copy">
-            <Label htmlFor={`${fieldId}-motion`} className="sx-row-title">
-              Reduce motion
-            </Label>
-            <p className="sx-row-hint">Turns off bouncing and pop-in animations.</p>
-          </div>
-          <Switch
-            id={`${fieldId}-motion`}
-            checked={profile.reduced_motion}
-            disabled={savePreferences.isPending}
-            onCheckedChange={(value) => savePreferences.mutate({ reduced_motion: value })}
-          />
-        </div>
-        <div className="sx-motion" aria-hidden="true">
-          <span className="sx-motion-dot" />
-        </div>
-      </Section>
-
+                {savePreferences.isPending ? "Saving…" : "Save name"}
+              </Button>
+            </div>
+            <div className="sx-field-foot">
+              <small id={`${fieldId}-hint`} className={nameError ? "sx-error" : "sx-hint"}>
+                {nameError ?? `${trimmedName.length}/${NAME_MAX} characters`}
+              </small>
+              <SavedPill show={saved === "display_name"} />
+            </div>
+          </form>
+        </Section>
       </>
 
       <>
-      <Section
-        id="sx-privacy"
-        icon={Eye}
-        title="Home privacy"
-        description="Decide whether friends can walk through your home."
-        footer={<SavedPill show={saved === "home_visits"} />}
-      >
-        <div className="sx-row">
-          <div className="sx-row-copy">
-            <Label htmlFor={`${fieldId}-visits`} className="sx-row-title">
-              Allow friend visits
-            </Label>
-            <p className="sx-row-hint">Friends can browse your saved layout.</p>
-          </div>
-          <Switch
-            id={`${fieldId}-visits`}
-            checked={friendVisits}
-            disabled={homeVisit.isLoading || homeVisit.isError || setFriendVisits.isPending}
-            onCheckedChange={(allow) => setFriendVisits.mutate(allow)}
-          />
-        </div>
-        {homeVisit.isError && (
-          <p className="sx-error" role="alert">
-            Home visit settings couldn't be loaded.
-          </p>
-        )}
-        <ul className="sx-visibility" aria-label="What friends can and cannot see">
-          <li>
-            <Users aria-hidden="true" /> Friends can see your home layout and furniture.
-          </li>
-          <li>
-            <Lock aria-hidden="true" /> Your needs, location and money stay private.
-          </li>
-        </ul>
-      </Section>
-
+        <Section
+          id="sx-sound"
+          icon={Volume2}
+          title="Sound"
+          description="Tune music, game cues and ambient texture independently."
+          footer={<SavedPill show={saved === "music_enabled" || saved === "effects_enabled"} />}
+        >
+          <AudioControls profile={profile} onSave={(patch) => savePreferences.mutate(patch)} />
+        </Section>
       </>
 
       <>
-      <AccountSection
-        fieldId={fieldId}
-        email={account.email}
-        isGuest={account.isGuest}
-        isUsernameAccount={isUsernameAccount}
-        accountLabel={accountLabel}
-        onChanged={() => void qc.invalidateQueries({ queryKey: q.accountSummary().queryKey })}
-      />
+        <Section
+          id="sx-tiles"
+          icon={LayoutGrid}
+          title="App tiles"
+          description="Choose how app icons look on your phone. This follows your account to any device."
+          footer={<SavedPill show={saved === "app_tile_style"} />}
+        >
+          <div
+            className="sx-tile-choices"
+            role="radiogroup"
+            aria-label="App tile style"
+            aria-busy={setTileStyle.isPending}
+          >
+            {(["rounded", "circle"] as const).map((style) => {
+              const selected = parseAppTileStyle(profile.app_tile_style) === style;
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className="sx-tile-choice"
+                  disabled={setTileStyle.isPending}
+                  onClick={() => {
+                    if (!selected) setTileStyle.mutate(style);
+                  }}
+                >
+                  <span className={`sx-tile-sample sx-tile-sample-${style}`} aria-hidden="true">
+                    <Sparkles size={16} />
+                  </span>
+                  <span>{style === "circle" ? "Circle" : "Rounded"}</span>
+                  <span className="sx-tile-choice-state" aria-hidden="true">
+                    {selected ? "Selected" : "\u00a0"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {setTileStyle.isPending && (
+            <p className="sx-tile-save-status" role="status">
+              Saving your phone tile preference…
+            </p>
+          )}
+        </Section>
 
-      <SupportSection />
-      <SessionSection isGuest={account.isGuest} />
+        <Section
+          id="sx-display"
+          icon={Sparkles}
+          title="Display"
+          description="Choose how much the game moves."
+          footer={<SavedPill show={saved === "reduced_motion"} />}
+        >
+          <div className="sx-row">
+            <div className="sx-row-copy">
+              <Label htmlFor={`${fieldId}-motion`} className="sx-row-title">
+                Reduce motion
+              </Label>
+              <p className="sx-row-hint">Turns off bouncing and pop-in animations.</p>
+            </div>
+            <Switch
+              id={`${fieldId}-motion`}
+              checked={profile.reduced_motion}
+              disabled={savePreferences.isPending}
+              onCheckedChange={(value) => savePreferences.mutate({ reduced_motion: value })}
+            />
+          </div>
+          <div className="sx-motion" aria-hidden="true">
+            <span className="sx-motion-dot" />
+          </div>
+        </Section>
+      </>
+
+      <>
+        <Section
+          id="sx-privacy"
+          icon={Eye}
+          title="Home privacy"
+          description="Decide whether friends can walk through your home."
+          footer={<SavedPill show={saved === "home_visits"} />}
+        >
+          <div className="sx-row">
+            <div className="sx-row-copy">
+              <Label htmlFor={`${fieldId}-visits`} className="sx-row-title">
+                Allow friend visits
+              </Label>
+              <p className="sx-row-hint">Friends can browse your saved layout.</p>
+            </div>
+            <Switch
+              id={`${fieldId}-visits`}
+              checked={friendVisits}
+              disabled={homeVisit.isLoading || homeVisit.isError || setFriendVisits.isPending}
+              onCheckedChange={(allow) => setFriendVisits.mutate(allow)}
+            />
+          </div>
+          {homeVisit.isError && (
+            <p className="sx-error" role="alert">
+              Home visit settings couldn't be loaded.
+            </p>
+          )}
+          <ul className="sx-visibility" aria-label="What friends can and cannot see">
+            <li>
+              <Users aria-hidden="true" /> Friends can see your home layout and furniture.
+            </li>
+            <li>
+              <Lock aria-hidden="true" /> Your needs, location and money stay private.
+            </li>
+          </ul>
+        </Section>
+      </>
+
+      <>
+        <AccountSection
+          fieldId={fieldId}
+          email={account.email}
+          isGuest={account.isGuest}
+          isUsernameAccount={isUsernameAccount}
+          accountLabel={accountLabel}
+          onChanged={() => void qc.invalidateQueries({ queryKey: q.accountSummary().queryKey })}
+        />
+
+        <SupportSection />
+        <SessionSection isGuest={account.isGuest} />
       </>
     </div>
   );
@@ -514,22 +515,37 @@ function AudioControls({ profile, onSave }: { profile: Profile; onSave: (patch: 
     <>
       <div className="sx-channel is-on">
         <div className="sx-channel-head">
-          <span className="sx-channel-title"><Volume2 aria-hidden="true" /><strong>Master volume</strong></span>
+          <span className="sx-channel-title">
+            <Volume2 aria-hidden="true" />
+            <strong>Master volume</strong>
+          </span>
           <output className="sx-volume-value">{Math.round(levels.master * 100)}%</output>
         </div>
         <p className="sx-row-hint">Overall volume for every game audio channel.</p>
         <div className="sx-volume">
-          <Slider className="sx-slider" aria-label="Master volume" min={0} max={100} step={1}
+          <Slider
+            className="sx-slider"
+            aria-label="Master volume"
+            min={0}
+            max={100}
+            step={1}
             value={[Math.round(levels.master * 100)]}
-            onValueChange={([value]) => void applyMasterVolume((value ?? 0) / 100)} />
+            onValueChange={([value]) => void applyMasterVolume((value ?? 0) / 100)}
+          />
         </div>
       </div>
       <div className="sx-row">
         <div className="sx-row-copy">
           <span className="sx-row-title">Mute on tab switch</span>
-          <p className="sx-row-hint">Automatically mute game audio when this browser tab is hidden.</p>
+          <p className="sx-row-hint">
+            Automatically mute game audio when this browser tab is hidden.
+          </p>
         </div>
-        <Switch checked={muteOnTabSwitch} onCheckedChange={updateMuteOnTabSwitch} aria-label="Mute on tab switch" />
+        <Switch
+          checked={muteOnTabSwitch}
+          onCheckedChange={updateMuteOnTabSwitch}
+          aria-label="Mute on tab switch"
+        />
       </div>
       {(Object.keys(CHANNELS) as Channel[]).map((channel) => {
         const cfg = CHANNELS[channel];
@@ -773,7 +789,12 @@ function SupportSection() {
     }
     setBusy(true);
     try {
-      await submitSupportFeedback({ kind, category, subject: subject.trim(), message: message.trim() });
+      await submitSupportFeedback({
+        kind,
+        category,
+        subject: subject.trim(),
+        message: message.trim(),
+      });
       setSubject("");
       setMessage("");
       toast.success("Your feedback was sent to the OSOGBO LIFE team.");
@@ -792,7 +813,9 @@ function SupportSection() {
       description="Send a bug report or suggest a life event or improvement."
     >
       <div className="sx-status">
-        <span className="sx-status-icon" aria-hidden="true"><ShieldCheck /></span>
+        <span className="sx-status-icon" aria-hidden="true">
+          <ShieldCheck />
+        </span>
         <div>
           <strong>OSOGBO LIFE</strong>
           <small>Player feedback goes through the game's support system.</small>
@@ -800,23 +823,48 @@ function SupportSection() {
       </div>
       <form className="sx-field" onSubmit={(event) => void submit(event)}>
         <Label htmlFor="sx-feedback-kind">Feedback type</Label>
-        <select id="sx-feedback-kind" className="sx-input" value={kind}
-          onChange={(event) => setKind(event.target.value as "suggestion" | "complaint")}>
+        <select
+          id="sx-feedback-kind"
+          className="sx-input"
+          value={kind}
+          onChange={(event) => setKind(event.target.value as "suggestion" | "complaint")}
+        >
           <option value="complaint">Report a bug</option>
           <option value="suggestion">Suggest an improvement</option>
         </select>
         <Label htmlFor="sx-feedback-category">Category</Label>
-        <select id="sx-feedback-category" className="sx-input" value={category}
-          onChange={(event) => setCategory(event.target.value as SupportCategory)}>
-          {SUPPORT_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+        <select
+          id="sx-feedback-category"
+          className="sx-input"
+          value={category}
+          onChange={(event) => setCategory(event.target.value as SupportCategory)}
+        >
+          {SUPPORT_CATEGORIES.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
         </select>
         <Label htmlFor="sx-feedback-subject">Subject</Label>
-        <Input id="sx-feedback-subject" className="sx-input" minLength={3} maxLength={120}
-          value={subject} onChange={(event) => setSubject(event.target.value)} />
+        <Input
+          id="sx-feedback-subject"
+          className="sx-input"
+          minLength={3}
+          maxLength={120}
+          value={subject}
+          onChange={(event) => setSubject(event.target.value)}
+        />
         <Label htmlFor="sx-feedback-message">Details</Label>
-        <Textarea id="sx-feedback-message" className="sx-input" minLength={10} maxLength={1000}
-          rows={4} value={message} onChange={(event) => setMessage(event.target.value)}
-          placeholder="Describe what happened or what you would like to see…" />
+        <Textarea
+          id="sx-feedback-message"
+          className="sx-input"
+          minLength={10}
+          maxLength={1000}
+          rows={4}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder="Describe what happened or what you would like to see…"
+        />
         <Button type="submit" className="sx-btn-primary" disabled={busy}>
           {busy ? "Sending…" : "Send feedback"}
         </Button>

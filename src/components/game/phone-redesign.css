@@ -1951,7 +1951,7 @@ body:has(.phone-ui-refresh) :is(
 
 .phone-screen-home .phone-home-clock strong {
   display: block;
-  font-size: clamp(44px, 11vh, 64px);
+  font-size: clamp(60px, 14vh, 88px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1959,7 +1959,7 @@ body:has(.phone-ui-refresh) :is(
 
 .phone-screen-home .phone-home-clock span {
   display: block;
-  margin-top: 4px;
+  margin-top: 12px;
   color: #334155;
   font-size: 13px;
   font-weight: 600;
@@ -2004,7 +2004,7 @@ body:has(.phone-ui-refresh) :is(
 
 @media (max-height: 700px) {
   .phone-screen-home .phone-home-clock strong {
-    font-size: clamp(2.5rem, 7.7dvh, 3.375rem);
+    font-size: clamp(3.25rem, 10dvh, 4.5rem);
   }
 }
 
@@ -2015,5 +2015,142 @@ body:has(.phone-ui-refresh) :is(
 
   .phone-screen-home .phone-home-clock strong {
     font-size: 2rem;
+  }
+}
+
+/* Home header: the clock on the left and the notification bell on the right. */
+.phone-ui-refresh .phone-screen-home {
+  position: relative;
+}
+
+.phone-screen-home .phone-home-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 18px;
+}
+
+.phone-screen-home .phone-home-head .phone-home-clock {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 0;
+}
+
+.phone-notification-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-top: clamp(10px, 2.6vh, 22px);
+  border: 1px solid rgb(15 23 42 / 12%);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 85%);
+  color: #0f172a;
+  box-shadow: 0 6px 14px -10px rgb(15 35 65 / 50%);
+  cursor: pointer;
+}
+
+.phone-notification-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.phone-notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* The app grid never scrolls vertically: apps that do not fit move to the next page. */
+.phone-screen-home .phone-app-pages {
+  overflow-y: hidden;
+}
+
+/* Settings app: the full settings page, fitted to the phone screen. */
+.phone-settings-app {
+  overflow-y: auto;
+  padding: 12px;
+}
+
+/* Settings inside the phone: one column of sections, whatever the viewport width. */
+.phone-settings-app .sx-page {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+/* Standard switch: grey track when off, royal blue when on, white thumb inside the track. */
+.phone-settings-app [role="switch"] {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  flex: 0 0 auto;
+  width: 46px;
+  min-width: 46px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.phone-settings-app [role="switch"][data-state="checked"] {
+  background: var(--brand-royal, #0755ad);
+}
+
+.phone-settings-app [role="switch"] > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  transform: translateX(0);
+  transition: transform 160ms ease;
+}
+
+.phone-settings-app [role="switch"][data-state="checked"] > span {
+  transform: translateX(18px);
+}
+
+.phone-settings-app [role="switch"]:focus-visible {
+  outline: 2px solid var(--ring, #0755ad);
+  outline-offset: 2px;
+}
+
+.phone-settings-app [role="switch"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-settings-app [role="switch"],
+  .phone-settings-app [role="switch"] > span {
+    transition: none;
   }
 }

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
+import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 const state = vi.hoisted(() => ({ navigate: vi.fn(), href: "/jobs" }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => state.navigate,
@@ -191,20 +192,14 @@ it("tracks native horizontal scrolling and lets page buttons return to the front
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
-it("searches beyond the first page and resets paging when the query changes", () => {
+it("shows app search on the front page only and resets paging when the query changes", () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   const search = screen.getByRole("searchbox", { name: "Search apps" });
-  const pages = screen.getByLabelText("Phone apps");
-  Object.defineProperty(pages, "clientWidth", { configurable: true, value: 360 });
-  pages.scrollLeft = 360;
-  fireEvent.scroll(pages);
-
   fireEvent.change(search, { target: { value: "  EXCHANGE property " } });
   expect(screen.getByRole("button", { name: "Open Property Exchange" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open Market" })).not.toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("1 app found");
-  expect(pages.scrollLeft).toBe(0);
 
   fireEvent.change(search, { target: { value: "no matching app" } });
   expect(screen.getByRole("status")).toHaveTextContent("No apps match your search.");
@@ -215,13 +210,25 @@ it("searches beyond the first page and resets paging when the query changes", ()
     "aria-current",
     "page",
   );
+
+  const pages = screen.getByLabelText("Phone apps");
+  Object.defineProperty(pages, "clientWidth", { configurable: true, value: 360 });
+  pages.scrollLeft = 360;
+  fireEvent.scroll(pages);
+  expect(screen.queryByRole("searchbox", { name: "Search apps" })).not.toBeInTheDocument();
+
+  pages.scrollLeft = 0;
+  fireEvent.scroll(pages);
+  expect(screen.getByRole("searchbox", { name: "Search apps" })).toBeInTheDocument();
 });
 
-it("keeps Profile and Settings out of the phone without changing the remaining apps", () => {
+it("keeps Profile out of the phone, adds Settings as an app and moves Notifications to the bell", () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   expect(screen.queryByRole("button", { name: "Open Profile" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Open Settings" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Open Notifications" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Open Settings" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Notifications/ })).toBeInTheDocument();
   for (const app of ["Camera", "Map", "Career Life", "Bank", "Messages", "Support"]) {
     expect(screen.getByRole("button", { name: `Open ${app}` })).toBeInTheDocument();
   }
@@ -281,4 +288,20 @@ it("opens the Camera app from the launcher and from the global shortcut event", 
   expect(await screen.findByText("Camera app content")).toBeVisible();
   fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app: "Camera" } }));
   expect(await screen.findByText("Camera app content")).toBeVisible();
+});
+
+it("opens the bell's notifications popup over the screen, outside the phone", async () => {
+  render(
+    <>
+      <PhoneLauncher />
+      <NotificationsPopup />
+    </>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Notifications/ }));
+  expect(screen.getByRole("dialog", { name: "Notifications" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Close notifications" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Notifications/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Close notifications" }));
+  expect(screen.queryByRole("dialog", { name: "Notifications" })).not.toBeInTheDocument();
 });
