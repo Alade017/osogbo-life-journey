@@ -1525,89 +1525,51 @@
   }
 }
 
-/* Compact home pills: the player card and scene actions are small rounded pills, so the
-   room stays visible. Later rules win over the earlier sizes at the same specificity. */
-.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
-  width: auto;
-  max-width: min(230px, calc(100vw - 2 * var(--home-gutter)));
-  min-height: 0;
-  height: 50px;
-  gap: 8px;
-  padding: 3px 12px 3px 3px;
-  box-shadow: 0 4px 12px -6px rgb(15 23 42 / 35%);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
-  width: 42px;
-  height: 42px;
-  border-width: 1.5px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-level {
-  right: -4px;
-  bottom: -3px;
-  min-width: 20px;
-  height: 20px;
-  border-width: 1.5px;
-  font-size: 10px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-energy {
-  gap: 4px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-name {
-  font-size: 12px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-row {
-  gap: 5px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-row svg {
-  width: 13px;
-  height: 13px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter {
-  height: 7px;
+/* Home HUD controls. Sizes derive from the dock height, so the avatar, the phone button and
+   the dock stay in step, and colours come from the theme tokens. */
+.game-shell.city-game.navigation-redesign.home-hud {
+  --home-control-size: calc(var(--home-dock-height) * 0.7);
+  --home-ring-width: calc(var(--home-control-size) * 0.07);
 }
 
-.game-shell.city-game.navigation-redesign.home-hud
-  .house-page.house-page-fill
-  .house-scene-controls
-  :is(.house-edit-toggle, .house-scene-exit) {
-  min-height: 34px;
-  gap: 5px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px -6px rgb(15 23 42 / 35%);
-}
-.game-shell.city-game.navigation-redesign.home-hud
-  .house-page.house-page-fill
-  .house-scene-controls
-  :is(.house-edit-toggle, .house-scene-exit)
-  svg {
-  width: 14px;
-  height: 14px;
-}
-.game-shell.city-game.navigation-redesign.home-hud
-  .house-page.house-page-fill
-  .house-scene-controls {
-  gap: 6px;
-}
-
-/* Reference-style home HUD.
-   1. The top status bar is one floating capsule centred under the top edge.
-   4. The dock shows icons, with the label only on the active link, and a round phone button.
-   5. Scene actions (Shop and Go outside) form one joined pill. */
+/* 1. The top status bar is one floating capsule centred under the top edge. */
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
   justify-content: center;
   width: fit-content;
   max-width: calc(100% - 2 * var(--home-gutter));
-  margin: 10px auto 0;
-  padding: 6px 8px;
+  margin: var(--home-gutter) auto 0;
+  padding: calc(var(--home-gutter) / 3) calc(var(--home-gutter) / 2);
   border: 0;
   border-radius: 999px;
   background: var(--card);
-  box-shadow: 0 8px 20px -12px rgb(15 23 42 / 40%);
+  box-shadow: var(--elevation-card);
 }
 
-.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-link:not(.gbb-active) span {
+/* 4a. The three links form one capsule, with the active link highlighted. */
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 100%;
+  padding: calc(var(--home-ring-width) * 0.5);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--popover);
+  box-shadow: var(--elevation-card);
+}
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-nav .gbb-link {
+  height: calc(var(--home-control-size) - var(--home-ring-width));
+  padding: 0 calc(var(--home-ring-width) * 3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-nav .gbb-link.gbb-active {
+  background: color-mix(in srgb, var(--primary) 14%, var(--popover));
+  color: var(--primary);
+}
+.game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-nav .gbb-link:not(.gbb-active) span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1616,30 +1578,82 @@
   white-space: nowrap;
 }
 
+/* 4b. The phone button sits outside the capsule, round and the same size as the avatar. */
 .game-shell.city-game.navigation-redesign.home-hud .gbb .gbb-phone {
-  width: 52px;
-  height: 52px;
-  min-width: 52px;
-  min-height: 52px;
+  width: var(--home-control-size);
+  height: var(--home-control-size);
+  min-width: var(--home-control-size);
+  min-height: var(--home-control-size);
+  padding: 0;
   border-radius: 50%;
-  box-shadow: 0 8px 18px -10px rgb(15 23 42 / 45%);
+  box-shadow: var(--elevation-card);
 }
 
+/* 4c. The avatar is a round portrait with an energy ring, outside the dock on the left. */
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
+  width: var(--home-control-size);
+  height: var(--home-control-size);
+  border: 0;
+  background: conic-gradient(
+    var(--success, var(--primary-foreground)) var(--energy, 0%),
+    color-mix(in srgb, var(--primary) 35%, transparent) 0
+  );
+  box-shadow: var(--elevation-card);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait .pi-canvas {
+  inset: var(--home-ring-width);
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-level {
+  right: calc(var(--home-ring-width) * -1);
+  bottom: calc(var(--home-ring-width) * -1);
+  min-width: calc(var(--home-control-size) * 0.4);
+  height: calc(var(--home-control-size) * 0.4);
+  border-width: var(--home-ring-width);
+  font-size: calc(var(--home-control-size) * 0.18);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 5. Scene actions (Shop and Go outside) form one joined pill. */
 .game-shell.city-game.navigation-redesign.home-hud
   .house-page.house-page-fill
   .house-scene-controls {
   gap: 0;
-  padding: 3px;
+  padding: calc(var(--home-ring-width) * 0.5);
   border-radius: 999px;
   background: var(--card);
-  box-shadow: 0 4px 12px -6px rgb(15 23 42 / 35%);
+  box-shadow: var(--elevation-card);
 }
-
 .game-shell.city-game.navigation-redesign.home-hud
   .house-page.house-page-fill
   .house-scene-controls
   :is(.house-edit-toggle, .house-scene-exit) {
+  min-height: calc(var(--home-control-size) * 0.7);
+  padding: 0 calc(var(--home-ring-width) * 3);
   border: 0;
   border-radius: 999px;
   box-shadow: none;
+  font-size: calc(var(--home-control-size) * 0.17);
+  font-weight: 700;
 }
