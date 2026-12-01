@@ -4,6 +4,7 @@ import {
   ApexMezzanine,
   ApexServiceBay,
   ApexSign,
+  ApexStairs,
   type ApexInfo,
 } from "./ApexFirstFloor";
 import { useMemo } from "react";
@@ -221,6 +222,7 @@ export function DealershipInterior({
   onSelect,
   onExit,
   onInfo,
+  onStairs,
   style = "standard",
   activeBay,
   onAssetReady,
@@ -238,6 +240,7 @@ export function DealershipInterior({
   onSelect: (index: number) => void;
   onExit: () => void;
   onInfo?: ApexInfo | undefined;
+  onStairs?: (() => void) | undefined;
   style?: DealershipStyle;
   activeBay?: number | null;
   onAssetReady: (id: string) => void;
@@ -324,6 +327,7 @@ export function DealershipInterior({
       </group>
       {style === "apex" && <ApexMezzanine layout={layout} info={onInfo} />}
       {style === "apex" && <ApexServiceBay layout={layout} info={onInfo} />}
+      {style === "apex" && <ApexStairs layout={layout} onStairs={onStairs} />}
       {style === "exotic" &&
         [-5.5, -2.75, 0, 2.75, 5.5].map((x) => (
           <group key={x}>

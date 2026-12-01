@@ -48,6 +48,8 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const walker = useHouseMovement(slug, toRoom(layout.exteriorSpawn));
   const [inside, setInside] = useState(false);
   const [upstairs, setUpstairs] = useState(false);
+  const [climbing, setClimbing] = useState(false);
+  const [climbY, setClimbY] = useState(0);
   const crossing = useRef(false);
   const [transitioning, setTransitioning] = useState(false);
   const [message, setMessage] = useState("Walk to the entrance to enter.");
@@ -115,6 +117,65 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   function current(): WalkPoint {
     const [x, , z] = walker.positionRef.current;
     return [x, z];
+  }
+  // Staircase in the apex showroom (see ApexStairs): it runs from the ground at stairBottom up to
+  // the mezzanine at stairTop, 4.1 m higher. Both points sit on the left side, clear of the bays.
+  const stairHeight = 4.1;
+  const stairX = -layout.width / 2 + 1;
+  const stairBottom: WalkPoint = [stairX, -2];
+  const stairTop: WalkPoint = [stairX, layout.depth / 2 - 14 + 1.2];
+  /** Moves the avatar along the stairs while its height changes. Resolves false if cancelled. */
+  function animateClimb(
+    from: WalkPoint,
+    to: WalkPoint,
+    heightFrom: number,
+    heightTo: number,
+    ticket: number,
+  ) {
+    const duration = 3200;
+    return new Promise<boolean>((resolve) => {
+      const started = performance.now();
+      const step = (now: number) => {
+        if (ticket !== request.current) {
+          resolve(false);
+          return;
+        }
+        const t = Math.min(1, (now - started) / duration);
+        walker.place(toRoom([from[0], from[1] + (to[1] - from[1]) * t]));
+        setClimbY(heightFrom + (heightTo - heightFrom) * t);
+        if (t < 1) requestAnimationFrame(step);
+        else resolve(true);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  /** Walks to the foot of the stairs and climbs (or descends) them, then switches floor. */
+  async function climbStairs(up: boolean) {
+    if (!inside || !character || sceneFailed || climbing || up === upstairs || crossing.current)
+      return;
+    const ticket = ++request.current;
+    cancel();
+    setStation(null);
+    setInspection(false);
+    setClimbing(true);
+    try {
+      if (up) {
+        setMessage("Walking to the stairs…");
+        const path = navigation.route(current(), stairBottom);
+        if (!path || !(await walker.walk(path.map(toRoom))) || ticket !== request.current) return;
+        setMessage("Climbing the stairs…");
+        if (!(await animateClimb(stairBottom, stairTop, 0, stairHeight, ticket))) return;
+        setUpstairs(true);
+        setMessage("First floor. Use the stairs to go back down.");
+      } else {
+        setMessage("Going down the stairs…");
+        if (!(await animateClimb(stairTop, stairBottom, stairHeight, 0, ticket))) return;
+        setUpstairs(false);
+        setMessage("Ground floor.");
+      }
+    } finally {
+      if (ticket === request.current) setClimbing(false);
+    }
   }
   async function crossDoor(entering: boolean) {
     if (crossing.current || !character || sceneFailed || entering === inside) return;
@@ -185,10 +246,18 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     void crossDoor(true);
   }
   function exit() {
+    if (upstairs) {
+      setMessage("Go back down the stairs before leaving.");
+      return;
+    }
     void crossDoor(false);
   }
   function go(point: WalkPoint) {
-    if (crossing.current) return;
+    if (crossing.current || climbing) return;
+    if (upstairs) {
+      setMessage("Use the stairs to go back down to the ground floor.");
+      return;
+    }
     if (
       !inside &&
       Math.abs(point[0]) <= layout.entranceWidth / 2 &&
@@ -211,7 +280,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   }
   function approach(index: number) {
     const model = models[index];
-    if (crossing.current || !inside || !model) return;
+    if (crossing.current || climbing || upstairs || !inside || !model) return;
     walk(navigation.approach(current(), index), () => {
       setStation(index);
       setMessage("Vehicle display reached.");
@@ -251,9 +320,9 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                     ? [layout.bays[station]!.x, 0.9, layout.bays[station]!.z]
                     : upstairs && inside
                       ? [0, 4.5, layout.depth / 2 - 7]
-                      : [walker.position[0], 1.2, walker.position[2]]
+                      : [walker.position[0], 1.2 + climbY, walker.position[2]]
                 }
-                zoom={inspecting ? 1.65 : upstairs && inside ? 1.4 : style === "apex" ? 1 : 1.5}
+                zoom={inspecting ? 1.65 : upstairs && inside ? 1.6 : style === "apex" ? 1.3 : 1.5}
               />
               <WorldLighting
                 size={Math.max(layout.width, layout.depth) / 2 + 8}
@@ -271,6 +340,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   onSelect={approach}
                   onExit={exit}
                   onInfo={setMessage}
+                  onStairs={() => void climbStairs(!upstairs)}
                   onAssetReady={assetReady}
                   onAssetError={assetError}
                   onAssetUnmounted={assetUnmounted}
@@ -286,11 +356,13 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                 />
               )}
               {character && (
-                <group position={walker.position}>
+                <group
+                  position={[walker.position[0], walker.position[1] + climbY, walker.position[2]]}
+                >
                   <WorldCharacter
                     position={[0, 0, 0]}
                     facing={walker.facing}
-                    animation={walker.walking ? "walk" : "idle"}
+                    animation={walker.walking || climbing ? "walk" : "idle"}
                     name={character.name}
                     gender={character.gender}
                     appearance={appearance}
@@ -324,7 +396,8 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         {inside && style === "apex" && (
           <button
             type="button"
-            onClick={() => setUpstairs((value) => !value)}
+            disabled={climbing}
+            onClick={() => void climbStairs(!upstairs)}
             className="rounded-full border border-edge px-3 py-1.5 text-sm"
           >
             {upstairs ? "Ground floor" : "First floor"}
