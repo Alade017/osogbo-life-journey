@@ -1243,7 +1243,7 @@ export function LocationVenueScene(props: {
             <WorldLoadingIndicator title="Opening Primeride" detail="Preparing the showroom…" />
           }
         >
-          <DealershipVenue slug="fuel-station" />
+          <DealershipVenue slug="primeride" />
         </Suspense>
       </VenueSceneBoundary>
     );

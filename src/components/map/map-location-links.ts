@@ -8,7 +8,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "community-pharmacy": "community-pharmacy",
   "general-hospital": "general-hospital",
   "state-hospital": "state-hospital",
-  "fuel-station": "fuel-station",
+  primeride: "primeride",
   "okada-stand": "okada-stand",
   "hair-salon-tailor": "hair-salon-tailor",
   "post-office-cafe": "post-office-cafe",

@@ -53,7 +53,7 @@ export function resolveVenueScene(
   if (slug === pulsePlayPark.slug) return "pulsePlayPark";
   if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
-  if (slug === "fuel-station") return "dealership";
+  if (slug === "primeride") return "dealership";
   if (slug === "lagoon-hotel") return "hotel";
   if (slug === "cinema-star") return "cinema";
   if (slug === "post-office") return "postOffice";

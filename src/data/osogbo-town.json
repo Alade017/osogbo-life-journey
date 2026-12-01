@@ -2263,11 +2263,11 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "fuel-station",
+      "id": "primeride",
       "label": "Primeride",
       "category": "services",
       "districtId": "isale-aro",
-      "locationSlug": "fuel-station",
+      "locationSlug": "primeride",
       "x": 338,
       "y": 733,
       "verify": false,

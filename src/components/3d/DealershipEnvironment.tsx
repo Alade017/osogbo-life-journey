@@ -1,4 +1,5 @@
 import { ShowroomAsset } from "./ShowroomAsset";
+import { ApexMezzanine, ApexServiceBay, ApexUpperFacade } from "./ApexFirstFloor";
 import { useMemo } from "react";
 import { WorldMaterial, WorldInstances, type WorldInstance } from "./WorldScene";
 import type { WorldTone } from "./world-theme";
@@ -147,6 +148,7 @@ export function DealershipExterior({
   style?: DealershipStyle;
 }) {
   const finish = finishes[style];
+  const wallH = style === "apex" ? height * 2 : height;
   const front = layout.depth / 2;
   const halfWidth = layout.width / 2;
   return (
@@ -160,30 +162,31 @@ export function DealershipExterior({
         <Block at={[0, -0.1, front + 1.5]} size={[layout.width, 0.2, 3]} tone="sidewalk" />
       </group>
       <Block at={[0, -0.08, front + 4.5]} size={[layout.width + 8, 0.18, 5]} tone="road" />
-      <Block at={[0, height / 2, -front]} size={[layout.width, height, 0.2]} color={finish.wall} />
+      <Block at={[0, wallH / 2, -front]} size={[layout.width, wallH, 0.2]} color={finish.wall} />
       {[-1, 1].map((side) => (
         <Block
           key={side}
-          at={[side * halfWidth, height / 2, 0]}
-          size={[0.2, height, layout.depth]}
+          at={[side * halfWidth, wallH / 2, 0]}
+          size={[0.2, wallH, layout.depth]}
           color={finish.wall}
         />
       ))}
       <Block
-        at={[0, height, 0]}
+        at={[0, wallH, 0]}
         size={[layout.width + 0.4, 0.25, layout.depth + 0.4]}
         tone="slate"
         color={finish.fascia}
       />
       {style === "apex" && (
         <Block
-          at={[0, height + 0.2, 0]}
-          size={[layout.width + 0.5, 0.08, layout.depth + 0.5]}
+          at={[0, wallH - 0.4, layout.depth / 2 + 0.25]}
+          size={[layout.width + 0.5, 0.12, 0.08]}
           tone="metal"
           color={finish.accent}
         />
       )}
       <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
+      {style === "apex" && <ApexUpperFacade layout={layout} />}
     </group>
   );
 }
@@ -218,6 +221,7 @@ export function DealershipInterior({
   attempts: Readonly<Record<string, number>>;
 }) {
   const finish = finishes[style];
+  const wallH = style === "apex" ? height * 2 : height;
   const front = layout.depth / 2;
   const halfWidth = layout.width / 2;
   const platforms = useMemo(
@@ -252,8 +256,8 @@ export function DealershipInterior({
           color={finish.trim}
         />
       </group>
-      <Block at={[0, height / 2, -front]} size={[layout.width, height, 0.2]} />
-      <Block at={[-halfWidth, height / 2, 0]} size={[0.2, height, layout.depth]} />
+      <Block at={[0, wallH / 2, -front]} size={[layout.width, wallH, 0.2]} />
+      <Block at={[-halfWidth, wallH / 2, 0]} size={[0.2, wallH, layout.depth]} />
       <Block at={[halfWidth, 0.18, 0]} size={[0.2, 0.36, layout.depth]} tone="metal" />
       {[-1, 1].map((side) => (
         <Block
@@ -293,6 +297,8 @@ export function DealershipInterior({
         />
         <Block at={[0.7, 1.33, -0.15]} size={[0.65, 0.4, 0.08]} tone="slate" />
       </group>
+      {style === "apex" && <ApexMezzanine layout={layout} />}
+      {style === "apex" && <ApexServiceBay layout={layout} />}
       {style === "exotic" &&
         [-5.5, -2.75, 0, 2.75, 5.5].map((x) => (
           <group key={x}>

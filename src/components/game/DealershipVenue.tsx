@@ -23,7 +23,7 @@ import { getShowroomModels } from "@/data/showroom-models";
 import { showroomDestinations } from "@/data/showroom-destinations";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-type DealershipId = "fuel-station" | "cinema-event-hall";
+type DealershipId = "primeride" | "cinema-event-hall";
 const height = 0.06;
 const toRoom = ([x, z]: WalkPoint): [number, number, number] => [x, height, z];
 
@@ -68,7 +68,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const style =
-    slug === "cinema-event-hall" ? "exotic" : slug === "fuel-station" ? "apex" : "standard";
+    slug === "cinema-event-hall" ? "exotic" : slug === "primeride" ? "apex" : "standard";
   const request = useRef(0);
   const { cancel } = walker;
   useEffect(
@@ -239,8 +239,8 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
               fallback={<p>WebGL is unavailable.</p>}
             >
               <WorldCamera
-                width={inspecting ? layout.displayWidth + 1 : 12}
-                depth={inspecting ? layout.displayDepth + 1 : 12}
+                width={inspecting ? layout.displayWidth + 1 : style === "apex" ? 26 : 12}
+                depth={inspecting ? layout.displayDepth + 1 : style === "apex" ? 26 : 12}
                 stage
                 horizontalOrbit={inspecting}
                 verticalOrbit={inspecting}
@@ -250,7 +250,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                     ? [layout.bays[station]!.x, 0.9, layout.bays[station]!.z]
                     : [walker.position[0], 1.2, walker.position[2]]
                 }
-                zoom={inspecting ? 1.65 : 1.5}
+                zoom={inspecting ? 1.65 : style === "apex" ? 1 : 1.5}
               />
               <WorldLighting
                 size={Math.max(layout.width, layout.depth) / 2 + 8}
