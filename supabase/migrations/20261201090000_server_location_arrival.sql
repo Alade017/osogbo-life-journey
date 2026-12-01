@@ -1,9 +1,12 @@
 -- Server-detected arrival. Any change of characters.current_location_id is an arrival and records
 -- the visit, first-visit XP, the notification and mission progress. The client no longer claims
 -- visits: visit_location (which accepted any location id) is removed.
+--
+-- travel_to_location is rebuilt from the live definition (weather and traffic use the shared world
+-- clock). The only change is that it no longer records visits itself, so a trip is counted once.
 
 create or replace function public._record_location_arrival() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $$
 declare first_visit boolean; loc_name text;
 begin
   if new.current_location_id is null or new.current_location_id is not distinct from old.current_location_id then
@@ -34,7 +37,7 @@ drop function if exists public.visit_location(uuid);
 
 create or replace function public.travel_to_location(p_location_id uuid, p_mode text)
 returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $function$
 declare
   cid uuid := public._my_character_id();
   player public.characters%rowtype;
@@ -87,9 +90,9 @@ begin
   end case;
   trip_fare := ceil(destination.travel_fare * fare_factor)::integer;
   base_minutes := greatest(1, ceil(destination.travel_minutes * duration_factor)::integer + extra_minutes);
-  weather := public.world_weather_for_day(player.game_day);
+  weather := public.world_weather_for_day((public.world_clock()->>'day')::int);
   traffic := case when p_mode = 'walking' then 'light'
-    else public.world_traffic_for_time(player.game_time_hour,player.game_weekday) end;
+    else public.world_traffic_for_time((public.world_clock()->>'hour')::int,(public.world_clock()->>'weekday')::int) end;
   if p_mode <> 'walking' then
     if traffic = 'heavy' then condition_multiplier := condition_multiplier + 0.25;
     elsif traffic = 'moderate' then condition_multiplier := condition_multiplier + 0.1; end if;
@@ -134,9 +137,10 @@ begin
     hunger = least(100, hunger + ceil(trip_minutes::numeric / 20)::integer),
     thirst = least(100, thirst + ceil(trip_minutes::numeric / 15)::integer)
     where id = cid;
-  -- Visit recording, first-visit XP and mission progress happen in _record_location_arrival (trigger).
+  -- Visit recording, first-visit XP, the notice and mission progress happen in
+  -- _record_location_arrival (trigger on the update above).
   return jsonb_build_object('location', destination.name, 'mode', p_mode, 'fare', trip_fare,
     'travel_minutes', trip_minutes, 'first_visit', first_visit, 'weather', weather, 'traffic', traffic,
     'game_time', jsonb_build_object('minute', new_game_minute, 'hour', new_game_hour,
       'day', new_game_day, 'weekday', new_game_weekday));
-end $$;
+end $function$;
