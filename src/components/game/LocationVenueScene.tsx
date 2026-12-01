@@ -6,6 +6,8 @@ import { q } from "@/lib/game";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
@@ -334,6 +336,9 @@ function BasicLocationVenueScene({
     ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
+  const contextual = sceneKind === "bank" || sceneKind === "civic";
+  const interaction = useContextualVenueTarget();
+  const clearInteraction = interaction.clear;
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
   const [arrivedFixture, setArrivedFixture] = useState<string | null>(null);
   const [movementMessage, setMovementMessage] = useState("Choose a feature to approach it.");
@@ -377,6 +382,7 @@ function BasicLocationVenueScene({
     venue.fixtures.find((fixture) => fixture.id === selectedFixture) ?? venue.fixtures[0];
   const handleFixtureSelect = useCallback(
     (fixtureId: string) => {
+      clearInteraction();
       setSelectedFixture(fixtureId);
       if (
         sceneKind !== "generic" &&
@@ -411,7 +417,7 @@ function BasicLocationVenueScene({
           setMovementMessage(arrived ? `You reached ${fixture.label}.` : "Movement stopped.");
         });
     },
-    [sceneKind, venue.fixtures, walker.cancel, walker.positionRef, walker.walk, navigation],
+    [sceneKind, venue.fixtures, walker.cancel, walker.positionRef, walker.walk, navigation, clearInteraction],
   );
   const selectedAction =
     sceneKind === "bank" && venue.bankInterior
@@ -424,6 +430,13 @@ function BasicLocationVenueScene({
             ? { label: "Explore courses", href: "/education" }
             : null;
 
+  const contextualTargets: ContextualVenueTarget[] = contextual ? venue.fixtures.flatMap((fixture) => {
+    const point = sceneKind === "bank" ? bankNavigation?.targetFor(fixture) : fixture.position;
+    return point ? [{ id: fixture.id, label: fixture.label, point, run: () => handleFixtureSelect(fixture.id) }] : [];
+  }) : [];
+  const activeTarget = interaction.resolve(contextualTargets, [walker.position[0], walker.position[2]], !contextual || walker.walking || sceneStatus !== "ready" || arrivedFixture !== null);
+  const arrivedTarget = contextualTargets.find((item) => item.id === arrivedFixture);
+  const openBank = () => { if (onBankServices) onBankServices(); else window.location.assign(`/bank/${slug}`); };
   useEffect(() => {
     setSelectedFixture((current) =>
       venue.fixtures.some((fixture) => fixture.id === current)
@@ -494,8 +507,9 @@ function BasicLocationVenueScene({
                     variant={venue.civicService}
                     fixtures={venue.fixtures}
                     selected={selectedFixture}
-                    onSelect={handleFixtureSelect}
+                    onSelect={(id) => { setArrivedFixture(null); interaction.select(id); }}
                     onWalk={(point) => {
+                      clearInteraction();
                       const ticket = ++movementRequest.current;
                       walker.cancel();
                       setArrivedFixture(null);
@@ -525,8 +539,9 @@ function BasicLocationVenueScene({
                     variant={venue.bankInterior}
                     fixtures={venue.fixtures}
                     selected={selectedFixture}
-                    onSelect={handleFixtureSelect}
+                    onSelect={(id) => { setArrivedFixture(null); interaction.select(id); }}
                     onWalk={(point) => {
+                      clearInteraction();
                       const ticket = ++movementRequest.current;
                       walker.cancel();
                       setArrivedFixture(null);
@@ -794,6 +809,14 @@ function BasicLocationVenueScene({
                     ))}
                   </>
                 )}
+                {activeTarget && <SceneInteractionOverlay position={[activeTarget.point[0], 2, activeTarget.point[1]]}
+                  targetId={activeTarget.id} targetLabel={activeTarget.label}
+                  actions={[{id:activeTarget.id,label:"Approach "+activeTarget.label,onSelect:activeTarget.run}]}
+                  onDismiss={() => interaction.dismiss(activeTarget.id)} />}
+                {arrivedTarget && !walker.walking && sceneKind === "bank" && <SceneInteractionOverlay
+                  position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}
+                  actions={[{id:"services",label:"Open bank services",onSelect:openBank}]}
+                  onDismiss={() => { interaction.dismiss(arrivedTarget.id); setArrivedFixture(null); }} />}
                 {character && (
                   <WorldCharacter
                     name={character.name}
@@ -891,12 +914,14 @@ function BasicLocationVenueScene({
         )}
       </div>
 
+      {contextual && <ContextualVenueControls targets={contextualTargets} interaction={interaction}
+        disabled={walker.walking || sceneStatus !== "ready"} status={movementMessage} failed={sceneStatus === "fallback"} />}
       <details
         data-venue-controls
         name={immersive ? "destination-panels" : undefined}
         open={!immersive}
       >
-        <summary>Scene actions</summary>
+        <summary>{contextual ? "Services & information" : "Scene actions"}</summary>
         <div>
           {furnitureReadiness && (
             <VenueFurnitureStatus
@@ -977,7 +1002,7 @@ function BasicLocationVenueScene({
             </button>
           )}
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.8fr)]">
-            <div>
+            {!contextual && <div>
               <h3 className="mb-2 text-sm font-bold">Explore a feature</h3>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Venue features">
                 {venue.fixtures.map((fixture) => (
@@ -1000,7 +1025,7 @@ function BasicLocationVenueScene({
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
             <div className="space-y-2">
               {(sceneKind === "generic" ||
                 sceneKind === "market" ||

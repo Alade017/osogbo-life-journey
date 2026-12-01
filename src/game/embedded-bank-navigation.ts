@@ -30,6 +30,7 @@ export function createEmbeddedBankNavigation(variant: BankInteriorVariant) {
   };
   return {
     navigation,
+    targetFor,
     spawn: [spawn[0], 0.06, spawn[1]] as [number, number, number],
     approach: (from: WalkPoint, fixture: VenueFixture) => {
       const target = targetFor(fixture);

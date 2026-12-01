@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Group } from "three";
+import { SceneInteractionOverlay } from "./SceneInteractionOverlay";
 import { Scene } from "./Scene";
 import { BankCameraRig } from "./BankCameraRig";
 import { WorldCharacter } from "./WorldCharacter";
@@ -78,6 +79,7 @@ function BankWorld({
       }),
     [layout],
   );
+  const [selectedTarget, setSelectedTarget] = useState<BankFixture | null>(null);
   const consumedCommand = useRef<number | null>(null);
   const group = useRef<Group>(null),
     walker = useRef<MallWalker | null>(null),
@@ -96,12 +98,14 @@ function BankWorld({
     if (!interactionBlocked) return;
     walker.current = null;
     pending.current = null;
+    setSelectedTarget(null);
     setWalking(false);
   }, [interactionBlocked]);
   const startWalk = useCallback(
     (target: WalkPoint, fixture: BankFixture | null) => {
       const current = group.current?.position;
       if (!current || scanning || interactionBlocked) return;
+      setSelectedTarget(null);
       const path = navigation.route([current.x, current.z], target);
       walker.current = null;
       pending.current = null;
@@ -202,9 +206,13 @@ function BankWorld({
         branch={branch}
         layout={layout}
         doorsOpen={!scanning}
-        onSelect={onSelect}
+        onSelect={(id) => { if (!scanning && !interactionBlocked && !walking) setSelectedTarget(layout.fixtures.find((item) => item.id === id) ?? null); }}
         onWalk={(point) => startWalk([point[0], point[2]], null)}
       />
+      {selectedTarget && !walking && !scanning && !interactionBlocked && <SceneInteractionOverlay
+        position={[selectedTarget.point[0],2,selectedTarget.point[1]]} targetId={selectedTarget.id} targetLabel={selectedTarget.label}
+        actions={[{id:selectedTarget.id,label:selectedTarget.label,onSelect:()=>{setSelectedTarget(null);onSelect(selectedTarget.id);}}]}
+        onDismiss={()=>setSelectedTarget(null)} />}
       <group ref={group}>
         <WorldCharacter
           name={playerName}
