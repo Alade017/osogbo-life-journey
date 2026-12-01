@@ -6,6 +6,9 @@ import { parseSavedAppearance } from "@/game/character-animation";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { Appearance } from "@/game/avatar-appearance";
 import { Link } from "@tanstack/react-router";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
+import { CAMPUS_ROOM_ENTRY, campusEntrance } from "@/game/campus-navigation";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
 import { SchoolCampusScene } from "@/components/3d/SchoolCampusScene";
@@ -26,6 +29,7 @@ export function SchoolCampusVenue({
   immersive?: boolean | undefined;
 }) {
   const walk = useCampusWalkthrough(slug);
+  const interaction = useContextualVenueTarget();
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
@@ -52,6 +56,13 @@ export function SchoolCampusVenue({
     );
     return () => window.clearTimeout(timer);
   }, []);
+  const targets: ContextualVenueTarget[] = CAMPUS_AREAS.filter((item) => item.id !== walk.area).map((item) => ({
+    id: item.id, label: item.id === "courtyard" ? "Return to campus grounds" : "Enter " + item.name,
+    point: walk.area === "courtyard" ? campusEntrance(item.id) : CAMPUS_ROOM_ENTRY,
+    run: () => { interaction.clear(); void walk.selectArea(item.id); },
+  }));
+  const active = interaction.resolve(walk.area === "courtyard" ? targets : targets.filter((item) => item.id === "courtyard"),
+    [walk.position[0],walk.position[2]], walk.walking || walk.entering || status !== "ready");
   return (
     <section
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3 md:p-5"}
@@ -71,27 +82,6 @@ export function SchoolCampusVenue({
           View courses
         </Link>
       </header>
-      <div
-        data-venue-toolbar
-        role="group"
-        aria-label="Campus areas"
-        className="flex gap-2 overflow-x-auto pb-1"
-      >
-        {CAMPUS_AREAS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={walk.area === item.id}
-            disabled={walk.entering}
-            onClick={() => {
-              void walk.selectArea(item.id);
-            }}
-            className="shrink-0 rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
       <div
         data-venue-viewport
         className="relative h-[55svh] min-h-72 overflow-hidden rounded-lg border border-edge bg-muted"
@@ -118,12 +108,17 @@ export function SchoolCampusVenue({
               <SchoolCampusScene
                 area={walk.area}
                 onAreaSelect={(id) => {
-                  if (!walk.entering) void walk.selectArea(id);
+                  if (!walk.entering && !walk.walking) interaction.select(id);
                 }}
                 onWalkTo={(point) => {
+                  interaction.clear();
                   void walk.walkTo(point);
                 }}
               />
+              {active && <SceneInteractionOverlay position={[active.point[0],2,active.point[1]]}
+                targetId={active.id} targetLabel={active.label}
+                actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+                onDismiss={()=>interaction.dismiss(active.id)} />}
               {character && (
                 <WorldCharacter
                   name={character.name}
@@ -151,9 +146,8 @@ export function SchoolCampusVenue({
           </p>
         )}
       </div>
-      <p role="status" className="text-sm text-muted-foreground">
-        {walk.message}
-      </p>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={walk.entering || walk.walking} status={walk.message} failed={status === "fallback"} />
       <p className="text-sm">{area.detail}</p>
     </section>
   );

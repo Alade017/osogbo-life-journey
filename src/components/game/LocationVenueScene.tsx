@@ -336,7 +336,7 @@ function BasicLocationVenueScene({
     ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
-  const contextual = sceneKind === "bank" || sceneKind === "civic" || sceneKind === "transport";
+  const contextual = sceneKind === "bank" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "workplace";
   const interaction = useContextualVenueTarget();
   const clearInteraction = interaction.clear;
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
@@ -639,8 +639,9 @@ function BasicLocationVenueScene({
                   <WorkplaceScene
                     fixtures={venue.fixtures}
                     selected={selectedFixture}
-                    onSelect={handleFixtureSelect}
+                    onSelect={(id) => { setArrivedFixture(null); interaction.select(id); }}
                     onWalk={(point) => {
+                      clearInteraction();
                       const ticket = ++movementRequest.current;
                       walker.cancel();
                       setArrivedFixture(null);
@@ -823,6 +824,10 @@ function BasicLocationVenueScene({
                 {arrivedTarget && !walker.walking && sceneKind === "transport" && <SceneInteractionOverlay
                   position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}
                   actions={[{id:"travel",label:"Choose destination",onSelect:()=>window.location.assign(transportMapHref(preferredMode))}]}
+                  onDismiss={() => { interaction.dismiss(arrivedTarget.id); setArrivedFixture(null); }} />}
+                {arrivedTarget && !walker.walking && sceneKind === "workplace" && <SceneInteractionOverlay
+                  position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}
+                  actions={[{id:"jobs",label:"Jobs & shifts",onSelect:()=>window.location.assign("/jobs")},{id:"courses",label:"Courses",onSelect:()=>window.location.assign("/education")}]}
                   onDismiss={() => { interaction.dismiss(arrivedTarget.id); setArrivedFixture(null); }} />}
                 {arrivedTarget && !walker.walking && sceneKind === "bank" && <SceneInteractionOverlay
                   position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}

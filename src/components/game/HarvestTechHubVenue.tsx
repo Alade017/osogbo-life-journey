@@ -7,6 +7,8 @@ import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
@@ -33,6 +35,7 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
   );
   const walker = useHouseMovement(venue.name, [workplaceSpawn[0], 0.06, workplaceSpawn[1]]);
   const navigation = useMemo(() => workplaceNavigation(venue.fixtures), [venue.fixtures]);
+  const interaction = useContextualVenueTarget();
   const [station, setStation] = useState<VenueFixture | null>(null);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("Tap the floor to walk or choose a station.");
@@ -40,6 +43,7 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
   const request = useRef(0);
   const onError = useCallback(() => setFailed(true), []);
   function go(target: WalkPoint | VenueFixture) {
+    interaction.clear();
     const ticket = ++request.current;
     walker.cancel();
     const [x, , z] = walker.positionRef.current;
@@ -62,8 +66,9 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
   const feature = station?.workplaceFeature;
   const job = feature === "workstations" || feature === "reception";
   const course = feature === "training" || feature === "presentation";
-  const linkStyle =
-    "inline-flex min-h-11 items-center rounded-lg bg-primary px-3 font-semibold text-primary-foreground";
+  const linkStyle = "scene-interaction-pill";
+  const targets: ContextualVenueTarget[] = venue.fixtures.map((f) => ({id:f.id,label:f.label,point:f.position,run:()=>go(f)}));
+  const active = interaction.resolve(targets,[walker.position[0],walker.position[2]],failed || walker.walking || station !== null);
   return (
     <section className="destination-venue-root" aria-label={venue.name}>
       <header>
@@ -95,10 +100,17 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
               selected={selected}
               onWalk={go}
               onSelect={(id) => {
-                const fixture = venue.fixtures.find((f) => f.id === id);
-                if (fixture) go(fixture);
+                if (!walker.walking && !failed) { setStation(null); interaction.select(id); }
               }}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:"Approach "+active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
+            {station && !walker.walking && !failed && (job || course) && <SceneInteractionOverlay
+              position={[station.position[0],2,station.position[1]]} targetId={station.id} targetLabel={station.label}
+              actions={[{id:"service",label:job?"Jobs & shifts":"Courses",onSelect:()=>window.location.assign(job?"/jobs":"/education")}]}
+              onDismiss={()=>{interaction.dismiss(station.id);setStation(null);}} />}
             {character && (
               <group position={walker.position}>
                 <WorldCharacter
@@ -115,37 +127,12 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && (
-          <p role="alert">The 3D view is unavailable. Station controls are available here.</p>
-        )}
-        <p role="status">{message}</p>
-        {job && (
-          <Link to="/jobs" className={linkStyle}>
-            Jobs &amp; shifts
-          </Link>
-        )}
-        {course && (
-          <Link to="/education" className={linkStyle}>
-            Courses
-          </Link>
-        )}
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={walker.walking}
+        status={message} failed={failed} />
+      <div className="flex flex-wrap gap-2">
+        {job && <Link to="/jobs" className={linkStyle}>Jobs &amp; shifts</Link>}
+        {course && <Link to="/education" className={linkStyle}>Courses</Link>}
         {feature === "equipment" && <p>{station?.detail}</p>}
-        <details>
-          <summary>Choose a station</summary>
-          <div className="flex flex-wrap gap-2">
-            {venue.fixtures.map((f) => (
-              <button
-                className="rounded-lg border border-edge px-3"
-                key={f.id}
-                type="button"
-                onClick={() => go(f)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </details>
       </div>
     </section>
   );
