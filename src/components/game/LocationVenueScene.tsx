@@ -336,7 +336,7 @@ function BasicLocationVenueScene({
     ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
-  const contextual = sceneKind === "bank" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "workplace";
+  const contextual = sceneKind === "bank" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "workplace" || sceneKind === "food";
   const interaction = useContextualVenueTarget();
   const clearInteraction = interaction.clear;
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
@@ -702,8 +702,9 @@ function BasicLocationVenueScene({
                     variant={venue.foodInterior}
                     fixtures={venue.fixtures}
                     selected={selectedFixture}
-                    onSelect={handleFixtureSelect}
+                    onSelect={(id) => { setArrivedFixture(null); interaction.select(id); }}
                     onWalk={(point) => {
+                      clearInteraction();
                       const ticket = ++movementRequest.current;
                       walker.cancel();
                       setArrivedFixture(null);
