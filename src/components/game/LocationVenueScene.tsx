@@ -48,6 +48,7 @@ const StadiumVenue = lazy(venueSceneLoaders.stadium);
 const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
+const DealershipVenue = lazy(venueSceneLoaders.dealership);
 const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
 const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
 const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
@@ -121,9 +122,9 @@ function getVenuePlayerSpawn(
       return Math.min(nearest, Math.hypot(dx, dz));
     }, Number.POSITIVE_INFINITY);
   const preferred = candidates.find((point) => clearance(point) >= 1.35);
-  const selected = preferred ?? candidates.reduce((best, point) =>
-    clearance(point) > clearance(best) ? point : best,
-  );
+  const selected =
+    preferred ??
+    candidates.reduce((best, point) => (clearance(point) > clearance(best) ? point : best));
   return [selected[0], 0.06, selected[1]];
 }
 
@@ -231,10 +232,8 @@ function BasicLocationVenueScene({
   );
   const sceneKind = resolveVenueScene(slug, venue);
   const bankLayout = venue.bankInterior ? BANK_INTERIORS[venue.bankInterior] : null;
-  const venueWidth =
-    bankLayout?.width ?? venue.sceneBounds?.width ?? venue.sceneSize?.width ?? 11;
-  const venueDepth =
-    bankLayout?.depth ?? venue.sceneBounds?.depth ?? venue.sceneSize?.depth ?? 8;
+  const venueWidth = bankLayout?.width ?? venue.sceneBounds?.width ?? venue.sceneSize?.width ?? 11;
+  const venueDepth = bankLayout?.depth ?? venue.sceneBounds?.depth ?? venue.sceneSize?.depth ?? 8;
   const bankNavigation = useMemo(
     () => (venue.bankInterior ? createEmbeddedBankNavigation(venue.bankInterior) : null),
     [venue.bankInterior],
@@ -248,21 +247,23 @@ function BasicLocationVenueScene({
     [sceneKind, venue.fixtures],
   );
   const foodNavigation = useMemo(
-    () => sceneKind === "food" && venue.foodInterior
-      ? foodVenueNavigation(venue.foodInterior, venue.fixtures)
-      : null,
+    () =>
+      sceneKind === "food" && venue.foodInterior
+        ? foodVenueNavigation(venue.foodInterior, venue.fixtures)
+        : null,
     [sceneKind, venue.foodInterior, venue.fixtures],
   );
   const retailNav = useMemo(
-    () => sceneKind === "retail" ? retailNavigation(venue.fixtures) : null,
+    () => (sceneKind === "retail" ? retailNavigation(venue.fixtures) : null),
     [sceneKind, venue.fixtures],
   );
   const environmentNav = useMemo(
-    () => sceneKind === "environment" ? environmentNavigation(venue.fixtures) : null,
+    () => (sceneKind === "environment" ? environmentNavigation(venue.fixtures) : null),
     [sceneKind, venue.fixtures],
   );
   const genericNav = useMemo(
-    () => sceneKind === "generic" ? venueNavigation(venue.fixtures, venueWidth, venueDepth) : null,
+    () =>
+      sceneKind === "generic" ? venueNavigation(venue.fixtures, venueWidth, venueDepth) : null,
     [sceneKind, venue.fixtures, venueWidth, venueDepth],
   );
   const playerSpawn = useMemo(
@@ -270,18 +271,27 @@ function BasicLocationVenueScene({
       sceneKind === "food" && foodNavigation
         ? foodNavigation.spawn
         : sceneKind === "environment" && environmentNav
-          ? [environmentNav.spawn[0], 0.06, environmentNav.spawn[1]] as [number, number, number]
+          ? ([environmentNav.spawn[0], 0.06, environmentNav.spawn[1]] as [number, number, number])
           : sceneKind === "market"
-        ? ([0, 0.06, 3.25] as [number, number, number])
-        : sceneKind === "bank" && venue.bankInterior
-          ? bankNavigation?.spawn ?? getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures)
-          : sceneKind === "workplace"
-            ? ([workplaceSpawn[0], 0.06, workplaceSpawn[1]] as [number, number, number])
-            : sceneKind === "civic"
-              ? ([CIVIC_SERVICE_SPAWN[0], 0.06, CIVIC_SERVICE_SPAWN[1]] as [number, number, number])
-              : sceneKind === "transport"
-                ? ([TRANSIT_PARK_SPAWN[0], 0.06, TRANSIT_PARK_SPAWN[1]] as [number, number, number])
-                : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
+            ? ([0, 0.06, 3.25] as [number, number, number])
+            : sceneKind === "bank" && venue.bankInterior
+              ? (bankNavigation?.spawn ??
+                getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures))
+              : sceneKind === "workplace"
+                ? ([workplaceSpawn[0], 0.06, workplaceSpawn[1]] as [number, number, number])
+                : sceneKind === "civic"
+                  ? ([CIVIC_SERVICE_SPAWN[0], 0.06, CIVIC_SERVICE_SPAWN[1]] as [
+                      number,
+                      number,
+                      number,
+                    ])
+                  : sceneKind === "transport"
+                    ? ([TRANSIT_PARK_SPAWN[0], 0.06, TRANSIT_PARK_SPAWN[1]] as [
+                        number,
+                        number,
+                        number,
+                      ])
+                    : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
     [sceneKind, bankNavigation, environmentNav, venueWidth, venueDepth, venue.fixtures],
   );
   const walker = useHouseMovement(slug, playerSpawn);
@@ -294,17 +304,28 @@ function BasicLocationVenueScene({
           : sceneKind === "environment" && environmentNav
             ? environmentNav
             : sceneKind === "market"
-        ? marketNavigation(venue.fixtures)
-        : sceneKind === "bank" && venue.bankInterior
-          ? { ...bankNavigation!.navigation, approach: bankNavigation!.approach }
-          : sceneKind === "workplace"
-            ? workplaceNavigation(venue.fixtures)
-            : sceneKind === "civic"
-              ? civicNavigation!
-              : sceneKind === "transport"
-                ? transitNavigation!
-                : venueNavigation(venue.fixtures, venueWidth, venueDepth),
-    [sceneKind, bankNavigation, civicNavigation, transitNavigation, foodNavigation, retailNav, environmentNav, venue.fixtures, venueWidth, venueDepth],
+              ? marketNavigation(venue.fixtures)
+              : sceneKind === "bank" && venue.bankInterior
+                ? { ...bankNavigation!.navigation, approach: bankNavigation!.approach }
+                : sceneKind === "workplace"
+                  ? workplaceNavigation(venue.fixtures)
+                  : sceneKind === "civic"
+                    ? civicNavigation!
+                    : sceneKind === "transport"
+                      ? transitNavigation!
+                      : venueNavigation(venue.fixtures, venueWidth, venueDepth),
+    [
+      sceneKind,
+      bankNavigation,
+      civicNavigation,
+      transitNavigation,
+      foodNavigation,
+      retailNav,
+      environmentNav,
+      venue.fixtures,
+      venueWidth,
+      venueDepth,
+    ],
   );
   const gameTime = useOptionalGameTime();
   // Shops with trading hours show their shutter open or closed for the current game hour.
@@ -367,7 +388,8 @@ function BasicLocationVenueScene({
         sceneKind !== "food" &&
         sceneKind !== "retail" &&
         sceneKind !== "environment"
-      ) return;
+      )
+        return;
       const fixture = venue.fixtures.find((item) => item.id === fixtureId);
       if (!fixture) return;
       const ticket = ++movementRequest.current;
@@ -380,11 +402,13 @@ function BasicLocationVenueScene({
         return;
       }
       setMovementMessage(`Walking to ${fixture.label}…`);
-      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-        if (ticket !== movementRequest.current) return;
-        setArrivedFixture(arrived ? fixtureId : null);
-        setMovementMessage(arrived ? `You reached ${fixture.label}.` : "Movement stopped.");
-      });
+      void walker
+        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+        .then((arrived) => {
+          if (ticket !== movementRequest.current) return;
+          setArrivedFixture(arrived ? fixtureId : null);
+          setMovementMessage(arrived ? `You reached ${fixture.label}.` : "Movement stopped.");
+        });
     },
     [sceneKind, venue.fixtures, walker.cancel, walker.positionRef, walker.walk, navigation],
   );
@@ -482,10 +506,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                     floorColor={venue.floorColor}
                     wallColor={venue.wallColor}
@@ -509,10 +537,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                     floorColor={venue.floorColor}
                     wallColor={venue.wallColor}
@@ -536,10 +568,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                   />
                 ) : sceneKind === "healthcare" ? (
@@ -560,10 +596,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached that spot." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached that spot." : "Movement stopped.",
+                          );
+                        });
                     }}
                   />
                 ) : sceneKind === "market" ? (
@@ -590,10 +630,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached that spot." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached that spot." : "Movement stopped.",
+                          );
+                        });
                     }}
                     floorColor={venue.floorColor}
                     wallColor={venue.wallColor}
@@ -616,10 +660,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                     floorColor={venue.floorColor}
                     wallColor={venue.wallColor}
@@ -643,10 +691,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                     floorColor={venue.floorColor}
                     wallColor={venue.wallColor}
@@ -672,10 +724,14 @@ function BasicLocationVenueScene({
                         return;
                       }
                       setMovementMessage("Walking to selected point…");
-                      void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                        if (ticket !== movementRequest.current) return;
-                        setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                      });
+                      void walker
+                        .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                        .then((arrived) => {
+                          if (ticket !== movementRequest.current) return;
+                          setMovementMessage(
+                            arrived ? "You reached the selected point." : "Movement stopped.",
+                          );
+                        });
                     }}
                     onTransform={handleEnvironmentTransform}
                   />
@@ -689,7 +745,10 @@ function BasicLocationVenueScene({
                         event.stopPropagation();
                         if (event.delta > 5 || !genericNav) return;
                         const target = genericNav.nearest([event.point.x, event.point.z]);
-                        const current: [number, number] = [walker.positionRef.current[0], walker.positionRef.current[2]];
+                        const current: [number, number] = [
+                          walker.positionRef.current[0],
+                          walker.positionRef.current[2],
+                        ];
                         const path = target ? genericNav.route(current, target) : null;
                         const ticket = ++movementRequest.current;
                         walker.cancel();
@@ -699,10 +758,14 @@ function BasicLocationVenueScene({
                           return;
                         }
                         setMovementMessage("Walking to selected point…");
-                        void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number])).then((arrived) => {
-                          if (ticket !== movementRequest.current) return;
-                          setMovementMessage(arrived ? "You reached the selected point." : "Movement stopped.");
-                        });
+                        void walker
+                          .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+                          .then((arrived) => {
+                            if (ticket !== movementRequest.current) return;
+                            setMovementMessage(
+                              arrived ? "You reached the selected point." : "Movement stopped.",
+                            );
+                          });
                       }}
                     >
                       <planeGeometry args={[11, 8]} />
@@ -736,18 +799,57 @@ function BasicLocationVenueScene({
                     gender={character.gender}
                     appearance={playerAppearance}
                     equipment={playerEquipment}
-                    position={sceneKind === "environment"
-                      ? (() => {
-                          const [x, z] = environmentStageToModel(
-                            [walker.position[0], walker.position[2]],
-                            environmentScale[0],
-                            environmentScale[1],
-                          );
-                          return [x, walker.position[1], z] as [number, number, number];
-                        })()
-                      : sceneKind === "generic" || sceneKind === "market" || sceneKind === "bank" || sceneKind === "workplace" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "healthcare" || sceneKind === "food" || sceneKind === "retail" ? walker.position : playerSpawn}
-                    facing={sceneKind === "generic" || sceneKind === "market" || sceneKind === "bank" || sceneKind === "workplace" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "healthcare" || sceneKind === "food" || sceneKind === "retail" || sceneKind === "environment" ? walker.facing : "north"}
-                    animation={(sceneKind === "generic" || sceneKind === "market" || sceneKind === "bank" || sceneKind === "workplace" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "healthcare" || sceneKind === "food" || sceneKind === "retail" || sceneKind === "environment") && walker.walking ? "walk" : "idle"}
+                    position={
+                      sceneKind === "environment"
+                        ? (() => {
+                            const [x, z] = environmentStageToModel(
+                              [walker.position[0], walker.position[2]],
+                              environmentScale[0],
+                              environmentScale[1],
+                            );
+                            return [x, walker.position[1], z] as [number, number, number];
+                          })()
+                        : sceneKind === "generic" ||
+                            sceneKind === "market" ||
+                            sceneKind === "bank" ||
+                            sceneKind === "workplace" ||
+                            sceneKind === "civic" ||
+                            sceneKind === "transport" ||
+                            sceneKind === "healthcare" ||
+                            sceneKind === "food" ||
+                            sceneKind === "retail"
+                          ? walker.position
+                          : playerSpawn
+                    }
+                    facing={
+                      sceneKind === "generic" ||
+                      sceneKind === "market" ||
+                      sceneKind === "bank" ||
+                      sceneKind === "workplace" ||
+                      sceneKind === "civic" ||
+                      sceneKind === "transport" ||
+                      sceneKind === "healthcare" ||
+                      sceneKind === "food" ||
+                      sceneKind === "retail" ||
+                      sceneKind === "environment"
+                        ? walker.facing
+                        : "north"
+                    }
+                    animation={
+                      (sceneKind === "generic" ||
+                        sceneKind === "market" ||
+                        sceneKind === "bank" ||
+                        sceneKind === "workplace" ||
+                        sceneKind === "civic" ||
+                        sceneKind === "transport" ||
+                        sceneKind === "healthcare" ||
+                        sceneKind === "food" ||
+                        sceneKind === "retail" ||
+                        sceneKind === "environment") &&
+                      walker.walking
+                        ? "walk"
+                        : "idle"
+                    }
                   />
                 )}
                 <WorldSceneReady onReady={handleSceneReady} />
@@ -899,7 +1001,16 @@ function BasicLocationVenueScene({
               </div>
             </div>
             <div className="space-y-2">
-              {(sceneKind === "generic" || sceneKind === "market" || sceneKind === "bank" || sceneKind === "workplace" || sceneKind === "civic" || sceneKind === "transport" || sceneKind === "healthcare" || sceneKind === "food" || sceneKind === "retail" || sceneKind === "environment") && (
+              {(sceneKind === "generic" ||
+                sceneKind === "market" ||
+                sceneKind === "bank" ||
+                sceneKind === "workplace" ||
+                sceneKind === "civic" ||
+                sceneKind === "transport" ||
+                sceneKind === "healthcare" ||
+                sceneKind === "food" ||
+                sceneKind === "retail" ||
+                sceneKind === "environment") && (
                 <p className="text-xs text-muted-foreground" role="status">
                   {movementMessage}
                 </p>
@@ -907,7 +1018,13 @@ function BasicLocationVenueScene({
               <p className="min-h-12 rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
                 {selected?.detail}
               </p>
-              {selectedAction && ((sceneKind !== "generic" && sceneKind !== "market" && sceneKind !== "bank" && sceneKind !== "workplace" && sceneKind !== "retail") || arrivedFixture === selectedFixture) ? (
+              {selectedAction &&
+              ((sceneKind !== "generic" &&
+                sceneKind !== "market" &&
+                sceneKind !== "bank" &&
+                sceneKind !== "workplace" &&
+                sceneKind !== "retail") ||
+                arrivedFixture === selectedFixture) ? (
                 <a
                   href={selectedAction.href}
                   className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -1088,7 +1205,12 @@ export function LocationVenueScene(props: {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
-          fallback={<WorldLoadingIndicator title="Opening Pulse Play Park" detail="Preparing the park grounds…" />}
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening Pulse Play Park"
+              detail="Preparing the park grounds…"
+            />
+          }
         >
           <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
         </Suspense>
@@ -1108,6 +1230,20 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             onOpenActivities={props.onOpenActivities}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "dealership" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator title="Opening Primeride" detail="Preparing the showroom…" />
+          }
+        >
+          <DealershipVenue slug="fuel-station" />
         </Suspense>
       </VenueSceneBoundary>
     );
