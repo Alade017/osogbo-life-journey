@@ -49,6 +49,7 @@ const CommunitySportsGroundVenue = lazy(venueSceneLoaders.sportsGround);
 const LanternClubVenue = lazy(venueSceneLoaders.nightclub);
 const FuelAndGoVenue = lazy(venueSceneLoaders.fuelStation);
 const DealershipVenue = lazy(venueSceneLoaders.dealership);
+const ElectronicsShowroom = lazy(venueSceneLoaders.electronicsShowroom);
 const LagoonHotelVenue = lazy(venueSceneLoaders.hotel);
 const CinemaStarVenue = lazy(venueSceneLoaders.cinema);
 const PostOfficeVenue = lazy(venueSceneLoaders.postOffice);
@@ -1240,10 +1241,20 @@ export function LocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening PrimeRide" detail="Preparing the showroom…" />
+            <WorldLoadingIndicator title="Opening vehicle showroom" detail="Preparing the showroom…" />
           }
         >
-          <DealershipVenue slug="car-dealership" />
+          <DealershipVenue slug={props.slug === "cinema-event-hall" ? "cinema-event-hall" : "car-dealership"} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "electronicsShowroom" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Electronics World" detail="Preparing product displays…" />}>
+          <ElectronicsShowroom />
         </Suspense>
       </VenueSceneBoundary>
     );

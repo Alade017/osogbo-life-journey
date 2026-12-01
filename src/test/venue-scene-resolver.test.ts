@@ -89,6 +89,14 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("osun-mall", base)).toBe("generic");
   });
 
+  it("routes replacement showrooms without replacing the separate cinema or post office", () => {
+    expect(resolveVenueScene("car-dealership", base)).toBe("dealership");
+    expect(resolveVenueScene("cinema-event-hall", base)).toBe("dealership");
+    expect(resolveVenueScene("post-office-cafe", base)).toBe("electronicsShowroom");
+    expect(resolveVenueScene("cinema-star", base)).toBe("cinema");
+    expect(resolveVenueScene("post-office", base)).toBe("postOffice");
+  });
+
   it("preserves bank selection", () => {
     const bank = getLocationVenueDesign("cedar-bank", "Cedar Bank");
     expect(resolveVenueScene("cedar-bank", bank)).toBe("bank");

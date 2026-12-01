@@ -53,6 +53,7 @@ const loaders = {
   fuelStation: createPreloadableLoader(() =>
     import("./FuelAndGoVenue").then((m) => ({ default: m.FuelAndGoVenue })),
   ),
+  electronicsShowroom: createPreloadableLoader(() => import("./ElectronicsShowroom")),
   dealership: createPreloadableLoader(() =>
     import("./DealershipVenue").then((m) => ({ default: m.default })),
   ),
