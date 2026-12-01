@@ -9,7 +9,7 @@ import {
 describe("transport service", () => {
   it("estimates costs and durations by game transport mode", () => {
     expect(estimateTrip("walking", 250, 8)).toMatchObject({ fare: 0, minutes: 20 });
-    expect(estimateTrip("danfo", 250, 8)).toMatchObject({ fare: 188, minutes: 15 });
+    expect(estimateTrip("korope", 250, 8)).toMatchObject({ fare: 188, minutes: 15 });
     expect(estimateTrip("car", 250, 8)).toMatchObject({ fare: 550, minutes: 8 });
   });
 
@@ -20,7 +20,8 @@ describe("transport service", () => {
   });
 
   it("uses all simulated modes by default and honors location restrictions", () => {
-    expect(getAvailableTravelModes({})).toEqual(["walking", "danfo", "keke", "okada", "car"]);
+    expect(getAvailableTravelModes({})).toEqual(["walking", "korope", "keke", "okada", "car"]);
+    expect(getAvailableTravelModes({ available_transport_modes: ["walking", "danfo", "korope"] })).toEqual(["walking", "korope"]);
     expect(getAvailableTravelModes({ available_transport_modes: ["walking", "keke"] })).toEqual([
       "walking",
       "keke",
@@ -31,8 +32,8 @@ describe("transport service", () => {
     const base = {
       destinationId: "other",
       currentLocationId: "home",
-      mode: "danfo" as const,
-      availableModes: ["walking", "danfo"] as const,
+      mode: "korope" as const,
+      availableModes: ["walking", "korope"] as const,
       balance: 100,
       fare: 80,
     };

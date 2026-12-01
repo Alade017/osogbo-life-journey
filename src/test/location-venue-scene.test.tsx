@@ -113,10 +113,10 @@ it("keeps transit planning and fixture controls available when WebGL fails", () 
   );
   expect(screen.getByRole("link", { name: "Choose destination" })).toHaveAttribute("href", "/map");
   fireEvent.click(screen.getByText("Preferred transport"));
-  fireEvent.click(screen.getByRole("button", { name: "Danfo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Korope" }));
   expect(screen.getByRole("link", { name: "Choose destination" })).toHaveAttribute(
     "href",
-    "/map?transport=danfo",
+    "/map?transport=korope",
   );
   vi.useRealTimers();
 });

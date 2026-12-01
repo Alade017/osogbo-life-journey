@@ -160,7 +160,7 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         travel_fare: 100,
         travel_minutes: 10,
         level_required: 1,
-        metadata: { available_transport_modes: ["walking", "danfo"] },
+        metadata: { available_transport_modes: ["walking", "korope"] },
       },
       {
         id: "destination-oja-oba",
@@ -169,7 +169,7 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         travel_fare: 100,
         travel_minutes: 10,
         level_required: 1,
-        metadata: { available_transport_modes: ["walking", "danfo"] },
+        metadata: { available_transport_modes: ["walking", "korope"] },
       },
       {
         id: "destination-cedar-bank",
@@ -178,7 +178,7 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         travel_fare: 100,
         travel_minutes: 10,
         level_required: 1,
-        metadata: { available_transport_modes: ["walking", "danfo"] },
+        metadata: { available_transport_modes: ["walking", "korope"] },
       },
     ];
     testState.wallet = { balance: 10000 };
@@ -282,7 +282,7 @@ describe("isometric town map", () => {
     );
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     const confirmButton = screen.getByRole("button", { name: "Confirm and travel" });
     fireEvent.click(confirmButton);
     fireEvent.click(confirmButton);
@@ -296,7 +296,7 @@ describe("isometric town map", () => {
     });
     expect(testState.travelToLocation).toHaveBeenCalledWith({
       locationId: "destination-cedar-bank",
-      mode: "danfo",
+      mode: "korope",
     });
   }, 15_000);
 
@@ -305,7 +305,7 @@ describe("isometric town map", () => {
     testState.travelToLocation.mockRejectedValueOnce(new Error("INSUFFICIENT_FUNDS"));
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
 
     await vi.waitFor(() => expect(testState.travelToLocation).toHaveBeenCalledTimes(1));
@@ -319,7 +319,7 @@ describe("isometric town map", () => {
     testState.navigate.mockRejectedValueOnce(new Error("navigation failed"));
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
 
     await vi.waitFor(() => expect(testState.navigate).toHaveBeenCalledWith({ to: "/house" }));
@@ -332,13 +332,13 @@ describe("isometric town map", () => {
     testState.navigate.mockResolvedValueOnce(undefined);
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
 
     await vi.waitFor(() => expect(testState.navigate).toHaveBeenCalledWith({ to: "/house" }));
     expect(takeDepartureFromHome()).toEqual({
       locationId: "destination-cedar-bank",
-      mode: "danfo",
+      mode: "korope",
     });
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   }, 15_000);
@@ -484,7 +484,7 @@ describe("isometric town map", () => {
 });
 
 it("keeps the transport handoff and cancelling usable from the town map", async () => {
-  testState.href = "/map?transport=danfo";
+  testState.href = "/map?transport=korope";
   renderDashboard("city-centre");
   openPlace("Cedar Bank");
   expect(await screen.findByRole("dialog")).toBeVisible();

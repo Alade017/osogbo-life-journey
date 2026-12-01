@@ -75,7 +75,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   marketStock.mockResolvedValue({ stock: [], inTransit: [] });
   overview.mockResolvedValue({ hasStall: false });
-  travel.mockResolvedValue({ location: "Oja-Oba", mode: "danfo", fare: 300 });
+  travel.mockResolvedValue({ location: "Oja-Oba", mode: "korope", fare: 300 });
   buy.mockResolvedValue({ mode: "bulk", item: "Phone", quantity: 30, duplicate: false });
 });
 
@@ -144,7 +144,7 @@ describe("stock supplier panel", () => {
       await screen.findByRole("button", { name: "Travel to Oja-Oba Electronics Depot" }),
     );
     await waitFor(() => expect(travel).toHaveBeenCalled());
-    expect(travel.mock.calls[0]?.[0]).toEqual({ locationId: "loc-1", mode: "danfo" });
+    expect(travel.mock.calls[0]?.[0]).toEqual({ locationId: "loc-1", mode: "korope" });
   });
 
   it("blocks buying when the player is not at the supplier", async () => {

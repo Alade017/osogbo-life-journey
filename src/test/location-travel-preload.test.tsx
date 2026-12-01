@@ -112,7 +112,7 @@ function show() {
         level_required: 1,
         travel_fare: 200,
         travel_minutes: 10,
-        metadata: { available_transport_modes: ["danfo"] },
+        metadata: { available_transport_modes: ["korope"] },
       },
     ],
   );
@@ -161,7 +161,7 @@ it("preloads the selected venue with its location ID", async () => {
   expect(state.travel).not.toHaveBeenCalled();
   await finishTravelTimer();
   expect(state.travel).toHaveBeenCalledTimes(1);
-  expect(state.travel).toHaveBeenCalledWith({ locationId: "destination", mode: "danfo" });
+  expect(state.travel).toHaveBeenCalledWith({ locationId: "destination", mode: "korope" });
 });
 it("does not preload when the player cannot afford travel", async () => {
   state.balance = 0;
@@ -198,7 +198,7 @@ it("preserves the home departure handoff", async () => {
   await confirmTravel();
   await finishTravelTimer();
   expect(state.navigate).toHaveBeenCalledWith({ to: "/house" });
-  expect(peekPendingDepartureFromHome()).toEqual({ locationId: "destination", mode: "danfo" });
+  expect(peekPendingDepartureFromHome()).toEqual({ locationId: "destination", mode: "korope" });
   expect(state.preload).not.toHaveBeenCalled();
   expect(state.travel).not.toHaveBeenCalled();
 });

@@ -45,7 +45,7 @@ describe("home departure handoff", () => {
 
   it("clears only the exact request that failed navigation", () => {
     const older = requestDepartureFromHome({ locationId: "older", mode: "walking" });
-    const newer = requestDepartureFromHome({ locationId: "newer", mode: "danfo" });
+    const newer = requestDepartureFromHome({ locationId: "newer", mode: "korope" });
 
     expect(clearPendingDepartureFromHome(older)).toBe(false);
     expect(takeDepartureFromHome()).toBe(newer);

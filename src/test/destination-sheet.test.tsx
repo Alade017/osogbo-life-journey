@@ -37,7 +37,7 @@ function Harness({
         onModeChange={setMode}
         options={[
           { id: "walking", label: "Walk", hint: "No fare · slower trip", fare: 0, minutes: 24 },
-          { id: "danfo", label: "Danfo", hint: "Shared ride", fare: 75, minutes: 14 },
+          { id: "korope", label: "Korope", hint: "Shared ride", fare: 75, minutes: 14 },
         ]}
         walletBalance={wallet}
         walletLoading={false}
@@ -63,17 +63,17 @@ describe("destination travel sheet", () => {
     render(<Harness />);
     open();
     const dialog = screen.getByRole("dialog");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     fireEvent.click(screen.getByRole("tab", { name: /Details/ }));
     expect(screen.getByText("Market stalls and eateries")).toBeVisible();
     fireEvent.click(screen.getByRole("tab", { name: "Travel" }));
-    expect(screen.getByRole("radio", { name: /Danfo/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Korope/ })).toBeChecked();
     expect(screen.getByRole("dialog")).toBe(dialog);
   });
   it("explains the fare shortfall and keeps the free walking option usable", () => {
     render(<Harness wallet={20} />);
     open();
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Korope/ }));
     expect(screen.getByRole("alert")).toHaveTextContent("₦55");
     expect(screen.getByRole("button", { name: "Confirm and travel" })).toBeDisabled();
     fireEvent.click(screen.getByRole("radio", { name: /Walk/ }));

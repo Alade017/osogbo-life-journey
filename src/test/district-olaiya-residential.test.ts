@@ -113,7 +113,7 @@ describe("Olaiya landscaping and vegetation", () => {
 });
 
 describe("Olaiya vehicles", () => {
-  it("builds danfo minibuses and private cars from parts with wheels", () => {
+  it("builds korope minibuses and private cars from parts with wheels", () => {
     const bus = busParts(0, 0, 0);
     const car = carParts(0, 0, 0, "#c94b36");
     for (const vehicle of [bus, car]) {

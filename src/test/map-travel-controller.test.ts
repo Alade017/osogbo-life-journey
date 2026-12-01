@@ -80,8 +80,8 @@ describe("map travel transaction controller", () => {
     );
     const { result } = setup();
     await act(async () => {
-      const first = result.current.confirm("destination", "danfo");
-      const second = result.current.confirm("destination", "danfo");
+      const first = result.current.confirm("destination", "korope");
+      const second = result.current.confirm("destination", "korope");
       expect(network.travel).toHaveBeenCalledOnce();
       finish({});
       await Promise.all([first, second]);
@@ -97,7 +97,7 @@ describe("map travel transaction controller", () => {
     network.refresh.mockRejectedValueOnce(new Error("offline"));
     const { result } = setup();
     await act(async () => {
-      await result.current.confirm("destination", "danfo");
+      await result.current.confirm("destination", "korope");
     });
     expect(result.current.state.phase).toBe("sync-error");
     expect(arrival).not.toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe("map travel transaction controller", () => {
     });
     expect(result.current.state.landmark?.id).toBe("place");
     await act(async () => {
-      await result.current.confirm("destination", "danfo");
+      await result.current.confirm("destination", "korope");
       await result.current.retryArrival();
     });
     expect(network.travel).toHaveBeenCalledOnce();
@@ -156,11 +156,11 @@ it("travels to the selected destination when a stale home flag has no current ho
   network.home.mockResolvedValueOnce(null);
   const { result } = setup(true);
   await act(async () => {
-    await result.current.confirm("destination", "danfo");
+    await result.current.confirm("destination", "korope");
   });
   expect(network.travel).toHaveBeenCalledExactlyOnceWith({
     locationId: "destination",
-    mode: "danfo",
+    mode: "korope",
   });
   expect(network.navigate).toHaveBeenCalledExactlyOnceWith({
     to: "/location/$slug",
@@ -193,7 +193,7 @@ it.each(["offline", "malformed"])(
     else network.home.mockResolvedValueOnce({});
     const { result } = setup(true);
     await act(async () => {
-      await result.current.confirm("destination", "danfo");
+      await result.current.confirm("destination", "korope");
     });
     expect(network.travel).not.toHaveBeenCalled();
     expect(network.navigate).not.toHaveBeenCalled();
