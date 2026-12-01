@@ -11,7 +11,6 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "fuel-station": "fuel-station",
   "okada-stand": "okada-stand",
   "hair-salon-tailor": "hair-salon-tailor",
-  "cinema-event-hall": "cinema-event-hall",
   "post-office-cafe": "post-office-cafe",
   "olaiya-junction": "city-centre",
   "town-market": "town-market",

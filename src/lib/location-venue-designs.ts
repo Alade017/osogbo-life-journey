@@ -293,9 +293,9 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
   "community-police": {
     civicService: "police",
     sceneBounds: { width: 14, depth: 11 },
-    name: "Community police station",
+    name: "Fire and Rescue Station",
     description:
-      "A neighbourhood station with reception, waiting seats, a report desk and a staff briefing office.",
+      "A neighbourhood fire and rescue station with reception, waiting seats, a report desk and a staff briefing office.",
     floorColor: WORLD_PALETTE.sidewalk,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.indigo,
