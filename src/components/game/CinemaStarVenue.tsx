@@ -5,7 +5,8 @@ import { CinemaCamera, CinemaStarScene } from "@/components/3d/CinemaStarScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import {
@@ -62,6 +63,7 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const [seated, setSeated] = useState<CinemaRow | null>(null);
   const transition = useRef(false);
   const request = useRef(0);
@@ -87,7 +89,8 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   }
 
   async function walkTo(pos: WalkPoint, label?: string, seat?: CinemaRow) {
-    if (transition.current) return;
+    if (transition.current || failed) return;
+    interaction.clear();
     const route = routeTo(pos);
     if (!route) {
       setStatus("Choose a clear spot.");
@@ -106,6 +109,7 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   async function cross(kind: CinemaDoor) {
     const door = cinemaDoors[kind];
     if (transition.current || (area !== door.outside && area !== door.inside)) return;
+    interaction.clear();
     const direction = area === door.outside ? 0 : 1;
     const approach = door.approaches[direction];
     const route = routeTo(approach);
@@ -142,6 +146,13 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
     void walkTo(seatApproach(row), `Seated in ${row.label}`, row);
   }
 
+  const targets: ContextualVenueTarget[] = [
+    ...primaryActions[area].map(({label,door})=>({id:door,label,point:cinemaDoors[door].approaches[area===cinemaDoors[door].outside?0:1],run:()=>void cross(door)})),
+    ...(area==="auditorium" ? cinemaRows.map(row=>({id:row.label,label:"Sit in "+row.label,point:seatApproach(row),run:()=>selectSeat(row)}))
+      : cinemaStations[area].map(station=>({id:station.label,label:station.label,point:station.approach,run:()=>void walkTo(station.approach,station.label)}))),
+  ];
+  const blocked = failed || busy || walker.walking;
+  const active = interaction.resolve(targets,[walker.position[0],walker.position[2]],blocked || !ready || seated !== null);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -164,11 +175,15 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
             <CinemaStarScene
               area={area}
               openDoor={openDoor}
-              onDoor={(kind) => void cross(kind)}
+              onDoor={(kind) => interaction.select(kind)}
               onWalk={(point) => void walkTo(point)}
-              onStation={(station) => void walkTo(station.approach, station.label)}
-              onSeat={selectSeat}
+              onStation={(station) => interaction.select(station.label)}
+              onSeat={(row) => {setSeated(null);interaction.select(row.label);}}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],cinemaWorldPoint(active.point,area)[1]+2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 position={seated ? [seatX, seated.height + 0.48, seated.z] : walker.position}
@@ -184,58 +199,8 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The 3D cinema scene could not load.</p>}
-        <div className="flex! flex-wrap gap-2! pt-0!">
-          {primaryActions[area].map(({ label, door }, index) => (
-            <Button
-              key={door}
-              size="sm"
-              variant={index === 0 ? "default" : "outline"}
-              className="rounded-full"
-              disabled={busy || failed}
-              onClick={() => void cross(door)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-        <nav
-          key={area}
-          aria-label={area === "auditorium" ? "Choose a row" : "Cinema destinations"}
-          className="venue-waypoints"
-        >
-          {area === "auditorium"
-            ? cinemaRows.map((row) => (
-                <Button
-                  key={row.label}
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  aria-pressed={seated === row}
-                  onClick={() => selectSeat(row)}
-                >
-                  {row.label}
-                </Button>
-              ))
-            : cinemaStations[area].map((station) => (
-                <Button
-                  key={station.label}
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  onClick={() => void walkTo(station.approach, station.label)}
-                >
-                  {station.label}
-                </Button>
-              ))}
-        </nav>
-        <span role="status" className="text-xs">
-          {status}
-        </span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={blocked}
+        status={status} failed={failed} />
     </section>
   );
 }

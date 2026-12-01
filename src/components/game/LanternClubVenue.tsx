@@ -6,7 +6,8 @@ import { LanternClubCamera, LanternClubScene } from "@/components/3d/LanternClub
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import {
@@ -57,6 +58,7 @@ export function LanternClubVenue({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const request = useRef(0);
   const locked = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
@@ -79,7 +81,8 @@ export function LanternClubVenue({
     return clubRoute([x, z], point, area)?.map((step) => clubPoint(step, area));
   }
   async function walkTo(point: WalkPoint, label?: string, dance = false) {
-    if (locked.current) return;
+    if (locked.current || failed) return;
+    interaction.clear();
     const route = routeTo(point);
     if (!route) {
       setStatus("Choose a clear spot.");
@@ -104,6 +107,7 @@ export function LanternClubVenue({
   async function change(kind: "door" | "stairs") {
     const door = kind === "door";
     if (locked.current || (door ? area === "mezzanine" : area === "forecourt")) return;
+    interaction.clear();
     const outside = area === "forecourt";
     const upstairs = area === "mezzanine";
     const approach = door
@@ -151,6 +155,14 @@ export function LanternClubVenue({
       }
     }
   }
+  const targets: ContextualVenueTarget[] = [
+    ...(area !== "mezzanine" ? [{id:"door",label:area==="forecourt"?"Enter club":"Go outside",point:area==="forecourt"?CLUB.porch:CLUB.entry,run:()=>void change("door")}] : []),
+    ...(area !== "forecourt" ? [{id:"stairs",label:area==="club"?"Up to mezzanine":"Down to dance floor",point:area==="club"?CLUB.stairFoot:CLUB.stairTop,run:()=>void change("stairs")},
+      ...clubFixtures[area].map(item=>({id:item.id,label:item.label,point:item.approach,run:()=>void walkTo(item.approach,item.label)}))] : []),
+    ...(area==="club" ? [{id:"dance",label:dancing?"Stop dancing":"Dance",point:CLUB.dance,run:toggleDance}] : []),
+  ];
+  const blocked = failed || busy || walker.walking;
+  const active = interaction.resolve(targets,[walker.position[0],walker.position[2]],blocked || !ready);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -173,12 +185,16 @@ export function LanternClubVenue({
             <LanternClubScene
               area={area}
               doorOpen={doorOpen}
-              onDoor={() => void change("door")}
-              onStairs={() => void change("stairs")}
+              onDoor={() => interaction.select("door")}
+              onStairs={() => interaction.select("stairs")}
               onWalk={(point) => void walkTo(point)}
-              onDance={toggleDance}
-              onFixture={(item) => void walkTo(item.approach, item.label)}
+              onDance={()=>interaction.select("dance")}
+              onFixture={(item) => interaction.select(item.id)}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],clubPoint(active.point,area)[1]+2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -193,74 +209,9 @@ export function LanternClubVenue({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The 3D club scene could not load.</p>}
-        <div className="flex! flex-wrap gap-2! pt-0!">
-          {area !== "mezzanine" && (
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={busy || failed}
-              onClick={() => void change("door")}
-            >
-              {area === "forecourt" ? "Enter club" : "Go outside"}
-            </Button>
-          )}
-          {area === "club" && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={busy || failed}
-              aria-pressed={dancing}
-              onClick={toggleDance}
-            >
-              {dancing ? "Stop dancing" : "Dance"}
-            </Button>
-          )}
-          {area !== "forecourt" && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={busy || failed}
-              onClick={() => void change("stairs")}
-            >
-              {area === "club" ? "Up to mezzanine" : "Down to dance floor"}
-            </Button>
-          )}
-          {area !== "forecourt" && hasPartyPage && (
-            <Button asChild size="sm" variant="ghost" className="rounded-full">
-              <Link to="/party" search={{ tab: "events" }}>
-                Club activities
-              </Link>
-            </Button>
-          )}
-        </div>
-        {area !== "forecourt" && (
-          <nav
-            key={area}
-            aria-label={area === "club" ? "Club destinations" : "Mezzanine destinations"}
-            className="venue-waypoints"
-          >
-            {clubFixtures[area].map((item) => (
-              <Button
-                key={item.id}
-                size="sm"
-                variant="ghost"
-                className="rounded-full"
-                disabled={busy || failed}
-                onClick={() => void walkTo(item.approach, item.label)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </nav>
-        )}
-        <span role="status" className="text-xs">
-          {status}
-        </span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={blocked}
+        status={status} failed={failed} />
+      {area !== "forecourt" && hasPartyPage && <Link className="scene-interaction-pill" to="/party" search={{tab:"events"}}>Club activities</Link>}
     </section>
   );
 }

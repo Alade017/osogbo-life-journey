@@ -5,7 +5,8 @@ import { LagoonHotelCamera, LagoonHotelScene } from "@/components/3d/LagoonHotel
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -54,6 +55,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const request = useRef(0);
   const locked = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
@@ -84,7 +86,9 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   async function walkTo(point: WalkPoint, name?: string) {
-    if (locked.current) return;
+    if (locked.current || failed) return;
+    interaction.clear();
+    setLiftPicker(false);
     const route = routeTo(point);
     if (!route) {
       setStatus("Choose a clear spot.");
@@ -101,7 +105,8 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   async function move(kind: "entrance" | "stairs" | "lift", target: HotelArea) {
-    if (locked.current || target === area) return;
+    if (locked.current || failed || target === area) return;
+    interaction.clear();
     if (kind !== "entrance" && (area === "forecourt" || target === "forecourt")) return;
     const downstairs = typeof area === "number" && typeof target === "number" && target < area;
     const approach =
@@ -185,6 +190,19 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
       void walkTo(room.approach, `Room ${roomNumber(area, room.index)}`);
   }
 
+  const targets: ContextualVenueTarget[] = [
+    ...(area === "forecourt" || area === 0 ? [{id:"door",label:area === "forecourt" ? "Enter hotel" : "Return to drop-off",
+      point:area === "forecourt" ? HOTEL.porch : HOTEL.lobby,run:()=>void move("entrance",area === "forecourt" ? 0 : "forecourt")}] : []),
+    ...(area !== "forecourt" ? [
+      {id:"lift",label:"Choose lift floor",point:HOTEL.liftApproach,run:()=>{interaction.clear();openLiftPicker();}},
+      ...(area > 0 ? [{id:"down",label:"Stairs down",point:upperStairApproach,run:()=>takeStairs(-1)}] : []),
+      ...(area < 3 ? [{id:"up",label:"Stairs up",point:HOTEL.stairs,run:()=>takeStairs(1)}] : []),
+    ] : []),
+    ...(area === 0 ? hotelLobby.map(item=>({id:item.id,label:item.label,point:item.approach,run:()=>void walkTo(item.approach,item.label)}))
+      : typeof area === "number" ? hotelRooms.map(room=>({id:"room-"+room.index,label:"Room "+roomNumber(area,room.index),point:room.approach,run:()=>visit(room)})) : []),
+  ];
+  const blocked = failed || busy || walker.walking;
+  const active = interaction.resolve(targets,[walker.position[0],walker.position[2]],blocked || !ready || liftPicker);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -210,13 +228,17 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
               entranceOpen={entranceOpen}
               liftOpen={liftOpen}
               riding={riding}
-              onDoor={() => void move("entrance", area === "forecourt" ? 0 : "forecourt")}
-              onLift={openLiftPicker}
-              onStairs={takeStairs}
+              onDoor={() => interaction.select("door")}
+              onLift={() => {setLiftPicker(false);interaction.select("lift");}}
+              onStairs={(direction) => interaction.select(direction === 1 ? "up" : "down")}
               onFloor={(point) => void walkTo(point)}
-              onStation={(item) => void walkTo(item.approach, item.label)}
-              onRoom={visit}
+              onStation={(item) => interaction.select(item.id)}
+              onRoom={(room) => interaction.select("room-"+room.index)}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],hotelPoint(active.point,area)[1]+2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -231,110 +253,15 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The 3D hotel scene could not load.</p>}
-        <div className="flex! flex-wrap gap-2! pt-0!">
-          {(area === "forecourt" || area === 0) && (
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={busy || failed}
-              onClick={() => void move("entrance", area === "forecourt" ? 0 : "forecourt")}
-            >
-              {area === "forecourt" ? "Enter hotel" : "Return to drop-off"}
-            </Button>
-          )}
-          {area !== "forecourt" && (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={busy || failed}
-                aria-expanded={liftPicker}
-                onClick={openLiftPicker}
-              >
-                Lift
-              </Button>
-              {area > 0 && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  onClick={() => takeStairs(-1)}
-                >
-                  Stairs down
-                </Button>
-              )}
-              {area < 3 && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={busy || failed}
-                  onClick={() => takeStairs(1)}
-                >
-                  Stairs up
-                </Button>
-              )}
-            </>
-          )}
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={blocked}
+        status={riding ? "Lift in motion" : status} failed={failed} />
+      {liftPicker && area !== "forecourt" && !blocked && <div className="hospital-context-controls">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Lift floors">
+          {hotelFloors.map(floor=><button key={floor} type="button" className="scene-interaction-pill"
+            disabled={area===floor} aria-current={area===floor?"location":undefined} onClick={()=>void move("lift",floor)}>{floorName(floor)}</button>)}
+          <button type="button" className="scene-interaction-pill" onClick={()=>setLiftPicker(false)}>Close lift</button>
         </div>
-        {liftPicker && area !== "forecourt" && (
-          <div className="flex! flex-wrap gap-1" aria-label="Lift floors">
-            {hotelFloors.map((floor) => (
-              <Button
-                key={floor}
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={busy || failed || area === floor}
-                aria-current={area === floor ? "location" : undefined}
-                onClick={() => void move("lift", floor)}
-              >
-                {floorName(floor)}
-              </Button>
-            ))}
-          </div>
-        )}
-        {area !== "forecourt" && (
-          <nav
-            key={area}
-            aria-label={area === 0 ? "Lobby destinations" : "Guest rooms"}
-            className="venue-waypoints"
-          >
-            {area === 0
-              ? hotelLobby.map((item) => (
-                  <Button
-                    key={item.id}
-                    size="sm"
-                    variant="ghost"
-                    disabled={busy || failed}
-                    className="rounded-full"
-                    onClick={() => void walkTo(item.approach, item.label)}
-                  >
-                    {item.label}
-                  </Button>
-                ))
-              : hotelRooms.map((room) => (
-                  <Button
-                    key={room.index}
-                    size="sm"
-                    variant="ghost"
-                    disabled={busy || failed}
-                    className="rounded-full"
-                    onClick={() => visit(room)}
-                  >
-                    Room {roomNumber(area, room.index)}
-                  </Button>
-                ))}
-          </nav>
-        )}
-        <span role="status" className="text-xs">
-          {riding ? "Lift in motion" : status}
-        </span>
-      </div>
+      </div>}
     </section>
   );
 }
