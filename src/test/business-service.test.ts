@@ -26,7 +26,7 @@ describe("business service validation", () => {
       myInvestments: [
         {
           id: "investment",
-          product: "Susu",
+          product: "7-day Fixed Vault",
           principal: 10000,
           yieldBps: 200,
           maturesAt: "2026-10-19T09:00:00+00:00",
