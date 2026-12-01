@@ -11,10 +11,9 @@ let listPrice: number;
 let characterId: string;
 
 async function quote(requestId: string) {
-  const row = await db.query<{ result: { discount_pct: number; unit_price: number; list_price: number } }>(
-    "select public.haggle_shop_item($1,$2) as result",
-    [shopItemId, requestId],
-  );
+  const row = await db.query<{
+    result: { discount_pct: number; unit_price: number; list_price: number };
+  }>("select public.haggle_shop_item($1,$2) as result", [shopItemId, requestId]);
   return row.rows[0]!.result;
 }
 
@@ -56,6 +55,11 @@ describe("shop haggling (server-authoritative discounts)", () => {
       insert into public.characters(user_id,name,gender,age,personality,energy,hunger,happiness,social)
       values('${uid}','Ade','male',21,'ambitious',80,20,70,60);
       select set_config('test.user_id','${uid}',false);`);
+    // Shops open by the real wall clock (world_clock), so give every test shop a 12-hour window that
+    // starts at the current hour. The tests then pass at any time of day.
+    await db.exec(`update public.shops set is_open=true,
+      opening_hour=((public.world_clock()->>'hour')::int),
+      closing_hour=(((public.world_clock()->>'hour')::int+12)%24)`);
     const offer = await db.query<{
       shop_item_id: string;
       location_id: string;

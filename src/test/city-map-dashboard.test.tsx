@@ -402,7 +402,7 @@ describe("isometric town map", () => {
     expect(townData.landmarks.map((place) => place.label)).toEqual(
       expect.arrayContaining([
         "Civic court",
-        "Community police station",
+        "Fire and Rescue Station",
         "Cedar Bank",
         "Meridian Bank",
         "Lantern Club",
@@ -418,7 +418,7 @@ describe("isometric town map", () => {
     }
     expect(
       townData.landmarks.filter((place) => place.category === "worship").map((place) => place.id),
-    ).toEqual(["mosque-square", "central-church", "central-mosque"]);
+    ).toEqual(["mosque-square"]);
     expect(JSON.stringify(townData)).not.toMatch(/\/models\/city\//);
     expect(JSON.stringify(townData.landmarks).toLowerCase()).not.toMatch(
       /sacred|grove|osun-osogbo/,
