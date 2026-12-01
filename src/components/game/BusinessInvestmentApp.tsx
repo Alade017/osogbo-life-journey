@@ -223,7 +223,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
             />
           </label>
           <h3>
-            <LockKeyhole size={16} /> Fixed-term products
+            <LockKeyhole size={16} /> Fixed Vault / Term Savings
           </h3>
           <div className="phone-finance-list">
             {data.products.map((product) => (
