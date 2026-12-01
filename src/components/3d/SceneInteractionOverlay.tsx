@@ -19,7 +19,7 @@ export function SceneInteractionOverlay({
 }) {
   if (!actions.length) return null;
   return (
-    <SceneHtml position={position} center pointerEvents="none">
+    <SceneHtml position={position} center keepInViewport pointerEvents="none">
       <SceneInteractionPills key={targetId} targetId={targetId} targetLabel={targetLabel}
         actions={actions} onDismiss={onDismiss} busy={busy ?? false} />
     </SceneHtml>

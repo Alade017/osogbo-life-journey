@@ -33,6 +33,7 @@ export function SceneHtml({
   portal,
   style,
   pointerEvents,
+  keepInViewport = false,
 }: {
   children: ReactNode;
   position?: [number, number, number];
@@ -42,6 +43,7 @@ export function SceneHtml({
   portal?: RefObject<HTMLElement | null>;
   style?: CSSProperties;
   pointerEvents?: CSSProperties["pointerEvents"];
+  keepInViewport?: boolean;
 }) {
   const group = useRef<Group>(null);
   const overlay = useRef<OverlayRoot | null>(null);
@@ -58,8 +60,8 @@ export function SceneHtml({
       cam.updateMatrixWorld();
       group.current.updateWorldMatrix(true, false);
       const point = projected.current.setFromMatrixPosition(group.current.matrixWorld).project(cam);
-      const x = ((point.x + 1) * viewport.width) / 2;
-      const y = ((1 - point.y) * viewport.height) / 2;
+      let x = ((point.x + 1) * viewport.width) / 2;
+      let y = ((1 - point.y) * viewport.height) / 2;
 
       let scale = 1;
       if (distanceFactor !== undefined) {
@@ -77,17 +79,24 @@ export function SceneHtml({
         }
       }
 
+      if (keepInViewport && center) {
+        const content = element.firstElementChild;
+        const halfWidth = Math.min(viewport.width / 2, (content?.clientWidth ?? 0) * scale / 2 + 8);
+        const halfHeight = Math.min(viewport.height / 2, (content?.clientHeight ?? 0) * scale / 2 + 8);
+        x = Math.max(halfWidth, Math.min(viewport.width - halfWidth, x));
+        y = Math.max(halfHeight, Math.min(viewport.height - halfHeight, y));
+      }
       const transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
       if (previous.current !== transform) {
         element.style.transform = transform;
         previous.current = transform;
       }
       const zIndex = Math.round(zIndexMin + ((1 - point.z) / 2) * (zIndexMax - zIndexMin));
-      const hidden = point.z < -1 || point.z > 1;
+      const hidden = point.z < -1 || point.z > 1 || (keepInViewport && (Math.abs(point.x) > 1 || Math.abs(point.y) > 1));
       if (element.style.zIndex !== String(zIndex)) element.style.zIndex = String(zIndex);
       if (element.hidden !== hidden) element.hidden = hidden;
     },
-    [distanceFactor, zIndexMax, zIndexMin],
+    [distanceFactor, zIndexMax, zIndexMin, keepInViewport, center],
   );
 
   useLayoutEffect(() => {

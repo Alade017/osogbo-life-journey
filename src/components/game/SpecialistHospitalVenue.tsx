@@ -9,6 +9,8 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { Button } from "@/components/ui/button";
 import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { InteractionMarker } from "@/components/3d/InteractionMarker";
+import { nearestSceneInteraction } from "@/game/scene-interaction-proximity";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -60,6 +62,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   const sceneArea = visibleArea ?? area;
   const [selected, setSelected] = useState<string | null>(null);
   const [destinationsOpen, setDestinationsOpen] = useState(false);
+  const [dismissedNearby, setDismissedNearby] = useState<string | null>(null);
   const dismiss = useCallback(() => setSelected(null), []);
 
   useEffect(
@@ -215,11 +218,26 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       })),
     ]),
   ];
-  const activeTarget = destinations.find((target) => target.id === selected);
+  // Use the existing movement state, not a new frame subscription.
+  const nearby = !disabled && !walker.walking && !destinationsOpen
+    ? nearestSceneInteraction(destinations, [walker.position[0], walker.position[2]])
+    : null;
+  const nearbyKey = nearby ? String(area) + ":" + nearby.id : null;
+  useEffect(() => {
+    if (nearbyKey !== dismissedNearby && dismissedNearby !== null) setDismissedNearby(null);
+  }, [nearbyKey, dismissedNearby]);
+  const manualTarget = destinations.find((target) => target.id === selected);
+  const activeTarget = destinationsOpen ? undefined :
+    manualTarget ?? (nearbyKey && nearbyKey !== dismissedNearby ? nearby ?? undefined : undefined);
+  function dismissPrompt() {
+    dismiss();
+    setDismissedNearby(nearbyKey);
+  }
   function selectTarget(id: string) {
     if (!disabled && !walker.walking) {
       setDestinationsOpen(false);
       setStatus("");
+      setDismissedNearby(null);
       setSelected(id);
     }
   }
@@ -244,7 +262,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             fallback={<p>The 3D hospital is unavailable on this device.</p>}
           >
             <SpecialistHospitalCamera area={sceneArea} player={walker.position}
-              focusPoint={activeTarget && !disabled && !walker.walking ? activeTarget.point : undefined} />
+              focusPoint={manualTarget && !destinationsOpen && !disabled && !walker.walking ? manualTarget.point : undefined} />
             <SpecialistHospitalScene
               area={sceneArea}
               entranceOpen={entranceOpen}
@@ -257,13 +275,17 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
               onStairs={() => selectTarget("stairs")}
             />
             {activeTarget && !disabled && !walker.walking && (
+              <>
+              <InteractionMarker color="#43845c" selected radius={0.55}
+                position={[activeTarget.point[0], hospitalPoint(activeTarget.point, area)[1] + 0.035, activeTarget.point[1]]} />
               <SceneInteractionOverlay
                 position={[activeTarget.point[0], hospitalPoint(activeTarget.point, area)[1] + 2, activeTarget.point[1]]}
                 targetId={activeTarget.id}
                 targetLabel={activeTarget.label}
                 actions={[{ id: activeTarget.id, label: activeTarget.label, onSelect: activeTarget.run }]}
-                onDismiss={dismiss}
+                onDismiss={dismissPrompt}
               />
+              </>
             )}
             {character && (
               <WorldCharacter
@@ -282,7 +304,10 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       <div className="hospital-context-controls">
         {failed && <p role="alert">The 3D hospital could not load.</p>}
         <details className="hospital-destination-menu" open={destinationsOpen}
-          onToggle={(event) => setDestinationsOpen(event.currentTarget.open)}>
+          onToggle={(event) => {
+            setDestinationsOpen(event.currentTarget.open);
+            if (event.currentTarget.open) dismiss();
+          }}>
           <summary className="scene-interaction-pill">Destinations</summary>
           <nav aria-label="Hospital destinations" className="hospital-destination-list">
             {destinations.map((target) => (
