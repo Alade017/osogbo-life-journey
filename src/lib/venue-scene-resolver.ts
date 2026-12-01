@@ -15,6 +15,7 @@ export type VenueSceneKind =
   | "stadium"
   | "nightclub"
   | "fuelStation"
+  | "dealership"
   | "hotel"
   | "cinema"
   | "postOffice"
@@ -52,6 +53,7 @@ export function resolveVenueScene(
   if (slug === pulsePlayPark.slug) return "pulsePlayPark";
   if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
+  if (slug === "car-dealership") return "dealership";
   if (slug === "lagoon-hotel") return "hotel";
   if (slug === "cinema-star") return "cinema";
   if (slug === "post-office") return "postOffice";

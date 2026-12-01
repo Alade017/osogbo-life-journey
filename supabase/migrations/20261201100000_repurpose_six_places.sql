@@ -1,11 +1,11 @@
--- Repurpose six fictional places. Slugs are unchanged, because map links and code depend on them.
--- Primeride replaces both dealerships: fuel-station keeps its slug and becomes Primeride, and
+-- Repurpose six fictional places. Only fuel-station is renamed (to car-dealership); the other slugs are unchanged.
+-- PrimeRide replaces both dealerships: fuel-station is renamed to car-dealership, and
 -- cinema-event-hall is retired (deactivated, not deleted). Its event-hall role moves to the
 -- Community Event Centre (central-church).
 -- None of these places has players, services, shops or shop items today, so only names, types,
 -- descriptions and jobs change.
 
-update public.locations set name = 'Primeride', type = 'shop',
+update public.locations set slug = 'car-dealership', name = 'PrimeRide', type = 'shop',
   description = 'A fictional car dealership selling standard and exotic cars. It is not a real business.'
   where slug = 'fuel-station';
 
@@ -37,7 +37,7 @@ select v.slug, v.name, v.description, v.salary, v.energy_cost, 1, 30, 10, v.cate
   9, 17, 'communication', 8, 'low', true
 from (values
   ('car_sales_assistant', 'Car Sales Assistant',
-    'Help customers choose and test-drive standard and exotic cars at Primeride.', 3600, 16, 'retail', 'fuel-station'),
+    'Help customers choose and test-drive standard and exotic cars at PrimeRide.', 3600, 16, 'retail', 'car-dealership'),
   ('electronics_sales_assistant', 'Electronics Sales Assistant',
     'Demonstrate phones, computers and devices at Electronics World.', 3600, 16, 'retail', 'post-office-cafe'),
   ('fire_safety_officer', 'Fire Safety Officer',

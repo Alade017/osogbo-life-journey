@@ -870,6 +870,40 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture("fuel-board", "Travel board", "A notice display for travellers.", "screen", 2.7, -1),
     ],
   },
+  "car-dealership": {
+    name: "PrimeRide showroom",
+    description:
+      "A fictional car dealership with standard and exotic vehicles. It is not a real business.",
+    floorColor: "#3a414d",
+    wallColor: "#dce1e8",
+    accentColor: "#f2b21c",
+    fixtures: [
+      fixture(
+        "showroom-desk",
+        "Sales desk",
+        "The dealership's sales counter.",
+        "counter",
+        -2.7,
+        -1,
+      ),
+      fixture(
+        "showroom-car",
+        "Display car",
+        "A display vehicle on the showroom floor.",
+        "display",
+        0,
+        0.7,
+      ),
+      fixture(
+        "showroom-board",
+        "Price board",
+        "A screen showing the week's vehicle offers.",
+        "screen",
+        2.7,
+        -1,
+      ),
+    ],
+  },
   "youth-arts-centre": {
     name: "Youth Arts Centre studio",
     description: "A bright community studio with shared worktables and a gallery wall.",

@@ -2264,10 +2264,10 @@
     },
     {
       "id": "fuel-station",
-      "label": "Primeride",
+      "label": "PrimeRide",
       "category": "services",
       "districtId": "isale-aro",
-      "locationSlug": "fuel-station",
+      "locationSlug": "car-dealership",
       "x": 338,
       "y": 733,
       "verify": false,

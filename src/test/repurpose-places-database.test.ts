@@ -63,8 +63,8 @@ describe("repurposed fictional places", () => {
   });
 
   it("renames and retypes the six places, keeping their slugs", async () => {
-    expect(await location("fuel-station")).toMatchObject({
-      name: "Primeride",
+    expect(await location("car-dealership")).toMatchObject({
+      name: "PrimeRide",
       type: "shop",
       is_active: true,
     });
@@ -99,7 +99,7 @@ describe("repurposed fictional places", () => {
        order by j.slug`,
     );
     expect(jobs.rows).toEqual([
-      { slug: "car_sales_assistant", slug_loc: "fuel-station" },
+      { slug: "car_sales_assistant", slug_loc: "car-dealership" },
       { slug: "electronics_sales_assistant", slug_loc: "post-office-cafe" },
       { slug: "event_coordinator", slug_loc: "central-church" },
       { slug: "fire_safety_officer", slug_loc: "community-police" },
