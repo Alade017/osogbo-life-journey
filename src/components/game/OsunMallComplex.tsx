@@ -4,7 +4,8 @@ import { PerspectiveCamera } from "three";
 import { OsunMallComplexCamera, OsunMallComplexScene } from "@/components/3d/OsunMallComplexScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -59,6 +60,8 @@ export function OsunMallComplex({
   const [level, setLevel] = useState<MallLevel>(start.level);
   const [targetLevel, setTargetLevel] = useState<MallLevel | null>(null);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
+  const clearInteraction = interaction.clear;
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
   const riding = useRef(false);
@@ -79,6 +82,7 @@ export function OsunMallComplex({
   const walkTo = useCallback(
     async (destination: WalkPoint, stopId?: MallStop) => {
       if (riding.current) return;
+      clearInteraction();
       const [x, , z] = positionRef.current;
       const path = routeInMallComplex(level, [x, z], destination);
       if (!path) {
@@ -97,7 +101,7 @@ export function OsunMallComplex({
       else if (stopId === "pickup") onPickup();
       else setStatus(mallStopById[stopId].label);
     },
-    [level, onPickup, onSupermarket, positionRef, walk],
+    [level, onPickup, onSupermarket, positionRef, walk, clearInteraction],
   );
 
   const onWalk = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -113,6 +117,7 @@ export function OsunMallComplex({
     async (flight: MallEscalator) => {
       if (riding.current || (flight.from !== level && flight.to !== level)) return;
       const [x, , z] = positionRef.current;
+      clearInteraction();
       const landing = mallEscalatorLanding(flight, level);
       const approach = routeInMallComplex(level, [x, z], landing);
       if (!approach) {
@@ -153,11 +158,21 @@ export function OsunMallComplex({
         }
       }
     },
-    [level, place, positionRef, walk],
+    [level, place, positionRef, walk, clearInteraction],
   );
 
   const up = mallEscalatorBetween(level, 1);
   const down = mallEscalatorBetween(level, -1);
+
+  const targets: ContextualVenueTarget[] = [
+    ...mallStops.filter((stop) => stop.level === level).map((stop) => ({
+      ...stop, run: () => visit(stop.id),
+    })),
+    ...(up ? [{ id: "up", label: "Escalator up", point: mallEscalatorLanding(up, level), run: () => void onRide(up) }] : []),
+    ...(down ? [{ id: "down", label: "Escalator down", point: mallEscalatorLanding(down, level), run: () => void onRide(down) }] : []),
+  ];
+  const blocked = failed || walking || targetLevel !== null;
+  const active = interaction.resolve(targets, [position[0], position[2]], blocked);
 
   return (
     <section className="destination-venue-root" aria-label={name}>
@@ -187,10 +202,16 @@ export function OsunMallComplex({
               level={level}
               exterior={exterior}
               transitionLevel={targetLevel}
-              onRide={onRide}
-              onVisit={visit}
+              onRide={(flight) => interaction.select(flight.from === level ? "up" : "down")}
+              onVisit={(id) => interaction.select(id)}
               onWalk={onWalk}
             />
+            {active && (
+              <SceneInteractionOverlay position={[active.point[0], MALL_LEVELS[level].y + 2, active.point[1]]}
+                targetId={active.id} targetLabel={active.label}
+                actions={[{ id: active.id, label: active.label, onSelect: active.run }]}
+                onDismiss={() => interaction.dismiss(active.id)} />
+            )}
             {character && (
               <WorldCharacter
                 name={character.name}
@@ -205,50 +226,8 @@ export function OsunMallComplex({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The 3D mall could not load.</p>}
-        <nav className="flex flex-wrap gap-1" aria-label="Mall destinations">
-          {mallStops
-            .filter((stop) => stop.level === level)
-            .map(({ id, label }) => (
-              <Button
-                key={id}
-                type="button"
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={failed || targetLevel !== null}
-                onClick={() => visit(id)}
-              >
-                {label}
-              </Button>
-            ))}
-          {up && (
-            <Button
-              type="button"
-              size="sm"
-              className="rounded-full"
-              disabled={failed || targetLevel !== null}
-              onClick={() => void onRide(up)}
-            >
-              Escalator up
-            </Button>
-          )}
-          {down && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={failed || targetLevel !== null}
-              onClick={() => void onRide(down)}
-            >
-              Escalator down
-            </Button>
-          )}
-        </nav>
-        <span role="status">{status}</span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={blocked} status={status} failed={failed} />
     </section>
   );
 }

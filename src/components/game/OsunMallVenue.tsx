@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { OsunMallStreet } from "./OsunMallStreet";
 import { OsunMallComplex } from "./OsunMallComplex";
 import { MALL_COMPLEX, mallStopById, type MallRoomPoint } from "@/game/osun-mall-complex";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { MALL_OBSTACLES, MALL_STAFF } from "@/game/osun-mall-layout";
+import "./scene-interactions.css";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Camera } from "three";
 import { MallBubbleLayer } from "./MallBubbleLayer";
@@ -85,6 +87,8 @@ export function OsunMallVenue({
     point: MALL_COMPLEX.spawn,
   });
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [selectedTarget, setSelectedTarget] = useState<MallTarget | null>(null);
+  const [propsOpen, setPropsOpen] = useState(false);
   const inSupermarket = area === "supermarket";
   const [playerMoving, setPlayerMoving] = useState(false);
   const [people, setPeople] = useState<MallPerson[]>([]);
@@ -169,6 +173,8 @@ export function OsunMallVenue({
     sim.current.player.walker = null;
     sim.current.player.moving = false;
     setPlayerMoving(false);
+    setSelectedTarget(null);
+    setPropsOpen(false);
     setStatus("joining");
     setBubbles([]);
     setMessage(null);
@@ -181,6 +187,7 @@ export function OsunMallVenue({
       area === "supermarket" ? mallStopById.supermarket : { level: 0, point: MALL_COMPLEX.spawn },
     );
     setCatalogOpen(false);
+    setSelectedTarget(null);
     setArea("complex");
   }, [area]);
 
@@ -193,6 +200,8 @@ export function OsunMallVenue({
   };
 
   const onWalk = (point: WalkPoint) => {
+    setSelectedTarget(null);
+    setPropsOpen(false);
     if (!canWalkInMall(point)) {
       const zone = restrictedZoneAt(point);
       setMessage(zone ? `${zone.label}: staff only.` : "You can't walk there.");
@@ -213,6 +222,7 @@ export function OsunMallVenue({
   };
 
   const onInteract = (target: MallTarget) => {
+    setSelectedTarget(null);
     const shopper =
       target.kind === "shopper" ? getShopperById(sim.current.shoppers, target.id) : undefined;
     if (
@@ -248,6 +258,18 @@ export function OsunMallVenue({
     setLog((previous) => [line, ...previous].slice(0, LOG_LENGTH));
     say(PLAYER_BUBBLE_ID, line);
   };
+
+  const targetPosition: WalkPoint | null = (() => {
+    if (!selectedTarget) return null;
+    if (selectedTarget.kind === "shopper") return getShopperById(sim.current.shoppers, selectedTarget.id)?.walker.pos ?? null;
+    if (selectedTarget.kind === "staff") return MALL_STAFF.find((member) => member.id === selectedTarget.id)?.position ?? null;
+    const fixture = MALL_OBSTACLES.find((item) => item.id === selectedTarget.id);
+    return fixture ? [(fixture.minX + fixture.maxX) / 2, (fixture.minZ + fixture.maxZ) / 2] : null;
+  })();
+  const targetLabel = selectedTarget?.kind === "shelf" ? "Ask about products"
+    : selectedTarget?.kind === "till" ? "Talk to cashier"
+    : selectedTarget?.kind === "seat" ? "Inspect seating"
+    : selectedTarget?.kind === "display" ? "Inspect display" : "Talk";
 
   if (area === "pickup") {
     return <OsunMallStreet onEnterMall={enterComplex} accent="#c2410c" />;
@@ -288,10 +310,23 @@ export function OsunMallVenue({
             placed={placed}
             onWalk={onWalk}
             onMove={onMove}
-            onInteract={onInteract}
+            onInteract={(target) => { if (!sim.current.player.moving) { setPropsOpen(false); setSelectedTarget(target); } }}
             cameraRef={cameraRef}
             accent="#c2410c"
           />
+          {selectedTarget && targetPosition && !playerMoving && !catalogOpen && (
+            <SceneInteractionOverlay
+              position={[targetPosition[0], 2.4, targetPosition[1]]}
+              targetId={selectedTarget.id} targetLabel={targetLabel}
+              actions={[
+                { id: "react", label: targetLabel, onSelect: () => onInteract(selectedTarget) },
+                ...(selectedTarget.kind === "shelf" ? [{
+                  id: "browse", label: "Browse products",
+                  onSelect: () => { setSelectedTarget(null); setCatalogOpen(true); },
+                }] : []),
+              ]}
+              onDismiss={() => setSelectedTarget(null)} />
+          )}
         </Canvas>
         <MallBubbleLayer bubbles={bubbles} sim={sim} cameraRef={cameraRef} />
         <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-background/85 px-3 py-1 text-xs font-semibold">
@@ -305,23 +340,20 @@ export function OsunMallVenue({
 
       {/* Controls sit on the scene, the way the house does: no page chrome around it. */}
       <div className="pointer-events-none absolute right-3 top-12 flex flex-wrap justify-end gap-1">
-        <Button
+        <button
           type="button"
-          size="sm"
-          className="pointer-events-auto rounded-full"
-          onClick={() => setCatalogOpen(true)}
+          className="scene-interaction-pill pointer-events-auto"
+          onClick={() => { setSelectedTarget(null); setCatalogOpen(true); }}
         >
           Browse supermarket
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
-          size="sm"
-          variant="outline"
-          className="pointer-events-auto rounded-full"
+          className="scene-interaction-pill pointer-events-auto"
           onClick={enterComplex}
         >
           Back to atrium
-        </Button>
+        </button>
       </div>
       <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
         <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
@@ -342,7 +374,9 @@ export function OsunMallVenue({
             {message}
           </p>
         )}
-        <div
+        <button type="button" className="scene-interaction-pill pointer-events-auto" aria-expanded={propsOpen}
+          onClick={() => { setSelectedTarget(null); setPropsOpen((value) => !value); }}>Place item</button>
+        {propsOpen && <div
           className="pointer-events-auto flex flex-wrap justify-center gap-2"
           role="group"
           aria-label="Place an item where you stand"
@@ -354,14 +388,14 @@ export function OsunMallVenue({
                 key={prop.id}
                 type="button"
                 disabled={used}
-                onClick={() => placeProp(prop.id)}
-                className="rounded-lg border-2 border-edge bg-background/90 px-3 py-1 text-sm font-semibold disabled:opacity-50"
+                onClick={() => { placeProp(prop.id); setPropsOpen(false); }}
+                className="scene-interaction-pill"
               >
                 {used ? `${prop.label} placed` : `Place ${prop.label.toLowerCase()}`}
               </button>
             );
           })}
-        </div>
+        </div>}
       </div>
 
       {/* Reactions are announced to screen readers; the speech bubbles show them visually. */}
