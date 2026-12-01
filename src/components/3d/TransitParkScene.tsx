@@ -1,4 +1,5 @@
 import { WORLD_PALETTE } from "./world-theme";
+import { TRANSIT_PARK_VEHICLE_BAYS } from "@/game/transit-park-navigation";
 import type { TravelMode } from "@/lib/transport-service";
 import { WorldMaterial } from "./WorldScene";
 import type { VenueFixture } from "@/lib/location-venue-designs";
@@ -47,9 +48,11 @@ export function TransitParkScene({
   selected,
   onSelect,
   onSelectMode,
+  onSelectVehicle,
   onWalk,
 }: {
   onSelectMode?: (mode: TravelMode) => void;
+  onSelectVehicle?: (id: string) => void;
   fixtures?: readonly VenueFixture[];
   selected?: string;
   onSelect?: (id: string) => void;
@@ -78,12 +81,17 @@ export function TransitParkScene({
           <WorldMaterial tone="roadMarking" />
         </mesh>
       ))}
-      <group position={[-2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("danfo"); }}>
-        <Minibus color={WORLD_PALETTE.jerrycan} />
-      </group>
-      <group position={[2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("danfo"); }}>
-        <Minibus color={WORLD_PALETTE.linen} />
-      </group>
+      {TRANSIT_PARK_VEHICLE_BAYS.map((bay, index) => (
+        <group key={bay.id} position={[bay.point[0], 0, bay.point[1]]} onClick={(event) => {
+          event.stopPropagation();
+          if (event.delta <= 5) {
+            if (onSelectVehicle) onSelectVehicle(bay.id);
+            else onSelectMode?.(bay.mode);
+          }
+        }}>
+          <Minibus color={index === 0 ? WORLD_PALETTE.jerrycan : WORLD_PALETTE.linen} />
+        </group>
+      ))}
       {[-4.8, 4.8].map((x) => (
         <mesh key={x} position={[x, 1.55, 1.15]} castShadow>
           <boxGeometry args={[0.16, 3.1, 0.16]} />

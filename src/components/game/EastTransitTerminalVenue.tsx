@@ -7,7 +7,8 @@ import {
 } from "@/components/3d/EastTransitTerminalScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { useVenueMovement } from "@/hooks/use-house-movement";
 import {
   EAST_TRANSIT_TERMINAL_SLUG,
@@ -52,11 +53,13 @@ export function EastTransitTerminalVenue({
   const [crossing, setCrossing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const doorBusy = useRef(false);
   const markFailed = useCallback(() => setFailed(true), []);
 
   async function walkTo(destination: WalkPoint, stop?: TerminalStop) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const [x, , z] = walker.positionRef.current;
     const route = terminalRoute(area, [x, z], destination);
     if (!route) {
@@ -71,7 +74,8 @@ export function EastTransitTerminalVenue({
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const outside = area === "forecourt";
     const approach = outside ? terminal.outsideDoor : terminal.insideDoor;
     const destination = outside ? terminal.insideDoor : terminal.outsideDoor;
@@ -102,6 +106,15 @@ export function EastTransitTerminalVenue({
   const visit = (stop: TerminalStop) => void walkTo(stop.approach, stop);
   const inside = area === "hall";
 
+  const targets: ContextualVenueTarget[] = [
+    { id: "door", label: inside ? "Return to bus bays" : "Enter ticketing hall",
+      point: inside ? terminal.insideDoor : terminal.outsideDoor, run: () => void crossDoor() },
+    ...terminalStops[area].map((stop) => ({
+      id: stop.id, label: stop.label, point: stop.approach, run: () => visit(stop),
+    })),
+  ];
+  const blocked = crossing || failed || walker.walking;
+  const active = interaction.resolve(targets, [walker.position[0], walker.position[2]], blocked);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -130,10 +143,14 @@ export function EastTransitTerminalVenue({
             <EastTransitTerminalScene
               area={area}
               doorOpen={doorOpen}
-              onDoor={() => void crossDoor()}
+              onDoor={() => interaction.select("door")}
               onWalk={(point) => void walkTo(point)}
-              onVisit={visit}
+              onVisit={(stop) => interaction.select(stop.id)}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={() => interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -148,37 +165,10 @@ export function EastTransitTerminalVenue({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">You can still open the terminal’s location activities.</p>}
-        <Button
-          size="sm"
-          className="rounded-full"
-          disabled={crossing || failed}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to bus bays" : "Enter ticketing hall"}
-        </Button>
-        <nav
-          className="venue-waypoints"
-          aria-label={inside ? "Hall destinations" : "Forecourt destinations"}
-        >
-          {terminalStops[area].map((stop) => (
-            <Button
-              key={stop.id}
-              size="sm"
-              variant="ghost"
-              className="rounded-full"
-              disabled={crossing || failed}
-              onClick={() => visit(stop)}
-            >
-              {stop.label}
-            </Button>
-          ))}
-        </nav>
-        <p role="status" className={status ? "text-xs text-muted-foreground" : "sr-only"}>
-          {status}
-        </p>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={blocked} status={status} failed={failed} />
+      {failed && onOpenActivities && <button type="button" className="scene-interaction-pill"
+        onClick={onOpenActivities}>Open terminal activities</button>}
     </section>
   );
 }

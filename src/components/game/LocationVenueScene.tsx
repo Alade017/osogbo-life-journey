@@ -98,7 +98,7 @@ import { marketNavigation } from "@/game/market-navigation";
 import { createEmbeddedBankNavigation } from "@/game/embedded-bank-navigation";
 import { workplaceNavigation, workplaceSpawn } from "@/game/workplace-navigation";
 import { civicServiceNavigation, CIVIC_SERVICE_SPAWN } from "@/game/civic-service-navigation";
-import { transitParkNavigation, TRANSIT_PARK_SPAWN } from "@/game/transit-park-navigation";
+import { transitParkNavigation, TRANSIT_PARK_SPAWN, TRANSIT_PARK_VEHICLE_BAYS } from "@/game/transit-park-navigation";
 import { foodVenueNavigation } from "@/game/food-venue-navigation";
 import { retailNavigation } from "@/game/retail-navigation";
 import { environmentNavigation, environmentStageToModel } from "@/game/environment-navigation";
@@ -336,7 +336,7 @@ function BasicLocationVenueScene({
     ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
-  const contextual = sceneKind === "bank" || sceneKind === "civic";
+  const contextual = sceneKind === "bank" || sceneKind === "civic" || sceneKind === "transport";
   const interaction = useContextualVenueTarget();
   const clearInteraction = interaction.clear;
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
@@ -434,6 +434,12 @@ function BasicLocationVenueScene({
     const point = sceneKind === "bank" ? bankNavigation?.targetFor(fixture) : fixture.position;
     return point ? [{ id: fixture.id, label: fixture.label, point, run: () => handleFixtureSelect(fixture.id) }] : [];
   }) : [];
+  if (sceneKind === "transport") {
+    for (const bay of TRANSIT_PARK_VEHICLE_BAYS) contextualTargets.push({
+      id: bay.id, label: "Plan shared ride", point: bay.point,
+      run: () => { clearInteraction(); setPreferredMode(bay.mode); window.location.assign(transportMapHref(bay.mode)); },
+    });
+  }
   const activeTarget = interaction.resolve(contextualTargets, [walker.position[0], walker.position[2]], !contextual || walker.walking || sceneStatus !== "ready" || arrivedFixture !== null);
   const arrivedTarget = contextualTargets.find((item) => item.id === arrivedFixture);
   const openBank = () => { if (onBankServices) onBankServices(); else window.location.assign(`/bank/${slug}`); };
@@ -570,9 +576,10 @@ function BasicLocationVenueScene({
                   <TransitParkScene
                     fixtures={venue.fixtures}
                     selected={selectedFixture}
-                    onSelect={handleFixtureSelect}
-                    onSelectMode={setPreferredMode}
+                    onSelect={(id) => { setArrivedFixture(null); interaction.select(id); }}
+                    onSelectVehicle={(id) => { setArrivedFixture(null); interaction.select(id); }}
                     onWalk={(point) => {
+                      clearInteraction();
                       const ticket = ++movementRequest.current;
                       walker.cancel();
                       setArrivedFixture(null);
@@ -811,8 +818,12 @@ function BasicLocationVenueScene({
                 )}
                 {activeTarget && <SceneInteractionOverlay position={[activeTarget.point[0], 2, activeTarget.point[1]]}
                   targetId={activeTarget.id} targetLabel={activeTarget.label}
-                  actions={[{id:activeTarget.id,label:"Approach "+activeTarget.label,onSelect:activeTarget.run}]}
+                  actions={[{id:activeTarget.id,label:activeTarget.id.startsWith("vehicle-bay-") ? activeTarget.label : "Approach "+activeTarget.label,onSelect:activeTarget.run}]}
                   onDismiss={() => interaction.dismiss(activeTarget.id)} />}
+                {arrivedTarget && !walker.walking && sceneKind === "transport" && <SceneInteractionOverlay
+                  position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}
+                  actions={[{id:"travel",label:"Choose destination",onSelect:()=>window.location.assign(transportMapHref(preferredMode))}]}
+                  onDismiss={() => { interaction.dismiss(arrivedTarget.id); setArrivedFixture(null); }} />}
                 {arrivedTarget && !walker.walking && sceneKind === "bank" && <SceneInteractionOverlay
                   position={[arrivedTarget.point[0],2,arrivedTarget.point[1]]} targetId={arrivedTarget.id} targetLabel={arrivedTarget.label}
                   actions={[{id:"services",label:"Open bank services",onSelect:openBank}]}

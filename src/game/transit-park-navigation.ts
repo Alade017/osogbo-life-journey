@@ -15,6 +15,11 @@ const FOOTPRINTS: Record<VenueFixture["kind"], { width: number; depth: number }>
   seat: { width: 1.9, depth: 0.7 },
 };
 
+export const TRANSIT_PARK_VEHICLE_BAYS = [
+  { id: "vehicle-bay-west", point: [-2.3, -2.1] as WalkPoint, mode: "danfo" },
+  { id: "vehicle-bay-east", point: [2.3, -2.1] as WalkPoint, mode: "danfo" },
+] as const;
+
 export const TRANSIT_PARK_SPAWN: WalkPoint = [0, 3.25];
 
 /** Pedestrian routes avoid the rendered minibuses, fixture footprints and shelter supports. */
@@ -25,8 +30,7 @@ export function transitParkNavigation(fixtures: readonly VenueFixture[]) {
       z: fixture.position[1],
       ...FOOTPRINTS[fixture.kind],
     })),
-    { x: -2.3, z: -2.1, width: 1.65, depth: 3.0 },
-    { x: 2.3, z: -2.1, width: 1.65, depth: 3.0 },
+    ...TRANSIT_PARK_VEHICLE_BAYS.map(({ point: [x, z] }) => ({ x, z, width: 1.65, depth: 3.0 })),
     ...[-4.8, 4.8].map((x) => ({ x, z: 1.15, width: 0.3, depth: 0.3 })),
   ];
   const canWalk = ([x, z]: WalkPoint) =>
