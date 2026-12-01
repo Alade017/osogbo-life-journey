@@ -1,4 +1,5 @@
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
@@ -39,6 +40,7 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
@@ -58,7 +60,8 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   );
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const [x, , z] = walker.positionRef.current;
     const route = pharmacyRoute([x, z], destination, inside);
     if (!route) {
@@ -73,7 +76,8 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? PHARMACY.lobby : PHARMACY.porch;
     const route = pharmacyRoute([x, z], approach, inside);
@@ -108,6 +112,16 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
     void walkTo(fixture.approach, fixture.label);
   }
 
+  const targets: ContextualVenueTarget[] = [
+    { id: "door", label: inside ? "Return to courtyard" : "Enter pharmacy",
+      point: [0, PHARMACY.front], run: () => void crossDoor() },
+    ...(inside ? pharmacyFixtures.map((fixture) => ({
+      id: fixture.id, label: fixture.label, point: [fixture.x, fixture.z] as WalkPoint,
+      run: () => visit(fixture),
+    })) : []),
+  ];
+  const active = interaction.resolve(targets, [walker.position[0], walker.position[2]],
+    failed || crossing || walker.walking || !ready);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -129,13 +143,16 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
             <CommunityPharmacyScene
               inside={inside}
               doorOpen={doorOpen}
-              onDoor={() => void crossDoor()}
+              onDoor={() => interaction.select("door")}
               onWalk={(point) => void walkTo(point)}
-              onFixture={(id) => {
-                const fixture = pharmacyFixtures.find((item) => item.id === id);
-                if (fixture) visit(fixture);
-              }}
+              onFixture={(id) => interaction.select(id)}
             />
+            {active && (
+              <SceneInteractionOverlay position={[active.point[0], 2, active.point[1]]}
+                targetId={active.id} targetLabel={active.label}
+                actions={[{ id: active.id, label: active.label, onSelect: active.run }]}
+                onDismiss={() => interaction.dismiss(active.id)} />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -150,38 +167,9 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && (
-          <p role="alert">
-            The 3D pharmacy view could not load. The location activities are still available.
-          </p>
-        )}
-        <Button
-          size="sm"
-          type="button"
-          disabled={failed || crossing}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to courtyard" : "Enter pharmacy"}
-        </Button>
-        {inside && (
-          <nav aria-label="Shop floor" className="venue-waypoints">
-            {pharmacyFixtures.map((fixture) => (
-              <Button
-                key={fixture.id}
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={failed || crossing}
-                onClick={() => visit(fixture)}
-              >
-                {fixture.label}
-              </Button>
-            ))}
-          </nav>
-        )}
-        <span role="status">{status}</span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={failed || crossing} status={status}
+        failed={failed} />
     </section>
   );
 }

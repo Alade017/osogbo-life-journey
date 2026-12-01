@@ -7,7 +7,8 @@ import {
 } from "@/components/3d/VeterinaryClinicScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -49,6 +50,8 @@ export function VeterinaryClinicVenue() {
     3.35,
   );
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
+  const clearInteraction = interaction.clear;
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
   const current: WalkPoint = [position[0], position[2]];
@@ -70,6 +73,7 @@ export function VeterinaryClinicVenue() {
 
   const walkTo = useCallback(
     async (destination: WalkPoint, label?: string) => {
+      clearInteraction();
       const [x, , z] = positionRef.current;
       const waypoints = vetClinicRoute([x, z], destination);
       if (!waypoints) {
@@ -81,7 +85,7 @@ export function VeterinaryClinicVenue() {
       const arrived = await walk(waypoints.map(point3));
       if (arrived && request.current === ticket && label) setStatus(label);
     },
-    [positionRef, walk],
+    [positionRef, walk, clearInteraction],
   );
 
   const onWalk = useCallback((target: WalkPoint) => void walkTo(target), [walkTo]);
@@ -110,6 +114,16 @@ export function VeterinaryClinicVenue() {
     ? clinicStops.filter((stop) => stop.id !== "run")
     : clinicStops.slice(-1);
 
+  const targets: ContextualVenueTarget[] = [
+    { id: "door-entry", label: inside ? "Courtyard" : "Enter clinic",
+      point: [entrance.x, entrance.z], run: () => onDoor(entrance) },
+    ...(inside ? clinicRoomDoors.slice(1).map((door) => ({
+      id: "door-" + door.id, label: clinicStops.find((stop) => stop.id === door.id)?.label ?? door.id,
+      point: [door.x, door.z] as WalkPoint, run: () => onDoor(door),
+    })) : []),
+    ...visibleStops.map((stop) => ({ ...stop, run: () => visit(stop.id) })),
+  ];
+  const active = interaction.resolve(targets, current, failed || walking);
   return (
     <section className="destination-venue-root" aria-label={veterinaryClinic.name}>
       <header>
@@ -134,9 +148,15 @@ export function VeterinaryClinicVenue() {
               inside={inside}
               player={position}
               onWalk={onWalk}
-              onDoor={onDoor}
-              onVisit={visit}
+              onDoor={(door) => interaction.select("door-" + door.id)}
+              onVisit={(id) => interaction.select(id)}
             />
+            {active && (
+              <SceneInteractionOverlay position={[active.point[0], 2, active.point[1]]}
+                targetId={active.id} targetLabel={active.label}
+                actions={[{ id: active.id, label: active.label, onSelect: active.run }]}
+                onDismiss={() => interaction.dismiss(active.id)} />
+            )}
             {character && (
               <WorldCharacter
                 name={character.name}
@@ -151,34 +171,9 @@ export function VeterinaryClinicVenue() {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The clinic scene could not load.</p>}
-        <nav className="flex flex-wrap gap-1" aria-label="Clinic destinations">
-          <Button
-            type="button"
-            size="sm"
-            className="rounded-full"
-            disabled={failed}
-            onClick={() => onDoor(entrance)}
-          >
-            {inside ? "Courtyard" : "Enter clinic"}
-          </Button>
-          {visibleStops.map(({ id, label }) => (
-            <Button
-              key={id}
-              type="button"
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={failed}
-              onClick={() => visit(id)}
-            >
-              {label}
-            </Button>
-          ))}
-        </nav>
-        <span role="status">{status}</span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={failed} status={status}
+        failed={failed} />
     </section>
   );
 }
