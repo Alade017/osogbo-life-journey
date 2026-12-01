@@ -57,3 +57,23 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "olaiya-accessory": null,
   "olaiya-transit": null,
 };
+
+/** Resolve career travel from the existing location registry, not guessed coordinates. */
+export function workplaceMapHref(locationSlug: string): string {
+  return "/map?" + new URLSearchParams({ workplace: locationSlug }).toString();
+}
+
+export function resolveWorkplaceLandmark<T extends { id: string }>(
+  slug: string,
+  candidates: readonly T[],
+  availableIds: readonly string[],
+): T | null {
+  const available = new Set(availableIds);
+  const matches = candidates.filter(
+    (candidate) => available.has(candidate.id) && MAP_LANDMARK_LOCATION_SLUG[candidate.id] === slug,
+  );
+  return (
+    matches.find((candidate) => candidate.id === slug) ??
+    (matches.length === 1 ? matches[0]! : null)
+  );
+}

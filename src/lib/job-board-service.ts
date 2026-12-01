@@ -89,3 +89,33 @@ export function checkJobEligibility(
 
   return { eligible: reasons.length === 0, reasons };
 }
+
+export type JobWorkplaceStatus =
+  "city-wide" | "here" | "away" | "loading" | "error" | "unavailable";
+
+export function workplaceStatusMessage(status: JobWorkplaceStatus): string {
+  switch (status) {
+    case "loading":
+      return "Loading workplace information…";
+    case "error":
+      return "Workplace information could not be loaded.";
+    case "away":
+      return "Travel to your workplace to continue.";
+    default:
+      return "Workplace location unavailable.";
+  }
+}
+
+/** A city-wide role has no fixed workplace; a configured workplace must resolve before use. */
+export function jobWorkplaceStatus(
+  locationId: string | null | undefined,
+  playerLocationId: string | null | undefined,
+  locations: readonly { id: string }[] | undefined,
+  query: { isLoading?: boolean; isError?: boolean } = {},
+): JobWorkplaceStatus {
+  if (!locationId) return "city-wide";
+  if (query.isError) return "error";
+  if (query.isLoading || !locations) return "loading";
+  if (!locations.some((location) => location.id === locationId)) return "unavailable";
+  return playerLocationId === locationId ? "here" : "away";
+}

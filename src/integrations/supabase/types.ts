@@ -7418,7 +7418,6 @@ export type Database = {
         Returns: Json;
       };
       use_inventory_item: { Args: { p_inventory_id: string }; Returns: Json };
-      visit_location: { Args: { p_location_id: string }; Returns: Json };
       withdraw_cash: { Args: { p_amount: number }; Returns: Json };
       world_clock: { Args: never; Returns: Json };
       world_traffic_for_time: {

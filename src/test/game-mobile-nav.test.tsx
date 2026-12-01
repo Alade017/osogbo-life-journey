@@ -32,30 +32,30 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameMobileNav } from "@/components/game/GameMobileNav";
 
+it.each([["Home", "/home"]])(
+  "%s keeps its full-page route and closes the phone",
+  (label, route) => {
+    const closePhone = vi.fn();
+    render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
+    const link = screen.getByRole("link", { name: label });
+    expect(link).toHaveAttribute("href", route);
+
+    fireEvent.click(link);
+
+    expect(closePhone).toHaveBeenCalledOnce();
+  },
+);
+
 it.each([
-  ["Home", "/home"],
   ["Map", "/map"],
   ["Career Life", "/jobs"],
-])("%s keeps its full-page route and closes the phone", (label, route) => {
+])("%s links directly without issuing a separate phone-close navigation", (label, route) => {
   const closePhone = vi.fn();
-  render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
+  render(<GameMobileNav onNavigate={closePhone} />);
   const link = screen.getByRole("link", { name: label });
   expect(link).toHaveAttribute("href", route);
-
   fireEvent.click(link);
-
-  expect(closePhone).toHaveBeenCalledOnce();
-});
-
-it("navigates Career to its full page instead of opening the Career Life phone app", () => {
-  const closePhone = vi.fn();
-  const openHud = vi.fn();
-  render(<GameMobileNav onNavigate={closePhone} onHudOpen={openHud} />);
-
-  fireEvent.click(screen.getByRole("link", { name: "Career Life" }));
-
-  expect(closePhone).toHaveBeenCalledOnce();
-  expect(openHud).not.toHaveBeenCalled();
+  expect(closePhone).not.toHaveBeenCalled();
 });
 
 it("keeps the phone launcher in the same navigation landmark", () => {

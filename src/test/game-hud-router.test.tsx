@@ -38,10 +38,7 @@ function fixture(initial: string) {
               ? (hud.phoneRequest.app ?? "phone")
               : "closed"}
         </output>
-        <GameMobileNav
-          onHudOpen={hud.openHud}
-          onNavigate={() => hud.setPhoneOpen(false)}
-        />
+        <GameMobileNav onNavigate={() => hud.setPhoneOpen(false)} />
         <button onClick={() => hud.setPhoneOpen(false)}>Close phone</button>
         <Outlet />
       </>
@@ -76,27 +73,40 @@ it("closes the directory instead of reopening it when Map is tapped on the city 
   await screen.findByText("City map world");
   fireEvent.click(screen.getByRole("link", { name: "Map" }));
   await waitFor(() => expect(screen.getByTestId("panel")).toHaveTextContent("closed"));
-  expect(screen.getByTestId("href")).toHaveTextContent("/map");
+  expect(screen.getByTestId("href").textContent).toBe("/map");
   expect(screen.getByText("City map world")).toBeVisible();
 });
 
-it("opens HUDs and follows Back/Forward without remounting the world route", async () => {
-  const { router, mounted, departed } = fixture("/house?floor=1#bed");
+it("opens the full city map directly and supports browser Back/Forward", async () => {
+  const { router, departed } = fixture("/house?floor=1#bed");
   await screen.findByText("Home world remains mounted");
-  // Career Life is a page link now (see be8a6d8b), so only the Map HUD is opened from here.
-  expect(screen.getByRole("link", { name: "Career Life" })).toHaveAttribute("href", "/jobs");
-  expect(screen.getByRole("link", { name: "Map" })).toHaveAttribute("href", "/map");
   fireEvent.click(screen.getByRole("link", { name: "Map" }));
-  await waitFor(() => expect(screen.getByTestId("panel")).toHaveTextContent("Map"));
-  expect(screen.getByTestId("href")).toHaveTextContent("/house?floor=1&hud=map#bed");
+  await screen.findByText("City map world");
+  expect(screen.getByTestId("href").textContent).toBe("/map");
+  expect(screen.getByTestId("panel")).toHaveTextContent("closed");
+  expect(departed).toHaveBeenCalledOnce();
   await act(async () => router.history.back());
-  await waitFor(() => expect(screen.getByTestId("panel")).toHaveTextContent("closed"));
+  await screen.findByText("Home world remains mounted");
+  expect(screen.getByTestId("href").textContent).toBe("/house?floor=1#bed");
   await act(async () => router.history.forward());
-  await waitFor(() => expect(screen.getByTestId("panel")).toHaveTextContent("Map"));
-  expect(screen.queryByRole("button", { name: "Open inventory" })).not.toBeInTheDocument();
-  expect(mounted).toHaveBeenCalledOnce();
-  expect(departed).not.toHaveBeenCalled();
+  await screen.findByText("City map world");
+  expect(screen.getByTestId("panel")).toHaveTextContent("closed");
 });
+
+it.each(["/house?hud=phone", "/house?hud=map", "/house?hud=inventory"])(
+  "opens the map and clears the previous HUD from %s",
+  async (initial) => {
+    const { router } = fixture(initial);
+    await screen.findByText("Home world remains mounted");
+    fireEvent.click(screen.getByRole("link", { name: "Map" }));
+    await screen.findByText("City map world");
+    expect(screen.getByTestId("href").textContent).toBe("/map");
+    expect(screen.getByTestId("panel")).toHaveTextContent("closed");
+    await act(async () => router.history.back());
+    await screen.findByText("Home world remains mounted");
+    expect(screen.getByTestId("href").textContent).toBe(initial);
+  },
+);
 
 it("supports direct HUD links and still allows legacy full-page navigation", async () => {
   const { router, mounted, departed } = fixture("/house?hud=jobs");
@@ -111,3 +121,18 @@ it("supports direct HUD links and still allows legacy full-page navigation", asy
   await screen.findByText("Legacy jobs page");
   expect(departed).toHaveBeenCalledOnce();
 });
+
+it.each(["/house?hud=jobs", "/house?hud=phone", "/house?hud=inventory"])(
+  "opens the full career page from %s without an intermediate HUD transition",
+  async (initial) => {
+    const { router } = fixture(initial);
+    await screen.findByText("Home world remains mounted");
+    fireEvent.click(screen.getByRole("link", { name: "Career Life" }));
+    await screen.findByText("Legacy jobs page");
+    expect(screen.getByTestId("href").textContent).toBe("/jobs");
+    expect(screen.getByTestId("panel")).toHaveTextContent("closed");
+    await act(async () => router.history.back());
+    await screen.findByText("Home world remains mounted");
+    expect(screen.getByTestId("href").textContent).toBe(initial);
+  },
+);

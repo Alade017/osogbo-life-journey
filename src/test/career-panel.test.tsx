@@ -12,6 +12,8 @@ let employment: {
 }[] = [];
 let shifts: unknown[] = [];
 let skillLevel = 0;
+let workplaceAvailable = true;
+let physicalWorkplace = false;
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="/jobs">{children}</a>,
@@ -42,7 +44,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => {
     switch (queryKey[0]) {
       case "character":
-        return { data: { current_location_id: "cedar", level: 1 } };
+        return { data: { current_location_id: "cedar", level: 1, game_time_hour: 8, energy: 100 } };
       case "jobs":
         return {
           data: [
@@ -53,6 +55,10 @@ vi.mock("@tanstack/react-query", () => ({
               description: "Banking",
               location_id: "cedar",
               is_available: true,
+              shift_start_hour: 8,
+              shift_end_hour: 16,
+              energy_cost: 10,
+              cooldown_minutes: 30,
               required_level: 1,
               skill_reward_slug: "financial_literacy",
             },
@@ -61,7 +67,20 @@ vi.mock("@tanstack/react-query", () => ({
       case "myJobs":
         return { data: employment };
       case "locations":
-        return { data: [{ id: "cedar", slug: "cedar-bank", name: "Cedar Bank" }] };
+        return {
+          data: workplaceAvailable
+            ? [
+                {
+                  id: "cedar",
+                  slug: "cedar-bank",
+                  name: "Cedar Bank",
+                  ...(physicalWorkplace
+                    ? { map_x: 50, map_y: 50, is_active: true, map_category: "commercial" }
+                    : {}),
+                },
+              ]
+            : [],
+        };
       case "playerSkills":
         return { data: [{ skill_slug: "financial_literacy", level: skillLevel }] };
       case "careerCatalog":
@@ -119,6 +138,8 @@ describe("career panel", () => {
     employment = [];
     shifts = [];
     skillLevel = 0;
+    workplaceAvailable = true;
+    physicalWorkplace = false;
     mutate.mockClear();
   });
   it("shows a bank career listing and applies through the existing job action", () => {
@@ -127,6 +148,49 @@ describe("career panel", () => {
     expect(screen.getByText(/₦3,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Apply for career" }));
     expect(mutate).toHaveBeenCalledWith("job");
+  });
+  it("blocks starting a shift if the workplace record is missing", () => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    workplaceAvailable = false;
+    render(<CareerPanel />);
+    const button = screen.getByRole("button", { name: "Start career shift" });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
+  });
+  it.each([1, 3])("blocks active shift action %s when workplace data is missing", (stepCount) => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    workplaceAvailable = false;
+    shifts = [
+      {
+        id: "shift",
+        location_id: "cedar",
+        status: "active",
+        step_count: stepCount,
+        next_step_at: new Date(0).toISOString(),
+      },
+    ];
+    render(<CareerPanel />);
+    const button = screen.getByRole("button", {
+      name: stepCount === 3 ? "Finish shift and claim pay" : "Complete step 2",
+    });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
+  });
+  it("requires the matching physical workplace entrance before starting a shift", () => {
+    employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];
+    physicalWorkplace = true;
+    const view = render(<CareerPanel />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Walk to workplace entrance" })).toHaveAttribute(
+      "href",
+      "/neighborhood?workplace=cedar-bank",
+    );
+    view.rerender(<CareerPanel workplaceArrival={{ locationId: "other", atEntrance: true }} />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeDisabled();
+    view.rerender(<CareerPanel workplaceArrival={{ locationId: "cedar", atEntrance: true }} />);
+    expect(screen.getByRole("button", { name: "Start career shift" })).toBeEnabled();
   });
   it("shows server shift progress without offering early payment", () => {
     employment = [{ is_current: true, job_id: "job", career_level: 1, times_performed: 0 }];

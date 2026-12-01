@@ -7,7 +7,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
-import { GraduationCap, MapPin, Utensils } from "lucide-react";
+import { GraduationCap, Utensils } from "lucide-react";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { pageMeta } from "@/lib/seo";
 import { destinationSceneRoute } from "@/lib/destination-scene-route";
@@ -141,17 +141,12 @@ function LocationPage() {
   const servicesPanel = useRef<HTMLDetailsElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
-  const hasSceneActivities = slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
+  const hasSceneActivities =
+    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
   const currentJob = myJobs?.find((job) => job.is_current);
-  const visitAction = useGameAction(rpc.visitLocation, {
-    onSuccess: (r) =>
-      toast.success(
-        r.first_visit ? `Discovered ${loc?.name}! +10 XP` : `You spent time in ${loc?.name}.`,
-      ),
-  });
   const travel = useGameAction(rpc.travelToLocation, {
     onSuccess: (r) => {
       dispatchTravel({ type: "arrive", estimatedMinutes: r.travel_minutes });
@@ -444,15 +439,6 @@ function LocationPage() {
         <div className="destination-services-body">
           {isHere && (
             <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
-              {loc.type !== "bank" && (
-                <Button
-                  variant="plain"
-                  onClick={() => visitAction.mutate(loc.id)}
-                  disabled={visitAction.isPending}
-                >
-                  <MapPin /> {visitAction.isPending ? "Checking in…" : "Spend time here"}
-                </Button>
-              )}
               {hasBankService && (
                 <Button asChild variant="plain">
                   <Link to="/bank/$slug" params={{ slug }}>
@@ -472,11 +458,6 @@ function LocationPage() {
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="outline">
-                <Link to="/social" search={{ playerId: undefined }}>
-                  Meet neighbours
-                </Link>
-              </Button>
               {localPlaces
                 .filter((place) => place.meal_price !== null)
                 .map((place) => {
