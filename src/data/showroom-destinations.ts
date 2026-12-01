@@ -5,7 +5,7 @@
  */
 export const showroomDestinations = {
   "car-dealership": {
-    name: "Primeride",
+    name: "PrimeRide",
     description: "Personal and commercial vehicle showroom",
     departments: ["personal-cars", "suvs-and-pickups", "commercial-vehicles"],
     mode: "replacement",

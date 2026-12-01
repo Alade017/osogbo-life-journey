@@ -1240,7 +1240,7 @@ export function LocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening Primeride" detail="Preparing the showroom…" />
+            <WorldLoadingIndicator title="Opening PrimeRide" detail="Preparing the showroom…" />
           }
         >
           <DealershipVenue slug="car-dealership" />

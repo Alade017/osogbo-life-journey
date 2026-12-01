@@ -64,7 +64,7 @@ describe("repurposed fictional places", () => {
 
   it("renames and retypes the six places, keeping their slugs", async () => {
     expect(await location("car-dealership")).toMatchObject({
-      name: "Primeride",
+      name: "PrimeRide",
       type: "shop",
       is_active: true,
     });

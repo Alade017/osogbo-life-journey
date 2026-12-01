@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { ShowroomLayout } from "@/game/showroom-navigation";
 
@@ -48,7 +49,13 @@ function GlassPane({ at, size }: { at: Point; size: Point }) {
   return (
     <mesh position={at}>
       <boxGeometry args={size} />
-      <meshStandardMaterial color="#b6d7df" transparent opacity={0.22} roughness={0.18} depthWrite={false} />
+      <meshStandardMaterial
+        color="#b6d7df"
+        transparent
+        opacity={0.22}
+        roughness={0.18}
+        depthWrite={false}
+      />
     </mesh>
   );
 }
@@ -96,14 +103,25 @@ export function ApexUpperFacade({ layout }: { layout: ShowroomLayout }) {
       <GlassPane at={[0, 6.1, front + 0.05]} size={[layout.width - 1.6, 2.9, 0.06]} />
       <Solid at={[0, 4.15, front + 0.12]} size={[layout.width + 0.2, 0.3, 0.3]} color={NAVY} />
       {[-1, 0, 1].map((side) => (
-        <Solid key={side} at={[side * ((layout.width - 1.6) / 2), 6.1, front + 0.1]} size={[0.14, 2.9, 0.12]} color={NAVY} />
+        <Solid
+          key={side}
+          at={[side * ((layout.width - 1.6) / 2), 6.1, front + 0.1]}
+          size={[0.14, 2.9, 0.12]}
+          color={NAVY}
+        />
       ))}
     </group>
   );
 }
 
 /** Rooftop air-conditioning units and a skylight monitor, as on the reference roof. */
-export function ApexRooftop({ layout, info }: { layout: ShowroomLayout; info?: ApexInfo | undefined }) {
+export function ApexRooftop({
+  layout,
+  info,
+}: {
+  layout: ShowroomLayout;
+  info?: ApexInfo | undefined;
+}) {
   const roof = 8.2;
   const units: Point[] = [
     [-layout.width / 4, roof, -layout.depth / 4],
@@ -124,7 +142,12 @@ export function ApexRooftop({ layout, info }: { layout: ShowroomLayout; info?: A
           info={info}
         />
       ))}
-      <Solid at={[0, roof + 0.05, layout.depth / 4]} size={[layout.width * 0.4, 0.1, layout.depth * 0.2]} color="#c7ccd4" rough={0.4} />
+      <Solid
+        at={[0, roof + 0.05, layout.depth / 4]}
+        size={[layout.width * 0.4, 0.1, layout.depth * 0.2]}
+        color="#c7ccd4"
+        rough={0.4}
+      />
     </group>
   );
 }
@@ -135,7 +158,13 @@ export function ApexRooftop({ layout, info }: { layout: ShowroomLayout; info?: A
  * the atrium, and a parts bay on the right. It sits above head height, so it does not block
  * the walking route. Tapping a piece tells the visitor what it is.
  */
-export function ApexMezzanine({ layout, info }: { layout: ShowroomLayout; info?: ApexInfo | undefined }) {
+export function ApexMezzanine({
+  layout,
+  info,
+}: {
+  layout: ShowroomLayout;
+  info?: ApexInfo | undefined;
+}) {
   const front = layout.depth / 2;
   const inner = front - 14;
   const halfWidth = layout.width / 2;
@@ -151,18 +180,74 @@ export function ApexMezzanine({ layout, info }: { layout: ShowroomLayout; info?:
       <Solid at={[-2.5, 6.05, midZ]} size={[0.15, 3.9, front - inner]} color={NAVY_WALL} />
       <Solid at={[-5.25, 6.05, officeSplit]} size={[5.5, 3.9, 0.15]} color={NAVY_WALL} />
 
-      <Solid at={[-5.5, 4.5, front - 11]} size={[2, 0.08, 0.9]} color={DESK} text="Finance office: loan and insurance consultations" info={info} />
-      <Solid at={[-5.5, 4.2, front - 10.3]} size={[0.5, 0.5, 0.5]} color={LEATHER} text="Finance office: loan and insurance consultations" info={info} />
-      <Solid at={[-5.5, 4.5, front - 4]} size={[2, 0.08, 0.9]} color={DESK} text="Finance office: loan and insurance consultations" info={info} />
-      <Solid at={[-5.5, 4.2, front - 3.3]} size={[0.5, 0.5, 0.5]} color={LEATHER} text="Finance office: loan and insurance consultations" info={info} />
+      <Solid
+        at={[-5.5, 4.5, front - 11]}
+        size={[2, 0.08, 0.9]}
+        color={DESK}
+        text="Finance office: loan and insurance consultations"
+        info={info}
+      />
+      <Solid
+        at={[-5.5, 4.2, front - 10.3]}
+        size={[0.5, 0.5, 0.5]}
+        color={LEATHER}
+        text="Finance office: loan and insurance consultations"
+        info={info}
+      />
+      <Solid
+        at={[-5.5, 4.5, front - 4]}
+        size={[2, 0.08, 0.9]}
+        color={DESK}
+        text="Finance office: loan and insurance consultations"
+        info={info}
+      />
+      <Solid
+        at={[-5.5, 4.2, front - 3.3]}
+        size={[0.5, 0.5, 0.5]}
+        color={LEATHER}
+        text="Finance office: loan and insurance consultations"
+        info={info}
+      />
 
-      <Solid at={[1.5, 4.3, inner + 2.5]} size={[2.6, 0.5, 0.9]} color={LEATHER} text="VIP lounge: private viewing for premium buyers" info={info} />
-      <Solid at={[1.5, 4.8, inner + 2.1]} size={[2.6, 0.6, 0.25]} color={LEATHER} text="VIP lounge: private viewing for premium buyers" info={info} />
-      <Solid at={[1.5, 4.25, inner + 4]} size={[1.2, 0.36, 0.6]} color={DESK} text="VIP lounge: private viewing for premium buyers" info={info} />
+      <Solid
+        at={[1.5, 4.3, inner + 2.5]}
+        size={[2.6, 0.5, 0.9]}
+        color={LEATHER}
+        text="VIP lounge: private viewing for premium buyers"
+        info={info}
+      />
+      <Solid
+        at={[1.5, 4.8, inner + 2.1]}
+        size={[2.6, 0.6, 0.25]}
+        color={LEATHER}
+        text="VIP lounge: private viewing for premium buyers"
+        info={info}
+      />
+      <Solid
+        at={[1.5, 4.25, inner + 4]}
+        size={[1.2, 0.36, 0.6]}
+        color={DESK}
+        text="VIP lounge: private viewing for premium buyers"
+        info={info}
+      />
 
-      <Solid at={[halfWidth - 0.7, 5.6, midZ]} size={[0.5, 2.6, front - inner - 1]} color="#2a3142" text="Parts bay: genuine parts and accessories" info={info} />
+      <Solid
+        at={[halfWidth - 0.7, 5.6, midZ]}
+        size={[0.5, 2.6, front - inner - 1]}
+        color="#2a3142"
+        text="Parts bay: genuine parts and accessories"
+        info={info}
+      />
       {[4.6, 5.3, 6.0].map((y) => (
-        <Solid key={y} at={[halfWidth - 0.7, y, midZ]} size={[0.56, 0.05, front - inner - 1]} color={BRASS} rough={0.4} text="Parts bay: genuine parts and accessories" info={info} />
+        <Solid
+          key={y}
+          at={[halfWidth - 0.7, y, midZ]}
+          size={[0.56, 0.05, front - inner - 1]}
+          color={BRASS}
+          rough={0.4}
+          text="Parts bay: genuine parts and accessories"
+          info={info}
+        />
       ))}
     </group>
   );
@@ -173,16 +258,66 @@ export function ApexMezzanine({ layout, info }: { layout: ShowroomLayout; info?:
  * chest and a diagnostics station. The props sit beyond the last display bay and beside the
  * reception, so they do not overlap the walking route.
  */
-export function ApexServiceBay({ layout, info }: { layout: ShowroomLayout; info?: ApexInfo | undefined }) {
+export function ApexServiceBay({
+  layout,
+  info,
+}: {
+  layout: ShowroomLayout;
+  info?: ApexInfo | undefined;
+}) {
   const back = -layout.depth / 2;
   return (
     <group name="apex-service-bay">
-      <Solid at={[-4.5, 1.6, back + 0.15]} size={[3.6, 3.2, 0.12]} color="#5b6474" rough={0.5} text="Service bay: roller door opens for handovers" info={info} />
+      <Solid
+        at={[-4.5, 1.6, back + 0.15]}
+        size={[3.6, 3.2, 0.12]}
+        color="#5b6474"
+        rough={0.5}
+        text="Service bay: roller door opens for handovers"
+        info={info}
+      />
       {[-6, -3].map((x) => (
-        <Solid key={x} at={[x, 0.35, back + 3]} size={[0.5, 0.7, 4.2]} color="#3a414d" text="Twin-post lift: inspection and handover" info={info} />
+        <Solid
+          key={x}
+          at={[x, 0.35, back + 3]}
+          size={[0.5, 0.7, 4.2]}
+          color="#3a414d"
+          text="Twin-post lift: inspection and handover"
+          info={info}
+        />
       ))}
-      <Solid at={[-7.2, 0.6, back + 2]} size={[0.8, 1.2, 1.6]} color="#b8322a" text="Tool chest: servicing tools for every model" info={info} />
-      <Solid at={[-1.5, 0.9, back + 3]} size={[0.9, 1.8, 0.6]} color="#2a3142" text="Diagnostics station: scan a car before handover" info={info} />
+      <Solid
+        at={[-7.2, 0.6, back + 2]}
+        size={[0.8, 1.2, 1.6]}
+        color="#b8322a"
+        text="Tool chest: servicing tools for every model"
+        info={info}
+      />
+      <Solid
+        at={[-1.5, 0.9, back + 3]}
+        size={[0.9, 1.8, 0.6]}
+        color="#2a3142"
+        text="Diagnostics station: scan a car before handover"
+        info={info}
+      />
+    </group>
+  );
+}
+
+/** Footprint the flagship model was generated for (scripts/generate-apex-flagship.mjs). */
+const MODEL_WIDTH = 26;
+const MODEL_DEPTH = 41;
+
+/** Modelled Apex Motors building, scaled to the showroom footprint. */
+export function ApexFlagshipModel({ layout }: { layout: ShowroomLayout }) {
+  const gltf = useGLTF("/models/showrooms/apex-flagship.gltf");
+  const scene = useMemo(() => gltf.scene.clone(), [gltf.scene]);
+  return (
+    <group
+      name="apex-flagship-model"
+      scale={[layout.width / MODEL_WIDTH, 1, layout.depth / MODEL_DEPTH]}
+    >
+      <primitive object={scene} />
     </group>
   );
 }

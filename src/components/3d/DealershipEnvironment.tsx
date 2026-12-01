@@ -1,5 +1,11 @@
 import { ShowroomAsset } from "./ShowroomAsset";
-import { ApexMezzanine, ApexRooftop, ApexServiceBay, ApexSign, ApexUpperFacade, type ApexInfo } from "./ApexFirstFloor";
+import {
+  ApexFlagshipModel,
+  ApexMezzanine,
+  ApexServiceBay,
+  ApexSign,
+  type ApexInfo,
+} from "./ApexFirstFloor";
 import { useMemo } from "react";
 import { WorldMaterial, WorldInstances, type WorldInstance } from "./WorldScene";
 import type { WorldTone } from "./world-theme";
@@ -164,33 +170,46 @@ export function DealershipExterior({
         <Block at={[0, -0.1, front + 1.5]} size={[layout.width, 0.2, 3]} tone="sidewalk" />
       </group>
       <Block at={[0, -0.08, front + 4.5]} size={[layout.width + 8, 0.18, 5]} tone="road" />
-      <Block at={[0, wallH / 2, -front]} size={[layout.width, wallH, 0.2]} color={finish.wall} />
-      {[-1, 1].map((side) => (
-        <Block
-          key={side}
-          at={[side * halfWidth, wallH / 2, 0]}
-          size={[0.2, wallH, layout.depth]}
-          color={finish.wall}
-        />
-      ))}
-      <Block
-        at={[0, wallH, 0]}
-        size={[layout.width + 0.4, 0.25, layout.depth + 0.4]}
-        tone="slate"
-        color={finish.fascia}
-      />
-      {style === "apex" && (
-        <Block
-          at={[0, wallH - 0.4, layout.depth / 2 + 0.25]}
-          size={[layout.width + 0.5, 0.12, 0.08]}
-          tone="metal"
-          color={finish.accent}
-        />
+      {style !== "apex" && (
+        <>
+          <Block
+            at={[0, wallH / 2, -front]}
+            size={[layout.width, wallH, 0.2]}
+            color={finish.wall}
+          />
+          {[-1, 1].map((side) => (
+            <Block
+              key={side}
+              at={[side * halfWidth, wallH / 2, 0]}
+              size={[0.2, wallH, layout.depth]}
+              color={finish.wall}
+            />
+          ))}
+          <Block
+            at={[0, wallH, 0]}
+            size={[layout.width + 0.4, 0.25, layout.depth + 0.4]}
+            tone="slate"
+            color={finish.fascia}
+          />
+        </>
       )}
-      <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
-      {style === "apex" && <ApexUpperFacade layout={layout} />}
+      {style !== "apex" && (
+        <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
+      )}
+      {style === "apex" && <ApexFlagshipModel layout={layout} />}
+      {style === "apex" && onEnter && (
+        <mesh
+          position={[0, 2, layout.depth / 2 + 0.4]}
+          onClick={(event) => {
+            event.stopPropagation();
+            onEnter();
+          }}
+        >
+          <planeGeometry args={[layout.width - 4, 4]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {style === "apex" && <ApexSign layout={layout} />}
-      {style === "apex" && <ApexRooftop layout={layout} info={onInfo} />}
     </group>
   );
 }
