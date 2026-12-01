@@ -127,6 +127,7 @@ function TierOneClinicContents({
   exterior = false,
   selectedRoom = "reception",
   onRoomSelect,
+  contextualRoomSelection = false,
   fixtures,
   selected,
   onSelect,
@@ -135,6 +136,7 @@ function TierOneClinicContents({
   exterior?: boolean;
   selectedRoom?: string;
   onRoomSelect?: (id: string) => void;
+  contextualRoomSelection?: boolean;
   fixtures?: readonly VenueFixture[];
   selected?: string;
   onSelect?: (id: string) => void;
@@ -210,7 +212,7 @@ function TierOneClinicContents({
             e.stopPropagation();
             if (e.delta <= 5) {
               onRoomSelect?.(room.id);
-              if (!exterior) onWalkTo?.([e.point.x + 12, e.point.z + 9]);
+              if (!exterior && !contextualRoomSelection) onWalkTo?.([e.point.x + 12, e.point.z + 9]);
             }
           }}
         >
