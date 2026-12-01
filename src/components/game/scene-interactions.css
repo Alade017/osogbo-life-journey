@@ -39,3 +39,28 @@
   .scene-interaction-pill { animation: scene-pill-appear 150ms ease-out; }
   @keyframes scene-pill-appear { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+/* Only the hospital opts into this compact fallback; other venues are unchanged. */
+.hospital-context-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.destination-scene .hospital-context-controls {
+  position: absolute;
+  z-index: 6;
+  right: var(--destination-gutter);
+  bottom: calc(var(--destination-bottom) + 66px);
+  max-width: calc(100% - 2 * var(--destination-gutter));
+}
+.hospital-destination-menu { position: relative; }
+.hospital-destination-menu > summary { list-style: none; }
+.hospital-destination-menu > summary::-webkit-details-marker { display: none; }
+.hospital-destination-list {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 8px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--shape-card, 16px); max-width: min(280px, 75vw);
+  max-height: 28dvh; overflow: auto;
+}
+.destination-scene .hospital-destination-list { position: absolute; right: 0; bottom: calc(100% + 6px); width: min(280px, 75vw); }
+.hospital-destination-list button { min-height: 44px; }
+.hospital-context-status:not(:empty), .hospital-context-controls > [role="alert"] {
+  padding: 6px 10px; background: var(--card); color: var(--foreground);
+  border-radius: 12px; font-size: .75rem; max-width: min(260px, 70vw);
+}

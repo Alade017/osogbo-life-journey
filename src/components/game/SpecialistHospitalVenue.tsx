@@ -8,6 +8,7 @@ import {
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -57,6 +58,8 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   const locked = useRef(false);
   const ticket = useRef(0);
   const sceneArea = visibleArea ?? area;
+  const [selected, setSelected] = useState<string | null>(null);
+  const dismiss = useCallback(() => setSelected(null), []);
 
   useEffect(
     () => () => {
@@ -94,6 +97,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
 
   async function walkTo(point: WalkPoint, room?: HospitalRoom, label?: string) {
     if (locked.current || failed) return;
+    dismiss();
     const path = routeTo(point);
     if (!path) {
       setStatus("Choose a clear walkway or tap a door.");
@@ -113,6 +117,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
 
   async function transfer(kind: NonNullable<typeof busy>) {
     if (locked.current || failed || (kind === "entrance" ? area === 1 : area === "grounds")) return;
+    dismiss();
     const target: HospitalArea =
       kind === "entrance" ? (area === "grounds" ? 0 : "grounds") : area === 0 ? 1 : 0;
     const approach =
@@ -176,6 +181,41 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   }
 
   const disabled = busy !== null || failed;
+  const destinations = [
+    ...(area !== 1 ? [{
+      id: "entrance",
+      label: area === "grounds" ? "Enter hospital" : "Go outside",
+      point: area === "grounds" ? hospital.porch : hospital.lobby,
+      run: () => void transfer("entrance"),
+    }] : []),
+    ...(area === "grounds" ? [{
+      id: "ambulance",
+      label: "Ambulance bay",
+      point: hospital.ambulanceStop,
+      run: () => void walkTo(hospital.ambulanceStop, undefined, "Ambulance bay"),
+    }] : [
+      {
+        id: "stairs",
+        label: area === 0 ? "Stairs up" : "Stairs down",
+        point: area === 0 ? hospital.lowerApproach : hospital.upperApproach,
+        run: () => void transfer("stairs"),
+      },
+      {
+        id: "lift",
+        label: area === 0 ? "Lift to first floor" : "Lift to ground floor",
+        point: hospital.liftApproach,
+        run: () => void transfer("lift"),
+      },
+      ...hospitalRooms[area].map((room) => ({
+        id: room.id, label: room.label, point: room.point,
+        run: () => void walkTo(room.point, room),
+      })),
+    ]),
+  ];
+  const activeTarget = destinations.find((target) => target.id === selected);
+  function selectTarget(id: string) {
+    if (!disabled) setSelected(id);
+  }
   return (
     <section
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3"}
@@ -203,11 +243,20 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
               liftOpen={liftOpen}
               doors={doors}
               onWalk={(point) => void walkTo(point)}
-              onEntry={() => void transfer("entrance")}
-              onRoom={(room) => void walkTo(room.point, room)}
-              onLift={() => void transfer("lift")}
-              onStairs={() => void transfer("stairs")}
+              onEntry={() => selectTarget("entrance")}
+              onRoom={(room) => selectTarget(room.id)}
+              onLift={() => selectTarget("lift")}
+              onStairs={() => selectTarget("stairs")}
             />
+            {activeTarget && !disabled && !walker.walking && (
+              <SceneInteractionOverlay
+                position={[activeTarget.point[0], hospitalPoint(activeTarget.point, area)[1] + 2, activeTarget.point[1]]}
+                targetId={activeTarget.id}
+                targetLabel={activeTarget.label}
+                actions={[{ id: activeTarget.id, label: activeTarget.label, onSelect: activeTarget.run }]}
+                onDismiss={dismiss}
+              />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -222,65 +271,20 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
+      <div className="hospital-context-controls">
         {failed && <p role="alert">The 3D hospital could not load.</p>}
-        <nav className="flex flex-wrap gap-1" aria-label="Hospital destinations">
-          {area !== 1 && (
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={disabled}
-              onClick={() => void transfer("entrance")}
-            >
-              {area === "grounds" ? "Enter hospital" : "Go outside"}
-            </Button>
-          )}
-          {area === "grounds" ? (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={disabled}
-              onClick={() => void walkTo(hospital.ambulanceStop, undefined, "Ambulance bay")}
-            >
-              Ambulance bay
-            </Button>
-          ) : (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={disabled}
-                onClick={() => void transfer("stairs")}
-              >
-                Stairs {area === 0 ? "up" : "down"}
+        <details className="hospital-destination-menu">
+          <summary className="scene-interaction-pill">Destinations</summary>
+          <nav aria-label="Hospital destinations" className="hospital-destination-list">
+            {destinations.map((target) => (
+              <Button key={target.id} size="sm" variant="outline" className="rounded-full"
+                disabled={disabled} onClick={target.run}>
+                {target.label}
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={disabled}
-                onClick={() => void transfer("lift")}
-              >
-                Lift to {area === 0 ? "first floor" : "ground floor"}
-              </Button>
-              {hospitalRooms[area].map((room) => (
-                <Button
-                  key={room.id}
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-full"
-                  disabled={disabled}
-                  onClick={() => void walkTo(room.point, room)}
-                >
-                  {room.label}
-                </Button>
-              ))}
-            </>
-          )}
-        </nav>
-        <span role="status" className="text-xs">
+            ))}
+          </nav>
+        </details>
+        <span role="status" className="hospital-context-status">
           {busy === "lift" ? "Taking the lift" : status}
         </span>
       </div>
