@@ -21,24 +21,37 @@ export const SHOWROOM_BAYS = [
 
 export const SHOWROOM_RECEPTION = { x: 5.6, z: -7.5, width: 3, depth: 1.1 };
 
+/** Display bays in a grid: four columns, with rows added as the vehicle count grows. */
+const SHOWROOM_COLUMNS = 4;
+const SHOWROOM_BAY_SPACING_X = 6;
+const SHOWROOM_BAY_SPACING_Z = 7;
+
 export function createShowroomLayout(count: number) {
-  const rows = Math.max(2, Math.ceil(count / 2));
-  const depth = rows * 8 + 6;
+  const columns = Math.min(SHOWROOM_COLUMNS, Math.max(1, count));
+  const rows = Math.max(2, Math.ceil(count / columns));
+  const width = Math.max(SHOWROOM_LAYOUT.width, columns * SHOWROOM_BAY_SPACING_X + 2);
+  const depth = rows * SHOWROOM_BAY_SPACING_Z + 6;
   const front = depth / 2;
   return {
     ...SHOWROOM_LAYOUT,
+    width,
     depth,
     entrance: [0, front - 1.5] as WalkPoint,
     threshold: [0, front] as WalkPoint,
     exteriorSpawn: [0, front + 3] as WalkPoint,
     exteriorDoor: [0, front + 0.5] as WalkPoint,
-    bays: Array.from({ length: count }, (_, index) => ({
-      x: index % 2 === 0 ? -4 : 4,
-      z: front - 5 - Math.floor(index / 2) * 8,
-    })),
-    reception: { ...SHOWROOM_RECEPTION, z: -front + 1.5 },
+    bays: Array.from({ length: count }, (_, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      return {
+        x: (column - (columns - 1) / 2) * SHOWROOM_BAY_SPACING_X,
+        z: front - 5 - row * SHOWROOM_BAY_SPACING_Z,
+      };
+    }),
+    reception: { ...SHOWROOM_RECEPTION, x: width / 2 - 2.4, z: -front + 1.5 },
   };
 }
+
 export type ShowroomLayout = ReturnType<typeof createShowroomLayout>;
 
 export function showroomNavigation(layout = createShowroomLayout(4)) {

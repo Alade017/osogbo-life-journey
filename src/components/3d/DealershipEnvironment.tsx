@@ -1,5 +1,5 @@
 import { ShowroomAsset } from "./ShowroomAsset";
-import { ApexMezzanine, ApexServiceBay, ApexUpperFacade } from "./ApexFirstFloor";
+import { ApexMezzanine, ApexRooftop, ApexServiceBay, ApexSign, ApexUpperFacade, type ApexInfo } from "./ApexFirstFloor";
 import { useMemo } from "react";
 import { WorldMaterial, WorldInstances, type WorldInstance } from "./WorldScene";
 import type { WorldTone } from "./world-theme";
@@ -140,11 +140,13 @@ export function DealershipExterior({
   layout,
   onEnter,
   onWalk,
+  onInfo,
   style = "standard",
 }: {
   layout: ShowroomLayout;
   onEnter?: () => void;
   onWalk: (point: WalkPoint) => void;
+  onInfo?: ApexInfo | undefined;
   style?: DealershipStyle;
 }) {
   const finish = finishes[style];
@@ -187,6 +189,8 @@ export function DealershipExterior({
       )}
       <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
       {style === "apex" && <ApexUpperFacade layout={layout} />}
+      {style === "apex" && <ApexSign layout={layout} />}
+      {style === "apex" && <ApexRooftop layout={layout} info={onInfo} />}
     </group>
   );
 }
@@ -197,6 +201,7 @@ export function DealershipInterior({
   onWalk,
   onSelect,
   onExit,
+  onInfo,
   style = "standard",
   activeBay,
   onAssetReady,
@@ -213,6 +218,7 @@ export function DealershipInterior({
   onWalk: (point: WalkPoint) => void;
   onSelect: (index: number) => void;
   onExit: () => void;
+  onInfo?: ApexInfo | undefined;
   style?: DealershipStyle;
   activeBay?: number | null;
   onAssetReady: (id: string) => void;
@@ -297,8 +303,8 @@ export function DealershipInterior({
         />
         <Block at={[0.7, 1.33, -0.15]} size={[0.65, 0.4, 0.08]} tone="slate" />
       </group>
-      {style === "apex" && <ApexMezzanine layout={layout} />}
-      {style === "apex" && <ApexServiceBay layout={layout} />}
+      {style === "apex" && <ApexMezzanine layout={layout} info={onInfo} />}
+      {style === "apex" && <ApexServiceBay layout={layout} info={onInfo} />}
       {style === "exotic" &&
         [-5.5, -2.75, 0, 2.75, 5.5].map((x) => (
           <group key={x}>

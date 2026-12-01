@@ -207,7 +207,7 @@ export const LOCATION_ICONS: Record<string, LucideIcon> = {
   "building-2": Building2,
   "bus-front": BusFront,
   fuel: Fuel,
-  primeride: Fuel,
+  "car-dealership": Fuel,
   government: Landmark,
   home: House,
   hospital: Hospital,

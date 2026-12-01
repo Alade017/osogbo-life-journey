@@ -870,7 +870,7 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture("fuel-board", "Travel board", "A notice display for travellers.", "screen", 2.7, -1),
     ],
   },
-  primeride: {
+  "car-dealership": {
     name: "Primeride showroom",
     description:
       "A fictional car dealership with standard and exotic vehicles. It is not a real business.",

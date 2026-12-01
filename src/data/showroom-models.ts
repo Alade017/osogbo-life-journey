@@ -2,7 +2,7 @@ import type { ShowroomLandmarkId } from "./showroom-destinations";
 
 // IDs correspond to the supplied procedural GLB pack. Binary assets are staged separately.
 const modelIds = {
-  primeride: [
+  "car-dealership": [
     "civic-1998",
     "corolla-2000",
     "accord-2005",

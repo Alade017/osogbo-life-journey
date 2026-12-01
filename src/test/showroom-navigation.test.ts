@@ -35,7 +35,7 @@ function assertClearPath(path: WalkPoint[] | null, canWalk: (point: WalkPoint) =
 }
 
 describe("commercial venue navigation", () => {
-  for (const slug of ["primeride", "cinema-event-hall"] as const) {
+  for (const slug of ["car-dealership", "cinema-event-hall"] as const) {
     it(`reaches every registered vehicle and returns to the entrance: ${slug}`, () => {
       const models = getShowroomModels(slug);
       const layout = createShowroomLayout(models.length);
@@ -103,7 +103,7 @@ describe("commercial exterior navigation", () => {
     ).toBeNull();
     expect(electronicsExteriorRoute(RETAIL_EXTERIOR.spawn, [NaN, 0])).toBeNull();
   });
-  for (const slug of ["primeride", "cinema-event-hall"] as const) {
+  for (const slug of ["car-dealership", "cinema-event-hall"] as const) {
     it(`keeps exterior walking separate from the doorway crossing: ${slug}`, () => {
       const layout = createShowroomLayout(getShowroomModels(slug).length);
       expect(

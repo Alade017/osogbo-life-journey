@@ -4,7 +4,7 @@
  * Use these definitions for commercial venue presentation, not authoritative location data.
  */
 export const showroomDestinations = {
-  primeride: {
+  "car-dealership": {
     name: "Primeride",
     description: "Personal and commercial vehicle showroom",
     departments: ["personal-cars", "suvs-and-pickups", "commercial-vehicles"],

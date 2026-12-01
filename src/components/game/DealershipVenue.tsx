@@ -23,7 +23,7 @@ import { getShowroomModels } from "@/data/showroom-models";
 import { showroomDestinations } from "@/data/showroom-destinations";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-type DealershipId = "primeride" | "cinema-event-hall";
+type DealershipId = "car-dealership" | "cinema-event-hall";
 const height = 0.06;
 const toRoom = ([x, z]: WalkPoint): [number, number, number] => [x, height, z];
 
@@ -47,6 +47,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const navigation = useMemo(() => showroomNavigation(layout), [layout]);
   const walker = useHouseMovement(slug, toRoom(layout.exteriorSpawn));
   const [inside, setInside] = useState(false);
+  const [upstairs, setUpstairs] = useState(false);
   const crossing = useRef(false);
   const [transitioning, setTransitioning] = useState(false);
   const [message, setMessage] = useState("Walk to the entrance to enter.");
@@ -68,7 +69,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const style =
-    slug === "cinema-event-hall" ? "exotic" : slug === "primeride" ? "apex" : "standard";
+    slug === "cinema-event-hall" ? "exotic" : slug === "car-dealership" ? "apex" : "standard";
   const request = useRef(0);
   const { cancel } = walker;
   useEffect(
@@ -248,9 +249,11 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                 target={
                   inspecting && station !== null
                     ? [layout.bays[station]!.x, 0.9, layout.bays[station]!.z]
-                    : [walker.position[0], 1.2, walker.position[2]]
+                    : upstairs && inside
+                      ? [0, 4.5, layout.depth / 2 - 7]
+                      : [walker.position[0], 1.2, walker.position[2]]
                 }
-                zoom={inspecting ? 1.65 : style === "apex" ? 1 : 1.5}
+                zoom={inspecting ? 1.65 : upstairs && inside ? 1.4 : style === "apex" ? 1 : 1.5}
               />
               <WorldLighting
                 size={Math.max(layout.width, layout.depth) / 2 + 8}
@@ -267,13 +270,20 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   onWalk={go}
                   onSelect={approach}
                   onExit={exit}
+                  onInfo={setMessage}
                   onAssetReady={assetReady}
                   onAssetError={assetError}
                   onAssetUnmounted={assetUnmounted}
                   attempts={attempts}
                 />
               ) : (
-                <DealershipExterior layout={layout} style={style} onEnter={enter} onWalk={go} />
+                <DealershipExterior
+                  layout={layout}
+                  style={style}
+                  onEnter={enter}
+                  onWalk={go}
+                  onInfo={setMessage}
+                />
               )}
               {character && (
                 <group position={walker.position}>
@@ -311,6 +321,15 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         >
           {inside ? "Walk to exit" : "Walk to entrance"}
         </button>
+        {inside && style === "apex" && (
+          <button
+            type="button"
+            onClick={() => setUpstairs((value) => !value)}
+            className="rounded-full border border-edge px-3 py-1.5 text-sm"
+          >
+            {upstairs ? "Ground floor" : "First floor"}
+          </button>
+        )}
         {inside && station !== null && !walker.walking && !sceneFailed && (
           <div className="flex flex-wrap items-center gap-2" aria-label="Vehicle interactions">
             <span className="text-sm font-medium capitalize">{models[station]?.label}</span>

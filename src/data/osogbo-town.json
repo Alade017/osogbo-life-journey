@@ -2263,11 +2263,11 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "primeride",
+      "id": "car-dealership",
       "label": "Primeride",
       "category": "services",
       "districtId": "isale-aro",
-      "locationSlug": "primeride",
+      "locationSlug": "car-dealership",
       "x": 338,
       "y": 733,
       "verify": false,
