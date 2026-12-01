@@ -183,7 +183,18 @@ export function ApexMezzanine({
   const officeSplit = front - 7;
   return (
     <group name="apex-mezzanine">
-      <Solid at={[0, 4.05, midZ]} size={[span, 0.1, front - inner]} color={SLAB} />
+      {/* Glass-floored gallery: the cars in the bays under it must stay visible from the camera. */}
+      <mesh position={[0, 4.05, midZ]}>
+        <boxGeometry args={[span, 0.1, front - inner]} />
+        <meshStandardMaterial
+          color="#9fc9d6"
+          transparent
+          opacity={0.22}
+          roughness={0.15}
+          depthWrite={false}
+        />
+      </mesh>
+      <Solid at={[0, 3.98, inner]} size={[span, 0.14, 0.12]} color={SLAB} />
       <GlassPane at={[0, 4.95, inner]} size={[span, 1.7, 0.05]} />
       <Solid at={[0, 5.8, inner]} size={[span, 0.06, 0.08]} color={BRASS} />
 
