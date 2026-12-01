@@ -10,6 +10,9 @@ import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { SHOWROOM_LOAD_RADIUS, clearFailedShowroomAsset } from "@/components/3d/ShowroomAsset";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
+import type { SceneInteractionAction } from "./SceneInteractionPills";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { DealershipExterior, DealershipInterior } from "@/components/3d/DealershipEnvironment";
@@ -47,6 +50,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const navigation = useMemo(() => showroomNavigation(layout), [layout]);
   const walker = useHouseMovement(slug, toRoom(layout.exteriorSpawn));
   const [inside, setInside] = useState(false);
+  const interaction = useContextualVenueTarget();
   const [upstairs, setUpstairs] = useState(false);
   const crossing = useRef(false);
   const [transitioning, setTransitioning] = useState(false);
@@ -91,6 +95,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   }, [cancel, setStation, setInspection]);
 
   function walk(path: WalkPoint[] | null, after?: () => void) {
+    interaction.clear();
     const ticket = ++request.current;
     walker.cancel();
     setStation(null);
@@ -118,6 +123,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   }
   async function crossDoor(entering: boolean) {
     if (crossing.current || !character || sceneFailed || entering === inside) return;
+    interaction.clear();
     const ticket = ++request.current;
     crossing.current = true;
     setTransitioning(true);
@@ -218,6 +224,26 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     });
   }
 
+  const targets: ContextualVenueTarget[] = [
+    { id: "door", label: inside ? "Walk to exit" : "Walk to entrance",
+      point: inside ? layout.entrance : layout.exteriorDoor, run: inside ? exit : enter },
+    ...(inside ? layout.bays.flatMap((bay, index) => {
+      const model = models[index];
+      return model ? [{ id: "vehicle-" + index, label: model.label,
+        point: [bay.x, bay.z] as WalkPoint, run: () => approach(index) }] : [];
+    }) : []),
+  ];
+  const blocked = !character || sceneFailed || transitioning || walker.walking || (upstairs && inside);
+  const active = interaction.resolve(targets, [walker.position[0], walker.position[2]], blocked || station !== null);
+  const selectedBay = station === null ? undefined : layout.bays[station];
+  const productActions: SceneInteractionAction[] = canInspect ? [{
+    id: "inspect", label: inspecting ? "Return to character" : "Inspect vehicle",
+    onSelect: () => setInspection((value) => !value),
+  }] : product && assets[product.id] === "failed" ? [{
+    id: "retry", label: "Retry model",
+    onSelect: () => { clearFailedShowroomAsset(product.url); retryAsset(product.id); },
+  }] : [{ id: "loading", label: "Loading model", disabledReason: "Please wait", onSelect: () => undefined }];
+
   return (
     <section className="destination-venue-root" aria-label={showroomDestinations[slug].name}>
       <header>
@@ -268,8 +294,8 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   activeBay={station}
                   models={models}
                   onWalk={go}
-                  onSelect={approach}
-                  onExit={exit}
+                  onSelect={(index) => { if (!blocked) { setStation(null); setInspection(false); interaction.select("vehicle-" + index); } }}
+                  onExit={() => { if (!blocked) { setStation(null); setInspection(false); interaction.select("door"); } }}
                   onInfo={setMessage}
                   onAssetReady={assetReady}
                   onAssetError={assetError}
@@ -280,10 +306,22 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                 <DealershipExterior
                   layout={layout}
                   style={style}
-                  onEnter={enter}
+                  onEnter={() => { if (!blocked) interaction.select("door"); }}
                   onWalk={go}
                   onInfo={setMessage}
                 />
+              )}
+              {active && (
+                <SceneInteractionOverlay position={[active.point[0], 2, active.point[1]]}
+                  targetId={active.id} targetLabel={active.label}
+                  actions={[{ id: active.id, label: active.id === "door" ? active.label : "Approach " + active.label, onSelect: active.run }]}
+                  onDismiss={() => interaction.dismiss(active.id)} />
+              )}
+              {inside && selectedBay && product && !blocked && !inspecting && (
+                <SceneInteractionOverlay position={[selectedBay.x, 2, selectedBay.z]}
+                  targetId={product.id} targetLabel={product.label}
+                  actions={productActions}
+                  onDismiss={() => { setStation(null); setInspection(false); }} />
               )}
               {character && (
                 <group position={walker.position}>
@@ -302,70 +340,28 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
           </VenueSceneBoundary>
         )}
       </div>
-      <div data-venue-controls>
-        <p role="status">{message}</p>
-        {sceneFailed && (
-          <button
-            type="button"
-            onClick={retryScene}
-            className="rounded-full border border-edge px-3 py-1.5 text-sm"
-          >
-            Retry scene
-          </button>
-        )}
-        <button
-          type="button"
-          disabled={!character || sceneFailed || transitioning}
-          onClick={inside ? exit : enter}
-          className="rounded-full border border-edge px-3 py-1.5 text-sm"
-        >
-          {inside ? "Walk to exit" : "Walk to entrance"}
-        </button>
-        {inside && style === "apex" && (
-          <button
-            type="button"
-            onClick={() => setUpstairs((value) => !value)}
-            className="rounded-full border border-edge px-3 py-1.5 text-sm"
-          >
-            {upstairs ? "Ground floor" : "First floor"}
-          </button>
-        )}
-        {inside && station !== null && !walker.walking && !sceneFailed && (
-          <div className="flex flex-wrap items-center gap-2" aria-label="Vehicle interactions">
-            <span className="text-sm font-medium capitalize">{models[station]?.label}</span>
-            {canInspect ? (
-              <button
-                type="button"
-                aria-pressed={inspecting}
-                onClick={() => setInspection((value) => !value)}
-                className="rounded-full border border-edge px-3 py-1.5 text-sm"
-              >
-                {inspecting ? "Return to character" : "Inspect vehicle"}
+      <div className="hospital-context-controls">
+        {sceneFailed ? (
+          <button type="button" className="scene-interaction-pill" onClick={retryScene}>Retry scene</button>
+        ) : (
+          <>
+            <button type="button" className="scene-interaction-pill"
+              disabled={!character || transitioning} onClick={inside ? exit : enter}>
+              {inside ? "Walk to exit" : "Walk to entrance"}
+            </button>
+            {inside && style === "apex" && (
+              <button type="button" className="scene-interaction-pill"
+                onClick={() => { interaction.clear(); setStation(null); setInspection(false); setUpstairs((value) => !value); }}>
+                {upstairs ? "Ground floor" : "First floor"}
               </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span role="status" className="text-xs">
-                  {product && assets[product.id] === "failed"
-                    ? "Model unavailable."
-                    : "Loading model…"}
-                </span>
-                {product && assets[product.id] === "failed" && (
-                  <button
-                    type="button"
-                    className="rounded-full border border-edge px-3 py-1.5 text-sm"
-                    onClick={() => {
-                      clearFailedShowroomAsset(product.url);
-                      retryAsset(product.id);
-                    }}
-                  >
-                    Retry model
-                  </button>
-                )}
-              </div>
             )}
-          </div>
+            {inspecting && (
+              <button type="button" className="scene-interaction-pill" onClick={() => setInspection(false)}>Return to character</button>
+            )}
+          </>
         )}
       </div>
+      <div role="status" className="hospital-context-status">{message}</div>
     </section>
   );
 }
