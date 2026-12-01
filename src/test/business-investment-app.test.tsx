@@ -89,8 +89,8 @@ describe("business and investment interface", () => {
       ],
     });
     mount("invest");
-    expect(screen.getByText("Fixed Vault / Term Savings")).toBeInTheDocument();
-    expect(screen.getByText("7-day Fixed Vault")).toBeInTheDocument();
+    expect(await screen.findByText("Fixed Vault / Term Savings")).toBeInTheDocument();
+    expect(await screen.findByText("7-day Fixed Vault")).toBeInTheDocument();
     const invest = await screen.findByRole("button", { name: "Invest" });
     expect(invest).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Investment amount in Naira"), {
