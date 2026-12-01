@@ -199,7 +199,7 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
     <>
       <mesh
         position={[0, -0.27, 5.4]}
-        onClick={(event) => pick(event, () => walk([event.point.x, event.point.z]))}
+        {...(exterior && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, () => walk([event.point.x, event.point.z])) })}
       >
         <boxGeometry args={[45, 0.5, 41.8]} />
         <meshStandardMaterial color="#484e53" />
@@ -630,9 +630,11 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
 export function SpecialistHospitalCamera({
   area,
   player,
+  focusPoint,
 }: {
   area: HospitalArea;
   player: RoomPoint;
+  focusPoint?: WalkPoint | undefined;
 }) {
   const focus = useRef(new Vector3()),
     target = useRef(new Vector3()),
@@ -640,11 +642,12 @@ export function SpecialistHospitalCamera({
   const initialized = useRef(false);
   useFrame(({ camera, size, invalidate }, delta) => {
     const outside = area === "grounds";
-    const zoom = Math.max(1, (outside ? 1.03 : 0.76) / (size.width / size.height));
+    const aspect = Math.max(0.35, size.width / Math.max(1, size.height));
+    const zoom = outside ? Math.min(1.65, Math.max(1, 0.85 / aspect)) : Math.min(1.12, Math.max(0.72, 0.58 / aspect));
     target.current.set(
-      player[0] * (outside ? 0.16 : 0.67),
-      outside ? 3.2 : player[1] + 0.42,
-      outside ? 4 : player[2] * 0.62,
+      focusPoint?.[0] ?? player[0] * (outside ? 0.35 : 0.92),
+      outside ? 3.2 : player[1] + 0.9,
+      focusPoint?.[1] ?? (outside ? 6 : player[2] * 0.9),
     );
     const t =
       !initialized.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches

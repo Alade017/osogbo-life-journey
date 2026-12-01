@@ -41,11 +41,11 @@
 }
 
 /* Only the hospital opts into this compact fallback; other venues are unchanged. */
-.hospital-context-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.hospital-context-controls { display: flex; align-items: flex-end; gap: 8px; }
 .destination-scene .hospital-context-controls {
   position: absolute;
   z-index: 6;
-  right: var(--destination-gutter);
+  right: calc(var(--destination-gutter) + 54px);
   bottom: calc(var(--destination-bottom) + 66px);
   max-width: calc(100% - 2 * var(--destination-gutter));
 }
@@ -58,9 +58,23 @@
   border-radius: var(--shape-card, 16px); max-width: min(280px, 75vw);
   max-height: 28dvh; overflow: auto;
 }
-.destination-scene .hospital-destination-list { position: absolute; right: 0; bottom: calc(100% + 6px); width: min(280px, 75vw); }
+.destination-scene .hospital-destination-list { position: fixed; right: var(--destination-gutter); left: var(--destination-gutter); bottom: calc(var(--destination-bottom) + 116px); width: auto; max-width: 340px; margin-left: auto; box-sizing: border-box; }
+.hospital-destination-list > button { max-width: 100%; white-space: normal; height: auto; }
 .hospital-destination-list button { min-height: 44px; }
 .hospital-context-status:not(:empty), .hospital-context-controls > [role="alert"] {
   padding: 6px 10px; background: var(--card); color: var(--foreground);
   border-radius: 12px; font-size: .75rem; max-width: min(260px, 70vw);
 }
+
+.destination-scene .hospital-context-status:not(:empty) {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(var(--destination-bottom) + 126px);
+  left: var(--destination-gutter);
+  right: var(--destination-gutter);
+  width: fit-content;
+  max-width: min(300px, calc(100% - 2 * var(--destination-gutter)));
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.destination-scene:has(.hospital-destination-menu[open]) .hospital-context-status { visibility: hidden; }

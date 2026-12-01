@@ -59,6 +59,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   const ticket = useRef(0);
   const sceneArea = visibleArea ?? area;
   const [selected, setSelected] = useState<string | null>(null);
+  const [destinationsOpen, setDestinationsOpen] = useState(false);
   const dismiss = useCallback(() => setSelected(null), []);
 
   useEffect(
@@ -98,6 +99,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   async function walkTo(point: WalkPoint, room?: HospitalRoom, label?: string) {
     if (locked.current || failed) return;
     dismiss();
+    setDestinationsOpen(false);
     const path = routeTo(point);
     if (!path) {
       setStatus("Choose a clear walkway or tap a door.");
@@ -118,6 +120,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   async function transfer(kind: NonNullable<typeof busy>) {
     if (locked.current || failed || (kind === "entrance" ? area === 1 : area === "grounds")) return;
     dismiss();
+    setDestinationsOpen(false);
     const target: HospitalArea =
       kind === "entrance" ? (area === "grounds" ? 0 : "grounds") : area === 0 ? 1 : 0;
     const approach =
@@ -207,14 +210,18 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
         run: () => void transfer("lift"),
       },
       ...hospitalRooms[area].map((room) => ({
-        id: room.id, label: room.label, point: room.point,
+        id: room.id, label: room.label, point: [room.doorX, hospitalDoorZ(room)] as WalkPoint,
         run: () => void walkTo(room.point, room),
       })),
     ]),
   ];
   const activeTarget = destinations.find((target) => target.id === selected);
   function selectTarget(id: string) {
-    if (!disabled) setSelected(id);
+    if (!disabled && !walker.walking) {
+      setDestinationsOpen(false);
+      setStatus("");
+      setSelected(id);
+    }
   }
   return (
     <section
@@ -236,7 +243,8 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             aria-label="Walkable Osun Specialist Hospital"
             fallback={<p>The 3D hospital is unavailable on this device.</p>}
           >
-            <SpecialistHospitalCamera area={sceneArea} player={walker.position} />
+            <SpecialistHospitalCamera area={sceneArea} player={walker.position}
+              focusPoint={activeTarget && !disabled && !walker.walking ? activeTarget.point : undefined} />
             <SpecialistHospitalScene
               area={sceneArea}
               entranceOpen={entranceOpen}
@@ -273,7 +281,8 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       </div>
       <div className="hospital-context-controls">
         {failed && <p role="alert">The 3D hospital could not load.</p>}
-        <details className="hospital-destination-menu">
+        <details className="hospital-destination-menu" open={destinationsOpen}
+          onToggle={(event) => setDestinationsOpen(event.currentTarget.open)}>
           <summary className="scene-interaction-pill">Destinations</summary>
           <nav aria-label="Hospital destinations" className="hospital-destination-list">
             {destinations.map((target) => (
@@ -284,9 +293,9 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             ))}
           </nav>
         </details>
-        <span role="status" className="hospital-context-status">
+      </div>
+      <div role="status" className="hospital-context-status">
           {busy === "lift" ? "Taking the lift" : status}
-        </span>
       </div>
     </section>
   );
