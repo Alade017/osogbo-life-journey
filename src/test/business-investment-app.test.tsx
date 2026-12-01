@@ -62,13 +62,13 @@ describe("business and investment interface", () => {
     expect(mock.action.mock.calls[0]![0]).toEqual(mock.action.mock.calls[1]![0]);
     expect(mock.action.mock.calls[0]![0]).toMatchObject({ kind: "buy", slug: "studio" });
   });
-  it("disables invalid fixed-term amounts and hides own-company share offers", async () => {
+  it("labels fixed vault savings, disables invalid amounts, and hides own-company share offers", async () => {
     mock.market.mockResolvedValue({
       ...empty,
       products: [
         {
-          slug: "susu",
-          name: "Susu",
+          slug: "susu-7-day",
+          name: "7-day Fixed Vault",
           description: "Savings",
           termDays: 7,
           yieldBps: 200,
@@ -89,6 +89,8 @@ describe("business and investment interface", () => {
       ],
     });
     mount("invest");
+    expect(screen.getByText("Fixed Vault / Term Savings")).toBeInTheDocument();
+    expect(screen.getByText("7-day Fixed Vault")).toBeInTheDocument();
     const invest = await screen.findByRole("button", { name: "Invest" });
     expect(invest).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Investment amount in Naira"), {
