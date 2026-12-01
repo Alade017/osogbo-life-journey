@@ -471,7 +471,7 @@ export function NeighborhoodZoneModal({
             {subTab === "transit" && (
               <div className="space-y-3">
                 <div role="group" aria-label="Transport mode" className="neighborhood-zone-tabs">
-                  {(["walking", "keke", "danfo", "okada"] as const).map((mode) => (
+                  {(["walking", "keke", "korope", "okada"] as const).map((mode) => (
                     <button
                       type="button"
                       key={mode}

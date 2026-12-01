@@ -37,7 +37,7 @@ export const initialTravelState: TravelState = {
   destinationName: null,
   fare: null,
   estimatedMinutes: null,
-  mode: "danfo",
+  mode: "korope",
   error: null,
 };
 
@@ -51,7 +51,7 @@ export function travelReducer(state: TravelState, event: TravelEvent): TravelSta
         destinationName: event.destinationName,
         fare: event.fare,
         estimatedMinutes: event.estimatedMinutes,
-        mode: event.mode ?? "danfo",
+        mode: event.mode ?? "korope",
         error: null,
       };
     case "start":

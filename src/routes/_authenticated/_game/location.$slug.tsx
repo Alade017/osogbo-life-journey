@@ -206,7 +206,7 @@ function LocationPage() {
   useEffect(() => {
     if (!loc || !character || loc.type !== "bank" || isHere || travelState.status !== "idle")
       return;
-    const mode = availableModes.includes("danfo") ? "danfo" : availableModes[0];
+    const mode = availableModes.includes("korope") ? "korope" : availableModes[0];
     if (!mode) return;
     const estimate = estimateTrip(mode, loc.travel_fare, loc.travel_minutes);
     dispatchTravel({
@@ -237,7 +237,7 @@ function LocationPage() {
   function selectDestination() {
     travelPreflight.current = null;
     if (!loc) return;
-    const mode = availableModes.includes("danfo") ? "danfo" : availableModes[0];
+    const mode = availableModes.includes("korope") ? "korope" : availableModes[0];
     if (!mode) return;
     const estimate = estimateTrip(mode, loc.travel_fare, loc.travel_minutes);
     dispatchTravel({

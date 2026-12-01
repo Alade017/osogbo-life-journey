@@ -46,7 +46,7 @@ function rangeFor(mode: SupplyMode) {
 export function StallSupplyPanel() {
   const client = useQueryClient();
   const [choices, setChoices] = useState<Record<string, Choice>>({});
-  const [travelMode, setTravelMode] = useState<TravelMode>("danfo");
+  const [travelMode, setTravelMode] = useState<TravelMode>("korope");
   const overview = useQuery({
     queryKey: overviewKey,
     queryFn: getMyStallOverview,

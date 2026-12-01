@@ -60,7 +60,7 @@ export type DestinationSheetProps = {
 };
 const TRANSPORT_ICONS = {
   walking: Footprints,
-  danfo: Bus,
+  korope: Bus,
   keke: Car,
   okada: Bike,
   car: Car,

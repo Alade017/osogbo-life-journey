@@ -6,7 +6,7 @@ import { isPlayableDistrict } from "@/game/playable-district";
 import { formatNaira, type Character, type Location } from "@/lib/game";
 import { TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
 
-const MODES: TravelMode[] = ["walking", "keke", "danfo", "okada"];
+const MODES: TravelMode[] = ["walking", "keke", "korope", "okada"];
 
 /**
  * Travel options shown from a district feature block. Destinations and confirmation reuse the
