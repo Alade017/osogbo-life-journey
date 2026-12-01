@@ -8,6 +8,7 @@ export type ContextualVenueTarget = {
   label: string;
   point: WalkPoint;
   run: () => void;
+  disabledReason?: string;
 };
 
 export function useContextualVenueTarget() {
@@ -46,7 +47,9 @@ export function ContextualVenueControls({ targets, interaction, disabled, status
           <nav className="hospital-destination-list" aria-label="Venue destinations">
             {targets.map((target) => (
               <button key={target.id} type="button" className="scene-interaction-pill"
-                disabled={disabled} onClick={target.run}>{target.label}</button>
+                disabled={disabled || !!target.disabledReason} onClick={target.run}>
+                {target.label}{target.disabledReason && <small>{target.disabledReason}</small>}
+              </button>
             ))}
           </nav>
         </details>

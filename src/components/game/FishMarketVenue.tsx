@@ -19,7 +19,8 @@ import { getLocationVenueDesign, isTradingOpen } from "@/lib/location-venue-desi
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { useVenueMovement } from "@/hooks/use-house-movement";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 const trading = getLocationVenueDesign("fish-market", "Fish Market").environment?.trading;
@@ -52,6 +53,7 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
@@ -71,7 +73,8 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   );
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const [x, , z] = walker.positionRef.current;
     const route = fishMarketRoute([x, z], destination, inside);
     if (!route) {
@@ -86,7 +89,8 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     if (!inside && !openRef.current) {
       setStatus("Trading resumes at 7:00 AM.");
       return;
@@ -127,6 +131,17 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
     void walkTo(fixture.approach, fixture.label);
   }
 
+  const targets: ContextualVenueTarget[] = [
+    { id: "door", label: inside ? "Return to courtyard" : "Enter trading hall",
+      point: inside ? FISH_MARKET.hall : FISH_MARKET.porch,
+      run: () => void crossDoor(),
+      ...(!inside && !open ? { disabledReason: "Trading resumes at 7:00 AM" } : {}) },
+    ...(inside ? fishMarketFixtures.map((fixture) => ({
+      id: fixture.id, label: fixture.label, point: fixture.approach, run: () => visit(fixture),
+    })) : []),
+  ];
+  const active = interaction.resolve(targets, [walker.position[0], walker.position[2]],
+    failed || crossing || walker.walking || !ready);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -155,10 +170,17 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
             <FishMarketScene
               inHall={inside}
               closed={!open}
-              onDoor={() => void crossDoor()}
+              onDoor={() => interaction.select("door")}
               onWalk={(point) => void walkTo(point)}
-              onVisit={visit}
+              onVisit={(fixture) => interaction.select(fixture.id)}
             />
+            {active && (
+              <SceneInteractionOverlay position={[active.point[0], 2, active.point[1]]}
+                targetId={active.id} targetLabel={active.label}
+                actions={[{ id: active.id, label: active.label, onSelect: active.run,
+                  ...(active.disabledReason ? { disabledReason: active.disabledReason } : {}) }]}
+                onDismiss={() => interaction.dismiss(active.id)} />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -173,40 +195,8 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && (
-          <p role="alert">
-            The 3D market scene could not load. The location activities are still available.
-          </p>
-        )}
-        <Button
-          type="button"
-          size="sm"
-          className="rounded-full"
-          disabled={crossing || failed || (!inside && !open)}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to courtyard" : "Enter trading hall"}
-        </Button>
-        {inside && (
-          <nav aria-label="Trading hall destinations" className="venue-waypoints">
-            {fishMarketFixtures.map((fixture) => (
-              <Button
-                key={fixture.id}
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="rounded-full"
-                disabled={crossing || failed}
-                onClick={() => visit(fixture)}
-              >
-                {fixture.label}
-              </Button>
-            ))}
-          </nav>
-        )}
-        <span role="status">{status}</span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction}
+        disabled={failed || crossing} status={status} failed={failed} />
     </section>
   );
 }
