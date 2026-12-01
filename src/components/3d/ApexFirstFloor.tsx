@@ -60,33 +60,43 @@ function GlassPane({ at, size }: { at: Point; size: Point }) {
   );
 }
 
-/** Navy band across the front with the flagship name, as on the reference facade. */
+/** Sign aspect: the canvas below is 2400 × 300 px, so the plane is 8:1. */
+const SIGN_ASPECT = 8;
+
+/** Navy fascia sign with the PrimeRide name, large brass rules and a sub-line. */
 export function ApexSign({ layout }: { layout: ShowroomLayout }) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 2400;
-    canvas.height = 96;
+    canvas.height = 300;
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.fillStyle = NAVY;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = BRASS;
-      ctx.fillRect(0, canvas.height - 8, canvas.width, 8);
-      ctx.fillStyle = "#f4f6fb";
-      ctx.font = "bold 58px Inter, Arial, sans-serif";
+      ctx.fillRect(0, 0, canvas.width, 14);
+      ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("APEX MOTORS FLAGSHIP", canvas.width / 2, canvas.height / 2 - 4);
+      ctx.fillStyle = "#f4f6fb";
+      ctx.font = "bold 170px Inter, Arial, sans-serif";
+      ctx.letterSpacing = "18px";
+      ctx.fillText("PRIMERIDE", canvas.width / 2, canvas.height / 2 - 28);
+      ctx.fillStyle = BRASS;
+      ctx.font = "600 52px Inter, Arial, sans-serif";
+      ctx.letterSpacing = "14px";
+      ctx.fillText("CAR DEALERSHIP", canvas.width / 2, canvas.height - 66);
     }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
     return map;
   }, []);
   const front = layout.depth / 2;
   const width = layout.width - 4;
   return (
-    <mesh position={[0, 7.6, front + 0.14]}>
-      <planeGeometry args={[width, width / 25]} />
+    <mesh position={[0, 7.4, front + 0.14]}>
+      <planeGeometry args={[width, width / SIGN_ASPECT]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
   );
@@ -318,6 +328,65 @@ export function ApexFlagshipModel({ layout }: { layout: ShowroomLayout }) {
       scale={[layout.width / MODEL_WIDTH, 1, layout.depth / MODEL_DEPTH]}
     >
       <primitive object={scene} />
+    </group>
+  );
+}
+
+/**
+ * Staircase from the ground floor up to the first-floor mezzanine. It stands on the left wall,
+ * clear of the display bays, and rises from the back of the room to the mezzanine's inner edge.
+ * Tapping it takes the visitor up to the first floor.
+ */
+export function ApexStairs({
+  layout,
+  onStairs,
+}: {
+  layout: ShowroomLayout;
+  onStairs?: (() => void) | undefined;
+}) {
+  const front = layout.depth / 2;
+  const inner = front - 14;
+  const halfWidth = layout.width / 2;
+  const x = -halfWidth + 1;
+  const steps = 16;
+  const rise = 4.1 / steps;
+  const runStart = -2;
+  const run = inner - runStart;
+  const tread = run / steps;
+  const tap = onStairs
+    ? {
+        onClick: (event: { stopPropagation: () => void; delta: number }) => {
+          event.stopPropagation();
+          if (event.delta <= 5) onStairs();
+        },
+      }
+    : {};
+  return (
+    <group name="apex-stairs" {...tap}>
+      {Array.from({ length: steps }, (_, index) => {
+        const top = (index + 1) * rise;
+        const z = runStart + (index + 0.5) * tread;
+        return (
+          <mesh key={index} position={[x, top / 2, z]} castShadow receiveShadow>
+            <boxGeometry args={[1.6, top, tread]} />
+            <meshStandardMaterial color={index % 2 ? "#8e97a6" : "#a4acb9"} roughness={0.6} />
+          </mesh>
+        );
+      })}
+      <mesh position={[x + 0.85, 2.6, runStart + run / 2]} castShadow>
+        <boxGeometry args={[0.08, 0.08, run + 0.3]} />
+        <meshStandardMaterial color={BRASS} roughness={0.4} />
+      </mesh>
+      {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+        const z = runStart + fraction * run;
+        const deck = Math.min(4.1, Math.max(0, (z - runStart) * (4.1 / run)));
+        return (
+          <mesh key={fraction} position={[x + 0.85, deck + 0.5, z]} castShadow>
+            <boxGeometry args={[0.07, 1, 0.07]} />
+            <meshStandardMaterial color={BRASS} roughness={0.4} />
+          </mesh>
+        );
+      })}
     </group>
   );
 }
