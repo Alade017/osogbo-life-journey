@@ -717,10 +717,6 @@ export const rpc = {
         p_quantity: args.quantity,
       }),
     ),
-  visitLocation: async (id: string) =>
-    unwrap(await supabase.rpc("visit_location", { p_location_id: id })) as unknown as {
-      first_visit: boolean;
-    },
   performLocationActivity: async (args: {
     locationId: string;
     action: "worship" | "tithe" | "file_complaint";

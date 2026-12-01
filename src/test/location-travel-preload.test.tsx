@@ -53,7 +53,6 @@ vi.mock("@/lib/game", () => {
       playerSkills: query("playerSkills"),
     },
     rpc: {
-      visitLocation: vi.fn(),
       travelToLocation: state.travel,
       selectJob: vi.fn(),
       eatAtPlace: vi.fn(),
