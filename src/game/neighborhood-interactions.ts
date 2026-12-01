@@ -183,7 +183,7 @@ const AUTHORED_ZONES: readonly AuthoredZone[] = [
       {
         id: "vulcanizer-check",
         label: "Air Gauge & Patch Hustle",
-        description: "Help pump danfo & okada tires under the umbrella.",
+        description: "Help pump korope & okada tires under the umbrella.",
         walletDelta: 1400,
         needDeltas: { energy: -10, hygiene: -4, social: 6 },
         xpGain: 18,

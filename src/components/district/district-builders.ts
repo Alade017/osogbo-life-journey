@@ -61,7 +61,7 @@ export const FOLIAGE_TONES = ["#3f7d45", "#5f9a4f", "#2f6b3d", "#7a9a3c", "#4d8a
 export const FLOWER_TONES = ["#d8456a", "#f2c230", "#e07ab0", "#f7f1df"] as const;
 const SOIL = "#5c4330";
 const TAIL_LIGHT = "#c62828";
-export const DANFO_YELLOW = "#f2c230";
+export const KOROPE_YELLOW = "#f2c230";
 const GLASS = "#2e4c5c";
 const TRIM = "#f4efe2";
 const TIMBER = "#6b4a36";
@@ -395,7 +395,7 @@ export function parkingParts(rect: DistrictRect, index: number): Part[] {
   for (const k of [-1, 0, 1]) {
     parts.push(box([x + k * (w / 4), 0.12, z], [0.15, 0.02, d - 1], LINE));
   }
-  // Alternate strips hold a parked danfo minibus or a pair of private cars.
+  // Alternate strips hold a parked korope minibus or a pair of private cars.
   if (index % 2 === 0) {
     parts.push(...busParts(x, z, 0));
   } else {
@@ -459,11 +459,11 @@ export function shrubParts(rect: DistrictRect, index: number): Part[] {
 }
 
 /**
- * A Korope/danfo-style yellow minibus built from parts: a rounded-looking body with a roof cap,
+ * A Korope-style yellow minibus built from parts: a rounded-looking body with a roof cap,
  * dark windscreen and side windows, a green stripe, headlights and four wheels. Local +x is the
  * front; `yaw` turns the bus to match its road.
  */
-export function busParts(bx: number, bz: number, yaw: number, body = DANFO_YELLOW): Part[] {
+export function busParts(bx: number, bz: number, yaw: number, body = KOROPE_YELLOW): Part[] {
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
   const at = (lx: number, ly: number, lz: number): Vec3 => [
@@ -722,8 +722,8 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
     if (road.kind !== "arterial") continue;
     const lane = road.offsetM + 3.4;
     [-100, -20, 60].forEach((s, k) => {
-      // Mostly yellow danfo, with some green-bodied buses for colour variety.
-      const body = k === 1 ? "#43845c" : DANFO_YELLOW;
+      // Mostly yellow korope, with some green-bodied buses for colour variety.
+      const body = k === 1 ? "#43845c" : KOROPE_YELLOW;
       vehicles.push(
         ...(road.axis === "horizontal"
           ? busParts(s, lane, 0, body)

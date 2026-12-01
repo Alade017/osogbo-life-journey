@@ -317,7 +317,7 @@ export function DistrictScene({
       <WorldStreetLights positions={lampPositions(layout)} size={STREET_SIZE} />
       {/* Houses and shop blocks: varied walls, roofs, windows, awnings and signboards. */}
       <InstancedParts parts={parts.buildings} castShadow />
-      {/* Shaped yellow danfo minibuses (cab, windscreen, wheels, headlights). */}
+      {/* Shaped yellow korope minibuses (cab, windscreen, wheels, headlights). */}
       <InstancedParts parts={parts.vehicles} />
       {/* Market pitches with umbrellas and crates, parking bays, and shrub beds. */}
       <InstancedParts parts={parts.spares} />

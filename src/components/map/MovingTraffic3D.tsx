@@ -18,7 +18,7 @@ export interface MovingTraffic3DProps {
   onSelectTransit: () => void;
 }
 
-type VehicleType = "danfo" | "keke" | "okada" | "taxi";
+type VehicleType = "korope" | "keke" | "okada" | "taxi";
 
 interface VehicleConfig {
   id: string;
@@ -35,7 +35,7 @@ interface VehicleConfig {
 /**
  * Animated and Interactive 3D Traffic System.
  * Simulates living Nigerian transit in Osogbo:
- * - Yellow Danfo commuter buses with classic black stripes
+ * - Compact Korope commuter minibuses with green side trim
  * - Commercial Keke Napep tricycles
  * - Agile Okada motorcycles
  * - Interactive click/hover dialogs and horn feedback.
@@ -67,9 +67,9 @@ export const MovingTraffic3D: FC<MovingTraffic3DProps> = ({
     }, duration);
   };
 
-  const vehicleTypes: VehicleType[] = ["danfo", "keke", "okada", "taxi"];
+  const vehicleTypes: VehicleType[] = ["korope", "keke", "okada", "taxi"];
   const vehicleColors: Record<VehicleType, string> = {
-    danfo: "#eab308",
+    korope: "#eab308",
     keke: "#16a34a",
     okada: "#dc2626",
     taxi: "#2563eb",
@@ -251,8 +251,8 @@ function TrafficVehicle({
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     const vehicleLabel =
-      config.type === "danfo"
-        ? "Danfo"
+      config.type === "korope"
+        ? "Korope"
         : config.type === "keke"
           ? "Keke"
           : config.type === "okada"
@@ -276,18 +276,18 @@ function TrafficVehicle({
       }}
     >
       {/* Vehicle 3D Geometry */}
-      {config.type === "danfo" && (
-        <group scale={isHovered ? 1.15 : 1.0}>
-          {/* Yellow Minibus Body */}
+      {config.type === "korope" && (
+        <group scale={[isHovered ? 1.15 : 1, isHovered ? 1.15 : 1, isHovered ? 0.94 : 0.82]}>
+          {/* Compact Korope minibus body */}
           <mesh position={[0, 0.38, 0]} castShadow>
             <boxGeometry args={[0.72, 0.58, 1.45]} />
             <meshStandardMaterial color="#eab308" roughness={0.3} metalness={0.2} />
           </mesh>
-          {/* Black Iconic Danfo Stripes */}
+          {/* Green side trim */}
           {[-1, 1].map((side) => (
             <mesh key={`stripe-${side}`} position={[side * 0.365, 0.34, 0]}>
               <boxGeometry args={[0.01, 0.09, 1.4]} />
-              <meshBasicMaterial color="#171717" />
+              <meshBasicMaterial color="#43845c" />
             </mesh>
           ))}
           {/* Windshield & Windows */}

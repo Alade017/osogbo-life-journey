@@ -3,9 +3,9 @@ import type { TravelMode } from "@/lib/transport-service";
 import { WorldMaterial } from "./WorldScene";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 
-function Minibus({ color }: { color: string }) {
+function KoropeMinibus({ color }: { color: string }) {
   return (
-    <group>
+    <group scale={[1, 1, 0.86]}>
       <mesh position={[0, 0.9, 0]} castShadow>
         <boxGeometry args={[1.45, 1.35, 2.8]} />
         <WorldMaterial tone="accent" color={color} />
@@ -79,10 +79,10 @@ export function TransitParkScene({
         </mesh>
       ))}
       <group position={[-2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("korope"); }}>
-        <Minibus color={WORLD_PALETTE.jerrycan} />
+        <KoropeMinibus color={WORLD_PALETTE.jerrycan} />
       </group>
       <group position={[2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("korope"); }}>
-        <Minibus color={WORLD_PALETTE.linen} />
+        <KoropeMinibus color={WORLD_PALETTE.linen} />
       </group>
       {[-4.8, 4.8].map((x) => (
         <mesh key={x} position={[x, 1.55, 1.15]} castShadow>

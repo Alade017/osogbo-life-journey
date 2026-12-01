@@ -28,7 +28,7 @@ export function CityLocationArtwork({
   const style = resolveLocationStyle(location);
   if (style === "market") return <MarketBlock position={position} places={places} />;
   if (style === "transport-compound") return <TransportCompound position={position} />;
-  if (style === "danfo-park") return <DanfoPark position={position} />;
+  if (style === "korope-park") return <KoropePark position={position} />;
   if (style === "keke-park") return <KekePark position={position} />;
   if (style === "bike-park") return <BikePark position={position} />;
   if (style === "corporate") return <CorporateBlock position={position} />;
@@ -52,7 +52,7 @@ function resolveLocationStyle(location: Location) {
   if (/okada|motorcycle|bike/.test(label)) return "bike-park";
   if (/transport-compound|multi.?park/.test(override) || location.slug === "old-garage")
     return "transport-compound";
-  if (/transport|motor.?park|terminal|garage|danfo/.test(label)) return "danfo-park";
+  if (/transport|motor.?park|terminal|garage|korope/.test(label)) return "korope-park";
   if (/oke-fia|business|commercial|corporate|office/.test(label)) return "corporate";
   if (/residential|student|hostel|housing|home/.test(label)) return "housing";
   return "civic";
@@ -151,7 +151,7 @@ function TransportCompound({ position }: { position: CityWorldPosition }) {
           [0.28, -0.12],
           [-0.13, 0.3],
         ].map(([dx, dy], i) => (
-          <MiniDanfo
+          <MiniKorope
             key={i}
             position={{ x: position.x - 0.65 + dx!, y: position.y - 0.1 + dy! }}
             angle={[-24, 11, 28][i]!}
@@ -202,7 +202,7 @@ function TransportCompound({ position }: { position: CityWorldPosition }) {
   );
 }
 
-function DanfoPark({ position }: { position: CityWorldPosition }) {
+function KoropePark({ position }: { position: CityWorldPosition }) {
   return (
     <g aria-hidden="true">
       <path
@@ -216,7 +216,7 @@ function DanfoPark({ position }: { position: CityWorldPosition }) {
         [0, -0.1],
         [0.55, 0.22],
       ].map(([dx, dy], i) => (
-        <MiniDanfo
+        <MiniKorope
           key={i}
           position={{ x: position.x + dx!, y: position.y + dy! }}
           angle={i * 17 - 18}
@@ -269,7 +269,7 @@ function BikePark({ position }: { position: CityWorldPosition }) {
   );
 }
 
-function MiniDanfo({ position, angle }: { position: CityWorldPosition; angle: number }) {
+function MiniKorope({ position, angle }: { position: CityWorldPosition; angle: number }) {
   const p = cityWorldToIso(position, 4);
   return (
     <g transform={`translate(${p.x} ${p.y}) rotate(${angle})`}>
