@@ -4,7 +4,8 @@ import { PerspectiveCamera } from "three";
 import { OjaObaCamera, OjaObaMarketScene, OjaObaShoppers } from "@/components/3d/OjaObaMarketScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -13,6 +14,7 @@ import {
   findOjaObaRoute,
   OJA_OBA_MARKET,
   ojaObaSectors,
+  ojaObaStalls,
   type OjaObaSector,
 } from "@/game/oja-oba-market";
 import { useVenueMovement } from "@/hooks/use-house-movement";
@@ -54,12 +56,14 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
     { x: position[0], z: position[2], facing, walking },
   );
   const [overview, setOverview] = useState(true);
+  const interaction = useContextualVenueTarget();
+  const clearInteraction = interaction.clear;
   const [catalog, setCatalog] = useState<OjaObaSector | null>(null);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
   const catalogTrigger = useRef<HTMLElement | null>(null);
-  const primaryAction = useRef<HTMLButtonElement>(null);
+  const primaryAction = useRef<HTMLElement>(null);
   const markFailed = useCallback(() => {
     setFailed(true);
     cancel();
@@ -74,6 +78,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
 
   const walkTo = useCallback(
     async (destination: WalkPoint, sector?: OjaObaSector) => {
+      clearInteraction();
       const [x, , z] = positionRef.current;
       const route = findOjaObaRoute([x, z], destination);
       if (!route) {
@@ -88,22 +93,32 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
         setCatalog(sector);
       }
     },
-    [positionRef, walk],
+    [positionRef, walk, clearInteraction],
   );
 
   const walkOnFloor = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
-  const visitStall = useCallback(
-    ({ approach, sector }: { approach: WalkPoint; sector: OjaObaSector }) =>
-      void walkTo(approach, sector),
-    [walkTo],
-  );
+  function visitStall({ approach, sector }: { approach: WalkPoint; sector: OjaObaSector }) {
+    const stall = ojaObaStalls.find((item) => item.sector === sector && item.approach[0] === approach[0] && item.approach[1] === approach[1]);
+    if (stall) interaction.select(stall.id);
+  }
 
   function openSector(sector: OjaObaSector) {
     catalogTrigger.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    clearInteraction();
     if (failed) setCatalog(sector);
     else void walkTo(ojaObaSectors[sector].approach, sector);
   }
+
+  const targets: ContextualVenueTarget[] = ojaObaStalls.map((stall) => ({
+    id: stall.id, label: "Browse " + ojaObaSectors[stall.sector].label.toLowerCase(),
+    point: stall.approach,
+    run: () => {
+      catalogTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      void walkTo(stall.approach, stall.sector);
+    },
+  }));
+  const active = interaction.resolve(targets, [position[0], position[2]], failed || walking || catalog !== null);
 
   const visibleVisitors = [...presence.visitors]
     .sort(
@@ -137,6 +152,10 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             <OjaObaCamera player={position} overview={overview} />
             <OjaObaMarketScene onWalk={walkOnFloor} onStall={visitStall} />
             <OjaObaShoppers />
+            {active && <SceneInteractionOverlay position={[active.point[0], 2, active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{ id: active.id, label: active.label, onSelect: active.run }]}
+              onDismiss={() => interaction.dismiss(active.id)} />}
             {sectorKeys.map((sector, index) => {
               const [x, z] = ojaObaSectors[sector].approach;
               return (
@@ -175,35 +194,24 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
+      <div className="hospital-context-controls">
         {failed && <p role="alert">The 3D market could not load. The shops are still available.</p>}
-        <nav aria-label="Market stalls" className="flex flex-wrap gap-1">
-          {sectorKeys.map((sector) => (
-            <Button
-              key={sector}
-              ref={sector === "produce" ? primaryAction : undefined}
-              type="button"
-              size="sm"
-              variant={sector === "produce" ? "default" : "outline"}
-              className="rounded-full"
-              onClick={() => openSector(sector)}
-            >
-              {ojaObaSectors[sector].label}
-            </Button>
-          ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="rounded-full"
-            disabled={failed}
-            onClick={() => setOverview((current) => !current)}
-          >
-            {overview ? "Follow character" : "Market overview"}
-          </Button>
-        </nav>
-        <span role="status">{status}</span>
+        <details className="hospital-destination-menu" open={interaction.open}
+          onToggle={(event) => interaction.setOpen(event.currentTarget.open)}>
+          <summary className="scene-interaction-pill" ref={primaryAction}>Shops</summary>
+          <nav aria-label="Market stalls" className="hospital-destination-list">
+            {sectorKeys.map((sector) => (
+              <button key={sector} type="button" className="scene-interaction-pill"
+                onClick={() => openSector(sector)}>{ojaObaSectors[sector].label}</button>
+            ))}
+          </nav>
+        </details>
+        <button type="button" className="scene-interaction-pill" disabled={failed}
+          onClick={() => setOverview((current) => !current)}>
+          {overview ? "Follow character" : "Market overview"}
+        </button>
       </div>
+      <div role="status" className="hospital-context-status">{status}</div>
       <Dialog
         open={catalog !== null}
         onOpenChange={(open) => {
