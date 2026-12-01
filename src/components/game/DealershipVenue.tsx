@@ -5,7 +5,7 @@ import { q } from "@/lib/game";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { SHOWROOM_LOAD_RADIUS, clearFailedShowroomAsset } from "@/components/3d/ShowroomAsset";
@@ -25,6 +25,8 @@ import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 type DealershipId = "car-dealership" | "cinema-event-hall";
 const height = 0.06;
+/** Standing height of the avatar on the ground floor; climbing adds to it. */
+const GROUND_Y = height;
 const toRoom = ([x, z]: WalkPoint): [number, number, number] => [x, height, z];
 
 export default function DealershipVenue({ slug }: { slug: DealershipId }) {
@@ -45,11 +47,10 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const models = useMemo(() => getShowroomModels(slug), [slug]);
   const layout = useMemo(() => createShowroomLayout(models.length), [models.length]);
   const navigation = useMemo(() => showroomNavigation(layout), [layout]);
-  const walker = useHouseMovement(slug, toRoom(layout.exteriorSpawn));
+  const walker = useVenueMovement(slug, toRoom(layout.exteriorSpawn));
   const [inside, setInside] = useState(false);
   const [upstairs, setUpstairs] = useState(false);
   const [climbing, setClimbing] = useState(false);
-  const [climbY, setClimbY] = useState(0);
   const crossing = useRef(false);
   const [transitioning, setTransitioning] = useState(false);
   const [message, setMessage] = useState("Walk to the entrance to enter.");
@@ -141,8 +142,9 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
           return;
         }
         const t = Math.min(1, (now - started) / duration);
-        walker.place(toRoom([from[0], from[1] + (to[1] - from[1]) * t]));
-        setClimbY(heightFrom + (heightTo - heightFrom) * t);
+        // The height rides in the walker's y value, so one state update per frame moves the avatar.
+        const rise = heightFrom + (heightTo - heightFrom) * t;
+        walker.place([from[0], GROUND_Y + rise, from[1] + (to[1] - from[1]) * t]);
         if (t < 1) requestAnimationFrame(step);
         else resolve(true);
       };
@@ -320,7 +322,11 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                     ? [layout.bays[station]!.x, 0.9, layout.bays[station]!.z]
                     : upstairs && inside
                       ? [0, 4.5, layout.depth / 2 - 7]
-                      : [walker.position[0], 1.2 + climbY, walker.position[2]]
+                      : [
+                          walker.position[0],
+                          1.2 + Math.max(0, walker.position[1] - GROUND_Y),
+                          walker.position[2],
+                        ]
                 }
                 zoom={inspecting ? 1.65 : upstairs && inside ? 1.6 : style === "apex" ? 1.3 : 1.5}
               />
@@ -356,9 +362,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                 />
               )}
               {character && (
-                <group
-                  position={[walker.position[0], walker.position[1] + climbY, walker.position[2]]}
-                >
+                <group position={[walker.position[0], walker.position[1], walker.position[2]]}>
                   <WorldCharacter
                     position={[0, 0, 0]}
                     facing={walker.facing}
