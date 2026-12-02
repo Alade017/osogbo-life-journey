@@ -231,7 +231,7 @@ describe("player listings for owned homes", () => {
     expect(await balance(BUYER)).toBe(buyerBefore - 900000);
     expect(await balance(SELLER)).toBe(sellerBefore + 900000);
 
-    const home = await db.query<{ character_id: string; user_id: string; is_active: boolean }>(
+    const home = await db.query<{ character_id: string; user_id: string; is_active: boolean; is_home: boolean }>(
       "select character_id, user_id, is_active from public.player_properties where id = $1",
       [P_SELL],
     );
