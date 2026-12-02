@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { FootballTrainingGame } from "@/components/game/FootballTrainingGame";
+import {
+  clearPendingMapActionKey,
+  getPendingMapActionKey,
+  requestMapPlaceAction,
+} from "@/lib/map-api";
 import { useGameTime } from "@/components/game/GameTimeProvider";
 import { q, type Activity } from "@/lib/game";
 import { ACTIVITY_CATEGORIES, parseJobActivityRequirements } from "@/lib/job-activity-model";
@@ -210,6 +216,14 @@ export function ActivityCatalogueApp() {
     ],
   );
 
+  const sportsTraining = (activities ?? []).find(
+    (activity) => activity.slug === "sports-ground-training",
+  );
+  const showSportsTraining =
+    !!sportsTraining &&
+    (category === "all" || category === "exercise") &&
+    (locationFilter === "all" || locationFilter === sportsTraining.location_id);
+
   const catalogue = (activities ?? []).filter((activity) => {
     const metadata = activity.metadata;
     const isMapAction =
@@ -224,7 +238,10 @@ export function ActivityCatalogueApp() {
         : activity.location_id === locationFilter);
 
     return (
-      !isMapAction && matchesLocation && (category === "all" || activity.category === category)
+      activity.slug !== "sports-ground-training" &&
+      !isMapAction &&
+      matchesLocation &&
+      (category === "all" || activity.category === category)
     );
   });
 
@@ -299,17 +316,51 @@ export function ActivityCatalogueApp() {
     }
   };
 
+  const completeSportsTraining = async () => {
+    const accountId = character?.user_id;
+    const characterId = character?.id;
+    if (!ready || busy || submitting || !accountId || !characterId) return;
+
+    const landmarkId = "sports-ground";
+    const actionId = "sport-open-training";
+    const requestId = getPendingMapActionKey(accountId, characterId, landmarkId, actionId);
+    setSubmitting("sports-ground-training");
+    try {
+      const result = await requestMapPlaceAction(landmarkId, actionId, requestId, accountId);
+      clearPendingMapActionKey(accountId, characterId, landmarkId, actionId, requestId);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: q.character().queryKey }),
+        queryClient.invalidateQueries({ queryKey: ["wallet"] }),
+        queryClient.invalidateQueries({ queryKey: ["worldClock"] }),
+        queryClient.invalidateQueries({ queryKey: ["mapLandmarkDetails", landmarkId] }),
+      ]);
+      window.dispatchEvent(new Event("osogbo:server-state-changed"));
+      toast.success(result.message);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      const messages: Record<string, string> = {
+        NOT_AT_PLACE: "Travel to the Community Sports Ground before training.",
+        PLACE_CLOSED: "Open training is unavailable at this game time.",
+        COOLDOWN: "You need to wait before joining another training session.",
+        INSUFFICIENT_FUNDS: "You do not have enough money for this activity.",
+      };
+      toast.error(messages[code] ?? "The training session could not be recorded. Try again.");
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
   const filterableLocations = (locations ?? []).filter((row) =>
     (activities ?? []).some((activity) => activity.location_id === row.id),
   );
 
   return (
-    <div className="phone-theme-page activity-catalogue" aria-label="Activity catalogue">
+    <div className="phone-theme-page activity-catalogue" aria-label="Activities">
       <header className="activity-hero">
         <div>
-          <h2 className="text-base font-bold">Activity catalogue</h2>
+          <h2 className="text-base font-bold">Activities</h2>
           <p className="text-xs text-muted-foreground">
-            Discover activities around town. The server checks eligibility and awards progression.
+            Find things to do around town. Your location, skills and game time affect availability.
           </p>
         </div>
         <span className="activity-clock">
@@ -383,12 +434,47 @@ export function ActivityCatalogueApp() {
             Try again
           </Button>
         </div>
-      ) : catalogue.length === 0 ? (
+      ) : catalogue.length === 0 && !showSportsTraining ? (
         <p className="rounded-xl border p-4 text-sm text-muted-foreground">
           No activities are available in this category.
         </p>
       ) : (
         <div className="activity-list">
+          {showSportsTraining && sportsTraining && (
+            <article key={sportsTraining.id} className="activity-card">
+              <div className="activity-card-top">
+                <div className="min-w-0">
+                  <div className="activity-card-title">
+                    <h3 className="font-semibold">Football penalty training</h3>
+                    <span className="activity-tag">Sports</span>
+                  </div>
+                  <p className="activity-desc">
+                    Take five shots at the Community Sports Ground. Score at least four to finish
+                    the drill. The server records the training session and applies its configured
+                    time and mood effects.
+                  </p>
+                </div>
+                <span className="activity-duration">{sportsTraining.duration_minutes} min</span>
+              </div>
+              <div className="activity-meta">
+                <span>📍 {locations?.find((row) => row.id === sportsTraining.location_id)?.name ?? "Community Sports Ground"}</span>
+                <span>⚡ {sportsTraining.energy_delta} energy</span>
+              </div>
+              <FootballTrainingGame
+                disabledReason={
+                  character?.current_location_id !== sportsTraining.location_id
+                    ? "Travel to the Community Sports Ground first."
+                    : !ready
+                      ? "Reconnect to the game server before training."
+                      : busy
+                        ? "Finish your current action before training."
+                        : null
+                }
+                saving={submitting === "sports-ground-training"}
+                onComplete={() => void completeSportsTraining()}
+              />
+            </article>
+          )}
           {catalogue.map((activity) => {
             const blocked = requirementStatus(activity, context);
             const cooldown = cooldownFor(activity);
