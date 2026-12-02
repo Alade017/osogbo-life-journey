@@ -348,13 +348,21 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
   ) : homeRent.isError ? (
     <div className="property-market-message" role="alert">
       <p>Your home rent could not be loaded.</p>
-      <button type="button" className="map-primary-button" onClick={() => void homeRent.refetch()}>
+      <button
+        type="button"
+        className="map-primary-button"
+        onClick={() => void homeRent.refetch()}
+      >
         Try again
       </button>
     </div>
   ) : null;
   return (
-    <main className={phoneMode ? "property-market-page property-market-page--phone" : "property-market-page"}>
+    <main
+      className={
+        phoneMode ? "property-market-page property-market-page--phone" : "property-market-page"
+      }
+    >
       {!phoneMode ? (
         <header className="property-market-hero map-sheet">
           <p className="map-sheet-eyebrow">YOUR ASSETS</p>
