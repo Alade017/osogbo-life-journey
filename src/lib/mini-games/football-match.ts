@@ -30,7 +30,9 @@ export type FootballMatchView = {
   turn: number;
   regulationTurns: number;
   goals: Record<string, number>;
-  pendingChoices: number;\n  shooterChosen: boolean;\n  keeperChosen: boolean;
+  pendingChoices: number;
+  shooterChosen: boolean;
+  keeperChosen: boolean;
   lastPlay: FootballPlay | null;
   winnerId: string | null;
   suddenDeath: boolean;
@@ -69,7 +71,9 @@ export class FootballMatch {
       turn: this.turn,
       regulationTurns: this.regulationTurns,
       goals: { ...this.goals },
-      pendingChoices: this.choices.size,\n      shooterChosen: shooter ? this.choices.has(shooter.userId) : false,\n      keeperChosen: keeper ? this.choices.has(keeper.userId) : false,
+      pendingChoices: this.choices.size,
+      shooterChosen: shooter ? this.choices.has(shooter.userId) : false,
+      keeperChosen: keeper ? this.choices.has(keeper.userId) : false,
       lastPlay: this.lastPlay ? { ...this.lastPlay } : null,
       winnerId: this.winnerId,
       suddenDeath: this.turn >= this.regulationTurns,
