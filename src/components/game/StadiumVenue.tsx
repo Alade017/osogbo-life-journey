@@ -4,7 +4,8 @@ import { PerspectiveCamera } from "three";
 import { StadiumCamera, StadiumScene } from "@/components/3d/StadiumScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -41,6 +42,8 @@ export function StadiumVenue() {
   const [overview, setOverview] = useState(true);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
+  const clearInteraction = interaction.clear;
   const attempt = useRef(0);
   useEffect(
     () => () => {
@@ -57,6 +60,7 @@ export function StadiumVenue() {
 
   const walkTo = useCallback(
     async (point: WalkPoint, label?: string) => {
+      clearInteraction();
       const [x, , z] = positionRef.current;
       const route = stadiumRoute([x, z], point);
       if (!route) {
@@ -69,7 +73,7 @@ export function StadiumVenue() {
       const arrived = await walk(route);
       if (request === attempt.current) setStatus(arrived && label ? label : "");
     },
-    [positionRef, walk],
+    [positionRef, walk, clearInteraction],
   );
 
   const onWalk = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -81,6 +85,9 @@ export function StadiumVenue() {
     [walkTo],
   );
 
+  const targets: ContextualVenueTarget[] = stadiumStops.map(item=>({id:item.id,label:item.label,point:item.point,run:()=>visit(item.id)}));
+  const blocked = failed || walking;
+  const active = interaction.resolve(targets,[position[0],position[2]],blocked);
   return (
     <section className="destination-venue-root" aria-label="Osogbo Township Stadium">
       <header>
@@ -100,9 +107,13 @@ export function StadiumVenue() {
             <StadiumCamera player={position} overview={overview} />
             <StadiumScene
               onWalk={onWalk}
-              onVisit={visit}
+              onVisit={(id)=>interaction.select(id)}
               cutaway={!overview && position[1] > 0.15}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],stadiumWorldPoint(active.point)[1]+2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 name={character.name}
@@ -117,35 +128,8 @@ export function StadiumVenue() {
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">The stadium scene could not load.</p>}
-        <nav className="flex flex-wrap gap-1" aria-label="Stadium destinations">
-          {stadiumStops.map(({ id, label }) => (
-            <Button
-              key={id}
-              type="button"
-              size="sm"
-              variant={id === "pitch" ? "default" : "outline"}
-              className="rounded-full"
-              disabled={failed}
-              onClick={() => visit(id)}
-            >
-              {label}
-            </Button>
-          ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="rounded-full"
-            disabled={failed}
-            onClick={() => setOverview((current) => !current)}
-          >
-            {overview ? "Follow character" : "Stadium overview"}
-          </Button>
-        </nav>
-        <span role="status">{status}</span>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={blocked} status={status} failed={failed} />
+      <button type="button" className="scene-interaction-pill" disabled={failed} onClick={()=>setOverview(value=>!value)}>{overview?"Follow character":"Stadium overview"}</button>
     </section>
   );
 }

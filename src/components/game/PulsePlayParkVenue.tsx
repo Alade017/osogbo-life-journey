@@ -4,7 +4,8 @@ import { PerspectiveCamera } from "three";
 import { PulsePlayParkCamera, PulsePlayParkScene } from "@/components/3d/PulsePlayParkScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
-import { Button } from "@/components/ui/button";
+import { SceneInteractionOverlay } from "@/components/3d/SceneInteractionOverlay";
+import { ContextualVenueControls, useContextualVenueTarget, type ContextualVenueTarget } from "./ContextualVenueControls";
 import { useVenueMovement } from "@/hooks/use-house-movement";
 import {
   pulsePlayPark,
@@ -47,11 +48,13 @@ export function PulsePlayParkVenue({
   const [crossing, setCrossing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const interaction = useContextualVenueTarget();
   const doorBusy = useRef(false);
   const markFailed = useCallback(() => setFailed(true), []);
 
   async function walkTo(destination: WalkPoint, stop?: ParkStop) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const [x, , z] = walker.positionRef.current;
     const route = routeInPark(area, [x, z], destination);
     if (!route) {
@@ -66,7 +69,8 @@ export function PulsePlayParkVenue({
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    interaction.clear();
     const outside = area === "grounds";
     const approach = outside ? pulsePlayPark.outsideDoor : pulsePlayPark.insideDoor;
     const destination = outside ? pulsePlayPark.insideDoor : pulsePlayPark.outsideDoor;
@@ -97,6 +101,12 @@ export function PulsePlayParkVenue({
   const visit = (stop: ParkStop) => void walkTo(stop.point, stop);
   const inside = area === "pavilion";
 
+  const targets: ContextualVenueTarget[] = [
+    {id:"door",label:inside?"Return to park":"Enter pavilion",point:inside?pulsePlayPark.insideDoor:pulsePlayPark.outsideDoor,run:()=>void crossDoor()},
+    ...parkStops[area].map(stop=>({id:stop.id,label:stop.label,point:stop.point,run:()=>visit(stop)})),
+  ];
+  const blocked = failed || crossing || walker.walking;
+  const active = interaction.resolve(targets,[walker.position[0],walker.position[2]],blocked);
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -123,10 +133,14 @@ export function PulsePlayParkVenue({
             <PulsePlayParkScene
               area={area}
               doorOpen={doorOpen}
-              onDoor={() => void crossDoor()}
+              onDoor={() => interaction.select("door")}
               onWalk={(point) => void walkTo(point)}
-              onVisit={visit}
+              onVisit={(stop)=>interaction.select(stop.id)}
             />
+            {active && <SceneInteractionOverlay position={[active.point[0],2,active.point[1]]}
+              targetId={active.id} targetLabel={active.label}
+              actions={[{id:active.id,label:active.label,onSelect:active.run}]}
+              onDismiss={()=>interaction.dismiss(active.id)} />}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -141,37 +155,8 @@ export function PulsePlayParkVenue({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
-      <div data-venue-controls>
-        {failed && <p role="alert">You can still open the park’s activities.</p>}
-        <Button
-          size="sm"
-          className="rounded-full"
-          disabled={crossing || failed}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to park" : "Enter pavilion"}
-        </Button>
-        <nav
-          className="venue-waypoints"
-          aria-label={inside ? "Pavilion destinations" : "Park grounds destinations"}
-        >
-          {parkStops[area].map((stop) => (
-            <Button
-              key={stop.id}
-              size="sm"
-              variant="ghost"
-              className="rounded-full"
-              disabled={crossing || failed}
-              onClick={() => visit(stop)}
-            >
-              {stop.label}
-            </Button>
-          ))}
-        </nav>
-        <p role="status" className={status ? "text-xs text-muted-foreground" : "sr-only"}>
-          {status}
-        </p>
-      </div>
+      <ContextualVenueControls targets={targets} interaction={interaction} disabled={blocked} status={status} failed={failed} />
+      {failed && onOpenActivities && <button type="button" className="scene-interaction-pill" onClick={onOpenActivities}>Open park activities</button>}
     </section>
   );
 }
