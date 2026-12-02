@@ -45,7 +45,7 @@ vi.mock("@/lib/canonical-home", () => ({
 vi.mock("@/lib/home-rent-service", () => ({ payHomeRent }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-describe("Nesta", () => {
+describe("My Home", () => {
   beforeEach(() => {
     payHomeRent.mockClear();
     mutate.mockClear();
@@ -89,7 +89,7 @@ describe("Nesta", () => {
     expect(screen.getByText("Overdue")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pay rent" }));
     expect(mutate).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Manage home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Manage assets" }));
     expect(onOpenApp).toHaveBeenCalledWith("Property");
   });
 });
