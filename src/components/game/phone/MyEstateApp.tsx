@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Building2, House, LayoutDashboard, ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Building2, House, LayoutDashboard } from "lucide-react";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
 import "./my-estate-app.css";
 
@@ -11,9 +11,7 @@ const PropertyAssetsContent = lazy(() =>
     default: module.PropertyAssetsContent,
   })),
 );
-const PropertyExchangeApp = lazy(
-  () => import("@/components/game/phone/PropertyExchangeApp"),
-);
+const PropertyExchangeApp = lazy(() => import("@/components/game/phone/PropertyExchangeApp"));
 
 type MyEstateSection = "Overview" | "My Home" | "My Assets" | "Exchange";
 
@@ -55,7 +53,11 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
             <p>Manage your home, assets and property deals.</p>
           </div>
         </div>
-        <button type="button" className="my-estate-market-link" onClick={() => onOpenApp("Real Estate")}>
+        <button
+          type="button"
+          className="my-estate-market-link"
+          onClick={() => onOpenApp("Real Estate")}
+        >
           Find a home
         </button>
       </header>
@@ -81,21 +83,25 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
             <p className="my-estate-section-intro">
               Your property hub. Choose an area to manage your living situation, assets or trades.
             </p>
-            {SECTIONS.filter(({ id }) => id !== "Overview").map(({ id, icon: Icon, description }) => (
-              <button
-                key={id}
-                type="button"
-                className="my-estate-overview-card"
-                onClick={() => setSection(id)}
-              >
-                <span className="my-estate-overview-icon"><Icon size={19} /></span>
-                <span>
-                  <strong>{id}</strong>
-                  <small>{description}</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
-            ))}
+            {SECTIONS.filter(({ id }) => id !== "Overview").map(
+              ({ id, icon: Icon, description }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="my-estate-overview-card"
+                  onClick={() => setSection(id)}
+                >
+                  <span className="my-estate-overview-icon">
+                    <Icon size={19} />
+                  </span>
+                  <span>
+                    <strong>{id}</strong>
+                    <small>{description}</small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              ),
+            )}
           </div>
         ) : null}
 
