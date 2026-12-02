@@ -50,6 +50,7 @@ export function CareerPanel({
   onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
   const [selectedCareerJobId, setSelectedCareerJobId] = useState<string | null>(null);
+  const [applicationComplete, setApplicationComplete] = useState(false);
   const { data: character } = useQuery(q.character());
   const { data: jobs } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
@@ -78,7 +79,7 @@ export function CareerPanel({
   const now = useCareerDeadline(mode === "opportunities" ? 0 : deadline);
   const apply = useGameAction(rpc.selectJob, {
     onSuccess: () => {
-      setSelectedCareerJobId(null);
+      setApplicationComplete(true);
       toast.success("Career application accepted");
     },
   });
@@ -490,7 +491,10 @@ export function CareerPanel({
                     disabled={
                       !here || pending || alreadyEmployed || character.level < job.required_level
                     }
-                    onClick={() => setSelectedCareerJobId(job.id)}
+                    onClick={() => {
+                      setApplicationComplete(false);
+                      setSelectedCareerJobId(job.id);
+                    }}
                   >
                     {!here
                       ? workplaceStatusMessage(status)
@@ -524,30 +528,47 @@ export function CareerPanel({
           </DialogHeader>
           {selectedCareerJob && (
             <div className="career-application-review">
-              <span className="career-application-step">STEP 1 OF 2 · REVIEW</span>
-              <h3>{selectedCareerJob.name}</h3>
-              <p>{selectedCareerLocation?.name ?? "Workplace"} · {selectedCareerPath ?? "Career path"}</p>
-              <dl>
-                <div><dt>Starting rank</dt><dd>{selectedCareerRank?.title ?? "Level 1"}</dd></div>
-                <div><dt>Starting pay</dt><dd>{formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift</dd></div>
-                <div><dt>Progression</dt><dd>3 career ranks</dd></div>
-                <div><dt>Work schedule</dt><dd>{selectedCareerJob.shift_start_hour}:00–{selectedCareerJob.shift_end_hour}:00</dd></div>
-              </dl>
-              <p className="career-application-note">
-                Applying changes your active career. Existing work and payment history remains recorded.
-              </p>
+              {applicationComplete ? (
+                <div className="career-application-success" role="status">
+                  <span aria-hidden="true">✓</span>
+                  <strong>Application successful</strong>
+                  <p>You are now on the {selectedCareerPath ?? "selected"} career path.</p>
+                  <p>{selectedCareerJob.name} · {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift</p>
+                </div>
+              ) : (
+                <>
+                  <span className="career-application-step">STEP 2 OF 3 · REVIEW</span>
+                  <h3>{selectedCareerJob.name}</h3>
+                  <p>{selectedCareerLocation?.name ?? "Workplace"} · {selectedCareerPath ?? "Career path"}</p>
+                  <dl>
+                    <div><dt>Starting rank</dt><dd>{selectedCareerRank?.title ?? "Level 1"}</dd></div>
+                    <div><dt>Starting pay</dt><dd>{formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift</dd></div>
+                    <div><dt>Progression</dt><dd>3 career ranks</dd></div>
+                    <div><dt>Work schedule</dt><dd>{selectedCareerJob.shift_start_hour}:00–{selectedCareerJob.shift_end_hour}:00</dd></div>
+                  </dl>
+                  <p className="career-application-note">
+                    Applying changes your active career. Existing work and payment history remains recorded.
+                  </p>
+                </>
+              )}
             </div>
           )}
           <DialogFooter>
-            <Button variant="plain" onClick={() => setSelectedCareerJobId(null)}>Cancel</Button>
-            <Button
-              disabled={!selectedCareerJob || apply.isPending}
-              onClick={() => {
-                if (selectedCareerJob) apply.mutate(selectedCareerJob.id);
-              }}
-            >
-              {apply.isPending ? "Submitting…" : "Confirm & apply"}
-            </Button>
+            {applicationComplete ? (
+              <Button onClick={() => setSelectedCareerJobId(null)}>Done</Button>
+            ) : (
+              <>
+                <Button variant="plain" onClick={() => setSelectedCareerJobId(null)}>Cancel</Button>
+                <Button
+                  disabled={!selectedCareerJob || apply.isPending}
+                  onClick={() => {
+                    if (selectedCareerJob) apply.mutate(selectedCareerJob.id);
+                  }}
+                >
+                  {apply.isPending ? "Submitting…" : "Confirm & apply"}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
