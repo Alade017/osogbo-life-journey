@@ -32,7 +32,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameMobileNav } from "@/components/game/GameMobileNav";
 
-it.each([["Home", "/home"]])(
+it.each([["Home", "/home"], ["Activities", "/activities"]])(
   "%s keeps its full-page route and closes the phone",
   (label, route) => {
     const closePhone = vi.fn();
@@ -87,5 +87,5 @@ it("removes the background dock from keyboard navigation while its modal copy is
 it("does not expose Inventory in the bottom navigation", () => {
   render(<GameMobileNav onNavigate={vi.fn()} />);
   expect(screen.queryByRole("button", { name: "Open inventory" })).not.toBeInTheDocument();
-  expect(screen.getAllByRole("link")).toHaveLength(2);
+  expect(screen.getAllByRole("link")).toHaveLength(3);
 });
