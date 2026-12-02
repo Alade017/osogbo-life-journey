@@ -66,6 +66,11 @@ export function WhotTableView({
   const live = data && data.started ? data : null;
   const startRequested = useRef(false);
   const [choosing, setChoosing] = useState<Card | null>(null);
+  const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setOverlayRoot(document.querySelector<HTMLElement>(".phone-screen") ?? document.body);
+  }, []);
 
   // Either seated player may trigger the start; the server starts the game once, so repeats are safe.
   const startNeeded = seated && table.status === "playing" && data !== null && live === null;
@@ -267,7 +272,7 @@ export function WhotTableView({
               </Button>
             </div>
           </div>,
-          document.body,
+          overlayRoot ?? document.body,
         )}
 
       <div className="wt-actions">
