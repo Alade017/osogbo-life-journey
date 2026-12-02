@@ -64,6 +64,14 @@ export function CareerLifeApp({
           <span>{current?.name ?? "No current job"}</span>
         </div>
       </header>
+      {summary.data && (
+        <dl className="career-metric-grid" aria-label="Career overview">
+          <div><dt>Recorded earnings</dt><dd>{formatNaira(summary.data.earned)}</dd></div>
+          <div><dt>Completed shifts</dt><dd>{summary.data.shifts.toLocaleString()}</dd></div>
+          <div><dt>Career level</dt><dd>{current ? `Level ${current.level}` : "Not started"}</dd></div>
+          <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
+        </dl>
+      )}
       <nav className="learning-tabs" aria-label="Career Life sections">
         {visibleTabs.map(({ name, icon: Icon }) => (
           <button
@@ -77,14 +85,6 @@ export function CareerLifeApp({
           </button>
         ))}
       </nav>
-      {summary.data && (
-        <dl className="career-metric-grid" aria-label="Career overview">
-          <div><dt>Recorded earnings</dt><dd>{formatNaira(summary.data.earned)}</dd></div>
-          <div><dt>Completed shifts</dt><dd>{summary.data.shifts.toLocaleString()}</dd></div>
-          <div><dt>Career level</dt><dd>{current ? `Level ${current.level}` : "Not started"}</dd></div>
-          <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
-        </dl>
-      )}
       {tab === "Opportunities" ? (
         opportunities
       ) : tab === "Learning" ? (
@@ -102,20 +102,6 @@ export function CareerLifeApp({
           )}
           {summary.data && (
             <>
-              <dl className="learning-stats">
-                <div>
-                  <dt>Recorded earnings</dt>
-                  <dd>{formatNaira(summary.data.earned)}</dd>
-                </div>
-                <div>
-                  <dt>Completed shifts</dt>
-                  <dd>{summary.data.shifts}</dd>
-                </div>
-                <div>
-                  <dt>Workplaces</dt>
-                  <dd>{summary.data.employments.length}</dd>
-                </div>
-              </dl>
               {tab === "Overview" ? (
                 <>
                   <section className="learning-card">
