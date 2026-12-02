@@ -122,7 +122,12 @@ export class FootballRoom extends Room {
         client.send("ERROR", { code: "INVALID_LANE" });
         return;
       }
-      const result = this.match.choose(userOf(client), lane);
+      const playerId = this.playerIds.get(client.sessionId);
+      if (!playerId) {
+        client.send("ERROR", { code: "NOT_A_PLAYER" });
+        return;
+      }
+      const result = this.match.choose(playerId, lane);
       if (!result.ok) {
         client.send("ERROR", { code: result.error });
         return;
