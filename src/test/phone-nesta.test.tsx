@@ -67,6 +67,21 @@ describe("Nesta", () => {
     expect(button.disabled).toBe(true);
   });
 
+  it("shows an owned home without presenting rent payment", () => {
+    state.home = {
+      ...state.home,
+      tenure: "owned",
+      name: "Oke-Fia Villa",
+      weeklyRentMinor: 0,
+      status: null,
+    };
+    render(<NestaApp onOpenApp={vi.fn()} />);
+    expect(screen.getByText("Oke-Fia Villa")).toBeTruthy();
+    expect(screen.getByText("Owned")).toBeTruthy();
+    expect(screen.getByText("You own this home. No weekly rent is due.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pay rent" })).toBeNull();
+  });
+
   it("lets the player pay overdue rent and opens the property app", () => {
     state.home = { ...state.home, status: "overdue" };
     const onOpenApp = vi.fn();
