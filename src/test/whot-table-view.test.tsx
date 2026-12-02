@@ -162,7 +162,7 @@ describe("WhotTableView", () => {
         my_hand: [{ id: "m3", shape: "cross", rank: 12 }],
       }),
     );
-    const draw = await screen.findByRole("button", { name: "Draw a card" });
+    const draw = await screen.findByRole("button", { name: "Pick 1 card from the deck" });
     fireEvent.click(draw);
     await waitFor(() => expect(sendWhotAction).toHaveBeenCalledWith("t1", { action: "draw" }));
   });
