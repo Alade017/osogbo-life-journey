@@ -1,5 +1,9 @@
 import { Room, type AuthContext, type Client } from "colyseus";
-import { FootballMatch, FOOTBALL_LANES, type FootballLane } from "../src/lib/mini-games/football-match.ts";
+import {
+  FootballMatch,
+  FOOTBALL_LANES,
+  type FootballLane,
+} from "../src/lib/mini-games/football-match.ts";
 
 type FootballAuth = { characterId: string; name: string };
 
@@ -158,7 +162,9 @@ export class FootballRoom extends Room {
         existing.sessionId !== client.sessionId &&
         (existing.auth as FootballAuth | undefined)?.characterId === player.characterId,
     );
-    if (alreadyConnected) throw new Error("Your character is already connected to a football match.");
+    if (alreadyConnected) {
+      throw new Error("Your character is already connected to a football match.");
+    }
     return player;
   }
 
