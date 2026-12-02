@@ -85,6 +85,38 @@ describe("FootballMatchGame", () => {
     expect(mocks.room.send).toHaveBeenLastCalledWith("CHOOSE_LANE", { lane: "left" });
   });
 
+  it("requires a fresh opt-in after the player leaves and returns to the ground", async () => {
+    const { rerender } = render(
+      <FootballMatchGame
+        locationId="sports-ground-id"
+        characterId="character-a"
+        enabled
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Find an opponent" }));
+    await waitFor(() => expect(mocks.joinFootballRoom).toHaveBeenCalledTimes(1));
+
+    rerender(
+      <FootballMatchGame
+        locationId="sports-ground-id"
+        characterId="character-a"
+        enabled={false}
+      />,
+    );
+    expect(mocks.room.leave).toHaveBeenCalledOnce();
+
+    rerender(
+      <FootballMatchGame
+        locationId="sports-ground-id"
+        characterId="character-a"
+        enabled
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Find an opponent" })).toBeInTheDocument();
+    expect(mocks.joinFootballRoom).toHaveBeenCalledTimes(1);
+  });
+
   it("does not offer matchmaking away from the sports ground", () => {
     render(
       <FootballMatchGame
