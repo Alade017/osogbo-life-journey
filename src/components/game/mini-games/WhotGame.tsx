@@ -21,6 +21,11 @@ export function WhotGame() {
 
 function WhotTable() {
   const [state, setState] = useState<WhotState>(() => newWhot(2));
+  const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setOverlayRoot(document.querySelector<HTMLElement>(".phone-screen") ?? document.body);
+  }, []);
   const [pendingWhot, setPendingWhot] = useState<string | null>(null);
   useEffect(() => {
     if (!pendingWhot) return;
@@ -142,7 +147,7 @@ function WhotTable() {
               </button>
             </div>
           </div>,
-          document.body,
+          overlayRoot ?? document.body,
         )}
       {pendingWhot &&
         createPortal(
@@ -179,7 +184,7 @@ function WhotTable() {
               </button>
             </div>
           </div>,
-          document.body,
+          overlayRoot ?? document.body,
         )}
       {state.winner !== null && <Button onClick={() => setState(newWhot(2))}>Play again</Button>}
     </section>
