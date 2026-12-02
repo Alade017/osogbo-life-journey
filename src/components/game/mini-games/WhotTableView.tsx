@@ -195,7 +195,9 @@ export function WhotTableView({
           <span className="wt-seat-name">Opponent</span>
           <div className="wt-fan">
             {Array.from({ length: Math.min(FAN_LIMIT, live.opponent_count) }, (_, index) => (
-              <CardBack key={index} size="sm" />
+              <span className="wt-opponent-card" key={index}>
+                <CardBack size="sm" />
+              </span>
             ))}
           </div>
           <small>{live.opponent_count} cards</small>
@@ -234,7 +236,11 @@ export function WhotTableView({
           )}
         </div>
         <div className="wt-pile">
-          {live && <CardFace rank={live.top.rank} shape={live.top.shape} size="md" />}
+          {live && (
+            <span key={live.top.id} className="mg-deal">
+              <CardFace rank={live.top.rank} shape={live.top.shape} size="md" />
+            </span>
+          )}
           <small>{live ? `${live.discard_count} played` : ""}</small>
         </div>
       </div>
