@@ -54,6 +54,35 @@ function Frontage({ floors = 1, personal = false }: { floors?: number; personal?
     </group>
   );
 }
+/** Spacing between the dots on the rim of the plinth, in metres. */
+const RIM_DOT_SPACING = 1.2;
+
+/**
+ * The round plinth the compound stands on, as in the reference. It is a circle that reaches the
+ * courtyard corners, with a dotted rim. Walking stays inside the walls; this is ground only.
+ */
+function CompoundPlinth({ width, depth }: { width: number; depth: number }) {
+  const radius = Math.hypot(width, depth) / 2 + 0.6;
+  const dots = Math.round((2 * Math.PI * radius) / RIM_DOT_SPACING);
+  return (
+    <group>
+      <mesh position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[radius, 96]} />
+        <WorldMaterial tone="compoundGround" />
+      </mesh>
+      {Array.from({ length: dots }, (_, index) => {
+        const angle = (index / dots) * Math.PI * 2;
+        return (
+          <mesh key={index} position={[radius * Math.cos(angle), 0.02, radius * Math.sin(angle)]}>
+            <sphereGeometry args={[0.12, 8, 6]} />
+            <meshBasicMaterial color={WORLD_PALETTE.windowFrame} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 function WaterPoint() {
   return (
     <group>
@@ -159,7 +188,7 @@ export function ResidentialCompoundScene({
     features = compoundFeatures(home?.sharedFacilities ?? false);
   return (
     <group name="residential-compound-courtyard">
-      <Block at={[0, -0.1, 0]} size={[layout.width, 0.2, layout.depth]} tone="compoundGround" />
+      <CompoundPlinth width={layout.width} depth={layout.depth} />
       <mesh
         position={[0, 0.012, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
