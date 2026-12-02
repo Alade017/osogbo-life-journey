@@ -1,5 +1,15 @@
 import { lazy, Suspense, useState } from "react";
-import { ArrowLeftRight, Building2, House, LayoutDashboard } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  Building2,
+  House,
+  LayoutDashboard,
+  Store,
+  WalletCards,
+  BriefcaseBusiness,
+  BadgeCheck,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { normalizeCanonicalHome } from "@/lib/canonical-home";
 import { q } from "@/lib/game";
@@ -73,6 +83,13 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
     onOpenApp(app);
   };
 
+  const metrics = [
+    { label: "Owned homes", value: ownedHomes.length, icon: House },
+    { label: "Market stalls", value: ownedStalls.length, icon: Store },
+    { label: "Businesses", value: businessCount, icon: BriefcaseBusiness },
+    { label: "Company holdings", value: shareCount, icon: WalletCards },
+  ];
+
   return (
     <section className="my-estate-app" aria-label="My Estate">
       <header className="my-estate-header">
@@ -81,8 +98,8 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
             <Building2 size={21} />
           </span>
           <div>
+            <p className="my-estate-kicker">PROPERTY MANAGEMENT</p>
             <h2>My Estate</h2>
-            <p>Manage your home, assets and property deals.</p>
           </div>
         </div>
         <button
@@ -90,7 +107,8 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
           className="my-estate-market-link"
           onClick={() => onOpenApp("Real Estate")}
         >
-          Find a home
+          <span>Find a home</span>
+          <ArrowUpRight size={14} aria-hidden="true" />
         </button>
       </header>
 
@@ -112,64 +130,105 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
       <div className="my-estate-content">
         {section === "Overview" ? (
           <div className="my-estate-overview">
-            <p className="my-estate-section-intro">
-              Your property hub. Choose an area to manage your living situation, assets or trades.
-            </p>
-            <div className="my-estate-summary-grid" aria-label="Property summary">
-              <article className="my-estate-summary-card">
-                <span>Active residence</span>
+            <section className="my-estate-welcome">
+              <div className="my-estate-welcome-copy">
+                <span className="my-estate-welcome-eyebrow">
+                  <BadgeCheck size={13} aria-hidden="true" /> YOUR PROPERTY PORTFOLIO
+                </span>
+                <h3>Build your place in the city.</h3>
+                <p>One place to manage where you live, what you own and what you trade.</p>
+                <button type="button" onClick={() => onOpenApp("Real Estate")}>
+                  Explore properties <ArrowUpRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="my-estate-welcome-art" aria-hidden="true">
+                <Building2 size={74} strokeWidth={1.1} />
+                <span className="my-estate-art-orbit my-estate-art-orbit--one" />
+                <span className="my-estate-art-orbit my-estate-art-orbit--two" />
+              </div>
+            </section>
+
+            <div className="my-estate-block-heading">
+              <div>
+                <span className="my-estate-overline">AT A GLANCE</span>
+                <h3>Your portfolio</h3>
+              </div>
+              <span className="my-estate-live-badge">
+                <span /> LIVE
+              </span>
+            </div>
+
+            <article className="my-estate-residence-card">
+              <span className="my-estate-residence-icon" aria-hidden="true">
+                <House size={19} />
+              </span>
+              <div className="my-estate-residence-copy">
+                <span>ACTIVE RESIDENCE</span>
                 <strong>
-                  {overviewLoading ? "Loading…" : homeQuery.data?.name ?? "None selected"}
+                  {overviewLoading ? "Loading your home…" : homeQuery.data?.name ?? "No home selected"}
                 </strong>
                 <small>
                   {homeQuery.data?.tenure === "owned"
-                    ? "Owned home"
+                    ? "Owned residence"
                     : homeQuery.data?.tenure === "rented"
-                      ? "Rented home"
-                      : "No active home"}
+                      ? "Rented residence"
+                      : "Choose a property to call home"}
                 </small>
-              </article>
-              <article className="my-estate-summary-card">
-                <span>Owned houses</span>
-                <strong>{overviewLoading ? "—" : ownedHomes.length}</strong>
-              </article>
-              <article className="my-estate-summary-card">
-                <span>Market stalls</span>
-                <strong>{overviewLoading ? "—" : ownedStalls.length}</strong>
-              </article>
-              <article className="my-estate-summary-card">
-                <span>Businesses</span>
-                <strong>{overviewLoading ? "—" : businessCount}</strong>
-              </article>
-              <article className="my-estate-summary-card">
-                <span>Company holdings</span>
-                <strong>{overviewLoading ? "—" : shareCount}</strong>
-              </article>
+              </div>
+              <button
+                type="button"
+                aria-label="View my home"
+                onClick={() => setSection("My Home")}
+              >
+                <ArrowUpRight size={17} />
+              </button>
+            </article>
+
+            <div className="my-estate-summary-grid" aria-label="Property summary">
+              {metrics.map(({ label, value, icon: Icon }) => (
+                <article className="my-estate-summary-card" key={label}>
+                  <span className="my-estate-summary-icon" aria-hidden="true">
+                    <Icon size={17} />
+                  </span>
+                  <span className="my-estate-summary-label">{label}</span>
+                  <strong>{overviewLoading ? "—" : value}</strong>
+                </article>
+              ))}
             </div>
+
             {overviewError ? (
               <p className="my-estate-overview-error" role="alert">
-                Some totals could not be loaded. Open My Assets to retry those details.
+                Some portfolio details could not be loaded. Open My Assets to retry those details.
               </p>
             ) : null}
-            {SECTIONS.filter(({ id }) => id !== "Overview").map(
-              ({ id, icon: Icon, description }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="my-estate-overview-card"
-                  onClick={() => setSection(id)}
-                >
-                  <span className="my-estate-overview-icon">
-                    <Icon size={19} />
-                  </span>
-                  <span>
-                    <strong>{id}</strong>
-                    <small>{description}</small>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              ),
-            )}
+
+            <div className="my-estate-block-heading my-estate-block-heading--actions">
+              <div>
+                <span className="my-estate-overline">QUICK ACCESS</span>
+                <h3>Manage your estate</h3>
+              </div>
+            </div>
+            <div className="my-estate-action-list">
+              {SECTIONS.filter(({ id }) => id !== "Overview").map(
+                ({ id, icon: Icon, description }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="my-estate-overview-card"
+                    onClick={() => setSection(id)}
+                  >
+                    <span className="my-estate-overview-icon">
+                      <Icon size={19} />
+                    </span>
+                    <span className="my-estate-action-copy">
+                      <strong>{id}</strong>
+                      <small>{description}</small>
+                    </span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </button>
+                ),
+              )}
+            </div>
           </div>
         ) : null}
 
