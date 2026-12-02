@@ -142,11 +142,14 @@ describe("career panel", () => {
     physicalWorkplace = false;
     mutate.mockClear();
   });
-  it("shows a bank career listing and applies through the existing job action", () => {
+  it("shows a bank career listing and confirms through the existing job action", () => {
     render(<CareerPanel />);
     expect(screen.getByText("Banking Assistant")).toBeTruthy();
     expect(screen.getByText(/₦3,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Apply for career" }));
+    expect(screen.getByRole("heading", { name: "Review your career application" })).toBeInTheDocument();
+    expect(mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & apply" }));
     expect(mutate).toHaveBeenCalledWith("job");
   });
   it("blocks starting a shift if the workplace record is missing", () => {
