@@ -67,6 +67,7 @@ export function WhotTableView({
   const startRequested = useRef(false);
   const hasShownDeal = useRef(false);
   const [shuffling, setShuffling] = useState(false);
+  const isLive = live !== null;
   const [choosing, setChoosing] = useState<Card | null>(null);
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
 
@@ -75,12 +76,12 @@ export function WhotTableView({
   }, []);
 
   useEffect(() => {
-    if (!live || hasShownDeal.current) return;
+    if (!isLive || hasShownDeal.current) return;
     hasShownDeal.current = true;
     setShuffling(true);
     const timer = window.setTimeout(() => setShuffling(false), 1400);
     return () => window.clearTimeout(timer);
-  }, [live]);
+  }, [isLive]);
 
   // Either seated player may trigger the start; the server starts the game once, so repeats are safe.
   const startNeeded = seated && table.status === "playing" && data !== null && live === null;
