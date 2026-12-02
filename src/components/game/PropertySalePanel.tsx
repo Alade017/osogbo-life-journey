@@ -22,7 +22,8 @@ export function PropertySalePanel() {
 
   const sale = useMutation({
     mutationFn: (quote: PropertySaleQuote) => {
-      const requestId = saleRequestIds.current.get(quote.playerPropertyId) ?? crypto.randomUUID();
+      const requestId =
+        saleRequestIds.current.get(quote.playerPropertyId) ?? crypto.randomUUID();
       saleRequestIds.current.set(quote.playerPropertyId, requestId);
       return sellPropertyToNpc(quote.playerPropertyId, requestId);
     },
@@ -41,7 +42,11 @@ export function PropertySalePanel() {
   return (
     <section className="property-sale-panel" aria-labelledby="property-sale-heading">
       <h2 id="property-sale-heading">Sell to an NPC buyer</h2>
-      {quotes.isPending ? <p className="property-sale-note" role="status">Loading sellable assets…</p> : null}
+      {quotes.isPending ? (
+        <p className="property-sale-note" role="status">
+          Loading sellable assets…
+        </p>
+      ) : null}
       {quotes.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load your sellable assets.</p>
