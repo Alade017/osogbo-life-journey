@@ -543,3 +543,26 @@
   font-size: .72rem;
   line-height: 1.5;
 }
+
+
+.career-application-success {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 22px 10px;
+  text-align: center;
+}
+.career-application-success > span {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 7px solid #d8f4e4;
+  border-radius: 50%;
+  background: #16834f;
+  color: white;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+.career-application-success > strong { color: #087443; font-size: 1rem; }
+.career-application-success > p { color: var(--muted-foreground); font-size: .78rem; }
