@@ -113,7 +113,7 @@ export function PhoneJobList() {
     ].filter(Boolean).join(" "),
   }));
   const visibleJobs = filterJobListings(searchableJobs, search, "all");
-  const applicationJob = visibleJobs.find((job) => job.id === applicationJobId);
+  const applicationJob = openJobs.find((job) => job.id === applicationJobId);
   const applicationLocation = locations?.find(
     (location) => location.id === applicationJob?.location_id,
   );
