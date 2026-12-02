@@ -326,3 +326,156 @@
   .my-estate-welcome-art { right: -0.55rem; opacity: 0.75; }
   .my-estate-summary-card { padding: 0.62rem; }
 }
+
+
+/* Premium treatment for the embedded My Home, My Assets and Exchange views. */
+.my-estate-app .nesta-app {
+  gap: 0.85rem;
+  padding: 0.1rem 0 0.35rem;
+  color: var(--estate-ink);
+}
+.my-estate-app .nesta-hero { gap: 0.7rem; }
+.my-estate-app .nesta-mark {
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 1px solid #d9e5f4;
+  border-radius: 0.9rem;
+  color: var(--estate-blue);
+  background: #eaf2fc;
+}
+.my-estate-app .nesta-hero h2 {
+  color: var(--estate-ink);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+.my-estate-app .nesta-hero p,
+.my-estate-app .nesta-muted,
+.my-estate-app .nesta-note { color: var(--estate-muted); font-size: 0.7rem; }
+.my-estate-app .nesta-card {
+  gap: 0.75rem;
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  padding: 0.9rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(28 56 91 / 5%);
+}
+.my-estate-app .nesta-card h3 {
+  color: var(--estate-ink);
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+.my-estate-app .nesta-facts {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e7edf4;
+  border-radius: 0.8rem;
+  background: #f8fafd;
+}
+.my-estate-app .nesta-facts div {
+  padding: 0.62rem 0.7rem;
+  font-size: 0.7rem;
+}
+.my-estate-app .nesta-facts div + div { border-top: 1px solid #e7edf4; }
+.my-estate-app .nesta-facts dt { color: #8291a5; }
+.my-estate-app .nesta-facts dd { color: var(--estate-ink); font-weight: 800; }
+.my-estate-app .nesta-button {
+  min-height: 2.7rem;
+  border: 1px solid var(--estate-blue);
+  border-radius: 0.8rem;
+  color: #fff;
+  background: linear-gradient(110deg, #174b86, #2169b1);
+  box-shadow: 0 5px 12px rgb(23 87 166 / 15%);
+  font-size: 0.75rem;
+}
+.my-estate-app .nesta-button:disabled {
+  border-color: #d9e2ec;
+  color: #65758a;
+  background: #e8edf3;
+  box-shadow: none;
+}
+.my-estate-app .nesta-links {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  color: var(--estate-blue);
+  font-size: 0.7rem;
+}
+.my-estate-app .nesta-links button {
+  border: 1px solid #dce7f3;
+  border-radius: 999px;
+  padding: 0.48rem 0.68rem;
+  color: var(--estate-blue);
+  background: #f6f9fd;
+  font-weight: 750;
+}
+
+.my-estate-app .property-market-page--phone {
+  color: var(--estate-ink);
+}
+.my-estate-app .property-market-page--phone .property-market-district { margin-block: 1.05rem; }
+.my-estate-app .property-market-page--phone .property-market-district h2 {
+  margin-bottom: 0.65rem;
+  color: var(--estate-ink);
+  font-size: 0.96rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+.my-estate-app .property-market-page--phone .property-market-card {
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(28 56 91 / 5%);
+}
+.my-estate-app .property-market-page--phone .property-market-card-body { padding: 0.9rem; gap: 0.6rem; }
+.my-estate-app .property-market-page--phone .property-market-card-body h3 {
+  color: var(--estate-ink);
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+.my-estate-app .property-market-page--phone .property-market-card-body > p {
+  color: var(--estate-muted);
+  font-size: 0.7rem;
+}
+.my-estate-app .property-market-page--phone .property-market-message {
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--estate-ink);
+  font-size: 0.75rem;
+}
+.my-estate-app .property-market-page--phone .map-primary-button {
+  min-height: 2.55rem;
+  border-radius: 0.78rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.my-estate-app .property-exchange-app {
+  gap: 0.85rem;
+  padding: 0;
+  background: transparent;
+}
+.my-estate-app .property-exchange-hero {
+  border-radius: 1.1rem;
+  box-shadow: 0 10px 22px rgb(15 48 99 / 13%);
+}
+.my-estate-app .property-exchange-title-row h2 {
+  font-size: 1.12rem;
+  font-weight: 850;
+}
+.my-estate-app .property-exchange-section {
+  border-color: #dfe8f2;
+  border-radius: 1rem;
+  padding: 0.82rem;
+  box-shadow: 0 5px 15px rgb(28 56 91 / 5%);
+}
+.my-estate-app .property-exchange-section-heading h3 {
+  color: var(--estate-ink);
+  font-size: 0.83rem;
+}
+.my-estate-app .property-exchange-section-heading p {
+  color: var(--estate-muted);
+  font-size: 0.66rem;
+}
