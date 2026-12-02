@@ -1866,3 +1866,12 @@
 }
 
 .mg-whot .whot-shuffle { color: #f7f3e8; }
+
+
+.mg-whot .mg-shape-options button:hover,
+.mg-whot .mg-shape-options button:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mg-gold) 48%, transparent), 0 0 18px color-mix(in srgb, var(--mg-gold) 55%, transparent);
+}
+.mg-whot .mg-penalty {
+  box-shadow: 0 0 14px rgb(229 72 77 / .35);
+}
