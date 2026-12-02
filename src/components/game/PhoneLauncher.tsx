@@ -84,6 +84,8 @@ import {
   reducePhoneNavigation,
 } from "@/components/game/phone-navigation";
 import "./phone.css";
+import "./phone-toast.css";
+import { Toaster } from "@/components/ui/sonner";
 
 // Start downloading the most-used phone app chunks early, so opening them is faster.
 // Skipped when the visitor asked for less data or is on a slow connection.
@@ -772,6 +774,8 @@ export function PhoneLauncher({
             </span>
           </span>
         </div>
+
+        <Toaster position="top-center" className="phone-toast-surface" />
 
         {/* Launcher Home Grid: visible when no app is active */}
         <div
