@@ -51,6 +51,10 @@ function PropertyHouseCamera({ width, height }: { width: number; height: number 
 }
 
 export function PropertyPage() {
+  return <PropertyAssetsContent />;
+}
+
+export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boolean } = {}) {
   const client = useQueryClient();
   const [offline, setOffline] = useState(false);
   const [selectedPreviewId, setSelectedPreviewId] = useState<string | null>(null);
@@ -342,22 +346,27 @@ export function PropertyPage() {
       </article>
     </section>
   ) : homeRent.isError ? (
-    <p className="property-market-message" role="alert">
-      Your home rent could not be loaded. Reopen this page to try again.
-    </p>
+    <div className="property-market-message" role="alert">
+      <p>Your home rent could not be loaded.</p>
+      <button type="button" className="map-primary-button" onClick={() => void homeRent.refetch()}>
+        Try again
+      </button>
+    </div>
   ) : null;
   return (
-    <main className="property-market-page">
-      <header className="property-market-hero map-sheet">
-        <p className="map-sheet-eyebrow">YOUR ASSETS</p>
-        <h1>Property</h1>
-        <p>Your saved houses, stalls, businesses and shares.</p>
-        <nav aria-label="Housing navigation">
-          <HomeLink>Home</HomeLink>
-          <Link to="/real-estate">Real Estate</Link>
-          <Link to="/properties">Find Homes</Link>
-        </nav>
-      </header>
+    <main className={phoneMode ? "property-market-page property-market-page--phone" : "property-market-page"}>
+      {!phoneMode ? (
+        <header className="property-market-hero map-sheet">
+          <p className="map-sheet-eyebrow">YOUR ASSETS</p>
+          <h1>Property</h1>
+          <p>Your saved houses, stalls, businesses and shares.</p>
+          <nav aria-label="Housing navigation">
+            <HomeLink>Home</HomeLink>
+            <Link to="/real-estate">Real Estate</Link>
+            <Link to="/properties">Find Homes</Link>
+          </nav>
+        </header>
+      ) : null}
       {error ? (
         <div className="property-market-message" role="alert">
           <p>{error.message}</p>
