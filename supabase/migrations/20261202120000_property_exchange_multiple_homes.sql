@@ -83,9 +83,14 @@ begin
   select coalesce(array_agg(house.id), '{}') into house_ids
     from public.player_houses house
     where house.player_id = seller_user
-      and house.status in ('active', 'overdue')
-      and (house.player_property_id = tenancy.id or house.player_property_id is null)
-      and house.house_type_id = listing.house_type_id;
+      and house.house_type_id = listing.house_type_id
+      and (
+        house.player_property_id = tenancy.id
+        or (
+          house.player_property_id is null
+          and house.status in ('active', 'overdue')
+        )
+      );
 
   update public.player_houses
     set player_id = uid, player_property_id = tenancy.id
@@ -112,6 +117,9 @@ begin
     if replacement_home_id is not null then
       perform public._activate_property_home(replacement_home_id);
     else
+      update public.player_houses
+        set status = 'inactive'
+        where player_id = seller_user and status in ('active', 'overdue');
       delete from public.player_homes where character_id = seller;
     end if;
   end if;
