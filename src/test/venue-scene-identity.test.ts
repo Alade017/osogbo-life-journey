@@ -49,13 +49,15 @@ describe("venue scene identity", () => {
   });
 
   it("distinguishes civic interior variants", () => {
-    const civic = (variant: "police" | "civic") =>
+    const civic = (variant: "police" | "civic" | "fire-rescue") =>
       getVenueSceneIdentity({
         ...base,
         sceneKind: "civic",
         venue: { ...base.venue, civicService: variant },
       });
     expect(civic("police")).not.toBe(civic("civic"));
+    expect(civic("fire-rescue")).not.toBe(civic("police"));
+    expect(civic("fire-rescue")).not.toBe(civic("civic"));
   });
 
   it("preserves identity when presentation changes", () => {

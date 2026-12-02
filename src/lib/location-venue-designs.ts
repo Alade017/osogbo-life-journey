@@ -26,7 +26,7 @@ export type VenueEnvironment = {
 };
 
 export type LocationVenueDesign = {
-  civicService?: "police" | "civic";
+  civicService?: "police" | "civic" | "fire-rescue";
   bankInterior?: BankInteriorVariant;
   transportPark?: boolean;
   sceneBounds?: { width: number; depth: number };
@@ -291,14 +291,14 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
   "community-police": {
-    civicService: "police",
+    civicService: "fire-rescue",
     sceneBounds: { width: 14, depth: 11 },
     name: "Fire and Rescue Station",
     description:
       "A neighbourhood fire and rescue station with reception, waiting seats, a report desk and a staff briefing office.",
     floorColor: WORLD_PALETTE.sidewalk,
     wallColor: WORLD_PALETTE.wall,
-    accentColor: WORLD_PALETTE.indigo,
+    accentColor: "#b64236",
     fixtures: [
       fixture(
         "front-desk",
@@ -309,7 +309,7 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         -1.5,
       ),
       fixture(
-        "police-waiting",
+        "rescue-waiting",
         "Waiting seats",
         "Visitor seating off the entrance aisle.",
         "seat",
@@ -318,8 +318,8 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
       fixture(
         "report-desk",
-        "Report desk",
-        "Inspect the report-writing area. Case submission is not available in the current game services.",
+        "Incident information desk",
+        "Inspect the emergency information desk. Dispatch and incident submission are not available in the current game services.",
         "table",
         3.6,
         1,
@@ -334,8 +334,8 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
       fixture(
         "community-board",
-        "Community board",
-        "Local notices and game safety information beside reception.",
+        "Fire safety noticeboard",
+        "Fire prevention and emergency preparedness information beside reception.",
         "screen",
         -5.6,
         -3.7,

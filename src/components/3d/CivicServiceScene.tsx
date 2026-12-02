@@ -2,7 +2,7 @@ import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 
-export type CivicServiceVariant = "police" | "civic";
+export type CivicServiceVariant = "police" | "civic" | "fire-rescue";
 type Point = [number, number, number];
 function Block({
   at,
@@ -90,8 +90,9 @@ export function CivicServiceScene({
   accentColor: string;
 }) {
   const police = variant === "police";
+  const fireRescue = variant === "fire-rescue";
   return (
-    <group name={police ? "community-police-interior" : "civic-service-interior"}>
+    <group name={fireRescue ? "fire-rescue-interior" : police ? "community-police-interior" : "civic-service-interior"}>
       <mesh
         position={[0, -0.1, 0]}
         receiveShadow
@@ -111,8 +112,19 @@ export function CivicServiceScene({
       <Block at={[0.86, 0.04, 1.4]} size={[0.07, 0.02, 8]} color={accentColor} />
       <Block at={[0, 0.05, 5.1]} size={[2.4, 0.1, 0.65]} tone="concrete" />
       <Block at={[-3.3, 1.8, -5.38]} size={[5.5, 0.5, 0.08]} color={accentColor} />
+      {fireRescue && (
+        <group name="fire-rescue-wall-equipment" position={[-5.9, 0, -5.18]}>
+          {/* Wall-mounted equipment stays within the existing rear wall clearance. */}
+          <mesh position={[0, 0.9, 0]}>
+            <cylinderGeometry args={[0.12, 0.12, 0.65, 12]} />
+            <WorldMaterial color={accentColor} />
+          </mesh>
+          <Block at={[0, 1.27, 0]} size={[0.17, 0.08, 0.17]} tone="metal" />
+          <Block at={[0, 0.95, 0.12]} size={[0.14, 0.16, 0.02]} tone="linen" />
+        </group>
+      )}
       {/* Staff office behind a solid rear wall and glazed side partition. */}
-      <Block at={[3.7, 0.02, -3.8]} size={[5.7, 0.04, 3.2]} tone={police ? "slate" : "timber"} />
+      <Block at={[3.7, 0.02, -3.8]} size={[5.7, 0.04, 3.2]} tone={police || fireRescue ? "slate" : "timber"} />
       <Block at={[3.7, 0.5, -2.2]} size={[5.7, 1, 0.12]} color={wallColor} />
       <mesh position={[3.7, 1.85, -2.2]}>
         <boxGeometry args={[5.7, 1.7, 0.06]} />

@@ -65,7 +65,7 @@ it.each(["community-police", "civic-court"])(
   "fits %s public and staff fixtures within its scene",
   (slug) => {
     const design = getLocationVenueDesign(slug, slug);
-    expect(design.civicService).toBe(slug === "community-police" ? "police" : "civic");
+    expect(design.civicService).toBe(slug === "community-police" ? "fire-rescue" : "civic");
     expect(design.sceneBounds).toEqual({ width: 14, depth: 11 });
     for (const item of design.fixtures) {
       expect(Math.abs(item.position[0])).toBeLessThan(design.sceneBounds!.width / 2);

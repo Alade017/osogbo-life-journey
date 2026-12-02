@@ -8,6 +8,7 @@ const cases: [Partial<LocationVenueDesign>, VenueSceneKind][] = [
   [{ scene: "worship" }, "worship"],
   [{ scene: "campus" }, "campus"],
   [{ civicService: "police" }, "civic"],
+  [{ civicService: "fire-rescue" }, "civic"],
   [{ transportPark: true }, "transport"],
   [{ scene: "healthcare" }, "healthcare"],
   [{ scene: "market" }, "market"],
