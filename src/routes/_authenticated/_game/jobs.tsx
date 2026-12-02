@@ -69,10 +69,27 @@ export function JobsPage({
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */
 export function PhoneJobList() {
   const [search, setSearch] = useState("");
+  const [applicationJobId, setApplicationJobId] = useState<string | null>(null);
+  const [applicationComplete, setApplicationComplete] = useState(false);
+  const { data: character } = useQuery(q.character());
   const { data: jobs, isLoading, isError, refetch } = useQuery(q.jobs());
+  const { data: myJobs } = useQuery(q.myJobs());
   const locationQuery = useQuery(q.locations());
   const { data: locations } = locationQuery;
   const { data: places } = useQuery(q.places());
+  const { data: courses } = useQuery(q.educationCourses());
+  const { data: myCourses } = useQuery(q.myCourses());
+  const { data: playerSkills } = useQuery({
+    ...q.playerSkills(),
+    enabled: !!character,
+  });
+  const select = useGameAction(rpc.selectJob, {
+    onSuccess: () => {
+      setApplicationComplete(true);
+      toast.success("You got the job!");
+    },
+  });
+
   if (isError)
     return (
       <div className="phone-job-state" role="alert">
@@ -82,7 +99,11 @@ export function PhoneJobList() {
         </Button>
       </div>
     );
-  if (isLoading || !jobs) return <CardListSkeleton label="Loading jobs" cards={3} />;
+  if (isLoading || !jobs || !character) return <CardListSkeleton label="Loading jobs" cards={3} />;
+
+  const currentEmployment = myJobs?.find((job) => job.is_current);
+  const activeJob = jobs.find((job) => job.id === currentEmployment?.job_id);
+  const hasActiveCareer = !!activeJob && isCareerJob(activeJob.slug);
   const openJobs = jobs.filter((job) => job.is_available && !isCareerJob(job.slug));
   const searchableJobs = openJobs.map((job) => ({
     ...job,
@@ -92,6 +113,12 @@ export function PhoneJobList() {
     ].filter(Boolean).join(" "),
   }));
   const visibleJobs = filterJobListings(searchableJobs, search, "all");
+  const applicationJob = visibleJobs.find((job) => job.id === applicationJobId);
+  const applicationLocation = locations?.find(
+    (location) => location.id === applicationJob?.location_id,
+  );
+  const applicationPlace = places?.find((place) => place.id === applicationJob?.place_id);
+
   return (
     <>
       <CareerPanel mode="opportunities" />
@@ -115,42 +142,85 @@ export function PhoneJobList() {
         {openJobs.length === 0 ? (
           <p className="phone-job-state">No jobs are open right now.</p>
         ) : visibleJobs.length === 0 ? (
-          <p className="phone-job-state" role="status">
-            No jobs match your search.
-          </p>
+          <p className="phone-job-state" role="status">No jobs match your search.</p>
         ) : (
           <ul>
             {visibleJobs.map((job) => {
               const location = locations?.find((item) => item.id === job.location_id);
+              const place = places?.find((item) => item.id === job.place_id);
+              const workplaceStatus = jobWorkplaceStatus(
+                job.location_id,
+                character.current_location_id,
+                locations,
+                locationQuery,
+              );
+              const isAtWorkplace =
+                workplaceStatus === "here" || workplaceStatus === "city-wide";
+              const requiredCourse = job.required_course_slug
+                ? courses?.find((course) => course.slug === job.required_course_slug)
+                : undefined;
+              const hasCourse =
+                !job.required_course_slug ||
+                !!myCourses?.some((course) => course.course_id === requiredCourse?.id);
+              const eligibility = checkJobEligibility(
+                job,
+                { level: character.level, skills: playerSkills ?? [] },
+                {
+                  required: !!job.required_course_slug,
+                  completed: hasCourse,
+                  ...(requiredCourse?.name ? { name: requiredCourse.name } : {}),
+                },
+              );
+              const isCurrent = job.id === activeJob?.id;
+              const locked = !eligibility.eligible;
               return (
-                <li key={job.id} className="phone-job-row">
-                  <span className="phone-job-copy">
-                    <strong>{job.name}</strong>
-                    {location && <small>{location.name}</small>}
-                  </span>
-                  <strong className="phone-job-pay">{formatNaira(job.salary)}</strong>
-                  {location && !locationQuery.isError ? (
-                    <Link
-                      className="phone-job-workplace"
-                      to="/location/$slug"
-                      params={{ slug: location.slug }}
-                      aria-label={`View workplace for ${job.name}`}
-                    >
-                      View workplace
-                    </Link>
+                <li key={job.id} className="phone-job-row phone-job-card">
+                  <div className="phone-job-card-heading">
+                    <span className="phone-job-copy">
+                      <strong>{job.name}</strong>
+                      <small>{place?.name ?? location?.name ?? "Osogbo"}</small>
+                    </span>
+                    <strong className="phone-job-pay">{formatNaira(job.salary)}</strong>
+                  </div>
+                  <p className="phone-job-description">{job.description}</p>
+                  <div className="phone-job-meta">
+                    <span>{resolveJobCategory(job.category, job.slug, job.name)}</span>
+                    <span>{job.duration_minutes} min shifts</span>
+                    <span>{job.energy_cost} energy</span>
+                  </div>
+                  {eligibility.reasons.length > 0 && (
+                    <p className="phone-job-requirement" role="status">
+                      {eligibility.reasons.join(" ")}
+                    </p>
+                  )}
+                  {isCurrent ? (
+                    <span className="phone-job-current" aria-label="Current job">Current job</span>
+                  ) : hasActiveCareer ? (
+                    <span className="phone-job-location-state">Leave your current career before taking another job.</span>
+                  ) : workplaceStatus === "away" && location ? (
+                    <Button asChild className="phone-job-action" variant="plain">
+                      <a href={workplaceMapHref(location.slug)}>Plan travel to apply</a>
+                    </Button>
+                  ) : !isAtWorkplace ? (
+                    <span className="phone-job-location-state">
+                      {workplaceStatusMessage(workplaceStatus)}
+                    </span>
                   ) : (
-                    <small className="phone-job-location-state">
-                      {job.location_id
-                        ? workplaceStatusMessage(
-                            jobWorkplaceStatus(
-                              job.location_id,
-                              undefined,
-                              locations,
-                              locationQuery,
-                            ),
-                          )
-                        : "City-wide role"}
-                    </small>
+                    <Button
+                      className="phone-job-action"
+                      variant={locked ? "plain" : "ink"}
+                      disabled={locked || select.isPending}
+                      onClick={() => {
+                        setApplicationComplete(false);
+                        setApplicationJobId(job.id);
+                      }}
+                    >
+                      {locked
+                        ? (eligibility.reasons[0] ?? "Requirements not met")
+                        : currentEmployment
+                          ? "Switch to this job"
+                          : "Take this job"}
+                    </Button>
                   )}
                 </li>
               );
@@ -158,6 +228,66 @@ export function PhoneJobList() {
           </ul>
         )}
       </section>
+
+      <Dialog
+        open={!!applicationJob}
+        onOpenChange={(open) => {
+          if (!open) setApplicationJobId(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Review your application</DialogTitle>
+            <DialogDescription>
+              Confirm this role. The game server will revalidate your character, qualifications and employment before applying.
+            </DialogDescription>
+          </DialogHeader>
+          {applicationJob && (
+            <div className="career-application-review">
+              {applicationComplete ? (
+                <div className="career-application-success" role="status">
+                  <span aria-hidden="true">✓</span>
+                  <strong>Application successful!</strong>
+                  <p>You are now employed as {applicationJob.name}.</p>
+                  <p>{formatNaira(applicationJob.salary)} per shift · {applicationPlace?.name ?? applicationLocation?.name ?? "City-wide role"}</p>
+                </div>
+              ) : (
+                <>
+                  <span className="career-application-step">APPLICATION REVIEW</span>
+                  <h3>{applicationJob.name}</h3>
+                  <p>{applicationPlace?.name ?? applicationLocation?.name ?? "City-wide role"}</p>
+                  <dl>
+                    <div><dt>Pay</dt><dd>{formatNaira(applicationJob.salary)} per shift</dd></div>
+                    <div><dt>Shift duration</dt><dd>{applicationJob.duration_minutes} minutes</dd></div>
+                    <div><dt>Energy required</dt><dd>{applicationJob.energy_cost}</dd></div>
+                    <div><dt>Work hours</dt><dd>{applicationJob.shift_start_hour}:00–{applicationJob.shift_end_hour}:00</dd></div>
+                  </dl>
+                  <p className="career-application-note">
+                    Changing jobs keeps your recorded work and payment history.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {applicationComplete ? (
+              <Button onClick={() => setApplicationJobId(null)}>Done</Button>
+            ) : (
+              <>
+                <Button variant="plain" onClick={() => setApplicationJobId(null)}>Cancel</Button>
+                <Button
+                  disabled={!applicationJob || select.isPending}
+                  onClick={() => {
+                    if (applicationJob) select.mutate(applicationJob.id);
+                  }}
+                >
+                  {select.isPending ? "Submitting…" : "Confirm & apply"}
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
