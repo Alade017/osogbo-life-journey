@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useCareerDeadline } from "@/hooks/use-career-deadline";
 import { toast } from "sonner";
-import { BriefcaseBusiness, Clock, Lock, MapPin, Search, Star, Zap } from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, Clock, Lock, MapPin, Search, Star, Zap } from "lucide-react";
 import { q, rpc, formatNaira, careerShiftPay, useGameAction } from "@/lib/game";
 import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
@@ -207,19 +207,30 @@ export function PhoneJobList() {
                     </span>
                   ) : (
                     <Button
-                      className="phone-job-action"
-                      variant={locked ? "plain" : "ink"}
+                      className={cn(
+                        "phone-job-action",
+                        locked ? "phone-job-action--locked" : "phone-job-action--primary",
+                      )}
+                      variant={locked ? "plain" : "default"}
                       disabled={locked || select.isPending}
                       onClick={() => {
                         setApplicationComplete(false);
                         setApplicationJobId(job.id);
                       }}
                     >
-                      {locked
-                        ? (eligibility.reasons[0] ?? "Requirements not met")
-                        : currentEmployment
-                          ? "Switch to this job"
-                          : "Take this job"}
+                      {locked ? (
+                        eligibility.reasons[0] ?? "Requirements not met"
+                      ) : currentEmployment ? (
+                        <>
+                          <ArrowLeftRight aria-hidden="true" />
+                          <span>Switch to this job</span>
+                        </>
+                      ) : (
+                        <>
+                          <BriefcaseBusiness aria-hidden="true" />
+                          <span>Take this job</span>
+                        </>
+                      )}
                     </Button>
                   )}
                 </li>
