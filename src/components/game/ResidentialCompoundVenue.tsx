@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
+import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-service";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
@@ -15,10 +16,20 @@ import {
   residentialHomePresentation,
   type CompoundFeatureId,
 } from "@/game/residential-compound";
-import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "@/game/residential-compound-navigation";
+import {
+  residentialCompoundNavigation,
+  RESIDENTIAL_COMPOUND_SPAWN,
+} from "@/game/residential-compound-navigation";
 import { useHouseMovement } from "@/hooks/use-house-movement";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
+
+function garageDescription(ownedCount: number) {
+  if (ownedCount === 0)
+    return "Your garage is empty. Buy a car at PrimeRide and it will be parked here.";
+  const noun = ownedCount === 1 ? "car" : "cars";
+  return `You own ${ownedCount} ${noun}. The first one is parked in your garage.`;
+}
 
 /** Local courtyard inspection. Only the caller's existing, server-guarded home action can enter a house. */
 export function ResidentialCompoundVenue({
@@ -42,44 +53,73 @@ export function ResidentialCompoundVenue({
         : parseSavedAppearance(rawAppearance),
     [rawAppearance],
   );
+  const ownedCars = useQuery({
+    queryKey: [OWNED_VEHICLES_QUERY_KEY, character?.id],
+    enabled: !!character?.id,
+    queryFn: () => ownedVehicleModelIds(character!.id),
+  });
+  const ownedModelIds = ownedCars.data ?? [];
   const features = compoundFeatures(home?.sharedFacilities ?? false);
   const [selected, setSelected] = useState<CompoundFeatureId>("courtyard");
-  const [movementMessage, setMovementMessage] = useState("Tap the courtyard to walk, or choose a facility.");
-  const walker = useHouseMovement(home?.id ?? "residential-compound", [RESIDENTIAL_COMPOUND_SPAWN[0], 0.06, RESIDENTIAL_COMPOUND_SPAWN[1]]);
+  const [movementMessage, setMovementMessage] = useState(
+    "Tap the courtyard to walk, or choose a facility.",
+  );
+  const walker = useHouseMovement(home?.id ?? "residential-compound", [
+    RESIDENTIAL_COMPOUND_SPAWN[0],
+    0.06,
+    RESIDENTIAL_COMPOUND_SPAWN[1],
+  ]);
   const navigation = useMemo(() => residentialCompoundNavigation(), []);
   const movementRequest = useRef(0);
-  const walkTo = useCallback((point: readonly [number, number]) => {
-    const target = navigation.nearest([point[0], point[1]]);
-    const current: [number, number] = [walker.positionRef.current[0], walker.positionRef.current[2]];
-    const path = target ? navigation.route(current, target) : null;
-    const ticket = ++movementRequest.current;
-    walker.cancel();
-    if (!path) {
-      setMovementMessage("That part of the compound is blocked. Choose another point.");
-      return;
-    }
-    setMovementMessage("Walking through the courtyard…");
-    void walker.walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number])).then((arrived) => {
-      if (ticket === movementRequest.current) setMovementMessage(arrived ? "You reached that spot." : "Movement stopped.");
-    });
-  }, [navigation, walker]);
-  const handleFeatureSelect = useCallback((id: CompoundFeatureId) => {
-    setSelected(id);
-    const path = navigation.approach(
-      [walker.positionRef.current[0], walker.positionRef.current[2]],
-      id,
-    );
-    const ticket = ++movementRequest.current;
-    walker.cancel();
-    if (!path) {
-      setMovementMessage("There is no clear approach to that facility.");
-      return;
-    }
-    setMovementMessage("Walking to the selected facility…");
-    void walker.walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number])).then((arrived) => {
-      if (ticket === movementRequest.current) setMovementMessage(arrived ? "You reached the selected facility." : "Movement stopped.");
-    });
-  }, [navigation, walker]);
+  const walkTo = useCallback(
+    (point: readonly [number, number]) => {
+      const target = navigation.nearest([point[0], point[1]]);
+      const current: [number, number] = [
+        walker.positionRef.current[0],
+        walker.positionRef.current[2],
+      ];
+      const path = target ? navigation.route(current, target) : null;
+      const ticket = ++movementRequest.current;
+      walker.cancel();
+      if (!path) {
+        setMovementMessage("That part of the compound is blocked. Choose another point.");
+        return;
+      }
+      setMovementMessage("Walking through the courtyard…");
+      void walker
+        .walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number]))
+        .then((arrived) => {
+          if (ticket === movementRequest.current)
+            setMovementMessage(arrived ? "You reached that spot." : "Movement stopped.");
+        });
+    },
+    [navigation, walker],
+  );
+  const handleFeatureSelect = useCallback(
+    (id: CompoundFeatureId) => {
+      setSelected(id);
+      const path = navigation.approach(
+        [walker.positionRef.current[0], walker.positionRef.current[2]],
+        id,
+      );
+      const ticket = ++movementRequest.current;
+      walker.cancel();
+      if (!path) {
+        setMovementMessage("There is no clear approach to that facility.");
+        return;
+      }
+      setMovementMessage("Walking to the selected facility…");
+      void walker
+        .walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number]))
+        .then((arrived) => {
+          if (ticket === movementRequest.current)
+            setMovementMessage(
+              arrived ? "You reached the selected facility." : "Movement stopped.",
+            );
+        });
+    },
+    [navigation, walker],
+  );
   const [approachingHome, setApproachingHome] = useState(false);
   const enterHomeFromCompound = useCallback(() => {
     if (!home || !onEnterHome || approachingHome || enteringHome) return;
@@ -95,16 +135,18 @@ export function ResidentialCompoundVenue({
     }
     setApproachingHome(true);
     setMovementMessage("Walking to your private entrance…");
-    void walker.walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number])).then((arrived) => {
-      if (ticket !== movementRequest.current) return;
-      setApproachingHome(false);
-      if (!arrived) {
-        setMovementMessage("Movement stopped before reaching your entrance.");
-        return;
-      }
-      setMovementMessage("At your entrance. Opening your home…");
-      onEnterHome();
-    });
+    void walker
+      .walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number]))
+      .then((arrived) => {
+        if (ticket !== movementRequest.current) return;
+        setApproachingHome(false);
+        if (!arrived) {
+          setMovementMessage("Movement stopped before reaching your entrance.");
+          return;
+        }
+        setMovementMessage("At your entrance. Opening your home…");
+        onEnterHome();
+      });
   }, [approachingHome, enteringHome, home, navigation, onEnterHome, walker]);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
   const heading = useId();
@@ -159,7 +201,13 @@ export function ResidentialCompoundVenue({
                 zoom={1}
               />
               <WorldLighting size={RESIDENTIAL_COMPOUND.width} />
-              <ResidentialCompoundScene home={home} selected={feature.id} onSelect={handleFeatureSelect} onWalk={walkTo} />
+              <ResidentialCompoundScene
+                home={home}
+                selected={feature.id}
+                onSelect={handleFeatureSelect}
+                onWalk={walkTo}
+                ownedModelId={ownedModelIds[0] ?? null}
+              />
               {character && (
                 <WorldCharacter
                   name={character.name}
@@ -207,7 +255,7 @@ export function ResidentialCompoundVenue({
           </div>
         </details>
         <p aria-live="polite" className="text-sm">
-          {feature.detail}
+          {feature.id === "garage" ? garageDescription(ownedModelIds.length) : feature.detail}
         </p>
         <p aria-live="polite" role="status" className="text-xs text-muted-foreground">
           {movementMessage}
@@ -220,7 +268,11 @@ export function ResidentialCompoundVenue({
             onClick={enterHomeFromCompound}
             className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
-            {enteringHome ? "Entering home…" : approachingHome ? "Walking to entrance…" : "Enter my home"}
+            {enteringHome
+              ? "Entering home…"
+              : approachingHome
+                ? "Walking to entrance…"
+                : "Enter my home"}
           </button>
         ) : (
           <p className="text-sm text-muted-foreground">

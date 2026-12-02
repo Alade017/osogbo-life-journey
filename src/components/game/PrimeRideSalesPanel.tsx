@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { formatNaira, q } from "@/lib/game";
 import { OWNS_CAR_QUERY_KEY } from "@/hooks/use-owns-car";
-
-const OWNED_QUERY_KEY = "ownedVehicles";
+import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-service";
 
 type ForSale = { model_id: string; name: string; category: string; price: number };
 
@@ -32,16 +31,9 @@ export function PrimeRideSalesPanel() {
   });
 
   const owned = useQuery({
-    queryKey: [OWNED_QUERY_KEY, characterId],
+    queryKey: [OWNED_VEHICLES_QUERY_KEY, characterId],
     enabled: !!characterId,
-    queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase
-        .from("character_vehicles")
-        .select("model_id")
-        .eq("character_id", characterId!);
-      if (error) throw error;
-      return (data ?? []).map((row) => row.model_id);
-    },
+    queryFn: () => ownedVehicleModelIds(characterId!),
   });
 
   const ownedCount = useMemo(() => {
@@ -60,7 +52,7 @@ export function PrimeRideSalesPanel() {
       const car = catalogue.data?.find((item) => item.model_id === modelId);
       toast.success(`You bought the ${car?.name ?? "car"}.`);
       void queryClient.invalidateQueries({ queryKey: [OWNS_CAR_QUERY_KEY] });
-      void queryClient.invalidateQueries({ queryKey: [OWNED_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [OWNED_VEHICLES_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: q.wallet().queryKey });
     },
     onError: (error: Error) => toast.error(error.message),

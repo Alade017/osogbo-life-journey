@@ -1,5 +1,10 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
-import { RESIDENTIAL_COMPOUND, COMPOUND_FEATURES, type CompoundFeatureId } from "./residential-compound";
+import {
+  RESIDENTIAL_COMPOUND,
+  RESIDENTIAL_GARAGE,
+  COMPOUND_FEATURES,
+  type CompoundFeatureId,
+} from "./residential-compound";
 
 const HALF_WIDTH = RESIDENTIAL_COMPOUND.width / 2;
 const HALF_DEPTH = RESIDENTIAL_COMPOUND.depth / 2;
@@ -28,6 +33,13 @@ const OBSTACLES: readonly Obstacle[] = [
   { x: -6.5, z: 6, width: 2.2, depth: 2.2 },
   { x: 5.5, z: 6, width: 3.4, depth: 1.6 },
   { x: 6.3, z: -6.2, width: 3.5, depth: 2.8 },
+  // The garage: walls on all sides but the courtyard-facing front.
+  {
+    x: RESIDENTIAL_GARAGE.x,
+    z: RESIDENTIAL_GARAGE.z,
+    width: RESIDENTIAL_GARAGE.width,
+    depth: RESIDENTIAL_GARAGE.depth,
+  },
 ];
 
 export const RESIDENTIAL_COMPOUND_SPAWN: WalkPoint = [0, 4.4];
@@ -73,14 +85,19 @@ export function residentialCompoundNavigation() {
     const feature = COMPOUND_FEATURES.find((item) => item.id === featureId);
     if (!feature) return null;
     const [x, z] = [feature.x, feature.z];
-    const candidates: WalkPoint[] = featureId === "home-entry"
-      ? [[0, -2.2], [-1.8, -2.2], [1.8, -2.2]]
-      : [
-          [x, z + 1.6 + APPROACH_GAP],
-          [x, z - 1.6 - APPROACH_GAP],
-          [x - 1.8 - APPROACH_GAP, z],
-          [x + 1.8 + APPROACH_GAP, z],
-        ];
+    const candidates: WalkPoint[] =
+      featureId === "home-entry"
+        ? [
+            [0, -2.2],
+            [-1.8, -2.2],
+            [1.8, -2.2],
+          ]
+        : [
+            [x, z + 1.6 + APPROACH_GAP],
+            [x, z - 1.6 - APPROACH_GAP],
+            [x - 1.8 - APPROACH_GAP, z],
+            [x + 1.8 + APPROACH_GAP, z],
+          ];
     let best: WalkPoint[] | null = null;
     for (const candidate of candidates) {
       if (!canWalk(candidate)) continue;

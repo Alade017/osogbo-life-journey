@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
 import {
   RESIDENTIAL_COMPOUND,
+  RESIDENTIAL_GARAGE,
   compoundFeatures,
   type CompoundFeatureId,
   type residentialHomePresentation,
@@ -91,16 +94,50 @@ function DryingArea() {
     </group>
   );
 }
+/** The owned car, loaded from the same GLB the showroom uses, facing out of the garage. */
+function ParkedCar({ modelId }: { modelId: string }) {
+  const { scene } = useGLTF(`/models/showrooms/${modelId}.glb`);
+  return (
+    <group rotation={[0, Math.PI / 2, 0]}>
+      <Clone object={scene} />
+    </group>
+  );
+}
+
+/** Walls and roof on three sides; the front stays open so the car is visible from the courtyard. */
+function Garage({ carId }: { carId: string | null }) {
+  const { width, depth, height } = RESIDENTIAL_GARAGE;
+  const wall = 0.15;
+  return (
+    <group>
+      <Block at={[0, 0.05, 0]} size={[width, 0.1, depth]} tone="concrete" />
+      <Block at={[0, height / 2, -depth / 2 + wall / 2]} size={[width, height, wall]} />
+      <Block at={[-width / 2 + wall / 2, height / 2, 0]} size={[wall, height, depth]} />
+      <Block at={[width / 2 - wall / 2, height / 2, 0]} size={[wall, height, depth]} />
+      <Block at={[0, height + wall / 2, 0]} size={[width, wall, depth]} tone="roof" />
+      <Block at={[0, height - 0.2, depth / 2 - wall / 2]} size={[width, 0.4, wall]} />
+      {carId && (
+        <Suspense fallback={null}>
+          <ParkedCar modelId={carId} />
+        </Suspense>
+      )}
+    </group>
+  );
+}
+
 export function ResidentialCompoundScene({
   home,
   selected,
   onSelect,
   onWalk,
+  ownedModelId = null,
 }: {
   home: ReturnType<typeof residentialHomePresentation>;
   selected: CompoundFeatureId;
   onSelect: (id: CompoundFeatureId) => void;
   onWalk: (point: [number, number]) => void;
+  /** The first car the player owns, parked in the garage. */
+  ownedModelId?: string | null;
 }) {
   const layout = RESIDENTIAL_COMPOUND,
     features = compoundFeatures(home?.sharedFacilities ?? false);
@@ -154,7 +191,9 @@ export function ResidentialCompoundScene({
             if (event.delta <= 5) onSelect(feature.id);
           }}
         >
-          {feature.id === "courtyard" ? (
+          {feature.id === "garage" ? (
+            <Garage carId={ownedModelId} />
+          ) : feature.id === "courtyard" ? (
             <>
               <Block at={[0, 0.5, 0]} size={[2.4, 0.14, 0.65]} tone="timber" />
               <Block at={[0, 0.85, -0.3]} size={[2.4, 0.65, 0.1]} tone="timber" />

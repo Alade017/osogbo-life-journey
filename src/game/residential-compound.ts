@@ -11,6 +11,8 @@ export const RESIDENTIAL_COMPOUND = {
     { x: 7, z: 0, rotation: -Math.PI / 2 },
   ],
 } as const;
+/** The owner's garage, beside the home at the back left. Opens toward the courtyard; the car sits along x. */
+export const RESIDENTIAL_GARAGE = { x: -7, z: -8, width: 5, depth: 2.6, height: 2.6 } as const;
 export const COMPOUND_FEATURES = [
   {
     id: "courtyard",
@@ -47,6 +49,13 @@ export const COMPOUND_FEATURES = [
       "Other residents' doors are private. Your confirmed home uses the existing home-entry flow.",
     x: 0,
     z: -1.1,
+  },
+  {
+    id: "garage",
+    label: "Garage",
+    detail: "Your garage beside the home. Cars you buy at PrimeRide are parked here.",
+    x: RESIDENTIAL_GARAGE.x,
+    z: RESIDENTIAL_GARAGE.z,
   },
   {
     id: "wash",
