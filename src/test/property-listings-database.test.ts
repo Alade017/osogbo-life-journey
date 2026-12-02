@@ -23,6 +23,7 @@ const P_SELL_2 = "c3333333-3333-4333-8333-333333333333";
 const P_HOMED = "c4444444-4444-4444-8444-444444444444";
 const P_SELL_3 = "c5555555-5555-4555-8555-555555555555";
 const HOUSE = "d1111111-1111-4111-8111-111111111111";
+const HOUSE_SECOND = "d2222222-2222-4222-8222-222222222222";
 
 let db: PGlite;
 
@@ -132,8 +133,11 @@ describe("player listings for owned homes", () => {
         ('${P_SELL_2}', '${SELLER_USER}', '${SELLER}', '${H_OWNED}', 'owned', true, false),
         ('${P_HOMED}', '${HOMED_USER}', '${HOMED}', '${H_OWNED}', 'owned', true, true),
         ('${P_SELL_3}', '${SELLER_USER}', '${SELLER}', '${H_OWNED}', 'owned', true, false);
-      insert into public.player_houses values ('${HOUSE}', '${SELLER_USER}', '${HOUSE_TYPE}', 'active', '${P_SELL}');
-      insert into public.house_placements(player_house_id, item_id) values ('${HOUSE}', 'sofa');
+      insert into public.player_houses values
+        ('${HOUSE}', '${SELLER_USER}', '${HOUSE_TYPE}', 'active', '${P_SELL}'),
+        ('${HOUSE_SECOND}', '${SELLER_USER}', '${HOUSE_TYPE}', 'inactive', '${P_SELL_3}');
+      insert into public.house_placements(player_house_id, item_id) values
+        ('${HOUSE}', 'sofa'), ('${HOUSE_SECOND}', 'bed');
       insert into public.player_homes(character_id, user_id, house_type_id) values
         ('${SELLER}', '${SELLER_USER}', '${HOUSE_TYPE}'),
         ('${HOMED}', '${HOMED_USER}', '${HOUSE_TYPE}');
@@ -201,6 +205,19 @@ describe("player listings for owned homes", () => {
     );
     expect(homes.rows.find((home) => home.id === P_HOMED)?.is_home).toBe(true);
     expect(homes.rows.find((home) => home.id === P_SELL_3)?.is_home).toBe(false);
+    const secondInterior = await db.query<{ player_id: string; status: string }>(
+      "select player_id, status from public.player_houses where id = $1",
+      [HOUSE_SECOND],
+    );
+    expect(secondInterior.rows[0]).toMatchObject({
+      player_id: HOMED_USER,
+      status: "inactive",
+    });
+    const secondFurniture = await db.query(
+      "select 1 from public.house_placements where player_house_id = $1",
+      [HOUSE_SECOND],
+    );
+    expect(secondFurniture.rows).toHaveLength(1);
 
     await asUser(SELLER_USER);
     await expect(
