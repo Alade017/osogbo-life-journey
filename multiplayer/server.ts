@@ -3,6 +3,7 @@ import { NeighborhoodRoom } from "./neighborhood-room.ts";
 import { PartyRoom } from "./party-room.ts";
 import { MallRoom } from "./mall-room.ts";
 import { LudoRoom } from "./ludo-room.ts";
+import { FootballRoom } from "./football-room.ts";
 
 const redisUrl = process.env["REDIS_URL"]?.trim();
 if (process.env["RAILWAY_ENVIRONMENT_NAME"] && !redisUrl)
@@ -81,6 +82,7 @@ server.define("neighborhood", NeighborhoodRoom).filterBy(["locationId"]);
 server.define("party", PartyRoom).filterBy(["locationId"]);
 server.define("mall", MallRoom).filterBy(["locationId"]);
 server.define("ludo", LudoRoom).filterBy(["tableId"]);
+server.define("football", FootballRoom).filterBy(["locationId"]);
 
 const port = Number(process.env["PORT"] ?? process.env["MULTIPLAYER_PORT"] ?? 2567);
 const host = process.env["MULTIPLAYER_HOST"] ?? (process.env["PORT"] ? "0.0.0.0" : "127.0.0.1");
