@@ -80,7 +80,10 @@ describe("WhotTableView", () => {
     sendWhotAction.mockReset();
     sendWhotAction.mockResolvedValue(undefined);
   });
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    document.querySelector(".phone-screen")?.remove();
+  });
 
   it("shows the opponent as a card count and the own hand on a table layout", async () => {
     renderView(started());
@@ -134,6 +137,23 @@ describe("WhotTableView", () => {
         shape: "star",
       }),
     );
+  });
+
+  it("renders the multiplayer Whot shape picker inside the phone when opened there", async () => {
+    const phoneScreen = document.createElement("div");
+    phoneScreen.className = "phone-screen";
+    document.body.append(phoneScreen);
+
+    renderView(
+      started({
+        my_hand: [{ id: "w", shape: null, rank: 20 }],
+        top: { id: "d", shape: "circle", rank: 5 },
+      }),
+    );
+    const hand = await screen.findByRole("list", { name: "Your cards" });
+    fireEvent.click(within(hand).getByRole("button", { name: "Whot card" }));
+    const sheet = await screen.findByRole("dialog", { name: "Choose the next shape" });
+    expect(phoneScreen).toContainElement(sheet);
   });
 
   it("offers a draw when nothing in hand can be played", async () => {
