@@ -59,7 +59,11 @@ export async function joinMallRoom(locationId: string) {
   return joinGameRoom("mall", locationId, "Sign in again to enter the mall.");
 }
 
-async function joinGameRoom(roomName: "party" | "mall" | "football", locationId: string, signInMessage: string) {
+async function joinGameRoom(
+  roomName: "party" | "mall" | "football",
+  locationId: string,
+  signInMessage: string,
+) {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   const accessToken = data.session?.access_token;
