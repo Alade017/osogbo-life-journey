@@ -115,6 +115,7 @@ export class FootballRoom extends Room {
     if (typeof options.locationId !== "string" || !UUID.test(options.locationId))
       throw new Error("A valid sports ground is required.");
     this.setMetadata({ kind: "football", locationId: options.locationId });
+    this.onMessage("REQUEST_STATE", (client) => client.send("STATE", this.match.view()));
     this.onMessage("CHOOSE_LANE", (client, payload: unknown) => {
       const lane =
         typeof payload === "object" && payload !== null
