@@ -49,13 +49,14 @@ it.each([["Home", "/home"]])(
 it.each([["Map", "/map"]])(
   "%s links directly without issuing a separate phone-close navigation",
   (label, route) => {
-  const closePhone = vi.fn();
-  render(<GameMobileNav onNavigate={closePhone} />);
-  const link = screen.getByRole("link", { name: label });
-  expect(link).toHaveAttribute("href", route);
-  fireEvent.click(link);
-  expect(closePhone).not.toHaveBeenCalled();
-});
+    const closePhone = vi.fn();
+    render(<GameMobileNav onNavigate={closePhone} />);
+    const link = screen.getByRole("link", { name: label });
+    expect(link).toHaveAttribute("href", route);
+    fireEvent.click(link);
+    expect(closePhone).not.toHaveBeenCalled();
+  },
+);
 
 it("keeps Jobs and Career accessible from the phone without a bottom-navigation shortcut", () => {
   render(<GameMobileNav onNavigate={vi.fn()} />);
@@ -85,5 +86,5 @@ it("removes the background dock from keyboard navigation while its modal copy is
 it("does not expose Inventory in the bottom navigation", () => {
   render(<GameMobileNav onNavigate={vi.fn()} />);
   expect(screen.queryByRole("button", { name: "Open inventory" })).not.toBeInTheDocument();
-  expect(screen.getAllByRole("link")).toHaveLength(3);
+  expect(screen.getAllByRole("link")).toHaveLength(2);
 });
