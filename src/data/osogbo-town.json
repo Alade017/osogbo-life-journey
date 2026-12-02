@@ -2344,7 +2344,7 @@
     },
     {
       "id": "olaiya-central",
-      "label": "Olaiya Central",
+      "label": "Olaiya District Entrance",
       "category": "services",
       "districtId": "olaiya",
       "locationSlug": "city-centre",
@@ -2357,7 +2357,7 @@
       },
       "actions": [],
       "mapObjectType": "landmark",
-      "availabilityReason": "Olaiya hub linked to the Olaiya walk."
+      "availabilityReason": "District entrance linked to the existing Olaiya neighbourhood."
     },
     {
       "id": "olaiya-fuel-pumps",

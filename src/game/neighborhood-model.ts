@@ -163,7 +163,7 @@ const OLAIYA_PLACES = [
   },
   {
     id: "olaiya-central",
-    label: "Olaiya Central",
+    label: "Olaiya District Entrance",
     kind: "shop",
     x: 820,
     y: 150,

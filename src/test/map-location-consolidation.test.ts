@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
+import { townAnchorForSlug } from "@/game/town-neighborhood";
 import { isIndependentMapDestination, resolveMapDestination } from "@/components/map/map-location-consolidation";
 
 describe("Fuel & Go map consolidation", () => {
@@ -40,5 +41,15 @@ describe("Adire production map consolidation", () => {
     expect(isIndependentMapDestination("olaiya-adire-racks")).toBe(false);
     expect(resolveMapDestination("olaiya-adire-racks")).toBe("olaiya-adire-vats");
     expect(isIndependentMapDestination("olaiya-accessory")).toBe(true);
+  });
+});
+
+describe("Olaiya district entrance", () => {
+  it("retains the existing City Centre neighbourhood anchor and travel identity", () => {
+    const entrance = town.landmarks.find(place => place.id === "olaiya-central");
+    expect(entrance?.label).toBe("Olaiya District Entrance");
+    expect(entrance?.locationSlug).toBe("city-centre");
+    expect(townAnchorForSlug("city-centre")?.id).toBe("olaiya-central");
+    expect(isIndependentMapDestination("olaiya-central")).toBe(true);
   });
 });
