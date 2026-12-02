@@ -2,6 +2,47 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { MyEstateApp } from "@/components/game/phone/MyEstateApp";
 
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: (options: { queryKey?: unknown[] }) => {
+    const key = options.queryKey?.[0];
+    if (key === "character") {
+      return { data: { id: "char-1" }, isPending: false, isError: false };
+    }
+    if (key === "canonicalHousingHome") {
+      return {
+        data: { name: "My owned home", tenure: "owned" },
+        isPending: false,
+        isError: false,
+      };
+    }
+    if (key === "ownedHouses") {
+      return { data: [], isPending: false, isError: false };
+    }
+    return {
+      data: { myCompanies: [], myCompanyInvestments: [] },
+      isPending: false,
+      isError: false,
+    };
+  },
+}));
+vi.mock("@/lib/game", () => ({
+  q: {
+    character: () => ({ queryKey: ["character"] }),
+    businessMarket: () => ({ queryKey: ["business-market"] }),
+  },
+}));
+vi.mock("@/lib/canonical-home", () => ({
+  normalizeCanonicalHome: (value: unknown) => value,
+}));
+vi.mock("@/lib/living-cost-service", () => ({
+  canonicalHomeOptions: (characterId?: string) => ({
+    queryKey: ["canonicalHousingHome", characterId],
+  }),
+}));
+vi.mock("@/lib/property-assets", () => ({
+  loadOwnedHouses: vi.fn(),
+}));
+
 vi.mock("@/components/game/phone/NestaApp", () => ({
   NestaApp: ({ onOpenApp }: { onOpenApp: (app: string) => void }) => (
     <div>
