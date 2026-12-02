@@ -134,7 +134,9 @@ describe("player listings for owned homes", () => {
         ('${P_SELL_3}', '${SELLER_USER}', '${SELLER}', '${H_OWNED}', 'owned', true, false);
       insert into public.player_houses values ('${HOUSE}', '${SELLER_USER}', '${HOUSE_TYPE}', 'active', '${P_SELL}');
       insert into public.house_placements(player_house_id, item_id) values ('${HOUSE}', 'sofa');
-      insert into public.player_homes(character_id, user_id, house_type_id) values ('${SELLER}', '${SELLER_USER}', '${HOUSE_TYPE}');
+      insert into public.player_homes(character_id, user_id, house_type_id) values
+        ('${SELLER}', '${SELLER_USER}', '${HOUSE_TYPE}'),
+        ('${HOMED}', '${HOMED_USER}', '${HOUSE_TYPE}');
     `);
   });
 
