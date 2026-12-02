@@ -101,6 +101,7 @@ describe("WhotTableView", () => {
     expect(buttons[0]).toBeDisabled();
     expect(buttons[1]).toBeEnabled();
     expect(buttons[2]).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Draw pile, 30 cards remaining" })).toBeDisabled();
   });
 
   it("disables all cards when it is not the player's turn", async () => {
