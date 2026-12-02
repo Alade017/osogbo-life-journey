@@ -46,7 +46,9 @@ export function FootballMatchGame({
 }) {
   const roomRef = useRef<RoomHandle | null>(null);
   const [state, setState] = useState<FootballState | null>(null);
-  const [connection, setConnection] = useState<"idle" | "joining" | "connected" | "offline">("idle");
+  const [connection, setConnection] = useState<
+    "idle" | "joining" | "connected" | "offline"
+  >("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -78,9 +80,11 @@ export function FootballMatchGame({
         });
         room.onMessage("ERROR", (error: { code?: string }) => {
           setSending(false);
-          setMessage(error.code === "ALREADY_CHOSE"
-            ? "Your choice is already locked for this shot."
-            : "The match server rejected that action. Refresh the match to continue.");
+          setMessage(
+            error.code === "ALREADY_CHOSE"
+              ? "Your choice is already locked for this shot."
+              : "The match server rejected that action. Refresh the match to continue.",
+          );
         });
         room.onLeave(() => {
           if (!cancelled) {
@@ -107,7 +111,15 @@ export function FootballMatchGame({
   const hasChosen = isShooter ? state?.shooterChosen : state?.keeperChosen;
   const opponent = state?.players.find((item) => item.playerId !== characterId);
   const choose = (lane: FootballLane) => {
-    if (!roomRef.current || !state || hasChosen || sending || state.status !== "IN_PROGRESS") return;
+    if (
+      !roomRef.current ||
+      !state ||
+      hasChosen ||
+      sending ||
+      state.status !== "IN_PROGRESS"
+    ) {
+      return;
+    }
     setSending(true);
     setMessage(null);
     roomRef.current.send("CHOOSE_LANE", { lane });
@@ -123,14 +135,22 @@ export function FootballMatchGame({
           </p>
         </div>
         <span className="rounded-full border px-2 py-1 text-xs font-semibold">
-          {connection === "joining" ? "Connecting" : connection === "offline" ? "Offline" : state?.status ?? "Not joined"}
+          {connection === "joining"
+            ? "Connecting"
+            : connection === "offline"
+              ? "Offline"
+              : (state?.status ?? "Not joined")}
         </span>
       </div>
 
       {enabled && !requested && (
         <div className="mt-3">
-          <p className="mb-2 text-sm text-muted-foreground">Join the public queue and get paired with another player at this ground.</p>
-          <Button size="sm" onClick={() => setRequested(true)}>Find an opponent</Button>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Join the public queue and get paired with another player at this ground.
+          </p>
+          <Button size="sm" onClick={() => setRequested(true)}>
+            Find an opponent
+          </Button>
         </div>
       )}
 
@@ -201,15 +221,25 @@ export function FootballMatchGame({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            {state.suddenDeath ? "Sudden death" : `Shot ${Math.floor(state.turn / 2) + 1} of 5`} · {opponent?.connected ? "Opponent connected" : "Opponent reconnecting"}
+            {state.suddenDeath
+              ? "Sudden death"
+              : `Shot ${Math.floor(state.turn / 2) + 1} of 5`}{" "}
+            · {opponent?.connected ? "Opponent connected" : "Opponent reconnecting"}
           </p>
           {state.lastPlay && (
             <p className="text-sm" role="status">
               {state.lastPlay.outcome === "GOAL" ? "⚽ Goal!" : "🧤 Saved!"}
-              {" "}{state.players.find((item) => item.playerId === state.lastPlay?.shooterId)?.name ?? "Player"} shot {LANE_LABELS[state.lastPlay.shotLane].toLowerCase()}.
+              {" "}
+              {state.players.find((item) => item.playerId === state.lastPlay?.shooterId)?.name ??
+                "Player"}{" "}
+              shot {LANE_LABELS[state.lastPlay.shotLane].toLowerCase()}.
             </p>
           )}
-          {message && <p className="text-xs text-destructive" role="alert">{message}</p>}
+          {message && (
+            <p className="text-xs text-destructive" role="alert>
+              {message}
+            </p>
+          )}
         </div>
       )}
 
@@ -217,7 +247,9 @@ export function FootballMatchGame({
         <div className="mt-3 rounded-xl bg-muted p-3">
           <strong>{state.winnerId === characterId ? "You won the shootout!" : "Match finished"}</strong>
           <p className="text-sm text-muted-foreground">
-            {state.players.map((item) => `${item.name}: ${state.goals[item.playerId] ?? 0}`).join(" · ")}
+            {state.players
+              .map((item) => `${item.name}: ${state.goals[item.playerId] ?? 0}`)
+              .join(" · ")}
           </p>
           <Button className="mt-3" size="sm" onClick={() => setAttempt((value) => value + 1)}>
             Find another match
