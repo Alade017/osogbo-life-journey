@@ -158,7 +158,6 @@ const vehicles = {
 const transport = {
   keke: { type: "keke", color: "#2f9e44" },
   okada: { type: "okada", color: "#c92a2a" },
-  "commercial-minibus": { type: "minibus", color: "#f2b21c" },
 };
 
 const shared = {
