@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { FootballTrainingGame } from "@/components/game/FootballTrainingGame";
 import { useGameTime } from "@/components/game/GameTimeProvider";
 import { q, type Activity } from "@/lib/game";
 import { ACTIVITY_CATEGORIES, parseJobActivityRequirements } from "@/lib/job-activity-model";
@@ -454,16 +455,31 @@ export function ActivityCatalogueApp() {
 
                 {disabledReason && <p className="activity-blocked">{disabledReason}</p>}
 
-                <Button
-                  className="activity-action"
-                  size="sm"
-                  disabled={!ready || busy || !!submitting || !!disabledReason}
-                  onClick={() => void complete(activity)}
-                >
-                  {submitting === activity.slug
-                    ? "Completing…"
-                    : (disabledReason ?? "Complete activity")}
-                </Button>
+                {activity.slug === "sports-ground-training" ? (
+                  <FootballTrainingGame
+                    disabledReason={
+                      disabledReason ??
+                      (!ready
+                        ? "Reconnect to the game server before training."
+                        : busy
+                          ? "Finish your current action before training."
+                          : null)
+                    }
+                    saving={submitting === activity.slug}
+                    onComplete={() => void complete(activity)}
+                  />
+                ) : (
+                  <Button
+                    className="activity-action"
+                    size="sm"
+                    disabled={!ready || busy || !!submitting || !!disabledReason}
+                    onClick={() => void complete(activity)}
+                  >
+                    {submitting === activity.slug
+                      ? "Completing…"
+                      : (disabledReason ?? "Complete activity")}
+                  </Button>
+                )}
               </article>
             );
           })}
