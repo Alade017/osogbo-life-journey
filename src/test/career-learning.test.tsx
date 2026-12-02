@@ -192,6 +192,9 @@ it("exposes full metrics, current and past roles, paginated logs, opportunities 
   const record = screen.getByRole("region", { name: "Current and past jobs" });
   expect(within(record).getByText("Current")).toBeInTheDocument();
   expect(within(record).getByText("Past")).toBeInTheDocument();
+  expect(within(record).getByRole("table", { name: "Employment history table" })).toBeInTheDocument();
+  expect(within(record).getByText("City Centre")).toBeInTheDocument();
+  expect(within(record).getByText("35")).toBeInTheDocument();
   await screen.findByText("Recent shift");
   fireEvent.click(screen.getByRole("button", { name: "Older" }));
   await screen.findByText("Older shift");
