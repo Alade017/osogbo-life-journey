@@ -83,9 +83,54 @@ const types = {
     wheelZ: 0.32,
     tyre: 0.26,
   },
+  // Exotic two-seat sports cars: low and wide.
+  sports: {
+    L: 4.5,
+    W: 1.95,
+    H: 1.25,
+    bottom: 0.14,
+    belt: 0.62,
+    rearBelt: -0.42,
+    rearRoof: -0.18,
+    frontRoof: 0.1,
+    windscreen: 0.36,
+    wheelR: 0.34,
+    wheelZ: 0.32,
+    tyre: 0.28,
+  },
+  // Four-door grand tourer.
+  gt4door: {
+    L: 5.0,
+    W: 2.0,
+    H: 1.6,
+    bottom: 0.2,
+    belt: 0.9,
+    rearBelt: -0.4,
+    rearRoof: -0.22,
+    frontRoof: 0.14,
+    windscreen: 0.36,
+    wheelR: 0.36,
+    wheelZ: 0.32,
+    tyre: 0.27,
+  },
+  // Exotic performance SUV.
+  luxurySuv: {
+    L: 5.1,
+    W: 2.02,
+    H: 1.65,
+    bottom: 0.22,
+    belt: 0.95,
+    rearBelt: -0.42,
+    rearRoof: -0.3,
+    frontRoof: 0.18,
+    windscreen: 0.4,
+    wheelR: 0.38,
+    wheelZ: 0.32,
+    tyre: 0.28,
+  },
 };
 
-// Each showroom vehicle id, its body type and paint colour.
+// Each PrimeRide showroom vehicle id, its body type and paint colour.
 const vehicles = {
   "civic-1998": { type: "hatch", color: "#2f5d8c" },
   "corolla-2000": { type: "sedan", color: "#c9ccd2" },
@@ -101,6 +146,16 @@ const vehicles = {
   "hilux-2022": { type: "pickup", color: "#f0f1f3" },
   "range-rover-2025": { type: "suv", color: "#4f5a52" },
   "g63-2025": { type: "suv", color: "#25282e" },
+  "911-gt3-2025": { type: "sports", color: "#d7dbe2" },
+  "urus-se-2026": { type: "luxurySuv", color: "#3c4f63" },
+  "temerario-2026": { type: "sports", color: "#c0302b" },
+  "296-gtb-2026": { type: "sports", color: "#1f6fbf" },
+  "purosangue-2026": { type: "gt4door", color: "#2f3437" },
+  "revuelto-2026": { type: "sports", color: "#3d7c4f" },
+};
+
+// Transport vehicles used in the game's travel and traffic, not for sale.
+const transport = {
   keke: { type: "keke", color: "#2f9e44" },
   okada: { type: "okada", color: "#c92a2a" },
   "commercial-minibus": { type: "minibus", color: "#f2b21c" },
@@ -406,7 +461,7 @@ globalThis.FileReader ??= class {
 
 mkdirSync(outDir, { recursive: true });
 const exporter = new GLTFExporter();
-for (const [id, spec] of Object.entries(vehicles)) {
+for (const [id, spec] of Object.entries({ ...vehicles, ...transport })) {
   const scene = build(id, spec);
   await new Promise((resolveExport, rejectExport) => {
     exporter.parse(
