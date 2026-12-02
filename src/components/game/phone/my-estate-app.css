@@ -479,3 +479,48 @@
   color: var(--estate-muted);
   font-size: 0.66rem;
 }
+
+/* Keep the embedded phone layouts aligned with the My Estate content gutter. */
+.phone-app-body .my-estate-app .property-market-page--phone {
+  padding: 0;
+}
+
+/* Make every section reachable without relying on a hidden horizontal scrollbar. */
+@media (max-width: 420px) {
+  .my-estate-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.42rem;
+    overflow: visible;
+  }
+
+  .my-estate-tab {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 0.45rem;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .my-estate-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .my-estate-market-link {
+    min-height: 2.1rem;
+    padding-inline: 0.6rem;
+    font-size: 0.64rem;
+  }
+}
+
+/* The section provides the card surface; avoid a second card inside it. */
+.my-estate-app .property-exchange-section > .property-sale-panel {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
