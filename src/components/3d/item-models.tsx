@@ -173,6 +173,57 @@ function Shirt({ color = "#f2efe6", accent = "#2f6f4e" }: { color?: string; acce
   );
 }
 
+/** Folded long-sleeved shirt preview: same body as Shirt, with sleeves that reach the wrist. */
+function LongSleeveShirt({ color = "#b96643", accent = "#8f4a2f" }: { color?: string; accent?: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.9, 1, 0.36]} />
+        {pbr(color, 0.9)}
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.6, 0.12, 0]} rotation={[0, 0, side * -0.12]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.32, 0.95, 0.3]} />
+            {pbr(color, 0.9)}
+          </mesh>
+          <mesh position={[0, -0.47, 0]}>
+            <boxGeometry args={[0.34, 0.05, 0.32]} />
+            {pbr(accent, 0.82)}
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 1.02, 0.19]}>
+        <boxGeometry args={[0.36, 0.14, 0.04]} />
+        {pbr(accent, 0.8)}
+      </mesh>
+      <mesh position={[0, 0.015, 0]}>
+        <boxGeometry args={[0.92, 0.04, 0.38]} />
+        {pbr(accent, 0.9)}
+      </mesh>
+    </group>
+  );
+}
+
+/** Folded cloth preview for wrappers and scarves: stacked layers with a contrast stripe. */
+function ClothFold({ color, accent, long = false }: { color: string; accent: string; long?: boolean }) {
+  const w = long ? 1.1 : 0.8;
+  return (
+    <group>
+      {[0, 1, 2].map((layer) => (
+        <mesh key={layer} position={[0, 0.12 + layer * 0.2, 0]} castShadow>
+          <boxGeometry args={[w, 0.18, 0.6]} />
+          {pbr(color, 0.92)}
+        </mesh>
+      ))}
+      <mesh position={[0, 0.68, 0.31]}>
+        <boxGeometry args={[w * 0.8, 0.02, 0.02]} />
+        {pbr(accent, 0.8)}
+      </mesh>
+    </group>
+  );
+}
+
 export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   ...FOOD_MODELS,
   jollof_rice: JollofPlate,
@@ -183,4 +234,13 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   basic_outfit: Shirt,
   sokoto: () => <TrousersWorn h={1} />,
   slippers: () => <ShoesWorn h={1} />,
+  // Clothing store previews. Colours match each item's wearable colour in its migration.
+  black_tee: () => <Shirt color="#1c1c1e" accent="#2a2a2e" />,
+  city_cream_tee: () => <Shirt color="#e8e0cc" accent="#b8a98a" />,
+  indigo_adire_shirt: () => <Shirt color="#3b5bb5" accent="#e9e2d0" />,
+  terracotta_long_sleeve: () => <LongSleeveShirt color="#b96643" accent="#8f4a2f" />,
+  charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
+  cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
+  adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,
+  adire_indigo_scarf: () => <ClothFold color="#2f3f63" accent="#e9e2d0" long />,
 };
