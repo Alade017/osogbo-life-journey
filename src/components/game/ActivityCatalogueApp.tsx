@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { FootballTrainingGame } from "@/components/game/FootballTrainingGame";
+import { FootballMatchGame } from "@/components/game/FootballMatchGame";
 import {
   clearPendingMapActionKey,
   getPendingMapActionKey,
@@ -472,6 +473,11 @@ export function ActivityCatalogueApp() {
                 }
                 saving={submitting === "sports-ground-training"}
                 onComplete={() => void completeSportsTraining()}
+              />
+              <FootballMatchGame
+                locationId={sportsTraining.location_id ?? ""}
+                accountId={character?.user_id ?? null}
+                enabled={!!sportsTraining.location_id && character?.current_location_id === sportsTraining.location_id}
               />
             </article>
           )}
