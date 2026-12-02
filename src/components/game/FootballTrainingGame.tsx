@@ -105,7 +105,7 @@ export function FootballTrainingGame({
         <button
           type="button"
           className="football-training-complete"
-          disabled={saving}
+          disabled={saving || Boolean(disabledReason)}
           onClick={onComplete}
         >
           {saving ? "Recording training…" : "Complete training"}
