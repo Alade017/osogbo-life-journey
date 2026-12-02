@@ -354,11 +354,7 @@ function JobBoardPage({
     <div className="jobs-page">
       <header className="jobs-heading">
         <div>
-          <p className="jobs-eyebrow">MAKE YOUR MOVE</p>
-          <h1>Find your next shift</h1>
-          <p className="jobs-intro">
-            Build your career, earn a little extra, and make Osogbo yours.
-          </p>
+          <h1>Find a job</h1>
         </div>
         <div className="jobs-location">
           <MapPin size={15} />
@@ -618,8 +614,7 @@ function JobBoardPage({
       <section className="jobs-listing">
         <div className="jobs-listing-heading">
           <div>
-            <h2>Opportunities around you</h2>
-            <p>Good work is closer than you think.</p>
+            <h2>Available jobs</h2>
           </div>
           <span>
             {filteredJobs.length} {filteredJobs.length === 1 ? "role" : "roles"}
