@@ -3,7 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatNaira, q, rpc } from "@/lib/game";
 import { STALL_CATEGORY_OPTIONS, type StallCategory } from "@/lib/market-stall-service";
-import { TRAVEL_MODES, TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
+import {
+  allowedTravelModes,
+  TRAVEL_MODES,
+  TRAVEL_MODE_DETAILS,
+  type TravelMode,
+} from "@/lib/transport-service";
+import { useOwnsCar } from "@/hooks/use-owns-car";
 import { getMyStallOverview } from "@/lib/stall-supply-service";
 import {
   BULK_MAXIMUM,
@@ -47,6 +53,8 @@ export function StallSupplyPanel() {
   const client = useQueryClient();
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [travelMode, setTravelMode] = useState<TravelMode>("danfo");
+  const { data: character } = useQuery(q.character());
+  const { data: ownsCar = false } = useOwnsCar(character?.id);
   const overview = useQuery({
     queryKey: overviewKey,
     queryFn: getMyStallOverview,
@@ -134,7 +142,7 @@ export function StallSupplyPanel() {
           value={travelMode}
           onChange={(event) => setTravelMode(event.target.value as TravelMode)}
         >
-          {TRAVEL_MODES.map((mode) => (
+          {allowedTravelModes(TRAVEL_MODES, ownsCar).map((mode) => (
             <option key={mode} value={mode}>
               {TRAVEL_MODE_DETAILS[mode].label}
             </option>
