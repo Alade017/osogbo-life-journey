@@ -33,8 +33,8 @@ vi.mock("@/components/game/phone/CameraApp", () => ({
 vi.mock("@/components/game/phone/CityServicesApp", () => ({
   default: () => <div>City Services content</div>,
 }));
-vi.mock("@/components/game/phone/PropertyExchangeApp", () => ({
-  default: () => <div>Property Exchange content</div>,
+vi.mock("@/components/game/phone/MyEstateApp", () => ({
+  default: () => <div>My Estate content</div>,
 }));
 vi.mock("@/components/game/phone/PhoneMapApp", () => ({
   PhoneMapApp: () => (
@@ -105,7 +105,7 @@ it("groups launcher apps into pages of sixteen and includes optional Shortcuts",
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
 
   const pages = document.querySelectorAll(".phone-app-grid");
-  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 14]);
+  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 11]);
   expect(pages[0]?.querySelector('[aria-label="Open Shortcuts"]')).not.toBeNull();
   expect(screen.getAllByRole("button", { name: /Go to app page/ })).toHaveLength(pages.length);
   expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
@@ -154,7 +154,7 @@ it("repaginates and returns to the front when the launcher switches to compact m
         pages.querySelectorAll(".phone-app-grid"),
         (page) => page.querySelectorAll(".phone-app").length,
       ),
-    ).toEqual([9, 9, 9, 2]);
+    ).toEqual([9, 9, 8]);
     expect(pages.scrollLeft).toBe(0);
     expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
       "aria-current",
@@ -276,8 +276,8 @@ it("opens the replacement City Services and My Estate apps from the launcher", a
   fireEvent.click(screen.getByRole("button", { name: "Open City Services" }));
   expect(await screen.findByText("City Services content")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Back to apps" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open Property Exchange" }));
-  expect(await screen.findByText("Property Exchange content")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Open My Estate" }));
+  expect(await screen.findByText("My Estate content")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open Activities" })).toBeNull();
 });
 
