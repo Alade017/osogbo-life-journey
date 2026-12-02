@@ -96,7 +96,11 @@ describe("FootballMatch", () => {
   it("continues a tied match into sudden death until a complete pair breaks the tie", () => {
     const match = setup();
     for (let index = 0; index < 10; index += 1) playTurn(match, "left", "left");
-    expect(match.view()).toMatchObject({ status: "IN_PROGRESS", suddenDeath: true, turn: 10 });
+    expect(match.view()).toMatchObject({
+      status: "IN_PROGRESS",
+      suddenDeath: true,
+      turn: 10,
+    });
     playTurn(match, "left", "right");
     playTurn(match, "left", "left");
     expect(match.view()).toMatchObject({
@@ -111,7 +115,9 @@ describe("FootballMatch", () => {
   it("allows only an existing player to reconnect", () => {
     const match = setup();
     match.disconnect("bob");
-    expect(match.view().players.find((player) => player.playerId === "bob")?.connected).toBe(false);
+    expect(
+      match.view().players.find((player) => player.playerId === "bob")?.connected,
+    ).toBe(false);
     expect(match.choose("bob", "left")).toEqual({
       ok: false,
       error: "PLAYER_DISCONNECTED",
