@@ -37,9 +37,8 @@ type Props = {
 };
 
 /**
- * The Whot stake table. It is laid out as a card table: the opponent's fan across the top, the
- * piles in the felt centre, a turn banner, and the player's own hand fanned along the bottom.
- * Solo play has no table at all, so this layout is not shared with it.
+ * Multiplayer Whot uses the same felt, card sizing, turn hierarchy and phone-width rules as solo
+ * Whot. Its opponent state and actions remain server-backed, while the solo game remains local.
  */
 export function WhotTableView({
   tableId,
