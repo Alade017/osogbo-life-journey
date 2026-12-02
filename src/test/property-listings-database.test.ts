@@ -75,7 +75,7 @@ describe("player listings for owned homes", () => {
       create table public.player_houses(id uuid primary key, player_id uuid, house_type_id text,
         status text, player_property_id uuid);
       create table public.player_homes(id uuid primary key default gen_random_uuid(),
-        character_id uuid, user_id uuid, house_type_id text);
+        character_id uuid unique, user_id uuid, house_type_id text);
       create function public._activate_property_home(p_property_id uuid)
       returns void language plpgsql as $activate$
       declare tenancy public.player_properties%rowtype; house_type text; room_id uuid;
@@ -205,6 +205,12 @@ describe("player listings for owned homes", () => {
     );
     expect(homes.rows.find((home) => home.id === P_HOMED)?.is_home).toBe(true);
     expect(homes.rows.find((home) => home.id === P_SELL_3)?.is_home).toBe(false);
+    const selectedLegacyHome = await db.query<{ house_type_id: string }>(
+      "select house_type_id from public.player_homes where character_id = $1",
+      [HOMED],
+    );
+    expect(selectedLegacyHome.rows).toHaveLength(1);
+    expect(selectedLegacyHome.rows[0]?.house_type_id).toBe(HOUSE_TYPE);
     const secondInterior = await db.query<{ player_id: string; status: string }>(
       "select player_id, status from public.player_houses where id = $1",
       [HOUSE_SECOND],
