@@ -369,13 +369,13 @@
   width: 100%;
 }
 
-.phone-screen [data-radix-dialog-overlay] {
+.phone-screen > [data-state="open"].fixed.inset-0 {
   position: absolute !important;
   inset: 0 !important;
   z-index: 70 !important;
 }
 
-.phone-screen [data-radix-dialog-content].lb-results {
+.phone-screen [data-state="open"].lb-results {
   position: absolute !important;
   left: 50% !important;
   top: 50% !important;
