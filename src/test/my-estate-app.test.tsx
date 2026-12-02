@@ -6,7 +6,9 @@ vi.mock("@/components/game/phone/NestaApp", () => ({
   NestaApp: ({ onOpenApp }: { onOpenApp: (app: string) => void }) => (
     <div>
       <p>Home section fixture</p>
-      <button type="button" onClick={() => onOpenApp("Find homes")}>Browse homes</button>
+      <button type="button" onClick={() => onOpenApp("Find homes")}>
+        Browse homes
+      </button>
     </div>
   ),
 }));
@@ -21,7 +23,11 @@ it("switches between My Estate sections and keeps official home acquisition sepa
   const onOpenApp = vi.fn();
   render(<MyEstateApp onOpenApp={onOpenApp} />);
 
-  expect(screen.getByText("Your property hub. Choose an area to manage your living situation, assets or trades.")).toBeVisible();
+  expect(
+    screen.getByText(
+      "Your property hub. Choose an area to manage your living situation, assets or trades.",
+    ),
+  ).toBeVisible();
 
   const navigation = screen.getByRole("navigation", { name: "My Estate sections" });
   fireEvent.click(within(navigation).getByRole("button", { name: /My Home/ }));
