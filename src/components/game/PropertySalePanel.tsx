@@ -50,7 +50,9 @@ export function PropertySalePanel() {
       {quotes.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load your sellable assets.</p>
-          <button type="button" onClick={() => void quotes.refetch()}>Try again</button>
+          <button type="button" onClick={() => void quotes.refetch()}>
+            Try again
+          </button>
         </div>
       ) : null}
       {!quotes.isPending && !quotes.isError && sellable.length === 0 ? (
@@ -74,7 +76,9 @@ export function PropertySalePanel() {
                     disabled={sale.isPending}
                     onClick={() => sale.mutate(quote)}
                   >
-                    {sale.isPending ? "Selling…" : `Confirm for ${formatNaira(quote.amountMinor)}`}
+                    {sale.isPending
+                      ? "Selling…"
+                      : `Confirm for ${formatNaira(quote.amountMinor)}`}
                   </button>
                   <button
                     type="button"
