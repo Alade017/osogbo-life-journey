@@ -775,7 +775,7 @@ export function PhoneLauncher({
           </span>
         </div>
 
-        <Toaster position="top-center" className="phone-toast-surface" />
+        <Toaster position="top-center" className="toaster group phone-toast-surface" />
 
         {/* Launcher Home Grid: visible when no app is active */}
         <div
