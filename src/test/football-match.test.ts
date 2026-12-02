@@ -112,7 +112,13 @@ describe("FootballMatch", () => {
     const match = setup();
     match.disconnect("bob");
     expect(match.view().players.find((player) => player.playerId === "bob")?.connected).toBe(false);
+    expect(match.choose("bob", "left")).toEqual({
+      ok: false,
+      error: "PLAYER_DISCONNECTED",
+    });
     expect(match.reconnect("bob").ok).toBe(true);
+    expect(match.choose("alice", "left").ok).toBe(true);
+    expect(match.choose("bob", "right").ok).toBe(true);
     expect(match.reconnect("outsider")).toEqual({ ok: false, error: "NOT_A_PLAYER" });
   });
 
