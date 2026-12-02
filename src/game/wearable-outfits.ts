@@ -14,8 +14,8 @@ export type WearableEquipment = {
     effects?: unknown;
   } | null;
 };
-export type TopCut = "tee" | "long-sleeve" | "polo";
-const TOP_CUTS: readonly TopCut[] = ["tee", "long-sleeve", "polo"];
+export type TopCut = "tee" | "long-sleeve" | "polo" | "denim";
+const TOP_CUTS: readonly TopCut[] = ["tee", "long-sleeve", "polo", "denim"];
 /** Unknown or missing cut values fall back to the plain tee. */
 export function parseTopCut(value: unknown): TopCut {
   return TOP_CUTS.find((cut) => cut === value) ?? "tee";

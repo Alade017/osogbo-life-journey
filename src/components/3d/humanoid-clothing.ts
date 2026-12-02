@@ -16,13 +16,32 @@ const GARMENT_FIT = {
   collar: 0.814,
   collarSlope: 0.08,
   shoeTop: 0.067,
-  sleeves: { tee: 0.657, polo: 0.657, "long-sleeve": 0.482 },
+  sleeves: { tee: 0.657, polo: 0.657, "long-sleeve": 0.482, denim: 0.482 },
   clearance: { top: 0.012, bottom: 0.009, shoes: 0.006, trim: 0.017 },
   /** Polo placket: a narrow strip down the front of the torso, from the collar to the chest. */
   placket: { halfWidth: 0.022, bottom: 0.655 },
   /** Polo collar: a band that sits just above the neckline of the shirt. */
   collarBand: { below: 0.03, above: 0.014 },
+  /** Denim jacket: the front is open between two panels, with a stitched edge on each side. */
+  opening: { halfWidth: 0.05, edge: 0.012 },
 } as const;
+
+/** Cuts with a deeper-shade trim group: polo (collar and placket) and denim (collar and edges). */
+function hasTrim(cut: TopCut): boolean {
+  return cut === "polo" || cut === "denim";
+}
+
+/** Front centre of the torso that an open jacket leaves uncovered. */
+function inFrontOpening(x: number, y: number, z: number, cut: TopCut, arm: boolean): boolean {
+  return (
+    cut === "denim" &&
+    !arm &&
+    z > 0 &&
+    Math.abs(x) < GARMENT_FIT.opening.halfWidth + GARMENT_FIT.opening.edge &&
+    y >= GARMENT_FIT.waist &&
+    y <= collarBoundary(x)
+  );
+}
 
 function shirtLowerBoundary(arm: boolean, cut: TopCut): number {
   return arm ? GARMENT_FIT.sleeves[cut] : GARMENT_FIT.waist;
@@ -80,7 +99,7 @@ export function createFittedClothing(
       skin = source.getAttribute("skinIndex"),
       weights = source.getAttribute("skinWeight");
     // Polo adds a fourth group for its trim (collar and placket); other cuts keep three.
-    const groups: Vertex[][] = cut === "polo" ? [[], [], [], []] : [[], [], []];
+    const groups: Vertex[][] = hasTrim(cut) ? [[], [], [], []] : [[], [], []];
 
     const vertex = (i: number): Vertex => {
       const bones = new Map<number, number>();
@@ -116,10 +135,19 @@ export function createFittedClothing(
       const arm = armWeight > ARM_WEIGHT_THRESHOLD;
       let shirt = clip(tri, (v) => v.p[1]! - shirtLowerBoundary(arm, cut));
       shirt = clip(shirt, (v) => collarBoundary(v.p[0]!) - v.p[1]!);
-      add(shirt, 0);
-      if (cut === "polo" && !arm) {
+      const centroidZ = (tri[0]!.p[2]! + tri[1]!.p[2]! + tri[2]!.p[2]!) / 3;
+      if (cut === "denim" && !arm && centroidZ > 0) {
+        // Open front: the shirt keeps the sides, and the stitched edges become trim.
+        const { halfWidth: h, edge } = GARMENT_FIT.opening;
+        const o = h + edge;
+        add(clip(shirt, (v) => v.p[0]! - o), 0);
+        add(clip(shirt, (v) => -o - v.p[0]!), 0);
+        add(clip(clip(shirt, (v) => v.p[0]! - h), (v) => o - v.p[0]!), 3);
+        add(clip(clip(shirt, (v) => -v.p[0]! - h), (v) => o + v.p[0]!), 3);
+      } else add(shirt, 0);
+      if (hasTrim(cut) && !arm) {
         const frontFacing = tri.every((v) => v.n[2]! > 0.2);
-        if (frontFacing) {
+        if (cut === "polo" && frontFacing) {
           const h = GARMENT_FIT.placket.halfWidth;
           const plackets = clip(
             clip(
@@ -212,7 +240,7 @@ export function createFittedClothing(
         map: i === 0 && patterned ? adireTexture() : null,
       }),
   );
-  if (cut === "polo") {
+  if (hasTrim(cut)) {
     // Trim is a deeper shade of the shirt, so the collar and placket read as separate fabric.
     materials.push(
       new MeshStandardMaterial({ color: new Color(colors[0]).multiplyScalar(0.78), roughness: 0.96, side: 2 }),
@@ -248,7 +276,9 @@ export function createVisibleSkin(body: SkinnedMesh, cut: TopCut = "tee") {
       const arm = armWeight > ARM_WEIGHT_THRESHOLD;
       const covered = [i, i + 1, i + 2].every((v) => {
         const y = p.getY(v),
-          x = p.getX(v);
+          x = p.getX(v),
+          z = p.getZ(v);
+        if (inFrontOpening(x, y, z, cut, arm)) return false;
         return (
           (!arm && y <= GARMENT_FIT.waist) ||
           (y >= shirtLowerBoundary(arm, cut) && y <= collarBoundary(x))
