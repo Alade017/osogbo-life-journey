@@ -87,7 +87,11 @@ export class FootballMatch {
     if (existing) return { ok: false, error: "ALREADY_JOINED" };
     if (this.status !== "WAITING") return { ok: false, error: "ALREADY_STARTED" };
     if (this.players.length >= 2) return { ok: false, error: "ROOM_FULL" };
-    this.players.push({ playerId, name: name.slice(0, 24), connected: true });
+    this.players.push({
+      playerId,
+      name: name.slice(0, 24),
+      connected: true,
+    });
     this.goals[playerId] = 0;
     if (this.players.length === 2) this.status = "IN_PROGRESS";
     return { ok: true, view: this.view() };
@@ -127,11 +131,16 @@ export class FootballMatch {
       return { ok: false, error: "INVALID_LANE" };
     const shooter = this.players[this.turn % 2];
     const keeper = this.players[(this.turn + 1) % 2];
-    if (playerId !== shooter?.playerId && playerId !== keeper?.playerId)
+    if (playerId !== shooter?.playerId && playerId !== keeper?.playerId) {
       return { ok: false, error: "NOT_A_PLAYER" };
+    }
     const player = this.players.find((item) => item.playerId === playerId);
-    if (!player?.connected) return { ok: false, error: "PLAYER_DISCONNECTED" };
-    if (this.choices.has(playerId)) return { ok: false, error: "ALREADY_CHOSE" };
+    if (!player?.connected) {
+      return { ok: false, error: "PLAYER_DISCONNECTED" };
+    }
+    if (this.choices.has(playerId)) {
+      return { ok: false, error: "ALREADY_CHOSE" };
+    }
     this.choices.set(playerId, lane as FootballLane);
 
     if (this.choices.size === 2 && shooter && keeper) {
