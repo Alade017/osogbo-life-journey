@@ -1,9 +1,11 @@
 import housing from "@/data/housing.json";
+import { residentialGarageLayout } from "./garage-layout";
+import { RESIDENTIAL_BOUNDS } from "./residential-compound-bounds";
 
 /** Local presentation footprint; never used for tenancy, map positions or ownership. */
 export const RESIDENTIAL_COMPOUND = {
-  width: 20,
-  depth: 20,
+  width: RESIDENTIAL_BOUNDS.width,
+  depth: RESIDENTIAL_BOUNDS.depth,
   cameraWidth: 23,
   cameraDepth: 23,
   privateFronts: [
@@ -11,8 +13,8 @@ export const RESIDENTIAL_COMPOUND = {
     { x: 7, z: 0, rotation: -Math.PI / 2 },
   ],
 } as const;
-/** The owner's garage, beside the home at the back left. Opens toward the courtyard; the car sits along x. */
-export const RESIDENTIAL_GARAGE = { x: -7, z: -8, width: 5, depth: 2.6, height: 2.6 } as const;
+/** The owner's garage, sized from the car models and placed beside the home at the back left. */
+export const RESIDENTIAL_GARAGE = residentialGarageLayout();
 export const COMPOUND_FEATURES = [
   {
     id: "courtyard",

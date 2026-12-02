@@ -519,8 +519,17 @@ globalThis.FileReader ??= class {
 
 mkdirSync(outDir, { recursive: true });
 const exporter = new GLTFExporter();
+// Measured sizes for each model, so the garage is sized from the real cars rather than typed-in numbers.
+const dimensions = {};
 for (const [id, spec] of Object.entries({ ...vehicles, ...transport })) {
   const scene = build(id, spec);
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  dimensions[id] = {
+    length: round3(size.z),
+    width: round3(size.x),
+    height: round3(size.y),
+  };
   await new Promise((resolveExport, rejectExport) => {
     exporter.parse(
       scene,
@@ -533,4 +542,14 @@ for (const [id, spec] of Object.entries({ ...vehicles, ...transport })) {
       { binary: true },
     );
   });
+}
+
+writeFileSync(
+  resolve(root, "src/data/showroom-vehicle-dimensions.json"),
+  `${JSON.stringify(dimensions, null, 2)}\n`,
+);
+console.log("wrote showroom-vehicle-dimensions.json");
+
+function round3(value) {
+  return Math.round(value * 1000) / 1000;
 }

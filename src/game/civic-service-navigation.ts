@@ -35,7 +35,8 @@ export function civicServiceNavigation(fixtures: readonly VenueFixture[]) {
     if (
       Math.abs(x) >= BOUNDS.halfWidth - PLAYER_CLEARANCE ||
       Math.abs(z) >= BOUNDS.halfDepth - PLAYER_CLEARANCE
-    ) return false;
+    )
+      return false;
 
     const verticalPartition =
       Math.abs(x - 0.8) <= 0.06 + PLAYER_CLEARANCE &&

@@ -45,15 +45,11 @@ export function retailNavigation(fixtures: readonly VenueFixture[]) {
         Math.abs(z - item.z) > item.depth / 2 + PLAYER_CLEARANCE,
     );
 
-  const route = (from: WalkPoint, to: WalkPoint) =>
-    findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
 
   function nearest(point: WalkPoint): WalkPoint | null {
     if (!point.every(Number.isFinite)) return null;
-    const snapped: WalkPoint = [
-      Math.round(point[0] * 2) / 2,
-      Math.round(point[1] * 2) / 2,
-    ];
+    const snapped: WalkPoint = [Math.round(point[0] * 2) / 2, Math.round(point[1] * 2) / 2];
     if (canWalk(snapped)) return snapped;
 
     for (let radius = 0.5; radius <= 3; radius += 0.5) {

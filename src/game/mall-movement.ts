@@ -97,8 +97,7 @@ export function isSegmentWalkable(from: WalkPoint, to: WalkPoint): boolean {
 }
 
 export type MallMoveResult =
-  | { ok: true; allowance: number }
-  | { ok: false; reason: "blocked" | "speed" };
+  { ok: true; allowance: number } | { ok: false; reason: "blocked" | "speed" };
 
 /**
  * Checks one reported move. The allowance grows with time up to the burst limit and is spent

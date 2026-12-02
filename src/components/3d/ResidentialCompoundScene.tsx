@@ -24,7 +24,11 @@ function Frontage({ floors = 1, personal = false }: { floors?: number; personal?
   return (
     <group>
       <Block at={[0, 0.12, 0]} size={[6.2, 0.24, 4.2]} tone="concrete" />
-      <Block at={[0, height / 2 + 0.24, 0]} size={[6, height, 4]} />
+      <Block
+        at={[0, height / 2 + 0.24, 0]}
+        size={[6, height, 4]}
+        tone={personal ? "homeGreen" : "wall"}
+      />
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 1.55, height + 0.65, 0]} rotation={[0, 0, side * -0.2]}>
           <Block at={[0, 0, 0]} size={[3.3, 0.14, 4.5]} tone="roof" />
@@ -104,18 +108,34 @@ function ParkedCar({ modelId }: { modelId: string }) {
   );
 }
 
-/** Walls and roof on three sides; the front stays open so the car is visible from the courtyard. */
+/**
+ * Open-sided carport after the reference: slim dark posts, a flat frame with a light panel roof,
+ * tiled paving and glass at the back. Sized from the car models, so the car is never scaled.
+ */
 function Garage({ carId }: { carId: string | null }) {
   const { width, depth, height } = RESIDENTIAL_GARAGE;
-  const wall = 0.15;
+  const post = 0.08;
+  const paving = 0.06;
+  const glassHeight = 1.1;
+  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [sx, sz] as const));
   return (
     <group>
-      <Block at={[0, 0.05, 0]} size={[width, 0.1, depth]} tone="concrete" />
-      <Block at={[0, height / 2, -depth / 2 + wall / 2]} size={[width, height, wall]} />
-      <Block at={[-width / 2 + wall / 2, height / 2, 0]} size={[wall, height, depth]} />
-      <Block at={[width / 2 - wall / 2, height / 2, 0]} size={[wall, height, depth]} />
-      <Block at={[0, height + wall / 2, 0]} size={[width, wall, depth]} tone="roof" />
-      <Block at={[0, height - 0.2, depth / 2 - wall / 2]} size={[width, 0.4, wall]} />
+      <Block at={[0, paving / 2, 0]} size={[width + 0.3, paving, depth + 0.3]} tone="paving" />
+      {corners.map(([sx, sz]) => (
+        <Block
+          key={sx + ":" + sz}
+          at={[(sx * (width - post)) / 2, height / 2, (sz * (depth - post)) / 2]}
+          size={[post, height, post]}
+          tone="garageFrame"
+        />
+      ))}
+      <Block at={[0, height, 0]} size={[width, 0.06, depth]} tone="garageFrame" />
+      <Block at={[0, height + 0.05, 0]} size={[width - 0.1, 0.03, depth - 0.1]} tone="glassPanel" />
+      <Block
+        at={[0, glassHeight / 2 + paving, -(depth - post) / 2]}
+        size={[width - post, glassHeight, 0.03]}
+        tone="glassPanel"
+      />
       {carId && (
         <Suspense fallback={null}>
           <ParkedCar modelId={carId} />

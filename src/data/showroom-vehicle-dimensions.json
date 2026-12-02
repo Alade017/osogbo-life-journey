@@ -1,0 +1,112 @@
+{
+  "civic-1998": {
+    "length": 4.12,
+    "width": 2.06,
+    "height": 1.48
+  },
+  "corolla-2000": {
+    "length": 4.72,
+    "width": 2.16,
+    "height": 1.45
+  },
+  "accord-2005": {
+    "length": 4.72,
+    "width": 2.16,
+    "height": 1.45
+  },
+  "camry-2008": {
+    "length": 4.72,
+    "width": 2.16,
+    "height": 1.45
+  },
+  "c300-2014": {
+    "length": 4.72,
+    "width": 2.16,
+    "height": 1.45
+  },
+  "rx350-2015": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "ivm-g5-2021": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "prado-2024": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "yaris-2007": {
+    "length": 4.12,
+    "width": 2.06,
+    "height": 1.48
+  },
+  "rav4-2014": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "highlander-2018": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "hilux-2022": {
+    "length": 5.42,
+    "width": 2.26,
+    "height": 1.8
+  },
+  "range-rover-2025": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "g63-2025": {
+    "length": 4.82,
+    "width": 2.26,
+    "height": 1.78
+  },
+  "911-gt3-2025": {
+    "length": 4.67,
+    "width": 2.36,
+    "height": 1.18
+  },
+  "urus-se-2026": {
+    "length": 5.22,
+    "width": 2.38,
+    "height": 1.65
+  },
+  "temerario-2026": {
+    "length": 4.67,
+    "width": 2.36,
+    "height": 1.18
+  },
+  "296-gtb-2026": {
+    "length": 4.67,
+    "width": 2.36,
+    "height": 1.18
+  },
+  "purosangue-2026": {
+    "length": 5.12,
+    "width": 2.36,
+    "height": 1.5
+  },
+  "revuelto-2026": {
+    "length": 4.67,
+    "width": 2.36,
+    "height": 1.18
+  },
+  "keke": {
+    "length": 2.68,
+    "width": 1.38,
+    "height": 1.53
+  },
+  "okada": {
+    "length": 2.2,
+    "width": 0.7,
+    "height": 1.075
+  }
+}
