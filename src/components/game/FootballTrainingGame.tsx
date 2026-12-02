@@ -7,7 +7,7 @@ const SHOT_COUNT = 5;
 const GOALS_TO_PASS = 3;
 
 function createKeeperSequence(): ShotLane[] {
-  return Array.from({ length: SHOT_COUNT }, () => LANES[Math.floor(Math.random() * LANES.length)]!);
+  return Array.from({ length: SHOT_COUNT }, () => LANES[Math.floor(Math.random() * LANES.length)] ?? "centre");
 }
 
 export function FootballTrainingGame({
