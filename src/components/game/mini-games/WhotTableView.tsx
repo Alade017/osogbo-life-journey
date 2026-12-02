@@ -8,6 +8,7 @@ import { canPlayCard, SHAPES, WHOT_RANK, type Card, type Shape } from "@/lib/min
 import { fetchWhotView, sendWhotAction, whotMessage } from "@/lib/mini-games/whot-table-client";
 import { CardBack, CardFace, ShapeGlyph } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
+import { WhotShuffle } from "@/components/game/mini-games/WhotShuffle";
 import "@/components/game/mini-games/whot-table.css";
 
 const REFRESH_MS = 2_500;
@@ -64,12 +65,22 @@ export function WhotTableView({
   // Narrowed to the started game; null while the table waits for its second player.
   const live = data && data.started ? data : null;
   const startRequested = useRef(false);
+  const hasShownDeal = useRef(false);
+  const [shuffling, setShuffling] = useState(false);
   const [choosing, setChoosing] = useState<Card | null>(null);
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     setOverlayRoot(document.querySelector<HTMLElement>(".phone-screen") ?? document.body);
   }, []);
+
+  useEffect(() => {
+    if (!live || hasShownDeal.current) return;
+    hasShownDeal.current = true;
+    setShuffling(true);
+    const timer = window.setTimeout(() => setShuffling(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, [live]);
 
   // Either seated player may trigger the start; the server starts the game once, so repeats are safe.
   const startNeeded = seated && table.status === "playing" && data !== null && live === null;
@@ -116,6 +127,13 @@ export function WhotTableView({
     );
   }
 
+  if (live && shuffling) {
+    return (
+      <section className="wt-table" aria-label="Whot">
+        <WhotShuffle message="Shuffling and dealing your cards…" />
+      </section>
+    );
+  }
   const finished = table.status === "finished" || table.status === "cancelled";
   const won = table.status === "finished" && table.winner_character_id === characterId;
   const payout = table.pot - Math.floor((table.pot * table.fee_percent) / 100);
@@ -185,7 +203,20 @@ export function WhotTableView({
 
       <div className="wt-felt">
         <div className="wt-pile">
-          <CardBack />
+          <button
+            type="button"
+            className={"wt-draw-deck " + (myTurn && playable.length === 0 ? "is-needed" : "")}
+            onClick={() => draw.mutate()}
+            disabled={!myTurn || playable.length > 0 || busy || !live}
+            aria-label={
+              myTurn && playable.length === 0
+                ? `Pick ${live?.pending_draw || 1} card${(live?.pending_draw || 1) > 1 ? "s" : ""} from the deck`
+                : `Draw pile, ${live?.stock_count ?? 0} cards remaining`
+            }
+          >
+            <CardBack />
+            {myTurn && playable.length === 0 && <span>Tap to draw</span>}
+          </button>
           <small>{live ? `${live.stock_count} to draw` : "—"}</small>
         </div>
         <div className="wt-centre">
@@ -275,11 +306,6 @@ export function WhotTableView({
         )}
 
       <div className="wt-actions">
-        {myTurn && playable.length === 0 && live && (
-          <Button onClick={() => draw.mutate()} disabled={busy}>
-            {live.pending_draw > 0 ? `Draw ${live.pending_draw}` : "Draw a card"}
-          </Button>
-        )}
         {canClaim && (
           <Button onClick={onClaim} disabled={claimPending}>
             Claim the pot (opponent away 2+ minutes)
