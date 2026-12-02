@@ -398,12 +398,40 @@ function pickupBed(d, color) {
   return group;
 }
 
+/** Door mirrors on a short stalk at the base of the windscreen, one on each side. */
+function sideMirrors(d, color) {
+  const group = new THREE.Group();
+  const body = paint(color);
+  const z = d.windscreen * d.L - 0.08;
+  const y = d.belt + 0.07;
+  for (const side of [-1, 1]) {
+    const x = side * (d.W / 2 + 0.1);
+    group.add(
+      mesh(
+        `mirror-stalk-${side < 0 ? "left" : "right"}`,
+        new THREE.BoxGeometry(0.1, 0.03, 0.03),
+        shared.trim,
+        [x - side * 0.04, y - 0.02, z],
+      ),
+    );
+    group.add(
+      mesh(`mirror-${side < 0 ? "left" : "right"}`, new THREE.BoxGeometry(0.16, 0.13, 0.22), body, [
+        x,
+        y,
+        z,
+      ]),
+    );
+  }
+  return group;
+}
+
 function carFromType(spec, color) {
   const d = types[spec.type];
   const car = new THREE.Group();
   car.name = spec.type;
   car.add(carBody(spec, d, color));
   if (spec.type === "pickup") car.add(pickupBed(d, color));
+  car.add(sideMirrors(d, color));
   for (const w of fourWheels(spec, d)) car.add(w);
   return car;
 }
