@@ -80,6 +80,14 @@ export function PropertyMarketPanel() {
   const unlisted = listable.filter(
     (quote) => !mine.some((listing) => listing.playerPropertyId === quote.playerPropertyId),
   );
+  const emptyMarket =
+    !market.isPending &&
+    !quotes.isPending &&
+    !market.isError &&
+    !quotes.isError &&
+    forSale.length === 0 &&
+    mine.length === 0 &&
+    unlisted.length === 0;
 
   return (
     <section className="property-sale-panel" aria-labelledby="property-market-heading">
@@ -224,9 +232,9 @@ export function PropertyMarketPanel() {
         </>
       )}
 
-      {!market.isPending && !quotes.isPending && !market.isError && !quotes.isError && forSale.length === 0 && mine.length === 0 && unlisted.length === 0 && (
+      {emptyMarket ? (
         <p className="property-sale-note">No homes are listed for sale right now.</p>
-      )}
+      ) : null}
     </section>
   );
 }
