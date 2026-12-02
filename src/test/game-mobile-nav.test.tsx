@@ -58,11 +58,12 @@ it.each([["Map", "/map"]])(
   },
 );
 
-it("keeps Jobs and Career accessible from the phone without a bottom-navigation shortcut", () => {
+it("shows Activities in the bottom navigation instead of Jobs and Career", () => {
   render(<GameMobileNav onNavigate={vi.fn()} />);
   expect(screen.queryByRole("link", { name: "Career Life" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Map" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Activities" })).toHaveAttribute("href", "/activities");
 });
 
 it("keeps the phone launcher in the same navigation landmark", () => {
@@ -74,7 +75,7 @@ it("keeps the phone launcher in the same navigation landmark", () => {
   expect(screen.getByRole("navigation", { name: "Game navigation" })).toContainElement(
     screen.getByRole("button", { name: "Phone" }),
   );
-  expect(screen.getAllByRole("link")).toHaveLength(2);
+  expect(screen.getAllByRole("link")).toHaveLength(3);
 });
 
 it("removes the background dock from keyboard navigation while its modal copy is active", () => {
