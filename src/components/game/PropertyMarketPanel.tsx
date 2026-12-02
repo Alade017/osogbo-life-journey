@@ -21,8 +21,14 @@ export function PropertyMarketPanel() {
   const [askingNaira, setAskingNaira] = useState("");
   const buyRequestIds = useRef(new Map<string, string>());
 
-  const market = useQuery({ queryKey: ["property-market"], queryFn: fetchPropertyMarket });
-  const quotes = useQuery({ queryKey: ["property-sale-quotes"], queryFn: fetchPropertySaleQuotes });
+  const market = useQuery({
+    queryKey: ["property-market"],
+    queryFn: fetchPropertyMarket,
+  });
+  const quotes = useQuery({
+    queryKey: ["property-sale-quotes"],
+    queryFn: fetchPropertySaleQuotes,
+  });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["property-market"] });
@@ -53,7 +59,8 @@ export function PropertyMarketPanel() {
 
   const buy = useMutation({
     mutationFn: (listing: PropertyMarketListing) => {
-      const requestId = buyRequestIds.current.get(listing.listingId) ?? crypto.randomUUID();
+      const requestId =
+        buyRequestIds.current.get(listing.listingId) ?? crypto.randomUUID();
       buyRequestIds.current.set(listing.listingId, requestId);
       return buyPropertyListing(listing.listingId, requestId);
     },
@@ -78,14 +85,22 @@ export function PropertyMarketPanel() {
     <section className="property-sale-panel" aria-labelledby="property-market-heading">
       <h2 id="property-market-heading">Homes for sale</h2>
 
-      {market.isPending ? <p className="property-sale-note" role="status">Loading listings…</p> : null}
+      {market.isPending ? (
+        <p className="property-sale-note" role="status">
+          Loading listings…
+        </p>
+      ) : null}
       {market.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load the property market.</p>
           <button type="button" onClick={() => void market.refetch()}>Try again</button>
         </div>
       ) : null}
-      {quotes.isPending ? <p className="property-sale-note" role="status">Loading your properties…</p> : null}
+      {quotes.isPending ? (
+        <p className="property-sale-note" role="status">
+          Loading your properties…
+        </p>
+      ) : null}
       {quotes.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load your properties for listing.</p>
