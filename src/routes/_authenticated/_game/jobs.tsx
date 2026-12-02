@@ -187,6 +187,7 @@ function JobBoardPage({
   const [category, setCategory] = useState("all");
   const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
   const [applicationJobId, setApplicationJobId] = useState<string | null>(null);
+  const [applicationComplete, setApplicationComplete] = useState(false);
   const { data: c } = useQuery(q.character());
   const {
     data: jobs,
@@ -207,7 +208,7 @@ function JobBoardPage({
   });
   const select = useGameAction(rpc.selectJob, {
     onSuccess: () => {
-      setApplicationJobId(null);
+      setApplicationComplete(true);
       toast.success("You got the job!");
     },
   });
@@ -384,30 +385,47 @@ function JobBoardPage({
           </DialogHeader>
           {applicationJob && (
             <div className="career-application-review">
-              <span className="career-application-step">STEP 1 OF 2 · REVIEW</span>
-              <h3>{applicationJob.name}</h3>
-              <p>{applicationWorkplace?.name ?? "City-wide role"} · {resolveJobCategory(applicationJob.category, applicationJob.slug, applicationJob.name)}</p>
-              <dl>
-                <div><dt>Pay</dt><dd>{formatNaira(applicationJob.salary)} per shift</dd></div>
-                <div><dt>Shift duration</dt><dd>{applicationJob.duration_minutes} minutes</dd></div>
-                <div><dt>Energy required</dt><dd>{applicationJob.energy_cost}</dd></div>
-                <div><dt>Work hours</dt><dd>{applicationJob.shift_start_hour}:00–{applicationJob.shift_end_hour}:00</dd></div>
-              </dl>
-              <p className="career-application-note">
-                Switching roles changes your active job. Your recorded work and payment history is retained.
-              </p>
+              {applicationComplete ? (
+                <div className="career-application-success" role="status">
+                  <span aria-hidden="true">✓</span>
+                  <strong>Application successful!</strong>
+                  <p>You are now employed as {applicationJob.name}.</p>
+                  <p>{formatNaira(applicationJob.salary)} per shift · {applicationWorkplace?.name ?? "City-wide role"}</p>
+                </div>
+              ) : (
+                <>
+                  <span className="career-application-step">STEP 2 OF 3 · REVIEW</span>
+                  <h3>{applicationJob.name}</h3>
+                  <p>{applicationWorkplace?.name ?? "City-wide role"} · {resolveJobCategory(applicationJob.category, applicationJob.slug, applicationJob.name)}</p>
+                  <dl>
+                    <div><dt>Pay</dt><dd>{formatNaira(applicationJob.salary)} per shift</dd></div>
+                    <div><dt>Shift duration</dt><dd>{applicationJob.duration_minutes} minutes</dd></div>
+                    <div><dt>Energy required</dt><dd>{applicationJob.energy_cost}</dd></div>
+                    <div><dt>Work hours</dt><dd>{applicationJob.shift_start_hour}:00–{applicationJob.shift_end_hour}:00</dd></div>
+                  </dl>
+                  <p className="career-application-note">
+                    Switching roles changes your active job. Your recorded work and payment history is retained.
+                  </p>
+                </>
+              )}
             </div>
           )}
           <DialogFooter>
-            <Button variant="plain" onClick={() => setApplicationJobId(null)}>Cancel</Button>
-            <Button
-              disabled={!applicationJob || select.isPending}
-              onClick={() => {
-                if (applicationJob) select.mutate(applicationJob.id);
-              }}
-            >
-              {select.isPending ? "Submitting…" : "Confirm & apply"}
-            </Button>
+            {applicationComplete ? (
+              <Button onClick={() => setApplicationJobId(null)}>Go to my jobs</Button>
+            ) : (
+              <>
+                <Button variant="plain" onClick={() => setApplicationJobId(null)}>Cancel</Button>
+                <Button
+                  disabled={!applicationJob || select.isPending}
+                  onClick={() => {
+                    if (applicationJob) select.mutate(applicationJob.id);
+                  }}
+                >
+                  {select.isPending ? "Submitting…" : "Confirm & apply"}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -734,7 +752,10 @@ function JobBoardPage({
                       variant={locked ? "plain" : "ink"}
                       className="mt-4"
                       disabled={!isAtLocation || locked || select.isPending || hasActiveCareer}
-                      onClick={() => setApplicationJobId(j.id)}
+                      onClick={() => {
+                        setApplicationComplete(false);
+                        setApplicationJobId(j.id);
+                      }}
                     >
                       {hasActiveCareer
                         ? "Leave current career first"
