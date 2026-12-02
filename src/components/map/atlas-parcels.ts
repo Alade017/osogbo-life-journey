@@ -29,4 +29,4 @@ export function estateHomes(): TownInfillHome[] {
 export const atlasMarkets = new Set(["oja-oba-market", "town-market"]);
 const transit = new Set(["east-transit-terminal", "transit-park"]);
 export const hasSignatureLandmark = (id: string) =>
-  atlasMarkets.has(id) || transit.has(id) || id === "osogbo-township-stadium" || id === "osun-mall" || id === "oke-fia-flyover";
+  atlasMarkets.has(id) || transit.has(id) || id === "osogbo-township-stadium" || id === "osun-mall" || id === "oke-fia-flyover" || id === "hair-salon-tailor";

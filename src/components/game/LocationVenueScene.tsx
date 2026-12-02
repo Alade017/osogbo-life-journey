@@ -71,6 +71,7 @@ import {
   type LocationVenueDesign,
 } from "@/lib/location-venue-designs";
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
+import { TailoringFixtureModel3D } from "@/components/3d/TailoringFixtureModel3D";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
@@ -147,7 +148,7 @@ const FixtureModel = memo(function FixtureModel({
 }) {
   const [x, z] = fixture.position;
   const furnitureKey = getFurnitureKey(fixture);
-  const supported = Boolean(VENUE_FURNITURE[fixture.kind]);
+  const supported = Boolean(fixture.tailoringModel || VENUE_FURNITURE[fixture.kind]);
   const [token] = useState(() => Symbol("venue-furniture"));
   const latestResult = useRef<FurnitureResult | undefined>(undefined);
 
@@ -186,12 +187,18 @@ const FixtureModel = memo(function FixtureModel({
     <group position={[x, 0, z]}>
       <VenueSceneBoundary key={furnitureKey} onError={handleError}>
         <Suspense fallback={null}>
-          <VenueFurnitureModel
-            kind={fixture.kind}
-            active={active}
-            accentColor={accentColor}
-            onClick={handleClick}
-          />
+          {fixture.tailoringModel ? (
+            <group onClick={handleClick}>
+              <TailoringFixtureModel3D model={fixture.tailoringModel} active={active} accentColor={accentColor} />
+            </group>
+          ) : (
+            <VenueFurnitureModel
+              kind={fixture.kind}
+              active={active}
+              accentColor={accentColor}
+              onClick={handleClick}
+            />
+          )}
           <WorldSceneReady onReady={handleReady} />
         </Suspense>
       </VenueSceneBoundary>

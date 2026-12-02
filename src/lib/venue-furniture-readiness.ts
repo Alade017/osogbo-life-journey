@@ -6,7 +6,7 @@ export type FurnitureResult = "ready" | "failed";
 export type FurnitureResults = Readonly<Record<string, FurnitureResult | undefined>>;
 
 export function getFurnitureKey(fixture: VenueFixture): string {
-  return JSON.stringify([fixture.id, fixture.kind, VENUE_FURNITURE[fixture.kind]?.url ?? null]);
+  return JSON.stringify([fixture.id, fixture.kind, fixture.tailoringModel ?? VENUE_FURNITURE[fixture.kind]?.url ?? null]);
 }
 
 export function summarizeFurnitureReadiness(
@@ -18,7 +18,7 @@ export function summarizeFurnitureReadiness(
   let failed = 0;
 
   for (const fixture of fixtures) {
-    if (!VENUE_FURNITURE[fixture.kind]) continue;
+    if (!fixture.tailoringModel && !VENUE_FURNITURE[fixture.kind]) continue;
 
     const status = results[getFurnitureKey(fixture)];
 

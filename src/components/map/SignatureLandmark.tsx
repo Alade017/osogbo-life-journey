@@ -88,6 +88,14 @@ export function SignatureLandmark({
     <group name={id} position={position} scale={cell}>
       {id === "oke-fia-flyover" ? (
         <Flyover />
+      ) : id === "hair-salon-tailor" ? (
+        <group name="tailoring-studio-exterior">
+          <WorldInstances tone="linen" items={[box(0, 0.24, 0, 0.76, 0.48, 0.64)]} />
+          <WorldInstances tone="roofLight" items={[box(0, 0.50, 0, 0.84, 0.08, 0.72)]} />
+          <WorldInstances tone="glass" items={[box(-0.17, 0.23, 0.326, 0.29, 0.25, 0.018)]} />
+          <WorldInstances tone="timber" items={[box(0.23, 0.19, 0.326, 0.19, 0.35, 0.018)]} />
+          <WorldInstances tone="indigo" color="#225d57" items={[box(0, 0.44, 0.34, 0.78, 0.10, 0.08), box(0, 0.36, 0.40, 0.78, 0.04, 0.20)]} />
+        </group>
       ) : id === "osogbo-township-stadium" ? (
         <SportsGround />
       ) : id === "osun-mall" ? (

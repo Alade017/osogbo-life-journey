@@ -9,7 +9,10 @@ import { FOOD_VENUE_LAYOUTS, type FoodVenueVariant } from "@/game/food-venue-lay
 export type VenueFixtureKind =
   "counter" | "table" | "bench" | "shelf" | "screen" | "display" | "planter" | "seat";
 
+export type TailoringFixtureModel = "sewing" | "fabric" | "cutting" | "garments" | "fitting" | "reception";
+
 export type VenueFixture = {
+  tailoringModel?: TailoringFixtureModel;
   workplaceFeature?: WorkplaceFeature;
   id: string;
   label: string;
@@ -209,6 +212,22 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         0,
         -2.1,
       ),
+    ],
+  },
+  "hair-salon-tailor": {
+    name: "Osun Fashion & Tailoring Studio",
+    description: "A dedicated tailoring workshop with sewing, fabric cutting, garment display and fitting stations.",
+    sceneBounds: { width: 11, depth: 8 },
+    floorColor: "#c8bba9",
+    wallColor: "#f0e5d6",
+    accentColor: "#225d57",
+    fixtures: [
+      { ...fixture("tailoring-reception", "Reception", "Inspect the consultation and collection counter. Orders are not yet supported.", "counter", -3.6, 1.6), tailoringModel: "reception" },
+      { ...fixture("tailoring-sewing", "Sewing workstation", "Inspect the sewing machine and worktable.", "table", -3.6, -1.5), tailoringModel: "sewing" },
+      { ...fixture("tailoring-fabric", "Fabric shelves", "Inspect stored textiles and fabric rolls.", "shelf", -3.6, -3), tailoringModel: "fabric" },
+      { ...fixture("tailoring-cutting", "Cutting table", "Inspect fabric and measuring tools.", "table", 0, -1.6), tailoringModel: "cutting" },
+      { ...fixture("tailoring-garments", "Garment rack", "Inspect completed clothing; no purchase or outfit change is performed here.", "shelf", 3.6, -2.7), tailoringModel: "garments" },
+      { ...fixture("tailoring-fitting", "Fitting booth", "Inspect the private fitting area and mirror. Alterations are not yet supported.", "counter", 3.6, 0.5), tailoringModel: "fitting" },
     ],
   },
   "town-market": {

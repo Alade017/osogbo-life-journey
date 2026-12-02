@@ -81,3 +81,12 @@ it("repurposes the legacy Town Market as a building supplies venue without a sea
   expect(design.fixtures.map((item) => item.id)).toContain("plumbing-electrical");
   expect(townData.landmarks.find((item) => item.id === "town-market")?.label).toBe(design.name);
 });
+
+it("provides dedicated tailoring models at the original location", () => {
+  const design = getLocationVenueDesign("hair-salon-tailor", "Hair Salon and Tailor");
+  expect(design.name).toBe("Osun Fashion & Tailoring Studio");
+  expect(design.fixtures.map((item) => item.tailoringModel)).toEqual([
+    "reception", "sewing", "fabric", "cutting", "garments", "fitting",
+  ]);
+  expect(townData.landmarks.find((item) => item.id === "hair-salon-tailor")?.label).toBe(design.name);
+});
