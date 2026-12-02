@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType, type CSSProperties } from "rea
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
-  Gamepad2,
+  ArrowRight,
   Coins,
   Dices,
   Grid3x3,
@@ -267,7 +267,7 @@ export function GamesApp() {
               >
                 <span className="mg-featured-art"><Icon size={34} aria-hidden="true" /></span>
                 <strong>{name}</strong>
-                <span className="mg-featured-play">Play <ArrowLeft size={13} /></span>
+                <span className="mg-featured-play">Play <ArrowRight size={13} /></span>
               </button>
             ),
           )}
