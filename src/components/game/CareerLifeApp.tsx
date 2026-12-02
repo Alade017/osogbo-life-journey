@@ -165,7 +165,7 @@ export function CareerLifeApp({
                             <td>{new Date(job.hiredAt).toLocaleDateString()}</td>
                             <td>{job.lastWorkedAt ? new Date(job.lastWorkedAt).toLocaleDateString() : job.current ? "—" : "Not recorded"}</td>
                             <td>{job.shifts.toLocaleString()}</td>
-                            <td><span className={job.current ? "career-status-current" : "career-status-past"}>{job.current ? "Current" : "Previous"}</span></td>
+                            <td><span className={job.current ? "career-status-current" : "career-status-past"}>{job.current ? "Current" : "Past"}</span></td>
                           </tr>
                         ))}</tbody>
                       </table>
