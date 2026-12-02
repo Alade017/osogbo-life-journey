@@ -99,6 +99,22 @@ export class FootballMatch {
     if (player) player.connected = false;
   }
 
+  /** An intentional departure frees a waiting seat or forfeits an active match. */
+  leave(userId: string): void {
+    const index = this.players.findIndex((item) => item.userId === userId);
+    if (index < 0 || this.status === "FINISHED") return;
+    if (this.status === "WAITING") {
+      this.players.splice(index, 1);
+      delete this.goals[userId];
+      return;
+    }
+    const opponent = this.players.find((item) => item.userId !== userId);
+    this.players[index]!.connected = false;
+    this.status = "FINISHED";
+    this.winnerId = opponent?.userId ?? null;
+    this.choices.clear();
+  }
+
   reconnect(userId: string): FootballMatchResult {
     const player = this.players.find((item) => item.userId === userId);
     if (!player) return { ok: false, error: "NOT_A_PLAYER" };
