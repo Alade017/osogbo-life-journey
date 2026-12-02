@@ -159,6 +159,7 @@ export class FootballRoom extends Room {
       client.leave();
       return;
     }
+    client.send("STATE", result.view);
     this.broadcast("STATE", result.view);
   }
 
