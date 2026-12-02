@@ -86,3 +86,34 @@
   .my-estate-app { padding: 0.65rem; }
   .my-estate-tab { padding-inline: 0.55rem; font-size: 0.67rem; }
 }
+
+
+.my-estate-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.my-estate-summary-card {
+  display: grid;
+  min-width: 0;
+  gap: 0.22rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.85rem;
+  padding: 0.7rem;
+  background: hsl(var(--card));
+}
+.my-estate-summary-card span,
+.my-estate-summary-card small {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.67rem;
+}
+.my-estate-summary-card strong {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+.my-estate-overview-error {
+  margin: 0;
+  color: hsl(var(--destructive));
+  font-size: 0.72rem;
+}
