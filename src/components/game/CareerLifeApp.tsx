@@ -54,15 +54,8 @@ export function CareerLifeApp({
   return (
     <div className="career-learning-app" data-career-phone={phone ? "" : undefined}>
       <header className="career-page-heading">
-        <div>
-          <span className="learning-kicker">BUILD YOUR PATH. GROW YOUR FUTURE.</span>
-          <h1>Career</h1>
-          <p>Manage your work, discover opportunities and track every step forward.</p>
-        </div>
-        <div className="career-current-pill">
-          <BriefcaseBusiness size={17} />
-          <span>{current?.name ?? "No current job"}</span>
-        </div>
+        <h1>Career</h1>
+        {current && <span className="career-current-pill"><BriefcaseBusiness size={16} />{current.name}</span>}
       </header>
       {summary.data && (
         <dl className="career-metric-grid" aria-label="Career overview">
@@ -104,29 +97,23 @@ export function CareerLifeApp({
             <>
               {tab === "Overview" ? (
                 <>
-                  <section className="learning-card">
-                    <span className="learning-kicker">CURRENT ROLE</span>
-                    <h2>{current?.name ?? "Your next role starts here"}</h2>
+                  <section className="career-active-overview" aria-label="Current employment">
+                    <div className="career-active-heading">
+                      <div><span>YOUR CURRENT JOB</span><h2>{current?.name ?? "No active job"}</h2></div>
+                      {current && <strong>{current.location ?? "Workplace not recorded"}</strong>}
+                    </div>
                     {current ? (
-                      <>
-                        <p>
-                          {current.location ?? "Local workplace"} · Career level {current.level}
-                        </p>
-                        <p>
-                          {current.shifts} shifts completed ·{" "}
-                          {current.lastWorkedAt
-                            ? `Last worked ${new Date(current.lastWorkedAt).toLocaleDateString()}`
-                            : "First shift ahead"}
-                        </p>
-                        {current.requiredCourse && (
-                          <p>Required qualification: {current.requiredCourse}</p>
-                        )}
-                      </>
+                      <dl className="career-active-facts">
+                        <div><dt>Career level</dt><dd>{current.level} / 3</dd></div>
+                        <div><dt>Completed shifts</dt><dd>{current.shifts.toLocaleString()}</dd></div>
+                        <div><dt>Last worked</dt><dd>{current.lastWorkedAt ? new Date(current.lastWorkedAt).toLocaleDateString() : "Not yet"}</dd></div>
+                        <div><dt>Qualification</dt><dd>{current.requiredCourse ?? "None"}</dd></div>
+                      </dl>
                     ) : (
-                      <p>Explore opportunities, build skills, and find your first workplace.</p>
+                      <p className="career-no-job">No active employment. Choose an opportunity to get started.</p>
                     )}
                     <Button className="mt-3" onClick={() => setTab("Opportunities")}>
-                      {current ? "Explore workplace opportunities" : "Explore opportunities"}
+                      {current ? "Find another job" : "Browse jobs"}
                     </Button>
                   </section>
                 </>
