@@ -1943,10 +1943,10 @@
     },
     {
       "id": "mosque-square",
-      "label": "Oja-Oba Mosque",
+      "label": "Osogbo Central Mosque",
       "category": "worship",
       "districtId": "oja-oba",
-      "locationSlug": "oja-oba",
+      "locationSlug": "osogbo-central-mosque",
       "x": 2975,
       "y": 145,
       "verify": false,
@@ -1959,7 +1959,7 @@
         {
           "id": "mosque-square-visit",
           "label": "Look around",
-          "description": "Spend time at Oja-Oba Mosque.",
+          "description": "Spend time at Osogbo Central Mosque.",
           "time_cost_minutes": 10,
           "money_minor": {
             "min": 0,

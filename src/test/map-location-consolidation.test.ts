@@ -1,3 +1,6 @@
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
+import { getWorshipLayout } from "@/game/worship-layouts";
+import { prayersFor } from "@/game/worship-schedule";
 import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
 import { townAnchorForSlug } from "@/game/town-neighborhood";
@@ -63,5 +66,18 @@ describe("Market stall map consolidation", () => {
       expect(town.landmarks.some(place => place.id === id)).toBe(true);
       expect(isIndependentMapDestination(id)).toBe(true);
     }
+  });
+});
+
+describe("Central Mosque routing", () => {
+  it("routes the existing mosque marker to the dedicated worship destination", () => {
+    const mosque = town.landmarks.find(place => place.id === "mosque-square");
+    expect(mosque?.label).toBe("Osogbo Central Mosque");
+    expect(mosque?.locationSlug).toBe("osogbo-central-mosque");
+    expect(MAP_LANDMARK_LOCATION_SLUG["mosque-square"]).toBe(mosque?.locationSlug);
+    expect(getWorshipLayout("osogbo-central-mosque")?.faith).toBe("mosque");
+    expect(prayersFor("osogbo-central-mosque").length).toBeGreaterThan(0);
+    expect(MAP_LANDMARK_LOCATION_SLUG["oja-oba-market"]).toBe("oja-oba");
+    expect(MAP_LANDMARK_LOCATION_SLUG["central-mosque"]).toBe("central-mosque");
   });
 });
