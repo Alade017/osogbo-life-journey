@@ -177,7 +177,7 @@ export class FootballRoom extends Room {
   }
 
   override onLeave(client: Client) {
-    this.match.disconnect(userOf(client));
+    this.match.leave(userOf(client));
     this.broadcast("STATE", this.match.view());
   }
 }
