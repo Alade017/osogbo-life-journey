@@ -301,8 +301,10 @@ function LudoResults({
   onAgain,
   onLobby,
   onClose,
+  portalContainer,
 }: {
   open: boolean;
+  portalContainer?: HTMLElement | null;
   seats: readonly Seat[];
   game: Game;
   nameOf: (playerId: string) => string;
@@ -321,7 +323,7 @@ function LudoResults({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="lb-results">
+      <DialogContent className="lb-results" portalContainer={portalContainer}>
         <DialogHeader className="lb-results-head">
           <PawnMark colour={winnerSeat.colour} size={48} />
           <div>
@@ -365,6 +367,11 @@ function LudoTable({
   const [rolls, setRolls] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [resultsDismissed, setResultsDismissed] = useState(false);
+  const [phonePortal, setPhonePortal] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPhonePortal(document.querySelector<HTMLElement>(".phone-screen"));
+  }, []);
 
   const turnPlayer = game.phase === "GAME_OVER" ? null : currentPlayerId(game);
   const humanTurn = turnPlayer === HUMAN && game.phase !== "GAME_OVER";
@@ -685,6 +692,7 @@ function LudoTable({
           }}
           onLobby={onLobby}
           onClose={() => setResultsDismissed(true)}
+          portalContainer={phonePortal}
         />
       )}
       {game.phase === "GAME_OVER" && !movementPending && resultsDismissed && (
