@@ -1758,3 +1758,109 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+
+/* Whot table feedback: animated deal, actionable draw deck and clear move hints. */
+.whot-shuffle {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 230px;
+  padding: 22px 12px;
+  color: var(--mg-ink, #f7f3e8);
+  text-align: center;
+}
+.whot-shuffle-deck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 132px;
+  perspective: 700px;
+}
+.whot-shuffle-card {
+  position: absolute;
+  display: block;
+  transform-origin: 50% 90%;
+  animation: whot-card-shuffle 720ms cubic-bezier(.4,0,.2,1) infinite alternate;
+  animation-delay: calc(var(--card-index, 0) * -115ms);
+  filter: drop-shadow(0 8px 9px rgb(0 0 0 / .24));
+}
+.whot-shuffle strong {
+  font-size: .96rem;
+  letter-spacing: .01em;
+}
+.whot-shuffle-caption {
+  color: currentColor;
+  opacity: .7;
+  font-size: .76rem;
+}
+@keyframes whot-card-shuffle {
+  0% { transform: translate3d(-34px, 8px, 0) rotate(-17deg) scale(.94); }
+  45% { transform: translate3d(0, -13px, 18px) rotate(0) scale(1.04); }
+  100% { transform: translate3d(34px, 5px, 0) rotate(17deg) scale(.96); }
+}
+.mg-draw-deck-button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff8df;
+  cursor: default;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+.mg-draw-deck-button:disabled {
+  opacity: 1;
+}
+.mg-draw-deck-button.is-needed {
+  cursor: pointer;
+  animation: whot-deck-pulse 1.15s ease-in-out infinite alternate;
+  outline: 2px solid rgb(255 213 91 / .9);
+  outline-offset: 5px;
+  filter: drop-shadow(0 0 8px rgb(255 205 65 / .8));
+}
+.mg-draw-deck-button.is-needed:hover,
+.mg-draw-deck-button.is-needed:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+}
+.mg-draw-deck-button:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 5px;
+}
+.mg-draw-hint {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #ffe08a;
+  color: #263a2d;
+  font-size: .68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+@keyframes whot-deck-pulse {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+.mg-whot .mg-hand-card.is-playable {
+  position: relative;
+  filter: drop-shadow(0 0 7px rgb(255 218 105 / .8));
+}
+.mg-whot .mg-status[role="status"] {
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, #f4d36c 15%, transparent);
+  text-align: center;
+}
+.mg-whot .mg-deal {
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .whot-shuffle-card,
+  .mg-draw-deck-button.is-needed {
+    animation: none;
+  }
+}
