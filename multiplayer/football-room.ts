@@ -101,15 +101,12 @@ async function readFootballPlayer(accessToken: string, locationId: string): Prom
   return { characterId: character.id, name: name.slice(0, 24) };
 }
 
-function userOf(client: Client): string {
-  return (client.auth as FootballAuth).characterId;
-}
-
 export class FootballRoom extends Room {
   override maxClients = 2;
   override maxMessagesPerSecond = 4;
 
   private match = new FootballMatch();
+  private readonly playerIds = new Map<string, string>();
 
   override onCreate(options: { locationId?: unknown }) {
     if (typeof options.locationId !== "string" || !UUID.test(options.locationId))
@@ -167,12 +164,14 @@ export class FootballRoom extends Room {
       client.leave();
       return;
     }
+    this.playerIds.set(client.sessionId, auth.characterId);
     client.send("STATE", result.view);
     this.publishState();
   }
 
   override async onDrop(client: Client) {
-    const playerId = userOf(client);
+    const playerId = this.playerIds.get(client.sessionId);
+    if (!playerId) return;
     this.match.disconnect(playerId);
     this.publishState();
     try {
@@ -185,7 +184,10 @@ export class FootballRoom extends Room {
   }
 
   override onLeave(client: Client) {
-    this.match.leave(userOf(client));
+    const playerId = this.playerIds.get(client.sessionId);
+    if (!playerId) return;
+    this.playerIds.delete(client.sessionId);
+    this.match.leave(playerId);
     this.publishState();
   }
 
