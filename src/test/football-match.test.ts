@@ -77,14 +77,14 @@ describe("FootballMatch", () => {
     for (let index = 0; index < 10; index += 1) {
       const shooter = match.view().shooterId!;
       const keeper = match.view().keeperId!;
-      const goal = index === 0 || index === 1;
+      const goal = index === 0 || index === 1 || index === 2;
       expect(match.choose(shooter, goal ? "left" : "centre").ok).toBe(true);
       expect(match.choose(keeper, goal ? "right" : "centre").ok).toBe(true);
     }
     expect(match.view()).toMatchObject({
       status: "FINISHED",
-      goals: { alice: 1, bob: 1 },
-      winnerId: null,
+      goals: { alice: 2, bob: 1 },
+      winnerId: "alice",
     });
   });
 
