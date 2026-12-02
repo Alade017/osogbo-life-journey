@@ -130,7 +130,7 @@ export class FootballRoom extends Room {
         client.send("ERROR", { code: result.error });
         return;
       }
-      this.broadcast("STATE", result.view);
+      this.publishState();
     });
   }
 
@@ -161,13 +161,13 @@ export class FootballRoom extends Room {
       return;
     }
     client.send("STATE", result.view);
-    this.broadcast("STATE", result.view);
+    this.publishState();
   }
 
   override async onDrop(client: Client) {
     const userId = userOf(client);
     this.match.disconnect(userId);
-    this.broadcast("STATE", this.match.view());
+    this.publishState();
     try {
       await this.allowReconnection(client, RECONNECT_SECONDS);
       const result = this.match.reconnect(userId);
