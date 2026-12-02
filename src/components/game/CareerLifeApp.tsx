@@ -53,13 +53,15 @@ export function CareerLifeApp({
   const current = summary.data?.employments.find((job) => job.current);
   return (
     <div className="career-learning-app" data-career-phone={phone ? "" : undefined}>
-      <header className="learning-hero">
-        <span className="learning-kicker">YOUR NEXT CHAPTER</span>
-        <h1>Career Life</h1>
-        <p>Your work, your progress, your possibilities.</p>
-        <div className="learning-hero-role">
-          <BriefcaseBusiness size={18} />
-          <span>{current?.name ?? "Build your working life"}</span>
+      <header className="career-page-heading">
+        <div>
+          <span className="learning-kicker">BUILD YOUR PATH. GROW YOUR FUTURE.</span>
+          <h1>Career</h1>
+          <p>Manage your work, discover opportunities and track every step forward.</p>
+        </div>
+        <div className="career-current-pill">
+          <BriefcaseBusiness size={17} />
+          <span>{current?.name ?? "No current job"}</span>
         </div>
       </header>
       <nav className="learning-tabs" aria-label="Career Life sections">
@@ -75,6 +77,14 @@ export function CareerLifeApp({
           </button>
         ))}
       </nav>
+      {summary.data && (
+        <dl className="career-metric-grid" aria-label="Career overview">
+          <div><dt>Recorded earnings</dt><dd>{formatNaira(summary.data.earned)}</dd></div>
+          <div><dt>Completed shifts</dt><dd>{summary.data.shifts.toLocaleString()}</dd></div>
+          <div><dt>Career level</dt><dd>{current ? `Level ${current.level}` : "Not started"}</dd></div>
+          <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
+        </dl>
+      )}
       {tab === "Opportunities" ? (
         opportunities
       ) : tab === "Learning" ? (
@@ -136,30 +146,32 @@ export function CareerLifeApp({
                 </>
               ) : (
                 <section className="learning-records" aria-label="Current and past jobs">
-                  <h2>Your employment record</h2>
-                  {summary.data.employments.length === 0 && <p>No jobs recorded yet.</p>}
-                  {summary.data.employments.map((job) => (
-                    <article className="learning-card" key={job.id}>
-                      <div className="learning-card-top">
-                        <h3>{job.name}</h3>
-                        <span className="learning-badge">{job.current ? "Current" : "Past"}</span>
-                      </div>
-                      <p>
-                        {job.location ?? "Local workplace"} · Level {job.level} · {job.shifts}{" "}
-                        shifts
-                      </p>
-                      <p>
-                        First hired {new Date(job.hiredAt).toLocaleDateString()}
-                        {job.lastWorkedAt &&
-                          ` · Last worked ${new Date(job.lastWorkedAt).toLocaleDateString()}`}
-                      </p>
-                      {job.requiredCourse && <p>Qualification: {job.requiredCourse}</p>}
-                    </article>
-                  ))}
-                  <p className="learning-caption">
-                    Repeated employment at the same workplace shares one record. Detailed role
-                    changes are recorded from this update onward.
-                  </p>
+                  <div className="career-section-heading">
+                    <div><h2>Work history</h2><p>Your current and previous employment records.</p></div>
+                    <span>{summary.data.employments.length} records</span>
+                  </div>
+                  {summary.data.employments.length === 0 ? (
+                    <div className="career-empty-state">Your work history will appear here after your first job.</div>
+                  ) : (
+                    <div className="career-table-wrap" role="region" aria-label="Employment history table" tabIndex={0}>
+                      <table className="career-history-table">
+                        <thead><tr>
+                          <th scope="col">Job</th><th scope="col">Level</th><th scope="col">Workplace</th>
+                          <th scope="col">From</th><th scope="col">Last worked</th><th scope="col">Shifts</th><th scope="col">Status</th>
+                        </tr></thead>
+                        <tbody>{summary.data.employments.map((job) => (
+                          <tr key={job.id}>
+                            <th scope="row">{job.name}</th><td>Level {job.level}</td><td>{job.location ?? "—"}</td>
+                            <td>{new Date(job.hiredAt).toLocaleDateString()}</td>
+                            <td>{job.lastWorkedAt ? new Date(job.lastWorkedAt).toLocaleDateString() : job.current ? "—" : "Not recorded"}</td>
+                            <td>{job.shifts.toLocaleString()}</td>
+                            <td><span className={job.current ? "career-status-current" : "career-status-past"}>{job.current ? "Current" : "Previous"}</span></td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  )}
+                  <p className="learning-caption">Employment dates and shift totals come from your saved career records. Historical departure dates are shown only when recorded.</p>
                 </section>
               )}
             </>
