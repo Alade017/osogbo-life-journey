@@ -91,12 +91,7 @@ begin
     set player_id = uid, player_property_id = tenancy.id
     where id = any(house_ids);
 
-  -- The legacy current-home row follows the property only when it was the seller's selected home.
-  if seller_had_active_home then
-    update public.player_homes
-      set character_id = buyer, user_id = uid
-      where character_id = seller and house_type_id = listing.house_type_id;
-  end if;
+  -- Legacy current-home rows are rebuilt by _activate_property_home below.
 
   update public.property_rent_cycles
     set character_id = buyer where player_property_id = tenancy.id;
