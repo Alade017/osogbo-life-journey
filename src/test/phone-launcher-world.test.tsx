@@ -196,8 +196,8 @@ it("shows app search on the front page only and resets paging when the query cha
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   const search = screen.getByRole("searchbox", { name: "Search apps" });
-  fireEvent.change(search, { target: { value: "  EXCHANGE property " } });
-  expect(screen.getByRole("button", { name: "Open Property Exchange" })).toBeVisible();
+  fireEvent.change(search, { target: { value: "  MY estate " } });
+  expect(screen.getByRole("button", { name: "Open My Estate" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open Market" })).not.toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("1 app found");
 
@@ -270,7 +270,7 @@ it("publishes phone app and Back-to-apps changes to the URL owner", async () => 
   expect(selected).toHaveBeenLastCalledWith({ app: null });
 });
 
-it("opens the replacement City Services and Property Exchange apps from the launcher", async () => {
+it("opens the replacement City Services and My Estate apps from the launcher", async () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   fireEvent.click(screen.getByRole("button", { name: "Open City Services" }));
