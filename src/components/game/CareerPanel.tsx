@@ -222,7 +222,7 @@ export function CareerPanel({
 
   return (
     <section
-      className="game-panel mb-5 space-y-4 p-4"
+      className="game-panel career-panel-shell mb-5 space-y-4 p-4"
       aria-label={mode === "current" ? "Current career" : "Career paths"}
     >
       {mode !== "current" && (
@@ -446,7 +446,7 @@ export function CareerPanel({
             return (
               <article
                 key={job.id}
-                className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3"
+                className="career-path-card min-w-0 space-y-2 rounded-xl border border-border bg-card p-3"
               >
                 <p className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
                   <MapPin size={13} /> {location?.name ?? "Workplace"}
@@ -460,12 +460,12 @@ export function CareerPanel({
                 {activeCareer?.id === job.id ? (
                   <p className="text-sm font-bold">Your current workplace</p>
                 ) : status === "away" && location ? (
-                  <Button asChild variant="plain" className="w-full">
+                  <Button asChild variant="plain" className="career-action-button w-full">
                     <a href={workplaceMapHref(location.slug)}>Plan travel to apply</a>
                   </Button>
                 ) : (
                   <Button
-                    className="w-full"
+                    className="career-action-button w-full"
                     disabled={
                       !here || pending || alreadyEmployed || character.level < job.required_level
                     }
