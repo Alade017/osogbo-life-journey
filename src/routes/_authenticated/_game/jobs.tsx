@@ -99,7 +99,20 @@ export function PhoneJobList() {
         </Button>
       </div>
     );
-  if (myJobsError) return (\n    <div className="phone-job-state" role="alert">\n      <p>Your current employment could not be checked, so job switching is temporarily unavailable.</p>\n      <Button variant="plain" onClick={() => void retryMyJobs()}>Retry</Button>\n    </div>\n  );\n  if (isLoading || myJobsLoading || !jobs || !character || !myJobs) return <CardListSkeleton label="Loading jobs" cards={3} />;
+  if (myJobsError)
+    return (
+      <div className="phone-job-state" role="alert">
+        <p>
+          Your current employment could not be checked, so job switching is
+          temporarily unavailable.
+        </p>
+        <Button variant="plain" onClick={() => void retryMyJobs()}>
+          Retry
+        </Button>
+      </div>
+    );
+  if (isLoading || myJobsLoading || !jobs || !character || !myJobs)
+    return <CardListSkeleton label="Loading jobs" cards={3} />;
 
   const currentEmployment = myJobs?.find((job) => job.is_current);
   const activeJob = jobs.find((job) => job.id === currentEmployment?.job_id);
