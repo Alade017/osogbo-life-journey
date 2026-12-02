@@ -134,7 +134,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   }
   function visitPump(index: number) {
     const pump = fuelIslands[index];
-    if (pump) void walkTo(pump.approach, pump.label);
+    if (pump) void walkTo(pump.approach, pump.label, () => setCatalogOpen(true));
   }
 
   return (
@@ -236,12 +236,13 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
                 </Button>
               ))}
         </nav>
+        {failed && <Button size="sm" onClick={() => setCatalogOpen(true)}>Browse station goods</Button>}
         <span role="status">{status}</span>
       </div>
       <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
         <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Fuel &amp; Go Mini-mart</DialogTitle>
+            <DialogTitle>{inside ? "Fuel & Go Mini-mart" : "Fuel & Go Forecourt Shop"}</DialogTitle>
             <DialogDescription>Available goods and prices for this shop.</DialogDescription>
           </DialogHeader>
           <Suspense fallback={<p role="status">Loading shop offers…</p>}>

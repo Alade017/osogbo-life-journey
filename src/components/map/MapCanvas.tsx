@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import townData from "@/data/osogbo-town.json";
+import { isIndependentMapDestination, resolveMapDestination } from "./map-location-consolidation";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 
@@ -127,7 +128,7 @@ export function MapCanvas({
     if (handledSearchTarget.current === searchTarget) return;
     handledSearchTarget.current = searchTarget;
     if (!searchTarget) return;
-    const id = typeof searchTarget === "string" ? searchTarget : searchTarget.id;
+    const id = resolveMapDestination(typeof searchTarget === "string" ? searchTarget : searchTarget.id);
     if (townData.landmarks.some((landmark) => landmark.id === id)) {
       onSelectLandmark(id);
       return;
@@ -138,7 +139,8 @@ export function MapCanvas({
   const availablePlaces = useMemo(
     () =>
       townData.landmarks.filter(
-        (place) => availableLandmarkIds === undefined || availableLandmarkIds.includes(place.id),
+        (place) => isIndependentMapDestination(place.id) &&
+          (availableLandmarkIds === undefined || availableLandmarkIds.includes(place.id)),
       ),
     [availableLandmarkIds],
   );
@@ -149,7 +151,7 @@ export function MapCanvas({
         ? []
         : townData.landmarks.filter(
             (place) =>
-              !availableLandmarkIds.includes(place.id) && place.mapObjectType !== "junction",
+              isIndependentMapDestination(place.id) && !availableLandmarkIds.includes(place.id) && place.mapObjectType !== "junction",
           ),
     [availableLandmarkIds],
   );
@@ -172,7 +174,7 @@ export function MapCanvas({
             properties={properties}
             playerLocation={playerLocation}
             billboardMarkers={billboardMarkers}
-            searchTarget={searchTarget ?? null}
+            searchTarget={searchTarget ? (typeof searchTarget === "string" ? resolveMapDestination(searchTarget) : {...searchTarget, id: resolveMapDestination(searchTarget.id)}) : null}
             selectedLandmarkId={selectedLandmarkId}
             travelMode={travelMode}
             travelPending={travelPending}
