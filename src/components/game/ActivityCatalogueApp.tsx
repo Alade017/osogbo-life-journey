@@ -449,7 +449,7 @@ export function ActivityCatalogueApp() {
                     <span className="activity-tag">Sports</span>
                   </div>
                   <p className="activity-desc">
-                    Take five shots at the Community Sports Ground. Score at least three to finish
+                    Take five shots at the Community Sports Ground. Score at least four to finish
                     the drill. The server records the training session and applies its configured
                     time and mood effects.
                   </p>
