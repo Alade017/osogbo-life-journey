@@ -476,7 +476,7 @@ export function ActivityCatalogueApp() {
               />
               <FootballMatchGame
                 locationId={sportsTraining.location_id ?? ""}
-                accountId={character?.user_id ?? null}
+                characterId={character?.id ?? null}
                 enabled={!!sportsTraining.location_id && character?.current_location_id === sportsTraining.location_id}
               />
             </article>
