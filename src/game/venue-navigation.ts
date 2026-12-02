@@ -17,7 +17,11 @@ const PLAYER_CLEARANCE = 0.28;
 const APPROACH_GAP = 0.48;
 
 /** Grid navigation for the simple rectangular venue shell. Specialized interiors use their own navigation. */
-export function venueNavigation(fixtures: readonly VenueFixture[], width: number, depth: number) {
+export function venueNavigation(
+  fixtures: readonly VenueFixture[],
+  width: number,
+  depth: number,
+) {
   const obstacles = fixtures.map((fixture) => {
     const footprint = FIXTURE_FOOTPRINTS[fixture.kind];
     return {
@@ -39,7 +43,8 @@ export function venueNavigation(fixtures: readonly VenueFixture[], width: number
         Math.abs(z - obstacle.z) > obstacle.depth / 2 + PLAYER_CLEARANCE,
     );
 
-  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) =>
+    findGridWalkPath(from, to, canWalk);
 
   function nearest(point: WalkPoint): WalkPoint | null {
     if (!point.every(Number.isFinite)) return null;

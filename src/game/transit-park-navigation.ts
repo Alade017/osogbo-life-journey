@@ -34,7 +34,8 @@ export function transitParkNavigation(fixtures: readonly VenueFixture[]) {
     Math.abs(z) < HALF_DEPTH - CLEARANCE &&
     obstacles.every(
       (o) =>
-        Math.abs(x - o.x) > o.width / 2 + CLEARANCE || Math.abs(z - o.z) > o.depth / 2 + CLEARANCE,
+        Math.abs(x - o.x) > o.width / 2 + CLEARANCE ||
+        Math.abs(z - o.z) > o.depth / 2 + CLEARANCE,
     );
   const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
 
