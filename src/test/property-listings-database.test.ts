@@ -272,6 +272,14 @@ describe("player listings for owned homes", () => {
     );
     expect(sellerHomes.rows.find((row) => row.id === P_SELL_2)?.is_home).toBe(true);
     expect(sellerHomes.rows.find((row) => row.id === P_SELL)?.is_home).toBe(false);
+    const legacyHomes = await db.query<{ character_id: string; house_type_id: string }>(
+      "select character_id, house_type_id from public.player_homes where character_id in ($1, $2)",
+      [BUYER, SELLER],
+    );
+    expect(legacyHomes.rows).toHaveLength(2);
+    expect(legacyHomes.rows.map((row) => row.character_id)).toEqual(
+      expect.arrayContaining([BUYER, SELLER]),
+    );
     const house = await db.query<{ player_id: string; status: string }>(
       "select player_id, status from public.player_houses where id = $1",
       [HOUSE],
