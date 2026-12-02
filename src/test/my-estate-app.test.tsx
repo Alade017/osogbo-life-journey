@@ -69,6 +69,8 @@ it("switches between My Estate sections and keeps official home acquisition sepa
       "Your property hub. Choose an area to manage your living situation, assets or trades.",
     ),
   ).toBeVisible();
+  expect(screen.getByText("My owned home")).toBeVisible();
+  expect(screen.getByText("Owned home")).toBeVisible();
 
   const navigation = screen.getByRole("navigation", { name: "My Estate sections" });
   fireEvent.click(within(navigation).getByRole("button", { name: /My Home/ }));
