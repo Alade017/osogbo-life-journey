@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType, type CSSProperties } from "rea
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
+  Gamepad2,
   Coins,
   Dices,
   Grid3x3,
@@ -243,29 +244,59 @@ export function GamesApp() {
   return (
     <div className="mg-app" aria-label="Games">
       <header className="mg-hub-head">
+        <span className="mg-hub-eyebrow">OSUN LIFE · PHONE GAMES</span>
         <h2>Games</h2>
-        <p>Play the computer for fun, or stake cash against another player.</p>
-        <div className="mg-hub-art" aria-hidden="true">
-          <CardFace rank={5} shape="circle" size="sm" />
-          <CardFace rank={20} shape={null} size="sm" />
-          <CardFace rank={8} shape="star" size="sm" />
-        </div>
+        <p>Play solo against the computer or challenge another player for stakes.</p>
       </header>
-      <ul className="mg-list">
-        {GAMES.map(({ id, name, icon: Icon, blurb }) => (
-          <li key={id}>
-            <button type="button" className={`mg-tile mg-tile-${id}`} onClick={() => setActive(id)}>
-              <span className="mg-tile-badge">
-                <Icon size={22} aria-hidden="true" />
-              </span>
-              <span>
+      <section className="mg-featured" aria-labelledby="mg-featured-title">
+        <div className="mg-section-heading">
+          <div>
+            <h3 id="mg-featured-title">Featured games</h3>
+            <p>Pick a game and have fun.</p>
+          </div>
+          <span className="mg-section-count">03 GAMES</span>
+        </div>
+        <div className="mg-featured-grid">
+          {GAMES.filter(({ id }) => id === "whot" || id === "ludo" || id === "draughts").map(
+            ({ id, name, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`mg-featured-tile mg-featured-${id}`}
+                onClick={() => setActive(id)}
+              >
+                <span className="mg-featured-art"><Icon size={34} aria-hidden="true" /></span>
                 <strong>{name}</strong>
-                <small>{blurb}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+                <span className="mg-featured-play">Play <ArrowLeft size={13} /></span>
+              </button>
+            ),
+          )}
+        </div>
+      </section>
+      <section className="mg-all-games" aria-labelledby="mg-all-games-title">
+        <div className="mg-section-heading">
+          <div>
+            <h3 id="mg-all-games-title">All games</h3>
+            <p>Choose how you want to play.</p>
+          </div>
+        </div>
+        <ul className="mg-list">
+          {GAMES.map(({ id, name, icon: Icon, blurb }) => (
+            <li key={id}>
+              <button type="button" className={`mg-tile mg-tile-${id}`} onClick={() => setActive(id)}>
+                <span className="mg-tile-badge">
+                  <Icon size={22} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>{name}</strong>
+                  <small>{id === "stakes" ? "Play Whot or Tic-Tac-Toe against another player for stakes." : blurb}</small>
+                </span>
+                <span className="mg-tile-action">Play <ArrowLeft size={13} /></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
