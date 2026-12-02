@@ -68,7 +68,9 @@ function WhotTable() {
         : humanTurn
           ? state.pendingDraw > 0
             ? `Penalty: defend with a ${state.pendingRank} or pick ${state.pendingDraw}.`
-            : `Your turn. Play shape ${SHAPE_LABELS[state.shape].toLowerCase()} or a matching number.`
+            : mustDraw
+              ? "No matching card. Draw one from the deck."
+              : `Your turn. Play shape ${SHAPE_LABELS[state.shape].toLowerCase()} or a matching number.`
           : "The computer is playing…";
 
   const drawFromDeck = () => setState((current) => drawWhot(current));
