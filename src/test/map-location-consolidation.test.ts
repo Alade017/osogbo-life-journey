@@ -31,3 +31,14 @@ describe("Meridian Bank map consolidation", () => {
     }
   });
 });
+
+describe("Adire production map consolidation", () => {
+  it("keeps the original crafting station IDs while showing a single centre", () => {
+    expect(town.landmarks.find(place => place.id === "olaiya-adire-vats")?.label).toBe("Adire Production Centre");
+    expect(town.landmarks.some(place => place.id === "olaiya-adire-racks")).toBe(true);
+    expect(isIndependentMapDestination("olaiya-adire-vats")).toBe(true);
+    expect(isIndependentMapDestination("olaiya-adire-racks")).toBe(false);
+    expect(resolveMapDestination("olaiya-adire-racks")).toBe("olaiya-adire-vats");
+    expect(isIndependentMapDestination("olaiya-accessory")).toBe(true);
+  });
+});
