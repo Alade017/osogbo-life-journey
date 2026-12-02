@@ -60,12 +60,8 @@ export function CharacterWardrobePanel() {
     <section className="pi-wardrobe-editor" aria-label="Character appearance editor">
       <header>
         <div>
-          <p className="pi-eyebrow">Character studio</p>
-          <h2>Change your look</h2>
-          <p>
-            Choose owned clothing and accessories to update your saved outfit. Changes appear on
-            your character throughout Osogbo.
-          </p>
+          <p className="pi-eyebrow">Wardrobe</p>
+          <h2>Your look</h2>
         </div>
         <span>
           <Shirt size={22} />
@@ -129,7 +125,11 @@ export function CharacterWardrobePanel() {
             return (
               <article
                 key={entry.id}
-                className={"pi-wardrobe-option" + (previewId === entry.id ? " is-preview" : "")}
+                className={
+                  "pi-wardrobe-option" +
+                  (previewId === entry.id ? " is-preview" : "") +
+                  (isCurrent ? " is-worn" : "")
+                }
               >
                 <div>
                   <strong>{entry.item?.name ?? "Owned item"}</strong>
