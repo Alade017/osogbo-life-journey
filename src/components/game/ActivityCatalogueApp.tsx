@@ -304,12 +304,12 @@ export function ActivityCatalogueApp() {
   );
 
   return (
-    <div className="phone-theme-page activity-catalogue" aria-label="Activity catalogue">
+    <div className="phone-theme-page activity-catalogue" aria-label="Activities">
       <header className="activity-hero">
         <div>
-          <h2 className="text-base font-bold">Activity catalogue</h2>
+          <h2 className="text-base font-bold">Activities</h2>
           <p className="text-xs text-muted-foreground">
-            Discover activities around town. The server checks eligibility and awards progression.
+            Find things to do around town. Your location, skills and game time affect availability.
           </p>
         </div>
         <span className="activity-clock">
