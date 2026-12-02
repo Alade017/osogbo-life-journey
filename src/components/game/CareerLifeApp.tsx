@@ -54,7 +54,7 @@ export function CareerLifeApp({
   return (
     <div className="career-learning-app" data-career-phone={phone ? "" : undefined}>
       <header className="career-page-heading">
-        <h1>Career</h1>
+        <h1>Jobs and Career</h1>
         {current && <span className="career-current-pill"><BriefcaseBusiness size={16} />{current.name}</span>}
       </header>
       {summary.data && (
@@ -65,7 +65,7 @@ export function CareerLifeApp({
           <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
         </dl>
       )}
-      <nav className="learning-tabs" aria-label="Career Life sections">
+      <nav className="learning-tabs" aria-label="Jobs and Career sections">
         {visibleTabs.map(({ name, icon: Icon }) => (
           <button
             key={name}
