@@ -17,6 +17,7 @@ import { useComputerTurn } from "@/components/game/mini-games/computer-turn";
 import { CardFace, Crown, TicMark } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
 import "@/components/game/mini-games/mini-games.css";
+import "@/components/game/phone-games.css";
 import {
   bestTicTacToeMove,
   newTicTacToe,
