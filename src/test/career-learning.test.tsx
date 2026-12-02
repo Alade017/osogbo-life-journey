@@ -191,6 +191,8 @@ it("exposes full metrics, current and past roles, paginated logs, opportunities 
   expect(screen.getByRole("heading", { name: "Cedar Bank" })).toBeInTheDocument();
   expect(screen.getByText("City Centre")).toBeInTheDocument();
   expect(screen.getByText("2 / 3")).toBeInTheDocument();
+  expect(screen.getAllByRole("heading", { name: "Cedar Bank" })).toHaveLength(1);
+  expect(screen.getByRole("definition", { name: "Recorded earnings" })).toBeInTheDocument();
   expect(screen.queryByText("BUILD YOUR PATH. GROW YOUR FUTURE.")).not.toBeInTheDocument();
   expect(screen.queryByText("Manage your work, discover opportunities and track every step forward.")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Work history" }));
@@ -207,6 +209,7 @@ it("exposes full metrics, current and past roles, paginated logs, opportunities 
   expect(screen.getByRole("button", { name: "Older" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Opportunities" }));
   expect(screen.getByText("Existing workplace controls")).toBeInTheDocument();
+  expect(screen.queryByText("₦90000")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Learning" }));
   await screen.findByRole("heading", { name: "Finance basics" });
 });
