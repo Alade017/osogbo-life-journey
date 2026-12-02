@@ -84,20 +84,14 @@ export function PhoneJobList() {
     );
   if (isLoading || !jobs) return <CardListSkeleton label="Loading jobs" cards={3} />;
   const openJobs = jobs.filter((job) => job.is_available && !isCareerJob(job.slug));
-  const query = search.trim().toLowerCase();
-  const visibleJobs = openJobs.filter((job) => {
-    const location = locations?.find((item) => item.id === job.location_id);
-    const place = places?.find((item) => item.id === job.place_id);
-    const searchableText = [
-      job.name,
-      job.slug,
-      job.description,
-      job.category,
-      location?.name,
-      place?.name,
-    ].filter(Boolean).join(" ").toLocaleLowerCase();
-    return searchableText.includes(query);
-  });
+  const searchableJobs = openJobs.map((job) => ({
+    ...job,
+    searchText: [
+      locations?.find((item) => item.id === job.location_id)?.name,
+      places?.find((item) => item.id === job.place_id)?.name,
+    ].filter(Boolean).join(" "),
+  }));
+  const visibleJobs = filterJobListings(searchableJobs, search, "all");
   return (
     <>
       <CareerPanel mode="opportunities" />
