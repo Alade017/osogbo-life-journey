@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -14,14 +14,20 @@ import "./property-sale.css";
 export function PropertySalePanel() {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<string | null>(null);
+  const saleRequestIds = useRef(new Map<string, string>());
   const quotes = useQuery({
     queryKey: ["property-sale-quotes"],
     queryFn: fetchPropertySaleQuotes,
   });
 
   const sale = useMutation({
-    mutationFn: (quote: PropertySaleQuote) => sellPropertyToNpc(quote.playerPropertyId),
-    onSuccess: (result) => {
+    mutationFn: (quote: PropertySaleQuote) => {
+      const requestId = saleRequestIds.current.get(quote.playerPropertyId) ?? crypto.randomUUID();
+      saleRequestIds.current.set(quote.playerPropertyId, requestId);
+      return sellPropertyToNpc(quote.playerPropertyId, requestId);
+    },
+    onSuccess: (result, quote) => {
+      saleRequestIds.current.delete(quote.playerPropertyId);
       toast.success(`${result.propertyName} sold for ${formatNaira(result.amountMinor)}.`);
       setConfirming(null);
       void queryClient.invalidateQueries({ queryKey: ["property-sale-quotes"] });
@@ -32,11 +38,19 @@ export function PropertySalePanel() {
   });
 
   const sellable = (quotes.data ?? []).filter((quote) => quote.sellable);
-  if (quotes.isPending || sellable.length === 0) return null;
-
   return (
     <section className="property-sale-panel" aria-labelledby="property-sale-heading">
       <h2 id="property-sale-heading">Sell to an NPC buyer</h2>
+      {quotes.isPending ? <p className="property-sale-note" role="status">Loading sellable assets…</p> : null}
+      {quotes.isError ? (
+        <div className="property-sale-note" role="alert">
+          <p>Could not load your sellable assets.</p>
+          <button type="button" onClick={() => void quotes.refetch()}>Try again</button>
+        </div>
+      ) : null}
+      {!quotes.isPending && !quotes.isError && sellable.length === 0 ? (
+        <p className="property-sale-note">You have no homes or stalls ready to sell.</p>
+      ) : null}
       <p className="property-sale-note">
         NPC buyers pay a share of the price you paid. A furnished home sells with its furniture.
       </p>
