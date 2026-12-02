@@ -236,7 +236,7 @@ export function FootballMatchGame({
             </p>
           )}
           {message && (
-            <p className="text-xs text-destructive" role="alert>
+            <p className="text-xs text-destructive" role="alert">
               {message}
             </p>
           )}
