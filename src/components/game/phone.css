@@ -4309,6 +4309,67 @@
   gap: 6px 10px;
   padding: 12px;
 }
+
+.phone-app-body .phone-job-row.phone-job-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--card);
+}
+.phone-app-body .phone-job-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.phone-app-body .phone-job-card-heading .phone-job-copy strong {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.phone-app-body .phone-job-description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.phone-app-body .phone-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.phone-app-body .phone-job-meta span {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.phone-app-body .phone-job-requirement,
+.phone-app-body .phone-job-location-state {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+.phone-app-body .phone-job-action {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  border-radius: 14px;
+}
+.phone-app-body .phone-job-current {
+  align-self: flex-start;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .phone-app-body .phone-job-workplace,
 .phone-app-body .phone-job-location-state {
   grid-column: 1 / -1;
@@ -4466,4 +4527,48 @@
     min-height: 54px;
     gap: 3px;
   }
+}
+
+
+/* High-contrast primary actions on Jobs and Career opportunity cards. */
+.phone-app-body .phone-job-action--primary {
+  min-height: 48px;
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #4c2a91 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #6840b5 0%, #4b278e 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 0 rgb(55 29 105 / 18%), 0 8px 18px rgb(76 42 145 / 16%);
+  font-size: 0.94rem;
+  font-weight: 750;
+  letter-spacing: 0.005em;
+  text-shadow: none !important;
+}
+.phone-app-body .phone-job-action--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7650c4 0%, #57319d 100%) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+.phone-app-body .phone-job-action--primary:focus-visible {
+  outline: 3px solid rgb(104 64 181 / 35%);
+  outline-offset: 3px;
+}
+.phone-app-body .phone-job-action--primary:disabled {
+  background: #8c82a1 !important;
+  border-color: #8c82a1 !important;
+  color: #fff !important;
+  box-shadow: none;
+}
+.phone-app-body .phone-job-action--locked {
+  min-height: 46px;
+  width: 100%;
+  justify-content: center;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  white-space: normal;
+  text-align: center;
 }

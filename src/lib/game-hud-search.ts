@@ -30,7 +30,7 @@ export function parseGameHudSearch(search: Record<string, unknown>): GameHudSear
 export function phoneTargetForHud(search: GameHudSearch): PhoneHudTarget {
   const app =
     search.hud === "jobs"
-      ? "Career Life"
+      ? "Jobs and Career"
       : search.hud === "map"
         ? "Map"
         : (search.phoneApp ?? null);
@@ -39,7 +39,7 @@ export function phoneTargetForHud(search: GameHudSearch): PhoneHudTarget {
 
 export function hudForPhoneTarget(target: PhoneHudTarget): GameHudSearch {
   const hud =
-    target.app === "Career Life" || target.app === "Jobs"
+    target.app === "Jobs and Career" || target.app === "Career Life" || target.app === "Jobs"
       ? "jobs"
       : target.app === "Map"
         ? "map"

@@ -229,14 +229,14 @@ it("keeps Profile out of the phone, adds Settings as an app and moves Notificati
   expect(screen.queryByRole("button", { name: "Open Notifications" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Open Settings" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /^Notifications/ })).toBeInTheDocument();
-  for (const app of ["Camera", "Map", "Career Life", "Bank", "Messages", "Support"]) {
+  for (const app of ["Camera", "Map", "Jobs and Career", "Bank", "Messages", "Support"]) {
     expect(screen.getByRole("button", { name: `Open ${app}` })).toBeInTheDocument();
   }
 });
 
 it("restores a Career HUD request without leaving the underlying world", async () => {
   state.href = "/house?hud=jobs";
-  render(<PhoneLauncher open requestedNavigation={{ app: "Career Life" }} />);
+  render(<PhoneLauncher open requestedNavigation={{ app: "Jobs and Career" }} />);
   expect(await screen.findByText("Career HUD content")).toBeVisible();
   expect(state.navigate).not.toHaveBeenCalled();
 });
@@ -245,7 +245,7 @@ it("keeps the phone open on HUD-only URL changes and restores browser history se
   state.href = "/house?hud=jobs";
   const changed = vi.fn();
   const view = render(
-    <PhoneLauncher open requestedNavigation={{ app: "Career Life" }} onOpenChange={changed} />,
+    <PhoneLauncher open requestedNavigation={{ app: "Jobs and Career" }} onOpenChange={changed} />,
   );
   await screen.findByText("Career HUD content");
   state.href = "/house?hud=map";
@@ -254,7 +254,7 @@ it("keeps the phone open on HUD-only URL changes and restores browser history se
   expect(changed).not.toHaveBeenCalledWith(false);
   state.href = "/house?hud=jobs";
   view.rerender(
-    <PhoneLauncher open requestedNavigation={{ app: "Career Life" }} onOpenChange={changed} />,
+    <PhoneLauncher open requestedNavigation={{ app: "Jobs and Career" }} onOpenChange={changed} />,
   );
   expect(await screen.findByText("Career HUD content")).toBeVisible();
   expect(state.navigate).not.toHaveBeenCalled();
@@ -263,9 +263,9 @@ it("keeps the phone open on HUD-only URL changes and restores browser history se
 it("publishes phone app and Back-to-apps changes to the URL owner", async () => {
   const selected = vi.fn();
   render(<PhoneLauncher open requestedNavigation={{ app: null }} onNavigationChange={selected} />);
-  fireEvent.click(screen.getByRole("button", { name: "Open Career Life" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open Jobs and Career" }));
   await screen.findByText("Career HUD content");
-  expect(selected).toHaveBeenLastCalledWith({ app: "Career Life" });
+  expect(selected).toHaveBeenLastCalledWith({ app: "Jobs and Career" });
   fireEvent.click(screen.getByRole("button", { name: "Back to apps" }));
   expect(selected).toHaveBeenLastCalledWith({ app: null });
 });

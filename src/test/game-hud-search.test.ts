@@ -36,7 +36,7 @@ describe("URL-driven game HUD", () => {
   });
   it("uses canonical Career and Map panel modes", () => {
     expect(hudForPhoneTarget({ app: "Jobs" })).toEqual({ hud: "jobs" });
-    expect(phoneTargetForHud({ hud: "jobs" })).toEqual({ app: "Career Life" });
+    expect(phoneTargetForHud({ hud: "jobs" })).toEqual({ app: "Jobs and Career" });
     expect(hudForPhoneTarget({ app: "Map" })).toEqual({ hud: "map" });
   });
   it("does not turn query parameters into home entry or malformed navigation requests", () => {
@@ -59,8 +59,8 @@ describe("URL-driven game HUD", () => {
       { app: null, history: [] },
       { type: "open", app: "Messages" },
     );
-    state = reducePhoneNavigation(state, { type: "open", app: "Career Life" });
-    expect(reducePhoneNavigation(state, { type: "restore", app: "Career Life" })).toBe(state);
+    state = reducePhoneNavigation(state, { type: "open", app: "Jobs and Career" });
+    expect(reducePhoneNavigation(state, { type: "restore", app: "Jobs and Career" })).toBe(state);
     expect(reducePhoneNavigation(state, { type: "restore", app: "Map" })).toEqual({
       app: "Map",
       history: [],
