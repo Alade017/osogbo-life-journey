@@ -165,13 +165,13 @@ export class FootballRoom extends Room {
   }
 
   override async onDrop(client: Client) {
-    const userId = userOf(client);
-    this.match.disconnect(userId);
+    const playerId = userOf(client);
+    this.match.disconnect(playerId);
     this.publishState();
     try {
       await this.allowReconnection(client, RECONNECT_SECONDS);
-      const result = this.match.reconnect(userId);
-      if (result.ok) this.broadcast("STATE", result.view);
+      const result = this.match.reconnect(playerId);
+      if (result.ok) this.publishState();
     } catch {
       // The match remains visible; an opponent can finish the current game without that player.
     }
@@ -179,6 +179,12 @@ export class FootballRoom extends Room {
 
   override onLeave(client: Client) {
     this.match.leave(userOf(client));
-    this.broadcast("STATE", this.match.view());
+    this.publishState();
+  }
+
+  private publishState() {
+    const view = this.match.view();
+    if (view.status === "FINISHED") this.lock();
+    this.broadcast("STATE", view);
   }
 }
