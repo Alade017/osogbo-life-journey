@@ -49,10 +49,10 @@ export function FootballMatchGame({
   const [connection, setConnection] = useState<"idle" | "joining" | "connected" | "offline">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState(0);\n  const [requested, setRequested] = useState(false);
 
   useEffect(() => {
-    if (!enabled || !accountId) {
+    if (!enabled || !accountId || !requested) {
       setConnection("idle");
       setState(null);
       return;
@@ -98,7 +98,7 @@ export function FootballMatchGame({
       if (joined) void joined.leave();
       roomRef.current = null;
     };
-  }, [locationId, enabled, accountId, attempt]);
+  }, [locationId, enabled, accountId, requested, attempt]);
 
   const player = state?.players.find((item) => item.userId === accountId) ?? null;
   const isShooter = state?.shooterId === accountId;
@@ -125,7 +125,7 @@ export function FootballMatchGame({
         </span>
       </div>
 
-      {!enabled && (
+      {enabled && !requested && (\n        <div className="mt-3">\n          <p className="mb-2 text-sm text-muted-foreground">Join the public queue and get paired with another player at this ground.</p>\n          <Button size="sm" onClick={() => setRequested(true)}>Find an opponent</Button>\n        </div>\n      )}\n\n      {!enabled && (
         <p className="mt-3 text-sm text-muted-foreground">
           Travel to the Community Sports Ground to enter online matchmaking.
         </p>
