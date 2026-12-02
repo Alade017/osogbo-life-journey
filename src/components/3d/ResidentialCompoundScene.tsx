@@ -24,11 +24,7 @@ function Frontage({ floors = 1, personal = false }: { floors?: number; personal?
   return (
     <group>
       <Block at={[0, 0.12, 0]} size={[6.2, 0.24, 4.2]} tone="concrete" />
-      <Block
-        at={[0, height / 2 + 0.24, 0]}
-        size={[6, height, 4]}
-        tone={personal ? "homeGreen" : "wall"}
-      />
+      <Block at={[0, height / 2 + 0.24, 0]} size={[6, height, 4]} />
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 1.55, height + 0.65, 0]} rotation={[0, 0, side * -0.2]}>
           <Block at={[0, 0, 0]} size={[3.3, 0.14, 4.5]} tone="roof" />
@@ -163,7 +159,7 @@ export function ResidentialCompoundScene({
     features = compoundFeatures(home?.sharedFacilities ?? false);
   return (
     <group name="residential-compound-courtyard">
-      <Block at={[0, -0.1, 0]} size={[layout.width, 0.2, layout.depth]} tone="ground" />
+      <Block at={[0, -0.1, 0]} size={[layout.width, 0.2, layout.depth]} tone="compoundGround" />
       <mesh
         position={[0, 0.012, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
