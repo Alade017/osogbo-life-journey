@@ -130,3 +130,30 @@ it("keeps garment weights finite with missing or invalid source influences", () 
   }
   expect(() => createVisibleSkin(body)).not.toThrow();
 });
+
+it.each(["male", "female"] as const)(
+  "adds a collar and placket trim group to the %s polo without breaking the budget",
+  (variant) => {
+    const rig = createHumanoid({ variant, skinColor: "#754c32", hairColor: null });
+    const body = rig.meshes[0]!;
+    const polo = createFittedClothing(body, ["#b9832f", "#27334a", "#22242a"], false, "polo");
+    const tee = createFittedClothing(body, ["#b9832f", "#27334a", "#22242a"], false, "tee");
+    expect(polo.geometry.groups).toHaveLength(4);
+    expect(polo.material).toHaveLength(4);
+    const trim = polo.geometry.groups[3]!;
+    expect(trim.count).toBeGreaterThan(0);
+    // Trim sits on the upper torso and neck only.
+    const p = polo.geometry.getAttribute("position");
+    for (let i = trim.start; i < trim.start + trim.count; i += 7) {
+      expect(p.getY(i)).toBeGreaterThan(0.6);
+      expect(p.getY(i)).toBeLessThan(0.86);
+    }
+    // The shirt body is unchanged, so polo reuses the tee's fit.
+    expect(polo.geometry.groups[0]!.count).toBe(tee.geometry.groups[0]!.count);
+    expect(tee.geometry.groups).toHaveLength(3);
+    const triangles = polo.geometry.index
+      ? polo.geometry.index.count / 3
+      : polo.geometry.getAttribute("position").count / 3;
+    expect(triangles).toBeLessThan(10_000);
+  },
+);

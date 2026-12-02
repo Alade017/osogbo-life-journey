@@ -2,6 +2,7 @@ import { CHARACTER_GROUND } from "./character-config";
 import type { TopCut } from "@/game/wearable-outfits";
 import {
   BufferGeometry,
+  Color,
   Float32BufferAttribute,
   MeshStandardMaterial,
   SkinnedMesh,
@@ -15,8 +16,12 @@ const GARMENT_FIT = {
   collar: 0.814,
   collarSlope: 0.08,
   shoeTop: 0.067,
-  sleeves: { tee: 0.657, "long-sleeve": 0.482 },
-  clearance: { top: 0.012, bottom: 0.009, shoes: 0.006 },
+  sleeves: { tee: 0.657, polo: 0.657, "long-sleeve": 0.482 },
+  clearance: { top: 0.012, bottom: 0.009, shoes: 0.006, trim: 0.017 },
+  /** Polo placket: a narrow strip down the front of the torso, from the collar to the chest. */
+  placket: { halfWidth: 0.022, bottom: 0.655 },
+  /** Polo collar: a band that sits just above the neckline of the shirt. */
+  collarBand: { below: 0.03, above: 0.014 },
 } as const;
 
 function shirtLowerBoundary(arm: boolean, cut: TopCut): number {
@@ -74,7 +79,8 @@ export function createFittedClothing(
       uv = source.getAttribute("uv"),
       skin = source.getAttribute("skinIndex"),
       weights = source.getAttribute("skinWeight");
-    const groups: Vertex[][] = [[], [], []];
+    // Polo adds a fourth group for its trim (collar and placket); other cuts keep three.
+    const groups: Vertex[][] = cut === "polo" ? [[], [], [], []] : [[], [], []];
 
     const vertex = (i: number): Vertex => {
       const bones = new Map<number, number>();
@@ -111,6 +117,28 @@ export function createFittedClothing(
       let shirt = clip(tri, (v) => v.p[1]! - shirtLowerBoundary(arm, cut));
       shirt = clip(shirt, (v) => collarBoundary(v.p[0]!) - v.p[1]!);
       add(shirt, 0);
+      if (cut === "polo" && !arm) {
+        const frontFacing = tri.every((v) => v.n[2]! > 0.2);
+        if (frontFacing) {
+          const h = GARMENT_FIT.placket.halfWidth;
+          const plackets = clip(
+            clip(
+              clip(tri, (v) => h - v.p[0]!),
+              (v) => v.p[0]! + h,
+            ),
+            (v) => collarBoundary(v.p[0]!) - v.p[1]!,
+          );
+          add(clip(plackets, (v) => v.p[1]! - GARMENT_FIT.placket.bottom), 3);
+        }
+        const band = GARMENT_FIT.collarBand;
+        add(
+          clip(
+            clip(tri, (v) => v.p[1]! - (collarBoundary(v.p[0]!) - band.below)),
+            (v) => collarBoundary(v.p[0]!) + band.above - v.p[1]!,
+          ),
+          3,
+        );
+      }
       if (!arm) {
         add(
           clip(
@@ -142,7 +170,9 @@ export function createFittedClothing(
             ? GARMENT_FIT.clearance.top
             : group === 1
               ? GARMENT_FIT.clearance.bottom
-              : GARMENT_FIT.clearance.shoes;
+              : group === 2
+                ? GARMENT_FIT.clearance.shoes
+                : GARMENT_FIT.clearance.trim;
         const hemFlare = group === 0 && v.p[1]! < 0.56 ? 0.004 : 0;
         positions.push(
           v.p[0]! + normal.x * (ease + hemFlare),
@@ -173,7 +203,7 @@ export function createFittedClothing(
     variants.set(cut, geometry);
     cache.set(source, variants);
   }
-  const materials = colors.map(
+  const materials: MeshStandardMaterial[] = colors.map(
     (color, i) =>
       new MeshStandardMaterial({
         color,
@@ -182,6 +212,12 @@ export function createFittedClothing(
         map: i === 0 && patterned ? adireTexture() : null,
       }),
   );
+  if (cut === "polo") {
+    // Trim is a deeper shade of the shirt, so the collar and placket read as separate fabric.
+    materials.push(
+      new MeshStandardMaterial({ color: new Color(colors[0]).multiplyScalar(0.78), roughness: 0.96, side: 2 }),
+    );
+  }
   const mesh = new SkinnedMesh(geometry, materials);
   mesh.name = "fitted-character-outfit";
   mesh.bind(body.skeleton, body.bindMatrix);

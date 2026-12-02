@@ -173,6 +173,27 @@ function Shirt({ color = "#f2efe6", accent = "#2f6f4e" }: { color?: string; acce
   );
 }
 
+/** Folded polo preview: a Shirt with a turned-down collar, two flaps and placket buttons. */
+function PoloShirt({ color = "#b9832f", accent = "#8a5f22" }: { color?: string; accent?: string }) {
+  return (
+    <group>
+      <Shirt color={color} accent={accent} />
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.1, 1.07, 0.23]} rotation={[0.35, 0, side * 0.25]}>
+          <boxGeometry args={[0.16, 0.11, 0.03]} />
+          {pbr(color, 0.8)}
+        </mesh>
+      ))}
+      {[0.66, 0.5].map((y) => (
+        <mesh key={y} position={[0, y, 0.215]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.02, 12]} />
+          {pbr("#f5f1e6", 0.5)}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /** Folded long-sleeved shirt preview: same body as Shirt, with sleeves that reach the wrist. */
 function LongSleeveShirt({ color = "#b96643", accent = "#8f4a2f" }: { color?: string; accent?: string }) {
   return (
@@ -239,6 +260,7 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   city_cream_tee: () => <Shirt color="#e8e0cc" accent="#b8a98a" />,
   indigo_adire_shirt: () => <Shirt color="#3b5bb5" accent="#e9e2d0" />,
   terracotta_long_sleeve: () => <LongSleeveShirt color="#b96643" accent="#8f4a2f" />,
+  ochre_polo: () => <PoloShirt color="#b9832f" accent="#8a5f22" />,
   charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
   cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
   adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,

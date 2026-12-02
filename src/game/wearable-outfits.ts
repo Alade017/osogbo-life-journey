@@ -14,7 +14,12 @@ export type WearableEquipment = {
     effects?: unknown;
   } | null;
 };
-export type TopCut = "tee" | "long-sleeve";
+export type TopCut = "tee" | "long-sleeve" | "polo";
+const TOP_CUTS: readonly TopCut[] = ["tee", "long-sleeve", "polo"];
+/** Unknown or missing cut values fall back to the plain tee. */
+export function parseTopCut(value: unknown): TopCut {
+  return TOP_CUTS.find((cut) => cut === value) ?? "tee";
+}
 export type WornOutfit = {
   colors: readonly [string, string, string];
   topCut: TopCut;
@@ -73,7 +78,7 @@ export function resolveNormalizedWornOutfit(
     colors[index] = wearable["color"];
     result.hasWearables = true;
     if (slot === "top") {
-      result.topCut = wearable["cut"] === "long-sleeve" ? "long-sleeve" : "tee";
+      result.topCut = parseTopCut(wearable["cut"]);
       result.patterned = wearable["pattern"] === "adire";
     }
   }
@@ -121,7 +126,7 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
             color: wearable["color"],
             ...(slot === "top"
               ? {
-                  cut: wearable["cut"] === "long-sleeve" ? "long-sleeve" : "tee",
+                  cut: parseTopCut(wearable["cut"]),
                   pattern: wearable["pattern"] === "adire" ? "adire" : "plain",
                 }
               : {}),
