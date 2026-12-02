@@ -5,7 +5,7 @@ import { FOOTBALL_LANES, type FootballLane } from "@/lib/mini-games/football-mat
 
 type FootballState = {
   status: "WAITING" | "IN_PROGRESS" | "FINISHED";
-  players: Array<{ userId: string; name: string; connected: boolean }>;
+  players: Array<{ playerId: string; name: string; connected: boolean }>;
   shooterId: string | null;
   keeperId: string | null;
   turn: number;
@@ -37,11 +37,11 @@ const LANE_LABELS: Record<FootballLane, string> = {
 /** Online penalty match. The room server resolves every shot after both players choose. */
 export function FootballMatchGame({
   locationId,
-  accountId,
+  characterId,
   enabled,
 }: {
   locationId: string;
-  accountId: string | null;
+  characterId: string | null;
   enabled: boolean;
 }) {
   const roomRef = useRef<RoomHandle | null>(null);
@@ -53,7 +53,7 @@ export function FootballMatchGame({
   const [requested, setRequested] = useState(false);
 
   useEffect(() => {
-    if (!enabled || !accountId || !requested) {
+    if (!enabled || !characterId || !requested) {
       setConnection("idle");
       setState(null);
       return;
@@ -100,12 +100,12 @@ export function FootballMatchGame({
       if (joined) void joined.leave();
       roomRef.current = null;
     };
-  }, [locationId, enabled, accountId, requested, attempt]);
+  }, [locationId, enabled, characterId, requested, attempt]);
 
-  const player = state?.players.find((item) => item.userId === accountId) ?? null;
-  const isShooter = state?.shooterId === accountId;
+  const player = state?.players.find((item) => item.playerId === characterId) ?? null;
+  const isShooter = state?.shooterId === characterId;
   const hasChosen = isShooter ? state?.shooterChosen : state?.keeperChosen;
-  const opponent = state?.players.find((item) => item.userId !== accountId);
+  const opponent = state?.players.find((item) => item.playerId !== characterId);
   const choose = (lane: FootballLane) => {
     if (!roomRef.current || !state || hasChosen || sending || state.status !== "IN_PROGRESS") return;
     setSending(true);
@@ -168,10 +168,10 @@ export function FootballMatchGame({
         <div className="mt-3 grid gap-3">
           <div className="grid grid-cols-2 gap-2">
             {state.players.map((item) => (
-              <div key={item.userId} className="rounded-xl bg-muted p-3">
-                <span className="block text-xs text-muted-foreground">{item.userId === accountId ? "You" : "Opponent"}</span>
+              <div key={item.playerId} className="rounded-xl bg-muted p-3">
+                <span className="block text-xs text-muted-foreground">{item.playerId === characterId ? "You" : "Opponent"}</span>
                 <strong className="block truncate text-sm">{item.name}</strong>
-                <strong className="mt-1 block text-xl tabular-nums">{state.goals[item.userId] ?? 0} goals</strong>
+                <strong className="mt-1 block text-xl tabular-nums">{state.goals[item.playerId] ?? 0} goals</strong>
               </div>
             ))}
           </div>
@@ -206,7 +206,7 @@ export function FootballMatchGame({
           {state.lastPlay && (
             <p className="text-sm" role="status">
               {state.lastPlay.outcome === "GOAL" ? "⚽ Goal!" : "🧤 Saved!"}
-              {" "}{state.players.find((item) => item.userId === state.lastPlay?.shooterId)?.name ?? "Player"} shot {LANE_LABELS[state.lastPlay.shotLane].toLowerCase()}.
+              {" "}{state.players.find((item) => item.playerId === state.lastPlay?.shooterId)?.name ?? "Player"} shot {LANE_LABELS[state.lastPlay.shotLane].toLowerCase()}.
             </p>
           )}
           {message && <p className="text-xs text-destructive" role="alert">{message}</p>}
@@ -215,9 +215,9 @@ export function FootballMatchGame({
 
       {enabled && state?.status === "FINISHED" && (
         <div className="mt-3 rounded-xl bg-muted p-3">
-          <strong>{state.winnerId === accountId ? "You won the shootout!" : "Match finished"}</strong>
+          <strong>{state.winnerId === characterId ? "You won the shootout!" : "Match finished"}</strong>
           <p className="text-sm text-muted-foreground">
-            {state.players.map((item) => `${item.name}: ${state.goals[item.userId] ?? 0}`).join(" · ")}
+            {state.players.map((item) => `${item.name}: ${state.goals[item.playerId] ?? 0}`).join(" · ")}
           </p>
           <Button className="mt-3" size="sm" onClick={() => setAttempt((value) => value + 1)}>
             Find another match
