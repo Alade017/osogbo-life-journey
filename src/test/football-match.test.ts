@@ -34,6 +34,7 @@ describe("FootballMatch", () => {
       goals: { alice: 0, bob: 0 },
     });
     expect(match.join("alice", "Ada")).toEqual({ ok: false, error: "ALREADY_JOINED" });
+    expect(match.view().players.map((player) => player.playerId)).toEqual(["alice", "bob"]);
     expect(match.join("cara", "Cara")).toEqual({ ok: false, error: "ALREADY_STARTED" });
   });
 
