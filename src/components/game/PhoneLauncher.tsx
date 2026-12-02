@@ -29,11 +29,8 @@ import {
   ChevronLeft,
   GraduationCap,
   HandCoins,
-  Handshake,
   Activity,
   HeartPulse,
-  House,
-  HousePlus,
   MapPinned,
   MessageCircleCheck,
   MessageCircle,
@@ -504,7 +501,7 @@ export function PhoneLauncher({
         app: canonicalAppName,
         ...(search ? { search } : {}),
       });
-      onNavigationChange?.({ app: appName, ...(search ? { search } : {}) });
+      onNavigationChange?.({ app: canonicalAppName, ...(search ? { search } : {}) });
     },
     [openWorld, queryClient, onNavigationChange],
   );
