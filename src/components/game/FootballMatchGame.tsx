@@ -177,7 +177,9 @@ export function FootballMatchGame({
 
       {enabled && state?.status === "WAITING" && (
         <div className="mt-3 grid gap-2">
-          <p className="text-sm font-medium" role="status">Waiting for another player to join…</p>
+          <p className="text-sm font-medium" role="status">
+            Waiting for another player to join…
+          </p>
           <p className="text-xs text-muted-foreground">
             You are in the public match queue. Keep this screen open.
           </p>
@@ -189,9 +191,13 @@ export function FootballMatchGame({
           <div className="grid grid-cols-2 gap-2">
             {state.players.map((item) => (
               <div key={item.playerId} className="rounded-xl bg-muted p-3">
-                <span className="block text-xs text-muted-foreground">{item.playerId === characterId ? "You" : "Opponent"}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {item.playerId === characterId ? "You" : "Opponent"}
+                </span>
                 <strong className="block truncate text-sm">{item.name}</strong>
-                <strong className="mt-1 block text-xl tabular-nums">{state.goals[item.playerId] ?? 0} goals</strong>
+                <strong className="mt-1 block text-xl tabular-nums">
+                  {state.goals[item.playerId] ?? 0} goals
+                </strong>
               </div>
             ))}
           </div>
@@ -245,7 +251,9 @@ export function FootballMatchGame({
 
       {enabled && state?.status === "FINISHED" && (
         <div className="mt-3 rounded-xl bg-muted p-3">
-          <strong>{state.winnerId === characterId ? "You won the shootout!" : "Match finished"}</strong>
+          <strong>
+            {state.winnerId === characterId ? "You won the shootout!" : "Match finished"}
+          </strong>
           <p className="text-sm text-muted-foreground">
             {state.players
               .map((item) => `${item.name}: ${state.goals[item.playerId] ?? 0}`)
