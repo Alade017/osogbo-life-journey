@@ -1,0 +1,88 @@
+.my-estate-app {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.85rem;
+  color: var(--foreground);
+}
+
+.my-estate-header,
+.my-estate-brand,
+.my-estate-tabs,
+.my-estate-tab,
+.my-estate-overview-card {
+  display: flex;
+  align-items: center;
+}
+
+.my-estate-header {
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.my-estate-brand { gap: 0.7rem; min-width: 0; }
+.my-estate-brand-icon,
+.my-estate-overview-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.85rem;
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.11);
+}
+.my-estate-brand h2 { margin: 0; font-size: 1.05rem; font-weight: 750; }
+.my-estate-brand p,
+.my-estate-section-intro { margin: 0.15rem 0 0; color: hsl(var(--muted-foreground)); font-size: 0.76rem; }
+.my-estate-market-link {
+  flex: 0 0 auto;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  color: hsl(var(--primary));
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.my-estate-tabs {
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.2rem 0 0.45rem;
+  scrollbar-width: thin;
+}
+.my-estate-tab {
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.my-estate-tab[aria-current="page"] {
+  border-color: hsl(var(--primary) / 0.45);
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.1);
+}
+.my-estate-content { min-width: 0; }
+.my-estate-overview { display: grid; gap: 0.6rem; }
+.my-estate-overview-card {
+  width: 100%;
+  gap: 0.7rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.9rem;
+  padding: 0.75rem;
+  text-align: left;
+  background: hsl(var(--card));
+}
+.my-estate-overview-card > span:nth-child(2) { display: grid; flex: 1; gap: 0.15rem; }
+.my-estate-overview-card strong { font-size: 0.82rem; }
+.my-estate-overview-card small { color: hsl(var(--muted-foreground)); font-size: 0.7rem; line-height: 1.35; }
+@media (max-width: 380px) {
+  .my-estate-app { padding: 0.65rem; }
+  .my-estate-tab { padding-inline: 0.55rem; font-size: 0.67rem; }
+}
