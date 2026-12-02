@@ -1,9 +1,11 @@
 import housing from "@/data/housing.json";
+import { residentialGarageLayout } from "./garage-layout";
+import { RESIDENTIAL_BOUNDS } from "./residential-compound-bounds";
 
 /** Local presentation footprint; never used for tenancy, map positions or ownership. */
 export const RESIDENTIAL_COMPOUND = {
-  width: 20,
-  depth: 20,
+  width: RESIDENTIAL_BOUNDS.width,
+  depth: RESIDENTIAL_BOUNDS.depth,
   cameraWidth: 23,
   cameraDepth: 23,
   privateFronts: [
@@ -11,6 +13,8 @@ export const RESIDENTIAL_COMPOUND = {
     { x: 7, z: 0, rotation: -Math.PI / 2 },
   ],
 } as const;
+/** The owner's garage, sized from the car models and placed beside the home at the back left. */
+export const RESIDENTIAL_GARAGE = residentialGarageLayout();
 export const COMPOUND_FEATURES = [
   {
     id: "courtyard",
@@ -47,6 +51,13 @@ export const COMPOUND_FEATURES = [
       "Other residents' doors are private. Your confirmed home uses the existing home-entry flow.",
     x: 0,
     z: -1.1,
+  },
+  {
+    id: "garage",
+    label: "Garage",
+    detail: "Your garage beside the home. Cars you buy at PrimeRide are parked here.",
+    x: RESIDENTIAL_GARAGE.x,
+    z: RESIDENTIAL_GARAGE.z,
   },
   {
     id: "wash",

@@ -10,7 +10,13 @@ import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
 import { BANK_INTERIORS } from "@/game/bank-interiors";
-import { TRAVEL_MODES, TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
+import {
+  allowedTravelModes,
+  TRAVEL_MODES,
+  TRAVEL_MODE_DETAILS,
+  type TravelMode,
+} from "@/lib/transport-service";
+import { useOwnsCar } from "@/hooks/use-owns-car";
 import { transportMapHref } from "@/lib/transport-park";
 import {
   Component,
@@ -216,6 +222,7 @@ function BasicLocationVenueScene({
 }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const { data: character } = useQuery(q.character());
+  const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const rawAppearance = character?.appearance;
@@ -916,7 +923,7 @@ function BasicLocationVenueScene({
                   aria-label="Preferred transport"
                   className="mt-2 flex flex-wrap gap-2"
                 >
-                  {TRAVEL_MODES.map((mode) => (
+                  {allowedTravelModes(TRAVEL_MODES, ownsCar).map((mode) => (
                     <button
                       key={mode}
                       type="button"

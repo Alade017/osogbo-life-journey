@@ -1,5 +1,10 @@
 import type { Json } from "@/integrations/supabase/types";
-import { estimateTrip, getAvailableTravelModes, type TravelMode } from "@/lib/transport-service";
+import {
+  allowedTravelModes,
+  estimateTrip,
+  getAvailableTravelModes,
+  type TravelMode,
+} from "@/lib/transport-service";
 
 type Destination = {
   id: string;
@@ -13,6 +18,7 @@ export function neighborhoodTripEstimate(
   destination: Destination,
   currentLocationId: string | undefined,
   mode: TravelMode,
+  ownsCar = false,
 ) {
   if (
     !destination.is_active ||
@@ -22,7 +28,7 @@ export function neighborhoodTripEstimate(
     destination.travel_fare < 0 ||
     !Number.isFinite(destination.travel_minutes) ||
     destination.travel_minutes < 0 ||
-    !getAvailableTravelModes(destination.metadata).includes(mode)
+    !allowedTravelModes(getAvailableTravelModes(destination.metadata), ownsCar).includes(mode)
   )
     return null;
   return estimateTrip(mode, destination.travel_fare, destination.travel_minutes);

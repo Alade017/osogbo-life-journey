@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import type { GameTime } from "@/lib/game-time";
 import type { Location } from "@/lib/game";
 import { isPlayableDistrict } from "@/game/playable-district";
+import { useOwnsCar } from "@/hooks/use-owns-car";
 import { MapApiError, requestMapLandmark } from "@/lib/map-api";
 import {
   estimateTrip,
+  allowedTravelModes,
   getAvailableTravelModes,
   TRAVEL_MODE_DETAILS,
   type TravelMode,
@@ -55,9 +57,14 @@ type Props = {
 /** Data/eligibility adapter. The visual sheet receives no network or transaction dependencies. */
 export function MapTravelSelector(props: Props) {
   const playable = !!props.destination && isPlayableDistrict(props.destination.slug);
+  const ownsCarQuery = useOwnsCar(props.characterId);
+  const ownsCar = ownsCarQuery.data === true;
   const modes = useMemo(
-    () => (props.destination ? getAvailableTravelModes(props.destination.metadata) : []),
-    [props.destination],
+    () =>
+      props.destination
+        ? allowedTravelModes(getAvailableTravelModes(props.destination.metadata), ownsCar)
+        : [],
+    [props.destination, ownsCar],
   );
   const detailsQuery = useQuery({
     queryKey: ["mapLandmarkDetails", props.landmark.id, props.accountId, props.characterId],
