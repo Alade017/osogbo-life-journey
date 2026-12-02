@@ -258,10 +258,7 @@ describe("stall sales, salesmen, takings and hours", () => {
     await db.query(
       "select public.save_player_stall('Test Stall','Household Goods, Plastics & Hardware',true)",
     );
-    await db.query(
-      "update public.player_stalls set sales_settled_at=now() where id=$1",
-      [stall],
-    );
+    await db.query("update public.player_stalls set sales_settled_at=now() where id=$1", [stall]);
     const sellerEligible = await scalar<boolean>(
       `select stall.is_open
         and public._market_stall_active(stall.character_id, statement_timestamp())
