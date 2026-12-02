@@ -45,7 +45,8 @@ export type FootballMatchError =
   | "ROOM_NOT_ACTIVE"
   | "NOT_A_PLAYER"
   | "INVALID_LANE"
-  | "ALREADY_CHOSE";
+  | "ALREADY_CHOSE"
+  | "PLAYER_DISCONNECTED";
 
 export type FootballMatchResult =
   | { ok: true; view: FootballMatchView }
@@ -128,6 +129,8 @@ export class FootballMatch {
     const keeper = this.players[(this.turn + 1) % 2];
     if (playerId !== shooter?.playerId && playerId !== keeper?.playerId)
       return { ok: false, error: "NOT_A_PLAYER" };
+    const player = this.players.find((item) => item.playerId === playerId);
+    if (!player?.connected) return { ok: false, error: "PLAYER_DISCONNECTED" };
     if (this.choices.has(playerId)) return { ok: false, error: "ALREADY_CHOSE" };
     this.choices.set(playerId, lane as FootballLane);
 
@@ -135,7 +138,9 @@ export class FootballMatch {
       const shotLane = this.choices.get(shooter.playerId)!;
       const saveLane = this.choices.get(keeper.playerId)!;
       const outcome = shotLane === saveLane ? "SAVED" : "GOAL";
-      if (outcome === "GOAL") this.goals[shooter.playerId] = (this.goals[shooter.playerId] ?? 0) + 1;
+      if (outcome === "GOAL") {
+        this.goals[shooter.playerId] = (this.goals[shooter.playerId] ?? 0) + 1;
+      }
       this.lastPlay = {
         shooterId: shooter.playerId,
         keeperId: keeper.playerId,
@@ -154,7 +159,8 @@ export class FootballMatch {
         const secondGoals = second ? (this.goals[second.playerId] ?? 0) : 0;
         if (firstGoals !== secondGoals) {
           this.status = "FINISHED";
-          this.winnerId = firstGoals > secondGoals ? first?.playerId ?? null : second?.playerId ?? null;
+          this.winnerId =
+            firstGoals > secondGoals ? (first?.playerId ?? null) : (second?.playerId ?? null);
         }
       }
     }
