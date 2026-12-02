@@ -225,36 +225,17 @@ export function CareerPanel({
       className="game-panel mb-5 space-y-4 p-4"
       aria-label={mode === "current" ? "Current career" : "Career paths"}
     >
-      <div>
-        <p className="jobs-eyebrow">BUILD YOUR FUTURE</p>
-        <h2 id="career-title" className="font-display text-xl font-bold">
-          {mode === "current" ? "Your career progression" : "Career paths"}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Apply at a workplace, complete three steps per shift, then claim your pay.
-        </p>
-      </div>
-
-      {mode === "current" && !activeCareer && (
-        <p className="text-sm text-muted-foreground">
-          Choose a career path in Opportunities to start working toward promotions.
-        </p>
+      {mode !== "current" && (
+        <h2 id="career-title" className="font-display text-lg font-bold">Career paths</h2>
       )}
       {mode !== "opportunities" && activeCareer && currentEmployment && rank && (
         <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                Your career · Level {rank.level}/3
+                Progress · Level {rank.level}/3
               </p>
               <h3 className="font-display text-lg font-bold">{rank.title}</h3>
-              <p className="text-sm">
-                {activeCareer.name} · {formatNaira(rank.salary)} per completed shift
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {currentEmployment.times_performed} completed shifts · {skillLevel}{" "}
-                {activeCareer.skill_reward_slug.replaceAll("_", " ")} skill
-              </p>
             </div>
             <Button
               variant="plain"
@@ -473,9 +454,6 @@ export function CareerPanel({
                 <h3 className="flex items-center gap-2 font-display font-bold">
                   <BriefcaseBusiness size={17} /> {path?.name ?? job.name}
                 </h3>
-                <p className="text-sm text-muted-foreground">
-                  {path?.description ?? job.description}
-                </p>
                 <p className="text-sm">
                   <strong>{entry?.title}</strong> · {formatNaira(entry?.salary)}/shift · 3 ranks
                 </p>
