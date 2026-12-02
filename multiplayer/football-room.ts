@@ -1,7 +1,7 @@
 import { Room, type AuthContext, type Client } from "colyseus";
 import { FootballMatch, FOOTBALL_LANES, type FootballLane } from "../src/lib/mini-games/football-match.ts";
 
-type FootballAuth = { userId: string; name: string };
+type FootballAuth = { characterId: string; name: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOKEN_MIN_LENGTH = 32;
@@ -98,11 +98,11 @@ async function readFootballPlayer(accessToken: string, locationId: string): Prom
     typeof metadataName === "string" && metadataName.trim()
       ? metadataName.trim()
       : character.name;
-  return { userId: user.id, name: name.slice(0, 24) };
+  return { characterId: character.id, name: name.slice(0, 24) };
 }
 
 function userOf(client: Client): string {
-  return (client.auth as FootballAuth).userId;
+  return (client.auth as FootballAuth).characterId;
 }
 
 export class FootballRoom extends Room {
@@ -154,7 +154,7 @@ export class FootballRoom extends Room {
   }
 
   override onJoin(client: Client, _options: unknown, auth: FootballAuth) {
-    const result = this.match.join(auth.userId, auth.name);
+    const result = this.match.join(auth.characterId, auth.name);
     if (!result.ok) {
       client.send("ERROR", { code: result.error });
       client.leave();
