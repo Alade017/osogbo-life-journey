@@ -87,7 +87,8 @@ begin
       and (
         house.player_property_id = tenancy.id
         or (
-          house.player_property_id is null
+          tenancy.is_home
+          and house.player_property_id is null
           and house.status in ('active', 'overdue')
         )
       );
