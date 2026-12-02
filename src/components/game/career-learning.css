@@ -566,3 +566,190 @@
 }
 .career-application-success > strong { color: #087443; font-size: 1rem; }
 .career-application-success > p { color: var(--muted-foreground); font-size: .78rem; }
+
+
+/* Compact Career Life layout and consistent opportunity cards. */
+.career-page-heading {
+  align-items: center;
+  min-height: 34px;
+}
+.career-page-heading h1 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+.career-current-pill {
+  max-width: 65%;
+  padding: 7px 11px;
+  font-size: .72rem;
+}
+.career-active-overview {
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--background);
+}
+.career-active-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.career-active-heading span {
+  color: var(--muted-foreground);
+  font-size: .64rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.career-active-heading h2 {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 850;
+}
+.career-active-heading > strong {
+  max-width: 45%;
+  color: var(--primary);
+  font-size: .75rem;
+  text-align: right;
+}
+.career-active-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.career-active-facts > div {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+}
+.career-active-facts dt {
+  color: var(--muted-foreground);
+  font-size: .67rem;
+}
+.career-active-facts dd {
+  margin-top: 3px;
+  font-size: .82rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.career-no-job {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: .8rem;
+}
+.career-panel-shell {
+  border-radius: 18px;
+  background: var(--background);
+}
+.career-panel-shell > h2 { margin-bottom: 2px; }
+.career-path-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 174px;
+  gap: 10px;
+  padding: 16px !important;
+  border-color: var(--border) !important;
+  border-radius: 18px !important;
+  background: var(--background) !important;
+  box-shadow: 0 5px 18px #17203308;
+}
+.career-path-card > p:first-child {
+  color: var(--muted-foreground);
+  font-size: .72rem;
+  font-weight: 750;
+}
+.career-path-card h3 {
+  font-size: .98rem;
+  line-height: 1.3;
+}
+.career-path-card > p:nth-of-type(2) {
+  margin-top: auto;
+  font-size: .8rem;
+}
+.career-action-button {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-weight: 750;
+}
+.phone-job-list {
+  display: grid;
+  gap: 12px;
+}
+.phone-job-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.phone-job-list-heading h2 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 850;
+}
+.phone-job-list > ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.phone-job-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--background);
+  box-shadow: 0 5px 18px #17203308;
+}
+.phone-job-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.phone-job-copy strong {
+  font-family: var(--font-display);
+  font-size: .96rem;
+  font-weight: 850;
+  line-height: 1.3;
+}
+.phone-job-copy small {
+  color: var(--muted-foreground);
+  font-size: .76rem;
+}
+.phone-job-pay {
+  color: var(--primary);
+  font-size: .9rem;
+  white-space: nowrap;
+}
+.phone-job-workplace {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.phone-job-location-state {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  font-size: .72rem;
+}
+@media (max-width: 640px) {
+  .career-page-heading { min-height: 28px; }
+  .career-active-overview { padding: 14px; }
+  .career-active-heading { flex-direction: column; }
+  .career-active-heading > strong { max-width: 100%; text-align: left; }
+  .career-path-card { min-height: 0; }
+}
