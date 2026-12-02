@@ -41,6 +41,7 @@ export type FootballMatchView = {
 export type FootballMatchError =
   | "ROOM_FULL"
   | "ALREADY_STARTED"
+  | "ALREADY_JOINED"
   | "ROOM_NOT_ACTIVE"
   | "NOT_A_PLAYER"
   | "INVALID_LANE"
@@ -82,10 +83,7 @@ export class FootballMatch {
 
   join(playerId: string, name: string): FootballMatchResult {
     const existing = this.players.find((player) => player.playerId === playerId);
-    if (existing) {
-      existing.connected = true;
-      return { ok: true, view: this.view() };
-    }
+    if (existing) return { ok: false, error: "ALREADY_JOINED" };
     if (this.status !== "WAITING") return { ok: false, error: "ALREADY_STARTED" };
     if (this.players.length >= 2) return { ok: false, error: "ROOM_FULL" };
     this.players.push({ playerId, name: name.slice(0, 24), connected: true });
