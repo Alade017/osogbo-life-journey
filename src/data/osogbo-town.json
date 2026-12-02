@@ -809,7 +809,7 @@
   "landmarks": [
     {
       "id": "town-market",
-      "label": "Town market",
+      "label": "Osun Building Materials Centre",
       "category": "market",
       "districtId": "oja-oba",
       "locationSlug": "town-market",
@@ -824,8 +824,8 @@
       "actions": [
         {
           "id": "browse-market",
-          "label": "Browse market stalls",
-          "description": "Explore fictional stalls and community vendors.",
+          "label": "Browse building materials",
+          "description": "Inspect building supplies and hardware displays.",
           "time_cost_minutes": 12,
           "money_minor": {
             "min": 0,
@@ -842,8 +842,8 @@
         },
         {
           "id": "ask-market-work",
-          "label": "Ask about market work",
-          "description": "Learn about fictional market jobs.",
+          "label": "Ask about trade counter work",
+          "description": "Learn about stock handling and customer service roles.",
           "time_cost_minutes": 8,
           "money_minor": {
             "min": 0,
@@ -860,7 +860,7 @@
         {
           "id": "meet-market-visitors",
           "label": "Meet other visitors",
-          "description": "Spend time with people around the market.",
+          "description": "Meet visitors at the building materials centre.",
           "time_cost_minutes": 15,
           "money_minor": {
             "min": 0,
@@ -876,8 +876,8 @@
         },
         {
           "id": "help-market-cleanup",
-          "label": "Help tidy a shared aisle",
-          "description": "Take part in a small community activity.",
+          "label": "Help tidy the stock aisle",
+          "description": "Help organize the shared stock aisle.",
           "time_cost_minutes": 20,
           "money_minor": {
             "min": 0,

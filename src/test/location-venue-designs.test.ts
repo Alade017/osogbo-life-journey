@@ -73,3 +73,11 @@ it.each(["community-police", "civic-court"])(
     }
   },
 );
+
+it("repurposes the legacy Town Market as a building supplies venue without a seafood model", () => {
+  const design = getLocationVenueDesign("town-market", "Town Market");
+  expect(design.name).toBe("Osun Building Materials Centre");
+  expect(design.environment).toBeUndefined();
+  expect(design.fixtures.map((item) => item.id)).toContain("plumbing-electrical");
+  expect(townData.landmarks.find((item) => item.id === "town-market")?.label).toBe(design.name);
+});

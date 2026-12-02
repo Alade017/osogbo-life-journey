@@ -106,6 +106,20 @@ export function SignatureLandmark({
             tone="glass"
           />
         </>
+      ) : id === "town-market" ? (
+        <group name="building-materials-centre-exterior">
+          <WorldInstances tone="concrete" items={[
+            box(0, 0.04, 0, 1.78, 0.08, 1.54),
+            box(0, 0.34, -0.18, 1.62, 0.60, 0.94),
+          ]} />
+          <WorldInstances tone="roofLight" items={[box(0, 0.67, -0.18, 1.76, 0.10, 1.06)]} />
+          <WorldInstances tone="rust" items={[
+            box(0, 0.48, 0.32, 1.66, 0.13, 0.08),
+            box(0.55, 0.22, 0.34, 0.44, 0.36, 0.035),
+          ]} color="#b57535" />
+          <WorldInstances tone="glass" items={[box(-0.35, 0.29, 0.34, 0.65, 0.34, 0.035)]} />
+          <WorldInstances tone="timber" items={[-0.55, -0.16, 0.23].map((x) => box(x, 0.13, 0.61, 0.28, 0.18, 0.22))} />
+        </group>
       ) : atlasMarkets.has(id) ? (
         <>
           <WorldInstances items={[box(0, 0.035, 0, 1.78, 0.07, 1.54)]} tone="clay" />
