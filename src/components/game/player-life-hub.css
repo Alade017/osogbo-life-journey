@@ -76,3 +76,9 @@
 .pi-wardrobe-option:hover{border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 40%,var(--brand-mist))}
 .pi-wardrobe-option.is-worn{border-color:var(--brand-royal,#0755ad);background:color-mix(in srgb,var(--brand-royal,#0755ad) 7%,var(--brand-porcelain));box-shadow:inset 3px 0 0 var(--brand-royal,#0755ad)}
 @media (prefers-reduced-motion:reduce){.pi-wardrobe-option{transition:none}}
+
+/* Wardrobe save bar: unsaved-change count with Cancel and Save. */
+.pi-wardrobe-footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .85rem;margin:0 -1rem -1rem;border-top:1px solid var(--brand-mist);border-radius:0 0 22px 22px;background:color-mix(in srgb,var(--brand-cream) 92%,transparent);backdrop-filter:blur(8px)}
+.pi-wardrobe-footer > span{color:var(--brand-slate);font-size:.78rem;font-weight:700}
+.pi-wardrobe-footer > div{display:flex;gap:.4rem}
+.pi-wardrobe-slots button[aria-pressed="true"]{box-shadow:0 4px 12px rgb(7 65 133 / 18%)}
