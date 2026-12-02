@@ -281,6 +281,16 @@ it("opens the replacement City Services and My Estate apps from the launcher", a
   expect(screen.queryByRole("button", { name: "Open Activities" })).toBeNull();
 });
 
+it("routes legacy Nesta, Property and Property Exchange requests into My Estate", async () => {
+  render(<PhoneLauncher />);
+  fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
+
+  for (const app of ["Nesta", "Property", "Property Exchange"]) {
+    fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app } }));
+    expect(await screen.findByText("My Estate content")).toBeVisible();
+  }
+});
+
 it("opens the Camera app from the launcher and from the global shortcut event", async () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
