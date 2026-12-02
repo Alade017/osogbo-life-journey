@@ -135,7 +135,7 @@ export class FootballRoom extends Room {
   }
 
   override async onAuth(
-    _client: Client,
+    client: Client,
     options: { locationId?: unknown; accessToken?: unknown },
     context: AuthContext,
   ) {
@@ -150,7 +150,14 @@ export class FootballRoom extends Room {
       options.accessToken.length > TOKEN_MAX_LENGTH
     )
       throw new Error("Sign in and travel to the sports ground before joining a match.");
-    return readFootballPlayer(options.accessToken, options.locationId);
+    const player = await readFootballPlayer(options.accessToken, options.locationId);
+    const alreadyConnected = this.clients.some(
+      (existing) =>
+        existing.sessionId !== client.sessionId &&
+        (existing.auth as FootballAuth | undefined)?.characterId === player.characterId,
+    );
+    if (alreadyConnected) throw new Error("Your character is already connected to a football match.");
+    return player;
   }
 
   override onJoin(client: Client, _options: unknown, auth: FootballAuth) {
