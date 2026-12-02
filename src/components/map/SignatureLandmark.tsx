@@ -32,6 +32,49 @@ function SportsGround() {
     </>
   );
 }
+/** Decorative elevated roadway; the existing road graph remains authoritative. */
+function Flyover() {
+  const rise = 0.32;
+  const deckLength = 1.1;
+  const rampRun = 0.9;
+  const width = 0.48;
+  const rampAngle = Math.atan2(rise, rampRun);
+  const rampLength = Math.hypot(rise, rampRun);
+  return (
+    <group name="flyover-road-structure">
+      <WorldInstances tone="concrete" items={[
+        box(0, rise - 0.035, 0, deckLength, 0.07, width),
+        ...[-0.38, 0.38].map((x) => box(x, (rise - 0.07) / 2, 0, 0.10, rise - 0.07, 0.27)),
+      ]} />
+      <WorldInstances tone="linen" items={[-1, 1].map((side) =>
+        box(0, rise + 0.055, side * (width / 2 - 0.025), deckLength, 0.11, 0.05)
+      )} />
+      <mesh position={[0, rise + 0.006, 0]}>
+        <boxGeometry args={[deckLength, 0.012, width - 0.1]} />
+        <meshStandardMaterial color="#565b60" />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * (deckLength / 2 + rampRun / 2), rise / 2, 0]} rotation={[0, 0, -side * rampAngle]}>
+          <mesh position={[0, -0.028, 0]}>
+            <boxGeometry args={[rampLength, 0.056, width]} />
+            <meshStandardMaterial color="#b9b9ae" />
+          </mesh>
+          <mesh position={[0, 0.006, 0]}>
+            <boxGeometry args={[rampLength, 0.012, width - 0.1]} />
+            <meshStandardMaterial color="#565b60" />
+          </mesh>
+          <WorldInstances tone="linen" items={[-1, 1].map((edge) =>
+            box(0, 0.055, edge * (width / 2 - 0.025), rampLength, 0.11, 0.05)
+          )} />
+        </group>
+      ))}
+      <WorldInstances tone="linen" items={[-0.36, 0, 0.36].map((x) =>
+        box(x, rise + 0.014, 0, 0.14, 0.006, 0.018)
+      )} />
+    </group>
+  );
+}
+
 export function SignatureLandmark({
   id,
   position,
@@ -43,7 +86,9 @@ export function SignatureLandmark({
 }) {
   return (
     <group name={id} position={position} scale={cell}>
-      {id === "osogbo-township-stadium" ? (
+      {id === "oke-fia-flyover" ? (
+        <Flyover />
+      ) : id === "osogbo-township-stadium" ? (
         <SportsGround />
       ) : id === "osun-mall" ? (
         <>

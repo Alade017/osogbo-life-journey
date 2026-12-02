@@ -45,7 +45,7 @@ import {
   type CurrentMapBillboard,
 } from "@/lib/map-billboard-map";
 import type { MapDistrict, MapLandmark } from "@/components/map/map-types";
-import { isIndependentMapDestination, resolveMapDestination } from "@/components/map/map-location-consolidation";
+import { isIndependentMapDestination, isMapInfrastructure, resolveMapDestination } from "@/components/map/map-location-consolidation";
 import "@/components/map/map-ui.css";
 import "@/components/map/map-hud.css";
 import "@/components/map/neighborhood-city-map.css";
@@ -350,6 +350,10 @@ export function CityMapDashboard(
   const onLandmark = useCallback(
     (requestedId: string) => {
       const id = resolveMapDestination(requestedId);
+      if (isMapInfrastructure(id)) {
+        setSearchTarget({ id, kind: "landmark" });
+        return;
+      }
       if (!availableLandmarks.data?.includes(id)) return;
 
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
@@ -417,10 +421,11 @@ export function CityMapDashboard(
     const landmarkId = params.get("landmark");
     if (!landmarkId || params.get("details") !== "1" || deepLinkedLandmark.current === landmarkId)
       return;
-    if (!availableLandmarks.data.includes(resolveMapDestination(landmarkId))) return;
+    const resolvedId = resolveMapDestination(landmarkId);
+    if (!isMapInfrastructure(resolvedId) && !availableLandmarks.data.includes(resolvedId)) return;
     deepLinkedLandmark.current = landmarkId;
     onLandmark(landmarkId);
-    setDestinationTab("details");
+    if (!isMapInfrastructure(resolvedId)) setDestinationTab("details");
     params.delete("landmark");
     params.delete("details");
     const query = params.toString();

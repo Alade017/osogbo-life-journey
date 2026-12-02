@@ -12,6 +12,12 @@ export function resolveMapDestination(id: string): string {
   return facilityParents.get(id) ?? id;
 }
 
+const infrastructureIds: ReadonlySet<string> = new Set(["oke-fia-flyover"]);
+
+export function isMapInfrastructure(id: string): boolean {
+  return infrastructureIds.has(id);
+}
+
 export function isIndependentMapDestination(id: string): boolean {
-  return !facilityParents.has(id);
+  return !facilityParents.has(id) && !isMapInfrastructure(id);
 }

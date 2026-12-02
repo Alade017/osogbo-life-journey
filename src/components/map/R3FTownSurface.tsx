@@ -1,5 +1,6 @@
 import { estateHomes, inEstate, riverOffset, hasSignatureLandmark } from "./atlas-parcels";
 import { SignatureLandmark } from "./SignatureLandmark";
+import { isMapInfrastructure } from "./map-location-consolidation";
 import { MapPointerGesture } from "./map-pointer-gesture";
 import { MapMarkerLayout } from "./MapMarkerLayout";
 import { DistrictZones } from "./DistrictZones";
@@ -138,7 +139,8 @@ export function R3FTownSurface(props: Props) {
     if (!props.searchTarget) return;
     const targetId =
       typeof props.searchTarget === "string" ? props.searchTarget : props.searchTarget.id;
-    const landmark = props.places.find((p) => p.id === targetId);
+    const landmark = props.places.find((p) => p.id === targetId) ??
+      town.landmarks.find((p) => p.id === targetId && isMapInfrastructure(p.id));
     if (landmark) {
       const [x, , z] = placeAnchor(landmark);
       setSelectedTarget({ id: landmark.id, position: [x, 0, z], type: "landmark" });

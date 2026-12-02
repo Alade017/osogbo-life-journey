@@ -4,7 +4,7 @@ import { prayersFor } from "@/game/worship-schedule";
 import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
 import { townAnchorForSlug } from "@/game/town-neighborhood";
-import { isIndependentMapDestination, resolveMapDestination } from "@/components/map/map-location-consolidation";
+import { isIndependentMapDestination, isMapInfrastructure, resolveMapDestination } from "@/components/map/map-location-consolidation";
 
 describe("Fuel & Go map consolidation", () => {
   it.each(["olaiya-fuel-pumps", "olaiya-mini-mart"])("retains %s as an internal facility", (id) => {
@@ -79,5 +79,17 @@ describe("Central Mosque routing", () => {
     expect(prayersFor("osogbo-central-mosque").length).toBeGreaterThan(0);
     expect(MAP_LANDMARK_LOCATION_SLUG["oja-oba-market"]).toBe("oja-oba");
     expect(MAP_LANDMARK_LOCATION_SLUG["central-mosque"]).toBe("central-mosque");
+  });
+});
+
+describe("Oke-Fia flyover infrastructure", () => {
+  it("retains the road landmark but excludes it from independent travel", () => {
+    const flyover = town.landmarks.find(place => place.id === "oke-fia-flyover");
+    expect(flyover?.mapObjectType).toBe("junction");
+    expect(town.grid.rows[flyover!.grid.z]?.[flyover!.grid.x]).toBe("r");
+    expect(isMapInfrastructure("oke-fia-flyover")).toBe(true);
+    expect(isIndependentMapDestination("oke-fia-flyover")).toBe(false);
+    expect(resolveMapDestination("oke-fia-flyover")).toBe("oke-fia-flyover");
+    expect(isIndependentMapDestination("fuel-and-go")).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import townData from "@/data/osogbo-town.json";
-import { isIndependentMapDestination, resolveMapDestination } from "./map-location-consolidation";
+import { isIndependentMapDestination, isMapInfrastructure, resolveMapDestination } from "./map-location-consolidation";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 
@@ -129,6 +129,7 @@ export function MapCanvas({
     handledSearchTarget.current = searchTarget;
     if (!searchTarget) return;
     const id = resolveMapDestination(typeof searchTarget === "string" ? searchTarget : searchTarget.id);
+    if (isMapInfrastructure(id)) return;
     if (townData.landmarks.some((landmark) => landmark.id === id)) {
       onSelectLandmark(id);
       return;
@@ -156,6 +157,13 @@ export function MapCanvas({
     [availableLandmarkIds],
   );
 
+  const resolvedSearchTarget = useMemo(() => {
+    if (!searchTarget) return null;
+    return typeof searchTarget === "string"
+      ? resolveMapDestination(searchTarget)
+      : { ...searchTarget, id: resolveMapDestination(searchTarget.id) };
+  }, [searchTarget]);
+
   const handleReady = useCallback(() => setRendererState("ready"), []);
   const handleUnavailable = useCallback(() => setRendererState("unavailable"), []);
 
@@ -174,7 +182,7 @@ export function MapCanvas({
             properties={properties}
             playerLocation={playerLocation}
             billboardMarkers={billboardMarkers}
-            searchTarget={searchTarget ? (typeof searchTarget === "string" ? resolveMapDestination(searchTarget) : {...searchTarget, id: resolveMapDestination(searchTarget.id)}) : null}
+            searchTarget={resolvedSearchTarget}
             selectedLandmarkId={selectedLandmarkId}
             travelMode={travelMode}
             travelPending={travelPending}
