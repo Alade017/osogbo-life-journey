@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, it, vi } from "vitest";
 import { MyEstateApp } from "@/components/game/phone/MyEstateApp";
 
@@ -83,4 +85,18 @@ it("switches between My Estate sections and keeps official home acquisition sepa
 
   fireEvent.click(within(navigation).getByRole("button", { name: "Exchange" }));
   expect(await screen.findByText("Exchange section fixture")).toBeVisible();
+});
+
+
+it("uses the phone container width for My Estate responsive navigation and cards", () => {
+  const styles = readFileSync(
+    resolve(process.cwd(), "src/components/game/phone/my-estate-app.css"),
+    "utf8",
+  );
+
+  expect(styles).toContain("container-type: inline-size;");
+  expect(styles).toContain("container-name: my-estate;");
+  expect(styles).toContain("@container my-estate (max-width: 420px)");
+  expect(styles).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+  expect(styles).toContain(".my-estate-residence-copy strong");
 });
