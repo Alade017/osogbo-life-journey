@@ -134,7 +134,7 @@ describe("player listings for owned homes", () => {
         ('${P_HOMED}', '${HOMED_USER}', '${HOMED}', '${H_OWNED}', 'owned', true, true),
         ('${P_SELL_3}', '${SELLER_USER}', '${SELLER}', '${H_OWNED}', 'owned', true, false);
       insert into public.player_houses values
-        ('${HOUSE}', '${SELLER_USER}', '${HOUSE_TYPE}', 'active', '${P_SELL}'),
+        ('${HOUSE}', '${SELLER_USER}', '${HOUSE_TYPE}', 'active', null),
         ('${HOUSE_SECOND}', '${SELLER_USER}', '${HOUSE_TYPE}', 'inactive', '${P_SELL_3}');
       insert into public.house_placements(player_house_id, item_id) values
         ('${HOUSE}', 'sofa'), ('${HOUSE_SECOND}', 'bed');
@@ -224,6 +224,19 @@ describe("player listings for owned homes", () => {
       [HOUSE_SECOND],
     );
     expect(secondFurniture.rows).toHaveLength(1);
+    const sellerLegacyInterior = await db.query<{
+      player_id: string;
+      status: string;
+      player_property_id: string | null;
+    }>(
+      "select player_id, status, player_property_id from public.player_houses where id = $1",
+      [HOUSE],
+    );
+    expect(sellerLegacyInterior.rows[0]).toMatchObject({
+      player_id: SELLER_USER,
+      status: "active",
+      player_property_id: null,
+    });
 
     await asUser(SELLER_USER);
     await expect(
