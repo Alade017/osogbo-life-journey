@@ -256,9 +256,18 @@ describe("stall sales, salesmen, takings and hours", () => {
       [stall],
     );
     await db.query(
-      "update public.player_stalls set is_open=true, sales_settled_at=now() where id=$1",
+      "select public.save_player_stall('Test Stall','Household Goods, Plastics & Hardware',true)",
+    );
+    await db.query("update public.player_stalls set sales_settled_at=now() where id=$1", [stall]);
+    const sellerEligible = await scalar<boolean>(
+      `select stall.is_open
+        and public._market_stall_active(stall.character_id, statement_timestamp())
+        and not public._stall_closed_hour(statement_timestamp())
+       from public.player_stalls stall
+       where stall.id=$1`,
       [stall],
     );
+    expect(sellerEligible).toBe(true);
     await db.query(
       "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-electronics-depot') where user_id=$1",
       [rival],
