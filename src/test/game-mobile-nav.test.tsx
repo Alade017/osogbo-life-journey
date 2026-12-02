@@ -46,16 +46,22 @@ it.each([["Home", "/home"]])(
   },
 );
 
-it.each([
-  ["Map", "/map"],
-  ["Career Life", "/jobs"],
-])("%s links directly without issuing a separate phone-close navigation", (label, route) => {
+it.each([["Map", "/map"]])(
+  "%s links directly without issuing a separate phone-close navigation",
+  (label, route) => {
   const closePhone = vi.fn();
   render(<GameMobileNav onNavigate={closePhone} />);
   const link = screen.getByRole("link", { name: label });
   expect(link).toHaveAttribute("href", route);
   fireEvent.click(link);
   expect(closePhone).not.toHaveBeenCalled();
+});
+
+it("keeps Jobs and Career accessible from the phone without a bottom-navigation shortcut", () => {
+  render(<GameMobileNav onNavigate={vi.fn()} />);
+  expect(screen.queryByRole("link", { name: "Career Life" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Map" })).toBeInTheDocument();
 });
 
 it("keeps the phone launcher in the same navigation landmark", () => {
@@ -67,7 +73,7 @@ it("keeps the phone launcher in the same navigation landmark", () => {
   expect(screen.getByRole("navigation", { name: "Game navigation" })).toContainElement(
     screen.getByRole("button", { name: "Phone" }),
   );
-  expect(screen.getAllByRole("link")).toHaveLength(3);
+  expect(screen.getAllByRole("link")).toHaveLength(2);
 });
 
 it("removes the background dock from keyboard navigation while its modal copy is active", () => {
