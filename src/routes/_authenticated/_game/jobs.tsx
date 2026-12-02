@@ -18,7 +18,7 @@ import {
 import { Chip } from "@/components/game/ui";
 import { CardListSkeleton } from "@/components/game/loading-skeletons";
 import { cn } from "@/lib/utils";
-import { JOB_CATEGORIES, JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/job-activity-model";
+import { JOB_CATEGORY_LABELS, resolveJobCategory } from "@/lib/job-activity-model";
 import {
   checkJobEligibility,
   filterJobListings,
@@ -36,11 +36,10 @@ import {
 } from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob, shiftWindowOpen } from "@/lib/career-rules";
-import { PaletteSelect } from "@/components/ui/palette-select";
 
 export const Route = createFileRoute("/_authenticated/_game/jobs")({
   head: () =>
-    pageMeta("Career Life", "Your jobs, work history, earnings, and education in Osogbo."),
+    pageMeta("Jobs and Career", "Your jobs, work history, earnings, and education in Osogbo."),
   component: () => <JobsPage />,
 });
 
@@ -70,10 +69,10 @@ export function JobsPage({
 /** Phone Opportunities: the open jobs as a plain list. Each row shows the job, its place and pay. */
 export function PhoneJobList() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
   const { data: jobs, isLoading, isError, refetch } = useQuery(q.jobs());
   const locationQuery = useQuery(q.locations());
   const { data: locations } = locationQuery;
+  const { data: places } = useQuery(q.places());
   if (isError)
     return (
       <div className="phone-job-state" role="alert">
@@ -88,12 +87,16 @@ export function PhoneJobList() {
   const query = search.trim().toLowerCase();
   const visibleJobs = openJobs.filter((job) => {
     const location = locations?.find((item) => item.id === job.location_id);
-    return (
-      (category === "all" || resolveJobCategory(job.category, job.slug, job.name) === category) &&
-      [job.name, job.description, location?.name].some((value) =>
-        value?.toLowerCase().includes(query),
-      )
-    );
+    const place = places?.find((item) => item.id === job.place_id);
+    const searchableText = [
+      job.name,
+      job.slug,
+      job.description,
+      job.category,
+      location?.name,
+      place?.name,
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    return searchableText.includes(query);
   });
   return (
     <>
@@ -115,22 +118,11 @@ export function PhoneJobList() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        <label className="phone-job-filter">
-          <span>Category</span>
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="all">All categories</option>
-            {JOB_CATEGORIES.map((item) => (
-              <option key={item} value={item}>
-                {JOB_CATEGORY_LABELS[item]}
-              </option>
-            ))}
-          </select>
-        </label>
         {openJobs.length === 0 ? (
           <p className="phone-job-state">No jobs are open right now.</p>
         ) : visibleJobs.length === 0 ? (
           <p className="phone-job-state" role="status">
-            No jobs match your filters.
+            No jobs match your search.
           </p>
         ) : (
           <ul>
@@ -184,7 +176,6 @@ function JobBoardPage({
   onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
   const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
   const [applicationJobId, setApplicationJobId] = useState<string | null>(null);
   const [applicationComplete, setApplicationComplete] = useState(false);
@@ -238,10 +229,10 @@ function JobBoardPage({
         .filter(Boolean)
         .join(" "),
     }));
-    return filterJobListings(searchableJobs, search, category).filter(
+    return filterJobListings(searchableJobs, search, "all").filter(
       (job) => !isCareerJob(job.slug),
     );
-  }, [jobs, locations, places, search, category]);
+  }, [jobs, locations, places, search]);
 
   const applicationJob = filteredJobs.find((job) => job.id === applicationJobId);
   const applicationWorkplace = locations?.find(
@@ -578,9 +569,9 @@ function JobBoardPage({
           </h2>
           <span className="text-sm text-muted-foreground">{filteredJobs.length} available</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-3">
           <label className="grid gap-1 text-sm font-semibold" htmlFor="job-search">
-            Search jobs
+            Search
             <span className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -592,21 +583,6 @@ function JobBoardPage({
                 onChange={(event) => setSearch(event.target.value)}
               />
             </span>
-          </label>
-          <label className="grid gap-1 text-sm font-semibold" htmlFor="job-category">
-            Category
-            <PaletteSelect
-              id="job-category"
-              value={category}
-              onValueChange={setCategory}
-              options={[
-                { value: "all", label: "All categories" },
-                ...JOB_CATEGORIES.map((jobCategory) => ({
-                  value: jobCategory,
-                  label: JOB_CATEGORY_LABELS[jobCategory],
-                })),
-              ]}
-            />
           </label>
         </div>
       </section>
@@ -767,7 +743,7 @@ function JobBoardPage({
         </div>
         {filteredJobs.length === 0 && (
           <div className="game-panel mt-4 p-6 text-center">
-            <p className="font-display text-lg font-bold">No jobs match those filters</p>
+            <p className="font-display text-lg font-bold">No jobs match your search</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Try another category or search term.
             </p>
@@ -776,10 +752,9 @@ function JobBoardPage({
               variant="plain"
               onClick={() => {
                 setSearch("");
-                setCategory("all");
               }}
             >
-              Clear filters
+              Clear search
             </Button>
           </div>
         )}
