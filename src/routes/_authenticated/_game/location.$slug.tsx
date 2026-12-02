@@ -449,7 +449,13 @@ function LocationPage() {
       <details
         ref={servicesPanel}
         name={isHere ? "destination-panels" : undefined}
-        className={isHere ? "destination-services" : "space-y-4"}
+        className={
+          isHere
+            ? slug === "car-dealership"
+              ? "destination-services destination-services--tall"
+              : "destination-services"
+            : "space-y-4"
+        }
         open={!isHere}
       >
         <summary>Activities & services</summary>
