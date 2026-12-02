@@ -53,3 +53,15 @@ describe("Olaiya district entrance", () => {
     expect(isIndependentMapDestination("olaiya-central")).toBe(true);
   });
 });
+
+describe("Market stall map consolidation", () => {
+  it("retains the old stall identity and resolves its city marker to Oja-Oba", () => {
+    expect(town.landmarks.some(place => place.id === "olaiya-market-stalls")).toBe(true);
+    expect(isIndependentMapDestination("olaiya-market-stalls")).toBe(false);
+    expect(resolveMapDestination("olaiya-market-stalls")).toBe("oja-oba-market");
+    for (const id of ["oja-oba-market", "town-market", "fish-market", "olaiya-accessory"]) {
+      expect(town.landmarks.some(place => place.id === id)).toBe(true);
+      expect(isIndependentMapDestination(id)).toBe(true);
+    }
+  });
+});

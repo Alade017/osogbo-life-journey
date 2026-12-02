@@ -27,6 +27,7 @@ const Catalog = lazy(() =>
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.03, z];
 const sectorKeys = Object.keys(ojaObaSectors) as OjaObaSector[];
+const legacyMarketShop = { slug: "market-sales-stall", label: "Market Sales Stall" } as const;
 const vendors = ["Alhaja Sade", "Baba Tayo", "Iya Bisi", "Aunty Morenike"];
 
 export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefined }) {
@@ -54,7 +55,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
     { x: position[0], z: position[2], facing, walking },
   );
   const [overview, setOverview] = useState(true);
-  const [catalog, setCatalog] = useState<OjaObaSector | null>(null);
+  const [catalog, setCatalog] = useState<OjaObaSector | "market-sales-stall" | null>(null);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
@@ -73,7 +74,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   );
 
   const walkTo = useCallback(
-    async (destination: WalkPoint, sector?: OjaObaSector) => {
+    async (destination: WalkPoint, sector?: OjaObaSector | typeof legacyMarketShop.slug) => {
       const [x, , z] = positionRef.current;
       const route = findOjaObaRoute([x, z], destination);
       if (!route) {
@@ -82,7 +83,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
       }
       const ticket = ++request.current;
       setOverview(false);
-      setStatus(sector ? `Walking to ${ojaObaSectors[sector].label.toLowerCase()}…` : "");
+      setStatus(sector ? `Walking to ${ (sector === legacyMarketShop.slug ? legacyMarketShop.label : ojaObaSectors[sector].label).toLowerCase()}…` : "");
       if ((await walk(route.map(worldPoint))) && request.current === ticket && sector) {
         setStatus("");
         setCatalog(sector);
@@ -194,6 +195,19 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
           <Button
             type="button"
             size="sm"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              catalogTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+              if (failed) setCatalog(legacyMarketShop.slug);
+              else void walkTo(ojaObaSectors.produce.approach, legacyMarketShop.slug);
+            }}
+          >
+            {legacyMarketShop.label}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             variant="ghost"
             className="rounded-full"
             disabled={failed}
@@ -222,12 +236,12 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
         >
           {catalog && (
             <>
-              <DialogTitle>{ojaObaSectors[catalog].label}</DialogTitle>
+              <DialogTitle>{catalog === legacyMarketShop.slug ? legacyMarketShop.label : ojaObaSectors[catalog].label}</DialogTitle>
               <DialogDescription>
                 Check the current stock. Purchases go into your bag.
               </DialogDescription>
               <Suspense fallback={<p role="status">Loading shop offers…</p>}>
-                <Catalog embedded shopSlug={ojaObaSectors[catalog].shopSlug} />
+                <Catalog embedded shopSlug={catalog === legacyMarketShop.slug ? legacyMarketShop.slug : ojaObaSectors[catalog].shopSlug} />
               </Suspense>
             </>
           )}

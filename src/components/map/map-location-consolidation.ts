@@ -5,6 +5,7 @@ const facilityParents: ReadonlyMap<string, string> = new Map([
   ["olaiya-atm", "meridian-bank"],
   ["olaiya-bank-lobby", "meridian-bank"],
   ["olaiya-adire-racks", "olaiya-adire-vats"],
+  ["olaiya-market-stalls", "oja-oba-market"],
 ]);
 
 export function resolveMapDestination(id: string): string {
