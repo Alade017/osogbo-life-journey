@@ -56,6 +56,10 @@ export function FootballMatchGame({
 
   useEffect(() => {
     if (!enabled || !characterId || !requested) {
+      if (!enabled || !characterId) {
+        setRequested(false);
+        setSending(false);
+      }
       setConnection("idle");
       setState(null);
       return;
