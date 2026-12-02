@@ -76,7 +76,7 @@ describe("player listings for owned homes", () => {
       create table public.player_homes(id uuid primary key default gen_random_uuid(),
         character_id uuid, user_id uuid, house_type_id text);
       create function public._activate_property_home(p_property_id uuid)
-      returns void language plpgsql as $
+      returns void language plpgsql as $activate$
       declare tenancy public.player_properties%rowtype; house_type text; room_id uuid;
       begin
         select * into tenancy from public.player_properties
@@ -104,7 +104,7 @@ describe("player listings for owned homes", () => {
           insert into public.player_homes(character_id, user_id, house_type_id)
             values(tenancy.character_id, tenancy.user_id, house_type);
         end if;
-      end $;
+      end $activate$;
       create table public.house_placements(id uuid primary key default gen_random_uuid(),
         player_house_id uuid, item_id text);
       create table public.player_stalls(id uuid primary key, character_id uuid unique, is_open boolean);
