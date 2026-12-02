@@ -57,6 +57,36 @@ describe("FootballTrainingGame", () => {
     expect(screen.queryByRole("button", { name: "Centre" })).not.toBeInTheDocument();
   });
 
+  it("prevents recording if the player leaves the sports ground after passing", () => {
+    const onComplete = vi.fn();
+    const { rerender } = render(
+      <FootballTrainingGame
+        disabledReason={null}
+        onComplete={onComplete}
+        initialKeeperSequence={["left", "left", "left", "left", "left"]}
+      />,
+    );
+
+    for (let shot = 0; shot < 5; shot += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Centre" }));
+    }
+
+    const completeButton = screen.getByRole("button", { name: "Complete training" });
+    expect(completeButton).toBeEnabled();
+
+    rerender(
+      <FootballTrainingGame
+        disabledReason="Travel to the Community Sports Ground first."
+        onComplete={onComplete}
+        initialKeeperSequence={["left", "left", "left", "left", "left"]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Complete training" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Complete training" }));
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it("prevents additional shots after the final shot", () => {
     const onComplete = vi.fn();
     render(
