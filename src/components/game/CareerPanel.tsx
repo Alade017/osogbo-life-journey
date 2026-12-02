@@ -235,7 +235,7 @@ export function CareerPanel({
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 Progress · Level {rank.level}/3
               </p>
-              <h3 className="font-display text-lg font-bold">{rank.title}</h3>
+              <h3 className="font-display text-lg font-bold">Promotion progress</h3>
             </div>
             <Button
               variant="plain"
