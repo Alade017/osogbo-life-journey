@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType, type CSSProperties } from "react";
+import { useState, type ComponentType, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -15,7 +15,7 @@ import { StakeTables } from "@/components/game/mini-games/StakeTables";
 import { LudoGame } from "@/components/game/mini-games/LudoGame";
 import { WhotGame } from "@/components/game/mini-games/WhotGame";
 import { useComputerTurn } from "@/components/game/mini-games/computer-turn";
-import { CardFace, Crown, TicMark } from "@/components/game/mini-games/game-art";
+import { Crown, TicMark } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
 import "@/components/game/mini-games/mini-games.css";
 import "@/components/game/phone-games.css";
