@@ -273,3 +273,16 @@
     min-height: 205px;
   }
 }
+
+
+.wt-opponent-card {
+  display: inline-flex;
+  animation: wt-card-deal 360ms cubic-bezier(.2,.9,.3,1.2) both;
+}
+.wt-penalty {
+  box-shadow: 0 0 14px rgb(229 72 77 / .42);
+}
+.wt-shape-options button:hover,
+.wt-shape-options button:focus-visible {
+  box-shadow: 0 0 0 3px rgb(246 199 68 / .45), 0 0 16px rgb(246 199 68 / .5);
+}
