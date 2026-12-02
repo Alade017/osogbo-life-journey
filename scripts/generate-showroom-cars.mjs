@@ -83,32 +83,36 @@ const types = {
     wheelZ: 0.32,
     tyre: 0.26,
   },
-  // Exotic two-seat sports cars: low and wide.
+  // Exotic two-seat sports cars: a low wedge with a raked windscreen, a short roof set back,
+  // a low nose, a rear deck and supercar details (splitter, side intakes, spoiler).
   sports: {
     L: 4.5,
-    W: 1.95,
-    H: 1.25,
-    bottom: 0.14,
-    belt: 0.62,
-    rearBelt: -0.42,
-    rearRoof: -0.18,
-    frontRoof: 0.1,
-    windscreen: 0.36,
+    W: 2.0,
+    H: 1.18,
+    bottom: 0.12,
+    belt: 0.5,
+    nose: 0.2,
+    rearBelt: -0.34,
+    rearRoof: -0.14,
+    frontRoof: 0.04,
+    windscreen: 0.3,
     wheelR: 0.34,
-    wheelZ: 0.32,
-    tyre: 0.28,
+    wheelZ: 0.31,
+    tyre: 0.3,
+    details: "supercar",
   },
   // Four-door grand tourer.
   gt4door: {
     L: 5.0,
     W: 2.0,
-    H: 1.6,
-    bottom: 0.2,
-    belt: 0.9,
-    rearBelt: -0.4,
-    rearRoof: -0.22,
-    frontRoof: 0.14,
-    windscreen: 0.36,
+    H: 1.5,
+    bottom: 0.18,
+    belt: 0.84,
+    nose: 0.14,
+    rearBelt: -0.46,
+    rearRoof: -0.3,
+    frontRoof: 0.12,
+    windscreen: 0.34,
     wheelR: 0.36,
     wheelZ: 0.32,
     tyre: 0.27,
@@ -120,10 +124,11 @@ const types = {
     H: 1.65,
     bottom: 0.22,
     belt: 0.95,
-    rearBelt: -0.42,
-    rearRoof: -0.3,
-    frontRoof: 0.18,
-    windscreen: 0.4,
+    nose: 0.1,
+    rearBelt: -0.44,
+    rearRoof: -0.36,
+    frontRoof: 0.22,
+    windscreen: 0.42,
     wheelR: 0.38,
     wheelZ: 0.32,
     tyre: 0.28,
@@ -252,7 +257,7 @@ function carBody(spec, d, color) {
     [-0.5 * L, d.belt],
     [d.rearBelt * L, d.belt],
     [d.windscreen * L, d.belt],
-    [0.5 * L, d.belt - 0.06],
+    [0.5 * L, d.belt - (d.nose ?? 0.06)],
   ];
   group.add(mesh("body-lower", sideExtrude(lower, d.W, 0.04), body));
 
@@ -326,6 +331,32 @@ function carBody(spec, d, color) {
       rear - 0.02,
     ]),
   );
+  if (d.details === "supercar") {
+    // Front splitter, side intakes behind the doors and a rear spoiler on the deck.
+    group.add(
+      mesh("splitter", new THREE.BoxGeometry(d.W * 0.9, 0.03, 0.12), shared.trim, [
+        0,
+        d.bottom - 0.01,
+        front + 0.05,
+      ]),
+    );
+    for (const side of [-1, 1]) {
+      group.add(
+        mesh("side-intake", new THREE.BoxGeometry(0.03, 0.14, 0.7), shared.trim, [
+          side * (d.W / 2 + 0.005),
+          d.belt - 0.14,
+          -0.02 * L,
+        ]),
+      );
+    }
+    group.add(
+      mesh("spoiler", new THREE.BoxGeometry(d.W * 0.78, 0.04, 0.16), shared.trim, [
+        0,
+        d.belt + 0.1,
+        rear + 0.1,
+      ]),
+    );
+  }
   return group;
 }
 
