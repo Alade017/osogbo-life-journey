@@ -49,12 +49,12 @@ export async function joinPartyRoom(locationId: string) {
   return joinGameRoom("party", locationId, "Sign in again to join the party.");
 }
 
-// Joins the mall room for one mall location. The server checks the character is in that mall.
+// Joins a two-player penalty match at the sports ground. The server verifies saved location.\nexport async function joinFootballRoom(locationId: string) {\n  return joinGameRoom("football", locationId, "Sign in again to join a football match.");\n}\n\n// Joins the mall room for one mall location. The server checks the character is in that mall.
 export async function joinMallRoom(locationId: string) {
   return joinGameRoom("mall", locationId, "Sign in again to enter the mall.");
 }
 
-async function joinGameRoom(roomName: "party" | "mall", locationId: string, signInMessage: string) {
+async function joinGameRoom(roomName: "party" | "mall" | "football", locationId: string, signInMessage: string) {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   const accessToken = data.session?.access_token;
