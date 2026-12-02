@@ -194,13 +194,17 @@ it("exposes full metrics, current and past roles, paginated logs, opportunities 
   expect(screen.getAllByRole("heading", { name: "Cedar Bank" })).toHaveLength(1);
   expect(screen.getByText("Recorded earnings")).toBeInTheDocument();
   expect(screen.queryByText("BUILD YOUR PATH. GROW YOUR FUTURE.")).not.toBeInTheDocument();
-  expect(screen.queryByText("Manage your work, discover opportunities and track every step forward.")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Manage your work, discover opportunities and track every step forward."),
+  ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Work history" }));
   await screen.findByText("Old workplace");
   const record = screen.getByRole("region", { name: "Current and past jobs" });
   expect(within(record).getByText("Current")).toBeInTheDocument();
   expect(within(record).getByText("Past")).toBeInTheDocument();
-  expect(within(record).getByRole("region", { name: "Employment history table" })).toBeInTheDocument();
+  expect(
+    within(record).getByRole("region", { name: "Employment history table" }),
+  ).toBeInTheDocument();
   expect(within(record).getByText("City Centre")).toBeInTheDocument();
   expect(within(record).getByText("35")).toBeInTheDocument();
   await screen.findByText("Recent shift");

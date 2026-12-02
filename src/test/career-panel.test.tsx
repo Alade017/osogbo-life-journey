@@ -147,7 +147,9 @@ describe("career panel", () => {
     expect(screen.getByText("Banking Assistant")).toBeTruthy();
     expect(screen.getByText(/₦3,500/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Apply for career" }));
-    expect(screen.getByRole("heading", { name: "Review your career application" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Review your career application" }),
+    ).toBeInTheDocument();
     expect(mutate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirm & apply" }));
     expect(mutate).toHaveBeenCalledWith("job");

@@ -226,7 +226,9 @@ export function CareerPanel({
       aria-label={mode === "current" ? "Current career" : "Career paths"}
     >
       {mode !== "current" && (
-        <h2 id="career-title" className="font-display text-lg font-bold">Career paths</h2>
+        <h2 id="career-title" className="font-display text-lg font-bold">
+          Career paths
+        </h2>
       )}
       {mode !== "opportunities" && activeCareer && currentEmployment && rank && (
         <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
@@ -511,21 +513,46 @@ export function CareerPanel({
                   <span aria-hidden="true">✓</span>
                   <strong>Application successful</strong>
                   <p>You are now on the {selectedCareerPath ?? "selected"} career path.</p>
-                  <p>{selectedCareerJob.name} · {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift</p>
+                  <p>
+                    {selectedCareerJob.name} ·{" "}
+                    {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift
+                  </p>
                 </div>
               ) : (
                 <>
                   <span className="career-application-step">STEP 2 OF 3 · REVIEW</span>
                   <h3>{selectedCareerJob.name}</h3>
-                  <p>{selectedCareerLocation?.name ?? "Workplace"} · {selectedCareerPath ?? "Career path"}</p>
+                  <p>
+                    {selectedCareerLocation?.name ?? "Workplace"} ·{" "}
+                    {selectedCareerPath ?? "Career path"}
+                  </p>
                   <dl>
-                    <div><dt>Starting rank</dt><dd>{selectedCareerRank?.title ?? "Level 1"}</dd></div>
-                    <div><dt>Starting pay</dt><dd>{formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift</dd></div>
-                    <div><dt>Progression</dt><dd>3 career ranks</dd></div>
-                    <div><dt>Work schedule</dt><dd>{selectedCareerJob.shift_start_hour}:00–{selectedCareerJob.shift_end_hour}:00</dd></div>
+                    <div>
+                      <dt>Starting rank</dt>
+                      <dd>{selectedCareerRank?.title ?? "Level 1"}</dd>
+                    </div>
+                    <div>
+                      <dt>Starting pay</dt>
+                      <dd>
+                        {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per
+                        shift
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Progression</dt>
+                      <dd>3 career ranks</dd>
+                    </div>
+                    <div>
+                      <dt>Work schedule</dt>
+                      <dd>
+                        {selectedCareerJob.shift_start_hour}:00–{selectedCareerJob.shift_end_hour}
+                        :00
+                      </dd>
+                    </div>
                   </dl>
                   <p className="career-application-note">
-                    Applying changes your active career. Existing work and payment history remains recorded.
+                    Applying changes your active career. Existing work and payment history remains
+                    recorded.
                   </p>
                 </>
               )}
@@ -536,7 +563,9 @@ export function CareerPanel({
               <Button onClick={() => setSelectedCareerJobId(null)}>Done</Button>
             ) : (
               <>
-                <Button variant="plain" onClick={() => setSelectedCareerJobId(null)}>Cancel</Button>
+                <Button variant="plain" onClick={() => setSelectedCareerJobId(null)}>
+                  Cancel
+                </Button>
                 <Button
                   disabled={!selectedCareerJob || apply.isPending}
                   onClick={() => {

@@ -176,7 +176,12 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Businesses", icon: Building2, tone: "phone-app-green" },
   { label: "Calendar", icon: CalendarDays, tone: "phone-app-blue", emphasis: "utility" },
   { label: "Camera", icon: Camera, tone: "phone-app-blue", emphasis: "important" },
-  { label: "Jobs and Career", icon: BriefcaseBusiness, tone: "phone-app-gold", emphasis: "important" },
+  {
+    label: "Jobs and Career",
+    icon: BriefcaseBusiness,
+    tone: "phone-app-gold",
+    emphasis: "important",
+  },
   { label: "City Services", icon: HeartPulse, tone: "phone-app-green", emphasis: "important" },
   { label: "Contribution", icon: HandCoins, tone: "phone-app-gold" },
   { label: "Education", icon: GraduationCap, tone: "phone-app-blue" },
