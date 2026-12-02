@@ -88,6 +88,7 @@ export function FootballMatchGame({
             roomRef.current = null;
           }
         });
+        room.send("REQUEST_STATE");
       })
       .catch((error: unknown) => {
         if (cancelled) return;
