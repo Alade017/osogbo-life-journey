@@ -73,7 +73,7 @@ export function PhoneJobList() {
   const [applicationComplete, setApplicationComplete] = useState(false);
   const { data: character } = useQuery(q.character());
   const { data: jobs, isLoading, isError, refetch } = useQuery(q.jobs());
-  const { data: myJobs } = useQuery(q.myJobs());
+  const { data: myJobs, isLoading: myJobsLoading, isError: myJobsError, refetch: retryMyJobs } = useQuery(q.myJobs());
   const locationQuery = useQuery(q.locations());
   const { data: locations } = locationQuery;
   const { data: places } = useQuery(q.places());
@@ -99,7 +99,7 @@ export function PhoneJobList() {
         </Button>
       </div>
     );
-  if (isLoading || !jobs || !character) return <CardListSkeleton label="Loading jobs" cards={3} />;
+  if (myJobsError) return (\n    <div className="phone-job-state" role="alert">\n      <p>Your current employment could not be checked, so job switching is temporarily unavailable.</p>\n      <Button variant="plain" onClick={() => void retryMyJobs()}>Retry</Button>\n    </div>\n  );\n  if (isLoading || myJobsLoading || !jobs || !character || !myJobs) return <CardListSkeleton label="Loading jobs" cards={3} />;
 
   const currentEmployment = myJobs?.find((job) => job.is_current);
   const activeJob = jobs.find((job) => job.id === currentEmployment?.job_id);
