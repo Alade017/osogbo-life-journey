@@ -8,7 +8,11 @@ function setup() {
   return match;
 }
 
-function playTurn(match: FootballMatch, shot: "left" | "centre" | "right", save: "left" | "centre" | "right") {
+function playTurn(
+  match: FootballMatch,
+  shot: "left" | "centre" | "right",
+  save: "left" | "centre" | "right",
+) {
   const before = match.view();
   const shooter = before.shooterId!;
   const keeper = before.keeperId!;
@@ -107,7 +111,7 @@ describe("FootballMatch", () => {
   it("allows only an existing player to reconnect", () => {
     const match = setup();
     match.disconnect("bob");
-    expect(match.view().players.find((player) => player.userId === "bob")?.connected).toBe(false);
+    expect(match.view().players.find((player) => player.playerId === "bob")?.connected).toBe(false);
     expect(match.reconnect("bob").ok).toBe(true);
     expect(match.reconnect("outsider")).toEqual({ ok: false, error: "NOT_A_PLAYER" });
   });
