@@ -110,4 +110,16 @@ describe("FootballMatch", () => {
     expect(match.reconnect("bob").ok).toBe(true);
     expect(match.reconnect("outsider")).toEqual({ ok: false, error: "NOT_A_PLAYER" });
   });
+
+  it("frees a waiting seat or awards an active match to the remaining player on exit", () => {
+    const waiting = new FootballMatch();
+    waiting.join("alice", "Ada");
+    waiting.leave("alice");
+    expect(waiting.view()).toMatchObject({ status: "WAITING", players: [], goals: {} });
+    expect(waiting.join("bob", "Bola").ok).toBe(true);
+
+    const active = setup();
+    active.leave("bob");
+    expect(active.view()).toMatchObject({ status: "FINISHED", winnerId: "alice" });
+  });
 });
