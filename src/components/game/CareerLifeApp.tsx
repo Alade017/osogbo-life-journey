@@ -55,16 +55,7 @@ export function CareerLifeApp({
     <div className="career-learning-app" data-career-phone={phone ? "" : undefined}>
       <header className="career-page-heading">
         <h1>Jobs and Career</h1>
-        {current && <span className="career-current-pill"><BriefcaseBusiness size={16} />{current.name}</span>}
       </header>
-      {summary.data && (
-        <dl className="career-metric-grid" aria-label="Career overview">
-          <div><dt>Recorded earnings</dt><dd>{formatNaira(summary.data.earned)}</dd></div>
-          <div><dt>Completed shifts</dt><dd>{summary.data.shifts.toLocaleString()}</dd></div>
-          <div><dt>Career level</dt><dd>{current ? `Level ${current.level}` : "Not started"}</dd></div>
-          <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
-        </dl>
-      )}
       <nav className="learning-tabs" aria-label="Jobs and Career sections">
         {visibleTabs.map(({ name, icon: Icon }) => (
           <button
@@ -97,6 +88,12 @@ export function CareerLifeApp({
             <>
               {tab === "Overview" ? (
                 <>
+                  <dl className="career-metric-grid" aria-label="Career overview">
+                    <div><dt>Recorded earnings</dt><dd>{formatNaira(summary.data.earned)}</dd></div>
+                    <div><dt>Completed shifts</dt><dd>{summary.data.shifts.toLocaleString()}</dd></div>
+                    <div><dt>Career level</dt><dd>{current ? `Level ${current.level}` : "Not started"}</dd></div>
+                    <div><dt>Workplaces</dt><dd>{summary.data.employments.length}</dd></div>
+                  </dl>
                   <section className="career-active-overview" aria-label="Current employment">
                     <div className="career-active-heading">
                       <div><span>YOUR CURRENT JOB</span><h2>{current?.name ?? "No active job"}</h2></div>
