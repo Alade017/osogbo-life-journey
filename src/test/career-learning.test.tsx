@@ -187,7 +187,7 @@ it("exposes full metrics, current and past roles, paginated logs, opportunities 
   show(<CareerLifeApp opportunities={<div>Existing workplace controls</div>} />);
   await screen.findByText("₦90000");
   expect(screen.getByText("42")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Career" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Jobs and Career" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Cedar Bank" })).toBeInTheDocument();
   expect(screen.getByText("City Centre")).toBeInTheDocument();
   expect(screen.getByText("2 / 3")).toBeInTheDocument();
