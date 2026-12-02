@@ -6,9 +6,9 @@ import "./my-estate-app.css";
 const NestaApp = lazy(() =>
   import("@/components/game/phone/NestaApp").then((module) => ({ default: module.NestaApp })),
 );
-const PropertyPage = lazy(() =>
+const PropertyAssetsContent = lazy(() =>
   import("@/routes/_authenticated/_game/property").then((module) => ({
-    default: module.PropertyPage,
+    default: module.PropertyAssetsContent,
   })),
 );
 const PropertyExchangeApp = lazy(
@@ -107,7 +107,7 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
 
         {section === "My Assets" ? (
           <Suspense fallback={<PhoneAppLoader title="Loading your assets…" />}>
-            <PropertyPage />
+            <PropertyAssetsContent phoneMode />
           </Suspense>
         ) : null}
 
