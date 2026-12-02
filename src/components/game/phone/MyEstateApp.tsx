@@ -135,8 +135,8 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
                 <span className="my-estate-welcome-eyebrow">
                   <BadgeCheck size={13} aria-hidden="true" /> YOUR PROPERTY PORTFOLIO
                 </span>
-                <h3>Build your place in the city.</h3>
-                <p>One place to manage where you live, what you own and what you trade.</p>
+                <h3>Your property hub.</h3>
+                <p>Choose an area to manage your living situation, assets or trades.</p>
                 <button type="button" onClick={() => onOpenApp("Real Estate")}>
                   Explore properties <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
@@ -169,9 +169,9 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
                 </strong>
                 <small>
                   {homeQuery.data?.tenure === "owned"
-                    ? "Owned residence"
+                    ? "Owned home"
                     : homeQuery.data?.tenure === "rented"
-                      ? "Rented residence"
+                      ? "Rented home"
                       : "Choose a property to call home"}
                 </small>
               </div>
