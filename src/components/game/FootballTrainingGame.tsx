@@ -4,7 +4,7 @@ type ShotLane = "left" | "centre" | "right";
 
 const LANES: readonly ShotLane[] = ["left", "centre", "right"];
 const SHOT_COUNT = 5;
-const GOALS_TO_PASS = 3;
+const GOALS_TO_PASS = 4;
 
 function createKeeperSequence(): ShotLane[] {
   return Array.from({ length: SHOT_COUNT }, () => LANES[Math.floor(Math.random() * LANES.length)] ?? "centre");
@@ -94,7 +94,7 @@ export function FootballTrainingGame({
                 disabled={saving}
                 onClick={() => shoot(lane)}
               >
-                {lane === "centre" ? "Centre" : lane[0]!.toUpperCase() + lane.slice(1)}
+                {lane === "left" ? "Left" : lane === "right" ? "Right" : "Centre"}
               </button>
             ))}
           </div>
