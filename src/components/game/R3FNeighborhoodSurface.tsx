@@ -1,6 +1,8 @@
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
+import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
+import { findPopulationNpc } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
@@ -177,6 +179,15 @@ function NeighborhoodNpcActor({
   onArrive: () => void;
 }) {
   const group = useRef<Group>(null);
+  const identity = findPopulationNpc(npc.id);
+  const [moving, setMoving] = useState(false);
+  const movingRef = useRef(false);
+  const updateMoving = (next: boolean) => {
+    if (identity && movingRef.current !== next) {
+      movingRef.current = next;
+      setMoving(next);
+    }
+  };
   const leftArm = useRef<Group>(null);
   const rightArm = useRef<Group>(null);
   const leftLeg = useRef<Group>(null);
@@ -273,12 +284,13 @@ function NeighborhoodNpcActor({
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused) return;
+    if (!actor || npc.isPaused) { updateMoving(false); return; }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
     const waypoint = route.current[waypointIndex.current] ?? { x: target[0], y: target[2] };
     const distance = Math.hypot(waypoint.x - current.x, waypoint.y - current.y);
     const walking = distance > 0.035;
+    let movedThisFrame = false;
     if (walking) {
       arrivedTarget.current = null;
       const desiredStep = Math.min(
@@ -308,6 +320,7 @@ function NeighborhoodNpcActor({
       );
       const moved = Math.hypot(next.x - current.x, next.y - current.y);
       if (moved > 0.0001) {
+        movedThisFrame = true;
         actor.position.x = next.x;
         actor.position.z = next.y;
         actor.rotation.y = Math.atan2(next.x - current.x, next.y - current.y);
@@ -349,6 +362,7 @@ function NeighborhoodNpcActor({
         onArrive();
       }
     }
+    updateMoving(movedThisFrame);
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
     const swing = walking ? Math.sin(phase) * 0.42 : 0;
     const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
@@ -361,13 +375,15 @@ function NeighborhoodNpcActor({
 
   return (
     <group ref={group}>
-      <NpcBody
+      {identity ? (
+        <PopulationNpcBody npc={identity} moving={moving && !npc.isPaused} activity={npc.isPaused ? "talk" : npc.activityKind} />
+      ) : <NpcBody
         detail="resident"
         leftArm={leftArm}
         rightArm={rightArm}
         leftLeg={leftLeg}
         rightLeg={rightLeg}
-      />
+      />}
       <mesh
         position={[0, 0.92, 0]}
         onClick={(event) => {

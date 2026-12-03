@@ -11,3 +11,7 @@ Verification: run `npx vitest run src/test/npc-population.test.ts` and `npm run 
 ## NPC-03 — Appearance
 
 Population appearances use stable per-field hashes and existing avatar palette indices. The adapter supplies male/female model selection, skin, hair, clothing, footwear and body proportions. Workwear is palette-based; new garment geometry, facial morphology, rigging and scene renderer integration are deferred. Existing active NPC renderers and authored uniforms remain unchanged. No headwear is generated. Run `npx vitest run src/test/npc-population-appearance.test.ts` for regression coverage.
+
+## NPC-04 — First renderer integration
+
+Registered neighborhood actors use the existing 18-bone CharacterBody and wardrobe with deterministic appearance and a 15 Hz pose budget. Existing collision and route logic is retained. Unregistered ambient actors and zone-specific uniforms retain lightweight renderers. No new run clip, facial geometry or full citywide spawning is included. Runtime and performance verification remain required.
