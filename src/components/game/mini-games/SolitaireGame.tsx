@@ -217,6 +217,38 @@ function KlondikeGame() {
 
 type SolitaireMode = "klondike" | "spider" | "freecell";
 
+const MODE_RULES: Record<SolitaireMode, string[]> = {
+  klondike: [
+    "Build four foundations from Ace to King, keeping each foundation in one suit.",
+    "Build tableau columns downward in alternating colours. Only a King can start an empty column.",
+    "Move a face-up card or a valid face-up sequence. Turning over a hidden card after moving the column top can open new moves.",
+    "Draw one card at a time from the stock. When the stock is empty, recycle the waste pile to continue.",
+    "You win when all 52 cards are in the four foundations.",
+  ],
+  spider: [
+    "Spider uses two decks (104 cards) and ten tableau columns. This version uses one suit to keep the game approachable.",
+    "Build descending sequences from King to Ace. Only face-up descending sequences can be moved together.",
+    "A completed King-to-Ace run is removed automatically. Clear all eight runs to win.",
+    "Deal one card to every column from the stock. You must fill every empty column before dealing another row.",
+  ],
+  freecell: [
+    "All 52 cards are dealt face up across eight tableau columns.",
+    "Build tableau columns downward in alternating colours. Any card can start an empty column.",
+    "Use the four free cells to hold one card each while reorganising the tableau.",
+    "Build each suit foundation upward from Ace to King. You win when all four foundations contain thirteen cards.",
+    "This version moves one card per action; use Undo to reverse the previous move.",
+  ],
+};
+
+function SolitaireModeRules({ mode }: { mode: SolitaireMode }) {
+  return (
+    <details className="mg-rules sol-inline-rules">
+      <summary><span>How to play</span><span className="mg-rules-hint">{mode === "freecell" ? "FreeCell rules" : mode === "spider" ? "Spider rules" : "Klondike rules"}</span></summary>
+      <ul>{MODE_RULES[mode].map((rule) => <li key={rule}>{rule}</li>)}</ul>
+    </details>
+  );
+}
+
 export function SolitaireGame() {
   const [mode, setMode] = useState<SolitaireMode | null>(null);
 
@@ -224,6 +256,7 @@ export function SolitaireGame() {
     return (
       <div className="sol-mode-shell">
         <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <SolitaireModeRules mode="klondike" />
         <KlondikeGame />
       </div>
     );
@@ -232,6 +265,7 @@ export function SolitaireGame() {
     return (
       <div className="sol-mode-shell">
         <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <SolitaireModeRules mode="spider" />
         <SpiderGame />
       </div>
     );
@@ -240,6 +274,7 @@ export function SolitaireGame() {
     return (
       <div className="sol-mode-shell">
         <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <SolitaireModeRules mode="freecell" />
         <FreeCellGame />
       </div>
     );
@@ -252,6 +287,14 @@ export function SolitaireGame() {
         <h3>Choose your Solitaire</h3>
         <p>Three classic ways to play. Each has its own rules and a fresh shuffled deal.</p>
       </header>
+      <details className="mg-rules sol-mode-rules">
+        <summary><span>How to play</span><span className="mg-rules-hint">Rules for all 3 games</span></summary>
+        <ul>
+          {MODE_RULES.klondike.map((rule) => <li key={rule}>{rule}</li>)}
+          {MODE_RULES.spider.map((rule) => <li key={rule}>{rule}</li>)}
+          {MODE_RULES.freecell.map((rule) => <li key={rule}>{rule}</li>)}
+        </ul>
+      </details>
       <div className="sol-mode-grid">
         <button type="button" className="sol-mode-card sol-mode-klondike" onClick={() => setMode("klondike")}>
           <span className="sol-mode-art" aria-hidden="true"><i>A♠</i><i>Q♥</i><i>K♣</i></span>
