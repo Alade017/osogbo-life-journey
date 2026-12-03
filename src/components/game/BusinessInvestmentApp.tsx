@@ -16,9 +16,16 @@ import { formatNaira, q, rpc } from "@/lib/game";
 import { investmentAmountError } from "@/lib/business-service";
 import "./business-investment.css";
 
+function investmentProgress(maturesAt: string, termDays: number) {
+  const termMs = termDays * 24 * 60 * 60 * 1000;
+  const remaining = new Date(maturesAt).getTime() - Date.now();
+  return Math.max(4, Math.min(100, 100 - (remaining / termMs) * 100));
+}
+
 export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) {
   const qc = useQueryClient();
   const [amount, setAmount] = useState("10000");
+  const [cancelConfirmId, setCancelConfirmId] = useState<string | null>(null);
   const marketQuery = useQuery(q.businessMarket());
   const data = marketQuery.data;
   const mutation = useMutation({
@@ -34,6 +41,11 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
     },
     onError: (error: Error) => toast.error(error.message),
   });
+
+  function readWhole(id: string): number {
+    const raw = (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
+    return raw.trim() === "" ? Number.NaN : Number(raw);
+  }
 
   if (marketQuery.isPending) return <p className="p-5 text-sm">Loading your game finances…</p>;
   if (marketQuery.error || !data)
@@ -123,15 +135,23 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     const prices = Object.fromEntries(
                       company.services.map((service) => [
                         service.id,
-                        Number(
-                          (
-                            document.getElementById(
-                              `price-${company.id}-${service.id}`,
-                            ) as HTMLInputElement | null
-                          )?.value,
-                        ),
+                        readWhole(`price-${company.id}-${service.id}`),
                       ]),
                     );
+                    const bad = company.services.find((service) => {
+                      const value = prices[service.id] as number;
+                      return (
+                        !Number.isSafeInteger(value) ||
+                        value < service.minPrice ||
+                        value > service.maxPrice
+                      );
+                    });
+                    if (bad) {
+                      toast.error(
+                        `Enter a whole price for ${bad.name} between ${bad.minPrice.toLocaleString("en-NG")} and ${bad.maxPrice.toLocaleString("en-NG")}.`,
+                      );
+                      return;
+                    }
                     mutation.mutate({ kind: "configure", id: company.id, prices });
                   }}
                 >
@@ -152,16 +172,14 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   size="sm"
                   variant="outline"
                   disabled={mutation.isPending}
-                  onClick={() =>
-                    mutation.mutate({
-                      kind: "offer",
-                      id: company.id,
-                      shares: Number(
-                        (document.getElementById(`shares-${company.id}`) as HTMLInputElement | null)
-                          ?.value,
-                      ),
-                    })
-                  }
+                  onClick={() => {
+                    const shares = readWhole(`shares-${company.id}`);
+                    if (!Number.isSafeInteger(shares) || shares < 0 || shares > 3000) {
+                      toast.error("Enter a whole number of shares between 0 and 3,000.");
+                      return;
+                    }
+                    mutation.mutate({ kind: "offer", id: company.id, shares });
+                  }}
                 >
                   Offer shares
                 </Button>
@@ -219,9 +237,13 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
               min={1}
               step={1}
               value={amount}
+              aria-invalid={!!investmentAmountError(Number(amount), 1, Number.MAX_SAFE_INTEGER)}
               onChange={(event) => setAmount(event.target.value)}
             />
           </label>
+          <p className="phone-finance-hint" role="status">
+            Choose a product below. Each product sets its own minimum and maximum.
+          </p>
           <h3>
             <LockKeyhole size={16} /> Fixed-term products
           </h3>
@@ -237,6 +259,11 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   Minimum {formatNaira(product.minAmount)} · Maximum{" "}
                   {formatNaira(product.maxAmount)}
                 </small>
+                {investmentAmountError(Number(amount), product.minAmount, product.maxAmount) && (
+                  <small className="phone-finance-reason" role="status">
+                    {investmentAmountError(Number(amount), product.minAmount, product.maxAmount)}
+                  </small>
+                )}
                 <Button
                   size="sm"
                   disabled={
@@ -283,20 +310,22 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   <Button
                     size="sm"
                     disabled={mutation.isPending}
-                    onClick={() =>
+                    onClick={() => {
+                      const shares = readWhole(`invest-shares-${company.id}`);
+                      const max = Math.min(3000, company.sharesForSale);
+                      if (!Number.isSafeInteger(shares) || shares < 1 || shares > max) {
+                        toast.error(
+                          `Enter a whole number of shares between 1 and ${max.toLocaleString("en-NG")}.`,
+                        );
+                        return;
+                      }
                       mutation.mutate({
                         kind: "invest",
                         id: company.id,
                         requestId: crypto.randomUUID(),
-                        shares: Number(
-                          (
-                            document.getElementById(
-                              `invest-shares-${company.id}`,
-                            ) as HTMLInputElement | null
-                          )?.value,
-                        ),
-                      })
-                    }
+                        shares,
+                      });
+                    }}
                   >
                     Buy shares
                   </Button>
@@ -306,7 +335,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
               <p className="phone-finance-empty">No players have offered company shares yet.</p>
             )}
           </div>
-          <h3>Your investments</h3>
+          <h3>
+            <WalletCards size={16} /> Your investments
+          </h3>
           {!data.myInvestments.length && !data.myCompanyInvestments.length && (
             <p className="phone-finance-empty">You do not have any investments yet.</p>
           )}
@@ -344,23 +375,42 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     >
                       Claim matured funds
                     </Button>
+                  ) : cancelConfirmId === investment.id ? (
+                    <div className="phone-finance-confirm">
+                      <small>
+                        Cancel this investment? Your principal is returned and the yield is
+                        forfeited.
+                      </small>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setCancelConfirmId(null)}
+                        >
+                          Keep investment
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={mutation.isPending}
+                          onClick={() => {
+                            setCancelConfirmId(null);
+                            mutation.mutate({
+                              kind: "cancelFixed",
+                              id: investment.id,
+                              requestId: crypto.randomUUID(),
+                            });
+                          }}
+                        >
+                          Yes, cancel
+                        </Button>
+                      </div>
+                    </div>
                   ) : (
                     <Button
                       size="sm"
                       variant="outline"
                       disabled={mutation.isPending}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "Cancel this investment? Your principal will be returned and the yield will be forfeited.",
-                          )
-                        )
-                          mutation.mutate({
-                            kind: "cancelFixed",
-                            id: investment.id,
-                            requestId: crypto.randomUUID(),
-                          });
-                      }}
+                      onClick={() => setCancelConfirmId(investment.id)}
                     >
                       Cancel investment
                     </Button>
@@ -374,7 +424,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 >
                   <span
                     style={{
-                      width: `${Math.max(4, Math.min(100, 100 - ((new Date(investment.maturesAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000 * 30)) * 100))}%`,
+                      width: `${investmentProgress(investment.maturesAt, data.products.find((product) => product.name === investment.product)?.termDays ?? 30)}%`,
                     }}
                   />
                 </div>

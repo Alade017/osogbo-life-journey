@@ -3,7 +3,6 @@
   min-width: 0;
   gap: 12px;
   padding: 12px;
-  overflow: auto;
   color: var(--foreground);
   background: var(--brand-porcelain, var(--background));
   border-radius: inherit;
@@ -59,10 +58,9 @@
   font-size: 0.62rem;
 }
 .investment-summary strong {
-  overflow: hidden;
   color: var(--foreground);
   font-size: 0.78rem;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .investment-progress {
   height: 5px;
@@ -102,4 +100,31 @@
   color: var(--foreground);
   background: var(--card);
   font-size: 11px;
+}
+
+/* Empty states, hints and confirmations had no rules, so they rendered as plain text. */
+.business-finance-app .phone-finance-empty,
+.business-finance-app .phone-finance-hint {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.business-finance-app .phone-finance-reason {
+  color: var(--destructive, #b91c1c);
+  font-weight: 700;
+}
+.business-finance-app .phone-finance-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--destructive, #b91c1c) 30%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--destructive, #b91c1c) 6%, var(--card));
+}
+.business-finance-app input[aria-invalid="true"] {
+  border-color: var(--destructive, #b91c1c);
 }

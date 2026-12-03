@@ -393,7 +393,10 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                       <h4 className="text-lg font-black mt-1">
                         {stallName.trim() || `${character?.name ?? "Your"}'s Market Stall`}
                       </h4>
-                      <p className="text-xs opacity-90 mt-0.5">{selectedCategory}</p>
+                      <p className="text-xs opacity-90 mt-0.5">
+                        {STALL_CATEGORY_OPTIONS.find((cat) => cat.id === selectedCategory)?.label ??
+                          selectedCategory}
+                      </p>
                       <div className="mt-3 pt-2 border-t border-white/20 flex justify-between text-xs font-medium">
                         <span>Stall preview</span>
                         <span>{stallOpen ? "Open to visitors" : "Closed"}</span>
@@ -560,6 +563,12 @@ function MarketAppContent({ characterId }: { characterId: string }) {
             )}
 
             {tab === "stalls" && <StallManagerPanel />}
+            {tab === "manage" && !activeLease && (
+              <p role="status" className="phone-card p-3 text-xs text-muted-foreground">
+                Rent your Oja-Oba stall in My Stall first. Stock can only be managed while your
+                lease is current.
+              </p>
+            )}
             {tab === "manage" && (
               <>
                 {(stockManagement.pending || stockManagement.storageError) && (
@@ -807,7 +816,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <strong className="text-sm font-bold truncate">{npc.name}</strong>
-                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.2 rounded font-bold">
+                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold capitalize">
                               {npc.status}
                             </span>
                           </div>
