@@ -132,7 +132,12 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <sphereGeometry args={[0.098, 22, 12]} />
             <meshStandardMaterial color={color} roughness={0.9} />
           </mesh>
-          <mesh position={[0, 0.014, 0.084]} rotation={[-0.06, 0, 0]} scale={[1.0, 0.09, 0.78]} castShadow>
+          <mesh
+            position={[0, 0.014, 0.084]}
+            rotation={[-0.06, 0, 0]}
+            scale={[1.0, 0.09, 0.78]}
+            castShadow
+          >
             <sphereGeometry args={[0.1, 20, 8]} />
             <meshStandardMaterial color={color} roughness={0.9} />
           </mesh>
@@ -152,7 +157,12 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <sphereGeometry args={[0.098, 18, 10]} />
             <meshStandardMaterial color={trim} roughness={0.95} />
           </mesh>
-          <mesh position={[0, 0.012, 0.07]} rotation={[-0.14, 0, 0]} scale={[1, 0.2, 1.4]} castShadow>
+          <mesh
+            position={[0, 0.012, 0.07]}
+            rotation={[-0.14, 0, 0]}
+            scale={[1, 0.2, 1.4]}
+            castShadow
+          >
             <sphereGeometry args={[0.065, 20, 10]} />
             <meshStandardMaterial color={color} roughness={0.84} />
           </mesh>
@@ -168,7 +178,12 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <sphereGeometry args={[0.1, 24, 14]} />
             <meshStandardMaterial color={color} roughness={0.9} />
           </mesh>
-          <mesh position={[0, 0.014, 0.1]} rotation={[-0.12, 0, 0]} scale={[0.96, 0.07, 0.6]} castShadow>
+          <mesh
+            position={[0, 0.014, 0.1]}
+            rotation={[-0.12, 0, 0]}
+            scale={[0.96, 0.07, 0.6]}
+            castShadow
+          >
             <sphereGeometry args={[0.1, 22, 8]} />
             <meshStandardMaterial color={color} roughness={0.88} />
           </mesh>
@@ -188,7 +203,12 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <sphereGeometry args={[0.098, 22, 12]} />
             <meshStandardMaterial color={color} roughness={0.92} />
           </mesh>
-          <mesh position={[0, 0.016, 0.09]} rotation={[-0.08, 0, 0]} scale={[0.9, 0.08, 0.5]} castShadow>
+          <mesh
+            position={[0, 0.016, 0.09]}
+            rotation={[-0.08, 0, 0]}
+            scale={[0.9, 0.08, 0.5]}
+            castShadow
+          >
             <sphereGeometry args={[0.1, 20, 8]} />
             <meshStandardMaterial color={color} roughness={0.92} />
           </mesh>

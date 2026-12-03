@@ -235,7 +235,14 @@ export function WorldCharacter({
   const carried = equipment.flatMap((entry) => {
     const attachment = entry.item?.slug ? WORN_ATTACHMENTS[entry.item.slug] : undefined;
     return attachment
-      ? [{ key: entry.slot, bone: attachment.bone, offset: attachment.offset, node: attachment.node() }]
+      ? [
+          {
+            key: entry.slot,
+            bone: attachment.bone,
+            offset: attachment.offset,
+            node: attachment.node(),
+          },
+        ]
       : [];
   });
   return (

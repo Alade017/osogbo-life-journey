@@ -167,11 +167,15 @@ it("leaves the denim jacket open at the front and keeps the chest skin visible t
   const shirt = jacket.geometry.groups[0]!;
   // No shirt-panel vertex sits in the front opening at chest height.
   for (let i = shirt.start; i < shirt.start + shirt.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
     if (z > 0.05 && y > 0.6 && y < 0.78) expect(Math.abs(x)).toBeGreaterThan(0.045);
   }
   const visible = createVisibleSkin(body, "denim");
-  const bodyTris = body.geometry.index ? body.geometry.index.count : body.geometry.getAttribute("position").count;
+  const bodyTris = body.geometry.index
+    ? body.geometry.index.count
+    : body.geometry.getAttribute("position").count;
   const skinTris = visible.geometry.index!.count;
   expect(skinTris).toBeGreaterThan(0);
   expect(skinTris).toBeLessThan(bodyTris);

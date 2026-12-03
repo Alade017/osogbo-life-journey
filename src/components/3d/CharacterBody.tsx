@@ -97,7 +97,12 @@ export function CharacterBody({
   held?: ReactNode;
   backAccessory?: ReactNode;
   /** Accessories carried on a bone, such as sunglasses on the face or a handbag in the hand. */
-  wornAccessories?: readonly { key: string; bone: string; offset: readonly [number, number, number]; node: ReactNode }[];
+  wornAccessories?: readonly {
+    key: string;
+    bone: string;
+    offset: readonly [number, number, number];
+    node: ReactNode;
+  }[];
   appearance?: Appearance;
   gender?: string;
   outfit?: WornOutfit;
@@ -221,7 +226,12 @@ export function CharacterBody({
       {wornAccessories.map((accessory) => {
         const bone = rig.byName.get(accessory.bone);
         return bone
-          ? createPortal(<group key={accessory.key} position={accessory.offset}>{accessory.node}</group>, bone)
+          ? createPortal(
+              <group key={accessory.key} position={accessory.offset}>
+                {accessory.node}
+              </group>,
+              bone,
+            )
           : null;
       })}
       {backAccessory && upperSpine

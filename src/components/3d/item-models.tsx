@@ -187,7 +187,13 @@ function Shirt({ color = "#f2efe6", accent = "#2f6f4e" }: { color?: string; acce
 }
 
 /** Folded denim jacket preview: long sleeves, two front panels with topstitching and a collar. */
-function DenimJacket({ color = "#3b5f86", accent = "#d7c9a3" }: { color?: string; accent?: string }) {
+function DenimJacket({
+  color = "#3b5f86",
+  accent = "#d7c9a3",
+}: {
+  color?: string;
+  accent?: string;
+}) {
   return (
     <group>
       <LongSleeveShirt color={color} accent={accent} />
@@ -220,7 +226,11 @@ function Hoodie({ color = "#5b6470", accent = "#4a5260" }: { color?: string; acc
 
 /** Centres a carried-accessory model in the shop preview. */
 function Carried({ children }: { children: ReactNode }) {
-  return <group position={[0, 0.5, 0]} scale={5}>{children}</group>;
+  return (
+    <group position={[0, 0.5, 0]} scale={5}>
+      {children}
+    </group>
+  );
 }
 
 /** Headwear preview: the procedural hat, scaled and centred on the preview stage. */
@@ -254,7 +264,13 @@ function PoloShirt({ color = "#b9832f", accent = "#8a5f22" }: { color?: string; 
 }
 
 /** Folded long-sleeved shirt preview: same body as Shirt, with sleeves that reach the wrist. */
-function LongSleeveShirt({ color = "#b96643", accent = "#8f4a2f" }: { color?: string; accent?: string }) {
+function LongSleeveShirt({
+  color = "#b96643",
+  accent = "#8f4a2f",
+}: {
+  color?: string;
+  accent?: string;
+}) {
   return (
     <group>
       <mesh position={[0, 0.5, 0]} castShadow>
@@ -286,7 +302,15 @@ function LongSleeveShirt({ color = "#b96643", accent = "#8f4a2f" }: { color?: st
 }
 
 /** Folded cloth preview for wrappers and scarves: stacked layers with a contrast stripe. */
-function ClothFold({ color, accent, long = false }: { color: string; accent: string; long?: boolean }) {
+function ClothFold({
+  color,
+  accent,
+  long = false,
+}: {
+  color: string;
+  accent: string;
+  long?: boolean;
+}) {
   const w = long ? 1.1 : 0.8;
   return (
     <group>
@@ -325,14 +349,46 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   cap: () => <HeadwearPreview style={3} />,
   fila: () => <HeadwearPreview style={2} />,
   gele: () => <HeadwearPreview style={1} />,
-  sunglasses: () => <Carried><SunglassesWorn /></Carried>,
-  hoop_earrings: () => <Carried><HoopEarringsWorn /></Carried>,
-  chandelier_earrings: () => <Carried><ChandelierEarringsWorn /></Carried>,
-  layered_chain: () => <Carried><LayeredChainWorn /></Carried>,
-  locket_necklace: () => <Carried><LocketWorn /></Carried>,
-  beaded_necklace: () => <Carried><BeadedNecklaceWorn /></Carried>,
-  handbag: () => <Carried><HandbagWorn /></Carried>,
-  wristwatch: () => <Carried><WristwatchWorn /></Carried>,
+  sunglasses: () => (
+    <Carried>
+      <SunglassesWorn />
+    </Carried>
+  ),
+  hoop_earrings: () => (
+    <Carried>
+      <HoopEarringsWorn />
+    </Carried>
+  ),
+  chandelier_earrings: () => (
+    <Carried>
+      <ChandelierEarringsWorn />
+    </Carried>
+  ),
+  layered_chain: () => (
+    <Carried>
+      <LayeredChainWorn />
+    </Carried>
+  ),
+  locket_necklace: () => (
+    <Carried>
+      <LocketWorn />
+    </Carried>
+  ),
+  beaded_necklace: () => (
+    <Carried>
+      <BeadedNecklaceWorn />
+    </Carried>
+  ),
+  handbag: () => (
+    <Carried>
+      <HandbagWorn />
+    </Carried>
+  ),
+  wristwatch: () => (
+    <Carried>
+      <WristwatchWorn />
+    </Carried>
+  ),
   beanie: () => <HeadwearPreview style={4} />,
   bucket_hat: () => <HeadwearPreview style={5} />,
   beret: () => <HeadwearPreview style={6} />,
@@ -340,8 +396,16 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   trucker_cap: () => <HeadwearPreview style={8} />,
   newsboy_cap: () => <HeadwearPreview style={9} />,
   ivy_cap: () => <HeadwearPreview style={10} />,
-  bangle: () => <Carried><BangleWorn /></Carried>,
-  beaded_bracelet: () => <Carried><BeadedBraceletWorn /></Carried>,
+  bangle: () => (
+    <Carried>
+      <BangleWorn />
+    </Carried>
+  ),
+  beaded_bracelet: () => (
+    <Carried>
+      <BeadedBraceletWorn />
+    </Carried>
+  ),
   charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
   cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
   adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,

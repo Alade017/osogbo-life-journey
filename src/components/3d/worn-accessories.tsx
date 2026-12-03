@@ -13,7 +13,13 @@ const beadColours = ["#c8452f", "#f1e3b8", "#2f6f4e", "#e0a526"] as const;
 
 export function SunglassesWorn() {
   const frame = { color: "#101216", roughness: 0.35, metalness: 0.4 } as const;
-  const lens = { color: "#1c2028", roughness: 0.12, metalness: 0.5, transparent: true, opacity: 0.85 } as const;
+  const lens = {
+    color: "#1c2028",
+    roughness: 0.12,
+    metalness: 0.5,
+    transparent: true,
+    opacity: 0.85,
+  } as const;
   return (
     <group>
       {[-1, 1].map((side) => (
@@ -201,7 +207,11 @@ export function LocketWorn() {
   );
 }
 
-export type WornAttachment = { bone: string; offset: readonly [number, number, number]; node: () => ReactNode };
+export type WornAttachment = {
+  bone: string;
+  offset: readonly [number, number, number];
+  node: () => ReactNode;
+};
 
 /** Accessory slug to the bone and offset that carry it. Keys are inventory_items.slug values. */
 export const WORN_ATTACHMENTS: Partial<Record<string, WornAttachment>> = {
@@ -212,7 +222,11 @@ export const WORN_ATTACHMENTS: Partial<Record<string, WornAttachment>> = {
   handbag: { bone: BONE.lHand, offset: [0, -0.035, 0.02], node: () => <HandbagWorn /> },
   beaded_necklace: { bone: BONE.neck, offset: [0, 0.025, 0], node: () => <BeadedNecklaceWorn /> },
   hoop_earrings: { bone: BONE.head, offset: [0, 0.085, 0], node: () => <HoopEarringsWorn /> },
-  chandelier_earrings: { bone: BONE.head, offset: [0, 0.085, 0], node: () => <ChandelierEarringsWorn /> },
+  chandelier_earrings: {
+    bone: BONE.head,
+    offset: [0, 0.085, 0],
+    node: () => <ChandelierEarringsWorn />,
+  },
   layered_chain: { bone: BONE.neck, offset: [0, 0.025, 0], node: () => <LayeredChainWorn /> },
   locket_necklace: { bone: BONE.neck, offset: [0, 0.025, 0], node: () => <LocketWorn /> },
 };

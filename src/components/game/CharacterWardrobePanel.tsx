@@ -103,7 +103,12 @@ export function CharacterWardrobePanel() {
         } else {
           const entry = inventory.find((row) => row.id === change.entryId);
           const error = entry
-            ? validatePlayerAction({ action: "equip", characterId: character.id, inventoryEntry: entry, slot })
+            ? validatePlayerAction({
+                action: "equip",
+                characterId: character.id,
+                inventoryEntry: entry,
+                slot,
+              })
             : "That item is no longer in your inventory.";
           if (error) throw new Error(error);
           await rpc.equipInventoryItem(change.entryId, slot);
@@ -122,7 +127,9 @@ export function CharacterWardrobePanel() {
     setDraft(failed);
     if (!Object.keys(failed).length) {
       setPreviewId(null);
-      toast.success(applied === 1 ? "Your look has been updated." : `Saved ${applied} changes to your look.`);
+      toast.success(
+        applied === 1 ? "Your look has been updated." : `Saved ${applied} changes to your look.`,
+      );
     }
   }
 
@@ -169,12 +176,7 @@ export function CharacterWardrobePanel() {
         <span>Currently wearing</span>
         <strong>{current?.item?.name ?? "Nothing equipped"}</strong>
         {current?.item && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={saving}
-            onClick={stageRemove}
-          >
+          <Button size="sm" variant="outline" disabled={saving} onClick={stageRemove}>
             Remove
           </Button>
         )}
@@ -207,7 +209,15 @@ export function CharacterWardrobePanel() {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={saving || !!validatePlayerAction({ action: "equip", characterId: character.id, inventoryEntry: entry, slot: activeSlot })}
+                      disabled={
+                        saving ||
+                        !!validatePlayerAction({
+                          action: "equip",
+                          characterId: character.id,
+                          inventoryEntry: entry,
+                          slot: activeSlot,
+                        })
+                      }
                       onClick={() => stageWear(entry.id, entry.item ?? undefined)}
                     >
                       Wear
@@ -224,9 +234,18 @@ export function CharacterWardrobePanel() {
         )}
       </div>
       <footer className="pi-wardrobe-footer">
-        <span>{changeCount ? `${changeCount} unsaved ${changeCount === 1 ? "change" : "changes"}` : "No changes"}</span>
+        <span>
+          {changeCount
+            ? `${changeCount} unsaved ${changeCount === 1 ? "change" : "changes"}`
+            : "No changes"}
+        </span>
         <div>
-          <Button variant="ghost" size="sm" disabled={!changeCount || saving} onClick={discardDraft}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!changeCount || saving}
+            onClick={discardDraft}
+          >
             Cancel
           </Button>
           <Button size="sm" disabled={!changeCount || saving} onClick={() => void saveDraft()}>

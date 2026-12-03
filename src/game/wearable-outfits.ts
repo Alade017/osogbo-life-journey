@@ -87,7 +87,18 @@ export function resolveNormalizedWornOutfit(
 
 /** Every equipment slot that other players can see on this character. */
 const PUBLIC_WORN_SLOTS: ReadonlySet<string> = new Set([
-  "head", "hair", "face", "ear", "neck", "top", "bottom", "shoes", "wrist", "hand", "leg", "accessory",
+  "head",
+  "hair",
+  "face",
+  "ear",
+  "neck",
+  "top",
+  "bottom",
+  "shoes",
+  "wrist",
+  "hand",
+  "leg",
+  "accessory",
 ]);
 
 /** Only public cosmetic fields cross the multiplayer boundary. No inventory or economy data. */

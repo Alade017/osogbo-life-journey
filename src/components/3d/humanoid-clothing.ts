@@ -149,10 +149,28 @@ export function createFittedClothing(
         // Open front: the shirt keeps the sides, and the stitched edges become trim.
         const { halfWidth: h, edge } = GARMENT_FIT.opening;
         const o = h + edge;
-        add(clip(shirt, (v) => v.p[0]! - o), 0);
-        add(clip(shirt, (v) => -o - v.p[0]!), 0);
-        add(clip(clip(shirt, (v) => v.p[0]! - h), (v) => o - v.p[0]!), 3);
-        add(clip(clip(shirt, (v) => -v.p[0]! - h), (v) => o + v.p[0]!), 3);
+        add(
+          clip(shirt, (v) => v.p[0]! - o),
+          0,
+        );
+        add(
+          clip(shirt, (v) => -o - v.p[0]!),
+          0,
+        );
+        add(
+          clip(
+            clip(shirt, (v) => v.p[0]! - h),
+            (v) => o - v.p[0]!,
+          ),
+          3,
+        );
+        add(
+          clip(
+            clip(shirt, (v) => -v.p[0]! - h),
+            (v) => o + v.p[0]!,
+          ),
+          3,
+        );
       } else add(shirt, 0);
       if (cut === "hoodie") {
         const pk = GARMENT_FIT.pocket;
@@ -171,7 +189,10 @@ export function createFittedClothing(
         }
         const hd = GARMENT_FIT.hood;
         const hood = clip(
-          clip(clip(tri, (v) => v.p[1]! - hd.bottom), (v) => hd.sideLimit - v.p[0]!),
+          clip(
+            clip(tri, (v) => v.p[1]! - hd.bottom),
+            (v) => hd.sideLimit - v.p[0]!,
+          ),
           (v) => v.p[0]! + hd.sideLimit,
         );
         if (hood.length >= 3) {
@@ -180,11 +201,26 @@ export function createFittedClothing(
           const f = hd.face,
             h = f.halfWidth;
           const inFront = clip(hood, (v) => v.p[2]! - f.front);
-          add(clip(hood, (v) => f.front - v.p[2]!), 4);
-          add(clip(inFront, (v) => v.p[0]! - h), 4);
-          add(clip(inFront, (v) => -h - v.p[0]!), 4);
           add(
-            clip(clip(clip(inFront, (v) => h - v.p[0]!), (v) => v.p[0]! + h), (v) => v.p[1]! - f.top),
+            clip(hood, (v) => f.front - v.p[2]!),
+            4,
+          );
+          add(
+            clip(inFront, (v) => v.p[0]! - h),
+            4,
+          );
+          add(
+            clip(inFront, (v) => -h - v.p[0]!),
+            4,
+          );
+          add(
+            clip(
+              clip(
+                clip(inFront, (v) => h - v.p[0]!),
+                (v) => v.p[0]! + h,
+              ),
+              (v) => v.p[1]! - f.top,
+            ),
             4,
           );
         }
@@ -200,7 +236,10 @@ export function createFittedClothing(
             ),
             (v) => collarBoundary(v.p[0]!) - v.p[1]!,
           );
-          add(clip(plackets, (v) => v.p[1]! - GARMENT_FIT.placket.bottom), 3);
+          add(
+            clip(plackets, (v) => v.p[1]! - GARMENT_FIT.placket.bottom),
+            3,
+          );
         }
         // Only the neck: the band must not run over the shoulder tops.
         const band = GARMENT_FIT.collarBand;
@@ -295,7 +334,11 @@ export function createFittedClothing(
   if (hasTrim(cut)) {
     // Trim is a deeper shade of the shirt, so the collar and placket read as separate fabric.
     materials.push(
-      new MeshStandardMaterial({ color: new Color(colors[0]).multiplyScalar(0.7), roughness: 0.96, side: 2 }),
+      new MeshStandardMaterial({
+        color: new Color(colors[0]).multiplyScalar(0.7),
+        roughness: 0.96,
+        side: 2,
+      }),
     );
   }
   if (cut === "hoodie") {

@@ -51,7 +51,18 @@ describe("equipment model", () => {
   });
   it("supports the twelve defined slots", () => {
     expect(EQUIPMENT_SLOTS).toEqual([
-      "head", "hair", "face", "ear", "neck", "top", "bottom", "shoes", "wrist", "hand", "leg", "accessory",
+      "head",
+      "hair",
+      "face",
+      "ear",
+      "neck",
+      "top",
+      "bottom",
+      "shoes",
+      "wrist",
+      "hand",
+      "leg",
+      "accessory",
     ]);
     expect(isEquipmentSlot("top")).toBe(true);
     expect(isEquipmentSlot("wrist")).toBe(true);
