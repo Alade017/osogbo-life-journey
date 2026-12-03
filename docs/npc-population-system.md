@@ -7,3 +7,7 @@ This is not a count of simultaneous rendered NPCs. Existing ambient, mall, venue
 Unresolved authored home districts stay null rather than inventing home assignments or changing saved location slugs. The provisional even district distribution and role cycle will be replaced with weighted allocation in NPC-05 without silently changing established identity IDs.
 
 Verification: run `npx vitest run src/test/npc-population.test.ts` and `npm run typecheck` with the project's supported Node version. No migrations are required.
+
+## NPC-03 — Appearance
+
+Population appearances use stable per-field hashes and existing avatar palette indices. The adapter supplies male/female model selection, skin, hair, clothing, footwear and body proportions. Workwear is palette-based; new garment geometry, facial morphology, rigging and scene renderer integration are deferred. Existing active NPC renderers and authored uniforms remain unchanged. No headwear is generated. Run `npx vitest run src/test/npc-population-appearance.test.ts` for regression coverage.
