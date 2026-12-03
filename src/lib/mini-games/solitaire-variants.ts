@@ -202,7 +202,8 @@ export function moveFreeCellCard(
   if (source.type === "tableau") {
     if (!Number.isInteger(source.column) || source.column < 0 || source.column >= tableau.length) return state;
     const pile = tableau[source.column];
-    card = pile?.[pile.length - 1];
+    if (!pile) return state;
+    card = pile[pile.length - 1];
     if (!card) return state;
     tableau[source.column] = pile.slice(0, -1);
   } else if (source.type === "freecell") {
@@ -221,6 +222,7 @@ export function moveFreeCellCard(
   if (destination.type === "tableau") {
     if (!Number.isInteger(destination.column) || destination.column < 0 || destination.column >= tableau.length) return state;
     const pile = tableau[destination.column];
+    if (!pile) return state;
     const top = pile[pile.length - 1];
     if (!canMoveFreeCellToTableau(card, top)) return state;
     tableau[destination.column] = [...pile, card];
