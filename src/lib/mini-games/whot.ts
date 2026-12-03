@@ -233,7 +233,7 @@ export function playWhot(
  * Either way the turn passes on.
  */
 export function drawWhot(state: WhotState, random: () => number = Math.random): WhotState {
-  if (state.winner !== null) return state;
+  if (state.winner !== null || playableCards(state).length > 0) return state;
   const count = state.pendingDraw > 0 ? state.pendingDraw : 1;
   const drawn = drawFrom(state, count, random);
   const hands = state.hands.map((hand) => [...hand]);
