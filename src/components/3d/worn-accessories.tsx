@@ -12,17 +12,32 @@ const leather = { color: "#7a4a2b", roughness: 0.7 } as const;
 const beadColours = ["#c8452f", "#f1e3b8", "#2f6f4e", "#e0a526"] as const;
 
 export function SunglassesWorn() {
+  const frame = { color: "#101216", roughness: 0.35, metalness: 0.4 } as const;
+  const lens = { color: "#1c2028", roughness: 0.12, metalness: 0.5, transparent: true, opacity: 0.85 } as const;
   return (
     <group>
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.034, 0, 0]}>
-          <boxGeometry args={[0.034, 0.016, 0.008]} />
-          <meshStandardMaterial {...dark} />
-        </mesh>
+        <group key={side} position={[side * 0.034, 0, 0]}>
+          {/* Round tinted lens facing forward, with a rim around it. */}
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.0145, 0.0145, 0.003, 24]} />
+            <meshStandardMaterial {...lens} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.0145, 0.0022, 8, 28]} />
+            <meshStandardMaterial {...frame} />
+          </mesh>
+          {/* Temple arm running back along the side of the head. */}
+          <mesh position={[side * 0.016, 0, -0.03]} rotation={[0, side * 0.0, 0]}>
+            <boxGeometry args={[0.003, 0.0035, 0.06]} />
+            <meshStandardMaterial {...frame} />
+          </mesh>
+        </group>
       ))}
-      <mesh>
-        <boxGeometry args={[0.03, 0.005, 0.006]} />
-        <meshStandardMaterial {...dark} />
+      {/* Bridge arcs over the nose. */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.0085, 0.0018, 6, 16, Math.PI]} />
+        <meshStandardMaterial {...frame} />
       </mesh>
     </group>
   );
