@@ -140,17 +140,24 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
 }
 
 /** Only recognized inventory headwear receives a 3D model; legacy cosmetics are ignored. */
-export function resolveEquippedHeadwear(equipment: readonly WearableEquipment[]): 0 | 1 | 2 | 3 | 4 | 5 | 6 {
+/** 0 for none, otherwise the procedural headwear style (1 gele … 10 ivy cap). */
+export type HeadwearStyleId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export function resolveEquippedHeadwear(equipment: readonly WearableEquipment[]): HeadwearStyleId {
   const head = equipment.find((entry) => entry.slot === "head");
   const slug = head?.item?.slug;
   if (!slug) return 0;
-  const styles: Readonly<Record<string, 1 | 2 | 3 | 4 | 5 | 6>> = {
+  const styles: Readonly<Record<string, Exclude<HeadwearStyleId, 0>>> = {
     gele: 1,
     fila: 2,
     cap: 3,
     beanie: 4,
     bucket_hat: 5,
     beret: 6,
+    flat_cap: 7,
+    trucker_cap: 8,
+    newsboy_cap: 9,
+    ivy_cap: 10,
   };
   return styles[slug] ?? 0;
 }

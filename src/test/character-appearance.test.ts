@@ -88,7 +88,7 @@ describe("inventory headwear rendering", () => {
     expect(resolveEquippedHeadwear([{ slot: "top", item: { slug: "gele" } }])).toBe(0);
   });
 
-  it.each([["gele", 1], ["fila", 2], ["cap", 3]] as const)(
+  it.each([["gele", 1], ["fila", 2], ["cap", 3], ["flat_cap", 7], ["trucker_cap", 8], ["newsboy_cap", 9], ["ivy_cap", 10]] as const)(
     "maps equipped %s to its procedural model",
     (slug, style) => {
       expect(resolveEquippedHeadwear([{ slot: "head", item: { slug } }])).toBe(style);

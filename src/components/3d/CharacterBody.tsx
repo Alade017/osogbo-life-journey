@@ -211,7 +211,7 @@ export function CharacterBody({
         ? createPortal(
             <group scale={[0.7, 1, 0.82]}>
               <ProceduralHeadwear
-                style={safe.headwear as 1 | 2 | 3 | 4 | 5 | 6}
+                style={safe.headwear as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10}
                 color={HAIR_COLORS[safe.hairColor] ?? HAIR_COLORS[0]!}
               />
             </group>,

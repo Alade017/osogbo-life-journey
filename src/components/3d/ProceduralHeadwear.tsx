@@ -1,5 +1,8 @@
-/** 1 Gele, 2 Fila, 3 Cap, 4 Beanie, 5 Bucket hat, 6 Beret. 0 renders nothing. */
-export type HeadwearStyle = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+/**
+ * 1 Gele, 2 Fila, 3 Cap, 4 Beanie, 5 Bucket hat, 6 Beret,
+ * 7 Flat cap, 8 Trucker cap, 9 Newsboy cap, 10 Ivy cap. 0 renders nothing.
+ */
+export type HeadwearStyle = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 /**
  * Lightweight procedural Yoruba and everyday headwear.
@@ -120,6 +123,82 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
           <mesh position={[0.02, 0.08, -0.01]} castShadow>
             <cylinderGeometry args={[0.006, 0.006, 0.014, 8]} />
             <meshStandardMaterial color={trim} roughness={0.8} />
+          </mesh>
+        </group>
+      ) : style === 7 ? (
+        <group name="flat-cap">
+          {/* Low eight-panel crown with a short, flat peak and a centre button. */}
+          <mesh position={[0, 0.03, -0.004]} scale={[1.06, 0.4, 1.04]} castShadow>
+            <sphereGeometry args={[0.098, 22, 12]} />
+            <meshStandardMaterial color={color} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.014, 0.084]} rotation={[-0.06, 0, 0]} scale={[1.0, 0.09, 0.78]} castShadow>
+            <sphereGeometry args={[0.1, 20, 8]} />
+            <meshStandardMaterial color={color} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.066, -0.004]} castShadow>
+            <sphereGeometry args={[0.009, 10, 8]} />
+            <meshStandardMaterial color={trim} roughness={0.8} />
+          </mesh>
+        </group>
+      ) : style === 8 ? (
+        <group name="trucker-cap" rotation={[-0.035, 0, 0]}>
+          {/* Structured front panel with a mesh-look back, a curved peak and a snap at the rear. */}
+          <mesh position={[0, 0.036, -0.004]} scale={[1, 0.68, 0.96]} castShadow>
+            <sphereGeometry args={[0.098, 20, 12]} />
+            <meshStandardMaterial color={color} roughness={0.86} />
+          </mesh>
+          <mesh position={[0, 0.04, -0.07]} scale={[0.9, 0.56, 0.42]}>
+            <sphereGeometry args={[0.098, 18, 10]} />
+            <meshStandardMaterial color={trim} roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 0.058, 0.074]} scale={[0.52, 0.4, 0.2]}>
+            <sphereGeometry args={[0.098, 16, 10]} />
+            <meshStandardMaterial color={trim} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.012, 0.07]} rotation={[-0.14, 0, 0]} scale={[1, 0.2, 1.4]} castShadow>
+            <sphereGeometry args={[0.065, 20, 10]} />
+            <meshStandardMaterial color={color} roughness={0.84} />
+          </mesh>
+          <mesh position={[0, 0.02, -0.1]}>
+            <boxGeometry args={[0.03, 0.02, 0.012]} />
+            <meshStandardMaterial color={trim} roughness={0.7} />
+          </mesh>
+        </group>
+      ) : style === 9 ? (
+        <group name="newsboy-cap">
+          {/* Full, puffed eight-panel crown with a wide, stiff peak and a top button. */}
+          <mesh position={[0, 0.042, -0.004]} scale={[1.14, 0.58, 1.12]} castShadow>
+            <sphereGeometry args={[0.1, 24, 14]} />
+            <meshStandardMaterial color={color} roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.014, 0.1]} rotation={[-0.12, 0, 0]} scale={[0.96, 0.07, 0.6]} castShadow>
+            <sphereGeometry args={[0.1, 22, 8]} />
+            <meshStandardMaterial color={color} roughness={0.88} />
+          </mesh>
+          <mesh position={[0, 0.012, -0.004]}>
+            <cylinderGeometry args={[0.109, 0.109, 0.01, 26]} />
+            <meshStandardMaterial color={trim} roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 0.088, -0.004]} castShadow>
+            <sphereGeometry args={[0.011, 10, 8]} />
+            <meshStandardMaterial color={trim} roughness={0.8} />
+          </mesh>
+        </group>
+      ) : style === 10 ? (
+        <group name="ivy-cap" rotation={[-0.02, 0, 0.02]}>
+          {/* Low, soft crown with a short peak and no button, worn close to the head. */}
+          <mesh position={[0, 0.03, -0.004]} scale={[1.04, 0.44, 1.0]} castShadow>
+            <sphereGeometry args={[0.098, 22, 12]} />
+            <meshStandardMaterial color={color} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.016, 0.09]} rotation={[-0.08, 0, 0]} scale={[0.9, 0.08, 0.5]} castShadow>
+            <sphereGeometry args={[0.1, 20, 8]} />
+            <meshStandardMaterial color={color} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.016, -0.006]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.01, 24]} />
+            <meshStandardMaterial color={trim} roughness={0.9} />
           </mesh>
         </group>
       ) : null}
