@@ -2143,12 +2143,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onClose={() => setDrawerOpen(false)}
         />
       )}
-      {!editing && !taskBusy && selectedPlacement?.item_id === "wardrobe" && (
+      {!editing && !taskBusy && selectedPlacement?.item_id === "character-wardrobe" && (
         <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
           <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
         </div>
       )}
-      {!editing && !taskBusy && selectedPlacement && selectedPlacement.item_id !== "wardrobe" && (
+      {!editing && !taskBusy && selectedPlacement && selectedPlacement.item_id !== "character-wardrobe" && (
         <HomeFurniturePanel
           key={selectedPlacement.id}
           placement={selectedPlacement}
