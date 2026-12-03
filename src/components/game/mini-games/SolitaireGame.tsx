@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { SpiderGame, FreeCellGame } from "@/components/game/mini-games/SolitaireVariants";
 import { Button } from "@/components/ui/button";
 import {
   SUITS,
@@ -70,7 +71,7 @@ function EmptySlot({ label, onClick, children, disabled = !onClick }: { label: s
   );
 }
 
-export function SolitaireGame() {
+function KlondikeGame() {
   const [state, setState] = useState(() => createSolitaire());
   const [history, setHistory] = useState<typeof state[]>([]);
   const [selected, setSelected] = useState<SolitaireSource | null>(null);
@@ -209,6 +210,71 @@ export function SolitaireGame() {
         <p className="sol-selection" role="status">Card selected. Choose a valid tableau column or matching foundation.</p>
       )}
       {won && <div className="sol-win" role="status"><strong>Solitaire complete!</strong><span>All 52 cards are home.</span><Button onClick={newGame}>Play again</Button></div>}
+    </section>
+  );
+}
+
+
+type SolitaireMode = "klondike" | "spider" | "freecell";
+
+export function SolitaireGame() {
+  const [mode, setMode] = useState<SolitaireMode | null>(null);
+
+  if (mode === "klondike") {
+    return (
+      <div className="sol-mode-shell">
+        <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <KlondikeGame />
+      </div>
+    );
+  }
+  if (mode === "spider") {
+    return (
+      <div className="sol-mode-shell">
+        <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <SpiderGame />
+      </div>
+    );
+  }
+  if (mode === "freecell") {
+    return (
+      <div className="sol-mode-shell">
+        <Button variant="outline" size="sm" onClick={() => setMode(null)}>← Solitaire games</Button>
+        <FreeCellGame />
+      </div>
+    );
+  }
+
+  return (
+    <section className="mg-game sol-mode-picker" aria-label="Solitaire variants">
+      <header>
+        <span className="mg-hub-eyebrow">CARD GAME COLLECTION</span>
+        <h3>Choose your Solitaire</h3>
+        <p>Three classic ways to play. Each has its own rules and a fresh shuffled deal.</p>
+      </header>
+      <div className="sol-mode-grid">
+        <button type="button" className="sol-mode-card sol-mode-klondike" onClick={() => setMode("klondike")}>
+          <span className="sol-mode-art" aria-hidden="true"><i>A♠</i><i>Q♥</i><i>K♣</i></span>
+          <strong>Klondike</strong>
+          <small>Build four suit foundations from Ace to King. Draw from the stock when you need another card.</small>
+          <span className="sol-mode-meta">Classic · Draw 1</span>
+          <span className="sol-mode-play">Play Klondike →</span>
+        </button>
+        <button type="button" className="sol-mode-card sol-mode-spider" onClick={() => setMode("spider")}>
+          <span className="sol-mode-art" aria-hidden="true"><i>K♠</i><i>Q♠</i><i>J♠</i></span>
+          <strong>Spider</strong>
+          <small>Arrange descending runs from King to Ace. Clear all eight sequences to win.</small>
+          <span className="sol-mode-meta">1 suit · 104 cards</span>
+          <span className="sol-mode-play">Play Spider →</span>
+        </button>
+        <button type="button" className="sol-mode-card sol-mode-freecell" onClick={() => setMode("freecell")}>
+          <span className="sol-mode-art" aria-hidden="true"><i>4♦</i><i>5♣</i><i>6♥</i></span>
+          <strong>FreeCell</strong>
+          <small>Every card starts face up. Use four free cells to plan and organise your moves.</small>
+          <span className="sol-mode-meta">1 deck · 4 free cells</span>
+          <span className="sol-mode-play">Play FreeCell →</span>
+        </button>
+      </div>
     </section>
   );
 }
