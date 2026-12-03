@@ -124,6 +124,15 @@ describe("Klondike Solitaire engine", () => {
     expect(state.waste).toHaveLength(1);
   });
 
+  it("moves a waste ace to its matching empty foundation", () => {
+    const ace = card("hearts", 1);
+    const state = { ...emptyState(), waste: [ace] };
+    const moved = moveSolitaireCard(state, { type: "waste" }, { type: "foundation", suit: "hearts" });
+    expect(moved.waste).toHaveLength(0);
+    expect(moved.foundations.hearts).toEqual([ace]);
+    expect(moved.moves).toBe(1);
+  });
+
   it("does not allow a foundation card to move back to the same foundation", () => {
     const ace = card("clubs", 1);
     const state = { ...emptyState(), foundations: { ...emptyState().foundations, clubs: [ace] } };
