@@ -225,7 +225,7 @@ const GAME_RULES: Partial<Record<GameId, readonly string[]>> = {
   draughts: [
     "Move your men diagonally forward on the dark squares. Kings can move diagonally in either direction.",
     "Captures are mandatory. Jump an opponent piece into an empty square beyond it.",
-    "Complete the full capture sequence before your turn ends. When multiple routes exist, the game requires the longest capture.",
+    "Complete every jump in the chosen capture sequence before your turn ends.",
     "Reach the far row to become a king. A game with 40 quiet plies (moves without a capture) is a draw.",
   ],
   ludo: [
