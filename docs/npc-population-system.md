@@ -31,3 +31,7 @@ Seven satisfaction values are initialized deterministically. Pure bounded integr
 ## NPC-08 — Destination and local movement foundation
 
 Generated NPC intentions resolve to authored map landmarks, with active-location filtering and deterministic local preference. Home remains a district-level assignment; restrooms and individual property doors are unresolved. Local movement delegates to the existing neighborhood pathfinder and avoidance step, retains blocked state instead of teleporting, and exposes arrival state. The adapter is not yet wired into scene actors or a continuous population scheduler; cross-district transport, actual entrance mapping and runtime verification remain pending. Player navigation and existing NPC actors remain unchanged.
+
+## NPC-09 — Inter-district journey foundation
+
+NPC-only travel modes include Korope, Keke, Okada, car and walking. Vehicle paths reuse the authored town road graph and reject disconnected or snapped access endpoints. Walking requires a caller-validated pedestrian path. Journey phases are clock-derived with a single scene owner (none in transit). Mode availability and verified access cells must be supplied by the caller; stop discovery, vehicle capacity, boarding animation, scene ownership integration and actual transport operations are pending. The existing player transport service still uses the legacy danfo identifier on this branch; it is not modified by this NPC-only implementation. No fares, balances, RPCs or database writes are performed. Timing is provisional.
