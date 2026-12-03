@@ -242,13 +242,6 @@ const GAME_RULES: Partial<Record<GameId, readonly string[]>> = {
     "Capture an opponent on an unsafe tile to send that token back to its yard. Start and star tiles are safe; blockades are not used.",
     "In a two-player match, each player controls two opposite colours. Three- and four-player matches use one colour per player.",
   ],
-  solitaire: [
-    "Build four foundations from Ace to King, keeping each foundation in one suit.",
-    "Build tableau columns downward in alternating colours. Only a King can start an empty column.",
-    "Move a face-up card or a valid face-up sequence. Turning over a hidden card after moving the column top can open new moves.",
-    "Draw one card at a time from the stock. When the stock is empty, recycle the waste pile to continue.",
-    "You win when all 52 cards are in the four foundations. Use Undo to reverse your previous move.",
-  ],
   whot: [
     "Play a card that matches the active shape or the top card number. Draw only when you have no playable card.",
     "A Whot card lets you choose the next shape. It cannot defend a running penalty.",
@@ -298,7 +291,7 @@ export function GamesApp() {
           </Button>
           <strong>{meta?.name}</strong>
         </header>
-        <GameRules game={active} />
+        {active !== "solitaire" && <GameRules game={active} />}
         <Board key={active} />
       </div>
     );
