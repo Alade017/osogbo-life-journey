@@ -94,6 +94,18 @@ describe("Klondike Solitaire engine", () => {
     expect(moved.moves).toBe(1);
   });
 
+  it("rejects a malformed face-up sequence even when its first card fits", () => {
+    const state = {
+      ...emptyState(),
+      tableau: [
+        [card("clubs", 9), card("hearts", 6), card("diamonds", 5)],
+        [card("spades", 10)],
+        [], [], [], [], [],
+      ],
+    };
+    expect(moveSolitaireCard(state, { type: "tableau", column: 0, index: 1 }, { type: "tableau", column: 1 })).toBe(state);
+  });
+
   it("flips the newly exposed tableau card after moving its face-up top card", () => {
     const state = {
       ...emptyState(),
