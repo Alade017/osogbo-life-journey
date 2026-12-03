@@ -70,8 +70,8 @@ insert into public.inventory_items(slug,name,description,category,icon,value,buy
 ('beanie','Knit Beanie','A warm ribbed knit beanie.','clothing','shirt',7500,7500,3750,false,1,false,true,true,'head','{}'),
 ('bucket_hat','Bucket Hat','A wide-brimmed cotton bucket hat for the sun.','clothing','shirt',9000,9000,4500,false,1,false,true,true,'head','{}'),
 ('beret','Wool Beret','A soft tilted beret with a small stalk.','clothing','shirt',11000,11000,5500,false,1,false,true,true,'head','{}'),
-('bangle','Gold Bangle','A polished gold-tone bangle.','clothing','shirt',8000,8000,4000,false,1,false,true,true,'wrist','{}'),
-('beaded_bracelet','Beaded Bracelet','A stretch bracelet of coloured beads.','clothing','shirt',7500,7500,3750,false,1,false,true,true,'wrist','{}')
+('bangle','Gold Bangle','A polished gold-tone bangle.','clothing','shirt',4000,4000,2000,false,1,false,true,true,'wrist','{}'),
+('beaded_bracelet','Beaded Bracelet','A stretch bracelet of coloured beads.','clothing','shirt',2000,2000,1000,false,1,false,true,true,'wrist','{}')
 on conflict(slug) do nothing;
 
 insert into public.shop_items(shop_id,item_id,buy_price,sell_price,stock,is_available)
@@ -85,11 +85,11 @@ where slug in ('beanie','bucket_hat','beret','bangle','beaded_bracelet') on conf
 
 do $$
 begin
-  if exists (
-    select 1 from public.inventory_items
-    where category = 'clothing' and (buy_price < 7000 or buy_price > 20000)
-  ) then
+  if exists (select 1 from public.inventory_items where equipment_slot in ('head','top','bottom','shoes') and (buy_price < 7000 or buy_price > 20000)) then
     raise exception 'Clothing buy prices must stay between 7000 and 20000';
+  end if;
+  if exists (select 1 from public.inventory_items where equipment_slot in ('face','neck','wrist','accessory') and (buy_price < 2000 or buy_price > 10000)) then
+    raise exception 'Accessory buy prices must stay between 2000 and 10000';
   end if;
 end $$;
 
