@@ -1,6 +1,6 @@
 {
   "slug": "oke-fia",
-  "name": "Hillview Quarter",
+  "name": "Oke-Fia Residential Area",
   "frame": {
     "width_m": 60,
     "depth_m": 45
@@ -291,7 +291,7 @@
     },
     {
       "id": "npc",
-      "name": "Gardener in Hillview Quarter",
+      "name": "Gardener in Oke-Fia Residential Area",
       "kind": "npc",
       "x": -11,
       "z": -9.75

@@ -983,14 +983,14 @@ export const ATIKU_AREA: NeighborhoodArea = {
 
 export const OKE_FIA_AREA: NeighborhoodArea = {
   slug: "oke-fia",
-  name: "Hillview Quarter",
+  name: "Oke-Fia Residential Area",
   objects: [
     { id: "home", name: "Hillview homes", kind: "home", shopSlug: null, x: 600, y: 233 },
     { id: "market", name: "Hillview Mini-Mart", kind: "market", shopSlug: null, x: 293, y: 207 },
     { id: "work", name: "Estate Security Post", kind: "work", shopSlug: null, x: 213, y: 220 },
     {
       id: "npc",
-      name: "Gardener in Hillview Quarter",
+      name: "Gardener in Oke-Fia Residential Area",
       kind: "npc",
       shopSlug: null,
       x: 507,
