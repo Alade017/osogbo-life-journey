@@ -78,6 +78,26 @@ describe("games hub and boards", () => {
     expect(screen.getByRole("group", { name: "FreeCell eight-column tableau" })).toBeInTheDocument();
   });
 
+  it("can undo a Spider stock deal", () => {
+    render(<GamesApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /Play Spider/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Deal one card to each column, 50 cards remaining/ }));
+    expect(screen.getByRole("button", { name: /Deal one card to each column, 40 cards remaining/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("button", { name: /Deal one card to each column, 50 cards remaining/ })).toBeInTheDocument();
+  });
+
+  it("moves a FreeCell tableau card into an empty free cell", () => {
+    render(<GamesApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /Play FreeCell/ }));
+    fireEvent.click(screen.getByRole("button", { name: /column 1$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Empty free cell 1" }));
+    expect(screen.getByRole("button", { name: /Free cell 1,/ })).toBeInTheDocument();
+    expect(screen.getByText("Moves 1")).toBeInTheDocument();
+  });
+
   it("draws a mark on the tic-tac-toe square the player taps", () => {
     vi.useFakeTimers();
     const { container } = render(<GamesApp />);
