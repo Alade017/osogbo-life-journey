@@ -64,14 +64,26 @@ export function createSolitaire(random: () => number = Math.random): SolitaireSt
 }
 
 export function canMoveToTableau(card: Card, target: Card | undefined): boolean {
+  if (!card.faceUp) return false;
   if (!target) return card.rank === 13;
   return target.faceUp && target.rank === card.rank + 1 && isRed(target.suit) !== isRed(card.suit);
 }
 
 export function canMoveToFoundation(card: Card, pile: readonly Card[], suit: Suit): boolean {
-  if (card.suit !== suit) return false;
+  if (!card.faceUp || card.suit !== suit) return false;
   const top = pile[pile.length - 1];
   return top ? card.rank === top.rank + 1 : card.rank === 1;
+}
+
+function isValidFaceUpSequence(cards: readonly Card[]): boolean {
+  return cards.length > 0 && cards.every((card, index) => {
+    if (!card.faceUp) return false;
+    if (index === 0) return true;
+    const previous = cards[index - 1];
+    return !!previous &&
+      previous.rank === card.rank + 1 &&
+      isRed(previous.suit) !== isRed(card.suit);
+  });
 }
 
 function revealTop(tableau: Card[][], column: number): void {
@@ -132,7 +144,7 @@ export function moveSolitaireCard(
     const pile = tableau[source.column];
     if (!pile || !Number.isInteger(source.index) || source.index < 0 || source.index >= pile.length) return state;
     moving = pile.slice(source.index);
-    if (!moving.length || moving.some((card) => !card.faceUp)) return state;
+    if (!isValidFaceUpSequence(moving)) return state;
     tableau[source.column] = pile.slice(0, source.index);
   }
 
