@@ -53,6 +53,27 @@ describe("city location model", () => {
     expect(cityLocation.openingHours).toBe("Weekdays: 06:00–18:00 · Weekends: 07:00–19:00");
   });
 
+  it("normalizes obsolete quarter labels without changing location identity", () => {
+    const source = location({
+      slug: "oke-fia",
+      name: "Hillview Quarter",
+      metadata: { neighborhood: "Hillview Quarter", neighborhood_id: "oke-fia" },
+    });
+    const normalized = normalizeCityLocation(source);
+    expect(normalized.name).toBe("Oke-Fia Residential Area");
+    expect(normalized.neighborhood).toBe("Oke-Fia Residential Area");
+    expect(normalized.id).toBe(source.id);
+    expect(normalized.slug).toBe(source.slug);
+    expect(normalized.neighborhoodId).toBe("oke-fia");
+    expect(source.name).toBe("Hillview Quarter");
+  });
+
+  it("preserves unrelated names containing quarter", () => {
+    expect(normalizeCityLocation(location({ name: "Quarter Turn Studio" })).name).toBe(
+      "Quarter Turn Studio",
+    );
+  });
+
   it("keeps active status from the Supabase record", () => {
     expect(normalizeCityLocation(location()).status).toBe("active");
     expect(normalizeCityLocation(location({ is_active: false })).status).toBe("inactive");

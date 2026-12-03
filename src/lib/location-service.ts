@@ -299,7 +299,7 @@ export function getLocationNeighborhood(location: Pick<MetadataOwner, "metadata"
   const metadata = metadataRecord(location.metadata);
   for (const key of ["neighborhood", "neighborhood_name", "district_name", "district"]) {
     const value = metadata?.[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "string" && value.trim()) return normalizeLocationName(value.trim());
   }
   return null;
 }
@@ -331,10 +331,24 @@ function getLocationMetadataDetails(value: Json) {
   };
 }
 
+// Older location records can retain obsolete names without changing their stable slugs.
+const LEGACY_LOCATION_NAMES: Readonly<Record<string, string>> = {
+  "Hillview Quarter": "Oke-Fia Residential Area",
+  "Campus Quarter": "Campus Area",
+  "Arts Quarter": "Arts Centre",
+  "Workshop Quarter": "Workshop Area",
+  "Ogo-Oluwa Quarter": "Ogo-Oluwa",
+};
+
+function normalizeLocationName(name: string): string {
+  return Object.hasOwn(LEGACY_LOCATION_NAMES, name) ? LEGACY_LOCATION_NAMES[name]! : name;
+}
+
 export function normalizeCityLocation(location: MapLocation): CityLocationData {
   const metadataDetails = getLocationMetadataDetails(location.metadata);
   return {
     ...location,
+    name: normalizeLocationName(location.name),
     ...(location.slug === veterinaryClinic.slug && {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,
