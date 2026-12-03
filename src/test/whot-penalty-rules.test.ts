@@ -108,6 +108,12 @@ describe("whot penalties", () => {
     expect(playWhot(state, "skip").turn).toBe(2);
   });
 
+  it("does not let a player draw while a legal card is available", () => {
+    const playable = card("playable", "circle", 7);
+    const state = game({ hands: [[playable, card("other", "star", 4)], []] });
+    expect(drawWhot(state)).toBe(state);
+  });
+
   it("a player cannot finish the game on a 1 (Hold On) and must play on", () => {
     const lastOne = game({ hands: [[card("c1", "circle", 1)], [card("o", "cross", 11)]] });
     expect(playableCards(lastOne)).toEqual([]);
