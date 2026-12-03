@@ -412,3 +412,60 @@
     justify-content: center;
   }
 }
+
+
+/* Ludo phone layout: keep the complete square board inside the phone viewport. */
+.phone-app-body:has(.mg-app) .mg-ludo {
+  box-sizing: border-box;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.phone-app-body:has(.mg-app) .mg-ludo .lb-hud {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.phone-app-body:has(.mg-app) .mg-ludo .lb-stage {
+  box-sizing: border-box;
+  width: min(100%, 380px) !important;
+  max-width: 380px !important;
+  min-width: 0;
+  align-self: center;
+  flex: 0 1 auto;
+  aspect-ratio: 1;
+}
+
+.phone-app-body:has(.mg-app) .mg-ludo .lb-board {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.phone-app-body:has(.mg-app) .mg-ludo .lb-dice-tray,
+.phone-app-body:has(.mg-app) .mg-ludo .lb-dice-note {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .phone-app-body:has(.mg-app) .mg-ludo .lb-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .phone-app-body:has(.mg-app) .mg-ludo .lb-card {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 5px;
+    padding: 7px 6px;
+  }
+
+  .phone-app-body:has(.mg-app) .mg-ludo .lb-avatar {
+    width: 30px;
+    height: 30px;
+  }
+}
