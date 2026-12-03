@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import town from "@/data/osogbo-town.json";
+import { districtContainsCell } from "@/lib/osogbo-districts";
+import { estateHomes } from "@/components/map/atlas-parcels";
 import { townResidentialLayout } from "@/components/map/town-residential-layout";
 
 describe("district housing composition", () => {
@@ -43,5 +46,26 @@ describe("district housing composition", () => {
     ];
     const homes = townResidentialLayout({ ...input, reservedCells });
     expect(homes.every((h) => !reservedCells.some(([x, z]) => h.x === x && h.z === z))).toBe(true);
+  });
+});
+
+
+describe("authored estate scenery", () => {
+  it("uses actual district boundaries and avoids roads and reserved plots", () => {
+    const homes = estateHomes();
+    expect(homes.length).toBeGreaterThan(0);
+    const keys = new Set<string>();
+    for (const home of homes) {
+      const x = Math.round(home.x), z = Math.round(home.z);
+      const district = town.districts.find((item) => item.id === home.districtId);
+      expect(district && districtContainsCell(district, x, z)).toBe(true);
+      expect(town.grid.rows[z]?.[x]).toBe("g");
+      expect([...town.grid.plotCells, ...town.grid.waterCells, ...town.grid.treeCells, ...town.grid.carCells].some(([px, pz]) => px === x && pz === z)).toBe(false);
+      const key = `${x}:${z}`;
+      expect(keys.has(key)).toBe(false);
+      keys.add(key);
+    }
+    expect(homes.filter((home) => home.x >= 33 && home.z >= 9).length).toBeGreaterThan(0);
+    expect(homes.filter((home) => home.x >= 33 && home.z >= 9).every((home) => home.districtId === "isale-aro")).toBe(true);
   });
 });
