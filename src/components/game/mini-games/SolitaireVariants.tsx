@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { SUITS, type Card, type Suit } from "@/lib/mini-games/solitaire";
 import {
@@ -57,7 +57,7 @@ function VariantCard({ card, label, selected = false, onClick, compact = false }
 function VariantSlot({ label, onClick, children, disabled = false }: {
   label: string;
   onClick?: () => void;
-  children?: React.ReactNode;
+  children?: ReactNode;
   disabled?: boolean;
 }) {
   return (
@@ -259,13 +259,25 @@ export function FreeCellGame() {
           const top = pile[pile.length - 1];
           return (
             <div className="sol-freecell-column" key={column} role="group" aria-label={`FreeCell column ${column + 1}`}>
-              {top ? (
-                <VariantCard card={top} label={`${RANKS[top.rank]} of ${top.suit}, column ${column + 1}`} selected={selected?.type === "tableau" && selected.column === column} onClick={() => chooseSource({ type: "tableau", column })} />
-              ) : (
+              {pile.length === 0 ? (
                 <VariantSlot label={`Empty tableau column ${column + 1}`} onClick={() => moveTo({ type: "tableau", column })} disabled={!selected} />
+              ) : (
+                <div className="sol-freecell-stack">
+                  {pile.map((card, index) => {
+                    const isTop = index === pile.length - 1;
+                    return (
+                      <VariantCard
+                        key={card.id}
+                        card={card}
+                        label={`${RANKS[card.rank]} of ${card.suit}, column ${column + 1}${isTop ? "" : ", not movable until exposed"}`}
+                        selected={isTop && selected?.type === "tableau" && selected.column === column}
+                        onClick={isTop ? () => chooseSource({ type: "tableau", column }) : undefined}
+                      />
+                    );
+                  })}
+                </div>
               )}
               <small>{pile.length} cards</small>
-              <div className="sol-freecell-peek" aria-hidden="true">{pile.slice(0, -1).map((card) => <span key={card.id}>{RANKS[card.rank]}{SUIT_MARKS[card.suit]}</span>)}</div>
             </div>
           );
         })}
