@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Crown, Gem, RotateCw, Shirt } from "lucide-react";
+import { Check, Crown, Gem, RotateCw, Shirt, X } from "lucide-react";
 import { CharacterPreview } from "@/components/3d/CharacterPreview";
 import type { Appearance } from "@/game/avatar-appearance";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/equipment-service";
 import type { EquipmentSlot } from "@/lib/player-state";
 import "@/components/game/profile-inventory.css";
+import "@/components/game/character-customize-sheet.css";
 
 type CategoryId = "head" | "outfit" | "accessories";
 
@@ -50,7 +51,8 @@ const SLOT_LABELS: Partial<Record<EquipmentSlot, string>> = {
 type DraftChange = { entryId: string; item: { id?: string; name?: string } | null } | null;
 type Draft = Partial<Record<EquipmentSlot, DraftChange>>;
 
-export function CharacterWardrobePanel() {
+/** Customisation sheet opened from the wardrobe in the house. Changes are saved here only. */
+export function CharacterCustomizeSheet({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const inventoryQuery = useQuery(q.inventory());
   const characterQuery = useQuery(q.character());
@@ -179,9 +181,14 @@ export function CharacterWardrobePanel() {
           <p className="pi-eyebrow">Wardrobe</p>
           <h2>Your look</h2>
         </div>
-        <span>
-          <Shirt size={22} />
-        </span>
+        <button
+          type="button"
+          className="pi-look-close"
+          aria-label="Close wardrobe"
+          onClick={onClose}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
       </header>
       <div className="pi-look-body">
         <nav className="pi-look-rail" aria-label="Customisation categories">

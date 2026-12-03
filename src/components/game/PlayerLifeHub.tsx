@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { CharacterWardrobePanel } from "@/components/game/CharacterWardrobePanel";
+import { CharacterViewPanel } from "@/components/game/CharacterViewPanel";
 import { useQuery } from "@tanstack/react-query";
 import {
   Backpack,
@@ -285,7 +285,7 @@ export function PlayerLifeHub({
         <div className="player-hub-content" key={tab}>
           {tab === "profile" && (
             <div className="player-hub-profile">
-              <CharacterWardrobePanel />
+              <CharacterViewPanel />
               <div className="player-hub-summary-grid">
                 <article className="is-wide">
                   <span>Cash</span>
