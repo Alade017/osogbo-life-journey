@@ -199,3 +199,11 @@ it("accepts the denim and polo top cuts and falls back to tee for anything else"
   expect(resolveWornOutfit({}, "male", [hoodie]).topCut).toBe("hoodie");
   expect(resolveWornOutfit({}, "male", [bogus]).topCut).toBe("tee");
 });
+
+describe("public worn equipment", () => {
+  it("keeps every equipment slot so other players can see accessories", () => {
+    const slots = ["face", "ear", "neck", "wrist", "hand", "hair", "leg"];
+    const result = publicWornEquipment(slots.map((slot) => ({ slot, item: { slug: `${slot}_item` } })));
+    expect(result.map((entry) => entry.slot)).toEqual(slots);
+  });
+});

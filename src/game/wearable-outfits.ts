@@ -85,6 +85,11 @@ export function resolveNormalizedWornOutfit(
   return result;
 }
 
+/** Every equipment slot that other players can see on this character. */
+const PUBLIC_WORN_SLOTS: ReadonlySet<string> = new Set([
+  "head", "hair", "face", "ear", "neck", "top", "bottom", "shoes", "wrist", "hand", "leg", "accessory",
+]);
+
 /** Only public cosmetic fields cross the multiplayer boundary. No inventory or economy data. */
 export function publicWornEquipment(value: unknown): WearableEquipment[] {
   if (!Array.isArray(value)) return [];
@@ -94,7 +99,7 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
     if (
       !record(row) ||
       typeof row["slot"] !== "string" ||
-      !["head", "top", "bottom", "shoes", "accessory"].includes(row["slot"]) ||
+      !PUBLIC_WORN_SLOTS.has(row["slot"]) ||
       seen.has(row["slot"])
     )
       continue;
