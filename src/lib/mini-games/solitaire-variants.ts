@@ -111,7 +111,7 @@ export function moveSpiderSequence(
   if (!canMoveSpiderSequence(moving)) return state;
   const first = moving[0];
   const target = targetPile[targetPile.length - 1];
-  if (!first || (target && target.rank !== first.rank + 1)) return state;
+  if (!first || (target && (!target.faceUp || target.rank !== first.rank + 1))) return state;
 
   const tableau = state.tableau.map((pile) => [...pile]);
   tableau[source.column] = sourcePile.slice(0, source.index);
