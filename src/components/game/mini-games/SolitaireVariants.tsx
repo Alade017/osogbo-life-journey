@@ -4,6 +4,8 @@ import { SUITS, type Card, type Suit } from "@/lib/mini-games/solitaire";
 import {
   createSpider,
   dealSpiderRow,
+  SPIDER_COLUMNS,
+  SPIDER_COMPLETED_RUNS,
   hasWonSpider,
   moveSpiderSequence,
   type SpiderSource,
@@ -92,7 +94,7 @@ export function SpiderGame() {
   const [history, setHistory] = useState<SpiderState[]>([]);
   const [selected, setSelected] = useState<SpiderSource | null>(null);
   const won = hasWonSpider(state);
-  const canDeal = state.stock.length >= 10 && state.tableau.every((pile) => pile.length > 0);
+  const canDeal = state.stock.length >= SPIDER_COLUMNS && state.tableau.every((pile) => pile.length > 0);
 
   const commit = (next: SpiderState) => {
     if (next === state) return;
@@ -129,7 +131,7 @@ export function SpiderGame() {
       <VariantToolbar
         title="Spider Solitaire · 1 suit"
         moves={state.moves}
-        status={won ? `Eight complete runs — you won! · Moves ${state.moves}` : `${state.completedRuns}/8 runs · ${state.stock.length} cards to deal · Moves ${state.moves}`}
+        status={won ? `Eight complete runs — you won! · Moves ${state.moves}` : `${state.completedRuns}/${SPIDER_COMPLETED_RUNS} runs · ${state.stock.length} cards to deal · Moves ${state.moves}`}
         onUndo={undo}
         onNewGame={newGame}
         canUndo={history.length > 0}
