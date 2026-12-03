@@ -32,6 +32,7 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   House,
@@ -2143,10 +2144,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onClose={() => setDrawerOpen(false)}
         />
       )}
-      {!editing && !taskBusy && selectedPlacement?.item_id === "character-wardrobe" && (
+      {!editing && !taskBusy && selectedPlacement?.item_id === "character-wardrobe" && typeof document !== "undefined" && createPortal(
         <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
           <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
-        </div>
+        </div>,
+        document.body,
       )}
       {!editing && !taskBusy && selectedPlacement && selectedPlacement.item_id !== "character-wardrobe" && (
         <HomeFurniturePanel
