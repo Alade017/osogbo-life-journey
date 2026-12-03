@@ -1786,3 +1786,6 @@
   .pi-look-grid{grid-template-columns:1fr}
 }
 @media(max-width:520px){.pi-look-bar{flex-direction:column;align-items:stretch}.pi-look-bar > div{justify-content:stretch}.pi-look-bar > div > button{flex:1}}
+
+/* Character drag is horizontal only: vertical touch passes through so the sheet can scroll. */
+.pi-canvas canvas{touch-action:pan-y!important}

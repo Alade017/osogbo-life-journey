@@ -31,6 +31,12 @@ export function CharacterPreview({
   rotation?: number;
 }) {
   const head = framing === "head";
+  const polarAngle = (() => {
+    const [cx, cy, cz] = head ? [0, 1.5, 1.05] : [0, 1.2, 3.9];
+    const [tx, ty, tz] = head ? [0, 1.46, 0] : [0, 0.9, 0];
+    const dx = cx - tx, dy = cy - ty, dz = cz - tz;
+    return Math.acos(dy / Math.hypot(dx, dy, dz));
+  })();
   const camera: {
     position: [number, number, number];
     fov: number;
@@ -60,13 +66,16 @@ export function CharacterPreview({
           />
         </group>
         {interactive && (
+          // Horizontal drag only: the polar angle is pinned to the camera's own angle,
+          // so dragging up or down never tilts the character and the page can still scroll.
           <OrbitControls
             makeDefault
             enablePan={false}
             enableZoom={false}
+            enableRotate
             target={camera.target}
-            minPolarAngle={1.1}
-            maxPolarAngle={1.6}
+            minPolarAngle={polarAngle}
+            maxPolarAngle={polarAngle}
             rotateSpeed={0.7}
           />
         )}
