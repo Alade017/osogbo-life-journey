@@ -1,5 +1,8 @@
 export const SUITS = ["clubs", "diamonds", "hearts", "spades"] as const;
 export type Suit = (typeof SUITS)[number];
+export const RANKS_PER_SUIT = 13;
+export const TABLEAU_COLUMNS = 7;
+export const DECK_SIZE = SUITS.length * RANKS_PER_SUIT;
 export type Card = { id: string; suit: Suit; rank: number; faceUp: boolean };
 export type Foundation = Record<Suit, Card[]>;
 export type SolitaireState = {
@@ -35,7 +38,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 export function createSolitaire(random: () => number = Math.random): SolitaireState {
   const deck = shuffle(
     SUITS.flatMap((suit) =>
-      Array.from({ length: 13 }, (_, index) => ({
+      Array.from({ length: RANKS_PER_SUIT }, (_, index) => ({
         id: `${suit}-${index + 1}`,
         suit,
         rank: index + 1,
@@ -46,7 +49,7 @@ export function createSolitaire(random: () => number = Math.random): SolitaireSt
   );
   const tableau: Card[][] = [];
   let cursor = 0;
-  for (let column = 0; column < 7; column += 1) {
+  for (let column = 0; column < TABLEAU_COLUMNS; column += 1) {
     const pile: Card[] = [];
     for (let row = 0; row <= column; row += 1) {
       const card = deck[cursor++];
@@ -173,6 +176,6 @@ export function moveSolitaireCard(
 }
 
 export function hasWonSolitaire(state: SolitaireState): boolean {
-  return SUITS.every((suit) => state.foundations[suit].length === 13);
+  return SUITS.every((suit) => state.foundations[suit].length === RANKS_PER_SUIT);
 }
 
