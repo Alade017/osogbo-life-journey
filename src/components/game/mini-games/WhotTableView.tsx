@@ -189,6 +189,19 @@ export function WhotTableView({
         <span className="wt-pill is-pot">Pot {formatNaira(table.pot)}</span>
         <span className="wt-pill">{table.fee_percent}% fee</span>
       </header>
+      <details className="mg-rules mg-rules-whot wt-rules">
+        <summary>
+          <span>How to play Whot</span>
+          <span className="mg-rules-hint">Game rules</span>
+        </summary>
+        <ul>
+          <li>Match the active shape or the top card number. Draw only when you have no playable card.</li>
+          <li>A Whot card lets you choose the next shape; it cannot defend a running penalty.</li>
+          <li>1 (Hold On) keeps your turn, 8 (Skip) skips the next player, and 14 (General Market) makes every opponent draw one while you play again.</li>
+          <li>2 (Pick Two) and 5 (Pick Three) start penalties. Only the same number can defend; penalties do not stack.</li>
+          <li>If you cannot defend, draw the full penalty and lose your turn. Empty your hand with a legal card to win.</li>
+        </ul>
+      </details>
 
       {live && (
         <div className="wt-seat wt-seat-opponent" aria-label="Opponent">
