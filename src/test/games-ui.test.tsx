@@ -15,7 +15,7 @@ describe("games hub and boards", () => {
   it("lists the games as illustrated tiles", () => {
     render(<GamesApp />);
     const list = screen.getByRole("list");
-    expect(within(list).getAllByRole("button")).toHaveLength(5);
+    expect(within(list).getAllByRole("button")).toHaveLength(6);
     expect(screen.getByRole("button", { name: /Tic-Tac-Toe/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Whot/ })).toBeInTheDocument();
   });
@@ -26,16 +26,27 @@ describe("games hub and boards", () => {
       { name: /Draughts/, rule: /Captures are mandatory/ },
       { name: /Ludo/, rule: /Roll two dice/ },
       { name: /Whot/, rule: /active shape or the top card number/ },
+      { name: /Solitaire/, rule: /Build four foundations from Ace to King/ },
     ];
 
     for (const game of games) {
       const view = render(<GamesApp />);
-      fireEvent.click(screen.getByRole("button", { name: game.name }));
+      fireEvent.click(screen.getAllByRole("button", { name: game.name })[0]!);
       const rules = screen.getByText("How to play");
       fireEvent.click(rules);
       expect(screen.getByText(game.rule)).toBeInTheDocument();
       view.unmount();
     }
+  });
+
+  it("deals a playable Klondike table and draws from the stock", () => {
+    render(<GamesApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    expect(screen.getByRole("region", { name: "Klondike Solitaire" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" }));
+    expect(screen.getByRole("button", { name: "Draw from stock, 23 cards remaining" })).toBeInTheDocument();
+    expect(screen.getByText(/Moves 1/)).toBeInTheDocument();
   });
 
   it("draws a mark on the tic-tac-toe square the player taps", () => {
