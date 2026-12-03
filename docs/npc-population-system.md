@@ -23,3 +23,7 @@ Generated identities use weighted cumulative allocation over the authored distri
 ## NPC-06 — Daily and weekly routine foundation
 
 Generated characters have complete minute-based daily schedules by occupation, weekend variants and stable staggered transitions. Evaluation consumes the existing GameTime shape, without timers or server writes. Authored characters retain existing routines. The new evaluator is not yet connected to outdoor spawning: applying it before destination/transport integration would empty residential scenes without placing those NPCs at their destinations. The visibility helper is reserved for that integration. Destination kinds are semantic intentions, not resolved venue IDs.
+
+## NPC-07 — Needs and decision foundation
+
+Seven satisfaction values are initialized deterministically. Pure bounded integration consumes at most 15 game minutes per call; callers must substep elapsed time. Recovery requires the activity actually being performed, not simply selected. Ordered need priorities, hysteresis and minimum override duration prevent rapid switching while allowing higher-priority interruption. Authored NPCs are excluded from decision overrides. This is a foundation only: no live clock scheduler, persistence, medical outcomes, destination availability, travel or economic effects are wired yet. Rates and thresholds are provisional gameplay tuning values.
