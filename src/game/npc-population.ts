@@ -48,6 +48,13 @@ const GENERATED_ROLES = [
   { category: "public-service", role: "Public service worker" },
 ] as const satisfies readonly { category: PopulationRole; role: string }[];
 
+// Population design weights, not real-world census figures.
+const DISTRICT_WEIGHTS: Readonly<Record<string, number>> = {
+  "ogo-oluwa": 75, "isale-aro": 65, "oke-fia": 60, "oja-oba": 60,
+  "oke-baale": 55, olaiya: 50, "ota-efun-testing-ground": 45,
+  "old-garage": 35, "abere-ring-road": 30, riverside: 25,
+};
+
 export function populationSeed(id: string): number {
   let hash = 2166136261;
   for (let i = 0; i < id.length; i++) {
@@ -96,11 +103,19 @@ export function buildNpcPopulation(count = INITIAL_NPC_POPULATION): readonly Pop
   const ids = new Set(existing.map((npc) => npc.id));
   if (ids.size !== existing.length) throw new Error("Duplicate authored NPC identity");
 
+  const allocated = new Map<string, number>();
+  const weight = (id: string) => DISTRICT_WEIGHTS[id] ?? 1;
+  const totalWeight = districts.reduce((sum, district) => sum + weight(district.id), 0);
   for (let i = 0; existing.length < count; i++) {
     const id = `population-npc-${String(i + 1).padStart(6, "0")}`;
     if (ids.has(id)) throw new Error(`Duplicate NPC identity: ${id}`);
-    const role = GENERATED_ROLES[i % GENERATED_ROLES.length]!;
-    const district = districts[i % districts.length]!;
+    const role = GENERATED_ROLES[(i + Math.floor(i / GENERATED_ROLES.length)) % GENERATED_ROLES.length]!;
+    // Largest cumulative deficit: stable allocation even when the population grows.
+    const deficit = (id: string) => (i + 1) * weight(id) / totalWeight - (allocated.get(id) ?? 0);
+    const district = districts.reduce((best, candidate) =>
+      deficit(candidate.id) > deficit(best.id) ? candidate : best,
+    );
+    allocated.set(district.id, (allocated.get(district.id) ?? 0) + 1);
     const first = FIRST_NAMES[i % FIRST_NAMES.length]!;
     const surname = SURNAMES[(Math.floor(i / FIRST_NAMES.length) + i * 7) % SURNAMES.length]!;
     existing.push({
@@ -128,4 +143,13 @@ export function findPopulationNpc(id: string): PopulationIdentity | undefined {
 
 export function populationForDistrict(districtId: PopulationDistrictId): readonly PopulationIdentity[] {
   return NPC_POPULATION.filter((npc) => npc.homeDistrictId === districtId);
+}
+
+/** Only one canonical neighborhood scene per district owns its registered residents.
+ * Other destination scenes retain their existing anonymous crowds until travel integration.
+ */
+export function populationForNeighborhood(slug: string): readonly PopulationIdentity[] | undefined {
+  const districtId = slug === "city-centre" ? "olaiya" : slug;
+  if (slug === "olaiya" || !town.districts.some((district) => district.id === districtId)) return undefined;
+  return populationForDistrict(districtId).filter((npc) => npc.source === "generated");
 }

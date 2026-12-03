@@ -89,6 +89,14 @@ describe("ambient residents", () => {
     },
   );
 
+  it("uses supplied population identities without creating additional residents", () => {
+    const identities = [{ id: "population-npc-test", name: "Test Resident" }];
+    const roster = ambientResidentRoster(CITY_CENTRE_AREA, buildAmbientPlan(CITY_CENTRE_AREA), 8, identities);
+    expect(roster).toHaveLength(1);
+    expect(roster[0]).toMatchObject(identities[0]!);
+    expect(ambientResidentRoster(CITY_CENTRE_AREA, buildAmbientPlan(CITY_CENTRE_AREA), 8, [])).toEqual([]);
+  });
+
   it("pauses between walks for a few seconds, not forever or instantly", () => {
     for (let step = 0; step < 10; step += 1) {
       const pause = ambientPauseMs(3, step);

@@ -7,6 +7,7 @@ import {
   findPopulationNpc,
   NPC_POPULATION,
   populationForDistrict,
+  populationForNeighborhood,
 } from "@/game/npc-population";
 
 describe("shared NPC population registry", () => {
@@ -42,6 +43,16 @@ describe("shared NPC population registry", () => {
       expect(districts.has(npc.homeDistrictId!)).toBe(true);
     }
     expect(town.districts.flatMap((district) => populationForDistrict(district.id))).toHaveLength(generated.length);
+  });
+
+  it("weights generated population and assigns each identity to only one canonical scene", () => {
+    expect(populationForDistrict("ogo-oluwa").length).toBeGreaterThan(populationForDistrict("riverside").length);
+    const scenes = town.districts.map((district) => district.id === "olaiya" ? "city-centre" : district.id);
+    const identities = scenes.flatMap((slug) => populationForNeighborhood(slug) ?? []);
+    expect(identities).toHaveLength(NPC_POPULATION.filter((npc) => npc.source === "generated").length);
+    expect(new Set(identities.map((npc) => npc.id)).size).toBe(identities.length);
+    expect(populationForNeighborhood("olaiya")).toBeUndefined();
+    expect(populationForNeighborhood("osun-mall")).toBeUndefined();
   });
 
   it("rejects invalid population sizes", () => {

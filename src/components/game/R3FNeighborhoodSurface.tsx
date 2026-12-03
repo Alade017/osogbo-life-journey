@@ -2,7 +2,7 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
-import { findPopulationNpc } from "@/game/npc-population";
+import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
@@ -68,6 +68,7 @@ import {
 } from "../3d/WorldScene";
 import { ZoneNpcs } from "@/components/3d/ZoneNpcs";
 import {
+  AMBIENT_RESIDENT_COUNT,
   ambientPauseMs,
   ambientResidentRoster,
   buildAmbientPlan,
@@ -179,7 +180,9 @@ function NeighborhoodNpcActor({
   onArrive: () => void;
 }) {
   const group = useRef<Group>(null);
-  const identity = findPopulationNpc(npc.id);
+  const registeredIdentity = findPopulationNpc(npc.id);
+  // Preserve the lightweight crowd budget until full population LOD is profiled.
+  const identity = registeredIdentity?.source === "generated" ? undefined : registeredIdentity;
   const [moving, setMoving] = useState(false);
   const movingRef = useRef(false);
   const updateMoving = (next: boolean) => {
@@ -716,7 +719,7 @@ export function R3FNeighborhoodSurface({
   const npcPoints = useMemo(() => npcs.map((npc) => point(npc.x, npc.y)), [npcs, point]);
   const ambientPlan = useMemo(() => buildAmbientPlan(area), [area]);
   const ambientRoster = useMemo(
-    () => ambientResidentRoster(area, ambientPlan),
+    () => ambientResidentRoster(area, ambientPlan, AMBIENT_RESIDENT_COUNT, populationForNeighborhood(area.slug)),
     [area, ambientPlan],
   );
   const actorPositions = useRef(new Map<string, NpcPoint>());

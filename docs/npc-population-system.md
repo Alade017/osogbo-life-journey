@@ -15,3 +15,7 @@ Population appearances use stable per-field hashes and existing avatar palette i
 ## NPC-04 — First renderer integration
 
 Registered neighborhood actors use the existing 18-bone CharacterBody and wardrobe with deterministic appearance and a 15 Hz pose budget. Existing collision and route logic is retained. Unregistered ambient actors and zone-specific uniforms retain lightweight renderers. No new run clip, facial geometry or full citywide spawning is included. Runtime and performance verification remain required.
+
+## NPC-05 — District allocation
+
+Generated identities use weighted cumulative allocation over the authored district list. The original IDs, names and seeds stay intact; provisional district and occupational assignments change once in this phase. Existing authored home addresses remain unresolved. Canonical neighborhood scenes use registered generated identities in their existing eight-resident spawn budget, with no extra actors. Olaiya uses city-centre as the canonical scene. Other destinations retain their previous anonymous crowds. Generated residents keep lightweight geometry pending LOD profiling; they are not yet scheduled travelers or owners of individual properties.
