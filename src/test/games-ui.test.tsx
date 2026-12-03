@@ -20,6 +20,24 @@ describe("games hub and boards", () => {
     expect(screen.getByRole("button", { name: /Whot/ })).toBeInTheDocument();
   });
 
+  it("shows rules that match each solo game's mechanics", () => {
+    const games = [
+      { name: /Tic-Tac-Toe/, rule: /Make a line of three/ },
+      { name: /Draughts/, rule: /Captures are mandatory/ },
+      { name: /Ludo/, rule: /Roll two dice/ },
+      { name: /Whot/, rule: /active shape or the top card number/ },
+    ];
+
+    for (const game of games) {
+      const view = render(<GamesApp />);
+      fireEvent.click(screen.getByRole("button", { name: game.name }));
+      const rules = screen.getByText("How to play");
+      fireEvent.click(rules);
+      expect(screen.getByText(game.rule)).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
   it("draws a mark on the tic-tac-toe square the player taps", () => {
     vi.useFakeTimers();
     const { container } = render(<GamesApp />);
