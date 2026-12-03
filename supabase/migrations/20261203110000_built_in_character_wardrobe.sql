@@ -24,7 +24,7 @@ as $function$
 begin
   if not exists (select 1 from public.player_items where player_id=p_player_id and item_id='character-wardrobe') then
     insert into public.player_items(player_id,item_id,source,is_stackable,quantity)
-      values(p_player_id,'character-wardrobe','house',false,1);
+      values(p_player_id,'character-wardrobe','reward',false,1);
   end if;
   if not exists (select 1 from public.house_placements where player_house_id=p_house_id and slot='wardrobe') then
     insert into public.house_placements(player_house_id,item_id,slot,x,y,rotation_deg,floor)
