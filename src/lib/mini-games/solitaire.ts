@@ -112,6 +112,8 @@ export function moveSolitaireCard(
     spades: [...state.foundations.spades],
   };
 
+  if (source.type === "foundation" && destination.type === "foundation" && source.suit === destination.suit) return state;
+
   if (source.type === "waste") {
     const card = waste[waste.length - 1];
     if (!card) return state;
