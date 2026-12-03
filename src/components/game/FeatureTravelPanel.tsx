@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { useMapTravelController } from "@/components/map/use-map-travel-controller";
 import { neighborhoodTripEstimate } from "@/game/neighborhood-transit";
+import { isLegacyQuarterDestination } from "@/lib/osogbo-districts";
 import { isPlayableDistrict } from "@/game/playable-district";
 import { formatNaira, type Character, type Location } from "@/lib/game";
 import { TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
@@ -31,7 +32,7 @@ export function FeatureTravelPanel({
 }) {
   const [mode, setMode] = useState<TravelMode>("keke");
   const transit = useMapTravelController<Location>({ character, queryClient, navigate });
-  const destinations = locations.filter((loc) => isPlayableDistrict(loc.slug));
+  const destinations = locations.filter((loc) => isPlayableDistrict(loc.slug) && !isLegacyQuarterDestination(loc.slug));
   const selected = transit.state.landmark;
   const estimate = selected ? neighborhoodTripEstimate(selected, currentLocationId, mode) : null;
   const locked = transit.busy || transit.arrivalConfirmed;

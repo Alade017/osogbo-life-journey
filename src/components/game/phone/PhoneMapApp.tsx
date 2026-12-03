@@ -5,11 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
+import { isLegacyQuarterDestination } from "@/lib/osogbo-districts";
+import { isIndependentMapDestination } from "@/components/map/map-location-consolidation";
 import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
 
 const landmarkByLocation = new Map(
   Object.entries(MAP_LANDMARK_LOCATION_SLUG).flatMap(([landmark, slug]) =>
-    slug ? [[slug, landmark] as const] : [],
+    slug && isIndependentMapDestination(landmark) ? [[slug, landmark] as const] : [],
   ),
 );
 
@@ -24,9 +26,10 @@ export function PhoneMapApp() {
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string | null>(null);
-  const categories = [...new Set((places ?? []).map((place) => typeLabel(place.type)))].sort();
+  const destinations = (places ?? []).filter((place) => !isLegacyQuarterDestination(place.slug));
+  const categories = [...new Set(destinations.map((place) => typeLabel(place.type)))].sort();
   const query = search.trim().toLowerCase();
-  const visiblePlaces = (places ?? []).filter((place) =>
+  const visiblePlaces = destinations.filter((place) =>
     (!category || typeLabel(place.type) === category) &&
     [place.name, place.tagline, typeLabel(place.type)].some((value) => value?.toLowerCase().includes(query)),
   );
@@ -66,8 +69,8 @@ export function PhoneMapApp() {
       )}
       {places && (
         <div className="phone-local-list">
-          {places.length === 0 && <p className="phone-map-state">No places are open yet.</p>}
-          {places.length > 0 && visiblePlaces.length === 0 && <p className="phone-map-state" role="status">No destinations match your filters.</p>}
+          {destinations.length === 0 && <p className="phone-map-state">No places are open yet.</p>}
+          {destinations.length > 0 && visiblePlaces.length === 0 && <p className="phone-map-state" role="status">No destinations match your filters.</p>}
           {visiblePlaces.map((place) => {
             const landmark = landmarkByLocation.get(place.slug);
             return (

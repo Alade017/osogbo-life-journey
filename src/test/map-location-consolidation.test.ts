@@ -93,3 +93,17 @@ describe("Oke-Fia flyover infrastructure", () => {
     expect(isIndependentMapDestination("fuel-and-go")).toBe(true);
   });
 });
+
+import { isLegacyQuarterDestination, resolveOsogboDistrictId } from "@/lib/osogbo-districts";
+
+describe("district-based destination discovery", () => {
+  it.each(["market-quarter", "civic-quarter", "commerce-quarter", "garden-quarter", "learning-quarter", "transit-quarter", "river-quarter", "south-quarter"])("excludes legacy grouping %s from discovery", (slug) => {
+    expect(isLegacyQuarterDestination(slug)).toBe(true);
+  });
+  it("preserves valid residential and unrelated destination identities", () => {
+    for (const slug of ["oke-fia", "atiku", "city-centre", "student-district", "quarter-turn-studio"]) {
+      expect(isLegacyQuarterDestination(slug)).toBe(false);
+    }
+    expect(resolveOsogboDistrictId("market-quarter", "unknown", "unknown")).toBe("oja-oba");
+  });
+});

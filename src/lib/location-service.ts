@@ -340,7 +340,7 @@ const LEGACY_LOCATION_NAMES: Readonly<Record<string, string>> = {
   "Ogo-Oluwa Quarter": "Ogo-Oluwa",
 };
 
-function normalizeLocationName(name: string): string {
+export function normalizeLocationName(name: string): string {
   return Object.hasOwn(LEGACY_LOCATION_NAMES, name) ? LEGACY_LOCATION_NAMES[name]! : name;
 }
 
