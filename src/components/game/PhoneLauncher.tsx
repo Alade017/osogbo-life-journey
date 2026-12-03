@@ -608,9 +608,10 @@ export function PhoneLauncher({
       return <PhoneMarketApp />;
     }
 
-    if (appName === "Property") return <PropertyPage />;
+    const propertyId = new URLSearchParams(navigation.search ?? "").get("property") ?? undefined;
+    if (appName === "Property") return <PropertyPage key={propertyId ?? "all"} {...(propertyId ? { focusedPropertyId: propertyId } : {})} />;
     if (appName === "Real Estate" || appName === "Find homes" || appName === "Housing")
-      return <RealEstatePage />;
+      return <RealEstatePage key={propertyId ?? "all"} {...(propertyId ? { focusedPropertyId: propertyId } : {})} />;
 
     if (appName === "Party Life" || appName === "Party") {
       return <PhonePartyApp />;

@@ -169,7 +169,10 @@ export function CityMapDashboard(
     setSelectedDistrict(null);
     window.dispatchEvent(
       new CustomEvent("osogbo-open-phone-app", {
-        detail: { app: property.status === "vacant" ? "Find homes" : "Property" },
+        detail: {
+          app: property.status === "vacant" ? "Find homes" : "Property",
+          search: "?" + new URLSearchParams({ property: property.id }).toString(),
+        },
       }),
     );
   }

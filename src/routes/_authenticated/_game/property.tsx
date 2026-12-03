@@ -50,7 +50,7 @@ function PropertyHouseCamera({ width, height }: { width: number; height: number 
   return null;
 }
 
-export function PropertyPage() {
+export function PropertyPage({ focusedPropertyId }: { focusedPropertyId?: string } = {}) {
   const client = useQueryClient();
   const [offline, setOffline] = useState(false);
   const [selectedPreviewId, setSelectedPreviewId] = useState<string | null>(null);
@@ -180,7 +180,10 @@ export function PropertyPage() {
     (row) => row.tenure === "owned" && row.game_properties?.house_type_id,
   );
   const selectedPreview =
-    homeRows.find((row) => row.id === selectedPreviewId) ?? homeRows[0] ?? null;
+    homeRows.find((row) => row.id === selectedPreviewId) ??
+    (focusedPropertyId
+      ? homeRows.find((row) => row.game_properties?.id === focusedPropertyId) ?? null
+      : homeRows[0] ?? null);
   const selectedIsDuplex = selectedPreview?.game_properties?.house_type_id === "duplex";
   const previewWidth = selectedIsDuplex ? 5.5 : 4.8;
   const previewDepth = selectedIsDuplex ? 4.6 : 4.2;
@@ -398,6 +401,9 @@ export function PropertyPage() {
           {homeRows.length > 0 && (
             <section className="property-market-district">
               <h2>Houses</h2>
+              {focusedPropertyId && !selectedPreview && rentedHome?.propertyId !== focusedPropertyId && (
+                <p role="status">The selected property is not in your owned houses. Choose a house below to view it.</p>
+              )}
               {selectedPreview && (
                 <article className="property-market-card map-sheet">
                   <div
