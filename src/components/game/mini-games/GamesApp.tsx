@@ -215,6 +215,52 @@ function DraughtsGame() {
   );
 }
 
+const GAME_RULES: Partial<Record<GameId, readonly string[]>> = {
+  tictactoe: [
+    "You play X and take the first turn. The computer plays O.",
+    "Place one mark in an empty square on each turn.",
+    "Make a line of three horizontally, vertically or diagonally to win.",
+    "If all nine squares fill without a line of three, the game is a draw.",
+  ],
+  draughts: [
+    "Move your men diagonally forward on the dark squares. Kings can move diagonally in either direction.",
+    "Captures are mandatory. Jump an opponent piece into an empty square beyond it.",
+    "Complete the full capture sequence before your turn ends. When multiple routes exist, the game requires the longest capture.",
+    "Reach the far row to become a king. A game with 40 quiet plies (moves without a capture) is a draw.",
+  ],
+  ludo: [
+    "Roll two dice. A six brings a token out of your yard onto your start tile.",
+    "Use each die on one token, in either order. You need an exact roll to finish a token.",
+    "A double six earns a bonus roll after both dice are used. A single six does not.",
+    "Capture an opponent on an unsafe tile to send that token back to its yard. Start and star tiles are safe; blockades are not used.",
+    "In a two-player match, each player controls two opposite colours. Three- and four-player matches use one colour per player.",
+  ],
+  whot: [
+    "Play a card that matches the active shape or the top card number. Draw only when you have no playable card.",
+    "A Whot card lets you choose the next shape. It cannot defend a running penalty.",
+    "1 (Hold On) keeps your turn; 8 (Skip) skips the next player; 14 (General Market) makes every opponent draw one and lets you play again.",
+    "2 (Pick Two) and 5 (Pick Three) start penalties. Only the same number can defend; penalties do not stack. If you cannot defend, draw the full penalty and lose your turn.",
+    "You cannot win by playing a 1 as your final card. Empty your hand with a legal card to win.",
+  ],
+};
+
+function GameRules({ game }: { game: GameId }) {
+  const rules = GAME_RULES[game];
+  if (!rules) return null;
+  return (
+    <details className={`mg-rules mg-rules-${game}`}>
+      <summary>
+        <span>How to play</span>
+        <span className="mg-rules-hint">Game rules</span>
+      </summary>
+      <ul>
+        {rules.map((rule) => <li key={rule}>{rule}</li>)}
+      </ul>
+    </details>
+  );
+}
+
+/** Game hub and boards. Rules shown in the UI are kept alongside the engine-backed game definitions. */
 const BOARDS: Record<GameId, ComponentType> = {
   stakes: StakeTables,
   tictactoe: TicTacToeGame,
@@ -237,6 +283,7 @@ export function GamesApp() {
           </Button>
           <strong>{meta?.name}</strong>
         </header>
+        <GameRules game={active} />
         <Board key={active} />
       </div>
     );
