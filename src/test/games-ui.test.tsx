@@ -42,6 +42,7 @@ describe("games hub and boards", () => {
   it("deals a playable Klondike table and draws from the stock", () => {
     render(<GamesApp />);
     fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /Play Klondike/ }));
     expect(screen.getByRole("region", { name: "Klondike Solitaire" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" }));
@@ -52,10 +53,29 @@ describe("games hub and boards", () => {
   it("can undo a Solitaire stock draw", () => {
     render(<GamesApp />);
     fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: /Play Klondike/ }));
     fireEvent.click(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" }));
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" })).toBeInTheDocument();
     expect(screen.getByText(/Moves 0/)).toBeInTheDocument();
+  });
+
+  it("offers three Solitaire variants with distinct playable boards", () => {
+    render(<GamesApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    expect(screen.getByRole("button", { name: /Play Klondike/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Play Spider/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Play FreeCell/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Play Spider/ }));
+    expect(screen.getByRole("region", { name: "Spider Solitaire" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Deal one card to each column, 50 cards remaining/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Solitaire games/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Play FreeCell/ }));
+    expect(screen.getByRole("region", { name: "FreeCell Solitaire" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Free cells" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "FreeCell eight-column tableau" })).toBeInTheDocument();
   });
 
   it("draws a mark on the tic-tac-toe square the player taps", () => {
