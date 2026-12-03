@@ -1,0 +1,207 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  SUITS,
+  createSolitaire,
+  drawSolitaireCard,
+  hasWonSolitaire,
+  moveSolitaireCard,
+  solitaireScore,
+  type Card,
+  type SolitaireSource,
+  type Suit,
+} from "@/lib/mini-games/solitaire";
+
+const SUIT_MARKS: Record<Suit, string> = {
+  clubs: "♣",
+  diamonds: "♦",
+  hearts: "♥",
+  spades: "♠",
+};
+const RANK_LABELS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+function PlayingCard({
+  card,
+  selected = false,
+  onClick,
+  label,
+}: {
+  card: Card;
+  selected?: boolean;
+  onClick?: () => void;
+  label: string;
+}) {
+  if (!card.faceUp) {
+    return (
+      <button type="button" className="sol-card sol-card-back" onClick={onClick} aria-label={label}>
+        <span className="sol-card-back-pattern" aria-hidden="true">✦</span>
+      </button>
+    );
+  }
+  const red = card.suit === "hearts" || card.suit === "diamonds";
+  return (
+    <button
+      type="button"
+      className={`sol-card ${red ? "is-red" : "is-black"} ${selected ? "is-selected" : ""}`}
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={selected}
+    >
+      <span className="sol-card-corner">
+        <strong>{RANK_LABELS[card.rank]}</strong>
+        <span>{SUIT_MARKS[card.suit]}</span>
+      </span>
+      <span className="sol-card-centre" aria-hidden="true">{SUIT_MARKS[card.suit]}</span>
+      <span className="sol-card-corner sol-card-corner-bottom" aria-hidden="true">
+        <strong>{RANK_LABELS[card.rank]}</strong>
+        <span>{SUIT_MARKS[card.suit]}</span>
+      </span>
+    </button>
+  );
+}
+
+function EmptySlot({ label, onClick, children }: { label: string; onClick?: () => void; children?: React.ReactNode }) {
+  return (
+    <button type="button" className="sol-slot" onClick={onClick} aria-label={label}>
+      {children ?? <span aria-hidden="true">＋</span>}
+    </button>
+  );
+}
+
+export function SolitaireGame() {
+  const [state, setState] = useState(() => createSolitaire());
+  const [history, setHistory] = useState<typeof state[]>([]);
+  const [selected, setSelected] = useState<SolitaireSource | null>(null);
+  const won = hasWonSolitaire(state);
+
+  const commit = (next: typeof state) => {
+    if (next === state) return false;
+    setHistory((items) => [...items.slice(-99), state]);
+    setState(next);
+    setSelected(null);
+    return true;
+  };
+  const draw = () => {
+    if (!won) commit(drawSolitaireCard(state));
+  };
+  const selectSource = (source: SolitaireSource) => {
+    if (!selected) {
+      setSelected(source);
+      return;
+    }
+    const sameSource =
+      selected.type === source.type &&
+      (selected.type !== "tableau" || (source.type === "tableau" && selected.column === source.column && selected.index === source.index)) &&
+      (selected.type !== "foundation" || (source.type === "foundation" && selected.suit === source.suit));
+    setSelected(sameSource ? null : source);
+  };
+  const moveToTableau = (column: number) => {
+    if (!selected) return;
+    commit(moveSolitaireCard(state, selected, { type: "tableau", column }));
+  };
+  const moveToFoundation = (suit: Suit) => {
+    if (!selected) return;
+    commit(moveSolitaireCard(state, selected, { type: "foundation", suit }));
+  };
+  const newGame = () => {
+    setState(createSolitaire());
+    setHistory([]);
+    setSelected(null);
+  };
+  const undo = () => {
+    const previous = history[history.length - 1];
+    if (!previous) return;
+    setState(previous);
+    setHistory((items) => items.slice(0, -1));
+    setSelected(null);
+  };
+  const wasteTop = state.waste[state.waste.length - 1];
+
+  return (
+    <section className="mg-game sol-game" aria-label="Klondike Solitaire">
+      <div className="sol-toolbar">
+        <div>
+          <strong>Klondike Solitaire</strong>
+          <span>{won ? "You cleared all four foundations!" : `Moves ${state.moves} · Score ${solitaireScore(state)}`}</span>
+        </div>
+        <div className="sol-actions">
+          <Button variant="outline" size="sm" onClick={undo} disabled={history.length === 0}>Undo</Button>
+          <Button size="sm" onClick={newGame}>New game</Button>
+        </div>
+      </div>
+      <div className="sol-piles" aria-label="Stock, waste and foundations">
+        <div className="sol-pile">
+          {state.stock.length > 0 ? (
+            <button type="button" className="sol-card sol-card-back" onClick={draw} aria-label={`Draw from stock, ${state.stock.length} cards remaining`}>
+              <span className="sol-card-back-pattern" aria-hidden="true">✦</span>
+            </button>
+          ) : (
+            <EmptySlot label={state.waste.length ? "Recycle waste into stock" : "Stock empty"} onClick={draw} />
+          )}
+          <small>Stock · {state.stock.length}</small>
+        </div>
+        <div className="sol-pile">
+          {wasteTop ? (
+            <PlayingCard card={wasteTop} label={`Waste ${RANK_LABELS[wasteTop.rank]} of ${wasteTop.suit}`} onClick={() => selectSource({ type: "waste" })} selected={selected?.type === "waste"} />
+          ) : <EmptySlot label="Waste pile empty" />}
+          <small>Waste</small>
+        </div>
+        <div className="sol-foundations">
+          {SUITS.map((suit) => {
+            const top = state.foundations[suit][state.foundations[suit].length - 1];
+            return (
+              <div className="sol-pile" key={suit}>
+                {top ? (
+                  <PlayingCard card={top} label={`${suit} foundation, ${RANK_LABELS[top.rank]}`} onClick={() => selectSource({ type: "foundation", suit })} selected={selected?.type === "foundation" && selected.suit === suit} />
+                ) : (
+                  <EmptySlot label={`Place ${suit} ace here`} onClick={() => moveToFoundation(suit)}>
+                    <span className={suit === "hearts" || suit === "diamonds" ? "is-red" : ""}>{SUIT_MARKS[suit]}</span>
+                  </EmptySlot>
+                )}
+                <small>{SUIT_MARKS[suit]}</small>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="sol-tableau" aria-label="Seven tableau columns">
+        {state.tableau.map((pile, column) => (
+          <div className="sol-column" key={column} aria-label={`Tableau column ${column + 1}`}>
+            {pile.length === 0 ? (
+              <EmptySlot label={`Empty tableau column ${column + 1}; place a king here`} onClick={() => moveToTableau(column)} />
+            ) : pile.map((card, index) => {
+              const source: SolitaireSource = { type: "tableau", column, index };
+              const isSelected = selected?.type === "tableau" && selected.column === column && selected.index === index;
+              const isTop = index === pile.length - 1;
+              return (
+                <div className={`sol-stacked-card ${card.faceUp ? "is-face-up" : "is-face-down"}`} key={card.id} style={{ "--stack-index": index } as React.CSSProperties}>
+                  <PlayingCard
+                    card={card}
+                    label={card.faceUp ? `${RANK_LABELS[card.rank]} of ${card.suit}, column ${column + 1}` : `Face-down card, column ${column + 1}`}
+                    selected={isSelected}
+                    onClick={() => {
+                      if (selected) {
+                        if (selected.type === "tableau" && selected.column === column && selected.index === index) {
+                          setSelected(null);
+                        } else {
+                          moveToTableau(column);
+                        }
+                      } else if (card.faceUp) {
+                        selectSource(source);
+                      }
+                    }}
+                  />
+                  {isTop && !card.faceUp && <span className="sol-card-hidden-label">Hidden</span>}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {selected && (
+        <p className="sol-selection" role="status">Card selected. Choose a valid tableau column or matching foundation.</p>
+      )}
+      {won && <div className="sol-win" role="status"><strong>Solitaire complete!</strong><span>All 52 cards are home.</span><Button onClick={newGame}>Play again</Button></div>}
+    </section>
+  );
+}
