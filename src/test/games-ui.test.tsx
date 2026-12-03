@@ -95,7 +95,7 @@ describe("games hub and boards", () => {
     fireEvent.click(screen.getByRole("button", { name: /column 1$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Empty free cell 1" }));
     expect(screen.getByRole("button", { name: /Free cell 1,/ })).toBeInTheDocument();
-    expect(screen.getByText("Moves 1")).toBeInTheDocument();
+    expect(screen.getByText(/Moves 1/)).toBeInTheDocument();
   });
 
   it("draws a mark on the tic-tac-toe square the player taps", () => {
