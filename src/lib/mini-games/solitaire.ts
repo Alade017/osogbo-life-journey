@@ -24,7 +24,10 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(random() * (index + 1));
-    [result[index], result[swap]] = [result[swap] as T, result[index] as T];
+    const current = result[index] as T;
+    const replacement = result[swap] as T;
+    result[index] = replacement;
+    result[swap] = current;
   }
   return result;
 }
