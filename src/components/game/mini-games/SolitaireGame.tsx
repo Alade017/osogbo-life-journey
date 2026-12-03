@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
   SUITS,
@@ -60,7 +60,7 @@ function PlayingCard({
   );
 }
 
-function EmptySlot({ label, onClick, children }: { label: string; onClick?: () => void; children?: React.ReactNode }) {
+function EmptySlot({ label, onClick, children }: { label: string; onClick?: () => void; children?: ReactNode }) {
   return (
     <button type="button" className="sol-slot" onClick={onClick} aria-label={label}>
       {children ?? <span aria-hidden="true">＋</span>}
@@ -152,7 +152,7 @@ export function SolitaireGame() {
             return (
               <div className="sol-pile" key={suit}>
                 {top ? (
-                  <PlayingCard card={top} label={`${suit} foundation, ${RANK_LABELS[top.rank]}`} onClick={() => selectSource({ type: "foundation", suit })} selected={selected?.type === "foundation" && selected.suit === suit} />
+                  <PlayingCard card={top} label={`${suit} foundation, ${RANK_LABELS[top.rank]}`} onClick={() => selected ? moveToFoundation(suit) : selectSource({ type: "foundation", suit })} selected={selected?.type === "foundation" && selected.suit === suit} />
                 ) : (
                   <EmptySlot label={`Place ${suit} ace here`} onClick={() => moveToFoundation(suit)}>
                     <span className={suit === "hearts" || suit === "diamonds" ? "is-red" : ""}>{SUIT_MARKS[suit]}</span>
@@ -174,7 +174,7 @@ export function SolitaireGame() {
               const isSelected = selected?.type === "tableau" && selected.column === column && selected.index === index;
               const isTop = index === pile.length - 1;
               return (
-                <div className={`sol-stacked-card ${card.faceUp ? "is-face-up" : "is-face-down"}`} key={card.id} style={{ "--stack-index": index } as React.CSSProperties}>
+                <div className={`sol-stacked-card ${card.faceUp ? "is-face-up" : "is-face-down"}`} key={card.id} style={{ "--stack-index": index } as CSSProperties}>
                   <PlayingCard
                     card={card}
                     label={card.faceUp ? `${RANK_LABELS[card.rank]} of ${card.suit}, column ${column + 1}` : `Face-down card, column ${column + 1}`}
