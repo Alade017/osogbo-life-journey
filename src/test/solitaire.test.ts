@@ -98,7 +98,7 @@ describe("Klondike Solitaire engine", () => {
     const state = {
       ...emptyState(),
       tableau: [
-        [card("clubs", 9), card("hearts", 6), card("diamonds", 5)],
+        [card("clubs", 9, false), card("hearts", 9), card("diamonds", 8)],
         [card("spades", 10)],
         [], [], [], [], [],
       ],
