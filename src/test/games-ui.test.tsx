@@ -49,6 +49,15 @@ describe("games hub and boards", () => {
     expect(screen.getByText(/Moves 1/)).toBeInTheDocument();
   });
 
+  it("can undo a Solitaire stock draw", () => {
+    render(<GamesApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Solitaire/ })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" }));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("button", { name: "Draw from stock, 24 cards remaining" })).toBeInTheDocument();
+    expect(screen.getByText(/Moves 0/)).toBeInTheDocument();
+  });
+
   it("draws a mark on the tic-tac-toe square the player taps", () => {
     vi.useFakeTimers();
     const { container } = render(<GamesApp />);
