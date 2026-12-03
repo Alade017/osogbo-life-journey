@@ -46,6 +46,7 @@ function VariantCard({ card, label, selected = false, onClick, compact = false }
       aria-label={label}
       aria-pressed={selected}
       onClick={onClick}
+      disabled={disabled}
     >
       <span className="sol-card-corner"><strong>{RANKS[card.rank]}</strong><span>{SUIT_MARKS[card.suit]}</span></span>
       <span className="sol-card-centre" aria-hidden="true">{SUIT_MARKS[card.suit]}</span>
@@ -272,6 +273,7 @@ export function FreeCellGame() {
                         label={`${RANKS[card.rank]} of ${card.suit}, column ${column + 1}${isTop ? "" : ", not movable until exposed"}`}
                         selected={isTop && selected?.type === "tableau" && selected.column === column}
                         onClick={isTop ? () => chooseSource({ type: "tableau", column }) : undefined}
+                        disabled={!isTop}
                       />
                     );
                   })}
