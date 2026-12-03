@@ -43,6 +43,13 @@ describe("tic-tac-toe", () => {
     expect(lineWinner(state.board)).toBe("X");
   });
 
+  it("rejects fractional and out-of-range cell indices", () => {
+    const state = newTicTacToe();
+    expect(playTicTacToe(state, 1.5)).toBe(state);
+    expect(playTicTacToe(state, -1)).toBe(state);
+    expect(playTicTacToe(state, 9)).toBe(state);
+  });
+
   it("ignores moves on taken squares", () => {
     const state = playTicTacToe(newTicTacToe(), 4);
     expect(playTicTacToe(state, 4)).toBe(state);
