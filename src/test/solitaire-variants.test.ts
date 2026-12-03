@@ -74,6 +74,23 @@ describe("Spider Solitaire", () => {
     expect(dealSpiderRow(state)).toBe(state);
   });
 
+  it("clears a completed run created by dealing from the stock", () => {
+    const tableau = Array.from({ length: 10 }, (_, column) => [
+      card("spades", 3, `base-${column}`),
+    ]);
+    tableau[0] = Array.from({ length: 12 }, (_, index) =>
+      card("spades", 13 - index, `sequence-${index}`),
+    );
+    const stock = [
+      card("spades", 1, "last-ace"),
+      ...Array.from({ length: 9 }, (_, index) => card("spades", index + 2, `stock-${index}`)),
+    ];
+    const state = { ...emptySpider(), stock, tableau };
+    const next = dealSpiderRow(state);
+    expect(next.tableau[0]).toHaveLength(0);
+    expect(next.completedRuns).toBe(1);
+  });
+
   it("moves a valid descending run and reveals the newly exposed card", () => {
     const state = {
       ...emptySpider(),
