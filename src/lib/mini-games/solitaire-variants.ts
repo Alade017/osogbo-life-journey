@@ -1,8 +1,10 @@
 import { RANKS_PER_SUIT, SUITS, type Card, type Suit } from "@/lib/mini-games/solitaire";
 
 export const SPIDER_COLUMNS = 10;
-export const SPIDER_DECK_SIZE = RANKS_PER_SUIT * 8;
-export const SPIDER_COMPLETED_RUNS = 8;
+export const SPIDER_DECK_COPIES = 8;
+export const SPIDER_DECK_SIZE = RANKS_PER_SUIT * SPIDER_DECK_COPIES;
+export const SPIDER_COMPLETED_RUNS = SPIDER_DECK_COPIES;
+export const SPIDER_SIX_CARD_COLUMNS = 4;
 export const FREECELL_COLUMNS = 8;
 export const FREECELL_FREE_CELLS = 4;
 
@@ -57,7 +59,7 @@ export function createSpider(random: () => number = Math.random): SpiderState {
   const tableau: Card[][] = Array.from({ length: SPIDER_COLUMNS }, () => []);
   let cursor = 0;
   tableau.forEach((pile, column) => {
-    const count = column < SPIDER_COLUMNS / 2 - 1 ? 6 : 5;
+    const count = column < SPIDER_SIX_CARD_COLUMNS ? 6 : 5;
     for (let row = 0; row < count; row += 1) {
       const card = deck[cursor++];
       if (card) pile.push({ ...card, faceUp: row === count - 1 });
@@ -121,7 +123,8 @@ export function moveSpiderSequence(
   tableau[destinationColumn] = [...targetPile, ...moving];
 
   let completedRuns = state.completedRuns;
-  const completed = tableau[destinationColumn]!;
+  const completed = tableau[destinationColumn];
+  if (!completed) return state;
   while (completed.length >= RANKS_PER_SUIT) {
     const run = completed.slice(-RANKS_PER_SUIT);
     const isKingToAce = run.length === RANKS_PER_SUIT &&
@@ -159,7 +162,7 @@ const emptyFoundations = (): Record<Suit, Card[]> => ({
 export function createFreeCell(random: () => number = Math.random): FreeCellState {
   const deck = standardDeck(random);
   const tableau: Card[][] = Array.from({ length: FREECELL_COLUMNS }, () => []);
-  deck.forEach((card, index) => tableau[index % 8]?.push(card));
+  deck.forEach((card, index) => tableau[index % FREECELL_COLUMNS]?.push(card));
   return {
     tableau,
     freeCells: Array.from({ length: FREECELL_FREE_CELLS }, () => null),
