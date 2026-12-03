@@ -1,4 +1,10 @@
-import { SUITS, type Card, type Suit } from "@/lib/mini-games/solitaire";
+import { RANKS_PER_SUIT, SUITS, type Card, type Suit } from "@/lib/mini-games/solitaire";
+
+export const SPIDER_COLUMNS = 10;
+export const SPIDER_DECK_SIZE = RANKS_PER_SUIT * 8;
+export const SPIDER_COMPLETED_RUNS = 8;
+export const FREECELL_COLUMNS = 8;
+export const FREECELL_FREE_CELLS = 4;
 
 const RED_SUITS = new Set<Suit>(["hearts", "diamonds"]);
 const isRed = (suit: Suit) => RED_SUITS.has(suit);
@@ -18,7 +24,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 function standardDeck(random: () => number): Card[] {
   return shuffle(
     SUITS.flatMap((suit) =>
-      Array.from({ length: 13 }, (_, index) => ({
+      Array.from({ length: RANKS_PER_SUIT }, (_, index) => ({
         id: `${suit}-${index + 1}`,
         suit,
         rank: index + 1,
@@ -40,18 +46,18 @@ export type SpiderSource = { column: number; index: number };
 
 export function createSpider(random: () => number = Math.random): SpiderState {
   const deck = shuffle(
-    Array.from({ length: 104 }, (_, index) => ({
+    Array.from({ length: SPIDER_DECK_SIZE }, (_, index) => ({
       id: `spider-${index}`,
       suit: "spades" as const,
-      rank: (index % 13) + 1,
+      rank: (index % RANKS_PER_SUIT) + 1,
       faceUp: false,
     })),
     random,
   );
-  const tableau: Card[][] = Array.from({ length: 10 }, () => []);
+  const tableau: Card[][] = Array.from({ length: SPIDER_COLUMNS }, () => []);
   let cursor = 0;
   tableau.forEach((pile, column) => {
-    const count = column < 4 ? 6 : 5;
+    const count = column < SPIDER_COLUMNS / 2 - 1 ? 6 : 5;
     for (let row = 0; row < count; row += 1) {
       const card = deck[cursor++];
       if (card) pile.push({ ...card, faceUp: row === count - 1 });
@@ -67,14 +73,14 @@ export function canMoveSpiderSequence(cards: readonly Card[]): boolean {
 }
 
 export function dealSpiderRow(state: SpiderState): SpiderState {
-  if (state.stock.length < 10 || state.tableau.some((pile) => pile.length === 0)) return state;
+  if (state.stock.length < SPIDER_COLUMNS || state.tableau.some((pile) => pile.length === 0)) return state;
   const tableau = state.tableau.map((pile, index) => {
     const card = state.stock[index];
     return card ? [...pile, { ...card, faceUp: true }] : [...pile];
   });
   return {
     ...state,
-    stock: state.stock.slice(10),
+    stock: state.stock.slice(SPIDER_COLUMNS),
     tableau,
     moves: state.moves + 1,
   };
@@ -107,27 +113,28 @@ export function moveSpiderSequence(
 
   const tableau = state.tableau.map((pile) => [...pile]);
   tableau[source.column] = sourcePile.slice(0, source.index);
-  const exposed = tableau[source.column]?.[tableau[source.column]!.length - 1];
-  if (exposed && !exposed.faceUp) {
-    tableau[source.column]![tableau[source.column]!.length - 1] = { ...exposed, faceUp: true };
+  const remainingSource = tableau[source.column];
+  const exposed = remainingSource?.[remainingSource.length - 1];
+  if (remainingSource && exposed && !exposed.faceUp) {
+    remainingSource[remainingSource.length - 1] = { ...exposed, faceUp: true };
   }
   tableau[destinationColumn] = [...targetPile, ...moving];
 
   let completedRuns = state.completedRuns;
   const completed = tableau[destinationColumn]!;
-  while (completed.length >= 13) {
-    const run = completed.slice(-13);
-    const isKingToAce = run.length === 13 &&
-      run.every((card, index) => card.faceUp && card.rank === 13 - index);
+  while (completed.length >= RANKS_PER_SUIT) {
+    const run = completed.slice(-RANKS_PER_SUIT);
+    const isKingToAce = run.length === RANKS_PER_SUIT &&
+      run.every((card, index) => card.faceUp && card.rank === RANKS_PER_SUIT - index);
     if (!isKingToAce) break;
-    completed.splice(-13);
+    completed.splice(-RANKS_PER_SUIT);
     completedRuns += 1;
   }
   return { ...state, tableau, completedRuns, moves: state.moves + 1 };
 }
 
 export function hasWonSpider(state: SpiderState): boolean {
-  return state.completedRuns === 8;
+  return state.completedRuns === SPIDER_COMPLETED_RUNS;
 }
 
 export type FreeCellSource =
@@ -151,11 +158,11 @@ const emptyFoundations = (): Record<Suit, Card[]> => ({
 
 export function createFreeCell(random: () => number = Math.random): FreeCellState {
   const deck = standardDeck(random);
-  const tableau: Card[][] = Array.from({ length: 8 }, () => []);
+  const tableau: Card[][] = Array.from({ length: FREECELL_COLUMNS }, () => []);
   deck.forEach((card, index) => tableau[index % 8]?.push(card));
   return {
     tableau,
-    freeCells: [null, null, null, null],
+    freeCells: Array.from({ length: FREECELL_FREE_CELLS }, () => null),
     foundations: emptyFoundations(),
     moves: 0,
   };
@@ -228,5 +235,5 @@ export function moveFreeCellCard(
 }
 
 export function hasWonFreeCell(state: FreeCellState): boolean {
-  return SUITS.every((suit) => state.foundations[suit].length === 13);
+  return SUITS.every((suit) => state.foundations[suit].length === RANKS_PER_SUIT);
 }
