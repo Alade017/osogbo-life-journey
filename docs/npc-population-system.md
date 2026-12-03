@@ -27,3 +27,7 @@ Generated characters have complete minute-based daily schedules by occupation, w
 ## NPC-07 — Needs and decision foundation
 
 Seven satisfaction values are initialized deterministically. Pure bounded integration consumes at most 15 game minutes per call; callers must substep elapsed time. Recovery requires the activity actually being performed, not simply selected. Ordered need priorities, hysteresis and minimum override duration prevent rapid switching while allowing higher-priority interruption. Authored NPCs are excluded from decision overrides. This is a foundation only: no live clock scheduler, persistence, medical outcomes, destination availability, travel or economic effects are wired yet. Rates and thresholds are provisional gameplay tuning values.
+
+## NPC-08 — Destination and local movement foundation
+
+Generated NPC intentions resolve to authored map landmarks, with active-location filtering and deterministic local preference. Home remains a district-level assignment; restrooms and individual property doors are unresolved. Local movement delegates to the existing neighborhood pathfinder and avoidance step, retains blocked state instead of teleporting, and exposes arrival state. The adapter is not yet wired into scene actors or a continuous population scheduler; cross-district transport, actual entrance mapping and runtime verification remain pending. Player navigation and existing NPC actors remain unchanged.
