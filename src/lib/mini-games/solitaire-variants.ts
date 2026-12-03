@@ -74,16 +74,38 @@ export function canMoveSpiderSequence(cards: readonly Card[]): boolean {
   );
 }
 
+function removeSpiderRuns(tableau: Card[][], initialRuns: number): number {
+  let completedRuns = initialRuns;
+  for (const pile of tableau) {
+    while (pile.length >= RANKS_PER_SUIT) {
+      const run = pile.slice(-RANKS_PER_SUIT);
+      const isKingToAce = run.every(
+        (card, index) => card.faceUp && card.rank === RANKS_PER_SUIT - index,
+      );
+      if (!isKingToAce) break;
+      pile.splice(-RANKS_PER_SUIT);
+      completedRuns += 1;
+      const exposed = pile[pile.length - 1];
+      if (exposed && !exposed.faceUp) {
+        pile[pile.length - 1] = { ...exposed, faceUp: true };
+      }
+    }
+  }
+  return completedRuns;
+}
+
 export function dealSpiderRow(state: SpiderState): SpiderState {
   if (state.stock.length < SPIDER_COLUMNS || state.tableau.some((pile) => pile.length === 0)) return state;
   const tableau = state.tableau.map((pile, index) => {
     const card = state.stock[index];
     return card ? [...pile, { ...card, faceUp: true }] : [...pile];
   });
+  const completedRuns = removeSpiderRuns(tableau, state.completedRuns);
   return {
     ...state,
     stock: state.stock.slice(SPIDER_COLUMNS),
     tableau,
+    completedRuns,
     moves: state.moves + 1,
   };
 }
@@ -122,17 +144,7 @@ export function moveSpiderSequence(
   }
   tableau[destinationColumn] = [...targetPile, ...moving];
 
-  let completedRuns = state.completedRuns;
-  const completed = tableau[destinationColumn];
-  if (!completed) return state;
-  while (completed.length >= RANKS_PER_SUIT) {
-    const run = completed.slice(-RANKS_PER_SUIT);
-    const isKingToAce = run.length === RANKS_PER_SUIT &&
-      run.every((card, index) => card.faceUp && card.rank === RANKS_PER_SUIT - index);
-    if (!isKingToAce) break;
-    completed.splice(-RANKS_PER_SUIT);
-    completedRuns += 1;
-  }
+  const completedRuns = removeSpiderRuns(tableau, state.completedRuns);
   return { ...state, tableau, completedRuns, moves: state.moves + 1 };
 }
 
