@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { StakeTables } from "@/components/game/mini-games/StakeTables";
 import { LudoGame } from "@/components/game/mini-games/LudoGame";
 import { WhotGame } from "@/components/game/mini-games/WhotGame";
+import { SolitaireGame } from "@/components/game/mini-games/SolitaireGame";
 import { useComputerTurn } from "@/components/game/mini-games/computer-turn";
 import { Crown, TicMark } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
@@ -46,7 +47,7 @@ const WIN_LINES = [
   [2, 4, 6],
 ] as const;
 
-type GameId = "tictactoe" | "draughts" | "ludo" | "whot" | "stakes";
+type GameId = "tictactoe" | "draughts" | "ludo" | "whot" | "stakes" | "solitaire";
 
 const GAMES: { id: GameId; name: string; icon: LucideIcon; blurb: string }[] = [
   {
@@ -73,6 +74,12 @@ const GAMES: { id: GameId; name: string; icon: LucideIcon; blurb: string }[] = [
     name: "Tic-Tac-Toe",
     icon: Grid3x3,
     blurb: "Get three in a row before the computer does.",
+  },
+  {
+    id: "solitaire",
+    name: "Solitaire",
+    icon: Layers,
+    blurb: "Sort all 52 cards into four suit foundations.",
   },
 ];
 
@@ -235,6 +242,13 @@ const GAME_RULES: Partial<Record<GameId, readonly string[]>> = {
     "Capture an opponent on an unsafe tile to send that token back to its yard. Start and star tiles are safe; blockades are not used.",
     "In a two-player match, each player controls two opposite colours. Three- and four-player matches use one colour per player.",
   ],
+  solitaire: [
+    "Build four foundations from Ace to King, keeping each foundation in one suit.",
+    "Build tableau columns downward in alternating colours. Only a King can start an empty column.",
+    "Move a face-up card or a valid face-up sequence. Turning over a hidden card after moving the column top can open new moves.",
+    "Draw one card at a time from the stock. When the stock is empty, recycle the waste pile to continue.",
+    "You win when all 52 cards are in the four foundations. Use Undo to reverse your previous move.",
+  ],
   whot: [
     "Play a card that matches the active shape or the top card number. Draw only when you have no playable card.",
     "A Whot card lets you choose the next shape. It cannot defend a running penalty.",
@@ -267,6 +281,7 @@ const BOARDS: Record<GameId, ComponentType> = {
   draughts: DraughtsGame,
   ludo: LudoGame,
   whot: WhotGame,
+  solitaire: SolitaireGame,
 };
 
 /** Games hub: solo games against the computer, plus stake tables against another player. */
@@ -301,10 +316,10 @@ export function GamesApp() {
             <h3 id="mg-featured-title">Featured games</h3>
             <p>Pick a game and have fun.</p>
           </div>
-          <span className="mg-section-count">03 GAMES</span>
+          <span className="mg-section-count">04 GAMES</span>
         </div>
         <div className="mg-featured-grid">
-          {GAMES.filter(({ id }) => id === "whot" || id === "ludo" || id === "draughts").map(
+          {GAMES.filter(({ id }) => id === "whot" || id === "ludo" || id === "draughts" || id === "solitaire").map(
             ({ id, name, icon: Icon }) => (
               <button
                 key={id}
