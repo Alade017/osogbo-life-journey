@@ -19,3 +19,7 @@ Registered neighborhood actors use the existing 18-bone CharacterBody and wardro
 ## NPC-05 — District allocation
 
 Generated identities use weighted cumulative allocation over the authored district list. The original IDs, names and seeds stay intact; provisional district and occupational assignments change once in this phase. Existing authored home addresses remain unresolved. Canonical neighborhood scenes use registered generated identities in their existing eight-resident spawn budget, with no extra actors. Olaiya uses city-centre as the canonical scene. Other destinations retain their previous anonymous crowds. Generated residents keep lightweight geometry pending LOD profiling; they are not yet scheduled travelers or owners of individual properties.
+
+## NPC-06 — Daily and weekly routine foundation
+
+Generated characters have complete minute-based daily schedules by occupation, weekend variants and stable staggered transitions. Evaluation consumes the existing GameTime shape, without timers or server writes. Authored characters retain existing routines. The new evaluator is not yet connected to outdoor spawning: applying it before destination/transport integration would empty residential scenes without placing those NPCs at their destinations. The visibility helper is reserved for that integration. Destination kinds are semantic intentions, not resolved venue IDs.
