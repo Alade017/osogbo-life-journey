@@ -14,7 +14,12 @@ export type WearableEquipment = {
     effects?: unknown;
   } | null;
 };
-export type TopCut = "tee" | "long-sleeve";
+export type TopCut = "tee" | "long-sleeve" | "polo" | "denim" | "hoodie";
+const TOP_CUTS: readonly TopCut[] = ["tee", "long-sleeve", "polo", "denim", "hoodie"];
+/** Unknown or missing cut values fall back to the plain tee. */
+export function parseTopCut(value: unknown): TopCut {
+  return TOP_CUTS.find((cut) => cut === value) ?? "tee";
+}
 export type WornOutfit = {
   colors: readonly [string, string, string];
   topCut: TopCut;
@@ -73,12 +78,28 @@ export function resolveNormalizedWornOutfit(
     colors[index] = wearable["color"];
     result.hasWearables = true;
     if (slot === "top") {
-      result.topCut = wearable["cut"] === "long-sleeve" ? "long-sleeve" : "tee";
+      result.topCut = parseTopCut(wearable["cut"]);
       result.patterned = wearable["pattern"] === "adire";
     }
   }
   return result;
 }
+
+/** Every equipment slot that other players can see on this character. */
+const PUBLIC_WORN_SLOTS: ReadonlySet<string> = new Set([
+  "head",
+  "hair",
+  "face",
+  "ear",
+  "neck",
+  "top",
+  "bottom",
+  "shoes",
+  "wrist",
+  "hand",
+  "leg",
+  "accessory",
+]);
 
 /** Only public cosmetic fields cross the multiplayer boundary. No inventory or economy data. */
 export function publicWornEquipment(value: unknown): WearableEquipment[] {
@@ -89,7 +110,7 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
     if (
       !record(row) ||
       typeof row["slot"] !== "string" ||
-      !["head", "top", "bottom", "shoes", "accessory"].includes(row["slot"]) ||
+      !PUBLIC_WORN_SLOTS.has(row["slot"]) ||
       seen.has(row["slot"])
     )
       continue;
@@ -121,7 +142,7 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
             color: wearable["color"],
             ...(slot === "top"
               ? {
-                  cut: wearable["cut"] === "long-sleeve" ? "long-sleeve" : "tee",
+                  cut: parseTopCut(wearable["cut"]),
                   pattern: wearable["pattern"] === "adire" ? "adire" : "plain",
                 }
               : {}),
@@ -135,14 +156,24 @@ export function publicWornEquipment(value: unknown): WearableEquipment[] {
 }
 
 /** Only recognized inventory headwear receives a 3D model; legacy cosmetics are ignored. */
-export function resolveEquippedHeadwear(equipment: readonly WearableEquipment[]): 0 | 1 | 2 | 3 {
+/** 0 for none, otherwise the procedural headwear style (1 gele … 10 ivy cap). */
+export type HeadwearStyleId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export function resolveEquippedHeadwear(equipment: readonly WearableEquipment[]): HeadwearStyleId {
   const head = equipment.find((entry) => entry.slot === "head");
   const slug = head?.item?.slug;
   if (!slug) return 0;
-  const styles: Readonly<Record<string, 1 | 2 | 3>> = {
+  const styles: Readonly<Record<string, Exclude<HeadwearStyleId, 0>>> = {
     gele: 1,
     fila: 2,
     cap: 3,
+    beanie: 4,
+    bucket_hat: 5,
+    beret: 6,
+    flat_cap: 7,
+    trucker_cap: 8,
+    newsboy_cap: 9,
+    ivy_cap: 10,
   };
   return styles[slug] ?? 0;
 }
