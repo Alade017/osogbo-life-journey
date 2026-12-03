@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Shirt } from "lucide-react";
+import { Check, Crown, Gem, RotateCw, Shirt } from "lucide-react";
 import { CharacterPreview } from "@/components/3d/CharacterPreview";
 import type { Appearance } from "@/game/avatar-appearance";
 import { toast } from "sonner";
@@ -16,6 +16,36 @@ import {
 import type { EquipmentSlot } from "@/lib/player-state";
 import "@/components/game/profile-inventory.css";
 
+type CategoryId = "head" | "outfit" | "accessories";
+
+/** Left rail groups. Each category lists the equipment slots it covers, in display order. */
+const CATEGORIES: { id: CategoryId; label: string; icon: typeof Shirt; slots: EquipmentSlot[] }[] =
+  [
+    { id: "head", label: "Head & hair", icon: Crown, slots: ["head", "hair"] },
+    { id: "outfit", label: "Outfit", icon: Shirt, slots: ["top", "bottom", "shoes", "leg"] },
+    {
+      id: "accessories",
+      label: "Accessories",
+      icon: Gem,
+      slots: ["face", "ear", "neck", "wrist", "hand", "accessory"],
+    },
+  ];
+
+const SLOT_LABELS: Partial<Record<EquipmentSlot, string>> = {
+  head: "Hats",
+  hair: "Hair",
+  top: "Tops",
+  bottom: "Bottoms",
+  shoes: "Shoes",
+  leg: "Leg",
+  face: "Eyewear",
+  ear: "Earrings",
+  neck: "Necklaces",
+  wrist: "Wrist",
+  hand: "Rings",
+  accessory: "Bags",
+};
+
 /** Unsaved wardrobe edits. `null` means "remove this slot"; a value means "wear this owned item". */
 type DraftChange = { entryId: string; item: { id?: string; name?: string } | null } | null;
 type Draft = Partial<Record<EquipmentSlot, DraftChange>>;
@@ -26,6 +56,7 @@ export function CharacterWardrobePanel() {
   const characterQuery = useQuery(q.character());
   const equipmentQuery = useQuery(q.equipment());
   const [activeSlot, setActiveSlot] = useState<EquipmentSlot>("top");
+  const [category, setCategory] = useState<CategoryId>("outfit");
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>({});
   const [saving, setSaving] = useState(false);
@@ -133,8 +164,16 @@ export function CharacterWardrobePanel() {
     }
   }
 
+  const activeCategory = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[1]!;
+
+  function chooseCategory(next: CategoryId) {
+    const first = CATEGORIES.find((c) => c.id === next)?.slots[0];
+    setCategory(next);
+    if (first) setActiveSlot(first);
+  }
+
   return (
-    <section className="pi-wardrobe-editor" aria-label="Character appearance editor">
+    <section className="pi-wardrobe-editor pi-look" aria-label="Character appearance editor">
       <header>
         <div>
           <p className="pi-eyebrow">Wardrobe</p>
@@ -144,96 +183,119 @@ export function CharacterWardrobePanel() {
           <Shirt size={22} />
         </span>
       </header>
-      <div className="pi-wardrobe-preview">
-        <CharacterPreview
-          appearance={(characterQuery.data.appearance ?? {}) as unknown as Appearance}
-          gender={characterQuery.data.gender ?? "nonbinary"}
-          equipment={previewEquipment}
-          label={previewItem ? "Character try-on preview" : "Your character appearance"}
-        />
-        <span>
-          {previewItem
-            ? "Preview only — wear it, then save to keep this look"
-            : changeCount
-              ? "Unsaved changes — save to update your character"
-              : "Your current saved look"}
-        </span>
-      </div>
-      <nav className="pi-wardrobe-slots" aria-label="Clothing and accessory slots">
-        {EQUIPMENT_SLOTS.map((slot) => (
-          <button
-            key={slot}
-            type="button"
-            aria-pressed={activeSlot === slot}
-            onClick={() => setActiveSlot(slot)}
-          >
-            {slot}
-            {slot in draft ? " •" : ""}
-          </button>
-        ))}
-      </nav>
-      <div className="pi-wardrobe-current">
-        <span>Currently wearing</span>
-        <strong>{current?.item?.name ?? "Nothing equipped"}</strong>
-        {current?.item && (
-          <Button size="sm" variant="outline" disabled={saving} onClick={stageRemove}>
-            Remove
-          </Button>
-        )}
-      </div>
-      <div className="pi-wardrobe-options">
-        {options.length ? (
-          options.map((entry) => {
-            const isCurrent = current?.item?.id === entry.item?.id;
-            return (
-              <article
-                key={entry.id}
-                className={
-                  "pi-wardrobe-option" +
-                  (previewId === entry.id ? " is-preview" : "") +
-                  (isCurrent ? " is-worn" : "")
-                }
-              >
-                <div>
-                  <strong>{entry.item?.name ?? "Owned item"}</strong>
-                  <small>Owned ×{entry.quantity}</small>
-                </div>
-                {isCurrent ? (
-                  <span className="pi-wardrobe-worn">
-                    <Check size={14} /> Wearing
-                  </span>
-                ) : (
-                  <div className="pi-wardrobe-option-actions">
-                    <Button size="sm" variant="outline" onClick={() => setPreviewId(entry.id)}>
-                      Preview
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={
-                        saving ||
-                        !!validatePlayerAction({
-                          action: "equip",
-                          characterId: character.id,
-                          inventoryEntry: entry,
-                          slot: activeSlot,
-                        })
-                      }
-                      onClick={() => stageWear(entry.id, entry.item ?? undefined)}
-                    >
-                      Wear
-                    </Button>
-                  </div>
-                )}
-              </article>
-            );
-          })
-        ) : (
-          <p className="pi-bag-empty">
-            No owned items fit this slot yet. Items you acquire will appear here.
+      <div className="pi-look-body">
+        <nav className="pi-look-rail" aria-label="Customisation categories">
+          {CATEGORIES.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={category === id}
+              onClick={() => chooseCategory(id)}
+            >
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="pi-look-stage">
+          <div className="pi-wardrobe-preview">
+            <CharacterPreview
+              appearance={(characterQuery.data.appearance ?? {}) as unknown as Appearance}
+              gender={characterQuery.data.gender ?? "nonbinary"}
+              equipment={previewEquipment}
+              interactive
+              label={previewItem ? "Character try-on preview" : "Your character appearance"}
+            />
+            <span>
+              {previewItem
+                ? "Preview only — wear it, then save to keep this look"
+                : changeCount
+                  ? "Unsaved changes — save to update your character"
+                  : "Your current saved look"}
+            </span>
+          </div>
+          <p className="pi-look-rotate">
+            <RotateCw size={14} aria-hidden="true" /> Drag the character to rotate
           </p>
-        )}
+        </div>
+        <div className="pi-look-panel">
+          <div className="pi-look-chips" role="group" aria-label={`${activeCategory.label} slots`}>
+            {activeCategory.slots.map((slot) => (
+              <button
+                key={slot}
+                type="button"
+                aria-pressed={activeSlot === slot}
+                onClick={() => setActiveSlot(slot)}
+              >
+                {SLOT_LABELS[slot] ?? slot}
+                {slot in draft ? " •" : ""}
+              </button>
+            ))}
+          </div>
+          <div className="pi-wardrobe-current">
+            <span>Currently wearing</span>
+            <strong>{current?.item?.name ?? "Nothing equipped"}</strong>
+            {current?.item && (
+              <Button size="sm" variant="outline" disabled={saving} onClick={stageRemove}>
+                Remove
+              </Button>
+            )}
+          </div>
+          <div className="pi-look-grid">
+            {options.length ? (
+              options.map((entry) => {
+                const isCurrent = current?.item?.id === entry.item?.id;
+                return (
+                  <article
+                    key={entry.id}
+                    className={
+                      "pi-look-tile" +
+                      (previewId === entry.id ? " is-preview" : "") +
+                      (isCurrent ? " is-worn" : "")
+                    }
+                  >
+                    <div>
+                      <strong>{entry.item?.name ?? "Owned item"}</strong>
+                      <small>Owned ×{entry.quantity}</small>
+                    </div>
+                    {isCurrent ? (
+                      <span className="pi-wardrobe-worn">
+                        <Check size={14} /> Wearing
+                      </span>
+                    ) : (
+                      <div className="pi-wardrobe-option-actions">
+                        <Button size="sm" variant="outline" onClick={() => setPreviewId(entry.id)}>
+                          Preview
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={
+                            saving ||
+                            !!validatePlayerAction({
+                              action: "equip",
+                              characterId: character.id,
+                              inventoryEntry: entry,
+                              slot: activeSlot,
+                            })
+                          }
+                          onClick={() => stageWear(entry.id, entry.item ?? undefined)}
+                        >
+                          Wear
+                        </Button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })
+            ) : (
+              <p className="pi-bag-empty">
+                No owned items fit this slot yet. Items you acquire will appear here.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
-      <footer className="pi-wardrobe-footer">
+      <footer className="pi-look-bar">
         <span>
           {changeCount
             ? `${changeCount} unsaved ${changeCount === 1 ? "change" : "changes"}`
@@ -249,7 +311,7 @@ export function CharacterWardrobePanel() {
             Cancel
           </Button>
           <Button size="sm" disabled={!changeCount || saving} onClick={() => void saveDraft()}>
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? "Saving…" : "Save character"}
           </Button>
         </div>
       </footer>
