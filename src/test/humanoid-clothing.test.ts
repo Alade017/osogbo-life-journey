@@ -176,3 +176,22 @@ it("leaves the denim jacket open at the front and keeps the chest skin visible t
   expect(skinTris).toBeGreaterThan(0);
   expect(skinTris).toBeLessThan(bodyTris);
 });
+
+it("builds a hood over the head and a pouch pocket for the hoodie within budget", () => {
+  const rig = createHumanoid({ variant: "female", skinColor: "#754c32", hairColor: null });
+  const body = rig.meshes[0]!;
+  const hoodie = createFittedClothing(body, ["#5b6470", "#27334a", "#22242a"], false, "hoodie");
+  expect(hoodie.geometry.groups).toHaveLength(6);
+  expect(hoodie.material).toHaveLength(5);
+  const p = hoodie.geometry.getAttribute("position");
+  const hood = hoodie.geometry.groups[4]!;
+  expect(hood.count).toBeGreaterThan(100);
+  for (let i = hood.start; i < hood.start + hood.count; i += 5) {
+    expect(p.getY(i)).toBeGreaterThan(0.8);
+    expect(Math.abs(p.getX(i))).toBeLessThan(0.11);
+  }
+  const pocket = hoodie.geometry.groups[5]!;
+  expect(pocket.count).toBeGreaterThan(0);
+  expect(hoodie.geometry.groups[5]!.materialIndex).toBe(3);
+  expect(hoodie.geometry.getAttribute("position").count / 3).toBeLessThan(10_000);
+});

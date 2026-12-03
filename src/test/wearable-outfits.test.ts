@@ -193,7 +193,9 @@ it("does not mutate normalized appearance during outfit resolution", () => {
 
 it("accepts the denim and polo top cuts and falls back to tee for anything else", () => {
   const denim = { slot: "top", item: { slug: "denim_jacket", equippable: true, equipment_slot: "top", effects: { wearable: { slot: "top", color: "#3b5f86", cut: "denim" } } } };
-  const bogus = { slot: "top", item: { slug: "x", equippable: true, equipment_slot: "top", effects: { wearable: { slot: "top", color: "#3b5f86", cut: "hoodie" } } } };
+  const hoodie = { slot: "top", item: { slug: "grey_hoodie", equippable: true, equipment_slot: "top", effects: { wearable: { slot: "top", color: "#5b6470", cut: "hoodie" } } } };
+  const bogus = { slot: "top", item: { slug: "x", equippable: true, equipment_slot: "top", effects: { wearable: { slot: "top", color: "#3b5f86", cut: "jumpsuit" } } } };
   expect(resolveWornOutfit({}, "male", [denim]).topCut).toBe("denim");
+  expect(resolveWornOutfit({}, "male", [hoodie]).topCut).toBe("hoodie");
   expect(resolveWornOutfit({}, "male", [bogus]).topCut).toBe("tee");
 });

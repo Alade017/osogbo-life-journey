@@ -188,6 +188,23 @@ function DenimJacket({ color = "#3b5f86", accent = "#d7c9a3" }: { color?: string
   );
 }
 
+/** Folded hoodie preview: long sleeves, a folded hood on top and a front pouch. */
+function Hoodie({ color = "#5b6470", accent = "#4a5260" }: { color?: string; accent?: string }) {
+  return (
+    <group>
+      <LongSleeveShirt color={color} accent={accent} />
+      <mesh position={[0, 1.04, -0.02]} castShadow>
+        <boxGeometry args={[0.44, 0.22, 0.36]} />
+        {pbr(color, 0.9)}
+      </mesh>
+      <mesh position={[0, 0.42, 0.205]}>
+        <boxGeometry args={[0.44, 0.2, 0.03]} />
+        {pbr(accent, 0.9)}
+      </mesh>
+    </group>
+  );
+}
+
 /** Folded polo preview: a Shirt with a turned-down collar, two flaps and placket buttons. */
 function PoloShirt({ color = "#b9832f", accent = "#8a5f22" }: { color?: string; accent?: string }) {
   return (
@@ -277,6 +294,7 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   terracotta_long_sleeve: () => <LongSleeveShirt color="#b96643" accent="#8f4a2f" />,
   ochre_polo: () => <PoloShirt color="#b9832f" accent="#8a5f22" />,
   indigo_denim_jacket: () => <DenimJacket color="#3b5f86" accent="#d7c9a3" />,
+  slate_hoodie: () => <Hoodie color="#5b6470" accent="#4a5260" />,
   charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
   cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
   adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,
