@@ -1875,3 +1875,103 @@
 .mg-whot .mg-penalty {
   box-shadow: 0 0 14px rgb(229 72 77 / .35);
 }
+
+
+/* Compact, accessible rules disclosure shared by every solo game and multiplayer Whot. */
+.mg-rules {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--mg-line);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--mg-paper) 94%, var(--mg-accent));
+  color: var(--mg-ink);
+  overflow: clip;
+  box-shadow: 0 5px 16px -14px rgb(0 0 0 / .28);
+}
+.mg-rules summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 10px 13px;
+  cursor: pointer;
+  list-style: none;
+  font-size: .84rem;
+  font-weight: 750;
+}
+.mg-rules summary::-webkit-details-marker {
+  display: none;
+}
+.mg-rules summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mg-accent) 13%, var(--mg-paper));
+  color: var(--mg-accent);
+  font-size: 1rem;
+  line-height: 1;
+}
+.mg-rules[open] summary::after {
+  content: "−";
+}
+.mg-rules summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--mg-accent) 55%, transparent);
+  outline-offset: -3px;
+}
+.mg-rules-hint {
+  margin-left: auto;
+  color: var(--mg-accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mg-rules ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 14px 14px 32px;
+  color: var(--muted-foreground, #5b6472);
+  font-size: .76rem;
+  line-height: 1.45;
+}
+.mg-rules li::marker {
+  color: var(--mg-accent);
+}
+.mg-rules-whot {
+  --mg-accent: #7c3aed;
+}
+.mg-rules-ludo {
+  --mg-accent: #b7791f;
+}
+.mg-rules-draughts {
+  --mg-accent: #92400e;
+}
+.mg-rules-tictactoe {
+  --mg-accent: #2563eb;
+}
+.wt-rules {
+  margin: 0 0 4px;
+}
+@media (max-width: 380px) {
+  .mg-rules summary {
+    padding-inline: 10px;
+  }
+  .mg-rules ul {
+    padding-inline: 27px 11px;
+    font-size: .73rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-rules,
+  .mg-rules summary::after {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
