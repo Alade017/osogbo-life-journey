@@ -93,6 +93,14 @@ describe("WhotTableView", () => {
     expect(within(hand).getAllByRole("button")).toHaveLength(3);
   });
 
+  it("shows the Whot rules inside the multiplayer table", async () => {
+    renderView(started());
+    const rules = await screen.findByText("How to play Whot");
+    fireEvent.click(rules);
+    expect(screen.getByText(/Match the active shape or the top card number/)).toBeInTheDocument();
+    expect(screen.getByText(/Only the same number can defend/)).toBeInTheDocument();
+  });
+
   it("only lets the player tap cards that match the discard on their turn", async () => {
     renderView(started());
     const hand = await screen.findByRole("list", { name: "Your cards" });
