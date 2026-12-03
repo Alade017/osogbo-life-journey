@@ -24,15 +24,17 @@ function PlayingCard({
   selected = false,
   onClick,
   label,
+  disabled = false,
 }: {
   card: Card;
   selected?: boolean;
   onClick?: () => void;
   label: string;
+  disabled?: boolean;
 }) {
   if (!card.faceUp) {
     return (
-      <button type="button" className="sol-card sol-card-back" onClick={onClick} aria-label={label}>
+      <button type="button" className="sol-card sol-card-back" onClick={onClick} aria-label={label} disabled={disabled}>
         <span className="sol-card-back-pattern" aria-hidden="true">✦</span>
       </button>
     );
@@ -45,6 +47,7 @@ function PlayingCard({
       onClick={onClick}
       aria-label={label}
       aria-pressed={selected}
+      disabled={disabled}
     >
       <span className="sol-card-corner">
         <strong>{RANK_LABELS[card.rank]}</strong>
@@ -59,9 +62,9 @@ function PlayingCard({
   );
 }
 
-function EmptySlot({ label, onClick, children }: { label: string; onClick?: () => void; children?: ReactNode }) {
+function EmptySlot({ label, onClick, children, disabled = !onClick }: { label: string; onClick?: () => void; children?: ReactNode; disabled?: boolean }) {
   return (
-    <button type="button" className="sol-slot" onClick={onClick} aria-label={label}>
+    <button type="button" className="sol-slot" onClick={onClick} aria-label={label} disabled={disabled}>
       {children ?? <span aria-hidden="true">＋</span>}
     </button>
   );
@@ -128,14 +131,14 @@ export function SolitaireGame() {
           <Button size="sm" onClick={newGame}>New game</Button>
         </div>
       </div>
-      <div className="sol-piles" aria-label="Stock, waste and foundations">
+      <div className="sol-piles" role="group" aria-label="Stock, waste and foundations">
         <div className="sol-pile">
           {state.stock.length > 0 ? (
             <button type="button" className="sol-card sol-card-back" onClick={draw} aria-label={`Draw from stock, ${state.stock.length} cards remaining`}>
               <span className="sol-card-back-pattern" aria-hidden="true">✦</span>
             </button>
           ) : (
-            <EmptySlot label={state.waste.length ? "Recycle waste into stock" : "Stock empty"} onClick={draw} />
+            <EmptySlot label={state.waste.length ? "Recycle waste into stock" : "Stock empty"} onClick={draw} disabled={state.waste.length === 0} />
           )}
           <small>Stock · {state.stock.length}</small>
         </div>
@@ -151,9 +154,13 @@ export function SolitaireGame() {
             return (
               <div className="sol-pile" key={suit}>
                 {top ? (
-                  <PlayingCard card={top} label={`${suit} foundation, ${RANK_LABELS[top.rank]}`} onClick={() => selected ? moveToFoundation(suit) : selectSource({ type: "foundation", suit })} selected={selected?.type === "foundation" && selected.suit === suit} />
+                  <PlayingCard card={top} label={`${suit} foundation, ${RANK_LABELS[top.rank]}`} onClick={() => {
+                    if (selected?.type === "foundation" && selected.suit === suit) setSelected(null);
+                    else if (selected) moveToFoundation(suit);
+                    else selectSource({ type: "foundation", suit });
+                  }} selected={selected?.type === "foundation" && selected.suit === suit} />
                 ) : (
-                  <EmptySlot label={`Place ${suit} ace here`} onClick={() => moveToFoundation(suit)}>
+                  <EmptySlot label={`Place ${suit} ace here`} onClick={() => moveToFoundation(suit)} disabled={!selected}>
                     <span className={suit === "hearts" || suit === "diamonds" ? "is-red" : ""}>{SUIT_MARKS[suit]}</span>
                   </EmptySlot>
                 )}
@@ -163,11 +170,11 @@ export function SolitaireGame() {
           })}
         </div>
       </div>
-      <div className="sol-tableau" aria-label="Seven tableau columns">
+      <div className="sol-tableau" role="group" aria-label="Seven tableau columns">
         {state.tableau.map((pile, column) => (
-          <div className="sol-column" key={column} aria-label={`Tableau column ${column + 1}`}>
+          <div className="sol-column" key={column} role="group" aria-label={`Tableau column ${column + 1}`}>
             {pile.length === 0 ? (
-              <EmptySlot label={`Empty tableau column ${column + 1}; place a king here`} onClick={() => moveToTableau(column)} />
+              <EmptySlot label={`Empty tableau column ${column + 1}; place a king here`} onClick={() => moveToTableau(column)} disabled={!selected} />
             ) : pile.map((card, index) => {
               const source: SolitaireSource = { type: "tableau", column, index };
               const isSelected = selected?.type === "tableau" && selected.column === column && selected.index === index;
@@ -178,6 +185,7 @@ export function SolitaireGame() {
                     card={card}
                     label={card.faceUp ? `${RANK_LABELS[card.rank]} of ${card.suit}, column ${column + 1}` : `Face-down card, column ${column + 1}`}
                     selected={isSelected}
+                    disabled={!card.faceUp}
                     onClick={() => {
                       if (selected) {
                         if (selected.type === "tableau" && selected.column === column && selected.index === index) {
