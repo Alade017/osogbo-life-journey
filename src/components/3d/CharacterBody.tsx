@@ -82,6 +82,7 @@ export function CharacterBody({
   walkCadence,
   held = null,
   backAccessory = null,
+  wornAccessory = null,
   appearance = {},
   gender = "nonbinary",
   outfit,
@@ -95,6 +96,8 @@ export function CharacterBody({
   walkCadence?: { readonly current: number };
   held?: ReactNode;
   backAccessory?: ReactNode;
+  /** A worn accessory carried on a bone, such as sunglasses on the head or a handbag in the hand. */
+  wornAccessory?: { bone: string; offset: readonly [number, number, number]; node: ReactNode } | null;
   appearance?: Appearance;
   gender?: string;
   outfit?: WornOutfit;
@@ -213,6 +216,12 @@ export function CharacterBody({
               />
             </group>,
             head,
+          )
+        : null}
+      {wornAccessory && rig.byName.get(wornAccessory.bone)
+        ? createPortal(
+            <group position={wornAccessory.offset}>{wornAccessory.node}</group>,
+            rig.byName.get(wornAccessory.bone)!,
           )
         : null}
       {backAccessory && upperSpine

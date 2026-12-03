@@ -16,6 +16,7 @@ import {
   type Vec3,
 } from "./character-follow";
 import { WORN_ITEM_MODELS } from "./world-item-models";
+import { WORN_ATTACHMENTS } from "./worn-accessories";
 
 export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
 
@@ -230,6 +231,11 @@ export function WorldCharacter({
   const AccessoryModel = wornAccessory?.item?.slug
     ? WORN_ITEM_MODELS[wornAccessory.item.slug]
     : undefined;
+  // Accessories carried on a bone, such as sunglasses or a handbag.
+  const attachment = wornAccessory?.item?.slug ? WORN_ATTACHMENTS[wornAccessory.item.slug] : undefined;
+  const carried = attachment
+    ? { bone: attachment.bone, offset: attachment.offset, node: attachment.node() }
+    : null;
   return (
     <group ref={root} name={`character:${name}`} rotation={[0, initialYaw.current, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} renderOrder={-1}>
@@ -262,6 +268,7 @@ export function WorldCharacter({
             walkCadence={cadence}
             held={held}
             backAccessory={AccessoryModel ? <AccessoryModel h={1} /> : null}
+            wornAccessory={carried}
             appearance={safe}
             gender={gender}
           />

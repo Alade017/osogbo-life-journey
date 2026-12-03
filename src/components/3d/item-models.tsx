@@ -1,7 +1,9 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { Vector2 } from "three";
 import { BackpackModel, ShoesWorn, TrousersWorn } from "./world-item-models";
 import { FOOD_MODELS } from "./food-models";
+import { ProceduralHeadwear } from "./ProceduralHeadwear";
+import { BeadedNecklaceWorn, HandbagWorn, SunglassesWorn, WristwatchWorn } from "./worn-accessories";
 
 const pbr = (color: string, roughness = 0.7) => (
   <meshStandardMaterial color={color} roughness={roughness} />
@@ -205,6 +207,20 @@ function Hoodie({ color = "#5b6470", accent = "#4a5260" }: { color?: string; acc
   );
 }
 
+/** Centres a carried-accessory model in the shop preview. */
+function Carried({ children }: { children: ReactNode }) {
+  return <group position={[0, 0.5, 0]} scale={5}>{children}</group>;
+}
+
+/** Headwear preview: the procedural hat, scaled and centred on the preview stage. */
+function HeadwearPreview({ style }: { style: 1 | 2 | 3 }) {
+  return (
+    <group position={[0, 0.5 - 0.155 * 4.5, 0]} scale={4.5}>
+      <ProceduralHeadwear style={style} color="#2b2b2b" />
+    </group>
+  );
+}
+
 /** Folded polo preview: a Shirt with a turned-down collar, two flaps and placket buttons. */
 function PoloShirt({ color = "#b9832f", accent = "#8a5f22" }: { color?: string; accent?: string }) {
   return (
@@ -295,6 +311,13 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   ochre_polo: () => <PoloShirt color="#b9832f" accent="#8a5f22" />,
   indigo_denim_jacket: () => <DenimJacket color="#3b5f86" accent="#d7c9a3" />,
   slate_hoodie: () => <Hoodie color="#5b6470" accent="#4a5260" />,
+  cap: () => <HeadwearPreview style={3} />,
+  fila: () => <HeadwearPreview style={2} />,
+  gele: () => <HeadwearPreview style={1} />,
+  sunglasses: () => <Carried><SunglassesWorn /></Carried>,
+  beaded_necklace: () => <Carried><BeadedNecklaceWorn /></Carried>,
+  handbag: () => <Carried><HandbagWorn /></Carried>,
+  wristwatch: () => <Carried><WristwatchWorn /></Carried>,
   charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
   cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
   adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,
