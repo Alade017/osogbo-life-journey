@@ -1,7 +1,7 @@
 import parcels from "@/data/osogbo-atlas-parcels.json";
 import town from "@/data/osogbo-town.json";
 import { districtContainsCell } from "@/lib/osogbo-districts";
-import type { TownInfillHome } from "./town-residential-layout";
+import { residentialStreetFrontage, type TownInfillHome } from "./town-residential-layout";
 
 export function riverOffset(x: number, z: number) {
   const end = parcels.river.findIndex((point) => point[0]! >= x);
@@ -30,20 +30,22 @@ export function estateHomes(): TownInfillHome[] {
       const gridX = Math.round(x);
       const gridZ = Math.round(z);
       const key = `${gridX}:${gridZ}`;
+      const front = residentialStreetFrontage(town.grid.rows, gridX, gridZ);
       const district = town.districts.find((item) => districtContainsCell(item, gridX, gridZ));
       if (
         !district ||
+        !front ||
         town.grid.rows[gridZ]?.[gridX] !== "g" ||
         reservedEstateCells.has(key) ||
         occupied.has(key)
       ) return [];
       occupied.add(key);
       return [{
-        x,
-        z,
+        x: gridX,
+        z: gridZ,
         districtId: district.id,
         style: estate.style as TownInfillHome["style"],
-        rotation: (Math.floor(i / estate.columns) % 2) * Math.PI,
+        rotation: front.rotation,
         floors: estate.style === "apartment" ? 3 : 1,
       }];
     }).flat(),
