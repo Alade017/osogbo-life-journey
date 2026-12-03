@@ -42,6 +42,17 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
     onError: (error: Error) => toast.error(error.message),
   });
 
+  // Shows "Saving…"-style labels on the button that was pressed while its request is in flight.
+  const pendingVars = mutation.variables as
+    { kind?: string; id?: string; slug?: string } | undefined;
+  function busy(kind: string, key?: string) {
+    return (
+      mutation.isPending &&
+      pendingVars?.kind === kind &&
+      (key === undefined || pendingVars?.id === key || pendingVars?.slug === key)
+    );
+  }
+
   function readWhole(id: string): number {
     const raw = (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
     return raw.trim() === "" ? Number.NaN : Number(raw);
@@ -155,7 +166,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     mutation.mutate({ kind: "configure", id: company.id, prices });
                   }}
                 >
-                  Save service prices
+                  {busy("configure", company.id) ? "Saving…" : "Save service prices"}
                 </Button>
                 <label className="phone-finance-share-input">
                   Shares to offer (max 3,000)
@@ -181,14 +192,14 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     mutation.mutate({ kind: "offer", id: company.id, shares });
                   }}
                 >
-                  Offer shares
+                  {busy("offer", company.id) ? "Offering…" : "Offer shares"}
                 </Button>
                 <Button
                   size="sm"
                   disabled={mutation.isPending}
                   onClick={() => mutation.mutate({ kind: "claimBusiness", id: company.id })}
                 >
-                  Collect simulated earnings
+                  {busy("claimBusiness", company.id) ? "Collecting…" : "Collect simulated earnings"}
                 </Button>
               </article>
             ))}
@@ -219,7 +230,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     })
                   }
                 >
-                  Buy company
+                  {busy("buy", business.slug) ? "Buying…" : "Buy company"}
                 </Button>
               </article>
             ))}
@@ -279,7 +290,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     })
                   }
                 >
-                  Invest
+                  {busy("fixed", product.slug) ? "Investing…" : "Invest"}
                 </Button>
               </article>
             ))}
@@ -327,7 +338,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       });
                     }}
                   >
-                    Buy shares
+                    {busy("invest", company.id) ? "Buying…" : "Buy shares"}
                   </Button>
                 </article>
               ))}
@@ -373,7 +384,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       disabled={mutation.isPending}
                       onClick={() => mutation.mutate({ kind: "claimFixed", id: investment.id })}
                     >
-                      Claim matured funds
+                      {busy("claimFixed", investment.id) ? "Claiming…" : "Claim matured funds"}
                     </Button>
                   ) : cancelConfirmId === investment.id ? (
                     <div className="phone-finance-confirm">
@@ -401,7 +412,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                             });
                           }}
                         >
-                          Yes, cancel
+                          {busy("cancelFixed", investment.id) ? "Cancelling…" : "Yes, cancel"}
                         </Button>
                       </div>
                     </div>
