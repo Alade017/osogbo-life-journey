@@ -26,12 +26,20 @@ const SUIT_MARKS: Record<Suit, string> = {
 };
 const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
-function VariantCard({ card, label, selected = false, onClick, compact = false }: {
+function VariantCard({
+  card,
+  label,
+  selected = false,
+  onClick,
+  compact = false,
+  disabled = false,
+}: {
   card: Card;
   label: string;
   selected?: boolean;
   onClick?: () => void;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   if (!card.faceUp) {
     return (
@@ -259,7 +267,6 @@ export function FreeCellGame() {
       </div>
       <div className="sol-freecell-tableau" role="group" aria-label="FreeCell eight-column tableau">
         {state.tableau.map((pile, column) => {
-          const top = pile[pile.length - 1];
           return (
             <div className="sol-freecell-column" key={column} role="group" aria-label={`FreeCell column ${column + 1}`}>
               {pile.length === 0 ? (
