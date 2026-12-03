@@ -139,7 +139,7 @@ describe("draughts", () => {
 });
 
 describe("whot", () => {
-  it("deals five cards each from a 61-card deck", () => {
+  it("deals six cards each from the 54-card deck", () => {
     const deck = buildWhotDeck(seeded(1));
     expect(deck).toHaveLength(54);
     const state = newWhot(3, seeded(1));
