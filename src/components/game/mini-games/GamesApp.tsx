@@ -237,7 +237,7 @@ const GAME_RULES: Partial<Record<GameId, readonly string[]>> = {
   ],
   ludo: [
     "Roll two dice. A six brings a token out of your yard onto your start tile.",
-    "Use each die on one token, in either order. You need an exact roll to finish a token.",
+    "Use both dice in either order. You may move one token with both dice or split the dice across two tokens. You need an exact roll to finish a token.",
     "A double six earns a bonus roll after both dice are used. A single six does not.",
     "Capture an opponent on an unsafe tile to send that token back to its yard. Start and star tiles are safe; blockades are not used.",
     "In a two-player match, each player controls two opposite colours. Three- and four-player matches use one colour per player.",
