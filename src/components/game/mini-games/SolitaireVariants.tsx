@@ -129,7 +129,7 @@ export function SpiderGame() {
       <VariantToolbar
         title="Spider Solitaire · 1 suit"
         moves={state.moves}
-        status={won ? "Eight complete runs — you won!" : `${state.completedRuns}/8 runs · ${state.stock.length} cards to deal`}
+        status={won ? `Eight complete runs — you won! · Moves ${state.moves}` : `${state.completedRuns}/8 runs · ${state.stock.length} cards to deal · Moves ${state.moves}`}
         onUndo={undo}
         onNewGame={newGame}
         canUndo={history.length > 0}
@@ -218,7 +218,7 @@ export function FreeCellGame() {
       <VariantToolbar
         title="FreeCell Solitaire"
         moves={state.moves}
-        status={won ? "All four foundations complete — you won!" : "Use the four free cells to organise your moves."}
+        status={won ? `All four foundations complete — you won! · Moves ${state.moves}` : `Use the four free cells to organise your moves. · Moves ${state.moves}`}
         onUndo={undo}
         onNewGame={newGame}
         canUndo={history.length > 0}
