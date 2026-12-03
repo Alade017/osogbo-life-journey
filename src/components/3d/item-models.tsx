@@ -2,8 +2,15 @@ import type { ComponentType, ReactNode } from "react";
 import { Vector2 } from "three";
 import { BackpackModel, ShoesWorn, TrousersWorn } from "./world-item-models";
 import { FOOD_MODELS } from "./food-models";
-import { ProceduralHeadwear } from "./ProceduralHeadwear";
-import { BeadedNecklaceWorn, HandbagWorn, SunglassesWorn, WristwatchWorn } from "./worn-accessories";
+import { ProceduralHeadwear, type HeadwearStyle } from "./ProceduralHeadwear";
+import {
+  BangleWorn,
+  BeadedBraceletWorn,
+  BeadedNecklaceWorn,
+  HandbagWorn,
+  SunglassesWorn,
+  WristwatchWorn,
+} from "./worn-accessories";
 
 const pbr = (color: string, roughness = 0.7) => (
   <meshStandardMaterial color={color} roughness={roughness} />
@@ -213,7 +220,7 @@ function Carried({ children }: { children: ReactNode }) {
 }
 
 /** Headwear preview: the procedural hat, scaled and centred on the preview stage. */
-function HeadwearPreview({ style }: { style: 1 | 2 | 3 }) {
+function HeadwearPreview({ style }: { style: Exclude<HeadwearStyle, 0> }) {
   return (
     <group position={[0, 0.5 - 0.155 * 4.5, 0]} scale={4.5}>
       <ProceduralHeadwear style={style} color="#2b2b2b" />
@@ -318,6 +325,11 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   beaded_necklace: () => <Carried><BeadedNecklaceWorn /></Carried>,
   handbag: () => <Carried><HandbagWorn /></Carried>,
   wristwatch: () => <Carried><WristwatchWorn /></Carried>,
+  beanie: () => <HeadwearPreview style={4} />,
+  bucket_hat: () => <HeadwearPreview style={5} />,
+  beret: () => <HeadwearPreview style={6} />,
+  bangle: () => <Carried><BangleWorn /></Carried>,
+  beaded_bracelet: () => <Carried><BeadedBraceletWorn /></Carried>,
   charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
   cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
   adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,

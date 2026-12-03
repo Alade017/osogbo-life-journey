@@ -231,11 +231,13 @@ export function WorldCharacter({
   const AccessoryModel = wornAccessory?.item?.slug
     ? WORN_ITEM_MODELS[wornAccessory.item.slug]
     : undefined;
-  // Accessories carried on a bone, such as sunglasses or a handbag.
-  const attachment = wornAccessory?.item?.slug ? WORN_ATTACHMENTS[wornAccessory.item.slug] : undefined;
-  const carried = attachment
-    ? { bone: attachment.bone, offset: attachment.offset, node: attachment.node() }
-    : null;
+  // Accessories carried on a bone (face, neck, wrist, or a carried bag), one per slot.
+  const carried = equipment.flatMap((entry) => {
+    const attachment = entry.item?.slug ? WORN_ATTACHMENTS[entry.item.slug] : undefined;
+    return attachment
+      ? [{ key: entry.slot, bone: attachment.bone, offset: attachment.offset, node: attachment.node() }]
+      : [];
+  });
   return (
     <group ref={root} name={`character:${name}`} rotation={[0, initialYaw.current, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} renderOrder={-1}>
@@ -268,7 +270,7 @@ export function WorldCharacter({
             walkCadence={cadence}
             held={held}
             backAccessory={AccessoryModel ? <AccessoryModel h={1} /> : null}
-            wornAccessory={carried}
+            wornAccessories={carried}
             appearance={safe}
             gender={gender}
           />

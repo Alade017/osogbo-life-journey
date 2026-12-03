@@ -82,7 +82,7 @@ export function CharacterBody({
   walkCadence,
   held = null,
   backAccessory = null,
-  wornAccessory = null,
+  wornAccessories = [],
   appearance = {},
   gender = "nonbinary",
   outfit,
@@ -96,8 +96,8 @@ export function CharacterBody({
   walkCadence?: { readonly current: number };
   held?: ReactNode;
   backAccessory?: ReactNode;
-  /** A worn accessory carried on a bone, such as sunglasses on the head or a handbag in the hand. */
-  wornAccessory?: { bone: string; offset: readonly [number, number, number]; node: ReactNode } | null;
+  /** Accessories carried on a bone, such as sunglasses on the face or a handbag in the hand. */
+  wornAccessories?: readonly { key: string; bone: string; offset: readonly [number, number, number]; node: ReactNode }[];
   appearance?: Appearance;
   gender?: string;
   outfit?: WornOutfit;
@@ -211,19 +211,19 @@ export function CharacterBody({
         ? createPortal(
             <group scale={[0.7, 1, 0.82]}>
               <ProceduralHeadwear
-                style={safe.headwear as 1 | 2 | 3}
+                style={safe.headwear as 1 | 2 | 3 | 4 | 5 | 6}
                 color={HAIR_COLORS[safe.hairColor] ?? HAIR_COLORS[0]!}
               />
             </group>,
             head,
           )
         : null}
-      {wornAccessory && rig.byName.get(wornAccessory.bone)
-        ? createPortal(
-            <group position={wornAccessory.offset}>{wornAccessory.node}</group>,
-            rig.byName.get(wornAccessory.bone)!,
-          )
-        : null}
+      {wornAccessories.map((accessory) => {
+        const bone = rig.byName.get(accessory.bone);
+        return bone
+          ? createPortal(<group key={accessory.key} position={accessory.offset}>{accessory.node}</group>, bone)
+          : null;
+      })}
       {backAccessory && upperSpine
         ? createPortal(
             // Existing accessory meshes use absolute body-height coordinates.

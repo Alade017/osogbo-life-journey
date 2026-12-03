@@ -44,6 +44,31 @@ export function WristwatchWorn() {
   );
 }
 
+export function BangleWorn() {
+  return (
+    <mesh rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[0.027, 0.006, 10, 24]} />
+      <meshStandardMaterial color="#c9a14a" roughness={0.3} metalness={0.8} />
+    </mesh>
+  );
+}
+
+export function BeadedBraceletWorn() {
+  return (
+    <group>
+      {Array.from({ length: 10 }, (_, i) => {
+        const angle = (i * 2 * Math.PI) / 10;
+        return (
+          <mesh key={i} position={[Math.sin(angle) * 0.028, 0, Math.cos(angle) * 0.028]}>
+            <sphereGeometry args={[0.0075, 8, 6]} />
+            <meshStandardMaterial color={beadColours[i % beadColours.length]!} roughness={0.5} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 export function HandbagWorn() {
   return (
     <group>
@@ -87,6 +112,8 @@ export type WornAttachment = { bone: string; offset: readonly [number, number, n
 export const WORN_ATTACHMENTS: Partial<Record<string, WornAttachment>> = {
   sunglasses: { bone: BONE.head, offset: [0, 0.06, 0.05], node: () => <SunglassesWorn /> },
   wristwatch: { bone: BONE.lHand, offset: [0, 0.03, 0], node: () => <WristwatchWorn /> },
+  bangle: { bone: BONE.lHand, offset: [0, 0.03, 0], node: () => <BangleWorn /> },
+  beaded_bracelet: { bone: BONE.lHand, offset: [0, 0.03, 0], node: () => <BeadedBraceletWorn /> },
   handbag: { bone: BONE.lHand, offset: [0, -0.02, 0.02], node: () => <HandbagWorn /> },
   beaded_necklace: { bone: BONE.neck, offset: [0, 0.025, 0], node: () => <BeadedNecklaceWorn /> },
 };

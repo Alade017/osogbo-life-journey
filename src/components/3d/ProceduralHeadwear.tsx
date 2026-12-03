@@ -1,4 +1,5 @@
-type HeadwearStyle = 0 | 1 | 2 | 3;
+/** 1 Gele, 2 Fila, 3 Cap, 4 Beanie, 5 Bucket hat, 6 Beret. 0 renders nothing. */
+export type HeadwearStyle = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Lightweight procedural Yoruba and everyday headwear.
@@ -61,7 +62,7 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <meshStandardMaterial color={trim} roughness={0.8} />
           </mesh>
         </group>
-      ) : (
+      ) : style === 3 ? (
         <group name="everyday-cap" rotation={[-0.035, 0, 0]}>
           <mesh position={[0, 0.034, -0.004]} scale={[1, 0.72, 0.96]} castShadow>
             <sphereGeometry args={[0.098, 20, 12]} />
@@ -81,7 +82,47 @@ export function ProceduralHeadwear({ style, color }: { style: HeadwearStyle; col
             <meshStandardMaterial color={trim} roughness={0.85} />
           </mesh>
         </group>
-      )}
+      ) : style === 4 ? (
+        <group name="beanie">
+          {/* Knitted dome that follows the scalp, with a ribbed band at the brow. */}
+          <mesh position={[0, 0.022, -0.004]} scale={[1.02, 0.74, 1.0]} castShadow>
+            <sphereGeometry args={[0.102, 20, 12]} />
+            <meshStandardMaterial color={color} roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 0.006, -0.006]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <torusGeometry args={[0.1, 0.013, 8, 26]} />
+            <meshStandardMaterial color={trim} roughness={0.95} />
+          </mesh>
+        </group>
+      ) : style === 5 ? (
+        <group name="bucket-hat">
+          {/* Soft crown with a wide, flat brim that sits level around the head. */}
+          <mesh position={[0, 0.04, -0.004]} castShadow>
+            <cylinderGeometry args={[0.108, 0.116, 0.072, 24]} />
+            <meshStandardMaterial color={color} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.005, -0.004]} castShadow>
+            <cylinderGeometry args={[0.165, 0.165, 0.012, 28]} />
+            <meshStandardMaterial color={color} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.012, -0.004]}>
+            <cylinderGeometry args={[0.118, 0.118, 0.014, 24]} />
+            <meshStandardMaterial color={trim} roughness={0.85} />
+          </mesh>
+        </group>
+      ) : style === 6 ? (
+        <group name="beret" rotation={[0.02, 0, 0.1]}>
+          {/* Flattened, slightly tilted disc with a small stalk on top. */}
+          <mesh position={[0.012, 0.05, -0.008]} scale={[1.16, 0.34, 1.06]} castShadow>
+            <sphereGeometry args={[0.1, 22, 12]} />
+            <meshStandardMaterial color={color} roughness={0.9} />
+          </mesh>
+          <mesh position={[0.02, 0.08, -0.01]} castShadow>
+            <cylinderGeometry args={[0.006, 0.006, 0.014, 8]} />
+            <meshStandardMaterial color={trim} roughness={0.8} />
+          </mesh>
+        </group>
+      ) : null}
     </group>
   );
 }

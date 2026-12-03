@@ -49,9 +49,10 @@ describe("equipment model", () => {
     ]);
     window.removeEventListener(EQUIPMENT_REFRESH_EVENT, listener);
   });
-  it("supports the five defined slots", () => {
-    expect(EQUIPMENT_SLOTS).toEqual(["head", "top", "bottom", "shoes", "accessory"]);
+  it("supports the eight defined slots", () => {
+    expect(EQUIPMENT_SLOTS).toEqual(["head", "face", "neck", "top", "bottom", "shoes", "wrist", "accessory"]);
     expect(isEquipmentSlot("top")).toBe(true);
+    expect(isEquipmentSlot("wrist")).toBe(true);
     expect(isEquipmentSlot("food")).toBe(false);
   });
 
