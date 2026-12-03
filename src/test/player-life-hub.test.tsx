@@ -82,8 +82,8 @@ vi.mock("@/lib/game", () => ({
     myJobs: () => ({ queryKey: ["myJobs"] }),
   },
 }));
-vi.mock("@/components/game/CharacterWardrobePanel", () => ({
-  CharacterWardrobePanel: () => (
+vi.mock("@/components/game/CharacterViewPanel", () => ({
+  CharacterViewPanel: () => (
     <div data-testid="character-wardrobe">Character wardrobe editor</div>
   ),
 }));
