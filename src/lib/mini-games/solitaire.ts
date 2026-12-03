@@ -161,7 +161,3 @@ export function hasWonSolitaire(state: SolitaireState): boolean {
   return SUITS.every((suit) => state.foundations[suit].length === 13);
 }
 
-export function solitaireScore(state: SolitaireState): number {
-  return SUITS.reduce((total, suit) => total + state.foundations[suit].length, 0) * 10 +
-    state.tableau.reduce((total, pile) => total + pile.filter((card) => card.faceUp).length, 0);
-}
