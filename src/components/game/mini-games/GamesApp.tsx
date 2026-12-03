@@ -79,7 +79,7 @@ const GAMES: { id: GameId; name: string; icon: LucideIcon; blurb: string }[] = [
     id: "solitaire",
     name: "Solitaire",
     icon: Layers,
-    blurb: "Sort all 52 cards into four suit foundations.",
+    blurb: "Choose Klondike, Spider or FreeCell. Three classic card games in one place.",
   },
 ];
 
