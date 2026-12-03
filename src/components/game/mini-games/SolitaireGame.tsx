@@ -6,7 +6,6 @@ import {
   drawSolitaireCard,
   hasWonSolitaire,
   moveSolitaireCard,
-  solitaireScore,
   type Card,
   type SolitaireSource,
   type Suit,
@@ -122,7 +121,7 @@ export function SolitaireGame() {
       <div className="sol-toolbar">
         <div>
           <strong>Klondike Solitaire</strong>
-          <span>{won ? "You cleared all four foundations!" : `Moves ${state.moves} · Score ${solitaireScore(state)}`}</span>
+          <span>{won ? "You cleared all four foundations!" : `Moves ${state.moves}`}</span>
         </div>
         <div className="sol-actions">
           <Button variant="outline" size="sm" onClick={undo} disabled={history.length === 0}>Undo</Button>
