@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Store, ShoppingBag, Sparkles, Check, Package, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
@@ -111,6 +111,21 @@ function MarketAppContent({ characterId }: { characterId: string }) {
     queryFn: getMyStallStock,
     retry: false,
   });
+  const stallListing = useQuery({
+    queryKey: ["marketStallListing"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("game_properties")
+        .select("rent_price")
+        .eq("slug", "oja-oba-market-stall")
+        .eq("property_type", "market_stall")
+        .eq("is_active", true)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.rent_price ?? null;
+    },
+  });
+  const weeklyRentPrice = stallListing.data ?? null;
   const npcStalls = useQuery({
     queryKey: ["npcMarketStalls"],
     queryFn: async () => {
@@ -140,6 +155,12 @@ function MarketAppContent({ characterId }: { characterId: string }) {
   const stallOpen = openDraft ?? stallQuery.data?.is_open ?? false;
   const savedOpen = activeLease && !!stallQuery.data?.is_open;
   const stockManagement = useStallStockManagement(characterId);
+  const wasStockBusy = useRef(false);
+  useEffect(() => {
+    // When a stock save finishes, drop the local edits so the list shows the saved values.
+    if (wasStockBusy.current && !stockManagement.busy) setQuantities({});
+    wasStockBusy.current = stockManagement.busy;
+  }, [stockManagement.busy]);
 
   const invalidateStallState = async () => {
     await Promise.all([
@@ -286,11 +307,17 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                   )}
                   {rentQuery.data === null && !rentQuery.isPending && !rentQuery.isError && (
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold">First week: {formatNaira(2000)}</p>
+                      <p className="text-xs font-semibold">
+                        {weeklyRentPrice
+                          ? `First week: ${formatNaira(weeklyRentPrice)}`
+                          : stallListing.isPending
+                            ? "Checking the stall price…"
+                            : "This stall is not available to rent right now."}
+                      </p>
                       <button
                         type="button"
                         className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                        disabled={rentMutation.isPending || !character}
+                        disabled={rentMutation.isPending || !character || !weeklyRentPrice}
                         onClick={() => rentMutation.mutate()}
                       >
                         {rentMutation.isPending ? "Renting…" : "Rent a stall"}
@@ -393,7 +420,10 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                       <h4 className="text-lg font-black mt-1">
                         {stallName.trim() || `${character?.name ?? "Your"}'s Market Stall`}
                       </h4>
-                      <p className="text-xs opacity-90 mt-0.5">{selectedCategory}</p>
+                      <p className="text-xs opacity-90 mt-0.5">
+                        {STALL_CATEGORY_OPTIONS.find((cat) => cat.id === selectedCategory)?.label ??
+                          selectedCategory}
+                      </p>
                       <div className="mt-3 pt-2 border-t border-white/20 flex justify-between text-xs font-medium">
                         <span>Stall preview</span>
                         <span>{stallOpen ? "Open to visitors" : "Closed"}</span>
@@ -522,12 +552,14 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                           {rentQuery.isSuccess && rentQuery.data === null && (
                             <button
                               type="button"
-                              disabled={rentMutation.isPending}
+                              disabled={rentMutation.isPending || !weeklyRentPrice}
                               onClick={() => rentMutation.mutate()}
                             >
                               {rentMutation.isPending
                                 ? "Renting…"
-                                : `Rent stall · ${formatNaira(2000)}`}
+                                : weeklyRentPrice
+                                  ? `Rent stall · ${formatNaira(weeklyRentPrice)}`
+                                  : "Rent unavailable"}
                             </button>
                           )}
                           {rentQuery.isSuccess &&
@@ -560,6 +592,12 @@ function MarketAppContent({ characterId }: { characterId: string }) {
             )}
 
             {tab === "stalls" && <StallManagerPanel />}
+            {tab === "manage" && !activeLease && (
+              <p role="status" className="phone-card p-3 text-xs text-muted-foreground">
+                Rent your Oja-Oba stall in My Stall first. Stock can only be managed while your
+                lease is current.
+              </p>
+            )}
             {tab === "manage" && (
               <>
                 {(stockManagement.pending || stockManagement.storageError) && (
@@ -665,7 +703,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                 })
                               }
                             >
-                              Save price
+                              {stockManagement.busy ? "Saving…" : "Save price"}
                             </button>
                             <button
                               type="button"
@@ -679,7 +717,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                 })
                               }
                             >
-                              Set quantity
+                              {stockManagement.busy ? "Saving…" : "Set quantity"}
                             </button>
                             <button
                               type="button"
@@ -689,7 +727,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                 stockManagement.submit({ action: "remove", itemId: item.id })
                               }
                             >
-                              Remove
+                              {stockManagement.busy ? "Saving…" : "Remove"}
                             </button>
                           </div>
                         </div>
@@ -753,7 +791,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                   })
                                 }
                               >
-                                Put on stall
+                                {stockManagement.busy ? "Saving…" : "Put on stall"}
                               </button>
                             </div>
                           </div>
@@ -807,7 +845,7 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <strong className="text-sm font-bold truncate">{npc.name}</strong>
-                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.2 rounded font-bold">
+                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold capitalize">
                               {npc.status}
                             </span>
                           </div>
