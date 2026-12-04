@@ -47,3 +47,7 @@ The existing social NPC conversation dialog now uses a small responsive sheet an
 ## NPC-12 — Generated NPC relationships
 
 Pure local relationship transitions support personality, interests, friendship, trust, familiarity, respect, conflict and bounded conversation memories. Caller supplies proximity and availability; a five-game-minute cooldown limits repeat gains. Invitations are conversational only, not scheduled events. No romance or family simulation, persistence, live UI hookup or server RPC is added. Existing authored NPC relationships remain authoritative and unchanged. Values and thresholds are provisional. Tests are authored but not executed.
+
+## NPC-13 — Local economy foundation
+
+Generated NPCs receive deterministic local budgets derived from existing fictional game-value assumptions. A pure chronological transaction reducer validates completed-work income, expenses and savings transfers, protects essential funds from discretionary spending, and rejects stale or duplicate same-minute events. Purchase selection uses supplied available offers. Event IDs must remain stable at their original minute; this is not a durable ledger or security boundary. Actual employment completion, recurring rent, fare quotes, venue purchases, stock, persistence and population scheduler wiring remain pending. No player funds, catalog stock, property records, RPCs or backend are changed. Tests are authored but not executed.
