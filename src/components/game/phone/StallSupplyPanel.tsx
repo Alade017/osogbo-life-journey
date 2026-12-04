@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { formatNaira, q, rpc } from "@/lib/game";
 import { STALL_CATEGORY_OPTIONS, type StallCategory } from "@/lib/market-stall-service";
 import { TRAVEL_MODES, TRAVEL_MODE_DETAILS, type TravelMode } from "@/lib/transport-service";
@@ -8,23 +9,18 @@ import { getMyStallOverview } from "@/lib/stall-supply-service";
 import {
   BULK_MAXIMUM,
   BULK_MINIMUM,
-  INDIVIDUAL_MAXIMUM,
   buyStallSupply,
-  getMyMarketStock,
   listStallSuppliers,
   stallSupplyErrorMessage,
   supplyTotal,
-  type SupplyMode,
   type StallSupplier,
   type SupplierGood,
 } from "@/lib/stall-supply-service";
 
 // Quantity is kept as typed text so a cleared field stays empty instead of turning into 0.
-type Choice = { mode: SupplyMode; quantity: string };
-
 const suppliersKey = ["stallSuppliers"] as const;
-const marketStockKey = ["marketStock"] as const;
 const overviewKey = ["stallOverview"] as const;
+const marketStockKey = ["marketStock"] as const;
 
 /** The player's depots for their stall category. Falls back to every depot when none sells that category. */
 async function loadDepots(category: StallCategory | null) {
@@ -34,18 +30,9 @@ async function loadDepots(category: StallCategory | null) {
   return { depots: await listStallSuppliers(null), matched: false };
 }
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
-
-function rangeFor(mode: SupplyMode) {
-  return mode === "bulk"
-    ? { min: BULK_MINIMUM, max: BULK_MAXIMUM }
-    : { min: 1, max: INDIVIDUAL_MAXIMUM };
-}
-
 export function StallSupplyPanel() {
   const client = useQueryClient();
-  const [choices, setChoices] = useState<Record<string, Choice>>({});
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [travelMode, setTravelMode] = useState<TravelMode>("danfo");
   const overview = useQuery({
     queryKey: overviewKey,
@@ -73,52 +60,41 @@ export function StallSupplyPanel() {
     },
     onError: (error: Error) => toast.error(error.message || "You could not travel there."),
   });
-  const market = useQuery({
-    queryKey: marketStockKey,
-    queryFn: getMyMarketStock,
-    refetchInterval: 30_000,
-    retry: false,
-  });
 
   const buy = useMutation({
     mutationFn: buyStallSupply,
     onSuccess: async (receipt) => {
       toast.success(
-        receipt.mode === "bulk"
-          ? `Bulk order for ${receipt.quantity} × ${receipt.item} is on the van. It arrives in a few hours.`
-          : `Bought ${receipt.quantity} × ${receipt.item}. It is in your inventory.`,
+        `Bulk order for ${receipt.quantity} × ${receipt.item} is on the van. It arrives in a few hours and shows under Manage stock.`,
       );
       await Promise.all([
         client.invalidateQueries({ queryKey: suppliersKey }),
         client.invalidateQueries({ queryKey: marketStockKey }),
         client.invalidateQueries({ queryKey: q.wallet().queryKey }),
-        client.invalidateQueries({ queryKey: q.inventory().queryKey }),
       ]);
     },
     onError: (error: Error) => toast.error(stallSupplyErrorMessage(error)),
   });
-
-  const choiceFor = (supplier: StallSupplier, good: SupplierGood): Choice =>
-    choices[`${supplier.id}:${good.itemId}`] ?? { mode: "individual", quantity: "1" };
-
-  const setChoice = (key: string, next: Partial<Choice>, current: Choice) =>
-    setChoices((prev) => ({ ...prev, [key]: { ...current, ...next } }));
 
   if (suppliers.isPending) return <p role="status">Loading depots…</p>;
   if (suppliers.isError)
     return (
       <div role="alert" className="phone-card space-y-2 p-3">
         <p>Depots could not load.</p>
-        <button type="button" onClick={() => void suppliers.refetch()}>
-          Retry suppliers
-        </button>
+        <Button size="sm" variant="outline" onClick={() => void suppliers.refetch()}>
+          Retry depots
+        </Button>
       </div>
     );
 
   return (
     <section aria-label="Stock suppliers" className="space-y-3">
-      <div>
-        <h3>Buy stock from depots</h3>
+      <div className="space-y-1">
+        <h3 className="text-sm font-bold">Order bulk stock from a depot</h3>
+        <p className="text-xs text-muted-foreground">
+          Depots sell in bulk only: {BULK_MINIMUM} to {BULK_MAXIMUM} pieces per order, with a 5%
+          delivery fee. The van arrives in 3 to 5 hours. Delivered stock appears under Manage stock.
+        </p>
         <p className="text-xs text-muted-foreground">
           {suppliers.data.matched === true && stallLabel && `Depots that sell ${stallLabel}.`}
           {suppliers.data.matched === false &&
@@ -144,137 +120,102 @@ export function StallSupplyPanel() {
       {suppliers.data.depots.length === 0 && <p>No depots are trading right now.</p>}
 
       {suppliers.data.depots.map((supplier) => (
-        <div key={supplier.id} className="phone-card space-y-2 p-3">
-          <p>
-            <strong>{supplier.name}</strong>
-            <span>
-              {" "}
-              · {supplier.isOpen ? "Open" : "Closed"} ·{" "}
-              {supplier.atLocation ? "You are here" : "Travel here to buy"}
-            </span>
-          </p>
-          {!supplier.atLocation && (
-            <button
-              type="button"
-              disabled={travel.isPending}
-              onClick={() => travel.mutate({ locationId: supplier.locationId, mode: travelMode })}
-            >
-              {travel.isPending ? "Travelling…" : `Travel to ${supplier.name}`}
-            </button>
-          )}
-          {supplier.goods.map((good) => {
-            const key = `${supplier.id}:${good.itemId}`;
-            const choice = choiceFor(supplier, good);
-            const range = rangeFor(choice.mode);
-            const unit = choice.mode === "bulk" ? good.bulkPrice : good.retailPrice;
-            const quantity = Number(choice.quantity);
-            const priced = supplyTotal(choice.mode, unit, quantity);
-            const valid =
-              /^[1-9]\d*$/.test(choice.quantity) &&
-              quantity >= range.min &&
-              quantity <= Math.min(range.max, good.stock) &&
-              (choice.mode === "bulk" || good.stackable || quantity === 1);
-            const canBuy = supplier.isOpen && supplier.atLocation && valid && !buy.isPending;
-
-            return (
-              <div key={key} className="space-y-1">
-                <p>
-                  {good.name} · retail {formatNaira(good.retailPrice)} · bulk{" "}
-                  {formatNaira(good.bulkPrice)} · {good.stock} in stock
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label>
-                    Mode{" "}
-                    <select
-                      aria-label={`Buying mode for ${good.name}`}
-                      value={choice.mode}
-                      onChange={(event) => {
-                        const mode = event.target.value as SupplyMode;
-                        setChoice(key, { mode, quantity: String(rangeFor(mode).min) }, choice);
-                      }}
-                    >
-                      <option value="individual">Individual</option>
-                      <option value="bulk">Bulk (30+)</option>
-                    </select>
-                  </label>{" "}
-                  <label>
-                    Quantity{" "}
-                    <input
-                      aria-label={`Quantity of ${good.name}`}
-                      type="number"
-                      min={range.min}
-                      max={Math.min(range.max, good.stock)}
-                      inputMode="numeric"
-                      value={choice.quantity}
-                      onChange={(event) =>
-                        setChoice(
-                          key,
-                          {
-                            // Digits only, and no leading zeros, so "0100" can never appear.
-                            quantity: event.target.value.replace(/\D/g, "").replace(/^0+/, ""),
-                          },
-                          choice,
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-                {choice.mode === "bulk" && (
-                  <p>
-                    Bulk orders start at {BULK_MINIMUM} pieces. A 5% delivery fee applies, and the
-                    van arrives in 3 to 5 hours.
-                  </p>
-                )}
-                <p>
-                  Total {formatNaira(priced.total)}
-                  {priced.fee > 0 && ` (includes ${formatNaira(priced.fee)} delivery)`}
-                </p>
-                <button
-                  type="button"
-                  disabled={!canBuy}
-                  onClick={() =>
-                    buy.mutate({
-                      supplierId: supplier.id,
-                      itemId: good.itemId,
-                      mode: choice.mode,
-                      quantity,
-                    })
-                  }
-                >
-                  {buy.isPending
-                    ? "Buying…"
-                    : choice.mode === "bulk"
-                      ? "Buy in bulk"
-                      : "Buy individually"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <DepotCard
+          key={supplier.id}
+          supplier={supplier}
+          quantities={quantities}
+          setQuantity={(key, value) => setQuantities((prev) => ({ ...prev, [key]: value }))}
+          onTravel={() => travel.mutate({ locationId: supplier.locationId, mode: travelMode })}
+          travelPending={travel.isPending}
+          onOrder={(good, quantity) =>
+            buy.mutate({ supplierId: supplier.id, itemId: good.itemId, quantity })
+          }
+          orderPending={buy.isPending}
+        />
       ))}
-
-      <div className="phone-card space-y-2 p-3">
-        <h4>Market stock</h4>
-        {market.isPending && <p role="status">Loading market stock…</p>}
-        {market.isError && (
-          <button type="button" onClick={() => void market.refetch()}>
-            Retry market stock
-          </button>
-        )}
-        {market.data && market.data.stock.length === 0 && market.data.inTransit.length === 0 && (
-          <p>No bulk stock yet. Bulk orders appear here when the van delivers them.</p>
-        )}
-        {market.data?.stock.map((line) => (
-          <p key={line.itemId}>
-            {line.name} · {line.quantity} pieces
-          </p>
-        ))}
-        {market.data?.inTransit.map((order) => (
-          <p key={order.orderId}>
-            On the van: {order.quantity} × {order.name}, arriving about {time(order.arriveAt)}
-          </p>
-        ))}
-      </div>
     </section>
+  );
+}
+
+function DepotCard({
+  supplier,
+  quantities,
+  setQuantity,
+  onTravel,
+  travelPending,
+  onOrder,
+  orderPending,
+}: {
+  supplier: StallSupplier;
+  quantities: Record<string, string>;
+  setQuantity: (key: string, value: string) => void;
+  onTravel: () => void;
+  travelPending: boolean;
+  onOrder: (good: SupplierGood, quantity: number) => void;
+  orderPending: boolean;
+}) {
+  return (
+    <article className="phone-card space-y-3 p-3">
+      <div>
+        <strong className="text-sm">{supplier.name}</strong>
+        <p className="text-xs text-muted-foreground">
+          {supplier.isOpen ? "Open" : "Closed"} ·{" "}
+          {supplier.atLocation ? "You are here" : "Travel here to order"}
+        </p>
+      </div>
+      {!supplier.atLocation && (
+        <Button size="sm" variant="outline" disabled={travelPending} onClick={onTravel}>
+          {travelPending ? "Travelling…" : `Travel to ${supplier.name}`}
+        </Button>
+      )}
+      {supplier.goods.map((good) => {
+        const key = `${supplier.id}:${good.itemId}`;
+        const text = quantities[key] ?? String(BULK_MINIMUM);
+        const quantity = Number(text);
+        const priced = supplyTotal(good.bulkPrice, quantity);
+        const valid =
+          /^[1-9]\d*$/.test(text) &&
+          quantity >= BULK_MINIMUM &&
+          quantity <= Math.min(BULK_MAXIMUM, good.stock);
+        const canOrder = supplier.isOpen && supplier.atLocation && valid && !orderPending;
+
+        return (
+          <div key={key} className="space-y-2 rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <strong className="text-sm">{good.name}</strong>
+                <p className="text-xs text-muted-foreground">
+                  {formatNaira(good.bulkPrice)} a piece · {good.stock} left at this depot
+                </p>
+              </div>
+            </div>
+            <label className="block text-xs font-semibold">
+              Pieces to order ({BULK_MINIMUM} to {BULK_MAXIMUM})
+              <input
+                aria-label={`Pieces of ${good.name} to order`}
+                type="text"
+                inputMode="numeric"
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                value={text}
+                onChange={(event) =>
+                  setQuantity(
+                    key,
+                    // Digits only, and no leading zeros, so "0100" can never appear.
+                    event.target.value.replace(/\D/g, "").replace(/^0+/, ""),
+                  )
+                }
+              />
+            </label>
+            <p className="text-xs">
+              Total {formatNaira(priced.total)}
+              {priced.fee > 0 && ` (includes ${formatNaira(priced.fee)} delivery fee)`}
+            </p>
+            <Button size="sm" disabled={!canOrder} onClick={() => onOrder(good, quantity)}>
+              {orderPending ? "Ordering…" : "Order bulk stock"}
+            </Button>
+          </div>
+        );
+      })}
+    </article>
   );
 }

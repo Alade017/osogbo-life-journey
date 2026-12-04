@@ -53,6 +53,7 @@ export function useStallStockManagement(characterId: string) {
         ),
         client.invalidateQueries({ queryKey: q.inventory().queryKey }, { throwOnError: true }),
         client.invalidateQueries({ queryKey: ["publicStallStock"] }, { throwOnError: true }),
+        client.invalidateQueries({ queryKey: ["marketStock"] }, { throwOnError: true }),
       ]);
       localStorage.removeItem(key);
       setSaved({ pending: null, storageError: false });

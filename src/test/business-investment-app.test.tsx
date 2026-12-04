@@ -185,11 +185,10 @@ describe("business and investment interface", () => {
     });
     mount("company");
     fireEvent.click(await screen.findByRole("tab", { name: "Companies" }));
-    expect(screen.getByText(/Household provisions: 0 in stock/)).toBeInTheDocument();
-    expect(screen.getByText(/Out of stock/)).toBeInTheDocument();
-    expect(screen.getByText("Costs ₦315 a unit to stock")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Auto-restock is on · Turn off" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Restock from your wallet" }));
+    expect(screen.getByText(/0 in stock · costs ₦315 a unit/)).toBeInTheDocument();
+    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Auto-restock for Grocer" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Restock" }));
     await waitFor(() => expect(mock.action).toHaveBeenCalledTimes(1));
     expect(mock.action.mock.calls[0]![0]).toMatchObject({
       kind: "restock",
