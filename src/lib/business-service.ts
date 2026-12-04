@@ -8,6 +8,8 @@ const service = z.object({
   defaultPrice: money,
   minPrice: money,
   maxPrice: money,
+  unitCost: money,
+  visitorsPerDay: money,
 });
 const tier = z.number().int().min(1).max(3);
 const business = z.object({
@@ -43,6 +45,7 @@ const settlement = z.object({
   dividends: money,
   ownerNet: money,
   visitSales: money,
+  stockCost: money,
 });
 const ownedCompany = z.object({
   id: z.string(),
@@ -60,6 +63,8 @@ const ownedCompany = z.object({
   weeklyRent: money,
   staffDailyWage: money,
   visitSalesPending: money,
+  stock: z.record(z.string(), money),
+  autoRestock: z.boolean(),
   recentSettlements: z.array(settlement),
 });
 const product = z.object({
@@ -113,7 +118,9 @@ export type BusinessCommand =
   | { kind: "claimBusiness" | "claimFixed"; id: string }
   | { kind: "hire" | "dismiss"; id: string }
   | { kind: "visit"; id: string; serviceId: string; requestId: string }
-  | { kind: "cancelFixed"; id: string; requestId: string };
+  | { kind: "cancelFixed"; id: string; requestId: string }
+  | { kind: "restock"; id: string; serviceId: string; units: number; requestId: string }
+  | { kind: "autoRestock"; id: string; enabled: boolean };
 
 export async function getBusinessOverview() {
   const { data, error } = await supabase.rpc("get_business_and_investment_market");
@@ -178,6 +185,18 @@ export async function executeBusinessCommand(command: BusinessCommand) {
         return supabase.rpc("cancel_fixed_term_investment", {
           p_investment_id: command.id,
           p_request_id: command.requestId,
+        });
+      case "restock":
+        return supabase.rpc("restock_player_company", {
+          p_company_id: command.id,
+          p_service_id: command.serviceId,
+          p_units: command.units,
+          p_request_id: command.requestId,
+        });
+      case "autoRestock":
+        return supabase.rpc("set_company_auto_restock", {
+          p_company_id: command.id,
+          p_enabled: command.enabled,
         });
     }
   })();

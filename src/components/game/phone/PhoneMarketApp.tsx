@@ -18,8 +18,11 @@ import {
   STALL_CATEGORY_OPTIONS,
   type StallCategory,
 } from "@/lib/market-stall-service";
+import { getMyMarketStock, getMyStallStockScope } from "@/lib/stall-supply-service";
 import { useStallStockManagement } from "@/hooks/use-stall-stock-management";
 import { PaletteSelect } from "@/components/ui/palette-select";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import "./phone-market-app.css";
 
 /**
@@ -109,6 +112,22 @@ function MarketAppContent({ characterId }: { characterId: string }) {
     queryKey: ["myStallStock", character?.id],
     enabled: !!character?.id && activeLease,
     queryFn: getMyStallStock,
+    retry: false,
+  });
+  const stockScope = useQuery({
+    queryKey: ["myStallStockScope", character?.id],
+    enabled: !!character?.id && activeLease,
+    queryFn: getMyStallStockScope,
+    retry: false,
+  });
+  // Goods the stall may sell: depot goods for the stall's category, plus anything ordered from a depot.
+  const scopeIds = useMemo(() => new Set(stockScope.data?.itemIds ?? []), [stockScope.data]);
+  // Stall stock comes only from delivered bulk orders (market stock).
+  const marketStock = useQuery({
+    queryKey: ["marketStock"],
+    queryFn: getMyMarketStock,
+    enabled: activeLease,
+    refetchInterval: 30_000,
     retry: false,
   });
   const stallListing = useQuery({
@@ -218,60 +237,33 @@ function MarketAppContent({ characterId }: { characterId: string }) {
   });
   return (
     <div className="phone-sub-app market-app" role="region" aria-label="Market and Stall Rental">
-      <div className="phone-sub-header">
-        <div className="market-app-hero">
-          <span className="market-app-hero-icon">
-            <ShoppingBag aria-hidden="true" size={21} />
-          </span>
-          <div>
-            <h2>Market</h2>
-            <p>Shop nearby, manage your stall, and discover local sellers.</p>
-          </div>
-        </div>
-        <div className="phone-segmented-tabs market-app-tabs" aria-label="Market sections">
-          <button
-            type="button"
-            aria-pressed={tab === "stalls"}
-            className={tab === "stalls" ? "is-active" : ""}
-            onClick={() => setTab("stalls")}
-          >
-            <Store className="h-4 w-4" aria-hidden="true" />
-            <span>My Stall</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "buy"}
-            className={tab === "buy" ? "is-active" : ""}
-            onClick={() => setTab("buy")}
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            <span>Buy stock</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "manage"}
-            className={tab === "manage" ? "is-active" : ""}
-            onClick={() => setTab("manage")}
-          >
-            <Package className="h-4 w-4" aria-hidden="true" />
-            <span>Manage stock</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "players"}
-            className={tab === "players" ? "is-active" : ""}
-            onClick={() => setTab("players")}
-          >
-            <Store className="h-4 w-4" aria-hidden="true" />
-            <span>Player stalls</span>
-          </button>
-        </div>
-      </div>
+      <nav className="market-section-tabs" aria-label="Market sections">
+        <button type="button" aria-pressed={tab === "stalls"} onClick={() => setTab("stalls")}>
+          <Store className="h-4 w-4" aria-hidden="true" />
+          <span>My Stall</span>
+        </button>
+        <button type="button" aria-pressed={tab === "buy"} onClick={() => setTab("buy")}>
+          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+          <span>Buy stock</span>
+        </button>
+        <button type="button" aria-pressed={tab === "manage"} onClick={() => setTab("manage")}>
+          <Package className="h-4 w-4" aria-hidden="true" />
+          <span>Manage stock</span>
+        </button>
+        <button type="button" aria-pressed={tab === "players"} onClick={() => setTab("players")}>
+          <Store className="h-4 w-4" aria-hidden="true" />
+          <span>Player stalls</span>
+        </button>
+      </nav>
 
-      <div className="phone-sub-content">
+      <div className="market-panel">
         {tab === "players" ? (
           character?.user_id ? (
-            <PublicStallDirectory key={character.user_id} accountId={character.user_id} />
+            <PublicStallDirectory
+              key={character.user_id}
+              accountId={character.user_id}
+              townVendors={npcStalls.data ?? []}
+            />
           ) : (
             <p role="status" className="p-3">
               Sign in and load your character to browse player stalls.
@@ -626,186 +618,295 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                 )}
                 {activeLease && (
                   <section
-                    className="phone-card market-app-stock space-y-3 p-3"
+                    className="phone-card market-app-stock space-y-4 p-3"
                     aria-label="My stall stock"
                   >
-                    <div>
+                    <div className="space-y-1">
                       <h3 className="text-sm font-bold">Manage stock</h3>
                       <p className="text-xs text-muted-foreground">
-                        Stock comes from your inventory. Each price must be between the reference
-                        buy price and five times that reference price.
+                        Put delivered stock on your stall, set its price and quantity, or take it
+                        off again.
                       </p>
                     </div>
-                    {stockQuery.isPending && <p role="status">Loading your stock…</p>}
+                    <div className="market-app-how-to" aria-label="How selling works">
+                      <strong className="text-xs">How selling works</strong>
+                      <ol className="text-xs text-muted-foreground">
+                        <li>
+                          <b>Order in bulk</b> at a depot in the Buy stock tab. Orders are 30 to 500
+                          pieces and arrive by van in 3 to 5 hours.
+                        </li>
+                        <li>
+                          <b>Put stock on your stall</b> from Ready to list below. Choose how many
+                          pieces and a price between the reference price and five times it.
+                        </li>
+                        <li>
+                          <b>Customers buy</b> while your stall is open. Most sales happen from 5pm
+                          to 8pm. Higher prices sell more slowly. The stall is closed from midnight
+                          to 6am.
+                        </li>
+                        <li>
+                          <b>Collect your takings</b> in My Stall. Two salesmen speed up sales.
+                        </li>
+                      </ol>
+                      <p className="text-xs text-muted-foreground">
+                        Only goods for your stall category, or goods you ordered from a depot, can
+                        be sold here. Goods from shops and your bag cannot.
+                      </p>
+                    </div>
+
+                    {stockQuery.isPending && <p role="status">Loading your stall stock…</p>}
                     {stockQuery.isError && (
-                      <div role="alert">
-                        <p>Your stall stock could not be loaded.</p>
-                        <button
-                          type="button"
-                          className="market-app-action"
+                      <div role="alert" className="space-y-2">
+                        <p className="text-xs">Your stall stock could not be loaded.</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           onClick={() => void stockQuery.refetch()}
                         >
                           Try again
-                        </button>
+                        </Button>
                       </div>
                     )}
-                    {stockQuery.data?.map((item) => {
-                      const quantity = quantities[`${item.id}:stock`] ?? item.quantity;
-                      const price = quantities[`${item.id}:price`] ?? item.priceMinor;
-                      return (
-                        <div
-                          className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-2"
-                          key={item.id}
-                        >
-                          <div className="min-w-0">
-                            <strong className="block text-xs">{item.name}</strong>
-                            <span className="text-[11px] text-muted-foreground">
-                              {item.quantity === 0 ? "Sold out" : `${item.quantity} listed`} ·{" "}
-                              {formatNaira(item.priceMinor)}
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <DraftNumberInput
-                              aria-label={`Listed quantity for ${item.name}`}
-                              min={0}
-                              max={999}
-                              value={quantity}
-                              onCommit={(next) =>
-                                setQuantities((current) => ({
-                                  ...current,
-                                  [`${item.id}:stock`]: next,
-                                }))
-                              }
-                              className="w-14 rounded border bg-background px-2 py-1 text-xs"
-                            />
-                            <DraftNumberInput
-                              aria-label={`Listed price for ${item.name}`}
-                              min={item.referenceBuyPrice}
-                              max={item.referenceBuyPrice * 5}
-                              value={price}
-                              onCommit={(next) =>
-                                setQuantities((current) => ({
-                                  ...current,
-                                  [`${item.id}:price`]: next,
-                                }))
-                              }
-                              className="w-20 rounded border bg-background px-2 py-1 text-xs"
-                            />
-                            <button
-                              type="button"
-                              className="rounded border px-2 py-1 text-[11px]"
-                              disabled={stockManagement.blocked}
-                              onClick={() =>
-                                stockManagement.submit({
-                                  action: "set_price",
-                                  itemId: item.id,
-                                  priceMinor: price,
-                                })
-                              }
-                            >
-                              {stockManagement.busy ? "Saving…" : "Save price"}
-                            </button>
-                            <button
-                              type="button"
-                              className="rounded border px-2 py-1 text-[11px]"
-                              disabled={stockManagement.blocked}
-                              onClick={() =>
-                                stockManagement.submit({
-                                  action: "set_quantity",
-                                  itemId: item.id,
-                                  quantity,
-                                })
-                              }
-                            >
-                              {stockManagement.busy ? "Saving…" : "Set quantity"}
-                            </button>
-                            <button
-                              type="button"
-                              className="rounded border px-2 py-1 text-[11px]"
-                              disabled={stockManagement.blocked}
-                              onClick={() =>
-                                stockManagement.submit({ action: "remove", itemId: item.id })
-                              }
-                            >
-                              {stockManagement.busy ? "Saving…" : "Remove"}
-                            </button>
-                          </div>
+
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        On your stall
+                      </h4>
+                      {stockQuery.data?.length === 0 && (
+                        <div className="market-empty">
+                          <strong>Nothing is on your stall yet</strong>
+                          <p>Put delivered bulk stock on it from Ready to list below.</p>
                         </div>
-                      );
-                    })}
-                    {inventory
-                      ?.filter((entry) => entry.item?.sellable && entry.item.buy_price > 0)
-                      .map((entry) => {
-                        const quantity = quantities[entry.item_id] ?? 1;
-                        const price =
-                          quantities[`${entry.item_id}:price`] ?? entry.item.buy_price * 2;
+                      )}
+                      {stockQuery.data?.map((item) => {
+                        const quantity = quantities[`${item.id}:stock`] ?? item.quantity;
+                        const price = quantities[`${item.id}:price`] ?? item.priceMinor;
                         return (
-                          <div
-                            className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-2"
-                            key={entry.id}
-                          >
-                            <div className="min-w-0">
-                              <strong className="block text-xs">{entry.item.name}</strong>
-                              <span className="text-[11px] text-muted-foreground">
-                                {entry.quantity} in bag · reference{" "}
-                                {formatNaira(entry.item.buy_price)}
-                              </span>
+                          <article key={item.id} className="space-y-3 rounded-lg border p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <strong className="block text-sm">{item.name}</strong>
+                                <p className="text-xs text-muted-foreground">
+                                  Price allowed {formatNaira(item.referenceBuyPrice)} to{" "}
+                                  {formatNaira(item.referenceBuyPrice * 5)}
+                                </p>
+                              </div>
+                              {item.quantity === 0 ? (
+                                <Badge variant="destructive">Sold out</Badge>
+                              ) : (
+                                <Badge variant="secondary">{item.quantity} for sale</Badge>
+                              )}
                             </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <DraftNumberInput
-                                aria-label={`Quantity to stock for ${entry.item.name}`}
-                                min={1}
-                                max={entry.quantity}
-                                value={quantity}
-                                onCommit={(next) =>
-                                  setQuantities((current) => ({
-                                    ...current,
-                                    [entry.item_id]: next,
-                                  }))
-                                }
-                                className="w-14 rounded border bg-background px-2 py-1 text-xs"
-                              />
-                              <DraftNumberInput
-                                aria-label={`Price for ${entry.item.name}`}
-                                min={entry.item.buy_price}
-                                max={entry.item.buy_price * 5}
-                                value={price}
-                                onCommit={(next) =>
-                                  setQuantities((current) => ({
-                                    ...current,
-                                    [`${entry.item_id}:price`]: next,
-                                  }))
-                                }
-                                className="w-20 rounded border bg-background px-2 py-1 text-xs"
-                              />
-                              <button
-                                type="button"
-                                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                                disabled={stockManagement.blocked || quantity > entry.quantity}
+                            <div className="grid grid-cols-2 gap-2">
+                              <label className="text-xs font-semibold">
+                                Quantity for sale
+                                <DraftNumberInput
+                                  aria-label={`Quantity for sale: ${item.name}`}
+                                  min={0}
+                                  max={999}
+                                  value={quantity}
+                                  onCommit={(next) =>
+                                    setQuantities((current) => ({
+                                      ...current,
+                                      [`${item.id}:stock`]: next,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm"
+                                />
+                              </label>
+                              <label className="text-xs font-semibold">
+                                Price (₦)
+                                <DraftNumberInput
+                                  aria-label={`Price: ${item.name}`}
+                                  min={item.referenceBuyPrice}
+                                  max={item.referenceBuyPrice * 5}
+                                  value={price}
+                                  onCommit={(next) =>
+                                    setQuantities((current) => ({
+                                      ...current,
+                                      [`${item.id}:price`]: next,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm"
+                                />
+                              </label>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={stockManagement.blocked}
                                 onClick={() =>
                                   stockManagement.submit({
-                                    action: "add",
-                                    itemId: entry.item_id,
+                                    action: "set_quantity",
+                                    itemId: item.id,
                                     quantity,
+                                  })
+                                }
+                              >
+                                Save quantity
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={stockManagement.blocked}
+                                onClick={() =>
+                                  stockManagement.submit({
+                                    action: "set_price",
+                                    itemId: item.id,
                                     priceMinor: price,
                                   })
                                 }
                               >
-                                {stockManagement.busy ? "Saving…" : "Put on stall"}
-                              </button>
+                                Save price
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                disabled={stockManagement.blocked}
+                                onClick={() =>
+                                  stockManagement.submit({ action: "remove", itemId: item.id })
+                                }
+                              >
+                                Take off stall
+                              </Button>
                             </div>
-                          </div>
+                          </article>
                         );
                       })}
-                    {!inventory?.some(
-                      (entry) => entry.item?.sellable && entry.item.buy_price > 0,
-                    ) &&
-                      !stockQuery.data?.length &&
-                      !stockQuery.isPending && (
-                        <p role="status" className="text-xs text-muted-foreground">
-                          Carry sellable items to add them to your stall.
+                    </div>
+
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Ready to list
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        Bulk stock delivered to you that is not on your stall yet.
+                      </p>
+                      {marketStock.isPending && <p role="status">Loading delivered stock…</p>}
+                      {marketStock.isError && (
+                        <div role="alert" className="space-y-2">
+                          <p className="text-xs">Delivered stock could not be loaded.</p>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => void marketStock.refetch()}
+                          >
+                            Try again
+                          </Button>
+                        </div>
+                      )}
+                      {marketStock.data?.stock.length === 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          No delivered stock yet. Order bulk stock for your{" "}
+                          {STALL_CATEGORY_OPTIONS.find(
+                            (option) => option.id === stockScope.data?.category,
+                          )?.label ?? "stall"}{" "}
+                          at a depot in the Buy stock tab. It appears here when the van arrives.
                         </p>
                       )}
+                      {marketStock.data?.stock.map((line) => {
+                        const fits = scopeIds.has(line.itemId);
+                        const quantity =
+                          quantities[`${line.itemId}:ready-quantity`] ?? line.quantity;
+                        const price =
+                          quantities[`${line.itemId}:ready-price`] ?? line.referenceBuyPrice * 2;
+                        return (
+                          <article key={line.itemId} className="space-y-3 rounded-lg border p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <strong className="block text-sm">{line.name}</strong>
+                                <p className="text-xs text-muted-foreground">
+                                  {line.quantity} pieces delivered · reference price{" "}
+                                  {formatNaira(line.referenceBuyPrice)}
+                                </p>
+                              </div>
+                              {fits ? (
+                                <Badge variant="secondary">{line.quantity} ready</Badge>
+                              ) : (
+                                <Badge variant="outline">Not for your stall</Badge>
+                              )}
+                            </div>
+                            {!fits && (
+                              <p className="text-xs text-muted-foreground">
+                                This good does not fit your stall category, so it cannot be sold
+                                from your stall.
+                              </p>
+                            )}
+                            <div className="grid grid-cols-2 gap-2">
+                              <label className="text-xs font-semibold">
+                                Pieces to put on stall
+                                <DraftNumberInput
+                                  aria-label={`Pieces of ${line.name} to put on stall`}
+                                  min={1}
+                                  max={Math.min(line.quantity, 999)}
+                                  value={quantity}
+                                  onCommit={(next) =>
+                                    setQuantities((current) => ({
+                                      ...current,
+                                      [`${line.itemId}:ready-quantity`]: next,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm"
+                                />
+                              </label>
+                              <label className="text-xs font-semibold">
+                                Price (₦)
+                                <DraftNumberInput
+                                  aria-label={`Price for ${line.name} on stall`}
+                                  min={line.referenceBuyPrice}
+                                  max={line.referenceBuyPrice * 5}
+                                  value={price}
+                                  onCommit={(next) =>
+                                    setQuantities((current) => ({
+                                      ...current,
+                                      [`${line.itemId}:ready-price`]: next,
+                                    }))
+                                  }
+                                  className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm"
+                                />
+                              </label>
+                            </div>
+                            <Button
+                              size="sm"
+                              disabled={
+                                stockManagement.blocked ||
+                                !fits ||
+                                quantity < 1 ||
+                                quantity > line.quantity
+                              }
+                              onClick={() =>
+                                stockManagement.submit({
+                                  action: "add",
+                                  itemId: line.itemId,
+                                  quantity,
+                                  priceMinor: price,
+                                })
+                              }
+                            >
+                              Put on stall
+                            </Button>
+                          </article>
+                        );
+                      })}
+                    </div>
+
+                    {!!marketStock.data?.inTransit.length && (
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                          On the way
+                        </h4>
+                        {marketStock.data.inTransit.map((order) => (
+                          <p key={order.orderId} className="text-xs text-muted-foreground">
+                            {order.quantity} × {order.name}, arriving about{" "}
+                            {new Date(order.arriveAt).toLocaleTimeString("en-NG", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                   </section>
                 )}
               </>
@@ -813,53 +914,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
             {tab === "buy" && (
               <>
                 <StallSupplyPanel />
-                {/* Popular NPC Market Stalls */}
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-                    Active Oja-Oba Market Vendors
-                  </h4>
-                  <div className="space-y-2">
-                    {npcStalls.isLoading && <p role="status">Loading market vendors...</p>}
-                    {npcStalls.isError && (
-                      <p role="alert">
-                        Market vendors are unavailable.{" "}
-                        <button
-                          type="button"
-                          className="text-primary underline"
-                          onClick={() => void npcStalls.refetch()}
-                        >
-                          Try again
-                        </button>
-                      </p>
-                    )}
-                    {!npcStalls.isLoading && !npcStalls.isError && !npcStalls.data?.length && (
-                      <p className="text-xs text-muted-foreground">
-                        No town vendors are listed yet.
-                      </p>
-                    )}
-                    {npcStalls.data?.map((npc) => (
-                      <div
-                        key={npc.id}
-                        className="phone-card market-app-vendor flex items-center justify-between gap-3 p-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <strong className="text-sm font-bold truncate">{npc.name}</strong>
-                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold capitalize">
-                              {npc.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                            {npc.goods}
-                          </p>
-                          <small className="text-[11px] text-primary block mt-1">
-                            {npc.visitor_count} visits
-                          </small>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </>
             )}
           </div>

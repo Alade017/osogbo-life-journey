@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 
 import { formatNaira, q, rpc } from "@/lib/game";
 import { investmentAmountError, settleMyCompanies } from "@/lib/business-service";
@@ -49,6 +51,11 @@ function EmptyNudge({
       )}
     </div>
   );
+}
+
+// Stock a new company starts with: one day of visitors per service, costed at wholesale.
+function openingStockCost(services: { visitorsPerDay: number; unitCost: number }[]) {
+  return services.reduce((sum, service) => sum + service.visitorsPerDay * service.unitCost, 0);
 }
 
 function formatLagos(iso: string) {
@@ -322,6 +329,92 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       >
                         {busy("configure", company.id) ? "Saving…" : "Save service prices"}
                       </Button>
+                      <section
+                        className="space-y-3 rounded-lg border p-3"
+                        aria-label={`${company.name} stock`}
+                      >
+                        <div>
+                          <strong className="text-sm">Stock</strong>
+                          <p className="text-xs text-muted-foreground">
+                            Visits use up stock. A service with no stock cannot be visited until you
+                            restock it.
+                          </p>
+                        </div>
+                        {company.services.map((service) => {
+                          const units = company.stock[service.id] ?? 0;
+                          const inputId = `restock-${company.id}-${service.id}`;
+                          return (
+                            <div key={service.id} className="space-y-2 rounded-md border p-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <strong className="block text-sm">{service.name}</strong>
+                                  <p className="text-xs text-muted-foreground">
+                                    {units} in stock · costs {formatNaira(service.unitCost)} a unit
+                                  </p>
+                                </div>
+                                {units < 1 ? (
+                                  <Badge variant="destructive">Sold out</Badge>
+                                ) : (
+                                  <Badge variant="secondary">In stock</Badge>
+                                )}
+                              </div>
+                              <div className="flex items-end gap-2">
+                                <label className="flex-1 text-xs font-semibold">
+                                  Units to buy (1 to 500)
+                                  <input
+                                    aria-label={`${company.name} ${service.name} units to buy`}
+                                    type="number"
+                                    min={1}
+                                    max={500}
+                                    defaultValue={10}
+                                    id={inputId}
+                                    className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                                  />
+                                </label>
+                                <Button
+                                  size="sm"
+                                  disabled={mutation.isPending}
+                                  onClick={() => {
+                                    const units = readWhole(inputId);
+                                    if (!Number.isSafeInteger(units) || units < 1 || units > 500) {
+                                      toast.error(
+                                        "Enter a whole number of units between 1 and 500.",
+                                      );
+                                      return;
+                                    }
+                                    mutation.mutate({
+                                      kind: "restock",
+                                      id: company.id,
+                                      serviceId: service.id,
+                                      units,
+                                      requestId: crypto.randomUUID(),
+                                    });
+                                  }}
+                                >
+                                  {busy("restock", company.id) ? "Restocking…" : "Restock"}
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <label className="flex items-center justify-between gap-3 rounded-md border p-3">
+                          <span>
+                            <strong className="block text-sm">Auto-restock</strong>
+                            <span className="text-xs text-muted-foreground">
+                              Tops a service up to a day's visitors when it falls below half, if you
+                              have the cash.
+                            </span>
+                          </span>
+                          <Switch
+                            aria-label={`Auto-restock for ${company.name}`}
+                            checked={company.autoRestock}
+                            disabled={mutation.isPending}
+                            onCheckedChange={(enabled) =>
+                              mutation.mutate({ kind: "autoRestock", id: company.id, enabled })
+                            }
+                          />
+                        </label>
+                      </section>
                       <label className="phone-finance-share-input">
                         Shares to offer (max 3,000)
                         <input
@@ -398,6 +491,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                                 : ""}
                               {" · rent and wages "}
                               {formatNaira(entry.rent + entry.wages)}
+                              {entry.stockCost > 0
+                                ? ` · stock bought ${formatNaira(entry.stockCost)}`
+                                : ""}
                               {" · your net "}
                               {formatNaira(entry.ownerNet)}
                             </small>
@@ -495,6 +591,16 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       </small>
                       <p>{business.description}</p>
                       <strong>{formatNaira(business.price)}</strong>
+                      <small>
+                        Opening stock {formatNaira(openingStockCost(business.services))} is paid on
+                        top. Stock costs{" "}
+                        {business.services
+                          .map(
+                            (service) => `${service.name} ${formatNaira(service.unitCost)} a unit`,
+                          )
+                          .join(" · ")}
+                        .
+                      </small>
                       {business.owned ? (
                         <small className="phone-finance-reason">
                           Already owned by {business.ownerName ?? "another player"}. You can buy
@@ -556,6 +662,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                               : ""}
                           </span>
                           <span>Rent and wages {formatNaira(entry.rent + entry.wages)}</span>
+                          {entry.stockCost > 0 && (
+                            <span>Stock bought {formatNaira(entry.stockCost)}</span>
+                          )}
                           <span>Paid to investors {formatNaira(entry.dividends)}</span>
                           <strong>Your net {formatNaira(entry.ownerNet)}</strong>
                         </div>
