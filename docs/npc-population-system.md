@@ -43,3 +43,7 @@ Generated NPCs can select scene-compatible visual tasks and reserve existing fix
 ## NPC-11 — Compact conversation UI
 
 The existing social NPC conversation dialog now uses a small responsive sheet and pill actions. Connection, proximity, availability, movement, relationship query and pending request gates remain enforced. Only the three previously exposed RPC actions are retained. Large business/work dialogs and zone NPC dialogs are unchanged. Generated NPC interaction is deferred until its own local relationship system is connected. This remains an accessible modal, not a world-anchored overlay. Runtime visual and keyboard verification remain pending.
+
+## NPC-12 — Generated NPC relationships
+
+Pure local relationship transitions support personality, interests, friendship, trust, familiarity, respect, conflict and bounded conversation memories. Caller supplies proximity and availability; a five-game-minute cooldown limits repeat gains. Invitations are conversational only, not scheduled events. No romance or family simulation, persistence, live UI hookup or server RPC is added. Existing authored NPC relationships remain authoritative and unchanged. Values and thresholds are provisional. Tests are authored but not executed.
