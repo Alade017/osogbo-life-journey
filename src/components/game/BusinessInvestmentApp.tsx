@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 import { formatNaira, q, rpc } from "@/lib/game";
-import { investmentAmountError } from "@/lib/business-service";
+import { investmentAmountError, settleMyCompanies } from "@/lib/business-service";
 import "./business-investment.css";
 
 function investmentProgress(maturesAt: string, termDays: number) {
@@ -57,6 +57,14 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
     const raw = (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
     return raw.trim() === "" ? Number.NaN : Number(raw);
   }
+
+  // Earnings are automatic. Opening the app catches up on any settlement the hourly job has not reached yet.
+  useEffect(() => {
+    if (mode !== "company") return;
+    void settleMyCompanies()
+      .then(() => qc.invalidateQueries({ queryKey: ["businessInvestmentMarket"] }))
+      .catch(() => undefined);
+  }, [mode, qc]);
 
   if (marketQuery.isPending) return <p className="p-5 text-sm">Loading your game finances…</p>;
   if (marketQuery.error || !data)
@@ -194,13 +202,58 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 >
                   {busy("offer", company.id) ? "Offering…" : "Offer shares"}
                 </Button>
-                <Button
-                  size="sm"
-                  disabled={mutation.isPending}
-                  onClick={() => mutation.mutate({ kind: "claimBusiness", id: company.id })}
-                >
-                  {busy("claimBusiness", company.id) ? "Collecting…" : "Collect simulated earnings"}
-                </Button>
+                <div className="phone-finance-meta">
+                  <span>Tier {company.tier}</span>
+                  <span>Rent {formatNaira(company.weeklyRent)} a week</span>
+                  <span>
+                    Staff {company.staffCount} of {company.staffCap} ·{" "}
+                    {formatNaira(company.staffDailyWage)} a day each
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={mutation.isPending || company.staffCount >= company.staffCap}
+                    onClick={() => mutation.mutate({ kind: "hire", id: company.id })}
+                  >
+                    {busy("hire", company.id) ? "Hiring…" : "Hire staff"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={mutation.isPending || company.staffCount === 0}
+                    onClick={() => mutation.mutate({ kind: "dismiss", id: company.id })}
+                  >
+                    {busy("dismiss", company.id) ? "Dismissing…" : "Dismiss staff"}
+                  </Button>
+                </div>
+                <p className="phone-finance-hint">
+                  Earnings are added to your wallet automatically every hour.
+                </p>
+                {company.recentSettlements.length > 0 && (
+                  <div
+                    className="phone-finance-ledger"
+                    aria-label={`${company.name} recent earnings`}
+                  >
+                    <strong>Recent earnings</strong>
+                    {company.recentSettlements.map((entry) => (
+                      <small key={entry.settledAt}>
+                        {new Date(entry.settledAt).toLocaleString("en-NG", {
+                          timeZone: "Africa/Lagos",
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                        {" · sales "}
+                        {formatNaira(entry.sales)}
+                        {" · rent and wages "}
+                        {formatNaira(entry.rent + entry.wages)}
+                        {" · your net "}
+                        {formatNaira(entry.ownerNet)}
+                      </small>
+                    ))}
+                  </div>
+                )}
               </article>
             ))}
             {!data.myCompanies.length && (
@@ -215,7 +268,11 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
               <article className="phone-finance-card" key={business.slug}>
                 <strong>{business.name}</strong>
                 <small>
-                  {business.location} · {business.dailyCustomers} simulated daily customers
+                  {business.location} · Tier {business.tier} · {business.dailyCustomers} simulated
+                  daily customers
+                </small>
+                <small>
+                  Rent {formatNaira(business.weeklyRent)} a week · up to {business.staffCap} staff
                 </small>
                 <p>{business.description}</p>
                 <strong>{formatNaira(business.price)}</strong>

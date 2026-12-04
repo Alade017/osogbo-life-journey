@@ -127,4 +127,21 @@
 }
 .business-finance-app input[aria-invalid="true"] {
   border-color: var(--destructive, #b91c1c);
+.business-finance-app .phone-finance-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+}
+.business-finance-app .phone-finance-ledger {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--muted, #eef2f7);
+}
+.business-finance-app .phone-finance-ledger strong {
+  font-size: 12px;
 }

@@ -9,6 +9,7 @@ const service = z.object({
   minPrice: money,
   maxPrice: money,
 });
+const tier = z.number().int().min(1).max(3);
 const business = z.object({
   slug: z.string(),
   name: z.string(),
@@ -17,6 +18,10 @@ const business = z.object({
   price: money,
   dailyCustomers: money,
   services: z.array(service),
+  tier,
+  staffCap: money.max(15),
+  weeklyRent: money,
+  staffDailyWage: money,
 });
 const company = z.object({
   id: z.string(),
@@ -26,6 +31,14 @@ const company = z.object({
   sharesForSale: money.max(3000),
   pricePerShare: money,
   isOwner: z.boolean(),
+});
+const settlement = z.object({
+  settledAt: z.string().datetime({ offset: true }),
+  sales: money,
+  rent: money,
+  wages: money,
+  dividends: money,
+  ownerNet: money,
 });
 const ownedCompany = z.object({
   id: z.string(),
@@ -37,6 +50,12 @@ const ownedCompany = z.object({
   prices: z.record(z.string(), money),
   accruedAt: z.string().datetime({ offset: true }),
   sharesForSale: money.max(3000),
+  tier,
+  staffCap: money.max(15),
+  staffCount: money.max(15),
+  weeklyRent: money,
+  staffDailyWage: money,
+  recentSettlements: z.array(settlement),
 });
 const product = z.object({
   slug: z.string(),
@@ -86,12 +105,20 @@ export type BusinessCommand =
   | { kind: "configure"; id: string; prices: Record<string, number> }
   | { kind: "offer"; id: string; shares: number }
   | { kind: "claimBusiness" | "claimFixed"; id: string }
+  | { kind: "hire" | "dismiss"; id: string }
   | { kind: "cancelFixed"; id: string; requestId: string };
 
 export async function getBusinessOverview() {
   const { data, error } = await supabase.rpc("get_business_and_investment_market");
   if (error) throw new Error(error.message);
   return parseBusinessOverview(data);
+}
+
+// Settles the player's own companies up to now. Earnings are automatic; this only catches up
+// on open, so the hourly job is not the only settlement the player can see.
+export async function settleMyCompanies() {
+  const { error } = await supabase.rpc("settle_my_companies");
+  if (error) throw new Error(error.message);
 }
 
 export async function executeBusinessCommand(command: BusinessCommand) {
@@ -126,6 +153,12 @@ export async function executeBusinessCommand(command: BusinessCommand) {
         });
       case "claimBusiness":
         return supabase.rpc("claim_player_company_earnings", { p_company_id: command.id });
+      case "hire":
+      case "dismiss":
+        return supabase.rpc("change_company_staff", {
+          p_company_id: command.id,
+          p_delta: command.kind === "hire" ? 1 : -1,
+        });
       case "claimFixed":
         return supabase.rpc("claim_fixed_term_investment", { p_investment_id: command.id });
       case "cancelFixed":

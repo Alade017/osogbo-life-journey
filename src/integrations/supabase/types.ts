@@ -6655,6 +6655,11 @@ export type Database = {
         Args: { p_company_id: string };
         Returns: Json;
       };
+      change_company_staff: {
+        Args: { p_company_id: string; p_delta: number };
+        Returns: Json;
+      };
+      settle_my_companies: { Args: never; Returns: Json };
       claim_stall_income: { Args: { p_request_id: string }; Returns: Json };
       clear_social_profile_cover_as_user: {
         Args: { p_character_id: string; p_user_id: string };
