@@ -67,9 +67,9 @@ export function StallManagerPanel() {
     return (
       <div role="alert" className="phone-card space-y-2 p-3">
         <p>Your stall could not load.</p>
-        <button type="button" onClick={() => void overview.refetch()}>
+        <Button size="sm" variant="outline" onClick={() => void overview.refetch()}>
           Retry stall
-        </button>
+        </Button>
       </div>
     );
   if (!overview.data.hasStall)
@@ -112,8 +112,9 @@ export function StallManagerPanel() {
               onChange={(event) => setWithdrawAmount(digitsOnly(event.target.value))}
             />
           </label>
-          <button
+          <Button
             type="submit"
+            size="sm"
             disabled={
               withdraw.isPending ||
               !isWholeNumber(withdrawAmount) ||
@@ -121,7 +122,7 @@ export function StallManagerPanel() {
             }
           >
             {withdraw.isPending ? "Withdrawing…" : "Move to wallet"}
-          </button>
+          </Button>
         </form>
       </div>
 
@@ -150,13 +151,14 @@ export function StallManagerPanel() {
               {man.name} · {man.active ? "working" : "paused until arrears are paid"}
               {man.arrearsMinor > 0 && ` · owes ${formatNaira(man.arrearsMinor)}`}
             </p>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="outline"
               disabled={dismiss.isPending || man.arrearsMinor > 0}
               onClick={() => dismiss.mutate(man.id)}
             >
               Let go
-            </button>
+            </Button>
           </div>
         ))}
         {stall.salesmen.length < 2 && (
@@ -175,9 +177,13 @@ export function StallManagerPanel() {
                 onChange={(event) => setSalesmanName(event.target.value)}
               />
             </label>
-            <button type="submit" disabled={hire.isPending || salesmanName.trim().length < 2}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={hire.isPending || salesmanName.trim().length < 2}
+            >
               {hire.isPending ? "Hiring…" : "Hire salesman"}
-            </button>
+            </Button>
           </form>
         )}
       </div>
