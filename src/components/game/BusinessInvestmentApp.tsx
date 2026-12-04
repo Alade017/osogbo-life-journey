@@ -401,8 +401,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                           <span>
                             <strong className="block text-sm">Auto-restock</strong>
                             <span className="text-xs text-muted-foreground">
-                              Tops a service up to a day's visitors when it falls below half, if you
-                              have the cash.
+                              When a service falls below half of a day's visitors, buys bulk stock
+                              of 30 to 500 units, up to 1,000 units per service, if you have the
+                              cash.
                             </span>
                           </span>
                           <Switch
