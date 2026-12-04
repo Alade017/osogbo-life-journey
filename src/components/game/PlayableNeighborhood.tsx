@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { NpcConversationActions } from "@/components/game/NpcConversationActions";
 import {
   beginTransition,
   completeTransitionStep,
@@ -89,7 +90,6 @@ import {
   npcActivityAt,
   npcFromSavedDefinition,
   socialActionsFor,
-  type SocialAction,
 } from "@/lib/npc-simulation";
 import {
   getLocationVenueDesign,
@@ -1336,6 +1336,7 @@ export function PlayableNeighborhood() {
   };
   const relationship = npcRelationships.data?.find((row) => row.npc_id === selectedNpc?.id);
   const canInteractWithNpc =
+    connectionState === "connected" &&
     !!selectedNpc &&
     selectedNpc.available &&
     !selectedNpc.isMoving &&
@@ -1353,11 +1354,6 @@ export function PlayableNeighborhood() {
     },
     canInteractWithNpc,
   );
-  const npcActions: readonly { action: SocialAction; label: string }[] = [
-    { action: "greet", label: "Say hello" },
-    { action: "work", label: "Ask about work" },
-    { action: "interests", label: "Talk about interests" },
-  ];
   const sceneReady = scene !== null;
   const loadingStage = neighbourhoodLoadingStage({
     pageLoading: false,
@@ -1749,7 +1745,7 @@ export function PlayableNeighborhood() {
                 </p>
               )}
               <Dialog open={activePanel !== null} onOpenChange={closeInteraction}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
+                <DialogContent className={activePanel === "npc" ? "neighborhood-npc-dialog" : "max-h-[90vh] overflow-y-auto sm:max-w-4xl"}>
                   <DialogTitle>
                     {activePanel === "npc"
                       ? (selectedNpc?.name ?? "Neighbour")
@@ -1911,50 +1907,19 @@ export function PlayableNeighborhood() {
                     </>
                   )}
                   {activePanel === "npc" && selectedNpc && (
-                    <div className="space-y-3">
-                      <p className="text-sm text-muted-foreground">
-                        {selectedNpc.name} is {selectedNpc.activity}. Conversations are checked by
-                        the game server for this location and time.
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {npcActions
-                          .filter(({ action }) => eligibleNpcActions.includes(action))
-                          .map(({ action, label }) => (
-                            <button
-                              key={action}
-                              type="button"
-                              className="neighborhood-action-card"
-                              disabled={npcInteraction.isPending || !canInteractWithNpc}
-                              onClick={() => {
-                                if (
-                                  !canInteractWithNpc ||
-                                  npcInteraction.isPending ||
-                                  !eligibleNpcActions.includes(action)
-                                )
-                                  return;
-                                npcInteraction.mutate({
-                                  npcId: selectedNpc.id,
-                                  action,
-                                  requestId: crypto.randomUUID(),
-                                });
-                              }}
-                            >
-                              <MessageCircle size={17} aria-hidden="true" />
-                              {npcInteraction.isPending ? "Speaking..." : label}
-                            </button>
-                          ))}
-                      </div>
-                      {npcDialogue && (
-                        <p className="rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
-                          {npcDialogue}
-                        </p>
-                      )}
-                      {npcInteraction.error && (
-                        <p className="text-sm text-destructive" role="alert">
-                          {npcInteraction.error.message}
-                        </p>
-                      )}
-                    </div>
+                    <NpcConversationActions
+                      key={selectedNpc.id}
+                      eligible={eligibleNpcActions}
+                      available={canInteractWithNpc}
+                      pending={npcInteraction.isPending}
+                      unavailableReason={connectionState !== "connected" ? "Reconnect to talk." : selectedNpc.isMoving ? "Wait for them to stop." : !selectedNpc.available ? "They are busy right now." : nearbyNpc?.id !== selectedNpc.id ? "Move closer to talk." : "Conversation is temporarily unavailable."}
+                      dialogue={npcDialogue}
+                      error={npcInteraction.error?.message ?? null}
+                      onAction={(action) => {
+                        if (!canInteractWithNpc || npcInteraction.isPending || !eligibleNpcActions.includes(action)) return;
+                        npcInteraction.mutate({ npcId: selectedNpc.id, action, requestId: crypto.randomUUID() });
+                      }}
+                    />
                   )}
                 </DialogContent>
               </Dialog>

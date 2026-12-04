@@ -39,3 +39,7 @@ NPC-only travel modes include Korope, Keke, Okada, car and walking. Vehicle path
 ## NPC-10 — Venue activity foundation
 
 Generated NPCs can select scene-compatible visual tasks and reserve existing fixture IDs using the venue-specific approach function supplied by the caller. Unreachable or occupied task stations are skipped. Task animation begins only at the approach target; no player RPCs, service outcomes or rewards are triggered. Task profiles are provisional and do not add staff qualifications, exact seat poses, new fixture geometry or live actor integration. Specialized scenes still need individual adapters, especially hospital rooms, mall, transport, campus and banks. Regression tests cover task selection and market navigation integration; execution remains pending.
+
+## NPC-11 — Compact conversation UI
+
+The existing social NPC conversation dialog now uses a small responsive sheet and pill actions. Connection, proximity, availability, movement, relationship query and pending request gates remain enforced. Only the three previously exposed RPC actions are retained. Large business/work dialogs and zone NPC dialogs are unchanged. Generated NPC interaction is deferred until its own local relationship system is connected. This remains an accessible modal, not a world-anchored overlay. Runtime visual and keyboard verification remain pending.
