@@ -21,6 +21,8 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   venueExecution?: PopulationVenueExecution;
+  /** A local walk from a venue exit to the authored residential approach. */
+  neighborhoodReturn?: Readonly<{ sceneSlug: string; status: "walking" | "arrived"; position?: { x: number; y: number } }>;
   /** Last confirmed local scene position, in the venue's own coordinate system. */
   venuePosition?: readonly [number, number];
   relationship: PopulationRelationship;

@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { neighborhoodAreaForSlug } from "@/game/neighborhood-model";
+import { populationNeighborhoodReturnRoute, confirmPopulationNeighborhoodReturn } from "@/game/npc-population-neighborhood";
+import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+describe("local population return", () => {
+  it("uses authored endpoints and refuses a blocked route", () => {
+    const area = neighborhoodAreaForSlug("oja-oba");
+    expect(populationNeighborhoodReturnRoute(area,()=>false)).toBeNull();
+    const route = populationNeighborhoodReturnRoute(area,()=>true);
+    expect(route).not.toBeNull();
+    expect(area.paths?.some(path=>path.from===route!.start || path.to===route!.start)).toBe(true);
+    expect(area.paths?.some(path=>path.from===route!.target || path.to===route!.target)).toBe(true);
+  });
+  it("accepts only a nearby arrival for the current neighborhood owner", () => {
+    const state = createPopulationRuntime("player",INITIAL_GAME_TIME);
+    const agent = state.agents.find(item=>item.identity.homeDistrictId==="oja-oba")!;
+    const ready = {...state,agents:state.agents.map(item=>item===agent?{...item,
+      location:{endpoint:{destination:{kind:"district" as const,districtId:"oja-oba",locationSlug:null,landmarkId:null},accessCell:[24,2] as const},journey:null},
+      neighborhoodReturn:{sceneSlug:"oja-oba",status:"walking" as const}}:item)};
+    const target={x:10,y:10};
+    expect(confirmPopulationNeighborhoodReturn(ready,agent.identity.id,"oja-oba",{x:0,y:0},target,1)).toBe(ready);
+    expect(confirmPopulationNeighborhoodReturn(ready,agent.identity.id,"wrong",target,target,1)).toBe(ready);
+    const arrived = confirmPopulationNeighborhoodReturn(ready,agent.identity.id,"oja-oba",target,target,1);
+    expect(arrived.agents.find(item=>item.identity.id===agent.identity.id)?.neighborhoodReturn?.status).toBe("arrived");
+  });
+});

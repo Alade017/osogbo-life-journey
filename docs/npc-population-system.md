@@ -115,3 +115,7 @@ Restore ordinary wandering for unlocated registered residents except explicit sa
 ## FIX-02 / FIX-03 — Venue checkpoint and exit path
 
 The Oja-Oba pilot keeps confirmed local position checkpoints at waypoints and on actor cleanup, resumes via the existing pathfinder, retains venue ownership after a scheduled task changes, and routes to the authored gate before dispatching exit. Exit clears stale venue assignment/position. This is a local exit to a logical exterior endpoint, not a completed home commute. Neighborhood exterior spawn continuity, offscreen travel, pause/unmount edge cases and full tests/build remain unverified. No new coordinates or identities.
+
+## FIX-03 — Local return-to-residential approach
+
+A successful market exit marks the pilot for a local return in its owning district. The hand-built neighborhood has independent coordinates, so return endpoints are selected from its authored market and residential approach paths and validated with the actual scaled neighborhood pathfinder. The returning identity is excluded from the ambient roster, rendered via the existing navigation actor, and its measured arrival is recorded in central state. One pilot per venue is retained to avoid unbounded activation. No vehicle journey is invented for a same-district resident. This is a logical scene handoff and local residential approach, not a personal house entry or an interdistrict commute. Mid-return unmount continuity, offscreen execution, a repeat visit, and actual tests/build remain pending; tests authored only.

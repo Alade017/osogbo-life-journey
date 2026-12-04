@@ -20,5 +20,8 @@ export function applyPopulationPortalCommand(state: PopulationRuntime, command: 
         environment: command.environment, canWalk: command.canWalk, entryReady: command.entryReady })
     : confirmPopulationPortalExit(agent.location, command.portal, command.position);
   if (!location) return state;
-  return { ...state, agents: state.agents.map(item => item.identity.id === agent.identity.id ? { ...item, location, venueExecution: undefined, venuePosition: command.kind === "enter" ? command.portal.entry : undefined } : item) };
+  return { ...state, agents: state.agents.map(item => item.identity.id === agent.identity.id ? { ...item, location, venueExecution: undefined, venuePosition: command.kind === "enter" ? command.portal.entry : undefined,
+    neighborhoodReturn: command.kind === "exit" && command.portal.interior.locationSlug &&
+      location.endpoint.destination.districtId === item.identity.homeDistrictId
+      ? { sceneSlug: command.portal.interior.locationSlug, status: "walking" as const } : undefined } : item) };
 }

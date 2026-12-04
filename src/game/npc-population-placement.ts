@@ -22,7 +22,7 @@ export function initializePopulationVenue(state: PopulationRuntime, args: {
   const scene = portal.interior;
   if (!scene.locationSlug || !args.isActive(scene.locationSlug) || !navigation.canWalk(portal.entry) ||
     args.occupied.some(point => distance(point,portal.entry) < 0.8) ||
-    state.agents.some(agent => agent.location && samePopulationScene(agent.location.endpoint.destination,scene))) return state;
+    state.agents.some(agent => (agent.location && samePopulationScene(agent.location.endpoint.destination,scene)) || agent.neighborhoodReturn?.sceneSlug === scene.locationSlug)) return state;
   for (const agent of state.agents) {
     if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
     const decision = decideNpcActivity(agent.identity,agent.needs,state.time,agent.decision);
