@@ -50,7 +50,7 @@ export function initializePopulationVenue(
   for (const agent of state.agents) {
     if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
-    if (!decision || !["shop", "work"].includes(decision.activity)) continue;
+    if (!decision || !(args.kind === "food" ? decision.activity === "eat" : ["shop", "work"].includes(decision.activity))) continue;
     const destination = resolvePopulationDestination(agent.identity, decision, args.isActive);
     if (!destination || !samePopulationScene(destination, scene)) continue;
     const placed: PopulationAgent = {

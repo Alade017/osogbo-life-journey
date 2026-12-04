@@ -7,6 +7,9 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
 import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
@@ -207,8 +210,12 @@ function BasicLocationVenueScene({
   onBrowseMarket,
   onBankServices,
   immersive = false,
+  locationId,
+  shopSlug,
 }: {
   slug: string;
+  locationId?: string | undefined;
+  shopSlug?: string | null | undefined;
   locationName: string;
   design?: LocationVenueDesign;
   onBrowseMarket?: () => void;
@@ -254,6 +261,22 @@ function BasicLocationVenueScene({
         : null,
     [sceneKind, venue.foodInterior, venue.fixtures],
   );
+  const population = useNpcPopulation();
+  const activeLocations = population?.isActive;
+  const foodFacility = useMemo(() => {
+    if (!immersive || !locationId || shopSlug !== undefined || !foodNavigation || !activeLocations) return null;
+    const matches = populationFoodFacilities(activeLocations).filter(
+      (facility) => !facility.zoneId && facility.destination.locationSlug === slug && facility.purposes.includes("dine"),
+    );
+    return matches.length === 1 ? matches[0] ?? null : null;
+  }, [immersive, locationId, shopSlug, foodNavigation, activeLocations, slug]);
+  const foodPortal = useMemo(() => foodFacility && foodNavigation && population?.roadAccess
+    ? foodPopulationPortal(foodFacility, population.roadAccess,
+        [foodNavigation.spawn[0], foodNavigation.spawn[2]], foodNavigation.canWalk)
+    : null, [foodFacility, foodNavigation, population?.roadAccess]);
+  const foodAccess = useMemo(() => foodFacility && locationId && population?.foodCatalogue
+    ? foodVenueShopAccess(foodFacility, locationId, population.foodCatalogue)
+    : null, [foodFacility, locationId, population?.foodCatalogue]);
   const retailNav = useMemo(
     () => (sceneKind === "retail" ? retailNavigation(venue.fixtures) : null),
     [sceneKind, venue.fixtures],
@@ -862,6 +885,19 @@ function BasicLocationVenueScene({
                     playerPosition={walker.positionRef}
                     reservedFixture={selectedFixture}
                     navigation={navigation}
+                  />
+                )}
+                {sceneKind === "food" && foodNavigation && foodPortal && sceneStatus === "ready" && (
+                  <PopulationVenueActors
+                    slug={slug}
+                    kind="food"
+                    initialPortal={foodPortal}
+                    foodAccess={foodAccess}
+                    fixtures={venue.fixtures}
+                    entry={[foodNavigation.spawn[0], foodNavigation.spawn[2]]}
+                    playerPosition={walker.positionRef}
+                    reservedFixture={selectedFixture}
+                    navigation={foodNavigation}
                   />
                 )}
                 <WorldSceneReady onReady={handleSceneReady} />

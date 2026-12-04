@@ -1,3 +1,5 @@
+import { purchaseAtPopulationDiningStation } from "@/game/npc-population-food-execution";
+import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
@@ -24,7 +26,8 @@ import {
 type Props = {
   slug: string;
   initialPortal?: PopulationScenePortal | null;
-  kind: "market" | "workplace" | "ojaObaMarket";
+  kind: "market" | "workplace" | "ojaObaMarket" | "food";
+  foodAccess?: PopulationFoodShopAccess | null | undefined;
   fixtures: readonly VenueFixture[];
   entry: WalkPoint;
   playerPosition: RefObject<readonly [number, number, number]>;
@@ -48,6 +51,7 @@ export function PopulationVenueActors({
   reservedFixture,
   navigation,
   initialPortal,
+  foodAccess,
 }: Props) {
   const population = useNpcPopulation();
   const runtime = population?.runtime;
@@ -98,7 +102,7 @@ export function PopulationVenueActors({
     samePopulationScene(agent.location.endpoint.destination, initialPortal.interior) &&
     (!agent.destination ||
       !samePopulationScene(agent.destination, initialPortal.interior) ||
-      !["work", "shop"].includes(agent.effectiveDecision?.activity ?? ""));
+      !["work", "shop", "eat"].includes(agent.effectiveDecision?.activity ?? ""));
   const [x, z] = entry;
   const execution = useMemo(() => {
     if (!agent?.location || !navigation.canWalk([x, z])) return null;
@@ -157,7 +161,7 @@ export function PopulationVenueActors({
               !latest ||
               (latest.destination &&
                 samePopulationScene(latest.destination, initialPortal.interior) &&
-                ["work", "shop"].includes(latest.effectiveDecision?.activity ?? ""))
+                ["work", "shop", "eat"].includes(latest.effectiveDecision?.activity ?? ""))
             )
               return current;
             return applyPopulationPortalCommand(current, {
@@ -180,6 +184,7 @@ export function PopulationVenueActors({
       entry={agent.venuePosition ?? entry}
       playerPosition={playerPosition}
       navigation={navigation}
+      foodAccess={foodAccess}
       stationAvailable={isActive?.(slug) === true && execution.assignment.fixtureId !== reservedFixture && fixtures.some((fixture) => fixture.id === execution.assignment.fixtureId)}
       onPosition={checkpoint}
       onArrive={(position) =>
@@ -205,10 +210,12 @@ export function VenueActor({
   onArrive,
   onPosition,
   stationAvailable = true,
+  foodAccess,
 }: {
   agent: PopulationAgent;
   execution: PopulationVenueExecution;
   stationAvailable?: boolean;
+  foodAccess?: PopulationFoodShopAccess | null | undefined;
   entry: WalkPoint;
   playerPosition: Props["playerPosition"];
   navigation: Props["navigation"];
@@ -238,9 +245,15 @@ export function VenueActor({
         if (observedMinute === undefined || !ready || execution.startedAt === null) return;
         const player = playerPosition.current;
         const clear = stationAvailable && (!player || Math.hypot(position[0] - player[0], position[1] - player[2]) >= 0.8);
-        dispatch?.((current) => observePopulationVenueActivity(current, execution, {
-          session, minute: observedMinute, position, stationAvailable: clear && navigation.canWalk(position),
-        }));
+        dispatch?.((current) => {
+          const available = clear && navigation.canWalk(position);
+          if (execution.activity === "eat" && foodAccess && population?.foodCatalogue)
+            return purchaseAtPopulationDiningStation(current, execution, foodAccess,
+              population.foodCatalogue, position, available, observedMinute);
+          return observePopulationVenueActivity(current, execution, {
+            session, minute: observedMinute, position, stationAvailable: available,
+          });
+        });
       }}
       onPosition={onPosition}
       onArrive={onArrive}
