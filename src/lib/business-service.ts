@@ -35,6 +35,7 @@ const company = z.object({
   sharesForSale: money.max(3000),
   pricePerShare: money,
   prices: z.record(z.string(), money),
+  stock: z.record(z.string(), money),
   isOwner: z.boolean(),
 });
 const settlement = z.object({

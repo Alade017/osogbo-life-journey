@@ -194,7 +194,7 @@ describe("business and investment interface", () => {
       kind: "restock",
       id: "company-2",
       serviceId: "provisions",
-      units: 10,
+      units: 30,
     });
   });
   it("shows loading failures with a retry control", async () => {
