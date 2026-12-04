@@ -1,11 +1,26 @@
+/* The app fills the phone app body. The tab bar stays put and only the panel below it scrolls. */
 .business-finance-app {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
-  gap: 12px;
-  padding: 12px;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
   color: var(--foreground);
   background: var(--brand-porcelain, var(--background));
   border-radius: inherit;
+}
+.business-finance-app .business-panel {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .business-finance-app h2,
 .business-finance-app h3 {
@@ -94,48 +109,77 @@
   color: var(--foreground);
   background: var(--card);
 }
-/* Section tabs for the company view. Pills match the player hub tabs; the row scrolls sideways on phones. */
-.business-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+/* Section tabs. Scoped under .business-finance-app so the phone's global button rules cannot
+   stretch them into tiles. The row is fixed at the top and only scrolls sideways when it overflows. */
+.business-finance-app .business-tabs {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   gap: 8px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 2px 0 4px;
+  padding: 10px 12px;
   background: var(--brand-porcelain, var(--background));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
-.business-tabs::-webkit-scrollbar {
+.business-finance-app .business-tabs::-webkit-scrollbar {
   display: none;
 }
-.business-tab {
+.business-finance-app .business-tabs .business-tab {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  width: auto;
+  height: auto;
   min-height: 36px;
-  flex: 0 0 auto;
+  margin: 0;
   padding: 0 14px;
   border: 1px solid var(--brand-mist, #dbe4f0);
   border-radius: 999px;
   background: var(--brand-porcelain, #fff);
+  box-shadow: none;
   color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 750;
+  line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
-.business-tab[aria-selected="true"] {
+.business-finance-app .business-tabs .business-tab[aria-selected="true"] {
   border-color: color-mix(in srgb, var(--brand-royal, #0755ad) 20%, transparent);
   background: var(--brand-royal, #0755ad);
   color: #fff;
   box-shadow: 0 4px 12px rgb(7 65 133 / 18%);
 }
-.business-tab:focus-visible {
+.business-finance-app .business-tabs .business-tab:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Empty tabs: a compact card that says what the area is for and what to do next. */
+.business-finance-app .business-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.business-finance-app .business-empty strong {
+  font-size: 13px;
+}
+.business-finance-app .business-empty p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.business-finance-app .business-empty button {
+  margin-top: 4px;
 }
 
 /* Empty states, hints and confirmations had no rules, so they rendered as plain text. */

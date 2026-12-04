@@ -26,6 +26,31 @@ const BUSINESS_TABS: { id: BusinessTab; label: string; icon: typeof Building2 }[
   { id: "earnings", label: "Earnings", icon: WalletCards },
 ];
 
+// Empty tabs explain what the area is for and, where there is one, offer the next step.
+function EmptyNudge({
+  title,
+  body,
+  action,
+  onAction,
+}: {
+  title: string;
+  body: string;
+  action?: string | undefined;
+  onAction?: (() => void) | undefined;
+}) {
+  return (
+    <div className="business-empty">
+      <strong>{title}</strong>
+      <p>{body}</p>
+      {action && onAction && (
+        <Button size="sm" onClick={onAction}>
+          {action}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function formatLagos(iso: string) {
   return new Date(iso).toLocaleString("en-NG", {
     timeZone: "Africa/Lagos",
@@ -128,59 +153,66 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
 
   return (
     <div className="phone-finance-app business-finance-app">
-      {mutation.isError && (
-        <div role="alert">
-          <p>{mutation.error.message}</p>
-          <Button
-            disabled={mutation.isPending}
-            onClick={() => mutation.variables && mutation.mutate(mutation.variables)}
-          >
-            Retry last action
-          </Button>
-        </div>
+      {mode === "company" && (
+        <nav className="business-tabs" role="tablist" aria-label="Business sections">
+          {BUSINESS_TABS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`business-tab-${item.id}`}
+                aria-selected={tab === item.id}
+                aria-controls="business-tab-panel"
+                className="business-tab"
+                onClick={() => setTab(item.id)}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
       )}
-      {mode === "invest" && (
-        <section className="investment-summary" aria-label="Investment portfolio summary">
-          <div>
-            <WalletCards size={17} />
-            <span>Active principal</span>
-            <strong>{formatNaira(investedTotal)}</strong>
+      <div
+        className="business-panel"
+        role={mode === "company" ? "tabpanel" : undefined}
+        id="business-tab-panel"
+        aria-labelledby={mode === "company" ? `business-tab-${tab}` : undefined}
+      >
+        {mutation.isError && (
+          <div role="alert">
+            <p>{mutation.error.message}</p>
+            <Button
+              disabled={mutation.isPending}
+              onClick={() => mutation.variables && mutation.mutate(mutation.variables)}
+            >
+              Retry last action
+            </Button>
           </div>
-          <div>
-            <TrendingUp size={17} />
-            <span>Expected return</span>
-            <strong>{formatNaira(expectedReturn)}</strong>
-          </div>
-          <div>
-            <Coins size={17} />
-            <span>Open products</span>
-            <strong>{activeFixed.length}</strong>
-          </div>
-        </section>
-      )}
-      {mode === "company" ? (
-        <>
-          <nav className="business-tabs" role="tablist" aria-label="Business sections">
-            {BUSINESS_TABS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  id={`business-tab-${item.id}`}
-                  aria-selected={tab === item.id}
-                  aria-controls="business-tab-panel"
-                  className="business-tab"
-                  onClick={() => setTab(item.id)}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-          <div role="tabpanel" id="business-tab-panel" aria-labelledby={`business-tab-${tab}`}>
+        )}
+        {mode === "invest" && (
+          <section className="investment-summary" aria-label="Investment portfolio summary">
+            <div>
+              <WalletCards size={17} />
+              <span>Active principal</span>
+              <strong>{formatNaira(investedTotal)}</strong>
+            </div>
+            <div>
+              <TrendingUp size={17} />
+              <span>Expected return</span>
+              <strong>{formatNaira(expectedReturn)}</strong>
+            </div>
+            <div>
+              <Coins size={17} />
+              <span>Open products</span>
+              <strong>{activeFixed.length}</strong>
+            </div>
+          </section>
+        )}
+        {mode === "company" ? (
+          <>
             {tab === "overview" && (
               <>
                 <section className="investment-summary" aria-label="Business overview">
@@ -222,9 +254,12 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   other players are paid out at the next settlement.
                 </p>
                 {!data.myCompanies.length && (
-                  <p className="phone-finance-empty">
-                    You do not own a company yet. Open the Business tab to buy one.
-                  </p>
+                  <EmptyNudge
+                    title="Start your first company"
+                    body="Buy a business from the Business tab. Once you own it, it earns money automatically every hour. Staff and fair prices raise what it makes."
+                    action="Browse businesses"
+                    onAction={() => setTab("business")}
+                  />
                 )}
               </>
             )}
@@ -372,7 +407,12 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     </article>
                   ))}
                   {!data.myCompanies.length && (
-                    <p className="phone-finance-empty">You do not own a company yet.</p>
+                    <EmptyNudge
+                      title="No companies yet"
+                      body="Companies you buy show up here, with their prices, staff and recent earnings."
+                      action="Browse businesses"
+                      onAction={() => setTab("business")}
+                    />
                   )}
                 </div>
               </>
@@ -383,11 +423,15 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   <MapPin size={18} /> Visit a business here
                 </h2>
                 {!data.myLocationSlug ? (
-                  <p className="phone-finance-empty">Your location is not on the map yet.</p>
+                  <EmptyNudge
+                    title="Location unknown"
+                    body="Your location is not on the map yet. Go to the map first, then come back here."
+                  />
                 ) : !businessesHere.length ? (
-                  <p className="phone-finance-empty">
-                    No player-owned businesses are open at your location.
-                  </p>
+                  <EmptyNudge
+                    title="Nothing to visit here"
+                    body="Player-owned businesses appear here when you stand where they are on the map. Travel to a place where another player runs a company, then open this tab."
+                  />
                 ) : (
                   <div className="phone-finance-list">
                     {businessesHere.map((company) => {
@@ -431,6 +475,12 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 <h2>
                   <Landmark size={18} /> Business opportunities
                 </h2>
+                {!data.businesses.length && (
+                  <EmptyNudge
+                    title="No businesses are open right now"
+                    body="New businesses open here over time. Check back later."
+                  />
+                )}
                 <div className="phone-finance-list">
                   {data.businesses.map((business) => (
                     <article className="phone-finance-card" key={business.slug}>
@@ -479,10 +529,16 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   <WalletCards size={18} /> Earnings records
                 </h2>
                 {!records.length ? (
-                  <p className="phone-finance-empty">
-                    No earnings have been settled yet. Your first settlement appears here after the
-                    next hour.
-                  </p>
+                  <EmptyNudge
+                    title="No earnings yet"
+                    body={
+                      data.myCompanies.length
+                        ? "Your first settlement appears here after the next hour."
+                        : "Earnings are paid every hour from companies you own. Buy one to start."
+                    }
+                    action={data.myCompanies.length ? undefined : "Browse businesses"}
+                    onAction={() => setTab("business")}
+                  />
                 ) : (
                   <div className="phone-finance-list">
                     {records.map((entry) => (
@@ -510,216 +566,217 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 <p className="phone-finance-hint">Shows each company's latest five settlements.</p>
               </>
             )}
-          </div>
-        </>
-      ) : (
-        <>
-          <h2>
-            <ChartNoAxesCombined size={18} /> Invest
-          </h2>
-          <label className="phone-finance-share-input">
-            Investment amount in Naira
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={amount}
-              aria-invalid={!!investmentAmountError(Number(amount), 1, Number.MAX_SAFE_INTEGER)}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-          </label>
-          <p className="phone-finance-hint" role="status">
-            Choose a product below. Each product sets its own minimum and maximum.
-          </p>
-          <h3>
-            <LockKeyhole size={16} /> Fixed-term products
-          </h3>
-          <div className="phone-finance-list">
-            {data.products.map((product) => (
-              <article className="phone-finance-card" key={product.slug}>
-                <strong>{product.name}</strong>
-                <small>
-                  {product.termDays} days · {(product.yieldBps / 100).toFixed(0)}% fixed game return
-                </small>
-                <p>{product.description}</p>
-                <small>
-                  Minimum {formatNaira(product.minAmount)} · Maximum{" "}
-                  {formatNaira(product.maxAmount)}
-                </small>
-                {investmentAmountError(Number(amount), product.minAmount, product.maxAmount) && (
-                  <small className="phone-finance-reason" role="status">
-                    {investmentAmountError(Number(amount), product.minAmount, product.maxAmount)}
-                  </small>
-                )}
-                <Button
-                  size="sm"
-                  disabled={
-                    mutation.isPending ||
-                    !!investmentAmountError(Number(amount), product.minAmount, product.maxAmount)
-                  }
-                  onClick={() =>
-                    mutation.mutate({
-                      kind: "fixed",
-                      slug: product.slug,
-                      amount: Number(amount),
-                      requestId: crypto.randomUUID(),
-                    })
-                  }
-                >
-                  {busy("fixed", product.slug) ? "Investing…" : "Invest"}
-                </Button>
-              </article>
-            ))}
-          </div>
-          <h3>
-            <Coins size={16} /> Player-owned companies
-          </h3>
-          <div className="phone-finance-list">
-            {data.companies
-              .filter((company) => company.sharesForSale > 0 && !company.isOwner)
-              .map((company) => (
-                <article className="phone-finance-card" key={company.id}>
-                  <strong>{company.name}</strong>
+          </>
+        ) : (
+          <>
+            <h2>
+              <ChartNoAxesCombined size={18} /> Invest
+            </h2>
+            <label className="phone-finance-share-input">
+              Investment amount in Naira
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={amount}
+                aria-invalid={!!investmentAmountError(Number(amount), 1, Number.MAX_SAFE_INTEGER)}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+            </label>
+            <p className="phone-finance-hint" role="status">
+              Choose a product below. Each product sets its own minimum and maximum.
+            </p>
+            <h3>
+              <LockKeyhole size={16} /> Fixed-term products
+            </h3>
+            <div className="phone-finance-list">
+              {data.products.map((product) => (
+                <article className="phone-finance-card" key={product.slug}>
+                  <strong>{product.name}</strong>
                   <small>
-                    Owned by {company.owner} · {company.sharesForSale} shares offered at{" "}
-                    {formatNaira(company.pricePerShare)} each
+                    {product.termDays} days · {(product.yieldBps / 100).toFixed(0)}% fixed game
+                    return
                   </small>
-                  <label className="phone-finance-share-input">
-                    Shares to buy
-                    <input
-                      type="number"
-                      min={1}
-                      max={Math.min(3000, company.sharesForSale)}
-                      defaultValue={1}
-                      id={`invest-shares-${company.id}`}
-                    />
-                  </label>
+                  <p>{product.description}</p>
+                  <small>
+                    Minimum {formatNaira(product.minAmount)} · Maximum{" "}
+                    {formatNaira(product.maxAmount)}
+                  </small>
+                  {investmentAmountError(Number(amount), product.minAmount, product.maxAmount) && (
+                    <small className="phone-finance-reason" role="status">
+                      {investmentAmountError(Number(amount), product.minAmount, product.maxAmount)}
+                    </small>
+                  )}
                   <Button
                     size="sm"
-                    disabled={mutation.isPending}
-                    onClick={() => {
-                      const shares = readWhole(`invest-shares-${company.id}`);
-                      const max = Math.min(3000, company.sharesForSale);
-                      if (!Number.isSafeInteger(shares) || shares < 1 || shares > max) {
-                        toast.error(
-                          `Enter a whole number of shares between 1 and ${max.toLocaleString("en-NG")}.`,
-                        );
-                        return;
-                      }
+                    disabled={
+                      mutation.isPending ||
+                      !!investmentAmountError(Number(amount), product.minAmount, product.maxAmount)
+                    }
+                    onClick={() =>
                       mutation.mutate({
-                        kind: "invest",
-                        id: company.id,
+                        kind: "fixed",
+                        slug: product.slug,
+                        amount: Number(amount),
                         requestId: crypto.randomUUID(),
-                        shares,
-                      });
-                    }}
+                      })
+                    }
                   >
-                    {busy("invest", company.id) ? "Buying…" : "Buy shares"}
+                    {busy("fixed", product.slug) ? "Investing…" : "Invest"}
                   </Button>
                 </article>
               ))}
-            {!data.companies.some((company) => company.sharesForSale > 0 && !company.isOwner) && (
-              <p className="phone-finance-empty">No players have offered company shares yet.</p>
+            </div>
+            <h3>
+              <Coins size={16} /> Player-owned companies
+            </h3>
+            <div className="phone-finance-list">
+              {data.companies
+                .filter((company) => company.sharesForSale > 0 && !company.isOwner)
+                .map((company) => (
+                  <article className="phone-finance-card" key={company.id}>
+                    <strong>{company.name}</strong>
+                    <small>
+                      Owned by {company.owner} · {company.sharesForSale} shares offered at{" "}
+                      {formatNaira(company.pricePerShare)} each
+                    </small>
+                    <label className="phone-finance-share-input">
+                      Shares to buy
+                      <input
+                        type="number"
+                        min={1}
+                        max={Math.min(3000, company.sharesForSale)}
+                        defaultValue={1}
+                        id={`invest-shares-${company.id}`}
+                      />
+                    </label>
+                    <Button
+                      size="sm"
+                      disabled={mutation.isPending}
+                      onClick={() => {
+                        const shares = readWhole(`invest-shares-${company.id}`);
+                        const max = Math.min(3000, company.sharesForSale);
+                        if (!Number.isSafeInteger(shares) || shares < 1 || shares > max) {
+                          toast.error(
+                            `Enter a whole number of shares between 1 and ${max.toLocaleString("en-NG")}.`,
+                          );
+                          return;
+                        }
+                        mutation.mutate({
+                          kind: "invest",
+                          id: company.id,
+                          requestId: crypto.randomUUID(),
+                          shares,
+                        });
+                      }}
+                    >
+                      {busy("invest", company.id) ? "Buying…" : "Buy shares"}
+                    </Button>
+                  </article>
+                ))}
+              {!data.companies.some((company) => company.sharesForSale > 0 && !company.isOwner) && (
+                <p className="phone-finance-empty">No players have offered company shares yet.</p>
+              )}
+            </div>
+            <h3>
+              <WalletCards size={16} /> Your investments
+            </h3>
+            {!data.myInvestments.length && !data.myCompanyInvestments.length && (
+              <p className="phone-finance-empty">You do not have any investments yet.</p>
             )}
-          </div>
-          <h3>
-            <WalletCards size={16} /> Your investments
-          </h3>
-          {!data.myInvestments.length && !data.myCompanyInvestments.length && (
-            <p className="phone-finance-empty">You do not have any investments yet.</p>
-          )}
-          {data.myCompanyInvestments.map((holding) => (
-            <article className="phone-finance-card" key={holding.companyId}>
-              <strong>{holding.name}</strong>
-              <small>
-                {holding.shares.toLocaleString("en-NG")} shares ·{" "}
-                {(holding.shares / 100).toFixed(2)}% ownership
-              </small>
-            </article>
-          ))}
-          {data.myInvestments.map((investment) => (
-            <article className="phone-finance-card" key={investment.id}>
-              <strong>{investment.product}</strong>
-              <small>
-                {formatNaira(investment.principal)} · matures{" "}
-                {new Date(investment.maturesAt).toLocaleString("en-NG", {
-                  timeZone: "Africa/Lagos",
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </small>
-              {investment.cancelledAt ? (
-                <small>Cancelled · principal returned; yield forfeited</small>
-              ) : investment.claimedAt ? (
-                <small>Claimed</small>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {new Date(investment.maturesAt).getTime() <= Date.now() ? (
-                    <Button
-                      size="sm"
-                      disabled={mutation.isPending}
-                      onClick={() => mutation.mutate({ kind: "claimFixed", id: investment.id })}
-                    >
-                      {busy("claimFixed", investment.id) ? "Claiming…" : "Claim matured funds"}
-                    </Button>
-                  ) : cancelConfirmId === investment.id ? (
-                    <div className="phone-finance-confirm">
-                      <small>
-                        Cancel this investment? Your principal is returned and the yield is
-                        forfeited.
-                      </small>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setCancelConfirmId(null)}
-                        >
-                          Keep investment
-                        </Button>
-                        <Button
-                          size="sm"
-                          disabled={mutation.isPending}
-                          onClick={() => {
-                            setCancelConfirmId(null);
-                            mutation.mutate({
-                              kind: "cancelFixed",
-                              id: investment.id,
-                              requestId: crypto.randomUUID(),
-                            });
-                          }}
-                        >
-                          {busy("cancelFixed", investment.id) ? "Cancelling…" : "Yes, cancel"}
-                        </Button>
+            {data.myCompanyInvestments.map((holding) => (
+              <article className="phone-finance-card" key={holding.companyId}>
+                <strong>{holding.name}</strong>
+                <small>
+                  {holding.shares.toLocaleString("en-NG")} shares ·{" "}
+                  {(holding.shares / 100).toFixed(2)}% ownership
+                </small>
+              </article>
+            ))}
+            {data.myInvestments.map((investment) => (
+              <article className="phone-finance-card" key={investment.id}>
+                <strong>{investment.product}</strong>
+                <small>
+                  {formatNaira(investment.principal)} · matures{" "}
+                  {new Date(investment.maturesAt).toLocaleString("en-NG", {
+                    timeZone: "Africa/Lagos",
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </small>
+                {investment.cancelledAt ? (
+                  <small>Cancelled · principal returned; yield forfeited</small>
+                ) : investment.claimedAt ? (
+                  <small>Claimed</small>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {new Date(investment.maturesAt).getTime() <= Date.now() ? (
+                      <Button
+                        size="sm"
+                        disabled={mutation.isPending}
+                        onClick={() => mutation.mutate({ kind: "claimFixed", id: investment.id })}
+                      >
+                        {busy("claimFixed", investment.id) ? "Claiming…" : "Claim matured funds"}
+                      </Button>
+                    ) : cancelConfirmId === investment.id ? (
+                      <div className="phone-finance-confirm">
+                        <small>
+                          Cancel this investment? Your principal is returned and the yield is
+                          forfeited.
+                        </small>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setCancelConfirmId(null)}
+                          >
+                            Keep investment
+                          </Button>
+                          <Button
+                            size="sm"
+                            disabled={mutation.isPending}
+                            onClick={() => {
+                              setCancelConfirmId(null);
+                              mutation.mutate({
+                                kind: "cancelFixed",
+                                id: investment.id,
+                                requestId: crypto.randomUUID(),
+                              });
+                            }}
+                          >
+                            {busy("cancelFixed", investment.id) ? "Cancelling…" : "Yes, cancel"}
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={mutation.isPending}
-                      onClick={() => setCancelConfirmId(investment.id)}
-                    >
-                      Cancel investment
-                    </Button>
-                  )}
-                </div>
-              )}
-              {!investment.cancelledAt && !investment.claimedAt && (
-                <div
-                  className="investment-progress"
-                  aria-label={`Matures ${new Date(investment.maturesAt).toLocaleDateString("en-NG")}`}
-                >
-                  <span
-                    style={{
-                      width: `${investmentProgress(investment.maturesAt, data.products.find((product) => product.name === investment.product)?.termDays ?? 30)}%`,
-                    }}
-                  />
-                </div>
-              )}
-            </article>
-          ))}
-        </>
-      )}
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={mutation.isPending}
+                        onClick={() => setCancelConfirmId(investment.id)}
+                      >
+                        Cancel investment
+                      </Button>
+                    )}
+                  </div>
+                )}
+                {!investment.cancelledAt && !investment.claimedAt && (
+                  <div
+                    className="investment-progress"
+                    aria-label={`Matures ${new Date(investment.maturesAt).toLocaleDateString("en-NG")}`}
+                  >
+                    <span
+                      style={{
+                        width: `${investmentProgress(investment.maturesAt, data.products.find((product) => product.name === investment.product)?.termDays ?? 30)}%`,
+                      }}
+                    />
+                  </div>
+                )}
+              </article>
+            ))}
+          </>
+        )}
+      </div>
     </div>
   );
 }
