@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
   profile: vi.fn(),
   rent: vi.fn(),
   stock: vi.fn(),
+  scope: vi.fn(),
   manage: vi.fn(),
   save: vi.fn(),
   error: vi.fn(),
@@ -19,6 +20,10 @@ vi.mock("@/lib/market-stall-service", async (original) => ({
   getMyStallStock: api.stock,
   manageMyStallStock: api.manage,
   saveMyPlayerStall: api.save,
+}));
+vi.mock("@/lib/stall-supply-service", async (original) => ({
+  ...(await original<typeof import("@/lib/stall-supply-service")>()),
+  getMyStallStockScope: api.scope,
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ select: async () => ({ data: [], error: null }) }), rpc: vi.fn() },
@@ -84,6 +89,12 @@ vi.mock("@/lib/game", () => ({
           quantity: 3,
           item: { name: "Cotton", sellable: true, buy_price: 100 },
         },
+        {
+          id: "bag-kettle",
+          item_id: "33333333-3333-4333-8333-333333333333",
+          quantity: 1,
+          item: { name: "Electric kettle", sellable: true, buy_price: 9000 },
+        },
       ],
     }),
     shopItems: () => ({ queryKey: ["shopItems"], queryFn: async () => [] }),
@@ -115,6 +126,10 @@ beforeEach(() => {
   localStorage.clear();
   api.actor = "player";
   api.profile.mockResolvedValue(profile);
+  api.scope.mockResolvedValue({
+    category: "fabrics",
+    itemIds: ["22222222-2222-4222-8222-222222222222"],
+  });
   api.rent.mockResolvedValue({
     status: "current",
     weeklyRentMinor: 2000,
@@ -242,4 +257,11 @@ it("loads a new character editor without carrying over unsaved details", async (
   );
   await screen.findByDisplayValue("Other stall");
   expect(screen.queryByDisplayValue("Unsaved name")).not.toBeInTheDocument();
+});
+it("lists only stall-category or bought goods in the bag and explains how selling works", async () => {
+  setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
+  expect(await screen.findByText("How selling works")).toBeInTheDocument();
+  expect(await screen.findByText("Cotton")).toBeInTheDocument();
+  expect(screen.queryByText("Electric kettle")).not.toBeInTheDocument();
 });

@@ -18,6 +18,7 @@ import {
   STALL_CATEGORY_OPTIONS,
   type StallCategory,
 } from "@/lib/market-stall-service";
+import { getMyStallStockScope } from "@/lib/stall-supply-service";
 import { useStallStockManagement } from "@/hooks/use-stall-stock-management";
 import { PaletteSelect } from "@/components/ui/palette-select";
 import "./phone-market-app.css";
@@ -111,6 +112,17 @@ function MarketAppContent({ characterId }: { characterId: string }) {
     queryFn: getMyStallStock,
     retry: false,
   });
+  const stockScope = useQuery({
+    queryKey: ["myStallStockScope", character?.id],
+    enabled: !!character?.id && activeLease,
+    queryFn: getMyStallStockScope,
+    retry: false,
+  });
+  // Bag goods the stall can sell: depot goods for the stall's category, plus anything the player bought.
+  const scopeIds = useMemo(() => new Set(stockScope.data?.itemIds ?? []), [stockScope.data]);
+  const bagStock = (inventory ?? []).filter(
+    (entry) => entry.item?.sellable && entry.item.buy_price > 0 && scopeIds.has(entry.item_id),
+  );
   const stallListing = useQuery({
     queryKey: ["marketStallListing"],
     queryFn: async () => {
@@ -632,9 +644,31 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                     <div>
                       <h3 className="text-sm font-bold">Manage stock</h3>
                       <p className="text-xs text-muted-foreground">
-                        Stock comes from your inventory. Each price must be between the reference
-                        buy price and five times that reference price.
+                        Only goods for your stall are listed here: depot goods for your category and
+                        anything you bought from a depot.
                       </p>
+                    </div>
+                    <div className="market-app-how-to" aria-label="How selling works">
+                      <strong className="text-xs">How selling works</strong>
+                      <ol className="text-xs text-muted-foreground">
+                        <li>
+                          <b>Buy stock</b> at a depot in the Buy stock tab. Single items arrive in
+                          your bag straight away; bulk orders arrive in a few hours.
+                        </li>
+                        <li>
+                          <b>Put goods on your stall.</b> Items from your bag are listed below. Bulk
+                          deliveries wait in the market stock on the My Stall tab. Pick a quantity
+                          and a price between the reference buy price and five times it.
+                        </li>
+                        <li>
+                          <b>Customers buy</b> while your stall is open. Most sales happen from 5pm
+                          to 8pm. Higher prices sell more slowly. Stalls are closed from midnight to
+                          6am.
+                        </li>
+                        <li>
+                          <b>Collect your takings</b> in My Stall. Two salesmen speed up sales.
+                        </li>
+                      </ol>
                     </div>
                     {stockQuery.isPending && <p role="status">Loading your stock…</p>}
                     {stockQuery.isError && (
@@ -648,6 +682,12 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                           Try again
                         </button>
                       </div>
+                    )}
+                    <h4 className="text-xs font-bold">On your stall</h4>
+                    {stockQuery.data?.length === 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        Nothing is on your stall yet. Goods you list appear here.
+                      </p>
                     )}
                     {stockQuery.data?.map((item) => {
                       const quantity = quantities[`${item.id}:stock`] ?? item.quantity;
@@ -733,79 +773,78 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         </div>
                       );
                     })}
-                    {inventory
-                      ?.filter((entry) => entry.item?.sellable && entry.item.buy_price > 0)
-                      .map((entry) => {
-                        const quantity = quantities[entry.item_id] ?? 1;
-                        const price =
-                          quantities[`${entry.item_id}:price`] ?? entry.item.buy_price * 2;
-                        return (
-                          <div
-                            className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-2"
-                            key={entry.id}
-                          >
-                            <div className="min-w-0">
-                              <strong className="block text-xs">{entry.item.name}</strong>
-                              <span className="text-[11px] text-muted-foreground">
-                                {entry.quantity} in bag · reference{" "}
-                                {formatNaira(entry.item.buy_price)}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <DraftNumberInput
-                                aria-label={`Quantity to stock for ${entry.item.name}`}
-                                min={1}
-                                max={entry.quantity}
-                                value={quantity}
-                                onCommit={(next) =>
-                                  setQuantities((current) => ({
-                                    ...current,
-                                    [entry.item_id]: next,
-                                  }))
-                                }
-                                className="w-14 rounded border bg-background px-2 py-1 text-xs"
-                              />
-                              <DraftNumberInput
-                                aria-label={`Price for ${entry.item.name}`}
-                                min={entry.item.buy_price}
-                                max={entry.item.buy_price * 5}
-                                value={price}
-                                onCommit={(next) =>
-                                  setQuantities((current) => ({
-                                    ...current,
-                                    [`${entry.item_id}:price`]: next,
-                                  }))
-                                }
-                                className="w-20 rounded border bg-background px-2 py-1 text-xs"
-                              />
-                              <button
-                                type="button"
-                                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                                disabled={stockManagement.blocked || quantity > entry.quantity}
-                                onClick={() =>
-                                  stockManagement.submit({
-                                    action: "add",
-                                    itemId: entry.item_id,
-                                    quantity,
-                                    priceMinor: price,
-                                  })
-                                }
-                              >
-                                {stockManagement.busy ? "Saving…" : "Put on stall"}
-                              </button>
-                            </div>
+                    <h4 className="text-xs font-bold">In your bag</h4>
+                    {bagStock.map((entry) => {
+                      const quantity = quantities[entry.item_id] ?? 1;
+                      const price =
+                        quantities[`${entry.item_id}:price`] ?? entry.item.buy_price * 2;
+                      return (
+                        <div
+                          className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-2"
+                          key={entry.id}
+                        >
+                          <div className="min-w-0">
+                            <strong className="block text-xs">{entry.item.name}</strong>
+                            <span className="text-[11px] text-muted-foreground">
+                              {entry.quantity} in bag · reference{" "}
+                              {formatNaira(entry.item.buy_price)}
+                            </span>
                           </div>
-                        );
-                      })}
-                    {!inventory?.some(
-                      (entry) => entry.item?.sellable && entry.item.buy_price > 0,
-                    ) &&
-                      !stockQuery.data?.length &&
-                      !stockQuery.isPending && (
-                        <p role="status" className="text-xs text-muted-foreground">
-                          Carry sellable items to add them to your stall.
-                        </p>
-                      )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <DraftNumberInput
+                              aria-label={`Quantity to stock for ${entry.item.name}`}
+                              min={1}
+                              max={entry.quantity}
+                              value={quantity}
+                              onCommit={(next) =>
+                                setQuantities((current) => ({
+                                  ...current,
+                                  [entry.item_id]: next,
+                                }))
+                              }
+                              className="w-14 rounded border bg-background px-2 py-1 text-xs"
+                            />
+                            <DraftNumberInput
+                              aria-label={`Price for ${entry.item.name}`}
+                              min={entry.item.buy_price}
+                              max={entry.item.buy_price * 5}
+                              value={price}
+                              onCommit={(next) =>
+                                setQuantities((current) => ({
+                                  ...current,
+                                  [`${entry.item_id}:price`]: next,
+                                }))
+                              }
+                              className="w-20 rounded border bg-background px-2 py-1 text-xs"
+                            />
+                            <button
+                              type="button"
+                              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
+                              disabled={stockManagement.blocked || quantity > entry.quantity}
+                              onClick={() =>
+                                stockManagement.submit({
+                                  action: "add",
+                                  itemId: entry.item_id,
+                                  quantity,
+                                  priceMinor: price,
+                                })
+                              }
+                            >
+                              {stockManagement.busy ? "Saving…" : "Put on stall"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {!bagStock.length && !stockQuery.data?.length && !stockQuery.isPending && (
+                      <p role="status" className="text-xs text-muted-foreground">
+                        Nothing to list yet. Buy stock for your{" "}
+                        {STALL_CATEGORY_OPTIONS.find(
+                          (option) => option.id === stockScope.data?.category,
+                        )?.label ?? "stall"}{" "}
+                        at a depot in the Buy stock tab, then come back here.
+                      </p>
+                    )}
                   </section>
                 )}
               </>

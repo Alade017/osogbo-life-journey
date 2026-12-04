@@ -175,6 +175,16 @@ export async function buyStallSupply(input: {
   })) as SupplyReceipt;
 }
 
+// Goods the Manage stock tab should offer: the stall category's depot goods plus anything the player has bought.
+export type StallStockScope = { category: string | null; itemIds: string[] };
+export async function getMyStallStockScope(): Promise<StallStockScope> {
+  const raw = (await callRpc("my_stall_stock_scope", {})) as {
+    category: string | null;
+    itemIds: string[];
+  };
+  return { category: raw.category ?? null, itemIds: raw.itemIds ?? [] };
+}
+
 export async function getMyStallOverview(): Promise<StallOverview> {
   return (await callRpc("get_my_stall_overview", {})) as StallOverview;
 }

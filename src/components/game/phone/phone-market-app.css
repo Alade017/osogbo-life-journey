@@ -552,3 +552,23 @@
 /* Icon badge used in the stall card header; it had no rule, so it rendered unstyled. */
 .phone-app-icon-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:var(--muted,#eef2f7);color:var(--foreground)}
 .phone-app-icon-badge.phone-app-green{background:color-mix(in srgb,#22c55e 18%,transparent);color:#15803d}
+
+/* "How selling works" card at the top of Manage stock. */
+.market-app-how-to {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.market-app-how-to ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+.market-app-how-to b {
+  color: var(--foreground);
+  font-weight: 700;
+}
