@@ -2,6 +2,8 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
 import { POPULATION_RENDER_BUDGET, selectPopulationRenderIds } from "@/game/npc-population-render-budget";
+import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
@@ -168,7 +170,9 @@ function NeighborhoodNpcActor({
   onArrive,
   showLabel = true,
   visible = true,
+  retainPosition = false,
 }: {
+  retainPosition?: boolean;
   visible?: boolean;
   showLabel?: boolean;
   npc: NeighborhoodNpcView;
@@ -201,6 +205,7 @@ function NeighborhoodNpcActor({
   const { invalidate } = useThree();
   const targetKey = `${target[0].toFixed(2)}:${target[2].toFixed(2)}`;
   const route = useRef<readonly NpcPoint[]>([]);
+  const routeBlocked = useRef(false);
   const waypointIndex = useRef(0);
   const targetKeyRef = useRef("");
   const blockedFor = useRef(0);
@@ -232,7 +237,8 @@ function NeighborhoodNpcActor({
         (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
       );
 
-      route.current = next ?? [origin];
+      routeBlocked.current = next === null;
+      route.current = next ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
       targetKeyRef.current = targetKey;
@@ -268,7 +274,7 @@ function NeighborhoodNpcActor({
     // materially; ordinary parent renders must not snap a walking actor backwards.
     const known = actorPositions.current.get(npc.id);
 
-    if (!known || Math.hypot(known.x - startX, known.y - startZ) > 1.5) {
+    if (!known || (!retainPosition && Math.hypot(known.x - startX, known.y - startZ) > 1.5)) {
       actor.position.set(startX, startY, startZ);
       actorPositions.current.set(npc.id, {
         x: startX,
@@ -278,7 +284,7 @@ function NeighborhoodNpcActor({
       rebuildRoute({ x: startX, y: startZ });
       invalidate();
     }
-  }, [actorPositions, invalidate, npc.id, rebuildRoute, startX, startY, startZ]);
+  }, [actorPositions, invalidate, npc.id, rebuildRoute, retainPosition, startX, startY, startZ]);
 
   useEffect(
     () => () => {
@@ -290,9 +296,18 @@ function NeighborhoodNpcActor({
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused) { updateMoving(false); return; }
+    if (!actor || npc.isPaused) { arrivedTarget.current = null; updateMoving(false); return; }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
+    if (routeBlocked.current) {
+      updateMoving(false);
+      blockedFor.current += Math.min(delta, 0.1);
+      if (blockedFor.current >= retryAfter.current) {
+        rebuildRoute(current);
+        retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+      }
+      return;
+    }
     const waypoint = route.current[waypointIndex.current] ?? { x: target[0], y: target[2] };
     const distance = Math.hypot(waypoint.x - current.x, waypoint.y - current.y);
     const walking = distance > 0.035;
@@ -343,9 +358,7 @@ function NeighborhoodNpcActor({
       if (Math.hypot(waypoint.x - actor.position.x, waypoint.y - actor.position.z) <= 0.12) {
         waypointIndex.current += 1;
         if (waypointIndex.current >= route.current.length) {
-          actor.position.x = target[0];
-          actor.position.z = target[2];
-          actorPositions.current.set(npc.id, { x: target[0], y: target[2] });
+          // Do not snap through a blocked final approach or another actor.
           actorRoutes.current.delete(npc.id);
         } else {
           actorRoutes.current.set(
@@ -359,9 +372,10 @@ function NeighborhoodNpcActor({
         }
       }
     } else {
-      actor.position.x = target[0];
-      actor.position.z = target[2];
-      actorPositions.current.set(npc.id, { x: target[0], y: target[2] });
+      if (Math.hypot(current.x - targetX, current.y - targetZ) > 0.12) {
+        rebuildRoute(current);
+        return;
+      }
       actorRoutes.current.delete(npc.id);
       if (arrivedTarget.current !== targetKey) {
         arrivedTarget.current = targetKey;
@@ -416,6 +430,7 @@ function NeighborhoodNpcActor({
  */
 function AmbientResidentActor({
   visible,
+  walkingEnabled,
   resident,
   plan,
   point,
@@ -426,6 +441,7 @@ function AmbientResidentActor({
   sceneBounds,
 }: {
   visible: boolean;
+  walkingEnabled: boolean;
   resident: AmbientResident;
   plan: AmbientPlan;
   point: (x: number, z: number) => [number, number, number];
@@ -446,8 +462,16 @@ function AmbientResidentActor({
     [],
   );
 
+  useEffect(() => {
+    if (!walkingEnabled && timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }, [walkingEnabled]);
+
   const onArrive = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
+    if (!walkingEnabled) return;
     timer.current = setTimeout(
       () => {
         step.current += 1;
@@ -455,7 +479,7 @@ function AmbientResidentActor({
       },
       ambientPauseMs(resident.index, step.current),
     );
-  }, [plan, resident.index]);
+  }, [plan, resident.index, walkingEnabled]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -464,21 +488,22 @@ function AmbientResidentActor({
       role: "Resident",
       activity: "Out and about",
       available: true,
-      isPaused: false,
-      activityKind: "walking",
+      isPaused: !walkingEnabled,
+      activityKind: walkingEnabled ? "walking" : "resting",
       x: resident.start.x,
       y: resident.start.y,
       targetX: target.x,
       targetY: target.y,
       isMoving: true,
     }),
-    [resident, target],
+    [resident, target, walkingEnabled],
   );
 
   return (
     <NeighborhoodNpcActor
       npc={npc}
       visible={visible}
+      retainPosition
       showLabel={false}
       start={point(resident.start.x, resident.start.y)}
       target={point(target.x, target.y)}
@@ -589,6 +614,7 @@ export function R3FNeighborhoodSurface({
   /** Reuse the playable world's geometry for the map without a second world definition. */
   overview?: { camera: ReactNode; markers: ReactNode };
 }) {
+  const population = useNpcPopulation();
   const renderQuality = useRenderQuality();
   const quality = WORLD_RENDER_QUALITY[renderQuality];
   const overlayHost = useRef<HTMLDivElement>(null!);
@@ -1158,6 +1184,7 @@ export function R3FNeighborhoodSurface({
                 key={resident.id}
                 resident={resident}
                 visible={visibleAmbientIds.has(resident.id)}
+                walkingEnabled={populationNeighborhoodPresence(population?.runtime ?? null, resident.id, area.slug)}
                 plan={ambientPlan}
                 point={point}
                 actorPositions={actorPositions}
