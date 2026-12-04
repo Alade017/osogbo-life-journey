@@ -6,9 +6,14 @@ import { initialPopulationRelationship, type PopulationRelationship } from "./np
 import { resolvePopulationDestination, type PopulationDestination } from "./npc-population-movement";
 import { populationEnvironmentReaction, type PopulationEnvironment } from "./npc-population-environment";
 
+import { advancePopulationLocation, populationLocationOwner, type PopulationAccess, type PopulationLocation } from "./npc-population-location";
+import type { JourneyEndpoint } from "./npc-population-travel";
+
 export type PopulationAgent = Readonly<{
   identity: PopulationIdentity;
   needs: NpcNeeds;
+  location: PopulationLocation | null;
+  effectiveDecision: NpcDecision | undefined;
   decision: NpcDecision | undefined;
   destination: PopulationDestination | null;
   reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
@@ -18,6 +23,8 @@ export type PopulationAgent = Readonly<{
 export type PopulationRuntime = Readonly<{ characterId: string; time: GameTime; agents: readonly PopulationAgent[] }>;
 export type PopulationRuntimeInputs = Readonly<{
   isActive: (slug: string) => boolean;
+  access?: PopulationAccess;
+  initialEndpoint?: (identity: PopulationIdentity) => JourneyEndpoint | null;
   environmentAt: (time: GameTime) => PopulationEnvironment;
   /** Must represent a confirmed executed activity, not merely an intention. */
   performedActivity?: (agent: PopulationAgent, time: GameTime) => NpcActivityIntent | null;
@@ -33,26 +40,41 @@ export function createPopulationRuntime(characterId: string, time: GameTime, pop
       const budget = initialNpcBudget(identity);
       if (!budget) return [];
       const needs = initialNpcNeeds(identity);
-      return [{ identity, needs, budget, relationship: initialPopulationRelationship(),
+      return [{ identity, needs, budget, location: null, effectiveDecision: undefined, relationship: initialPopulationRelationship(),
         decision: decideNpcActivity(identity, needs, time), destination: null, reaction: "routine" as const }];
     }),
   };
 }
 
 function updateAgent(agent: PopulationAgent, time: GameTime, elapsed: number, inputs: PopulationRuntimeInputs, environment: PopulationEnvironment): PopulationAgent {
-  const needs = advanceNpcNeeds(agent.needs, inputs.performedActivity?.(agent, time) ?? null, elapsed);
+  const location = agent.location ?? (() => {
+    const endpoint = inputs.initialEndpoint?.(agent.identity);
+    return endpoint ? { endpoint, journey: null } : null;
+  })();
+  const owner = location ? populationLocationOwner(location, time) : null;
+  const safe = owner && !environment.unsafeDistrictIds.has(owner.districtId) &&
+    (!owner.locationSlug || (!environment.closedLocationSlugs.has(owner.locationSlug) && inputs.isActive(owner.locationSlug)));
+  const performed = location && !location.journey && safe && agent.effectiveDecision &&
+    inputs.performedActivity?.(agent, time) === agent.effectiveDecision.activity
+    ? agent.effectiveDecision.activity : null;
+  const needs = advanceNpcNeeds(agent.needs, performed, elapsed);
   const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
-  if (!decision) return { ...agent, needs, decision, destination: null };
+  if (!decision) return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null };
   const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
   const reaction = populationEnvironmentReaction({
-    npc: agent.identity, decision, destination: requested, currentDistrictId: null, time, environment,
+    npc: agent.identity, decision, destination: requested, currentDistrictId: owner?.districtId ?? null, time, environment,
   });
   const destination = reaction.reason === "safety" || (reaction.reason === "closure" && reaction.decision === decision)
     ? null
     : reaction.eventDestination ?? resolvePopulationDestination(agent.identity, reaction.decision, inputs.isActive);
   const allowed = destination && !environment.unsafeDistrictIds.has(destination.districtId) &&
     (!destination.locationSlug || (inputs.isActive(destination.locationSlug) && !environment.closedLocationSlugs.has(destination.locationSlug)));
-  return { ...agent, needs, decision, reaction: reaction.reason, destination: allowed ? destination : null };
+  const target = allowed ? destination : null;
+  const nextLocation = location && inputs.access
+    ? advancePopulationLocation(agent.identity.id, location, target, time, environment, inputs.access)
+    : location;
+  return { ...agent, needs, decision, effectiveDecision: target ? reaction.decision : undefined,
+    location: nextLocation, reaction: reaction.reason, destination: target };
 }
 
 /** Bounded clock-driven planning only. No movement, activity completion or economic rewards are fabricated.
@@ -63,7 +85,8 @@ export function advancePopulationRuntime(state: PopulationRuntime, time: GameTim
   if (elapsed === 0) return state;
   if (elapsed < 0) {
     return { ...state, time: { ...time }, agents: state.agents.map(agent => ({
-      ...agent, decision: decideNpcActivity(agent.identity, agent.needs, time), destination: null, reaction: "routine",
+      ...agent, decision: decideNpcActivity(agent.identity, agent.needs, time), effectiveDecision: undefined, destination: null, reaction: "routine",
+      location: agent.location?.journey ? null : agent.location,
     })) };
   }
   const bounded = Math.min(elapsed, MAX_CATCHUP);
