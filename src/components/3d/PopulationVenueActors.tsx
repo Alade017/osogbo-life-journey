@@ -10,10 +10,10 @@ import { planPopulationVenueExecution, type PopulationVenueExecution } from "@/g
 
 type Props = {
   slug: string;
-  kind: "market" | "workplace";
+  kind: "market" | "workplace" | "ojaObaMarket";
   fixtures: readonly VenueFixture[];
   entry: WalkPoint;
-  playerPosition: RefObject<[number, number, number]>;
+  playerPosition: RefObject<readonly [number, number, number]>;
   reservedFixture: string;
   navigation: { canWalk: (point: WalkPoint) => boolean; approach: (from: WalkPoint, fixture: VenueFixture) => readonly WalkPoint[] | null };
 };
@@ -44,7 +44,7 @@ export function PopulationVenueActors({ slug, kind, fixtures, entry, playerPosit
     agent={agent} execution={execution} entry={entry} playerPosition={playerPosition} navigation={navigation} />;
 }
 
-function VenueActor({ agent, execution, entry, playerPosition, navigation }: {
+export function VenueActor({ agent, execution, entry, playerPosition, navigation }: {
   agent: PopulationAgent; execution: PopulationVenueExecution; entry: WalkPoint;
   playerPosition: Props["playerPosition"]; navigation: Props["navigation"];
 }) {
@@ -59,7 +59,7 @@ function VenueActor({ agent, execution, entry, playerPosition, navigation }: {
     if (!actor || arrived) return;
     const next = route[index.current];
     if (!next) {
-      if (Math.hypot(actor.position.x - execution.assignment.target[0], actor.position.z - execution.assignment.target[1]) <= 0.15) setArrived(true);
+      if (Math.hypot(actor.position.x - execution.assignment.target[0], actor.position.z - execution.assignment.target[1]) <= 0.15) { setMoving(false); setArrived(true); }
       return;
     }
     const dx = next[0] - actor.position.x, dz = next[1] - actor.position.z;
