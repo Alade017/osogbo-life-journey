@@ -1,5 +1,6 @@
+import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group } from "three";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
@@ -16,6 +17,7 @@ import type { PopulationAgent } from "@/game/npc-population-runtime";
 import {
   samePopulationScene,
   planPopulationVenueExecution,
+  observePopulationVenueActivity,
   type PopulationVenueExecution,
 } from "@/game/npc-population-scene";
 
@@ -107,12 +109,24 @@ export function PopulationVenueActors({
       scene: agent.location.endpoint.destination,
       sceneKind: kind,
       fixtures,
-      position: [x, z],
+      position: agent.venuePosition ?? [x, z],
       reservedFixtureIds: new Set([reservedFixture]),
       occupiedTargets: [],
       approach: navigation.approach,
     });
   }, [agent, kind, fixtures, x, z, reservedFixture, navigation, leaving]);
+  useEffect(() => {
+    if (!execution || !agent || agent.venueExecution || !dispatch) return;
+    dispatch((current) => {
+      const latest = current.agents.find((item) => item.identity.id === agent.identity.id);
+      if (!latest?.location || latest.venueExecution || latest.location.journey ||
+          !latest.destination || !samePopulationScene(latest.destination, execution.scene) ||
+          !samePopulationScene(latest.location.endpoint.destination, execution.scene) ||
+          latest.effectiveDecision?.activity !== execution.activity) return current;
+      return { ...current, agents: current.agents.map((item) => item === latest
+        ? { ...item, venueExecution: execution } : item) };
+    });
+  }, [agent, dispatch, execution]);
   if (!agent?.location) return null;
   const scene = agent.location.endpoint.destination;
   const checkpoint = (position: WalkPoint) =>
@@ -157,7 +171,7 @@ export function PopulationVenueActors({
       />
     );
   }
-  if (!execution) return null;
+  if (!execution || !agent.venueExecution) return null;
   return (
     <VenueActor
       key={JSON.stringify([agent.identity.id, execution.assignment.fixtureId, execution.activity])}
@@ -166,6 +180,7 @@ export function PopulationVenueActors({
       entry={agent.venuePosition ?? entry}
       playerPosition={playerPosition}
       navigation={navigation}
+      stationAvailable={isActive?.(slug) === true && execution.assignment.fixtureId !== reservedFixture && fixtures.some((fixture) => fixture.id === execution.assignment.fixtureId)}
       onPosition={checkpoint}
       onArrive={(position) =>
         dispatch?.((current) =>
@@ -189,15 +204,24 @@ export function VenueActor({
   navigation,
   onArrive,
   onPosition,
+  stationAvailable = true,
 }: {
   agent: PopulationAgent;
   execution: PopulationVenueExecution;
+  stationAvailable?: boolean;
   entry: WalkPoint;
   playerPosition: Props["playerPosition"];
   navigation: Props["navigation"];
   onArrive?: ((position: WalkPoint) => void) | undefined;
   onPosition?: ((position: WalkPoint) => void) | undefined;
 }) {
+  const population = useNpcPopulation();
+  const clock = useOptionalGameTime();
+  const session = useId();
+  const time = population?.runtime?.time;
+  const observedMinute = time ? (time.day - 1) * 1440 + time.hour * 60 + time.minute : undefined;
+  const ready = clock?.ready === true && !clock.simulation.paused;
+  const dispatch = population?.dispatch;
   return (
     <VenueRouteActor
       agent={agent}
@@ -207,7 +231,17 @@ export function VenueActor({
       playerPosition={playerPosition}
       navigation={navigation}
       alreadyArrived={execution.startedAt !== null}
-      activity={execution.activity === "work" ? "work" : "interact"}
+      activity={stationAvailable && ready ? execution.assignment.task.motion.toLowerCase() : "idle"}
+      observedMinute={execution.startedAt === null ? undefined : observedMinute}
+      active={ready}
+      onObservation={(position) => {
+        if (observedMinute === undefined || !ready || execution.startedAt === null) return;
+        const player = playerPosition.current;
+        const clear = stationAvailable && (!player || Math.hypot(position[0] - player[0], position[1] - player[2]) >= 0.8);
+        dispatch?.((current) => observePopulationVenueActivity(current, execution, {
+          session, minute: observedMinute, position, stationAvailable: clear && navigation.canWalk(position),
+        }));
+      }}
       onPosition={onPosition}
       onArrive={onArrive}
     />
@@ -223,6 +257,9 @@ function VenueRouteActor({
   navigation,
   alreadyArrived = false,
   activity = "idle",
+  observedMinute,
+  active = true,
+  onObservation,
   onPosition,
   onArrive,
 }: {
@@ -234,6 +271,9 @@ function VenueRouteActor({
   navigation: Props["navigation"];
   alreadyArrived?: boolean;
   activity?: string;
+  observedMinute?: number | undefined;
+  active?: boolean;
+  onObservation?: ((position: WalkPoint) => void) | undefined;
   onPosition?: ((position: WalkPoint) => void) | undefined;
   onArrive?: ((position: WalkPoint) => void) | undefined;
 }) {
@@ -254,12 +294,19 @@ function VenueRouteActor({
   const [moving, setMoving] = useState(false);
   const motion = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
+  const observationCallback = useRef(onObservation);
+  observationCallback.current = onObservation;
+  useEffect(() => {
+    const actor = group.current;
+    if (active && arrived && actor && observedMinute !== undefined)
+      observationCallback.current?.([actor.position.x, actor.position.z]);
+  }, [active, arrived, observedMinute]);
   useEffect(() => {
     invalidate();
-  }, [invalidate, arrived]);
+  }, [invalidate, arrived, active]);
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || arrived || !route) return;
+    if (!active || !actor || arrived || !route) return;
     const next = route[index.current];
     if (!next) {
       if (Math.hypot(actor.position.x - target[0], actor.position.z - target[1]) <= 0.15) {
@@ -307,7 +354,7 @@ function VenueRouteActor({
     <group ref={group} position={[start[0], 0.06, start[1]]}>
       <PopulationNpcBody
         npc={agent.identity}
-        moving={moving && !arrived}
+        moving={active && moving && !arrived}
         activity={arrived ? activity : "idle"}
       />
     </group>

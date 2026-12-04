@@ -118,7 +118,7 @@ export function populationActivityAt(
 ): RoutineBlock | undefined {
   const minute = time.hour * 60 + time.minute;
   // Small stable offset spreads departures without introducing random changes on reload.
-  const offset = (populationSeed(npc.id + ":routine") % 21) - 10;
+  const offset = populationRoutineOffset(npc);
   const localMinute = Math.max(0, Math.min(1439, minute + offset));
   return populationRoutine(npc, time.weekday)?.find(
     (block) => localMinute >= block.start && localMinute < block.end,
@@ -129,4 +129,9 @@ export function populationActivityAt(
 export function populationVisibleAtHome(npc: PopulationIdentity, time: GameTime): boolean {
   const activity = populationActivityAt(npc, time);
   return activity?.place === "street";
+}
+
+/** Share the same schedule offset with execution timing. */
+export function populationRoutineOffset(npc: PopulationIdentity): number {
+  return (populationSeed(npc.id + ":routine") % 21) - 10;
 }

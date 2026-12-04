@@ -6,6 +6,7 @@ import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 import type { WalkPoint } from "./grid-walk-path";
 import { assignVenueNpcTask, venueNpcTask, type VenueNpcAssignment } from "./npc-population-venue";
+import { populationActivityAt, populationRoutineOffset } from "./npc-population-routine";
 import type { NpcActivityIntent } from "./npc-population-needs";
 
 export function samePopulationScene(a: PopulationDestination, b: PopulationDestination): boolean {
@@ -33,6 +34,7 @@ export type PopulationVenueExecution = Readonly<{
   activity: NpcActivityIntent;
   assignment: VenueNpcAssignment;
   startedAt: number | null;
+  progress?: VenueActivityProgress | undefined;
 }>;
 const minute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 
@@ -93,4 +95,76 @@ export function confirmPopulationVenueArrival(
   )
     return execution.startedAt === null ? execution : { ...execution, startedAt: null };
   return execution.startedAt !== null ? execution : { ...execution, startedAt: minute(time) };
+}
+
+export type VenueActivityProgress = Readonly<{
+  session: string;
+  lastObservedMinute: number;
+  verifiedMinutes: number;
+  requiredMinutes: number;
+  deadlineMinute: number;
+}>;
+
+export type VenueActivityCompletion = Readonly<{
+  id: string;
+  scene: PopulationDestination;
+  fixtureId: string;
+  activity: NpcActivityIntent;
+  verifiedMinutes: number;
+  completedMinute: number;
+}>;
+
+/** Observe a mounted actor once per game minute. Only consecutive observations in
+ * the same mount session count; clock jumps and interruptions never grant time.
+ * Completion covers the remaining scheduled activity window, not an entire shift.
+ */
+export function observePopulationVenueActivity(
+  state: PopulationRuntime,
+  execution: PopulationVenueExecution,
+  observation: Readonly<{
+    session: string;
+    minute: number;
+    position: WalkPoint;
+    stationAvailable: boolean;
+  }>,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === execution.assignment.npcId);
+  const current = agent?.venueExecution;
+  const now = minute(state.time);
+  if (!agent || !current || current.assignment.fixtureId !== execution.assignment.fixtureId ||
+      current.activity !== execution.activity || !samePopulationScene(current.scene, execution.scene) ||
+      current.startedAt === null || now !== observation.minute) return state;
+  const id = JSON.stringify([agent.identity.id, current.scene.landmarkId, current.assignment.fixtureId,
+    current.activity, current.startedAt]);
+  if (agent.lastVenueCompletion?.id === id) return state;
+  const valid = confirmPopulationVenueArrival(current, agent, observation.position, state.time, observation.stationAvailable);
+  const block = populationActivityAt(agent.identity, state.time);
+  const replace = (next: PopulationAgent): PopulationRuntime => ({
+    ...state,
+    agents: state.agents.map((item) => item === agent ? next : item),
+  });
+  const previous = current.progress;
+  if (!valid || valid.startedAt === null || !block || block.activity !== current.activity) {
+    return previous ? replace({ ...agent, venueExecution: { ...current, progress: { ...previous,
+      session: "", lastObservedMinute: now, verifiedMinutes: 0 } } }) : state;
+  }
+  // The final observable minute belongs to the current block, before the next decision takes effect.
+  const deadline = (state.time.day - 1) * 1440 + Math.min(1439, block.end - populationRoutineOffset(agent.identity) - 1);
+  if (deadline <= now && !previous) return state;
+  if (previous && previous.session === observation.session && previous.lastObservedMinute === now) return state;
+  const consecutive = previous?.session === observation.session && previous.lastObservedMinute === now - 1 &&
+    previous.deadlineMinute === deadline;
+  const progress: VenueActivityProgress = {
+    session: observation.session,
+    lastObservedMinute: now,
+    verifiedMinutes: consecutive ? previous.verifiedMinutes + 1 : 0,
+    requiredMinutes: previous?.deadlineMinute === deadline ? previous.requiredMinutes : Math.max(1, deadline - now),
+    deadlineMinute: deadline,
+  };
+  const next = { ...agent, venueExecution: { ...current, progress } };
+  if (now !== deadline || progress.verifiedMinutes < progress.requiredMinutes) return replace(next);
+  return replace({ ...next, lastVenueCompletion: {
+    id, scene: current.scene, fixtureId: current.assignment.fixtureId, activity: current.activity,
+    verifiedMinutes: progress.verifiedMinutes, completedMinute: now,
+  } });
 }

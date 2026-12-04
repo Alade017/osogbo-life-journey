@@ -1,4 +1,4 @@
-import type { PopulationVenueExecution } from "./npc-population-scene";
+import type { PopulationVenueExecution, VenueActivityCompletion } from "./npc-population-scene";
 import { advanceGameTime, type GameTime } from "@/lib/game-time";
 import { NPC_POPULATION, type PopulationIdentity } from "./npc-population";
 import {
@@ -42,6 +42,7 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   venueExecution?: PopulationVenueExecution | undefined;
+  lastVenueCompletion?: VenueActivityCompletion | undefined;
   /** A local walk from a venue exit to the authored residential approach. */
   neighborhoodReturn?:
     | Readonly<{
@@ -218,6 +219,7 @@ export function advancePopulationRuntime(
         effectiveDecision: undefined,
         destination: null,
         reaction: "routine",
+        venueExecution: undefined,
         location: agent.location?.journey ? null : agent.location,
       })),
     };
