@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { advancePopulationRuntime, createPopulationRuntime, type PopulationRuntime, type PopulationRuntimeInputs } from "@/game/npc-population-runtime";
+
+/** Opt-in bridge for a future mounted population controller. No additional timer or server call.
+ * Keep disabled until access and performed-activity adapters are available.
+ */
+export function usePopulationRuntime(inputs: PopulationRuntimeInputs, enabled: boolean): PopulationRuntime | null {
+  const clock = useOptionalGameTime();
+  const time = clock?.simulation.gameTime;
+  const characterId = clock?.simulation.character.id;
+  const ready = clock?.ready === true && !clock.simulation.paused;
+  const [state, setState] = useState<PopulationRuntime | null>(null);
+  useEffect(() => {
+    if (!enabled || !characterId || !time) {
+      setState(null);
+      return;
+    }
+    if (!ready) return;
+    setState(previous => previous?.characterId === characterId
+      ? advancePopulationRuntime(previous, time, inputs)
+      : createPopulationRuntime(characterId, time));
+  }, [enabled, characterId, time, ready, inputs]);
+  return enabled && state?.characterId === characterId ? state : null;
+}

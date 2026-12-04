@@ -63,3 +63,7 @@ Existing device quality selects five lightweight ambient actors in performance m
 ## NPC-16A — Central runtime integration foundation
 
 A character-scoped pure runtime owns generated identities, needs, decisions, destination intentions, relationship and budget state. It advances using the existing GameTime, in five-minute substeps with a maximum 60-minute catch-up, retaining original decisions separately from environmental overlays. It refuses unsafe or closed targets and does not award income or recovery for unperformed tasks. Clock rollback rebases decisions without negative decay. The runtime is not mounted in GameTimeProvider yet: live access/arrival/execution adapters are required before activation, otherwise needs would decay without recovery and NPCs would disappear or stall. No player/server state changes. Tests are authored, not executed; full NPC-16 remains open.
+
+## NPC-16B/C — Clock bridge and journey ownership adapters
+
+An opt-in hook reads the existing GameTimeProvider, scopes state to the character and advances only while ready and unpaused. It is not mounted yet. The journey adapter requires explicit validated access endpoints and available modes, applies shared weather timing once, cancels invalidated pre-departure trips and retains departed trips until arrival. It exposes a single scene owner without teleporting to unresolved destinations. Access discovery, live actor execution, runtime location-state wiring and activity confirmation remain pending; no gameplay activation or backend changes. Tests authored, not executed.
