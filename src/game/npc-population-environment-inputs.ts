@@ -11,10 +11,13 @@ export type PopulationEnvironmentInputs = Readonly<{
 }>;
 
 /** Consume existing snapshots only; no polling, joins, external weather or inferred hazards. */
-export function populationEnvironmentFromSnapshots(time: GameTime, inputs: PopulationEnvironmentInputs): PopulationEnvironment {
+export function populationEnvironmentFromSnapshots(
+  time: GameTime,
+  inputs: PopulationEnvironmentInputs,
+): PopulationEnvironment {
   return {
     weather: inputs.weather ?? weatherForDay(time.day),
-    events: (inputs.cityEvents?.events ?? []).filter(event => event.status === "active"),
+    events: (inputs.cityEvents?.events ?? []).filter((event) => event.status === "active"),
     closedLocationSlugs: inputs.closedLocationSlugs,
     unsafeDistrictIds: inputs.unsafeDistrictIds,
   };

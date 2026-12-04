@@ -1,9 +1,17 @@
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
-import { POPULATION_RENDER_BUDGET, selectPopulationRenderIds } from "@/game/npc-population-render-budget";
+import {
+  POPULATION_RENDER_BUDGET,
+  selectPopulationRenderIds,
+} from "@/game/npc-population-render-budget";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
-import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence, populationNeighborhoodReturnRoute, confirmPopulationNeighborhoodReturn } from "@/game/npc-population-neighborhood";
+import {
+  populationNeighborhoodOwnsActor,
+  populationNeighborhoodPresence,
+  populationNeighborhoodReturnRoute,
+  confirmPopulationNeighborhoodReturn,
+} from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
@@ -296,7 +304,11 @@ function NeighborhoodNpcActor({
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused) { arrivedTarget.current = null; updateMoving(false); return; }
+    if (!actor || npc.isPaused) {
+      arrivedTarget.current = null;
+      updateMoving(false);
+      return;
+    }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
     if (routeBlocked.current) {
@@ -396,24 +408,32 @@ function NeighborhoodNpcActor({
   return (
     <group ref={group} visible={visible}>
       {identity ? (
-        <PopulationNpcBody npc={identity} moving={moving && !npc.isPaused} activity={npc.isPaused ? "talk" : npc.activityKind} />
-      ) : <NpcBody
-        detail="resident"
-        leftArm={leftArm}
-        rightArm={rightArm}
-        leftLeg={leftLeg}
-        rightLeg={rightLeg}
-      />}
-      {showLabel && <mesh
-        position={[0, 0.92, 0]}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect();
-        }}
-      >
-        <cylinderGeometry args={[0.42, 0.42, 1.9, 10]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>}
+        <PopulationNpcBody
+          npc={identity}
+          moving={moving && !npc.isPaused}
+          activity={npc.isPaused ? "talk" : npc.activityKind}
+        />
+      ) : (
+        <NpcBody
+          detail="resident"
+          leftArm={leftArm}
+          rightArm={rightArm}
+          leftLeg={leftLeg}
+          rightLeg={rightLeg}
+        />
+      )}
+      {showLabel && (
+        <mesh
+          position={[0, 0.92, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect();
+          }}
+        >
+          <cylinderGeometry args={[0.42, 0.42, 1.9, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {showLabel && (
         <Html center position={[0, 2.05, 0]} distanceFactor={18} style={{ pointerEvents: "none" }}>
           <span className="world-place-label">{npc.name}</span>
@@ -751,7 +771,13 @@ export function R3FNeighborhoodSurface({
   const npcPoints = useMemo(() => npcs.map((npc) => point(npc.x, npc.y)), [npcs, point]);
   const ambientPlan = useMemo(() => buildAmbientPlan(area), [area]);
   const ambientRoster = useMemo(
-    () => ambientResidentRoster(area, ambientPlan, AMBIENT_RESIDENT_COUNT, populationForNeighborhood(area.slug)),
+    () =>
+      ambientResidentRoster(
+        area,
+        ambientPlan,
+        AMBIENT_RESIDENT_COUNT,
+        populationForNeighborhood(area.slug),
+      ),
     [area, ambientPlan],
   );
   const actorPositions = useRef(new Map<string, NpcPoint>());
@@ -785,15 +811,28 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, unit]);
-  const returnRoute = useMemo(() => populationNeighborhoodReturnRoute(area, (from, to) => {
-    const a = point(from.x,from.y), b = point(to.x,to.y);
-    return !!neighborhoodNpcPathWithFallback({x:a[0],y:a[2]}, {x:b[0],y:b[2]},
-      movementObstacles,movementBounds,[],(NEIGHBORHOOD_TILE_SIZE * unit)/2);
-  }), [area,point,movementObstacles,movementBounds,unit]);
-  const returningAgents = (population?.runtime?.agents ?? []).filter(agent =>
-    agent.neighborhoodReturn?.sceneSlug === area.slug &&
-    populationNeighborhoodOwnsActor(population?.runtime ?? null,agent.identity.id,area.slug));
-  const returnIds = new Set(returningAgents.map(agent=>agent.identity.id));
+  const returnRoute = useMemo(
+    () =>
+      populationNeighborhoodReturnRoute(area, (from, to) => {
+        const a = point(from.x, from.y),
+          b = point(to.x, to.y);
+        return !!neighborhoodNpcPathWithFallback(
+          { x: a[0], y: a[2] },
+          { x: b[0], y: b[2] },
+          movementObstacles,
+          movementBounds,
+          [],
+          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+        );
+      }),
+    [area, point, movementObstacles, movementBounds, unit],
+  );
+  const returningAgents = (population?.runtime?.agents ?? []).filter(
+    (agent) =>
+      agent.neighborhoodReturn?.sceneSlug === area.slug &&
+      populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
+  );
+  const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
   const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -805,13 +844,28 @@ export function R3FNeighborhoodSurface({
   useEffect(() => {
     if (overview) return;
     const refresh = () => {
-      const candidates = ambientRoster.filter(resident => populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug)).map(resident => {
-        const spawn = point(resident.start.x, resident.start.y);
-        return { id: resident.id, position: actorPositions.current.get(resident.id) ?? { x: spawn[0], y: spawn[2] } };
-      });
-      setVisibleAmbientIds(previous => {
-        const ids = selectPopulationRenderIds(candidates, focusRef.current, renderQuality, previous, 2);
-        return ids.length === previous.size && ids.every(id => previous.has(id)) ? previous : new Set(ids);
+      const candidates = ambientRoster
+        .filter((resident) =>
+          populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug),
+        )
+        .map((resident) => {
+          const spawn = point(resident.start.x, resident.start.y);
+          return {
+            id: resident.id,
+            position: actorPositions.current.get(resident.id) ?? { x: spawn[0], y: spawn[2] },
+          };
+        });
+      setVisibleAmbientIds((previous) => {
+        const ids = selectPopulationRenderIds(
+          candidates,
+          focusRef.current,
+          renderQuality,
+          previous,
+          2,
+        );
+        return ids.length === previous.size && ids.every((id) => previous.has(id))
+          ? previous
+          : new Set(ids);
       });
     };
     refresh();
@@ -1164,11 +1218,15 @@ export function R3FNeighborhoodSurface({
           })}
           <ResidentNpcAnimationScheduler
             hz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
-            active={(!overview && (ambientRoster.length > 0 || returningAgents.length > 0)) || npcs.some(
-              (npc) =>
-                !npc.isPaused &&
-                (npc.isMoving || ["working", "shopping", "socializing"].includes(npc.activityKind)),
-            )}
+            active={
+              (!overview && (ambientRoster.length > 0 || returningAgents.length > 0)) ||
+              npcs.some(
+                (npc) =>
+                  !npc.isPaused &&
+                  (npc.isMoving ||
+                    ["working", "shopping", "socializing"].includes(npc.activityKind)),
+              )
+            }
           />
           {npcs.map((npc) => (
             <NeighborhoodNpcActor
@@ -1188,44 +1246,92 @@ export function R3FNeighborhoodSurface({
           ))}
           {/* Ambient residents live in the district and walk its streets all day. */}
           {!overview &&
-            ambientRoster.filter(resident => !returnIds.has(resident.id) && populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug)).map((resident) => (
-              <AmbientResidentActor
-                key={resident.id}
-                resident={resident}
-                visible={visibleAmbientIds.has(resident.id)}
-                walkingEnabled={populationNeighborhoodPresence(population?.runtime ?? null, resident.id, area.slug)}
-                plan={ambientPlan}
-                point={point}
-                actorPositions={actorPositions}
-                actorRoutes={actorRoutes}
-                playerPositions={scenePoints}
-                occupiedFootprints={movementObstacles}
-                sceneBounds={movementBounds}
-              />
-            ))}
+            ambientRoster
+              .filter(
+                (resident) =>
+                  !returnIds.has(resident.id) &&
+                  populationNeighborhoodOwnsActor(
+                    population?.runtime ?? null,
+                    resident.id,
+                    area.slug,
+                  ),
+              )
+              .map((resident) => (
+                <AmbientResidentActor
+                  key={resident.id}
+                  resident={resident}
+                  visible={visibleAmbientIds.has(resident.id)}
+                  walkingEnabled={populationNeighborhoodPresence(
+                    population?.runtime ?? null,
+                    resident.id,
+                    area.slug,
+                  )}
+                  plan={ambientPlan}
+                  point={point}
+                  actorPositions={actorPositions}
+                  actorRoutes={actorRoutes}
+                  playerPositions={scenePoints}
+                  occupiedFootprints={movementObstacles}
+                  sceneBounds={movementBounds}
+                />
+              ))}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
-          {!overview && returnRoute && returningAgents.slice(0, 1).map(agent => {
-            const arrived = agent.neighborhoodReturn?.status === "arrived";
-            const start = agent.neighborhoodReturn?.position ?? returnRoute.start;
-            const target = arrived ? start : returnRoute.target;
-            const npc: NeighborhoodNpcView = {
-              id: agent.identity.id, name: agent.identity.name, role: agent.identity.role,
-              activity: arrived ? "At residential approach" : "Returning home",
-              activityKind: arrived ? "resting" : "walking", available: false,
-              isPaused: false, x:start.x,y:start.y,targetX:target.x,targetY:target.y,isMoving:!arrived,
-            };
-            return <NeighborhoodNpcActor key={agent.identity.id + ":return"} npc={npc}
-              retainPosition showLabel={false} start={point(start.x,start.y)} target={point(target.x,target.y)}
-              actorPositions={actorPositions} actorRoutes={actorRoutes} playerPositions={scenePoints}
-              occupiedFootprints={movementObstacles} sceneBounds={movementBounds}
-              onSelect={() => {}} onArrive={() => {
-                if (arrived) return;
-                const actual = actorPositions.current.get(agent.identity.id);
-                if (!actual) return;
-                const confirmed = {x:centerX+actual.x/unit,y:centerZ+actual.y/unit};
-                population?.dispatch(current => confirmPopulationNeighborhoodReturn(current,agent.identity.id,area.slug,confirmed,target,0.12/unit));
-              }} />;
-          })}
+          {!overview &&
+            returnRoute &&
+            returningAgents.slice(0, 1).map((agent) => {
+              const arrived = agent.neighborhoodReturn?.status === "arrived";
+              const start = agent.neighborhoodReturn?.position ?? returnRoute.start;
+              const target = arrived ? start : returnRoute.target;
+              const npc: NeighborhoodNpcView = {
+                id: agent.identity.id,
+                name: agent.identity.name,
+                role: agent.identity.role,
+                activity: arrived ? "At residential approach" : "Returning home",
+                activityKind: arrived ? "resting" : "walking",
+                available: false,
+                isPaused: false,
+                x: start.x,
+                y: start.y,
+                targetX: target.x,
+                targetY: target.y,
+                isMoving: !arrived,
+              };
+              return (
+                <NeighborhoodNpcActor
+                  key={agent.identity.id + ":return"}
+                  npc={npc}
+                  retainPosition
+                  showLabel={false}
+                  start={point(start.x, start.y)}
+                  target={point(target.x, target.y)}
+                  actorPositions={actorPositions}
+                  actorRoutes={actorRoutes}
+                  playerPositions={scenePoints}
+                  occupiedFootprints={movementObstacles}
+                  sceneBounds={movementBounds}
+                  onSelect={() => {}}
+                  onArrive={() => {
+                    if (arrived) return;
+                    const actual = actorPositions.current.get(agent.identity.id);
+                    if (!actual) return;
+                    const confirmed = {
+                      x: centerX + actual.x / unit,
+                      y: centerZ + actual.y / unit,
+                    };
+                    population?.dispatch((current) =>
+                      confirmPopulationNeighborhoodReturn(
+                        current,
+                        agent.identity.id,
+                        area.slug,
+                        confirmed,
+                        target,
+                        0.12 / unit,
+                      ),
+                    );
+                  }}
+                />
+              );
+            })}
           {/* Ground that takes taps and clicks: the character walks to the tapped point. */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}

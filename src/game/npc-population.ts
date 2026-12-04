@@ -7,7 +7,8 @@ export const MAX_NPC_POPULATION = 500;
 
 export type PopulationDistrictId = (typeof town.districts)[number]["id"];
 export type PopulationSource = "social" | "zone" | "generated";
-export type PopulationRole = "social" | "worker" | "resident" | "student" | "transport" | "public-service";
+export type PopulationRole =
+  "social" | "worker" | "resident" | "student" | "transport" | "public-service";
 
 export type PopulationIdentity = Readonly<{
   id: string;
@@ -25,14 +26,48 @@ export type PopulationIdentity = Readonly<{
 }>;
 
 const FIRST_NAMES = [
-  "Adebayo", "Funke", "Oluwaseun", "Bola", "Kemi", "Yemi", "Femi", "Dayo",
-  "Wale", "Ronke", "Lekan", "Titi", "Segun", "Temitope", "Amina", "Chinedu",
-  "Aisha", "Ifeoma", "Mariam", "Sola",
+  "Adebayo",
+  "Funke",
+  "Oluwaseun",
+  "Bola",
+  "Kemi",
+  "Yemi",
+  "Femi",
+  "Dayo",
+  "Wale",
+  "Ronke",
+  "Lekan",
+  "Titi",
+  "Segun",
+  "Temitope",
+  "Amina",
+  "Chinedu",
+  "Aisha",
+  "Ifeoma",
+  "Mariam",
+  "Sola",
 ] as const;
 const SURNAMES = [
-  "Adeleke", "Oladimeji", "Afolabi", "Ogunbiyi", "Adetunji", "Olawale",
-  "Balogun", "Ojo", "Adeyemi", "Salami", "Ogunleye", "Akinola", "Bello",
-  "Oladipo", "Adebisi", "Oyetunde", "Okafor", "Yusuf", "Ibrahim", "Nwosu",
+  "Adeleke",
+  "Oladimeji",
+  "Afolabi",
+  "Ogunbiyi",
+  "Adetunji",
+  "Olawale",
+  "Balogun",
+  "Ojo",
+  "Adeyemi",
+  "Salami",
+  "Ogunleye",
+  "Akinola",
+  "Bello",
+  "Oladipo",
+  "Adebisi",
+  "Oyetunde",
+  "Okafor",
+  "Yusuf",
+  "Ibrahim",
+  "Nwosu",
 ] as const;
 
 const GENERATED_ROLES = [
@@ -50,9 +85,16 @@ const GENERATED_ROLES = [
 
 // Population design weights, not real-world census figures.
 const DISTRICT_WEIGHTS: Readonly<Record<string, number>> = {
-  "ogo-oluwa": 75, "isale-aro": 65, "oke-fia": 60, "oja-oba": 60,
-  "oke-baale": 55, olaiya: 50, "ota-efun-testing-ground": 45,
-  "old-garage": 35, "abere-ring-road": 30, riverside: 25,
+  "ogo-oluwa": 75,
+  "isale-aro": 65,
+  "oke-fia": 60,
+  "oja-oba": 60,
+  "oke-baale": 55,
+  olaiya: 50,
+  "ota-efun-testing-ground": 45,
+  "old-garage": 35,
+  "abere-ring-road": 30,
+  riverside: 25,
 };
 
 export function populationSeed(id: string): number {
@@ -109,9 +151,10 @@ export function buildNpcPopulation(count = INITIAL_NPC_POPULATION): readonly Pop
   for (let i = 0; existing.length < count; i++) {
     const id = `population-npc-${String(i + 1).padStart(6, "0")}`;
     if (ids.has(id)) throw new Error(`Duplicate NPC identity: ${id}`);
-    const role = GENERATED_ROLES[(i + Math.floor(i / GENERATED_ROLES.length)) % GENERATED_ROLES.length]!;
+    const role =
+      GENERATED_ROLES[(i + Math.floor(i / GENERATED_ROLES.length)) % GENERATED_ROLES.length]!;
     // Largest cumulative deficit: stable allocation even when the population grows.
-    const deficit = (id: string) => (i + 1) * weight(id) / totalWeight - (allocated.get(id) ?? 0);
+    const deficit = (id: string) => ((i + 1) * weight(id)) / totalWeight - (allocated.get(id) ?? 0);
     const district = districts.reduce((best, candidate) =>
       deficit(candidate.id) > deficit(best.id) ? candidate : best,
     );
@@ -141,7 +184,9 @@ export function findPopulationNpc(id: string): PopulationIdentity | undefined {
   return populationById.get(id);
 }
 
-export function populationForDistrict(districtId: PopulationDistrictId): readonly PopulationIdentity[] {
+export function populationForDistrict(
+  districtId: PopulationDistrictId,
+): readonly PopulationIdentity[] {
   return NPC_POPULATION.filter((npc) => npc.homeDistrictId === districtId);
 }
 
@@ -150,6 +195,7 @@ export function populationForDistrict(districtId: PopulationDistrictId): readonl
  */
 export function populationForNeighborhood(slug: string): readonly PopulationIdentity[] | undefined {
   const districtId = slug === "city-centre" ? "olaiya" : slug;
-  if (slug === "olaiya" || !town.districts.some((district) => district.id === districtId)) return undefined;
+  if (slug === "olaiya" || !town.districts.some((district) => district.id === districtId))
+    return undefined;
   return populationForDistrict(districtId).filter((npc) => npc.source === "generated");
 }

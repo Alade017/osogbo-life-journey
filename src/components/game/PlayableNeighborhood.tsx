@@ -1745,7 +1745,13 @@ export function PlayableNeighborhood() {
                 </p>
               )}
               <Dialog open={activePanel !== null} onOpenChange={closeInteraction}>
-                <DialogContent className={activePanel === "npc" ? "neighborhood-npc-dialog" : "max-h-[90vh] overflow-y-auto sm:max-w-4xl"}>
+                <DialogContent
+                  className={
+                    activePanel === "npc"
+                      ? "neighborhood-npc-dialog"
+                      : "max-h-[90vh] overflow-y-auto sm:max-w-4xl"
+                  }
+                >
                   <DialogTitle>
                     {activePanel === "npc"
                       ? (selectedNpc?.name ?? "Neighbour")
@@ -1912,12 +1918,31 @@ export function PlayableNeighborhood() {
                       eligible={eligibleNpcActions}
                       available={canInteractWithNpc}
                       pending={npcInteraction.isPending}
-                      unavailableReason={connectionState !== "connected" ? "Reconnect to talk." : selectedNpc.isMoving ? "Wait for them to stop." : !selectedNpc.available ? "They are busy right now." : nearbyNpc?.id !== selectedNpc.id ? "Move closer to talk." : "Conversation is temporarily unavailable."}
+                      unavailableReason={
+                        connectionState !== "connected"
+                          ? "Reconnect to talk."
+                          : selectedNpc.isMoving
+                            ? "Wait for them to stop."
+                            : !selectedNpc.available
+                              ? "They are busy right now."
+                              : nearbyNpc?.id !== selectedNpc.id
+                                ? "Move closer to talk."
+                                : "Conversation is temporarily unavailable."
+                      }
                       dialogue={npcDialogue}
                       error={npcInteraction.error?.message ?? null}
                       onAction={(action) => {
-                        if (!canInteractWithNpc || npcInteraction.isPending || !eligibleNpcActions.includes(action)) return;
-                        npcInteraction.mutate({ npcId: selectedNpc.id, action, requestId: crypto.randomUUID() });
+                        if (
+                          !canInteractWithNpc ||
+                          npcInteraction.isPending ||
+                          !eligibleNpcActions.includes(action)
+                        )
+                          return;
+                        npcInteraction.mutate({
+                          npcId: selectedNpc.id,
+                          action,
+                          requestId: crypto.randomUUID(),
+                        });
                       }}
                     />
                   )}

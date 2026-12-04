@@ -291,94 +291,94 @@ function GameLayout() {
       locationType={simulationLocationType(currentLocation?.type)}
     >
       <NpcPopulationProvider locations={locations}>
-      <WorldSceneProvider>
-        <LoginStreakProvider userId={character.user_id} characterId={character.id}>
-          <div
-            onClickCapture={handleGamePageLinkClick}
-            className={cn(
-              "game-shell city-game navigation-redesign card-refresh dashboard-ui-refresh min-h-screen pb-20 md:pb-0",
-              pathname === "/house" && "home-scene",
-              homeHud && "home-hud",
-              profile?.reduced_motion && "reduce-motion",
-              phoneOpen && "phone-open",
-              housingOpen && "hud-menu-open",
-              hudPanelOpen && "hud-panel-open",
-              hudIdle && "hud-idle",
-            )}
-          >
-            <WorldEnvironment immersive={homeHud} />
-            <OutsideTransition />
-            <WorldSceneViewport />
-            <div className="city-game-frame">
-              <div className="city-game-content">
-                <main
-                  className={cn(
-                    "city-game-main",
-                    pathname !== "/home" &&
-                      pathname !== "/house" &&
-                      pathname !== "/map" &&
-                      pathname !== "/jobs" &&
-                      pathname !== "/neighborhood"
-                      ? "game-screen-restyle"
-                      : undefined,
-                  )}
-                >
-                  {homeHud || (pathname === "/neighborhood" && !visitingFriend) ? (
-                    <HomeDashboard
-                      player={player}
-                      location={currentLocation?.name ?? "Osogbo"}
-                      unread={unread}
-                    >
+        <WorldSceneProvider>
+          <LoginStreakProvider userId={character.user_id} characterId={character.id}>
+            <div
+              onClickCapture={handleGamePageLinkClick}
+              className={cn(
+                "game-shell city-game navigation-redesign card-refresh dashboard-ui-refresh min-h-screen pb-20 md:pb-0",
+                pathname === "/house" && "home-scene",
+                homeHud && "home-hud",
+                profile?.reduced_motion && "reduce-motion",
+                phoneOpen && "phone-open",
+                housingOpen && "hud-menu-open",
+                hudPanelOpen && "hud-panel-open",
+                hudIdle && "hud-idle",
+              )}
+            >
+              <WorldEnvironment immersive={homeHud} />
+              <OutsideTransition />
+              <WorldSceneViewport />
+              <div className="city-game-frame">
+                <div className="city-game-content">
+                  <main
+                    className={cn(
+                      "city-game-main",
+                      pathname !== "/home" &&
+                        pathname !== "/house" &&
+                        pathname !== "/map" &&
+                        pathname !== "/jobs" &&
+                        pathname !== "/neighborhood"
+                        ? "game-screen-restyle"
+                        : undefined,
+                    )}
+                  >
+                    {homeHud || (pathname === "/neighborhood" && !visitingFriend) ? (
+                      <HomeDashboard
+                        player={player}
+                        location={currentLocation?.name ?? "Osogbo"}
+                        unread={unread}
+                      >
+                        <Outlet />
+                      </HomeDashboard>
+                    ) : (
                       <Outlet />
-                    </HomeDashboard>
-                  ) : (
-                    <Outlet />
-                  )}
-                </main>
+                    )}
+                  </main>
+                </div>
               </div>
-            </div>
 
-            {(homeHud || outsideHud) && (
-              <HomePlayerStatus
-                key={player.id}
-                player={player}
-                variant={homeHud ? "home" : "outside"}
+              {(homeHud || outsideHud) && (
+                <HomePlayerStatus
+                  key={player.id}
+                  player={player}
+                  variant={homeHud ? "home" : "outside"}
+                />
+              )}
+
+              <GameCameraShortcut />
+
+              <div className={phoneOpen ? "gbb is-open" : "gbb"}>
+                <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />
+                <PhoneLauncher
+                  compact
+                  className="gbb-phone"
+                  open={phoneOpen}
+                  requestedNavigation={phoneRequest}
+                  onNavigationChange={onPhoneNavigation}
+                  onOpenChange={setPhoneOpen}
+                  dock={
+                    <div className="gbb">
+                      <GameMobileNav onNavigate={() => setPhoneOpen(false)} />
+                    </div>
+                  }
+                />
+              </div>
+              <NotificationsPopup />
+              <HousingChooser
+                open={housingOpen}
+                pending={housingPending || (housingRequested && housingSource === "profile")}
+                allowSkip={housingPending}
+                onClose={() => {
+                  housingHandledThisSession.current = true;
+                  setHousingRequested(false);
+                  setHousingOpen(false);
+                }}
               />
-            )}
-
-            <GameCameraShortcut />
-
-            <div className={phoneOpen ? "gbb is-open" : "gbb"}>
-              <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />
-              <PhoneLauncher
-                compact
-                className="gbb-phone"
-                open={phoneOpen}
-                requestedNavigation={phoneRequest}
-                onNavigationChange={onPhoneNavigation}
-                onOpenChange={setPhoneOpen}
-                dock={
-                  <div className="gbb">
-                    <GameMobileNav onNavigate={() => setPhoneOpen(false)} />
-                  </div>
-                }
-              />
+              <HousingRepossessionNotice characterId={character.id} />
             </div>
-            <NotificationsPopup />
-            <HousingChooser
-              open={housingOpen}
-              pending={housingPending || (housingRequested && housingSource === "profile")}
-              allowSkip={housingPending}
-              onClose={() => {
-                housingHandledThisSession.current = true;
-                setHousingRequested(false);
-                setHousingOpen(false);
-              }}
-            />
-            <HousingRepossessionNotice characterId={character.id} />
-          </div>
-        </LoginStreakProvider>
-      </WorldSceneProvider>
+          </LoginStreakProvider>
+        </WorldSceneProvider>
       </NpcPopulationProvider>
     </GameTimeProvider>
   );

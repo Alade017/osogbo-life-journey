@@ -8,7 +8,11 @@ const BODY_HEIGHT = 1.7;
 const STATURE_SCALE = [0.92, 1, 1.06] as const;
 
 /** Reuse the player rig and wardrobe; position and collision remain owned by the scene actor. */
-export function PopulationNpcBody({ npc, moving, activity }: {
+export function PopulationNpcBody({
+  npc,
+  moving,
+  activity,
+}: {
   npc: PopulationIdentity;
   moving: boolean;
   activity: string;

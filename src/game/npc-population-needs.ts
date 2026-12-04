@@ -1,6 +1,10 @@
 import type { GameTime } from "@/lib/game-time";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
-import { populationActivityAt, type RoutineActivity, type RoutinePlace } from "./npc-population-routine";
+import {
+  populationActivityAt,
+  type RoutineActivity,
+  type RoutinePlace,
+} from "./npc-population-routine";
 
 export type Need = "health" | "hunger" | "energy" | "hygiene" | "social" | "mood" | "bladder";
 export type NpcNeeds = Readonly<Record<Need, number>>;
@@ -21,16 +25,26 @@ const gameMinute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + 
 
 /** All values represent satisfaction: high hunger means well fed, high bladder means comfortable. */
 export function initialNpcNeeds(npc: PopulationIdentity): NpcNeeds {
-  const value = (need: Need) => 65 + populationSeed(npc.id + ":need:" + need) % 31;
+  const value = (need: Need) => 65 + (populationSeed(npc.id + ":need:" + need) % 31);
   return Object.freeze({
-    health: 90 + populationSeed(npc.id + ":health") % 11,
-    hunger: value("hunger"), energy: value("energy"), hygiene: value("hygiene"),
-    social: value("social"), mood: value("mood"), bladder: value("bladder"),
+    health: 90 + (populationSeed(npc.id + ":health") % 11),
+    hunger: value("hunger"),
+    energy: value("energy"),
+    hygiene: value("hygiene"),
+    social: value("social"),
+    mood: value("mood"),
+    bladder: value("bladder"),
   });
 }
 
 const DECAY: Record<Need, number> = {
-  health: 0, hunger: 5, energy: 4, hygiene: 2.5, social: 2, mood: 1, bladder: 6,
+  health: 0,
+  hunger: 5,
+  energy: 4,
+  hygiene: 2.5,
+  social: 2,
+  mood: 1,
+  bladder: 6,
 };
 const RECOVERY: Partial<Record<NpcActivityIntent, Partial<Record<Need, number>>>> = {
   sleep: { energy: 18, mood: 4 },
@@ -45,7 +59,11 @@ const RECOVERY: Partial<Record<NpcActivityIntent, Partial<Record<Need, number>>>
 };
 
 /** Pure bounded integration. Recovery applies only to an activity actually being performed. */
-export function advanceNpcNeeds(needs: NpcNeeds, activity: NpcActivityIntent | null, elapsedMinutes: number): NpcNeeds {
+export function advanceNpcNeeds(
+  needs: NpcNeeds,
+  activity: NpcActivityIntent | null,
+  elapsedMinutes: number,
+): NpcNeeds {
   if (!Number.isFinite(elapsedMinutes) || elapsedMinutes <= 0) return needs;
   const hours = Math.min(elapsedMinutes, MAX_STEP_MINUTES) / 60;
   const recovery = activity ? RECOVERY[activity] : undefined;
@@ -58,8 +76,11 @@ export function advanceNpcNeeds(needs: NpcNeeds, activity: NpcActivityIntent | n
 }
 
 type Rule = Readonly<{
-  need: Need; enter: number; exit: number;
-  activity: NpcActivityIntent; place: NpcIntentPlace;
+  need: Need;
+  enter: number;
+  exit: number;
+  activity: NpcActivityIntent;
+  place: NpcIntentPlace;
 }>;
 /** Ordered priority; separate enter/exit thresholds prevent oscillation. */
 const RULES: readonly Rule[] = [
@@ -72,24 +93,45 @@ const RULES: readonly Rule[] = [
   { need: "mood", enter: 20, exit: 65, activity: "recreation", place: "park" },
 ];
 
-export function decideNpcActivity(npc: PopulationIdentity, needs: NpcNeeds, time: GameTime, previous?: NpcDecision): NpcDecision | undefined {
+export function decideNpcActivity(
+  npc: PopulationIdentity,
+  needs: NpcNeeds,
+  time: GameTime,
+  previous?: NpcDecision,
+): NpcDecision | undefined {
   const scheduled = populationActivityAt(npc, time);
   if (!scheduled) return undefined;
   const now = gameMinute(time);
-  const currentIndex = previous && previous.reason !== "schedule"
-    ? RULES.findIndex(rule => rule.need === previous.reason) : -1;
-  const urgentIndex = RULES.findIndex(rule => needs[rule.need] <= rule.enter);
+  const currentIndex =
+    previous && previous.reason !== "schedule"
+      ? RULES.findIndex((rule) => rule.need === previous.reason)
+      : -1;
+  const urgentIndex = RULES.findIndex((rule) => needs[rule.need] <= rule.enter);
   const current = RULES[currentIndex];
-  if (previous && current && previous.startedAt <= now &&
-      (urgentIndex < 0 || urgentIndex >= currentIndex) &&
-      (needs[current.need] < current.exit || now - previous.startedAt < MIN_OVERRIDE_MINUTES)) {
+  if (
+    previous &&
+    current &&
+    previous.startedAt <= now &&
+    (urgentIndex < 0 || urgentIndex >= currentIndex) &&
+    (needs[current.need] < current.exit || now - previous.startedAt < MIN_OVERRIDE_MINUTES)
+  ) {
     return previous;
   }
   const urgent = RULES[urgentIndex];
   if (urgent) {
     return { activity: urgent.activity, place: urgent.place, reason: urgent.need, startedAt: now };
   }
-  if (previous?.reason === "schedule" && previous.activity === scheduled.activity &&
-      previous.place === scheduled.place && previous.startedAt <= now) return previous;
-  return { activity: scheduled.activity, place: scheduled.place, reason: "schedule", startedAt: now };
+  if (
+    previous?.reason === "schedule" &&
+    previous.activity === scheduled.activity &&
+    previous.place === scheduled.place &&
+    previous.startedAt <= now
+  )
+    return previous;
+  return {
+    activity: scheduled.activity,
+    place: scheduled.place,
+    reason: "schedule",
+    startedAt: now,
+  };
 }

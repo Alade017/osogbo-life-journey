@@ -5,8 +5,16 @@ import type { NpcDecision } from "./npc-population-needs";
 import type { PopulationIdentity } from "./npc-population";
 import type { PoseMotion } from "@/components/3d/humanoid-pose";
 
-export type VenueNpcTask = Readonly<{ label: string; motion: PoseMotion; fixtureKinds: readonly VenueFixture["kind"][] }>;
-const task = (label: string, motion: PoseMotion, ...fixtureKinds: VenueFixture["kind"][]): VenueNpcTask => ({ label, motion, fixtureKinds });
+export type VenueNpcTask = Readonly<{
+  label: string;
+  motion: PoseMotion;
+  fixtureKinds: readonly VenueFixture["kind"][];
+}>;
+const task = (
+  label: string,
+  motion: PoseMotion,
+  ...fixtureKinds: VenueFixture["kind"][]
+): VenueNpcTask => ({ label, motion, fixtureKinds });
 const WORK_TASKS: Partial<Record<VenueSceneKind, VenueNpcTask>> = {
   bank: task("Attend to customers", "Work", "counter"),
   civic: task("Process documents", "Work", "counter", "table"),
@@ -22,26 +30,60 @@ const WORK_TASKS: Partial<Record<VenueSceneKind, VenueNpcTask>> = {
   eastTransitTerminal: task("Assist passengers", "Interact", "counter"),
   artsCentre: task("Prepare craft materials", "Work", "table"),
 };
-const SHOP_TASKS = new Set<VenueSceneKind>(["market", "ojaObaMarket", "fishMarket", "mall", "retail"]);
+const SHOP_TASKS = new Set<VenueSceneKind>([
+  "market",
+  "ojaObaMarket",
+  "fishMarket",
+  "mall",
+  "retail",
+]);
 const HEALTH_TASKS = new Set<VenueSceneKind>(["clinic", "healthcare", "specialistHospital"]);
-const RECREATION = new Set<VenueSceneKind>(["sportsGround", "stadium", "pulsePlayPark", "cinema", "nightclub"]);
+const RECREATION = new Set<VenueSceneKind>([
+  "sportsGround",
+  "stadium",
+  "pulsePlayPark",
+  "cinema",
+  "nightclub",
+]);
 
 /** Visual activity only. Never invoke a player's service, reward or transaction RPC. */
-export function venueNpcTask(npc: PopulationIdentity, decision: NpcDecision, scene: VenueSceneKind): VenueNpcTask | null {
+export function venueNpcTask(
+  npc: PopulationIdentity,
+  decision: NpcDecision,
+  scene: VenueSceneKind,
+): VenueNpcTask | null {
   if (npc.source !== "generated") return null;
   switch (decision.activity) {
-    case "work": return WORK_TASKS[scene] ?? null;
-    case "study": return scene === "campus" || scene === "library" ? task("Study", "Work", "table", "shelf") : null;
-    case "shop": return SHOP_TASKS.has(scene) ? task("Browse goods", "Interact", "shelf", "counter", "display", "table") : null;
-    case "medical-care": return HEALTH_TASKS.has(scene) ? task("Register for care", "Interact", "counter") : null;
-    case "eat": return scene === "food" ? task("Order food", "Interact", "counter") : null;
-    case "socialize": return RECREATION.has(scene) ? task("Chat", "Talk", "bench", "seat") : null;
-    case "recreation": return RECREATION.has(scene) ? task("Relax", "Idle", "bench", "seat") : null;
-    default: return null;
+    case "work":
+      return WORK_TASKS[scene] ?? null;
+    case "study":
+      return scene === "campus" || scene === "library"
+        ? task("Study", "Work", "table", "shelf")
+        : null;
+    case "shop":
+      return SHOP_TASKS.has(scene)
+        ? task("Browse goods", "Interact", "shelf", "counter", "display", "table")
+        : null;
+    case "medical-care":
+      return HEALTH_TASKS.has(scene) ? task("Register for care", "Interact", "counter") : null;
+    case "eat":
+      return scene === "food" ? task("Order food", "Interact", "counter") : null;
+    case "socialize":
+      return RECREATION.has(scene) ? task("Chat", "Talk", "bench", "seat") : null;
+    case "recreation":
+      return RECREATION.has(scene) ? task("Relax", "Idle", "bench", "seat") : null;
+    default:
+      return null;
   }
 }
 
-export type VenueNpcAssignment = Readonly<{ npcId: string; fixtureId: string; task: VenueNpcTask; route: readonly WalkPoint[]; target: WalkPoint }>;
+export type VenueNpcAssignment = Readonly<{
+  npcId: string;
+  fixtureId: string;
+  task: VenueNpcTask;
+  route: readonly WalkPoint[];
+  target: WalkPoint;
+}>;
 
 /** Caller supplies the actual venue-specific navigation adapter and occupied positions.
  * A fixture is an exclusive task slot until released; no invented chairs or coordinates.
@@ -59,12 +101,25 @@ export function assignVenueNpcTask(args: {
   let best: VenueNpcAssignment | null = null;
   let bestLength = Infinity;
   for (const fixture of args.fixtures) {
-    if (!args.task.fixtureKinds.includes(fixture.kind) || args.reservedFixtureIds.has(fixture.id)) continue;
+    if (!args.task.fixtureKinds.includes(fixture.kind) || args.reservedFixtureIds.has(fixture.id))
+      continue;
     const route = args.approach(args.position, fixture);
     const target = route?.[route.length - 1];
-    if (!route?.length || !target || !route.every(point => point.every(Number.isFinite))) continue;
-    if (args.occupiedTargets.some(point => Math.hypot(point[0] - target[0], point[1] - target[1]) < 0.8)) continue;
-    const length = route.reduce((total, point, index) => index === 0 ? Math.hypot(point[0] - args.position[0], point[1] - args.position[1]) : total + Math.hypot(point[0] - route[index - 1]![0], point[1] - route[index - 1]![1]), 0);
+    if (!route?.length || !target || !route.every((point) => point.every(Number.isFinite)))
+      continue;
+    if (
+      args.occupiedTargets.some(
+        (point) => Math.hypot(point[0] - target[0], point[1] - target[1]) < 0.8,
+      )
+    )
+      continue;
+    const length = route.reduce(
+      (total, point, index) =>
+        index === 0
+          ? Math.hypot(point[0] - args.position[0], point[1] - args.position[1])
+          : total + Math.hypot(point[0] - route[index - 1]![0], point[1] - route[index - 1]![1]),
+      0,
+    );
     if (length >= bestLength) continue;
     bestLength = length;
     best = { npcId: args.npc.id, fixtureId: fixture.id, task: args.task, route, target };
@@ -72,7 +127,13 @@ export function assignVenueNpcTask(args: {
   return best;
 }
 
-export function venueNpcTaskMotion(assignment: VenueNpcAssignment, position: WalkPoint, walking: boolean): PoseMotion {
+export function venueNpcTaskMotion(
+  assignment: VenueNpcAssignment,
+  position: WalkPoint,
+  walking: boolean,
+): PoseMotion {
   if (walking) return "Walk";
-  return Math.hypot(position[0] - assignment.target[0], position[1] - assignment.target[1]) <= 0.15 ? assignment.task.motion : "Idle";
+  return Math.hypot(position[0] - assignment.target[0], position[1] - assignment.target[1]) <= 0.15
+    ? assignment.task.motion
+    : "Idle";
 }

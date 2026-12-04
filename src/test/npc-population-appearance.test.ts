@@ -21,10 +21,15 @@ describe("population appearance", () => {
   });
 
   it("preserves appearance when population expands and uses consistent workwear", () => {
-    expect(buildNpcPopulation(500).slice(0, 100).map(populationAppearance))
-      .toEqual(NPC_POPULATION.map(populationAppearance));
+    expect(buildNpcPopulation(500).slice(0, 100).map(populationAppearance)).toEqual(
+      NPC_POPULATION.map(populationAppearance),
+    );
     for (const npc of NPC_POPULATION.filter((npc) => npc.category === "transport")) {
-      expect(populationAppearance(npc).appearance).toMatchObject({ outfit: 1, bottoms: 1, shoes: 0 });
+      expect(populationAppearance(npc).appearance).toMatchObject({
+        outfit: 1,
+        bottoms: 1,
+        shoes: 0,
+      });
     }
   });
 });

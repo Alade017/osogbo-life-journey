@@ -3,8 +3,12 @@ import type { GameTime } from "@/lib/game-time";
 import type { PopulationDestination } from "./npc-population-movement";
 
 export type PopulationTravelMode = "walking" | "korope" | "keke" | "okada" | "car";
-export type PopulationTravelPhase = "waiting" | "boarding" | "traveling" | "disembarking" | "arrived";
-export type JourneyEndpoint = Readonly<{ destination: PopulationDestination; accessCell: RouteCell }>;
+export type PopulationTravelPhase =
+  "waiting" | "boarding" | "traveling" | "disembarking" | "arrived";
+export type JourneyEndpoint = Readonly<{
+  destination: PopulationDestination;
+  accessCell: RouteCell;
+}>;
 export type PopulationJourney = Readonly<{
   npcId: string;
   origin: JourneyEndpoint;
@@ -44,19 +48,36 @@ export function planPopulationJourney(args: {
   const { npcId, origin, destination, mode, rows, time } = args;
   if (!npcId || !args.availableModes.includes(mode)) return null;
   if (![...origin.accessCell, ...destination.accessCell].every(Number.isFinite)) return null;
-  const route = mode === "walking"
-    ? args.pedestrianRoute
-    : findTownRoute(rows, origin.accessCell, destination.accessCell)?.cells;
-  if (!route?.length || !route.every(cell => cell.every(Number.isFinite))) return null;
+  const route =
+    mode === "walking"
+      ? args.pedestrianRoute
+      : findTownRoute(rows, origin.accessCell, destination.accessCell)?.cells;
+  if (!route?.length || !route.every((cell) => cell.every(Number.isFinite))) return null;
   // No silent snapping or unvalidated access legs.
-  if (!sameCell(route[0]!, origin.accessCell) || !sameCell(route[route.length - 1]!, destination.accessCell)) return null;
-  const distance = route.slice(1).reduce((sum, cell, index) =>
-    sum + Math.hypot(cell[0] - route[index]![0], cell[1] - route[index]![1]), 0);
+  if (
+    !sameCell(route[0]!, origin.accessCell) ||
+    !sameCell(route[route.length - 1]!, destination.accessCell)
+  )
+    return null;
+  const distance = route
+    .slice(1)
+    .reduce(
+      (sum, cell, index) =>
+        sum + Math.hypot(cell[0] - route[index]![0], cell[1] - route[index]![1]),
+      0,
+    );
   const [waitMinutes, boardingMinutes, minutesPerCell, disembarkingMinutes] = MODE_TIMING[mode];
   return {
-    npcId, origin, destination, mode, route: route.map(cell => [cell[0], cell[1]] as const),
-    startMinute: minute(time), waitMinutes, boardingMinutes,
-    travelMinutes: Math.max(1, Math.ceil(distance * minutesPerCell)), disembarkingMinutes,
+    npcId,
+    origin,
+    destination,
+    mode,
+    route: route.map((cell) => [cell[0], cell[1]] as const),
+    startMinute: minute(time),
+    waitMinutes,
+    boardingMinutes,
+    travelMinutes: Math.max(1, Math.ceil(distance * minutesPerCell)),
+    disembarkingMinutes,
   };
 }
 
@@ -69,16 +90,35 @@ export type PopulationJourneyView = Readonly<{
 }>;
 
 /** Derive phase from the shared game clock, including midnight and skipped ticks. */
-export function populationJourneyAt(journey: PopulationJourney, time: GameTime): PopulationJourneyView {
+export function populationJourneyAt(
+  journey: PopulationJourney,
+  time: GameTime,
+): PopulationJourneyView {
   const elapsed = Math.max(0, minute(time) - journey.startMinute);
   const depart = journey.waitMinutes + journey.boardingMinutes;
   const reach = depart + journey.travelMinutes;
-  if (elapsed < journey.waitMinutes) return { phase: "waiting", progress: 0, position: journey.origin.accessCell, scene: journey.origin.destination };
-  if (elapsed < depart) return { phase: "boarding", progress: 0, position: journey.origin.accessCell, scene: journey.origin.destination };
+  if (elapsed < journey.waitMinutes)
+    return {
+      phase: "waiting",
+      progress: 0,
+      position: journey.origin.accessCell,
+      scene: journey.origin.destination,
+    };
+  if (elapsed < depart)
+    return {
+      phase: "boarding",
+      progress: 0,
+      position: journey.origin.accessCell,
+      scene: journey.origin.destination,
+    };
   if (elapsed < reach) {
     const progress = (elapsed - depart) / journey.travelMinutes;
     // Distance-based sampling supports pedestrian paths with unequal segment lengths.
-    const lengths = journey.route.slice(1).map((cell, index) => Math.hypot(cell[0] - journey.route[index]![0], cell[1] - journey.route[index]![1]));
+    const lengths = journey.route
+      .slice(1)
+      .map((cell, index) =>
+        Math.hypot(cell[0] - journey.route[index]![0], cell[1] - journey.route[index]![1]),
+      );
     let remaining = lengths.reduce((sum, length) => sum + length, 0) * progress;
     let position = journey.route[0]!;
     for (let i = 0; i < lengths.length; i++) {
@@ -94,6 +134,8 @@ export function populationJourneyAt(journey: PopulationJourney, time: GameTime):
   }
   return {
     phase: elapsed < reach + journey.disembarkingMinutes ? "disembarking" : "arrived",
-    progress: 1, position: journey.destination.accessCell, scene: journey.destination.destination,
+    progress: 1,
+    position: journey.destination.accessCell,
+    scene: journey.destination.destination,
   };
 }

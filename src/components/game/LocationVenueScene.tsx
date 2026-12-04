@@ -854,9 +854,15 @@ function BasicLocationVenueScene({
                   />
                 )}
                 {(sceneKind === "market" || sceneKind === "workplace") && (
-                  <PopulationVenueActors slug={slug} kind={sceneKind} fixtures={venue.fixtures}
-                    entry={[playerSpawn[0], playerSpawn[2]]} playerPosition={walker.positionRef}
-                    reservedFixture={selectedFixture} navigation={navigation} />
+                  <PopulationVenueActors
+                    slug={slug}
+                    kind={sceneKind}
+                    fixtures={venue.fixtures}
+                    entry={[playerSpawn[0], playerSpawn[2]]}
+                    playerPosition={walker.positionRef}
+                    reservedFixture={selectedFixture}
+                    navigation={navigation}
+                  />
                 )}
                 <WorldSceneReady onReady={handleSceneReady} />
               </Suspense>

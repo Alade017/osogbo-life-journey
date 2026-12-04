@@ -138,7 +138,8 @@ export function ambientResidentRoster(
     placed.push(start);
     residents.push({
       id: identities?.[index]?.id ?? `${area.slug}-resident-${index}`,
-      name: identities?.[index]?.name ?? RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
+      name:
+        identities?.[index]?.name ?? RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
       index,
       start,
     });

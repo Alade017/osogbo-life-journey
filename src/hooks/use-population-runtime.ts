@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
-import { advancePopulationRuntime, createPopulationRuntime, type PopulationRuntime, type PopulationRuntimeInputs } from "@/game/npc-population-runtime";
+import {
+  advancePopulationRuntime,
+  createPopulationRuntime,
+  type PopulationRuntime,
+  type PopulationRuntimeInputs,
+} from "@/game/npc-population-runtime";
 
 /** Opt-in bridge for a future mounted population controller. No additional timer or server call.
  * Keep disabled until access and performed-activity adapters are available.
@@ -17,13 +22,18 @@ export function usePopulationRuntime(inputs: PopulationRuntimeInputs, enabled: b
       return;
     }
     if (!ready) return;
-    setState(previous => previous?.characterId === characterId
-      ? advancePopulationRuntime(previous, time, inputs)
-      : createPopulationRuntime(characterId, time));
+    setState((previous) =>
+      previous?.characterId === characterId
+        ? advancePopulationRuntime(previous, time, inputs)
+        : createPopulationRuntime(characterId, time),
+    );
   }, [enabled, characterId, time, ready, inputs]);
-  const dispatch = useCallback((command: (current: PopulationRuntime) => PopulationRuntime) => {
-    if (!enabled || !ready || !characterId) return;
-    setState(current => current?.characterId === characterId ? command(current) : current);
-  }, [enabled, ready, characterId]);
+  const dispatch = useCallback(
+    (command: (current: PopulationRuntime) => PopulationRuntime) => {
+      if (!enabled || !ready || !characterId) return;
+      setState((current) => (current?.characterId === characterId ? command(current) : current));
+    },
+    [enabled, ready, characterId],
+  );
   return { runtime: enabled && state?.characterId === characterId ? state : null, dispatch };
 }

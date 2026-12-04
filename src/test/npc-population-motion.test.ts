@@ -6,7 +6,16 @@ describe("population NPC motion", () => {
     expect(populationNpcMotion(true, "working")).toBe("Walk");
     expect(populationNpcMotion(true, "sitting")).toBe("Walk");
   });
-  it.each([["working", "Work"], ["socializing", "Talk"], ["sitting", "Sit"], ["cooking", "Cook"], ["dancing", "Dance"], ["greeting", "Interact"], ["walking", "Idle"], ["unknown", "Idle"]])("maps %s to %s when stationary", (activity, expected) => {
+  it.each([
+    ["working", "Work"],
+    ["socializing", "Talk"],
+    ["sitting", "Sit"],
+    ["cooking", "Cook"],
+    ["dancing", "Dance"],
+    ["greeting", "Interact"],
+    ["walking", "Idle"],
+    ["unknown", "Idle"],
+  ])("maps %s to %s when stationary", (activity, expected) => {
     expect(populationNpcMotion(false, activity)).toBe(expected);
   });
 });
