@@ -18,6 +18,7 @@ export type PopulationAgent = Readonly<{
   destination: PopulationDestination | null;
   reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
   budget: NpcBudget;
+  completedEconomyIds: readonly string[];
   relationship: PopulationRelationship;
 }>;
 export type PopulationRuntime = Readonly<{ characterId: string; time: GameTime; agents: readonly PopulationAgent[] }>;
@@ -40,7 +41,7 @@ export function createPopulationRuntime(characterId: string, time: GameTime, pop
       const budget = initialNpcBudget(identity);
       if (!budget) return [];
       const needs = initialNpcNeeds(identity);
-      return [{ identity, needs, budget, location: null, effectiveDecision: undefined, relationship: initialPopulationRelationship(),
+      return [{ identity, needs, budget, completedEconomyIds: [], location: null, effectiveDecision: undefined, relationship: initialPopulationRelationship(),
         decision: decideNpcActivity(identity, needs, time), destination: null, reaction: "routine" as const }];
     }),
   };
