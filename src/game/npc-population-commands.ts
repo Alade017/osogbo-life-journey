@@ -1,3 +1,5 @@
+import { populationFoodOffers, addPopulationFoodStock, type PopulationFoodCatalogueRow, type PopulationFoodShopAccess } from "./npc-population-food-catalogue";
+import type { PopulationFoodPurpose } from "./npc-population-food";
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationDestination } from "./npc-population-movement";
 import { samePopulationScene, type PopulationVenueExecution } from "./npc-population-scene";
@@ -213,6 +215,48 @@ export function runtimeNpcPurchase(
     state: replace(result.state, {
       ...updated,
       completedEconomyIds: [...updated.completedEconomyIds, id],
+    }),
+  };
+}
+
+/** Local NPC-only purchase. A mounted scene adapter must confirm the exact
+ * storefront and physical access. This does not reserve shared stock or call a
+ * player purchase RPC; a catalogue snapshot alone never creates a sale.
+ */
+export function runtimeNpcFoodPurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  access: PopulationFoodShopAccess,
+  rows: readonly PopulationFoodCatalogueRow[],
+  purpose: PopulationFoodPurpose,
+  purchaseId: string,
+  evidence: Readonly<{ facilityId: string; minute: number; arrived: boolean; stationAvailable: boolean }>,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const scene = access.facility.destination;
+  const now = minute(state);
+  if (!agent || !purchaseId.trim() || !evidence.arrived || !evidence.stationAvailable ||
+      evidence.facilityId !== access.facility.id || evidence.minute !== now ||
+      !agent.location || agent.location.journey || !agent.destination ||
+      !samePopulationScene(agent.location.endpoint.destination, scene) ||
+      !samePopulationScene(agent.destination, scene) ||
+      (agent.effectiveDecision?.activity !== "eat" && agent.effectiveDecision?.activity !== "shop") ||
+      (purpose === "groceries" && agent.effectiveDecision?.activity !== "shop") ||
+      agent.reaction === "safety" || agent.reaction === "closure") return reject(state, "Food purchase access not confirmed.");
+  const id = JSON.stringify(["food-purchase", purchaseId]);
+  if (agent.completedEconomyIds.includes(id)) return reject(state, "Food purchase already recorded.");
+  const offer = populationFoodOffers(agent, access, rows, purpose, state.time.hour)[0];
+  if (!offer) return reject(state, "No available affordable food offer.");
+  const result = applyNpcEconomyEvent(agent.identity, agent.budget, {
+    id, minute: now, kind: "expense", category: "food", amount: offer.total,
+  });
+  if (!result.accepted) return reject(state, result.reason ?? "Purchase rejected.");
+  return {
+    accepted: true, message: "NPC food purchase recorded.",
+    state: replace(state, {
+      ...agent, budget: result.budget,
+      completedEconomyIds: [...agent.completedEconomyIds, id],
+      foodInventory: addPopulationFoodStock(agent.foodInventory ?? [], offer),
     }),
   };
 }

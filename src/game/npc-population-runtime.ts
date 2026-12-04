@@ -1,3 +1,4 @@
+import type { PopulationFoodStock } from "./npc-population-food-catalogue";
 import type { PopulationVenueExecution, VenueActivityCompletion } from "./npc-population-scene";
 import { advanceGameTime, type GameTime } from "@/lib/game-time";
 import { NPC_POPULATION, type PopulationIdentity } from "./npc-population";
@@ -41,6 +42,7 @@ export type PopulationAgent = Readonly<{
   reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
+  foodInventory?: readonly PopulationFoodStock[] | undefined;
   venueExecution?: PopulationVenueExecution | undefined;
   lastVenueCompletion?: VenueActivityCompletion | undefined;
   /** High-water mark prevents charging the same game minute twice across scene sessions. */
@@ -94,6 +96,7 @@ export function createPopulationRuntime(
           needs,
           budget,
           completedEconomyIds: [],
+          foodInventory: [],
           location: null,
           effectiveDecision: undefined,
           relationship: initialPopulationRelationship(),

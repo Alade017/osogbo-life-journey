@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { q } from "@/lib/game";
+import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
@@ -8,6 +11,8 @@ import { isPlayableLocationRecord } from "@/game/playable-district";
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
   roadAccess: readonly PopulationRoadAccess[];
+  /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
+  foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
 }>;
@@ -21,6 +26,8 @@ export function NpcPopulationProvider({
   locations: readonly unknown[] | undefined;
   children: ReactNode;
 }) {
+  const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
+  const foodCatalogue = catalogue.isSuccess && !catalogue.isFetching ? catalogue.data : undefined;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
@@ -38,8 +45,8 @@ export function NpcPopulationProvider({
   }, [locations]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
   const value = useMemo(
-    () => ({ runtime, roadAccess, dispatch, isActive: inputs.isActive }),
-    [runtime, roadAccess, dispatch, inputs],
+    () => ({ runtime, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
+    [runtime, roadAccess, dispatch, inputs, foodCatalogue],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
