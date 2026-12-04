@@ -237,60 +237,33 @@ function MarketAppContent({ characterId }: { characterId: string }) {
   });
   return (
     <div className="phone-sub-app market-app" role="region" aria-label="Market and Stall Rental">
-      <div className="phone-sub-header">
-        <div className="market-app-hero">
-          <span className="market-app-hero-icon">
-            <ShoppingBag aria-hidden="true" size={21} />
-          </span>
-          <div>
-            <h2>Market</h2>
-            <p>Shop nearby, manage your stall, and discover local sellers.</p>
-          </div>
-        </div>
-        <div className="phone-segmented-tabs market-app-tabs" aria-label="Market sections">
-          <button
-            type="button"
-            aria-pressed={tab === "stalls"}
-            className={tab === "stalls" ? "is-active" : ""}
-            onClick={() => setTab("stalls")}
-          >
-            <Store className="h-4 w-4" aria-hidden="true" />
-            <span>My Stall</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "buy"}
-            className={tab === "buy" ? "is-active" : ""}
-            onClick={() => setTab("buy")}
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            <span>Buy stock</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "manage"}
-            className={tab === "manage" ? "is-active" : ""}
-            onClick={() => setTab("manage")}
-          >
-            <Package className="h-4 w-4" aria-hidden="true" />
-            <span>Manage stock</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tab === "players"}
-            className={tab === "players" ? "is-active" : ""}
-            onClick={() => setTab("players")}
-          >
-            <Store className="h-4 w-4" aria-hidden="true" />
-            <span>Player stalls</span>
-          </button>
-        </div>
-      </div>
+      <nav className="market-section-tabs" aria-label="Market sections">
+        <button type="button" aria-pressed={tab === "stalls"} onClick={() => setTab("stalls")}>
+          <Store className="h-4 w-4" aria-hidden="true" />
+          <span>My Stall</span>
+        </button>
+        <button type="button" aria-pressed={tab === "buy"} onClick={() => setTab("buy")}>
+          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+          <span>Buy stock</span>
+        </button>
+        <button type="button" aria-pressed={tab === "manage"} onClick={() => setTab("manage")}>
+          <Package className="h-4 w-4" aria-hidden="true" />
+          <span>Manage stock</span>
+        </button>
+        <button type="button" aria-pressed={tab === "players"} onClick={() => setTab("players")}>
+          <Store className="h-4 w-4" aria-hidden="true" />
+          <span>Player stalls</span>
+        </button>
+      </nav>
 
-      <div className="phone-sub-content">
+      <div className="market-panel">
         {tab === "players" ? (
           character?.user_id ? (
-            <PublicStallDirectory key={character.user_id} accountId={character.user_id} />
+            <PublicStallDirectory
+              key={character.user_id}
+              accountId={character.user_id}
+              townVendors={npcStalls.data ?? []}
+            />
           ) : (
             <p role="status" className="p-3">
               Sign in and load your character to browse player stalls.
@@ -700,10 +673,10 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                         On your stall
                       </h4>
                       {stockQuery.data?.length === 0 && (
-                        <p className="text-xs text-muted-foreground">
-                          Nothing is on your stall yet. Put delivered stock on it from Ready to
-                          list.
-                        </p>
+                        <div className="market-empty">
+                          <strong>Nothing is on your stall yet</strong>
+                          <p>Put delivered bulk stock on it from Ready to list below.</p>
+                        </div>
                       )}
                       {stockQuery.data?.map((item) => {
                         const quantity = quantities[`${item.id}:stock`] ?? item.quantity;
@@ -941,53 +914,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
             {tab === "buy" && (
               <>
                 <StallSupplyPanel />
-                {/* Popular NPC Market Stalls */}
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 px-1">
-                    Active Oja-Oba Market Vendors
-                  </h4>
-                  <div className="space-y-2">
-                    {npcStalls.isLoading && <p role="status">Loading market vendors...</p>}
-                    {npcStalls.isError && (
-                      <p role="alert">
-                        Market vendors are unavailable.{" "}
-                        <button
-                          type="button"
-                          className="text-primary underline"
-                          onClick={() => void npcStalls.refetch()}
-                        >
-                          Try again
-                        </button>
-                      </p>
-                    )}
-                    {!npcStalls.isLoading && !npcStalls.isError && !npcStalls.data?.length && (
-                      <p className="text-xs text-muted-foreground">
-                        No town vendors are listed yet.
-                      </p>
-                    )}
-                    {npcStalls.data?.map((npc) => (
-                      <div
-                        key={npc.id}
-                        className="phone-card market-app-vendor flex items-center justify-between gap-3 p-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <strong className="text-sm font-bold truncate">{npc.name}</strong>
-                            <span className="text-[10px] bg-emerald-500/20 text-emerald-600 px-1.5 py-0.5 rounded font-bold capitalize">
-                              {npc.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                            {npc.goods}
-                          </p>
-                          <small className="text-[11px] text-primary block mt-1">
-                            {npc.visitor_count} visits
-                          </small>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </>
             )}
           </div>

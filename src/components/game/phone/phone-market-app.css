@@ -5,96 +5,12 @@
   color: var(--foreground);
 }
 
-.market-app .phone-sub-header {
-  display: grid;
-  gap: 14px;
-  padding: 16px 16px 0;
-}
-
-.market-app-hero {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.market-app-hero-icon {
-  display: grid;
-  flex: 0 0 46px;
-  place-items: center;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--primary-foreground);
-  background: var(--primary);
-}
-
-.market-app-hero h2 {
-  margin: 1px 0 0;
-  color: var(--foreground);
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.market-app-hero p {
-  margin: 3px 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
 .market-app-eyebrow {
   color: var(--muted-foreground);
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.market-app-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  width: 100%;
-  margin: 0;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--muted);
-}
-
-.market-app-tabs button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-  min-height: 34px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--muted-foreground);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.1;
-  white-space: normal;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.market-app-tabs button svg {
-  flex: none;
-  width: 13px;
-  height: 13px;
-}
-
-.market-app-tabs button.is-active {
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .market-app .phone-sub-content {
@@ -550,8 +466,21 @@
 }
 
 /* Icon badge used in the stall card header; it had no rule, so it rendered unstyled. */
-.phone-app-icon-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:var(--muted,#eef2f7);color:var(--foreground)}
-.phone-app-icon-badge.phone-app-green{background:color-mix(in srgb,#22c55e 18%,transparent);color:#15803d}
+.phone-app-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--muted, #eef2f7);
+  color: var(--foreground);
+}
+.phone-app-icon-badge.phone-app-green {
+  background: color-mix(in srgb, #22c55e 18%, transparent);
+  color: #15803d;
+}
 
 /* "How selling works" card at the top of Manage stock. */
 .market-app-how-to {
@@ -571,4 +500,101 @@
 .market-app-how-to b {
   color: var(--foreground);
   font-weight: 700;
+}
+
+/* Layout matches the business app: a fixed pill row of sections, and one panel that scrolls. */
+.phone-app-body .market-app.phone-sub-app {
+  gap: 0;
+  padding: 0;
+  background: var(--brand-porcelain, var(--background));
+}
+
+.phone-app-body .market-app .market-section-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 10px 12px;
+  background: var(--brand-porcelain, var(--background));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.phone-app-body .market-app .market-section-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.phone-app-body .market-app .market-section-tabs button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--brand-mist, #dbe4f0);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phone-app-body .market-app .market-section-tabs button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.phone-app-body .market-app .market-section-tabs button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--brand-royal, #0755ad) 20%, transparent);
+  background: var(--brand-royal, #0755ad);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(7 65 133 / 18%);
+}
+
+.phone-app-body .market-app .market-section-tabs button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.phone-app-body .market-app .market-panel {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Empty areas say what they are for and what to do next, like the business app. */
+.phone-app-body .market-app .market-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.phone-app-body .market-app .market-empty strong {
+  font-size: 13px;
+}
+
+.phone-app-body .market-app .market-empty p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
 }

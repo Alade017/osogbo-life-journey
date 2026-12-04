@@ -117,7 +117,12 @@ export function StallSupplyPanel() {
           ))}
         </select>
       </label>
-      {suppliers.data.depots.length === 0 && <p>No depots are trading right now.</p>}
+      {suppliers.data.depots.length === 0 && (
+        <div className="market-empty" role="status">
+          <strong>No depots are trading right now</strong>
+          <p>Depots open at set hours. Check back later, or try another travel option.</p>
+        </div>
+      )}
 
       {suppliers.data.depots.map((supplier) => (
         <DepotCard
