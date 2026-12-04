@@ -1,3 +1,4 @@
+import type { PopulationScenePortal } from "./npc-population-portal";
 import town from "@/data/osogbo-town.json";
 import { districtContainsCell } from "@/lib/osogbo-districts";
 import { findTownRoute, type RouteCell } from "./town-route";
@@ -42,4 +43,20 @@ export function auditOjaObaPopulationAccess() {
     return { roadRoute: route.cells, entry, reachableStalls: reachableStalls.map(f => f.id), continuousEntranceVerified: false as const };
   }
   return null;
+}
+
+/** Register the logical scene boundary using authored map and compound coordinates.
+ * This does not authorize an NPC to spawn at the exterior or confirm departure.
+ */
+export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
+  const audit = auditOjaObaPopulationAccess();
+  const landmark = town.landmarks.find(item => item.id === "oja-oba-market");
+  const accessCell = audit?.roadRoute.at(-1);
+  if (!landmark?.locationSlug || !accessCell || !audit?.reachableStalls.length ||
+      !isOjaObaWalkable(audit.entry)) return null;
+  return {
+    exterior: { destination: { kind: "district", districtId: landmark.districtId, locationSlug: null, landmarkId: null }, accessCell },
+    interior: { kind: "venue", districtId: landmark.districtId, locationSlug: landmark.locationSlug, landmarkId: landmark.id },
+    entry: audit.entry, exit: audit.entry,
+  };
 }

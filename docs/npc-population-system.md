@@ -103,3 +103,7 @@ The specialized compound uses its own 12 authored stalls, spawn and navigation, 
 ## Controlled scene transition contract
 
 Added explicit exterior-to-interior portal entry/exit validation and connected neighborhood ownership filtering to both candidate selection and actor rendering. No portal is activated in the planning provider yet: real departure confirmation, portal registration, scene-ready acknowledgment and centralized command dispatch are still needed. The new pure transition contract does not invent continuous geometry or claim live journey completion. Tests authored, not executed.
+
+## Oja-Oba portal registration and central dispatch
+
+The mounted provider now exposes a functional runtime dispatch gated on character and clock readiness. Oja-Oba has a logical portal factory derived from audited road frontage and compound spawn. Atomic entry/exit commands validate existing ownership and target, preserving all other identities. No scene currently emits confirmed departure or portal entry evidence; therefore the pilot is not activated. No false initial endpoint or transport boarding assumption was introduced. Regression tests authored, not executed. The provider remains planning-only.
