@@ -48,3 +48,11 @@ export function recordPopulationVenueArrival(state: PopulationRuntime, execution
   if (!confirmed || confirmed.startedAt === null || agent.venueExecution.startedAt !== null) return state;
   return {...state, agents:state.agents.map(item => item === agent ? {...agent,venueExecution:confirmed,venuePosition:position} : item)};
 }
+
+/** Checkpoint a position only for its current confirmed scene owner. */
+export function recordPopulationVenuePosition(state: PopulationRuntime, npcId: string, scene: import("./npc-population-movement").PopulationDestination, position: WalkPoint, canWalk: (point: WalkPoint) => boolean): PopulationRuntime {
+  const agent = state.agents.find(item => item.identity.id === npcId);
+  if (!agent?.location || agent.location.journey || !samePopulationScene(agent.location.endpoint.destination,scene) ||
+    !position.every(Number.isFinite) || !canWalk(position) || (agent.venuePosition && distance(agent.venuePosition,position)<0.001)) return state;
+  return {...state,agents:state.agents.map(item=>item===agent?{...agent,venuePosition:position}:item)};
+}

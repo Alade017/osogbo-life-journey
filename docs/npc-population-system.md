@@ -111,3 +111,7 @@ The mounted provider now exposes a functional runtime dispatch gated on characte
 ## Inactivity correction: initial local venue placement
 
 Restore ordinary wandering for unlocated registered residents except explicit safety/closure reactions. The actual Oja-Oba scene now attempts one initial placement of a previously unlocated local identity with matching scheduled destination and a reachable authored station; the player must clear the entry. This is initial placement, not a completed road journey. Existing owners are never overwritten. The actor reports physical station arrival into central state and reuses stored execution on render. Needs remain frozen and no payment is granted. Actual return routes, other visitor collision, position persistence during walking, and full test/build verification remain open. Tests authored, not executed.
+
+## FIX-02 / FIX-03 — Venue checkpoint and exit path
+
+The Oja-Oba pilot keeps confirmed local position checkpoints at waypoints and on actor cleanup, resumes via the existing pathfinder, retains venue ownership after a scheduled task changes, and routes to the authored gate before dispatching exit. Exit clears stale venue assignment/position. This is a local exit to a logical exterior endpoint, not a completed home commute. Neighborhood exterior spawn continuity, offscreen travel, pause/unmount edge cases and full tests/build remain unverified. No new coordinates or identities.

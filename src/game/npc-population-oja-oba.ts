@@ -14,6 +14,7 @@ export const ojaObaPopulationFixtures: readonly VenueFixture[] = ojaObaStalls.ma
 
 export const ojaObaPopulationNavigation = {
   canWalk: isOjaObaWalkable,
+  route: findOjaObaRoute,
   approach(from: WalkPoint, fixture: VenueFixture) {
     const stall = ojaObaStalls.find(item => item.id === fixture.id);
     return stall ? findOjaObaRoute(from, stall.approach) : null;

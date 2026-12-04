@@ -1,3 +1,4 @@
+import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group } from "three";
@@ -6,9 +7,9 @@ import { PopulationNpcBody } from "./PopulationNpcBody";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import type { PopulationScenePortal } from "@/game/npc-population-portal";
-import { initializePopulationVenue, recordPopulationVenueArrival } from "@/game/npc-population-placement";
+import { initializePopulationVenue, recordPopulationVenueArrival, recordPopulationVenuePosition } from "@/game/npc-population-placement";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
-import { planPopulationVenueExecution, type PopulationVenueExecution } from "@/game/npc-population-scene";
+import { samePopulationScene, planPopulationVenueExecution, type PopulationVenueExecution } from "@/game/npc-population-scene";
 
 type Props = {
   slug: string;
@@ -18,7 +19,7 @@ type Props = {
   entry: WalkPoint;
   playerPosition: RefObject<readonly [number, number, number]>;
   reservedFixture: string;
-  navigation: { canWalk: (point: WalkPoint) => boolean; approach: (from: WalkPoint, fixture: VenueFixture) => readonly WalkPoint[] | null };
+  navigation: { canWalk: (point: WalkPoint) => boolean; approach: (from: WalkPoint, fixture: VenueFixture) => readonly WalkPoint[] | null; route?: (from: WalkPoint, to: WalkPoint) => readonly WalkPoint[] | null };
 };
 
 /** One bounded pilot actor, only for a centrally confirmed venue owner.
@@ -45,50 +46,86 @@ export function PopulationVenueActors({ slug, kind, fixtures, entry, playerPosit
   const agent = runtime?.agents.find(item =>
     item.location && !item.location.journey &&
     item.location.endpoint.destination.kind === "venue" &&
-    item.location.endpoint.destination.locationSlug === slug &&
-    item.destination?.landmarkId === item.location.endpoint.destination.landmarkId &&
-    item.effectiveDecision && (item.effectiveDecision.activity === "work" || item.effectiveDecision.activity === "shop")
+    item.location.endpoint.destination.locationSlug === slug
   );
+  const leaving = !!agent?.location && !!initialPortal && samePopulationScene(agent.location.endpoint.destination, initialPortal.interior) &&
+    (!agent.destination || !samePopulationScene(agent.destination, initialPortal.interior) || !["work","shop"].includes(agent.effectiveDecision?.activity ?? ""));
   const [x, z] = entry;
   const execution = useMemo(() => {
     if (!agent?.location || !navigation.canWalk([x,z])) return null;
+    if (leaving) return null;
     if (agent.venueExecution) return agent.venueExecution;
     return planPopulationVenueExecution({
       agent, scene: agent.location.endpoint.destination, sceneKind: kind, fixtures,
       position: [x,z], reservedFixtureIds: new Set([reservedFixture]), occupiedTargets: [],
       approach: navigation.approach,
     });
-  }, [agent, kind, fixtures, x, z, reservedFixture, navigation]);
-  if (!agent || !execution) return null;
+  }, [agent, kind, fixtures, x, z, reservedFixture, navigation, leaving]);
+  if (!agent?.location) return null;
+  const scene = agent.location.endpoint.destination;
+  const checkpoint = (position: WalkPoint) => dispatch?.(current =>
+    recordPopulationVenuePosition(current, agent.identity.id, scene, position, navigation.canWalk));
+  if (leaving && initialPortal && navigation.route) {
+    return <VenueRouteActor key={agent.identity.id + ":exit"} agent={agent}
+      entry={agent.venuePosition ?? entry} target={initialPortal.exit}
+      routeFor={navigation.route} playerPosition={playerPosition} navigation={navigation}
+      onPosition={checkpoint} onArrive={position => dispatch?.(current => {
+        const latest = current.agents.find(item => item.identity.id === agent.identity.id);
+        if (!latest || (latest.destination && samePopulationScene(latest.destination, initialPortal.interior) &&
+          ["work","shop"].includes(latest.effectiveDecision?.activity ?? ""))) return current;
+        return applyPopulationPortalCommand(current, {kind:"exit",npcId:agent.identity.id,portal:initialPortal,position});
+      })} />;
+  }
+  if (!execution) return null;
   return <VenueActor key={JSON.stringify([agent.identity.id, execution.assignment.fixtureId, execution.activity])}
     agent={agent} execution={execution} entry={agent.venuePosition ?? entry} playerPosition={playerPosition} navigation={navigation}
+    onPosition={checkpoint}
     onArrive={position => dispatch?.(current => recordPopulationVenueArrival(current, execution, position, execution.assignment.fixtureId !== reservedFixture))} />;
 }
 
-export function VenueActor({ agent, execution, entry, playerPosition, navigation, onArrive }: {
+export function VenueActor({ agent, execution, entry, playerPosition, navigation, onArrive, onPosition }: {
   agent: PopulationAgent; execution: PopulationVenueExecution; entry: WalkPoint;
   playerPosition: Props["playerPosition"]; navigation: Props["navigation"];
   onArrive?: (position: WalkPoint) => void;
+  onPosition?: (position: WalkPoint) => void;
+}) {
+  return <VenueRouteActor agent={agent} entry={entry} target={execution.assignment.target}
+    routeFor={navigation.route ?? (() => execution.assignment.route)} playerPosition={playerPosition} navigation={navigation}
+    alreadyArrived={execution.startedAt !== null} activity={execution.activity === "work" ? "work" : "interact"}
+    onPosition={onPosition} onArrive={onArrive} />;
+}
+
+function VenueRouteActor({agent,entry,target,routeFor,playerPosition,navigation,alreadyArrived=false,activity="idle",onPosition,onArrive}: {
+  agent: PopulationAgent; entry: WalkPoint; target: WalkPoint;
+  routeFor: (from: WalkPoint,to: WalkPoint) => readonly WalkPoint[] | null;
+  playerPosition: Props["playerPosition"]; navigation: Props["navigation"];
+  alreadyArrived?: boolean; activity?: string;
+  onPosition?: (position: WalkPoint) => void; onArrive?: (position: WalkPoint) => void;
 }) {
   const group = useRef<Group>(null);
   const index = useRef(0);
-  const [arrived, setArrived] = useState(execution.startedAt !== null);
+  const [arrived, setArrived] = useState(alreadyArrived);
+  const [start] = useState<WalkPoint>(entry);
+  const [route] = useState(() => routeFor(start,target));
+  const lastCheckpoint = useRef(start);
+  const positionCallback = useRef(onPosition);
+  positionCallback.current = onPosition;
+  useEffect(() => () => { positionCallback.current?.(lastCheckpoint.current); }, []);
   const [moving, setMoving] = useState(false);
   const motion = useRef(false);
-  const route = execution.assignment.route;
   const invalidate = useThree(state => state.invalidate);
   useEffect(() => { invalidate(); }, [invalidate, arrived]);
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || arrived) return;
+    if (!actor || arrived || !route) return;
     const next = route[index.current];
     if (!next) {
-      if (Math.hypot(actor.position.x - execution.assignment.target[0], actor.position.z - execution.assignment.target[1]) <= 0.15) { setMoving(false); setArrived(true); onArrive?.([actor.position.x,actor.position.z]); }
+      if (Math.hypot(actor.position.x - target[0], actor.position.z - target[1]) <= 0.15) { setMoving(false); setArrived(true); onArrive?.([actor.position.x,actor.position.z]); }
       return;
     }
     const dx = next[0] - actor.position.x, dz = next[1] - actor.position.z;
     const distance = Math.hypot(dx,dz);
-    if (distance < 0.001) { index.current++; state.invalidate(); return; }
+    if (distance < 0.001) { index.current++; onPosition?.([actor.position.x,actor.position.z]); state.invalidate(); return; }
     const step = Math.min(distance, Math.min(delta, 0.05) * 1.6);
     const candidate: WalkPoint = [actor.position.x + dx / distance * step, actor.position.z + dz / distance * step];
     const player = playerPosition.current;
@@ -99,10 +136,12 @@ export function VenueActor({ agent, execution, entry, playerPosition, navigation
     if (clear) {
       actor.position.x = candidate[0]; actor.position.z = candidate[1];
       actor.rotation.y = Math.atan2(dx,dz);
+      lastCheckpoint.current = candidate;
+      // Only publish waypoint checkpoints; never rerender the provider each frame.
     }
     state.invalidate();
   });
-  return <group ref={group} position={[entry[0], 0.06, entry[1]]}>
-    <PopulationNpcBody npc={agent.identity} moving={moving && !arrived} activity={arrived ? execution.activity === "work" ? "work" : "interact" : "idle"} />
+  return <group ref={group} position={[start[0], 0.06, start[1]]}>
+    <PopulationNpcBody npc={agent.identity} moving={moving && !arrived} activity={arrived ? activity : "idle"} />
   </group>;
 }
