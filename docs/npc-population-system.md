@@ -35,3 +35,7 @@ Generated NPC intentions resolve to authored map landmarks, with active-location
 ## NPC-09 — Inter-district journey foundation
 
 NPC-only travel modes include Korope, Keke, Okada, car and walking. Vehicle paths reuse the authored town road graph and reject disconnected or snapped access endpoints. Walking requires a caller-validated pedestrian path. Journey phases are clock-derived with a single scene owner (none in transit). Mode availability and verified access cells must be supplied by the caller; stop discovery, vehicle capacity, boarding animation, scene ownership integration and actual transport operations are pending. The existing player transport service still uses the legacy danfo identifier on this branch; it is not modified by this NPC-only implementation. No fares, balances, RPCs or database writes are performed. Timing is provisional.
+
+## NPC-10 — Venue activity foundation
+
+Generated NPCs can select scene-compatible visual tasks and reserve existing fixture IDs using the venue-specific approach function supplied by the caller. Unreachable or occupied task stations are skipped. Task animation begins only at the approach target; no player RPCs, service outcomes or rewards are triggered. Task profiles are provisional and do not add staff qualifications, exact seat poses, new fixture geometry or live actor integration. Specialized scenes still need individual adapters, especially hospital rooms, mall, transport, campus and banks. Regression tests cover task selection and market navigation integration; execution remains pending.
