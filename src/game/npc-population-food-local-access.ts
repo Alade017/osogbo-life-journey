@@ -87,3 +87,17 @@ export function fuelMartPopulationShopAccess(
       !facility.purposes.includes("ready-to-eat")) return null;
   return explicitFoodShopAccess(facility, locationId, FUEL_AND_GO.shopSlug, rows);
 }
+
+/** Reverse the authored legs to leave the store and reach the original forecourt entry. */
+export function planFuelMartPopulationExit(): readonly FoodAccessLeg[] | null {
+  const checkout = martFixtures.find((item) => item.id === "checkout");
+  if (!checkout) return null;
+  const inside = fuelRoute(checkout.approach, FUEL_AND_GO.shop, true);
+  const outside = fuelRoute(FUEL_AND_GO.porch, FUEL_AND_GO.spawn, false);
+  if (!inside?.length || !outside?.length) return null;
+  return [
+    { kind: "walk", route: inside, target: FUEL_AND_GO.shop },
+    { kind: "door", route: [FUEL_AND_GO.porch], target: FUEL_AND_GO.porch },
+    { kind: "walk", route: outside, target: FUEL_AND_GO.spawn },
+  ];
+}

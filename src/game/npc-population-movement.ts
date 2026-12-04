@@ -64,9 +64,11 @@ export function resolvePopulationDestination(
   // A meal intention may plan a real dining destination, but never grants entry or recovery.
   // District-local Buka facilities retain their zone identity in the food registry.
   if (decision.activity === "eat") {
-    const facility = selectPopulationFoodFacility(
-      npc, populationFoodFacilities(isActive), "dine", () => true,
-    );
+    const facilities = populationFoodFacilities(isActive);
+    const local = facilities.filter((item) => item.destination.districtId === npc.homeDistrictId);
+    const facility = selectPopulationFoodFacility(npc, local, "dine", () => true) ??
+      selectPopulationFoodFacility(npc, local, "ready-to-eat", (item) => item.destination.kind === "venue") ??
+      selectPopulationFoodFacility(npc, facilities, "dine", () => true);
     if (facility) return facility.destination;
   }
   if (decision.place === "home" || decision.place === "street") {

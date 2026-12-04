@@ -1308,7 +1308,7 @@ export function LocationVenueScene(props: {
             />
           }
         >
-          <FuelAndGoVenue locationName={props.locationName} />
+          <FuelAndGoVenue locationName={props.locationName} locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
     );

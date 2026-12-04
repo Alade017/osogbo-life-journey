@@ -43,6 +43,8 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
+  /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
+  fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
   venueExecution?: PopulationVenueExecution | undefined;
   lastVenueCompletion?: VenueActivityCompletion | undefined;
   /** High-water mark prevents charging the same game minute twice across scene sessions. */

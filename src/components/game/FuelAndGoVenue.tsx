@@ -2,6 +2,11 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
 import { FuelAndGoScene, FuelAndGoCamera } from "@/components/3d/FuelAndGoScene";
+import { FuelMartPopulationActor } from "@/components/3d/FuelMartPopulationActor";
+import { useNpcPopulation } from "./NpcPopulationProvider";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { fuelMartPopulationShopAccess } from "@/game/npc-population-food-local-access";
+import { initializeFuelMartPopulation } from "@/game/npc-population-fuel-mart";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
@@ -35,7 +40,7 @@ const checkout = martFixtures.find((item) => item.id === "checkout")!;
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
 
-export function FuelAndGoVenue({ locationName }: { locationName: string }) {
+export function FuelAndGoVenue({ locationName, locationId }: { locationName: string; locationId?: string | undefined }) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const rawAppearance = character?.appearance;
@@ -59,6 +64,29 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   const [status, setStatus] = useState("");
   const request = useRef(0);
   const doorBusy = useRef(false);
+  const [npcDoorOpen, setNpcDoorOpen] = useState(false);
+  const population = useNpcPopulation();
+  const active = population?.isActive;
+  const catalogue = population?.foodCatalogue;
+  const access = useMemo(() => {
+    if (!active || !locationId || !catalogue) return null;
+    const matches = populationFoodFacilities(active).filter((item) => item.destination.locationSlug === "fuel-and-go");
+    return matches.length === 1 ? fuelMartPopulationShopAccess(matches[0]!, locationId, catalogue) : null;
+  }, [active, locationId, catalogue]);
+  const npc = population?.runtime?.agents.find((item) => item.fuelMartVisit &&
+    item.location?.endpoint.destination.locationSlug === "fuel-and-go");
+  const dispatch = population?.dispatch;
+  const roads = population?.roadAccess;
+  useEffect(() => {
+    if (!ready || failed || !access || !active || !dispatch || !roads || npc) return;
+    const attempt = () => {
+      const [x,,z] = walker.positionRef.current;
+      dispatch((current) => initializeFuelMartPopulation(current, access, roads, active, [x,z]));
+    };
+    attempt();
+    const timer = window.setInterval(attempt,1000);
+    return () => window.clearInterval(timer);
+  }, [ready, failed, access, active, dispatch, roads, npc, walker.positionRef]);
   const markReady = useCallback(() => setReady(true), []);
   const markFailed = useCallback(() => setFailed(true), []);
 
@@ -94,7 +122,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || npcDoorOpen) return;
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? FUEL_AND_GO.shop : FUEL_AND_GO.porch;
     const route = fuelRoute([x, z], approach, inside);
@@ -158,12 +186,17 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
             <FuelAndGoCamera inMart={inside} wide={establishing} player={walker.position} />
             <FuelAndGoScene
               inMart={inside}
-              doorOpen={doorOpen}
+              doorOpen={doorOpen || npcDoorOpen}
               onDoor={() => void crossDoor()}
               onWalk={(point) => void walkTo(point, undefined)}
               onVisit={visit}
               onPump={visitPump}
             />
+            {npc && ready && !failed && (
+              <FuelMartPopulationActor key={npc.identity.id + ":" + npc.fuelMartVisit?.decisionMinute}
+                agent={npc} access={access} playerPosition={walker.positionRef}
+                playerInside={inside} playerCrossing={crossing} onDoor={setNpcDoorOpen} />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -188,7 +221,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
           <Button
             size="sm"
             className="rounded-full"
-            disabled={crossing || failed}
+            disabled={crossing || failed || npcDoorOpen}
             onClick={() => void crossDoor()}
           >
             {inside ? "Return to forecourt" : "Enter mini-mart"}
