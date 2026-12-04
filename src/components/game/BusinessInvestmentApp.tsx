@@ -17,6 +17,23 @@ import { formatNaira, q, rpc } from "@/lib/game";
 import { investmentAmountError, settleMyCompanies } from "@/lib/business-service";
 import "./business-investment.css";
 
+type BusinessTab = "overview" | "companies" | "business" | "visit" | "earnings";
+const BUSINESS_TABS: { id: BusinessTab; label: string; icon: typeof Building2 }[] = [
+  { id: "overview", label: "Overview", icon: ChartNoAxesCombined },
+  { id: "companies", label: "Companies", icon: Building2 },
+  { id: "business", label: "Business", icon: Landmark },
+  { id: "visit", label: "Visit", icon: MapPin },
+  { id: "earnings", label: "Earnings", icon: WalletCards },
+];
+
+function formatLagos(iso: string) {
+  return new Date(iso).toLocaleString("en-NG", {
+    timeZone: "Africa/Lagos",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 function investmentProgress(maturesAt: string, termDays: number) {
   const termMs = termDays * 24 * 60 * 60 * 1000;
   const remaining = new Date(maturesAt).getTime() - Date.now();
@@ -27,6 +44,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
   const qc = useQueryClient();
   const [amount, setAmount] = useState("10000");
   const [cancelConfirmId, setCancelConfirmId] = useState<string | null>(null);
+  const [tab, setTab] = useState<BusinessTab>("overview");
   const marketQuery = useQuery(q.businessMarket());
   const data = marketQuery.data;
   const mutation = useMutation({
@@ -87,6 +105,26 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
     (company) => !company.isOwner && company.location === data.myLocationSlug,
   );
   const catalogueByName = new Map(data.businesses.map((business) => [business.name, business]));
+  const visitWaiting = data.myCompanies.reduce(
+    (sum, company) => sum + company.visitSalesPending,
+    0,
+  );
+  const weeklyRent = data.myCompanies.reduce((sum, company) => sum + company.weeklyRent, 0);
+  const staffHired = data.myCompanies.reduce((sum, company) => sum + company.staffCount, 0);
+  // Each company's newest settlement is its latest hour, so summing those gives the last hour's net.
+  const lastHourNet = data.myCompanies.reduce(
+    (sum, company) => sum + (company.recentSettlements[0]?.ownerNet ?? 0),
+    0,
+  );
+  const records = data.myCompanies
+    .flatMap((company) =>
+      company.recentSettlements.map((entry) => ({
+        ...entry,
+        companyId: company.id,
+        companyName: company.name,
+      })),
+    )
+    .sort((a, b) => new Date(b.settledAt).getTime() - new Date(a.settledAt).getTime());
 
   return (
     <div className="phone-finance-app business-finance-app">
@@ -101,9 +139,6 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
           </Button>
         </div>
       )}
-      <p className="phone-finance-disclaimer">
-        Virtual in-game Naira only. These features have no real-world value.
-      </p>
       {mode === "invest" && (
         <section className="investment-summary" aria-label="Investment portfolio summary">
           <div>
@@ -125,237 +160,356 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
       )}
       {mode === "company" ? (
         <>
-          <h2>
-            <Building2 size={18} /> Your companies
-          </h2>
-          <div className="phone-finance-list">
-            {data.myCompanies.map((company) => (
-              <article className="phone-finance-card" key={company.id}>
-                <div>
-                  <strong>{company.name}</strong>
-                  <small>
-                    {company.location} · bought for {formatNaira(company.purchasePrice)}
-                  </small>
-                </div>
-                <div className="phone-company-services">
-                  {company.services.map((service) => (
-                    <label key={service.id}>
-                      {service.name}
-                      <input
-                        aria-label={`${company.name} ${service.name} price`}
-                        type="number"
-                        min={service.minPrice}
-                        max={service.maxPrice}
-                        defaultValue={company.prices[service.id] ?? service.defaultPrice}
-                        id={`price-${company.id}-${service.id}`}
-                      />
-                    </label>
-                  ))}
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={mutation.isPending}
-                  onClick={() => {
-                    const prices = Object.fromEntries(
-                      company.services.map((service) => [
-                        service.id,
-                        readWhole(`price-${company.id}-${service.id}`),
-                      ]),
-                    );
-                    const bad = company.services.find((service) => {
-                      const value = prices[service.id] as number;
-                      return (
-                        !Number.isSafeInteger(value) ||
-                        value < service.minPrice ||
-                        value > service.maxPrice
-                      );
-                    });
-                    if (bad) {
-                      toast.error(
-                        `Enter a whole price for ${bad.name} between ${bad.minPrice.toLocaleString("en-NG")} and ${bad.maxPrice.toLocaleString("en-NG")}.`,
-                      );
-                      return;
-                    }
-                    mutation.mutate({ kind: "configure", id: company.id, prices });
-                  }}
+          <nav className="business-tabs" role="tablist" aria-label="Business sections">
+            {BUSINESS_TABS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`business-tab-${item.id}`}
+                  aria-selected={tab === item.id}
+                  aria-controls="business-tab-panel"
+                  className="business-tab"
+                  onClick={() => setTab(item.id)}
                 >
-                  {busy("configure", company.id) ? "Saving…" : "Save service prices"}
-                </Button>
-                <label className="phone-finance-share-input">
-                  Shares to offer (max 3,000)
-                  <input
-                    aria-label={`${company.name} shares to offer`}
-                    type="number"
-                    min={0}
-                    max={3000}
-                    defaultValue={company.sharesForSale}
-                    id={`shares-${company.id}`}
-                  />
-                </label>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={mutation.isPending}
-                  onClick={() => {
-                    const shares = readWhole(`shares-${company.id}`);
-                    if (!Number.isSafeInteger(shares) || shares < 0 || shares > 3000) {
-                      toast.error("Enter a whole number of shares between 0 and 3,000.");
-                      return;
-                    }
-                    mutation.mutate({ kind: "offer", id: company.id, shares });
-                  }}
-                >
-                  {busy("offer", company.id) ? "Offering…" : "Offer shares"}
-                </Button>
-                <div className="phone-finance-meta">
-                  <span>Tier {company.tier}</span>
-                  <span>Rent {formatNaira(company.weeklyRent)} a week</span>
-                  <span>
-                    Staff {company.staffCount} of {company.staffCap} ·{" "}
-                    {formatNaira(company.staffDailyWage)} a day each
-                  </span>
-                  <span>Visit payments waiting {formatNaira(company.visitSalesPending)}</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={mutation.isPending || company.staffCount >= company.staffCap}
-                    onClick={() => mutation.mutate({ kind: "hire", id: company.id })}
-                  >
-                    {busy("hire", company.id) ? "Hiring…" : "Hire staff"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={mutation.isPending || company.staffCount === 0}
-                    onClick={() => mutation.mutate({ kind: "dismiss", id: company.id })}
-                  >
-                    {busy("dismiss", company.id) ? "Dismissing…" : "Dismiss staff"}
-                  </Button>
-                </div>
-                <p className="phone-finance-hint">
-                  Earnings are added to your wallet automatically every hour.
-                </p>
-                {company.recentSettlements.length > 0 && (
-                  <div
-                    className="phone-finance-ledger"
-                    aria-label={`${company.name} recent earnings`}
-                  >
-                    <strong>Recent earnings</strong>
-                    {company.recentSettlements.map((entry) => (
-                      <small key={entry.settledAt}>
-                        {new Date(entry.settledAt).toLocaleString("en-NG", {
-                          timeZone: "Africa/Lagos",
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
-                        {" · sales "}
-                        {formatNaira(entry.sales)}
-                        {entry.visitSales > 0
-                          ? ` (incl. ${formatNaira(entry.visitSales)} from visits)`
-                          : ""}
-                        {" · rent and wages "}
-                        {formatNaira(entry.rent + entry.wages)}
-                        {" · your net "}
-                        {formatNaira(entry.ownerNet)}
-                      </small>
-                    ))}
+                  <Icon size={15} aria-hidden="true" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+          <div role="tabpanel" id="business-tab-panel" aria-labelledby={`business-tab-${tab}`}>
+            {tab === "overview" && (
+              <>
+                <section className="investment-summary" aria-label="Business overview">
+                  <div>
+                    <Building2 size={17} />
+                    <span>Companies</span>
+                    <strong>{data.myCompanies.length}</strong>
                   </div>
+                  <div>
+                    <TrendingUp size={17} />
+                    <span>Last hour net</span>
+                    <strong>{formatNaira(lastHourNet)}</strong>
+                  </div>
+                  <div>
+                    <Coins size={17} />
+                    <span>Visit payments waiting</span>
+                    <strong>{formatNaira(visitWaiting)}</strong>
+                  </div>
+                </section>
+                <section className="investment-summary" aria-label="Business costs and reach">
+                  <div>
+                    <WalletCards size={17} />
+                    <span>Weekly rent</span>
+                    <strong>{formatNaira(weeklyRent)}</strong>
+                  </div>
+                  <div>
+                    <Building2 size={17} />
+                    <span>Staff hired</span>
+                    <strong>{staffHired}</strong>
+                  </div>
+                  <div>
+                    <MapPin size={17} />
+                    <span>Open here now</span>
+                    <strong>{businessesHere.length}</strong>
+                  </div>
+                </section>
+                <p className="phone-finance-hint">
+                  Earnings are added to your wallet automatically every hour. Visit payments from
+                  other players are paid out at the next settlement.
+                </p>
+                {!data.myCompanies.length && (
+                  <p className="phone-finance-empty">
+                    You do not own a company yet. Open the Business tab to buy one.
+                  </p>
                 )}
-              </article>
-            ))}
-            {!data.myCompanies.length && (
-              <p className="phone-finance-empty">You do not own a company yet.</p>
+              </>
             )}
-          </div>
-          <h2>
-            <MapPin size={18} /> Visit a business here
-          </h2>
-          {!data.myLocationSlug ? (
-            <p className="phone-finance-empty">Your location is not on the map yet.</p>
-          ) : !businessesHere.length ? (
-            <p className="phone-finance-empty">
-              No player-owned businesses are open at your location.
-            </p>
-          ) : (
-            <div className="phone-finance-list">
-              {businessesHere.map((company) => {
-                const catalogue = catalogueByName.get(company.name);
-                return (
-                  <article className="phone-finance-card" key={company.id}>
-                    <strong>{company.name}</strong>
-                    <small>
-                      Owned by {company.owner}. Visit payments go to the company and are paid out at
-                      its next hourly settlement.
-                    </small>
-                    {catalogue?.services.map((service) => (
+            {tab === "companies" && (
+              <>
+                <h2>
+                  <Building2 size={18} /> Your companies
+                </h2>
+                <div className="phone-finance-list">
+                  {data.myCompanies.map((company) => (
+                    <article className="phone-finance-card" key={company.id}>
+                      <div>
+                        <strong>{company.name}</strong>
+                        <small>
+                          {company.location} · bought for {formatNaira(company.purchasePrice)}
+                        </small>
+                      </div>
+                      <div className="phone-company-services">
+                        {company.services.map((service) => (
+                          <label key={service.id}>
+                            {service.name}
+                            <input
+                              aria-label={`${company.name} ${service.name} price`}
+                              type="number"
+                              min={service.minPrice}
+                              max={service.maxPrice}
+                              defaultValue={company.prices[service.id] ?? service.defaultPrice}
+                              id={`price-${company.id}-${service.id}`}
+                            />
+                          </label>
+                        ))}
+                      </div>
                       <Button
-                        key={service.id}
                         size="sm"
                         variant="outline"
                         disabled={mutation.isPending}
+                        onClick={() => {
+                          const prices = Object.fromEntries(
+                            company.services.map((service) => [
+                              service.id,
+                              readWhole(`price-${company.id}-${service.id}`),
+                            ]),
+                          );
+                          const bad = company.services.find((service) => {
+                            const value = prices[service.id] as number;
+                            return (
+                              !Number.isSafeInteger(value) ||
+                              value < service.minPrice ||
+                              value > service.maxPrice
+                            );
+                          });
+                          if (bad) {
+                            toast.error(
+                              `Enter a whole price for ${bad.name} between ${bad.minPrice.toLocaleString("en-NG")} and ${bad.maxPrice.toLocaleString("en-NG")}.`,
+                            );
+                            return;
+                          }
+                          mutation.mutate({ kind: "configure", id: company.id, prices });
+                        }}
+                      >
+                        {busy("configure", company.id) ? "Saving…" : "Save service prices"}
+                      </Button>
+                      <label className="phone-finance-share-input">
+                        Shares to offer (max 3,000)
+                        <input
+                          aria-label={`${company.name} shares to offer`}
+                          type="number"
+                          min={0}
+                          max={3000}
+                          defaultValue={company.sharesForSale}
+                          id={`shares-${company.id}`}
+                        />
+                      </label>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={mutation.isPending}
+                        onClick={() => {
+                          const shares = readWhole(`shares-${company.id}`);
+                          if (!Number.isSafeInteger(shares) || shares < 0 || shares > 3000) {
+                            toast.error("Enter a whole number of shares between 0 and 3,000.");
+                            return;
+                          }
+                          mutation.mutate({ kind: "offer", id: company.id, shares });
+                        }}
+                      >
+                        {busy("offer", company.id) ? "Offering…" : "Offer shares"}
+                      </Button>
+                      <div className="phone-finance-meta">
+                        <span>Tier {company.tier}</span>
+                        <span>Rent {formatNaira(company.weeklyRent)} a week</span>
+                        <span>
+                          Staff {company.staffCount} of {company.staffCap} ·{" "}
+                          {formatNaira(company.staffDailyWage)} a day each
+                        </span>
+                        <span>Visit payments waiting {formatNaira(company.visitSalesPending)}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={mutation.isPending || company.staffCount >= company.staffCap}
+                          onClick={() => mutation.mutate({ kind: "hire", id: company.id })}
+                        >
+                          {busy("hire", company.id) ? "Hiring…" : "Hire staff"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={mutation.isPending || company.staffCount === 0}
+                          onClick={() => mutation.mutate({ kind: "dismiss", id: company.id })}
+                        >
+                          {busy("dismiss", company.id) ? "Dismissing…" : "Dismiss staff"}
+                        </Button>
+                      </div>
+                      <p className="phone-finance-hint">
+                        Earnings are added to your wallet automatically every hour.
+                      </p>
+                      {company.recentSettlements.length > 0 && (
+                        <div
+                          className="phone-finance-ledger"
+                          aria-label={`${company.name} recent earnings`}
+                        >
+                          <strong>Recent earnings</strong>
+                          {company.recentSettlements.map((entry) => (
+                            <small key={entry.settledAt}>
+                              {new Date(entry.settledAt).toLocaleString("en-NG", {
+                                timeZone: "Africa/Lagos",
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })}
+                              {" · sales "}
+                              {formatNaira(entry.sales)}
+                              {entry.visitSales > 0
+                                ? ` (incl. ${formatNaira(entry.visitSales)} from visits)`
+                                : ""}
+                              {" · rent and wages "}
+                              {formatNaira(entry.rent + entry.wages)}
+                              {" · your net "}
+                              {formatNaira(entry.ownerNet)}
+                            </small>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                  {!data.myCompanies.length && (
+                    <p className="phone-finance-empty">You do not own a company yet.</p>
+                  )}
+                </div>
+              </>
+            )}
+            {tab === "visit" && (
+              <>
+                <h2>
+                  <MapPin size={18} /> Visit a business here
+                </h2>
+                {!data.myLocationSlug ? (
+                  <p className="phone-finance-empty">Your location is not on the map yet.</p>
+                ) : !businessesHere.length ? (
+                  <p className="phone-finance-empty">
+                    No player-owned businesses are open at your location.
+                  </p>
+                ) : (
+                  <div className="phone-finance-list">
+                    {businessesHere.map((company) => {
+                      const catalogue = catalogueByName.get(company.name);
+                      return (
+                        <article className="phone-finance-card" key={company.id}>
+                          <strong>{company.name}</strong>
+                          <small>
+                            Owned by {company.owner}. Visit payments go to the company and are paid
+                            out at its next hourly settlement.
+                          </small>
+                          {catalogue?.services.map((service) => (
+                            <Button
+                              key={service.id}
+                              size="sm"
+                              variant="outline"
+                              disabled={mutation.isPending}
+                              onClick={() =>
+                                mutation.mutate({
+                                  kind: "visit",
+                                  id: company.id,
+                                  serviceId: service.id,
+                                  requestId: crypto.randomUUID(),
+                                })
+                              }
+                            >
+                              {busy("visit", company.id) && pendingVars?.serviceId === service.id
+                                ? "Paying…"
+                                : `${service.name} · ${formatNaira(company.prices[service.id] ?? service.defaultPrice)}`}
+                            </Button>
+                          ))}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+            {tab === "business" && (
+              <>
+                <h2>
+                  <Landmark size={18} /> Business opportunities
+                </h2>
+                <div className="phone-finance-list">
+                  {data.businesses.map((business) => (
+                    <article className="phone-finance-card" key={business.slug}>
+                      <strong>{business.name}</strong>
+                      <small>
+                        {business.location} · Tier {business.tier} · {business.dailyCustomers}{" "}
+                        simulated daily customers
+                      </small>
+                      <small>
+                        Rent {formatNaira(business.weeklyRent)} a week · up to {business.staffCap}{" "}
+                        staff
+                      </small>
+                      <p>{business.description}</p>
+                      <strong>{formatNaira(business.price)}</strong>
+                      {business.owned ? (
+                        <small className="phone-finance-reason">
+                          Already owned by {business.ownerName ?? "another player"}. You can buy
+                          shares in it under Invest.
+                        </small>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        disabled={mutation.isPending || business.owned}
                         onClick={() =>
                           mutation.mutate({
-                            kind: "visit",
-                            id: company.id,
-                            serviceId: service.id,
+                            kind: "buy",
+                            slug: business.slug,
                             requestId: crypto.randomUUID(),
                           })
                         }
                       >
-                        {busy("visit", company.id) && pendingVars?.serviceId === service.id
-                          ? "Paying…"
-                          : `${service.name} · ${formatNaira(company.prices[service.id] ?? service.defaultPrice)}`}
+                        {business.owned
+                          ? "Owned"
+                          : busy("buy", business.slug)
+                            ? "Buying…"
+                            : "Buy company"}
                       </Button>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+            {tab === "earnings" && (
+              <>
+                <h2>
+                  <WalletCards size={18} /> Earnings records
+                </h2>
+                {!records.length ? (
+                  <p className="phone-finance-empty">
+                    No earnings have been settled yet. Your first settlement appears here after the
+                    next hour.
+                  </p>
+                ) : (
+                  <div className="phone-finance-list">
+                    {records.map((entry) => (
+                      <article
+                        className="phone-finance-card"
+                        key={`${entry.companyId}-${entry.settledAt}`}
+                      >
+                        <strong>{entry.companyName}</strong>
+                        <small>{formatLagos(entry.settledAt)}</small>
+                        <div className="phone-finance-ledger">
+                          <span>
+                            Sales {formatNaira(entry.sales)}
+                            {entry.visitSales > 0
+                              ? ` (incl. ${formatNaira(entry.visitSales)} from visits)`
+                              : ""}
+                          </span>
+                          <span>Rent and wages {formatNaira(entry.rent + entry.wages)}</span>
+                          <span>Paid to investors {formatNaira(entry.dividends)}</span>
+                          <strong>Your net {formatNaira(entry.ownerNet)}</strong>
+                        </div>
+                      </article>
                     ))}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-          <h2>
-            <Landmark size={18} /> Business opportunities
-          </h2>
-          <div className="phone-finance-list">
-            {data.businesses.map((business) => (
-              <article className="phone-finance-card" key={business.slug}>
-                <strong>{business.name}</strong>
-                <small>
-                  {business.location} · Tier {business.tier} · {business.dailyCustomers} simulated
-                  daily customers
-                </small>
-                <small>
-                  Rent {formatNaira(business.weeklyRent)} a week · up to {business.staffCap} staff
-                </small>
-                <p>{business.description}</p>
-                <strong>{formatNaira(business.price)}</strong>
-                {business.owned ? (
-                  <small className="phone-finance-reason">
-                    Already owned by {business.ownerName ?? "another player"}. You can buy shares in
-                    it under Invest.
-                  </small>
-                ) : null}
-                <Button
-                  size="sm"
-                  disabled={mutation.isPending || business.owned}
-                  onClick={() =>
-                    mutation.mutate({
-                      kind: "buy",
-                      slug: business.slug,
-                      requestId: crypto.randomUUID(),
-                    })
-                  }
-                >
-                  {business.owned
-                    ? "Owned"
-                    : busy("buy", business.slug)
-                      ? "Buying…"
-                      : "Buy company"}
-                </Button>
-              </article>
-            ))}
+                  </div>
+                )}
+                <p className="phone-finance-hint">Shows each company's latest five settlements.</p>
+              </>
+            )}
           </div>
         </>
       ) : (

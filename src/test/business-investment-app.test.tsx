@@ -56,6 +56,7 @@ describe("business and investment interface", () => {
     });
     mock.action.mockRejectedValueOnce(new Error("Response lost")).mockResolvedValue({ ok: true });
     mount("company");
+    fireEvent.click(await screen.findByRole("tab", { name: "Business" }));
     fireEvent.click(await screen.findByRole("button", { name: "Buy company" }));
     fireEvent.click(await screen.findByRole("button", { name: "Retry last action" }));
     await waitFor(() => expect(mock.action).toHaveBeenCalledTimes(2));
@@ -96,6 +97,51 @@ describe("business and investment interface", () => {
     });
     expect(invest).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Buy shares" })).not.toBeInTheDocument();
+  });
+  it("opens on the overview without the fictional-money notice and lists earnings records", async () => {
+    mock.market.mockResolvedValue({
+      ...empty,
+      myCompanies: [
+        {
+          id: "company-1",
+          slug: "studio",
+          name: "Studio",
+          location: "oke-fia",
+          purchasePrice: 500000,
+          dailyCustomers: 140,
+          services: [],
+          prices: {},
+          accruedAt: "2026-12-04T06:00:00+00:00",
+          sharesForSale: 0,
+          tier: 2,
+          staffCap: 2,
+          staffCount: 1,
+          weeklyRent: 14000,
+          staffDailyWage: 3000,
+          visitSalesPending: 500,
+          recentSettlements: [
+            {
+              settledAt: "2026-12-04T07:00:00+00:00",
+              sales: 9000,
+              rent: 2000,
+              wages: 1000,
+              dividends: 0,
+              ownerNet: 6000,
+              visitSales: 500,
+            },
+          ],
+        },
+      ],
+    });
+    mount("company");
+    expect(await screen.findByRole("tab", { name: "Overview" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.queryByText(/Virtual in-game Naira/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Earnings" }));
+    expect(await screen.findByText("Your net ₦6000")).toBeInTheDocument();
+    expect(screen.getByText(/incl. ₦500 from visits/)).toBeInTheDocument();
   });
   it("shows loading failures with a retry control", async () => {
     mock.market.mockRejectedValue(new Error("Finance market unavailable"));

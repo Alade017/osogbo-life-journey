@@ -94,12 +94,48 @@
   color: var(--foreground);
   background: var(--card);
 }
-.business-finance-app .phone-finance-disclaimer {
-  padding: 8px 10px;
-  border-radius: 10px;
-  color: var(--foreground);
-  background: var(--card);
-  font-size: 11px;
+/* Section tabs for the company view. Pills match the player hub tabs; the row scrolls sideways on phones. */
+.business-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 0 4px;
+  background: var(--brand-porcelain, var(--background));
+}
+.business-tabs::-webkit-scrollbar {
+  display: none;
+}
+.business-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid var(--brand-mist, #dbe4f0);
+  border-radius: 999px;
+  background: var(--brand-porcelain, #fff);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.business-tab[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--brand-royal, #0755ad) 20%, transparent);
+  background: var(--brand-royal, #0755ad);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(7 65 133 / 18%);
+}
+.business-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 /* Empty states, hints and confirmations had no rules, so they rendered as plain text. */
