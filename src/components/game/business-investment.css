@@ -127,6 +127,7 @@
 }
 .business-finance-app input[aria-invalid="true"] {
   border-color: var(--destructive, #b91c1c);
+}
 .business-finance-app .phone-finance-meta {
   display: flex;
   flex-wrap: wrap;
