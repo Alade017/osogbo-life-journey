@@ -7,6 +7,7 @@ import {
 const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: mock }));
 const empty = {
+  myLocationSlug: null,
   businesses: [],
   companies: [],
   products: [],
@@ -50,6 +51,20 @@ describe("business service validation", () => {
     expect(mock.rpc).toHaveBeenCalledWith("buy_player_company", {
       p_business_slug: "studio",
       p_request_id: "same-request",
+    });
+  });
+  it("sends a visit as a server-checked, retry-safe purchase", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({
+      kind: "visit",
+      id: "company-1",
+      serviceId: "food-basket",
+      requestId: "visit-request",
+    });
+    expect(mock.rpc).toHaveBeenCalledWith("visit_player_company", {
+      p_company_id: "company-1",
+      p_service_id: "food-basket",
+      p_request_id: "visit-request",
     });
   });
   it("rejects server errors and unconfirmed outcomes", async () => {

@@ -6,6 +6,7 @@ import {
   Coins,
   Landmark,
   LockKeyhole,
+  MapPin,
   TrendingUp,
   WalletCards,
 } from "lucide-react";
@@ -44,7 +45,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
 
   // Shows "Saving…"-style labels on the button that was pressed while its request is in flight.
   const pendingVars = mutation.variables as
-    { kind?: string; id?: string; slug?: string } | undefined;
+    { kind?: string; id?: string; slug?: string; serviceId?: string } | undefined;
   function busy(kind: string, key?: string) {
     return (
       mutation.isPending &&
@@ -81,6 +82,11 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
     (sum, item) => sum + Math.floor((item.principal * item.yieldBps) / 10_000),
     0,
   );
+  // Other players' companies at the character's current location can be visited and paid for.
+  const businessesHere = data.companies.filter(
+    (company) => !company.isOwner && company.location === data.myLocationSlug,
+  );
+  const catalogueByName = new Map(data.businesses.map((business) => [business.name, business]));
 
   return (
     <div className="phone-finance-app business-finance-app">
@@ -209,6 +215,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     Staff {company.staffCount} of {company.staffCap} ·{" "}
                     {formatNaira(company.staffDailyWage)} a day each
                   </span>
+                  <span>Visit payments waiting {formatNaira(company.visitSalesPending)}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -246,6 +253,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                         })}
                         {" · sales "}
                         {formatNaira(entry.sales)}
+                        {entry.visitSales > 0
+                          ? ` (incl. ${formatNaira(entry.visitSales)} from visits)`
+                          : ""}
                         {" · rent and wages "}
                         {formatNaira(entry.rent + entry.wages)}
                         {" · your net "}
@@ -260,6 +270,51 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
               <p className="phone-finance-empty">You do not own a company yet.</p>
             )}
           </div>
+          <h2>
+            <MapPin size={18} /> Visit a business here
+          </h2>
+          {!data.myLocationSlug ? (
+            <p className="phone-finance-empty">Your location is not on the map yet.</p>
+          ) : !businessesHere.length ? (
+            <p className="phone-finance-empty">
+              No player-owned businesses are open at your location.
+            </p>
+          ) : (
+            <div className="phone-finance-list">
+              {businessesHere.map((company) => {
+                const catalogue = catalogueByName.get(company.name);
+                return (
+                  <article className="phone-finance-card" key={company.id}>
+                    <strong>{company.name}</strong>
+                    <small>
+                      Owned by {company.owner}. Visit payments go to the company and are paid out at
+                      its next hourly settlement.
+                    </small>
+                    {catalogue?.services.map((service) => (
+                      <Button
+                        key={service.id}
+                        size="sm"
+                        variant="outline"
+                        disabled={mutation.isPending}
+                        onClick={() =>
+                          mutation.mutate({
+                            kind: "visit",
+                            id: company.id,
+                            serviceId: service.id,
+                            requestId: crypto.randomUUID(),
+                          })
+                        }
+                      >
+                        {busy("visit", company.id) && pendingVars?.serviceId === service.id
+                          ? "Paying…"
+                          : `${service.name} · ${formatNaira(company.prices[service.id] ?? service.defaultPrice)}`}
+                      </Button>
+                    ))}
+                  </article>
+                );
+              })}
+            </div>
+          )}
           <h2>
             <Landmark size={18} /> Business opportunities
           </h2>
@@ -276,9 +331,15 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 </small>
                 <p>{business.description}</p>
                 <strong>{formatNaira(business.price)}</strong>
+                {business.owned ? (
+                  <small className="phone-finance-reason">
+                    Already owned by {business.ownerName ?? "another player"}. You can buy shares in
+                    it under Invest.
+                  </small>
+                ) : null}
                 <Button
                   size="sm"
-                  disabled={mutation.isPending}
+                  disabled={mutation.isPending || business.owned}
                   onClick={() =>
                     mutation.mutate({
                       kind: "buy",
@@ -287,7 +348,11 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     })
                   }
                 >
-                  {busy("buy", business.slug) ? "Buying…" : "Buy company"}
+                  {business.owned
+                    ? "Owned"
+                    : busy("buy", business.slug)
+                      ? "Buying…"
+                      : "Buy company"}
                 </Button>
               </article>
             ))}

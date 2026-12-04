@@ -6660,6 +6660,10 @@ export type Database = {
         Returns: Json;
       };
       settle_my_companies: { Args: never; Returns: Json };
+      visit_player_company: {
+        Args: { p_company_id: string; p_request_id: string; p_service_id: string };
+        Returns: Json;
+      };
       claim_stall_income: { Args: { p_request_id: string }; Returns: Json };
       clear_social_profile_cover_as_user: {
         Args: { p_character_id: string; p_user_id: string };

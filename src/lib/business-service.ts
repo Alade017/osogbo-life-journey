@@ -22,6 +22,8 @@ const business = z.object({
   staffCap: money.max(15),
   weeklyRent: money,
   staffDailyWage: money,
+  owned: z.boolean(),
+  ownerName: z.string().nullable(),
 });
 const company = z.object({
   id: z.string(),
@@ -30,6 +32,7 @@ const company = z.object({
   location: z.string(),
   sharesForSale: money.max(3000),
   pricePerShare: money,
+  prices: z.record(z.string(), money),
   isOwner: z.boolean(),
 });
 const settlement = z.object({
@@ -39,6 +42,7 @@ const settlement = z.object({
   wages: money,
   dividends: money,
   ownerNet: money,
+  visitSales: money,
 });
 const ownedCompany = z.object({
   id: z.string(),
@@ -55,6 +59,7 @@ const ownedCompany = z.object({
   staffCount: money.max(15),
   weeklyRent: money,
   staffDailyWage: money,
+  visitSalesPending: money,
   recentSettlements: z.array(settlement),
 });
 const product = z.object({
@@ -76,6 +81,7 @@ const investment = z.object({
   yieldBps: money,
 });
 const overviewSchema = z.object({
+  myLocationSlug: z.string().nullable(),
   businesses: z.array(business),
   companies: z.array(company),
   products: z.array(product),
@@ -106,6 +112,7 @@ export type BusinessCommand =
   | { kind: "offer"; id: string; shares: number }
   | { kind: "claimBusiness" | "claimFixed"; id: string }
   | { kind: "hire" | "dismiss"; id: string }
+  | { kind: "visit"; id: string; serviceId: string; requestId: string }
   | { kind: "cancelFixed"; id: string; requestId: string };
 
 export async function getBusinessOverview() {
@@ -158,6 +165,12 @@ export async function executeBusinessCommand(command: BusinessCommand) {
         return supabase.rpc("change_company_staff", {
           p_company_id: command.id,
           p_delta: command.kind === "hire" ? 1 : -1,
+        });
+      case "visit":
+        return supabase.rpc("visit_player_company", {
+          p_company_id: command.id,
+          p_service_id: command.serviceId,
+          p_request_id: command.requestId,
         });
       case "claimFixed":
         return supabase.rpc("claim_fixed_term_investment", { p_investment_id: command.id });
