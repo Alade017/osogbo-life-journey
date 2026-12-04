@@ -1,6 +1,7 @@
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
+import { POPULATION_RENDER_BUDGET, selectPopulationRenderIds } from "@/game/npc-population-render-budget";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
@@ -140,16 +141,16 @@ class NeighborhoodBoundary extends Component<{ children: ReactNode }, { failed: 
   }
 }
 
-function ResidentNpcAnimationScheduler({ active }: { active: boolean }) {
+function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: number }) {
   const { invalidate } = useThree();
 
   useEffect(() => {
     if (!active) return;
 
-    const timer = window.setInterval(invalidate, 1000 / 15);
+    const timer = window.setInterval(invalidate, 1000 / hz);
 
     return () => window.clearInterval(timer);
-  }, [active, invalidate]);
+  }, [active, invalidate, hz]);
 
   return null;
 }
@@ -722,6 +723,14 @@ export function R3FNeighborhoodSurface({
     () => ambientResidentRoster(area, ambientPlan, AMBIENT_RESIDENT_COUNT, populationForNeighborhood(area.slug)),
     [area, ambientPlan],
   );
+  // Select at scene entry / quality changes, not every frame: preserve actor routes and timers.
+  const visibleAmbientRoster = useMemo(() => {
+    const candidates = ambientRoster.map(resident => ({
+      id: resident.id, position: resident.start,
+    }));
+    const ids = new Set(selectPopulationRenderIds(candidates, null, renderQuality));
+    return ambientRoster.filter(resident => ids.has(resident.id));
+  }, [ambientRoster, renderQuality]);
   const actorPositions = useRef(new Map<string, NpcPoint>());
   const actorRoutes = useRef(new Map<string, readonly NpcPoint[]>());
   const movementBounds = useMemo(
@@ -1100,7 +1109,8 @@ export function R3FNeighborhoodSurface({
             );
           })}
           <ResidentNpcAnimationScheduler
-            active={npcs.some(
+            hz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
+            active={(!overview && visibleAmbientRoster.length > 0) || npcs.some(
               (npc) =>
                 !npc.isPaused &&
                 (npc.isMoving || ["working", "shopping", "socializing"].includes(npc.activityKind)),
@@ -1124,7 +1134,7 @@ export function R3FNeighborhoodSurface({
           ))}
           {/* Ambient residents live in the district and walk its streets all day. */}
           {!overview &&
-            ambientRoster.map((resident) => (
+            visibleAmbientRoster.map((resident) => (
               <AmbientResidentActor
                 key={resident.id}
                 resident={resident}

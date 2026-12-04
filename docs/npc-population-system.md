@@ -55,3 +55,7 @@ Generated NPCs receive deterministic local budgets derived from existing fiction
 ## NPC-14 — Environment reactions
 
 A pure overlay handles rain, venue closures, explicit unsafe-district flags and deterministic optional participation in active city events. Existing Weather and CityEventOccurrence types and travelConditionAdjustment are reused. Urgent need decisions remain intact; safety/closure flags require the caller to hold or replan rather than entering an unsafe or closed venue. Events use server-provided status, never a comparison between real timestamps and the game clock. No live weather requests, emergency detection, event joins, actual shelter routing or scene scheduler integration are added. Event attendance fraction and fallback behavior are provisional. Tests authored, not executed.
+
+## NPC-15 — Render budget foundation
+
+Existing device quality selects five lightweight ambient actors in performance mode and eight in standard mode; story NPCs remain unchanged. A pure proximity selector supports retention margins but live scene selection intentionally uses a stable identity order at scene entry/quality changes, avoiding actor remounts as the player moves. The existing shared demand-render invalidation scheduler now includes ambient actors and uses 10/15 Hz quality targets. This may increase idle rendering compared with the previous ambient-only freeze, and needs profiling. Live distance LOD, offscreen simulation, instancing and 500-NPC performance verification are not implemented here. Tests authored, not executed.
