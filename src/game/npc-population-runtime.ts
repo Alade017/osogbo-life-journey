@@ -1,0 +1,80 @@
+import { advanceGameTime, type GameTime } from "@/lib/game-time";
+import { NPC_POPULATION, type PopulationIdentity } from "./npc-population";
+import { advanceNpcNeeds, decideNpcActivity, initialNpcNeeds, type NpcNeeds, type NpcDecision, type NpcActivityIntent } from "./npc-population-needs";
+import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
+import { initialPopulationRelationship, type PopulationRelationship } from "./npc-population-social";
+import { resolvePopulationDestination, type PopulationDestination } from "./npc-population-movement";
+import { populationEnvironmentReaction, type PopulationEnvironment } from "./npc-population-environment";
+
+export type PopulationAgent = Readonly<{
+  identity: PopulationIdentity;
+  needs: NpcNeeds;
+  decision: NpcDecision | undefined;
+  destination: PopulationDestination | null;
+  reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
+  budget: NpcBudget;
+  relationship: PopulationRelationship;
+}>;
+export type PopulationRuntime = Readonly<{ characterId: string; time: GameTime; agents: readonly PopulationAgent[] }>;
+export type PopulationRuntimeInputs = Readonly<{
+  isActive: (slug: string) => boolean;
+  environmentAt: (time: GameTime) => PopulationEnvironment;
+  /** Must represent a confirmed executed activity, not merely an intention. */
+  performedActivity?: (agent: PopulationAgent, time: GameTime) => NpcActivityIntent | null;
+}>;
+const minute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
+const MAX_CATCHUP = 60;
+const STEP = 5;
+
+export function createPopulationRuntime(characterId: string, time: GameTime, population = NPC_POPULATION): PopulationRuntime {
+  return {
+    characterId, time: { ...time },
+    agents: population.flatMap(identity => {
+      const budget = initialNpcBudget(identity);
+      if (!budget) return [];
+      const needs = initialNpcNeeds(identity);
+      return [{ identity, needs, budget, relationship: initialPopulationRelationship(),
+        decision: decideNpcActivity(identity, needs, time), destination: null, reaction: "routine" as const }];
+    }),
+  };
+}
+
+function updateAgent(agent: PopulationAgent, time: GameTime, elapsed: number, inputs: PopulationRuntimeInputs, environment: PopulationEnvironment): PopulationAgent {
+  const needs = advanceNpcNeeds(agent.needs, inputs.performedActivity?.(agent, time) ?? null, elapsed);
+  const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
+  if (!decision) return { ...agent, needs, decision, destination: null };
+  const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
+  const reaction = populationEnvironmentReaction({
+    npc: agent.identity, decision, destination: requested, currentDistrictId: null, time, environment,
+  });
+  const destination = reaction.reason === "safety" || (reaction.reason === "closure" && reaction.decision === decision)
+    ? null
+    : reaction.eventDestination ?? resolvePopulationDestination(agent.identity, reaction.decision, inputs.isActive);
+  const allowed = destination && !environment.unsafeDistrictIds.has(destination.districtId) &&
+    (!destination.locationSlug || (inputs.isActive(destination.locationSlug) && !environment.closedLocationSlugs.has(destination.locationSlug)));
+  return { ...agent, needs, decision, reaction: reaction.reason, destination: allowed ? destination : null };
+}
+
+/** Bounded clock-driven planning only. No movement, activity completion or economic rewards are fabricated.
+ * Large clock jumps skip old simulation work; backward corrections rebase without negative decay.
+ */
+export function advancePopulationRuntime(state: PopulationRuntime, time: GameTime, inputs: PopulationRuntimeInputs): PopulationRuntime {
+  const elapsed = minute(time) - minute(state.time);
+  if (elapsed === 0) return state;
+  if (elapsed < 0) {
+    return { ...state, time: { ...time }, agents: state.agents.map(agent => ({
+      ...agent, decision: decideNpcActivity(agent.identity, agent.needs, time), destination: null, reaction: "routine",
+    })) };
+  }
+  const bounded = Math.min(elapsed, MAX_CATCHUP);
+  let clock = advanceGameTime(state.time, elapsed - bounded);
+  let agents = state.agents;
+  for (let remaining = bounded; remaining > 0;) {
+    const step = Math.min(STEP, remaining);
+    clock = advanceGameTime(clock, step);
+    const environment = inputs.environmentAt(clock);
+    agents = agents.map(agent => updateAgent(agent, clock, step, inputs, environment));
+    remaining -= step;
+  }
+  return { ...state, time: { ...time }, agents };
+}
