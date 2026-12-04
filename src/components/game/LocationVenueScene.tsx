@@ -7,6 +7,7 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
 import { BANK_INTERIORS } from "@/game/bank-interiors";
@@ -851,6 +852,11 @@ function BasicLocationVenueScene({
                         : "idle"
                     }
                   />
+                )}
+                {(sceneKind === "market" || sceneKind === "workplace") && (
+                  <PopulationVenueActors slug={slug} kind={sceneKind} fixtures={venue.fixtures}
+                    entry={[playerSpawn[0], playerSpawn[2]]} playerPosition={walker.positionRef}
+                    reservedFixture={selectedFixture} navigation={navigation} />
                 )}
                 <WorldSceneReady onReady={handleSceneReady} />
               </Suspense>
