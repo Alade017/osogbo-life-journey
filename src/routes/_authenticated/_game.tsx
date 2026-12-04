@@ -20,6 +20,7 @@ import { handleGamePageLinkClick } from "@/components/game/phone-navigation";
 import { HousingChooser } from "@/components/game/housing/HousingChooser";
 import { HousingRepossessionNotice } from "@/components/game/housing/HousingRepossessionNotice";
 import { GameTimeProvider } from "@/components/game/GameTimeProvider";
+import { NpcPopulationProvider } from "@/components/game/NpcPopulationProvider";
 import { OutsideTransition } from "@/components/game/OutsideTransition";
 import { WorldEnvironment } from "@/components/game/WorldEnvironment";
 import { LoginStreakProvider } from "@/components/game/LoginStreakProvider";
@@ -289,6 +290,7 @@ function GameLayout() {
       locationId={character.current_location_id}
       locationType={simulationLocationType(currentLocation?.type)}
     >
+      <NpcPopulationProvider locations={locations}>
       <WorldSceneProvider>
         <LoginStreakProvider userId={character.user_id} characterId={character.id}>
           <div
@@ -377,6 +379,7 @@ function GameLayout() {
           </div>
         </LoginStreakProvider>
       </WorldSceneProvider>
+      </NpcPopulationProvider>
     </GameTimeProvider>
   );
 }

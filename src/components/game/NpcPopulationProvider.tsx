@@ -1,0 +1,31 @@
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePopulationRuntime } from "@/hooks/use-population-runtime";
+import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
+import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
+import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
+import { isPlayableLocationRecord } from "@/game/playable-district";
+
+type PopulationContextValue = Readonly<{ runtime: PopulationRuntime | null; roadAccess: readonly PopulationRoadAccess[] }>;
+const PopulationContext = createContext<PopulationContextValue | null>(null);
+
+/** Mount once under the character-keyed GameTimeProvider. Planning only until real scene adapters exist. */
+export function NpcPopulationProvider({ locations, children }: { locations: readonly unknown[] | undefined; children: ReactNode }) {
+  const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
+  const inputs = useMemo<PopulationRuntimeInputs>(() => {
+    const active = new Set((locations ?? []).filter(isPlayableLocationRecord).map(location => location.slug));
+    return {
+      planningOnly: true,
+      isActive: slug => active.has(slug),
+      environmentAt: time => populationEnvironmentFromSnapshots(time, {
+        closedLocationSlugs: new Set<string>(), unsafeDistrictIds: new Set<string>(),
+      }),
+    };
+  }, [locations]);
+  const runtime = usePopulationRuntime(inputs, locations !== undefined);
+  const value = useMemo(() => ({ runtime, roadAccess }), [runtime, roadAccess]);
+  return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
+}
+
+export function useNpcPopulation() {
+  return useContext(PopulationContext);
+}

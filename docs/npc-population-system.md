@@ -83,3 +83,7 @@ Environment inputs now support existing weather and city-event snapshots without
 ## NPC-16J — Compatibility audit, first pass
 
 At eddfc52 the branch was 19 commits ahead and 14 behind main (5f60bd4), with 43 changed files and no direct file overlap against their common ancestor. No workflow runs were returned for that head. Fixed recovery gating to require matching confirmed and intended scene ownership; added a regression case. Live provider, access discovery, venue actors, command dispatch, offscreen simulation and full verification remain open. This audit is partial, not a merge approval. No tests executed.
+
+## NPC-16J1/J2 — Road frontage and mounted planning provider
+
+Discover directly adjacent road cells from authored landmarks/building footprints and active playable location rows. Road candidates are not verified physical entrances and cannot authorize journeys. Mount one character-scoped population provider beneath GameTimeProvider in the game shell using its existing locations query. Planning-only mode freezes needs, avoids unearned recovery and leaves current actors and transactions untouched. The provider exposes runtime and road access through context; actual endpoint/scene adapters, event/closure feeds and task execution remain pending. Tests authored, not executed. No backend or database changes.

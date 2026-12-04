@@ -25,6 +25,8 @@ export type PopulationRuntime = Readonly<{ characterId: string; time: GameTime; 
 export type PopulationRuntimeInputs = Readonly<{
   isActive: (slug: string) => boolean;
   access?: PopulationAccess;
+  /** Planning-only mode freezes needs until real execution adapters are installed. */
+  planningOnly?: boolean;
   initialEndpoint?: (identity: PopulationIdentity) => JourneyEndpoint | null;
   environmentAt: (time: GameTime) => PopulationEnvironment;
   /** Must represent a confirmed executed activity, not merely an intention. */
@@ -61,7 +63,7 @@ function updateAgent(agent: PopulationAgent, time: GameTime, elapsed: number, in
   const performed = location && !location.journey && safe && atIntendedDestination && agent.effectiveDecision &&
     inputs.performedActivity?.(agent, time) === agent.effectiveDecision.activity
     ? agent.effectiveDecision.activity : null;
-  const needs = advanceNpcNeeds(agent.needs, performed, elapsed);
+  const needs = inputs.planningOnly ? agent.needs : advanceNpcNeeds(agent.needs, performed, elapsed);
   const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
   if (!decision) return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null };
   const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
