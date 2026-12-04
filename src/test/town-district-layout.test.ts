@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { townResidentialLayout } from "@/components/map/town-residential-layout";
+import town from "@/data/osogbo-town.json";
+import { districtContainsCell } from "@/lib/osogbo-districts";
+import { estateHomes } from "@/components/map/atlas-parcels";
+import {
+  residentialStreetFrontage,
+  townResidentialLayout,
+} from "@/components/map/town-residential-layout";
 
 describe("district housing composition", () => {
   const rows = ["rrrrrrrrr", "ggggggggg", "rrrrrrrrr", "ggggggggg", "rrrrrrrrr"];
@@ -21,12 +27,13 @@ describe("district housing composition", () => {
     for (const home of townResidentialLayout(input)) {
       const dx = Math.round(Math.sin(home.rotation)),
         dz = Math.round(Math.cos(home.rotation));
-      expect(
-        rows[home.z + dz]?.[home.x + dx] === "r" ||
-          rows[home.z + dz * 2]?.[home.x + dx * 2] === "r",
-      ).toBe(true);
+      expect(rows[home.z + dz]?.[home.x + dx] === "r").toBe(true);
       if (home.districtId === "garden") expect((home.x + home.z) % 3).toBe(0);
     }
+  });
+  it("does not face a road through an intervening building or grass cell", () => {
+    expect(residentialStreetFrontage(["ggg", "ggg", "ggg", "grg"], 1, 1)).toBeUndefined();
+    expect(residentialStreetFrontage(["ggg", "ggr", "ggg"], 1, 1)?.rotation).toBe(Math.PI / 2);
   });
   it("respects empty budgets and leaves unassigned district margins open", () => {
     expect(townResidentialLayout({ ...input, limit: 0 })).toEqual([]);
@@ -43,5 +50,38 @@ describe("district housing composition", () => {
     ];
     const homes = townResidentialLayout({ ...input, reservedCells });
     expect(homes.every((h) => !reservedCells.some(([x, z]) => h.x === x && h.z === z))).toBe(true);
+  });
+});
+
+describe("authored estate scenery", () => {
+  it("uses actual district boundaries and avoids roads and reserved plots", () => {
+    const homes = estateHomes();
+    expect(homes.length).toBeGreaterThan(0);
+    const keys = new Set<string>();
+    for (const home of homes) {
+      const x = Math.round(home.x),
+        z = Math.round(home.z);
+      const district = town.districts.find((item) => item.id === home.districtId);
+      expect(district && districtContainsCell(district, x, z)).toBe(true);
+      expect(town.grid.rows[z]?.[x]).toBe("g");
+      expect(home.rotation).toBe(residentialStreetFrontage(town.grid.rows, x, z)?.rotation);
+      expect(
+        [
+          ...town.grid.plotCells,
+          ...town.grid.waterCells,
+          ...town.grid.treeCells,
+          ...town.grid.carCells,
+        ].some(([px, pz]) => px === x && pz === z),
+      ).toBe(false);
+      const key = `${x}:${z}`;
+      expect(keys.has(key)).toBe(false);
+      keys.add(key);
+    }
+    expect(homes.filter((home) => home.x >= 33 && home.z >= 9).length).toBeGreaterThan(0);
+    expect(
+      homes
+        .filter((home) => home.x >= 33 && home.z >= 9)
+        .every((home) => home.districtId === "isale-aro"),
+    ).toBe(true);
   });
 });

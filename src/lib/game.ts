@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
-import { normalizeCityLocation } from "@/lib/location-service";
+import { normalizeCityLocation, normalizeLocationName } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
 
@@ -332,7 +332,8 @@ export const q = {
             return { ...location, name: OLAIYA_LOCATION.name };
           if (location.slug === pulsePlayPark.slug)
             return { ...location, name: pulsePlayPark.name };
-          return location;
+          const name = normalizeLocationName(location.name);
+          return name === location.name ? location : { ...location, name };
         }),
     }),
   mapLocations: (bounds?: MapLocationBounds) =>

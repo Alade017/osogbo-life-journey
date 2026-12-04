@@ -20,7 +20,6 @@ import { HouseBlocks3D } from "./HouseBlocks3D";
 import { townResidentialLayout } from "./town-residential-layout";
 import { TownBuilding3D } from "./TownBuilding3D";
 import { townBuildingProfile } from "./town-building-profile";
-import { CompoundPlot3D } from "./CompoundPlot3D";
 import { LandmarkItem3D } from "./LandmarkItem3D";
 import { SelectionRing3D } from "./SelectionRing3D";
 import { MapCameraRig } from "./MapCameraRig";
@@ -39,24 +38,16 @@ export type TownMapData = {
   places: readonly TownMapPlace[];
   /** Landmarks the player cannot visit yet; drawn as locked pins. */
   lockedPlaces?: readonly LockedSourcePlace[] | undefined;
-  properties: readonly import("@/components/map/MapCanvas").MapProperty[] | undefined;
   playerLocation: import("@/components/map/MapCanvas").MapPlayerLocation | null | undefined;
   billboardMarkers: readonly import("@/components/map/MapCanvas").MapBillboardMarker[];
 };
 
 export type TownMapCallbacks = {
   onSelectLandmark: (id: string) => void;
-  onSelectDistrict: (id: string) => void;
-  onSelectBillboard: ((campaignId: string) => void) | undefined;
 };
 
 type Props = TownMapData &
   TownMapCallbacks & {
-    onSelectProperty?: (
-      property: import("@/components/map/MapCanvas").MapProperty,
-    ) => void | undefined;
-    eventChips: readonly { id: string; label: string; x: number; y: number }[];
-    onSelectEvent?: (landmarkId: string) => void | undefined;
     onReady: () => void;
     onUnavailable: () => void;
     searchTarget?: import("@/components/map/MapCanvas").MapSearchTarget | null | undefined;
@@ -125,7 +116,6 @@ export function R3FTownSurface(props: Props) {
   const [selectedTarget, setSelectedTarget] = useState<{
     id: string;
     position: [number, number, number];
-    type: "landmark" | "property" | "district" | "event";
   } | null>(null);
   const [hoveredTargetId, setHoveredTargetId] = useState<string | null>(null);
   useEffect(() => {
@@ -141,21 +131,9 @@ export function R3FTownSurface(props: Props) {
     const landmark = props.places.find((p) => p.id === targetId);
     if (landmark) {
       const [x, , z] = placeAnchor(landmark);
-      setSelectedTarget({ id: landmark.id, position: [x, 0, z], type: "landmark" });
-      return;
+      setSelectedTarget({ id: landmark.id, position: [x, 0, z] });
     }
-    const property = props.properties?.find((p) => p.id === targetId);
-    if (property) {
-      setSelectedTarget({ id: property.id, position: property.position, type: "property" });
-      return;
-    }
-    const district = town.districts.find((d) => d.id === targetId);
-    if (district) {
-      const area = district.gridArea;
-      const [x, , z] = point(area.x + area.width / 2 - 0.5, area.z + area.depth / 2 - 0.5);
-      setSelectedTarget({ id: district.id, position: [x, 0, z], type: "district" });
-    }
-  }, [props.searchTarget, props.places, props.properties]);
+  }, [props.searchTarget, props.places]);
   useEffect(() => {
     if (props.selectedLandmarkId === undefined) return;
     if (props.selectedLandmarkId === null) {
@@ -168,7 +146,6 @@ export function R3FTownSurface(props: Props) {
     setSelectedTarget({
       id: landmark.id,
       position: placeAnchor(landmark),
-      type: "landmark",
     });
   }, [props.selectedLandmarkId]);
   const closeUpTarget = props.focusCloseUp && selectedTarget ? selectedTarget.position : undefined;
@@ -334,9 +311,6 @@ export function R3FTownSurface(props: Props) {
           ...trees.map((tree) => tree.position),
           ...busStops,
           ...roadSigns.map((sign) => sign.position),
-          ...(props.properties ?? []).map(
-            (property) => [property.position[0], property.position[2]] as [number, number],
-          ),
         ],
       }).filter((h) => !inEstate(h.x, h.z) && Math.abs(riverOffset(h.x, h.z)) > 1.35),
       ...estateHomes().filter(
@@ -344,14 +318,10 @@ export function R3FTownSurface(props: Props) {
           !town.landmarks.some((l) => Math.hypot(h.x - l.grid.x, h.z - l.grid.z) < 1.15) &&
           !town.grid.buildings.some(
             (b) => Math.abs(h.x - b.x - 0.5) < 1.35 && Math.abs(h.z - b.z - 0.5) < 1.35,
-          ) &&
-          !(props.properties ?? []).some((p) => {
-            const [x, , z] = point(h.x, h.z);
-            return Math.hypot(x - p.position[0], z - p.position[2]) < cell * 1.15;
-          }),
+          ),
       ),
     ],
-    [trees, busStops, roadSigns, props.properties],
+    [trees, busStops, roadSigns],
   );
   const select = (event: ThreeEvent<MouseEvent> | undefined, action: () => void) => {
     event?.stopPropagation();
@@ -446,11 +416,7 @@ export function R3FTownSurface(props: Props) {
             <AtlasGround width={gridCols * cell} depth={gridRows * cell} />
             <AtlasPlaceModels places={props.places} point={point} cell={cell} />
 
-            <WorldBusStops
-              positions={busStops}
-              size={cell}
-              onSelectTransit={() => props.onSelectLandmark("transit-park")}
-            />
+            <WorldBusStops positions={busStops} size={cell} />
             <WorldRoadSigns positions={roadSigns.slice(2)} size={cell} />
             <TownBrandBillboards3D positions={roadSigns} cell={cell} />
             <WorldInstances
@@ -486,32 +452,14 @@ export function R3FTownSurface(props: Props) {
               gridCols={gridCols}
               gridRows={gridRows}
               onSelectLocked={(locked) => {
-                setSelectedTarget({ id: locked.id, position: locked.position, type: "landmark" });
+                setSelectedTarget({ id: locked.id, position: locked.position });
               }}
             />
-            <DistrictZones
-              districts={town.districts}
-              point={point}
-              cell={cell}
-              onSelect={(id, event) =>
-                select(event, () => {
-                  const district = town.districts.find((d) => d.id === id);
-                  if (district) {
-                    const area = district.gridArea;
-                    const [x, , z] = point(
-                      area.x + area.width / 2 - 0.5,
-                      area.z + area.depth / 2 - 0.5,
-                    );
-                    setSelectedTarget({ id, position: [x, 0, z], type: "district" });
-                  }
-                  props.onSelectDistrict(id);
-                })
-              }
-            />
+            <DistrictZones districts={town.districts} point={point} />
             {selectedTarget && (
               <SelectionRing3D
                 position={selectedTarget.position}
-                color={selectedTarget.type === "property" ? "#10b981" : "#38bdf8"}
+                color="#38bdf8"
                 radius={cell * 0.75}
               />
             )}
@@ -539,7 +487,6 @@ export function R3FTownSurface(props: Props) {
                       setSelectedTarget({
                         id,
                         position: [x, 0, z],
-                        type: "landmark",
                       });
                       props.onSelectLandmark(id);
                     })
@@ -555,70 +502,12 @@ export function R3FTownSurface(props: Props) {
                 />
               );
             })}
-            {props.eventChips.map((event) => {
-              const p = point(event.x, event.y);
-              return (
-                <group
-                  key={event.id}
-                  name={"event:" + event.id}
-                  onPointerOver={(pointer) => {
-                    pointer.stopPropagation();
-                    setHovered("Live event · " + event.label);
-                  }}
-                  onPointerOut={() => setHovered(null)}
-                  onClick={(pointer) => select(pointer, () => props.onSelectEvent?.(event.id))}
-                >
-                  <mesh position={[p[0], 2.5, p[2]]} castShadow>
-                    <sphereGeometry args={[0.24, 12, 12]} />
-                    <WorldMaterial tone="clay" />
-                  </mesh>
-                </group>
-              );
-            })}
-            {props.properties?.map((property) => (
-              <CompoundPlot3D
-                key={property.id}
-                property={property}
-                cellSize={cell}
-                isNight={false}
-                isSelected={selectedTarget?.id === property.id}
-                isHovered={hoveredTargetId === property.id}
-                onClick={(event) =>
-                  select(event, () => {
-                    setSelectedTarget({
-                      id: property.id,
-                      position: property.position,
-                      type: "property",
-                    });
-                    props.onSelectProperty?.(property);
-                  })
-                }
-                onPointerOver={(event) => {
-                  event.stopPropagation();
-                  setHoveredTargetId(property.id);
-                  setHovered(
-                    (property.label ?? "Home") + " · " + property.status.replace("_", " "),
-                  );
-                }}
-                onPointerOut={() => {
-                  setHoveredTargetId(null);
-                  setHovered(null);
-                }}
-              />
-            ))}
             {props.billboardMarkers.map((marker) => {
               const place = props.places.find((p) => p.id === marker.landmarkId);
               if (!place) return null;
               const p = point(place.grid.x, place.grid.z);
               return (
-                <mesh
-                  key={marker.campaignId}
-                  position={[p[0] + 1.9, 2, p[2]]}
-                  castShadow
-                  onClick={(event) =>
-                    select(event, () => props.onSelectBillboard?.(marker.campaignId))
-                  }
-                >
+                <mesh key={marker.campaignId} position={[p[0] + 1.9, 2, p[2]]} castShadow>
                   <boxGeometry args={[1.2, 1.5, 0.18]} />
                   <WorldMaterial tone="slate" />
                 </mesh>

@@ -172,6 +172,15 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         metadata: { available_transport_modes: ["walking", "danfo"] },
       },
       {
+        id: "destination-central-mosque",
+        slug: "osogbo-central-mosque",
+        name: "Osogbo Central Mosque",
+        travel_fare: 100,
+        travel_minutes: 8,
+        level_required: 1,
+        metadata: { available_transport_modes: ["walking", "danfo"] },
+      },
+      {
         id: "destination-cedar-bank",
         slug: "cedar-bank",
         name: "Cedar Bank",
@@ -300,6 +309,34 @@ describe("isometric town map", () => {
     });
   }, 15_000);
 
+  it.each([
+    ["Oja-Oba Mosque", "destination-central-mosque", "osogbo-central-mosque"],
+    ["Oja-Oba Market", "destination-oja-oba", "oja-oba"],
+  ])("travels from the %s pin to its own location", async (label, destinationId, slug) => {
+    renderDashboard("residential");
+    expect(townData.landmarks.find((place) => place.label === label)?.locationSlug).toBe(slug);
+    testState.travelToLocation.mockImplementation(
+      async ({ locationId }: { locationId: string }) => {
+        testState.character = { ...testState.character, current_location_id: locationId };
+      },
+    );
+    openPlace(label);
+    await screen.findByText("Destination access confirmed.");
+    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+
+    await vi.waitFor(() =>
+      expect(testState.navigate).toHaveBeenCalledWith({
+        to: "/location/$slug",
+        params: { slug },
+      }),
+    );
+    expect(testState.travelToLocation).toHaveBeenCalledExactlyOnceWith({
+      locationId: destinationId,
+      mode: "danfo",
+    });
+  });
+
   it("keeps the player on the map after failed travel", async () => {
     renderDashboard("residential");
     testState.travelToLocation.mockRejectedValueOnce(new Error("INSUFFICIENT_FUNDS"));
@@ -366,21 +403,17 @@ describe("isometric town map", () => {
     expect(screen.queryByRole("img", { name: "Illustrated town map fallback" })).toBeNull();
   });
 
-  it("opens the approved Riverside district and lists the venues assigned to it", () => {
+  it("keeps district and housing listings out of map selection", async () => {
     renderDashboard();
-    const districtList = within(screen.getByRole("list", { name: "Districts on the map" }));
-    expect(districtList.getAllByRole("button")).toHaveLength(10);
-    expect(
-      districtList.queryByRole("button", { name: /Central crossing|River quarter|East gate/i }),
-    ).toBeNull();
+    expect(screen.queryByRole("list", { name: "Districts on the map" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /open .*vacant|view property/i })).toBeNull();
+    fireEvent.click(screen.getByRole("region", { name: /interactive 3D town map/i }));
+    expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.click(
-      districtList.getByRole("button", { name: "Riverside (Osun Grove Axis) district" }),
-    );
-    const sheet = within(screen.getByRole("dialog", { name: "Riverside (Osun Grove Axis)" }));
-    expect(sheet.queryByText("Sunrise Health Post")).toBeNull();
-    expect(sheet.getByText("East Transit Terminal")).toBeInTheDocument();
-    expect(sheet.queryByText("Community clinic")).toBeNull();
+    openPlace("East Transit Terminal");
+    expect(await screen.findByRole("dialog", { name: "East Transit Terminal" })).toBeVisible();
+    expect(screen.queryByText("Workplaces")).toBeNull();
+    expect(screen.queryByText("Places and landmarks")).toBeNull();
   });
 
   it("defines a hand-authored grid and fictional public venues with action definitions", () => {
@@ -426,12 +459,10 @@ describe("isometric town map", () => {
     expect(townData.landmarks.find((place) => place.id === "lantern-club")?.min_age).toBe(18);
   });
 
-  it("opens the selected place from the accessible list and retains billboard callbacks", () => {
+  it("offers only landmarks as targets in the accessible places list", () => {
     const onSelectLandmark = vi.fn();
-    const onSelectBillboard = vi.fn();
     render(
       <MapCanvas
-        onSelectDistrict={() => {}}
         onSelectLandmark={onSelectLandmark}
         billboardMarkers={[
           {
@@ -441,7 +472,6 @@ describe("isometric town map", () => {
             count: 2,
           },
         ]}
-        onSelectBillboard={onSelectBillboard}
       />,
     );
     fireEvent.click(
@@ -449,13 +479,8 @@ describe("isometric town map", () => {
         name: /Civic court, services/i,
       }),
     );
-    fireEvent.click(
-      within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: "Billboard for Cedar Goods",
-      }),
-    );
     expect(onSelectLandmark).toHaveBeenCalledWith("civic-court");
-    expect(onSelectBillboard).toHaveBeenCalledWith("campaign-1");
+    expect(screen.queryByRole("button", { name: "Billboard for Cedar Goods" })).toBeNull();
   });
 
   it("shows only public venue categories for towns outside the detailed Osogbo map", () => {
