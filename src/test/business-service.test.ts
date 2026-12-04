@@ -77,4 +77,25 @@ describe("business service validation", () => {
       /did not confirm/,
     );
   });
+  it("maps restock and auto-restock to their database functions", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({
+      kind: "restock",
+      id: "c1",
+      serviceId: "provisions",
+      units: 10,
+      requestId: "r1",
+    });
+    expect(mock.rpc).toHaveBeenLastCalledWith("restock_player_company", {
+      p_company_id: "c1",
+      p_service_id: "provisions",
+      p_units: 10,
+      p_request_id: "r1",
+    });
+    await executeBusinessCommand({ kind: "autoRestock", id: "c1", enabled: true });
+    expect(mock.rpc).toHaveBeenLastCalledWith("set_company_auto_restock", {
+      p_company_id: "c1",
+      p_enabled: true,
+    });
+  });
 });

@@ -51,6 +51,11 @@ function EmptyNudge({
   );
 }
 
+// Stock a new company starts with: one day of visitors per service, costed at wholesale.
+function openingStockCost(services: { visitorsPerDay: number; unitCost: number }[]) {
+  return services.reduce((sum, service) => sum + service.visitorsPerDay * service.unitCost, 0);
+}
+
 function formatLagos(iso: string) {
   return new Date(iso).toLocaleString("en-NG", {
     timeZone: "Africa/Lagos",
@@ -322,6 +327,77 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       >
                         {busy("configure", company.id) ? "Saving…" : "Save service prices"}
                       </Button>
+                      <section className="phone-company-stock" aria-label={`${company.name} stock`}>
+                        <strong>Stock and cost of goods</strong>
+                        {company.services.map((service) => {
+                          const units = company.stock[service.id] ?? 0;
+                          const inputId = `restock-${company.id}-${service.id}`;
+                          return (
+                            <div className="phone-company-stock-row" key={service.id}>
+                              <span>
+                                {service.name}: {units} in stock
+                                {units < 1 ? " · Out of stock" : ""}
+                              </span>
+                              <small>Costs {formatNaira(service.unitCost)} a unit to stock</small>
+                              <label>
+                                Units to buy (up to 500 in stock)
+                                <input
+                                  aria-label={`${company.name} ${service.name} units to buy`}
+                                  type="number"
+                                  min={1}
+                                  max={500}
+                                  defaultValue={10}
+                                  id={inputId}
+                                />
+                              </label>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={mutation.isPending}
+                                onClick={() => {
+                                  const units = readWhole(inputId);
+                                  if (!Number.isSafeInteger(units) || units < 1 || units > 500) {
+                                    toast.error("Enter a whole number of units between 1 and 500.");
+                                    return;
+                                  }
+                                  mutation.mutate({
+                                    kind: "restock",
+                                    id: company.id,
+                                    serviceId: service.id,
+                                    units,
+                                    requestId: crypto.randomUUID(),
+                                  });
+                                }}
+                              >
+                                {busy("restock", company.id)
+                                  ? "Restocking…"
+                                  : "Restock from your wallet"}
+                              </Button>
+                            </div>
+                          );
+                        })}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={mutation.isPending}
+                          onClick={() =>
+                            mutation.mutate({
+                              kind: "autoRestock",
+                              id: company.id,
+                              enabled: !company.autoRestock,
+                            })
+                          }
+                        >
+                          {company.autoRestock
+                            ? "Auto-restock is on · Turn off"
+                            : "Auto-restock is off · Turn on"}
+                        </Button>
+                        <p className="phone-finance-hint">
+                          Visits use up stock, and sales stop when a service runs out. Auto-restock
+                          tops a service up to its daily visitors when it falls below half, if you
+                          have the cash.
+                        </p>
+                      </section>
                       <label className="phone-finance-share-input">
                         Shares to offer (max 3,000)
                         <input
@@ -398,6 +474,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                                 : ""}
                               {" · rent and wages "}
                               {formatNaira(entry.rent + entry.wages)}
+                              {entry.stockCost > 0
+                                ? ` · stock bought ${formatNaira(entry.stockCost)}`
+                                : ""}
                               {" · your net "}
                               {formatNaira(entry.ownerNet)}
                             </small>
@@ -495,6 +574,16 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       </small>
                       <p>{business.description}</p>
                       <strong>{formatNaira(business.price)}</strong>
+                      <small>
+                        Opening stock {formatNaira(openingStockCost(business.services))} is paid on
+                        top. Stock costs{" "}
+                        {business.services
+                          .map(
+                            (service) => `${service.name} ${formatNaira(service.unitCost)} a unit`,
+                          )
+                          .join(" · ")}
+                        .
+                      </small>
                       {business.owned ? (
                         <small className="phone-finance-reason">
                           Already owned by {business.ownerName ?? "another player"}. You can buy
@@ -556,6 +645,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                               : ""}
                           </span>
                           <span>Rent and wages {formatNaira(entry.rent + entry.wages)}</span>
+                          {entry.stockCost > 0 && (
+                            <span>Stock bought {formatNaira(entry.stockCost)}</span>
+                          )}
                           <span>Paid to investors {formatNaira(entry.dividends)}</span>
                           <strong>Your net {formatNaira(entry.ownerNet)}</strong>
                         </div>

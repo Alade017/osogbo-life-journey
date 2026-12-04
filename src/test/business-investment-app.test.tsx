@@ -119,6 +119,8 @@ describe("business and investment interface", () => {
           weeklyRent: 14000,
           staffDailyWage: 3000,
           visitSalesPending: 500,
+          stock: { provisions: 0 },
+          autoRestock: false,
           recentSettlements: [
             {
               settledAt: "2026-12-04T07:00:00+00:00",
@@ -128,6 +130,7 @@ describe("business and investment interface", () => {
               dividends: 0,
               ownerNet: 6000,
               visitSales: 500,
+              stockCost: 1200,
             },
           ],
         },
@@ -142,6 +145,58 @@ describe("business and investment interface", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Earnings" }));
     expect(await screen.findByText("Your net ₦6000")).toBeInTheDocument();
     expect(screen.getByText(/incl. ₦500 from visits/)).toBeInTheDocument();
+    expect(screen.getByText("Stock bought ₦1200")).toBeInTheDocument();
+  });
+  it("shows stock, flags sold-out services and sends a restock from the wallet", async () => {
+    mock.market.mockResolvedValue({
+      ...empty,
+      myCompanies: [
+        {
+          id: "company-2",
+          slug: "oja-oba-grocery",
+          name: "Grocer",
+          location: "oja-oba",
+          purchasePrice: 1800000,
+          services: [
+            {
+              id: "provisions",
+              name: "Household provisions",
+              defaultPrice: 409,
+              minPrice: 153,
+              maxPrice: 1150,
+              unitCost: 315,
+              visitorsPerDay: 102,
+            },
+          ],
+          prices: {},
+          accruedAt: "2026-12-04T06:00:00+00:00",
+          sharesForSale: 0,
+          tier: 2,
+          staffCap: 3,
+          staffCount: 0,
+          weeklyRent: 28000,
+          staffDailyWage: 3000,
+          visitSalesPending: 0,
+          stock: { provisions: 0 },
+          autoRestock: true,
+          recentSettlements: [],
+        },
+      ],
+    });
+    mount("company");
+    fireEvent.click(await screen.findByRole("tab", { name: "Companies" }));
+    expect(screen.getByText(/Household provisions: 0 in stock/)).toBeInTheDocument();
+    expect(screen.getByText(/Out of stock/)).toBeInTheDocument();
+    expect(screen.getByText("Costs ₦315 a unit to stock")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Auto-restock is on · Turn off" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Restock from your wallet" }));
+    await waitFor(() => expect(mock.action).toHaveBeenCalledTimes(1));
+    expect(mock.action.mock.calls[0]![0]).toMatchObject({
+      kind: "restock",
+      id: "company-2",
+      serviceId: "provisions",
+      units: 10,
+    });
   });
   it("shows loading failures with a retry control", async () => {
     mock.market.mockRejectedValue(new Error("Finance market unavailable"));

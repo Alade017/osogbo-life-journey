@@ -6664,6 +6664,14 @@ export type Database = {
         Args: { p_company_id: string; p_request_id: string; p_service_id: string };
         Returns: Json;
       };
+      restock_player_company: {
+        Args: { p_company_id: string; p_request_id: string; p_service_id: string; p_units: number };
+        Returns: Json;
+      };
+      set_company_auto_restock: {
+        Args: { p_company_id: string; p_enabled: boolean };
+        Returns: Json;
+      };
       claim_stall_income: { Args: { p_request_id: string }; Returns: Json };
       clear_social_profile_cover_as_user: {
         Args: { p_character_id: string; p_user_id: string };
