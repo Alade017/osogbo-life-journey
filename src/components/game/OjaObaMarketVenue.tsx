@@ -5,7 +5,7 @@ import { OjaObaCamera, OjaObaMarketScene, OjaObaShoppers } from "@/components/3d
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
-import { ojaObaPopulationFixtures, ojaObaPopulationNavigation } from "@/game/npc-population-oja-oba";
+import { createOjaObaPopulationPortal, ojaObaPopulationFixtures, ojaObaPopulationNavigation } from "@/game/npc-population-oja-oba";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Appearance } from "@/game/avatar-appearance";
@@ -43,6 +43,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
     [savedAppearance],
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
+  const populationPortal = useMemo(createOjaObaPopulationPortal, []);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
   const { facing, position, positionRef, walk, walking, cancel } = useVenueMovement(
     locationId ?? "oja-oba",
@@ -141,7 +142,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             <OjaObaShoppers />
             {locationId && character?.current_location_id === locationId && (
               <PopulationVenueActors slug="oja-oba" kind="ojaObaMarket" fixtures={ojaObaPopulationFixtures}
-                entry={OJA_OBA_MARKET.spawn} playerPosition={positionRef} reservedFixture="" navigation={ojaObaPopulationNavigation} />
+                initialPortal={populationPortal} entry={OJA_OBA_MARKET.spawn} playerPosition={positionRef} reservedFixture="" navigation={ojaObaPopulationNavigation} />
             )}
             {sectorKeys.map((sector, index) => {
               const [x, z] = ojaObaSectors[sector].approach;

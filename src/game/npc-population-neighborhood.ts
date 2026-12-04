@@ -10,6 +10,8 @@ export function populationNeighborhoodPresence(runtime: PopulationRuntime | null
   if (!runtime) return true;
   const agent = runtime.agents.find(item => item.identity.id === npcId);
   if (!agent) return true;
+  if (agent.reaction === "safety" || agent.reaction === "closure") return false;
+  if (!agent.location) return true;
   const districtId = sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
   if (agent.identity.homeDistrictId !== districtId) return false;
   const decision = agent.effectiveDecision ?? agent.decision;

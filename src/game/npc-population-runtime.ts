@@ -1,3 +1,4 @@
+import type { PopulationVenueExecution } from "./npc-population-scene";
 import { advanceGameTime, type GameTime } from "@/lib/game-time";
 import { NPC_POPULATION, type PopulationIdentity } from "./npc-population";
 import { advanceNpcNeeds, decideNpcActivity, initialNpcNeeds, type NpcNeeds, type NpcDecision, type NpcActivityIntent } from "./npc-population-needs";
@@ -19,6 +20,9 @@ export type PopulationAgent = Readonly<{
   reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
+  venueExecution?: PopulationVenueExecution;
+  /** Last confirmed local scene position, in the venue's own coordinate system. */
+  venuePosition?: readonly [number, number];
   relationship: PopulationRelationship;
 }>;
 export type PopulationRuntime = Readonly<{ characterId: string; time: GameTime; agents: readonly PopulationAgent[] }>;
@@ -79,8 +83,12 @@ function updateAgent(agent: PopulationAgent, time: GameTime, elapsed: number, in
   const nextLocation = location && inputs.access
     ? advancePopulationLocation(agent.identity.id, location, target, time, environment, inputs.access)
     : location;
+  const sameTask = target && agent.destination && target.kind === agent.destination.kind &&
+    target.districtId === agent.destination.districtId && target.locationSlug === agent.destination.locationSlug &&
+    target.landmarkId === agent.destination.landmarkId && agent.effectiveDecision?.activity === reaction.decision.activity;
   return { ...agent, needs, decision, effectiveDecision: target ? reaction.decision : undefined,
-    location: nextLocation, reaction: reaction.reason, destination: target };
+    location: nextLocation, reaction: reaction.reason, destination: target,
+    venueExecution: sameTask ? agent.venueExecution : undefined };
 }
 
 /** Bounded clock-driven planning only. No movement, activity completion or economic rewards are fabricated.

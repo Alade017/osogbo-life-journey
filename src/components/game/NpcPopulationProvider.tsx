@@ -5,7 +5,7 @@ import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-popu
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
 
-type PopulationContextValue = Readonly<{ runtime: PopulationRuntime | null; roadAccess: readonly PopulationRoadAccess[]; dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void }>;
+type PopulationContextValue = Readonly<{ runtime: PopulationRuntime | null; roadAccess: readonly PopulationRoadAccess[]; isActive: (slug: string) => boolean; dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void }>;
 const PopulationContext = createContext<PopulationContextValue | null>(null);
 
 /** Mount once under the character-keyed GameTimeProvider. Planning only until real scene adapters exist. */
@@ -22,7 +22,7 @@ export function NpcPopulationProvider({ locations, children }: { locations: read
     };
   }, [locations]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
-  const value = useMemo(() => ({ runtime, roadAccess, dispatch }), [runtime, roadAccess, dispatch]);
+  const value = useMemo(() => ({ runtime, roadAccess, dispatch, isActive: inputs.isActive }), [runtime, roadAccess, dispatch, inputs]);
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
 

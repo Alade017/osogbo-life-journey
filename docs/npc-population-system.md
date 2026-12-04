@@ -107,3 +107,7 @@ Added explicit exterior-to-interior portal entry/exit validation and connected n
 ## Oja-Oba portal registration and central dispatch
 
 The mounted provider now exposes a functional runtime dispatch gated on character and clock readiness. Oja-Oba has a logical portal factory derived from audited road frontage and compound spawn. Atomic entry/exit commands validate existing ownership and target, preserving all other identities. No scene currently emits confirmed departure or portal entry evidence; therefore the pilot is not activated. No false initial endpoint or transport boarding assumption was introduced. Regression tests authored, not executed. The provider remains planning-only.
+
+## Inactivity correction: initial local venue placement
+
+Restore ordinary wandering for unlocated registered residents except explicit safety/closure reactions. The actual Oja-Oba scene now attempts one initial placement of a previously unlocated local identity with matching scheduled destination and a reachable authored station; the player must clear the entry. This is initial placement, not a completed road journey. Existing owners are never overwritten. The actor reports physical station arrival into central state and reuses stored execution on render. Needs remain frozen and no payment is granted. Actual return routes, other visitor collision, position persistence during walking, and full test/build verification remain open. Tests authored, not executed.
