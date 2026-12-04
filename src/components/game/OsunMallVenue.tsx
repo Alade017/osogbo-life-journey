@@ -1,3 +1,5 @@
+import { OSUN_MALL_GROCERY_SHOP } from "@/game/npc-population-grocery-venues";
+import { GroceryPopulationActor } from "@/components/3d/GroceryPopulationActor";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useQuery } from "@tanstack/react-query";
@@ -277,6 +279,9 @@ export function OsunMallVenue({
           camera={{ position: [0, 14, 13], fov: 40 }}
           aria-label="Osun Mall interior. Tap the floor to walk, or tap a shelf, till or person."
         >
+          <GroceryPopulationActor kind="mall" locationId={locationId}
+            player={()=>sim.current.player.pos}
+            blockers={()=>sim.current.shoppers.map(shopper=>shopper.walker.pos)} />
           <OsunMall3D
             crowdTarget={crowdTarget}
             sim={sim}
@@ -328,7 +333,7 @@ export function OsunMallVenue({
           <DialogTitle>Osun Mall Supermarket</DialogTitle>
           <DialogDescription>Browse available stock at the supermarket.</DialogDescription>
           <Suspense fallback={<p role="status">Loading shop offers…</p>}>
-            <SupermarketCatalog embedded shopSlug="osun-mall-wholesale" />
+            <SupermarketCatalog embedded shopSlug={OSUN_MALL_GROCERY_SHOP} />
           </Suspense>
         </DialogContent>
       </Dialog>

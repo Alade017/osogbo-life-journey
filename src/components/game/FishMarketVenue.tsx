@@ -1,3 +1,4 @@
+import { GroceryPopulationActor } from "@/components/3d/GroceryPopulationActor";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
@@ -26,7 +27,7 @@ const trading = getLocationVenueDesign("fish-market", "Fish Market").environment
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
 
-export function FishMarketVenue({ locationName }: { locationName: string }) {
+export function FishMarketVenue({ locationName, locationId }: { locationName: string; locationId?: string | undefined }) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const rawAppearance = character?.appearance;
@@ -159,6 +160,11 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
               onWalk={(point) => void walkTo(point)}
               onVisit={visit}
             />
+            {ready && !failed && locationId && character?.current_location_id === locationId && (
+              <GroceryPopulationActor kind="fish" locationId={locationId}
+                player={()=>[walker.positionRef.current[0],walker.positionRef.current[2]]}
+                inside={inside} doorAvailable={open&&!crossing} />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}

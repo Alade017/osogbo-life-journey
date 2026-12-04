@@ -1194,7 +1194,7 @@ export function LocationVenueScene(props: {
             />
           }
         >
-          <FishMarketVenue locationName={props.locationName} />
+          <FishMarketVenue locationName={props.locationName} locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
     );

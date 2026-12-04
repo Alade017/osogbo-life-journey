@@ -1,0 +1,61 @@
+import { mallGroceryLegs, fishGroceryLegs } from "./npc-population-grocery-venues";
+import { advanceFoodAccessLeg } from "./npc-population-food-local-access";
+import { MALL_ENTRANCE } from "./osun-mall-layout";
+import { FISH_MARKET } from "./fish-market-lot";
+import { decideNpcActivity } from "./npc-population-needs";
+import { resolvePopulationDestination } from "./npc-population-movement";
+import { samePopulationScene } from "./npc-population-scene";
+import { runtimeNpcFoodPurchase } from "./npc-population-commands";
+import { populationFoodOffers, type PopulationFoodCatalogueRow, type PopulationFoodShopAccess } from "./npc-population-food-catalogue";
+import type { PopulationRuntime } from "./npc-population-runtime";
+import type { PopulationRoadAccess } from "./npc-population-road-access";
+import type { WalkPoint } from "./grid-walk-path";
+export type GroceryVenueKind = "mall" | "fish";
+export type GroceryVisit = Readonly<{ kind:GroceryVenueKind; leg:number; waypoint:number; position:WalkPoint; decisionMinute:number }>;
+export function groceryVisitLegs(kind:GroceryVenueKind) {
+  return kind === "mall" ? mallGroceryLegs() : fishGroceryLegs("fresh");
+}
+export function initializeGroceryVisit(state:PopulationRuntime, kind:GroceryVenueKind, access:PopulationFoodShopAccess,
+  rows:readonly PopulationFoodCatalogueRow[], roads:readonly PopulationRoadAccess[], isActive:(slug:string)=>boolean, player:WalkPoint) {
+  const scene=access.facility.destination;
+  const slug=kind==="mall"?"osun-mall":"fish-market";
+  const entry=kind==="mall"?MALL_ENTRANCE:FISH_MARKET.spawn;
+  if(scene.locationSlug!==slug || !isActive(slug) || !groceryVisitLegs(kind) ||
+    Math.hypot(player[0]-entry[0],player[1]-entry[1])<0.8 ||
+    state.agents.some(a=>a.location&&samePopulationScene(a.location.endpoint.destination,scene))) return state;
+  const matches=roads.filter(r=>r.landmarkId===scene.landmarkId&&r.locationSlug===slug&&r.districtId===scene.districtId);
+  const cell=matches.length===1?matches[0]?.roadCells[0]:undefined;
+  if(!cell)return state;
+  for(const agent of state.agents){
+    if(agent.location||agent.identity.homeDistrictId!==scene.districtId)continue;
+    const decision=decideNpcActivity(agent.identity,agent.needs,state.time,agent.decision);
+    if(decision?.activity!=="shop"||!populationFoodOffers(agent,access,rows,"groceries",state.time.hour).length)continue;
+    const destination=resolvePopulationDestination(agent.identity,decision,isActive);
+    if(!destination||!samePopulationScene(destination,scene))continue;
+    return {...state,agents:state.agents.map(a=>a===agent?{...a,decision,effectiveDecision:decision,destination,
+      location:{endpoint:{destination:scene,accessCell:cell},journey:null},
+      groceryVisit:{kind,leg:0,waypoint:0,position:entry,decisionMinute:decision.startedAt},venuePosition:entry}:a)};
+  }
+  return state;
+}
+export function recordGroceryVisitCheckpoint(state:PopulationRuntime,npcId:string,expected:GroceryVisit,position:WalkPoint,
+  doorOpen:boolean,access:PopulationFoodShopAccess|null,rows:readonly PopulationFoodCatalogueRow[]) {
+  const agent=state.agents.find(a=>a.identity.id===npcId),visit=agent?.groceryVisit;
+  const legs=visit?groceryVisitLegs(visit.kind):null, leg=visit&&legs?.[visit.leg],target=visit&&leg?.route[visit.waypoint];
+  if(!agent?.location||agent.location.journey||!visit||!leg||!target||
+    visit.kind!==expected.kind||visit.decisionMinute!==expected.decisionMinute||visit.leg!==expected.leg||visit.waypoint!==expected.waypoint||
+    (leg.kind==="door"&&!doorOpen)||!position.every(Number.isFinite)||Math.hypot(position[0]-target[0],position[1]-target[1])>0.15)return state;
+  const complete=visit.waypoint===leg.route.length-1;
+  const nextLeg=complete?advanceFoodAccessLeg(legs!,visit.leg,position,doorOpen):visit.leg;
+  if(complete&&nextLeg===visit.leg)return state;
+  const checkout=visit.kind==="mall"?1:3;
+  const next=complete&&visit.leg===checkout&&access&&agent.effectiveDecision?.startedAt===visit.decisionMinute?
+    runtimeNpcFoodPurchase(state,npcId,access,rows,"groceries",JSON.stringify([npcId,"groceries",visit.decisionMinute]),{
+      facilityId:access.facility.id,minute:(state.time.day-1)*1440+state.time.hour*60+state.time.minute,arrived:true,stationAvailable:true}).state:state;
+  const done=nextLeg===legs!.length;
+  return {...next,agents:next.agents.map(a=>a.identity.id!==npcId?a:{...a,
+    groceryVisit:done?undefined:{...visit,leg:nextLeg,waypoint:complete?0:visit.waypoint+1,position},
+    venuePosition:done?undefined:position,
+    location:done?{endpoint:{destination:{kind:"district" as const,districtId:agent.location!.endpoint.destination.districtId,locationSlug:null,landmarkId:null},
+      accessCell:agent.location!.endpoint.accessCell},journey:null}:a.location})};
+}

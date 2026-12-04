@@ -1,3 +1,4 @@
+import type { GroceryVisit } from "./npc-population-grocery-visit";
 import type { PopulationFoodStock } from "./npc-population-food-catalogue";
 import type { PopulationVenueExecution, VenueActivityCompletion } from "./npc-population-scene";
 import { advanceGameTime, type GameTime } from "@/lib/game-time";
@@ -43,6 +44,7 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
+  groceryVisit?: GroceryVisit | undefined;
   /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
   fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
   venueExecution?: PopulationVenueExecution | undefined;
