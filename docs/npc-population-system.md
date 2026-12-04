@@ -79,3 +79,7 @@ Central runtime commands apply local conversations with confirmed scene ownershi
 ## NPC-16H/I — Environment snapshot adapter and live ambient visibility
 
 Environment inputs now support existing weather and city-event snapshots without additional requests. The population runtime remains unmounted; live event/closure feed wiring is pending. Neighborhood ambient visibility now refreshes at one-second intervals, using actual actor positions, player focus and a two-world-unit retention margin. Actors remain mounted with routes, timers and collision state, so visibility changes do not recreate models. Hidden ambient actors still simulate and retain geometry allocations; performance mode therefore limits visible bodies, not CPU actor count. Ambient no-op click meshes are removed. This is visibility culling, not mesh LOD or offscreen city simulation. Visual, performance and regression tests remain unexecuted.
+
+## NPC-16J — Compatibility audit, first pass
+
+At eddfc52 the branch was 19 commits ahead and 14 behind main (5f60bd4), with 43 changed files and no direct file overlap against their common ancestor. No workflow runs were returned for that head. Fixed recovery gating to require matching confirmed and intended scene ownership; added a regression case. Live provider, access discovery, venue actors, command dispatch, offscreen simulation and full verification remain open. This audit is partial, not a merge approval. No tests executed.

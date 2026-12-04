@@ -37,3 +37,17 @@ describe("population runtime", () => {
     expect(next.agents.every(agent => !agent.destination || !state.agents.some(other => other.identity.homeDistrictId === agent.destination?.districtId))).toBe(true);
   });
 });
+
+ describe("activity location validation", () => {
+  it("does not recover needs while stationary at the wrong destination", () => {
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = state.agents[0]!;
+    const home = { kind: "district", districtId: agent.identity.homeDistrictId!, locationSlug: null, landmarkId: null } as const;
+    const target = { kind: "venue", districtId: home.districtId, locationSlug: "food", landmarkId: "food" } as const;
+    const next = advancePopulationRuntime({ ...state, agents: [{ ...agent,
+      destination: target, effectiveDecision: { activity: "eat", place: "home", reason: "hunger", startedAt: 480 },
+      location: { endpoint: { destination: home, accessCell: [0,0] }, journey: null },
+    }] }, advanceGameTime(state.time, 5), { ...inputs, performedActivity: () => "eat" });
+    expect(next.agents[0]!.needs.hunger).toBeLessThan(agent.needs.hunger);
+  });
+});

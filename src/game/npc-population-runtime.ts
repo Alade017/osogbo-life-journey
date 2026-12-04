@@ -55,7 +55,10 @@ function updateAgent(agent: PopulationAgent, time: GameTime, elapsed: number, in
   const owner = location ? populationLocationOwner(location, time) : null;
   const safe = owner && !environment.unsafeDistrictIds.has(owner.districtId) &&
     (!owner.locationSlug || (!environment.closedLocationSlugs.has(owner.locationSlug) && inputs.isActive(owner.locationSlug)));
-  const performed = location && !location.journey && safe && agent.effectiveDecision &&
+  const atIntendedDestination = owner && agent.destination && owner.kind === agent.destination.kind &&
+    owner.districtId === agent.destination.districtId && owner.locationSlug === agent.destination.locationSlug &&
+    owner.landmarkId === agent.destination.landmarkId;
+  const performed = location && !location.journey && safe && atIntendedDestination && agent.effectiveDecision &&
     inputs.performedActivity?.(agent, time) === agent.effectiveDecision.activity
     ? agent.effectiveDecision.activity : null;
   const needs = advanceNpcNeeds(agent.needs, performed, elapsed);
