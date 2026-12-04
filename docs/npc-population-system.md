@@ -99,3 +99,7 @@ Mount a bounded generated actor renderer in the shared BasicLocationVenueScene m
 ## Oja-Oba market pilot access audit
 
 The specialized compound uses its own 12 authored stalls, spawn and navigation, not shared trading-hall coordinates. The generated venue renderer is connected conditionally when the player is at the actual location, and only accepts confirmed population ownership. Independent road and compound access legs can be audited against actual map data; the road path [24,0] → [24,1] → [24,2] was verified from the grid, but there is no authored continuous exterior-to-interior connector or validated boarding point. No ownership transfer is enabled. Existing vendors and shoppers remain untouched; collision against other visitors and dynamic fixture reservations remain pending. Tests authored, not run. Planning-only mode remains active.
+
+## Controlled scene transition contract
+
+Added explicit exterior-to-interior portal entry/exit validation and connected neighborhood ownership filtering to both candidate selection and actor rendering. No portal is activated in the planning provider yet: real departure confirmation, portal registration, scene-ready acknowledgment and centralized command dispatch are still needed. The new pure transition contract does not invent continuous geometry or claim live journey completion. Tests authored, not executed.

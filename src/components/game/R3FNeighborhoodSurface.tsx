@@ -3,7 +3,7 @@ import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
 import { POPULATION_RENDER_BUDGET, selectPopulationRenderIds } from "@/game/npc-population-render-budget";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
-import { populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
+import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
@@ -796,7 +796,7 @@ export function R3FNeighborhoodSurface({
   useEffect(() => {
     if (overview) return;
     const refresh = () => {
-      const candidates = ambientRoster.map(resident => {
+      const candidates = ambientRoster.filter(resident => populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug)).map(resident => {
         const spawn = point(resident.start.x, resident.start.y);
         return { id: resident.id, position: actorPositions.current.get(resident.id) ?? { x: spawn[0], y: spawn[2] } };
       });
@@ -808,7 +808,7 @@ export function R3FNeighborhoodSurface({
     refresh();
     const timer = window.setInterval(refresh, 1000);
     return () => window.clearInterval(timer);
-  }, [ambientRoster, overview, point, renderQuality]);
+  }, [ambientRoster, overview, point, renderQuality, population?.runtime, area.slug]);
   const target: [number, number, number] =
     follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
   const occlusionSubject = selfPoint
@@ -1179,7 +1179,7 @@ export function R3FNeighborhoodSurface({
           ))}
           {/* Ambient residents live in the district and walk its streets all day. */}
           {!overview &&
-            ambientRoster.map((resident) => (
+            ambientRoster.filter(resident => populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug)).map((resident) => (
               <AmbientResidentActor
                 key={resident.id}
                 resident={resident}
