@@ -37,6 +37,8 @@ export interface InteractableZoneSpec {
   /** Existing server-backed panels offered at this world target. */
   services?: readonly ZoneService[];
   foodOnly?: boolean;
+  /** Authored map landmark, including district-local facilities without a location row. */
+  landmarkId?: string;
   venueInterior?: "buka";
   id: string;
   zoneTag: NeighborhoodZoneTag;
@@ -651,7 +653,7 @@ export const NEIGHBORHOOD_INTERACTABLE_ZONES: readonly InteractableZoneSpec[] = 
     if (!landmarkId) throw new Error(`No Olaiya landmark for ${zone.id}`);
     const spot = OLAIYA_SPOTS[landmarkId];
     if (!spot) throw new Error(`No Olaiya spot for ${landmarkId}`);
-    return { ...zone, ...spot };
+    return { ...zone, ...spot, landmarkId };
   },
 );
 export const NEIGHBORHOOD_ZONE_NPCS: readonly ZoneNpcSpec[] = AUTHORED_NPCS.map((npc) => {

@@ -1,4 +1,5 @@
 import town from "@/data/osogbo-town.json";
+import { populationFoodFacilities, selectPopulationFoodFacility } from "./npc-population-food";
 import type { PopulationIdentity } from "./npc-population";
 import { populationSeed } from "./npc-population";
 import type { NpcDecision } from "./npc-population-needs";
@@ -60,6 +61,14 @@ export function resolvePopulationDestination(
   isActive: (slug: string) => boolean,
 ): PopulationDestination | null {
   if (npc.source !== "generated" || !npc.homeDistrictId) return null;
+  // A meal intention may plan a real dining destination, but never grants entry or recovery.
+  // District-local Buka facilities retain their zone identity in the food registry.
+  if (decision.activity === "eat") {
+    const facility = selectPopulationFoodFacility(
+      npc, populationFoodFacilities(isActive), "dine", () => true,
+    );
+    if (facility) return facility.destination;
+  }
   if (decision.place === "home" || decision.place === "street") {
     return {
       kind: "district",

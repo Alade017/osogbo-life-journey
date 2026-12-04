@@ -67,7 +67,7 @@ export function venueNpcTask(
     case "medical-care":
       return HEALTH_TASKS.has(scene) ? task("Register for care", "Interact", "counter") : null;
     case "eat":
-      return scene === "food" ? task("Order food", "Interact", "counter") : null;
+      return scene === "food" ? task("Approach dining table", "Idle", "table", "seat") : null;
     case "socialize":
       return RECREATION.has(scene) ? task("Chat", "Talk", "bench", "seat") : null;
     case "recreation":
