@@ -167,7 +167,9 @@ function NeighborhoodNpcActor({
   onSelect,
   onArrive,
   showLabel = true,
+  visible = true,
 }: {
+  visible?: boolean;
   showLabel?: boolean;
   npc: NeighborhoodNpcView;
   start: [number, number, number];
@@ -378,7 +380,7 @@ function NeighborhoodNpcActor({
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} visible={visible}>
       {identity ? (
         <PopulationNpcBody npc={identity} moving={moving && !npc.isPaused} activity={npc.isPaused ? "talk" : npc.activityKind} />
       ) : <NpcBody
@@ -388,7 +390,7 @@ function NeighborhoodNpcActor({
         leftLeg={leftLeg}
         rightLeg={rightLeg}
       />}
-      <mesh
+      {showLabel && <mesh
         position={[0, 0.92, 0]}
         onClick={(event) => {
           event.stopPropagation();
@@ -397,7 +399,7 @@ function NeighborhoodNpcActor({
       >
         <cylinderGeometry args={[0.42, 0.42, 1.9, 10]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+      </mesh>}
       {showLabel && (
         <Html center position={[0, 2.05, 0]} distanceFactor={18} style={{ pointerEvents: "none" }}>
           <span className="world-place-label">{npc.name}</span>
@@ -413,6 +415,7 @@ function NeighborhoodNpcActor({
  * each other and players.
  */
 function AmbientResidentActor({
+  visible,
   resident,
   plan,
   point,
@@ -422,6 +425,7 @@ function AmbientResidentActor({
   occupiedFootprints,
   sceneBounds,
 }: {
+  visible: boolean;
   resident: AmbientResident;
   plan: AmbientPlan;
   point: (x: number, z: number) => [number, number, number];
@@ -474,6 +478,7 @@ function AmbientResidentActor({
   return (
     <NeighborhoodNpcActor
       npc={npc}
+      visible={visible}
       showLabel={false}
       start={point(resident.start.x, resident.start.y)}
       target={point(target.x, target.y)}
@@ -723,14 +728,6 @@ export function R3FNeighborhoodSurface({
     () => ambientResidentRoster(area, ambientPlan, AMBIENT_RESIDENT_COUNT, populationForNeighborhood(area.slug)),
     [area, ambientPlan],
   );
-  // Select at scene entry / quality changes, not every frame: preserve actor routes and timers.
-  const visibleAmbientRoster = useMemo(() => {
-    const candidates = ambientRoster.map(resident => ({
-      id: resident.id, position: resident.start,
-    }));
-    const ids = new Set(selectPopulationRenderIds(candidates, null, renderQuality));
-    return ambientRoster.filter(resident => ids.has(resident.id));
-  }, [ambientRoster, renderQuality]);
   const actorPositions = useRef(new Map<string, NpcPoint>());
   const actorRoutes = useRef(new Map<string, readonly NpcPoint[]>());
   const movementBounds = useMemo(
@@ -764,6 +761,28 @@ export function R3FNeighborhoodSurface({
   }, [area, point, unit]);
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
+  const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
+  const ambientFocus = selfPoint ? point(selfPoint.x, selfPoint.y) : null;
+  const focusX = ambientFocus?.[0];
+  const focusZ = ambientFocus?.[2];
+  const focusRef = useRef<NpcPoint | null>(null);
+  focusRef.current = focusX === undefined || focusZ === undefined ? null : { x: focusX, y: focusZ };
+  useEffect(() => {
+    if (overview) return;
+    const refresh = () => {
+      const candidates = ambientRoster.map(resident => {
+        const spawn = point(resident.start.x, resident.start.y);
+        return { id: resident.id, position: actorPositions.current.get(resident.id) ?? { x: spawn[0], y: spawn[2] } };
+      });
+      setVisibleAmbientIds(previous => {
+        const ids = selectPopulationRenderIds(candidates, focusRef.current, renderQuality, previous, 2);
+        return ids.length === previous.size && ids.every(id => previous.has(id)) ? previous : new Set(ids);
+      });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 1000);
+    return () => window.clearInterval(timer);
+  }, [ambientRoster, overview, point, renderQuality]);
   const target: [number, number, number] =
     follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
   const occlusionSubject = selfPoint
@@ -1110,7 +1129,7 @@ export function R3FNeighborhoodSurface({
           })}
           <ResidentNpcAnimationScheduler
             hz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
-            active={(!overview && visibleAmbientRoster.length > 0) || npcs.some(
+            active={(!overview && ambientRoster.length > 0) || npcs.some(
               (npc) =>
                 !npc.isPaused &&
                 (npc.isMoving || ["working", "shopping", "socializing"].includes(npc.activityKind)),
@@ -1134,10 +1153,11 @@ export function R3FNeighborhoodSurface({
           ))}
           {/* Ambient residents live in the district and walk its streets all day. */}
           {!overview &&
-            visibleAmbientRoster.map((resident) => (
+            ambientRoster.map((resident) => (
               <AmbientResidentActor
                 key={resident.id}
                 resident={resident}
+                visible={visibleAmbientIds.has(resident.id)}
                 plan={ambientPlan}
                 point={point}
                 actorPositions={actorPositions}
