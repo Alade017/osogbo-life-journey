@@ -43,7 +43,9 @@ const phone = {
   maxStack: 1,
 };
 
-function supplier(overrides: Partial<{ atLocation: boolean; isOpen: boolean }> = {}) {
+function supplier(
+  overrides: Partial<{ atLocation: boolean; isOpen: boolean; goods: never[] }> = {},
+) {
   return {
     id: "sup-1",
     slug: "oja-oba-electronics-depot",
@@ -85,6 +87,14 @@ afterEach(() => {
 });
 
 describe("stock supplier panel", () => {
+  it("explains when a depot has no stock to order", async () => {
+    listSuppliers.mockResolvedValue([supplier({ goods: [] })]);
+    setup();
+    expect(await screen.findByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByText(/restocks every morning/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Order bulk stock" })).not.toBeInTheDocument();
+  });
+
   it("offers bulk ordering only, with no individual option", async () => {
     listSuppliers.mockResolvedValue([supplier()]);
     setup();

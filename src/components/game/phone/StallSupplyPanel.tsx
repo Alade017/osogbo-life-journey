@@ -173,6 +173,12 @@ function DepotCard({
           {travelPending ? "Travelling…" : `Travel to ${supplier.name}`}
         </Button>
       )}
+      {supplier.goods.length === 0 && (
+        <div className="market-empty" role="status">
+          <strong>Out of stock</strong>
+          <p>This depot has nothing to sell right now. It restocks every morning.</p>
+        </div>
+      )}
       {supplier.goods.map((good) => {
         const key = `${supplier.id}:${good.itemId}`;
         const text = quantities[key] ?? String(BULK_MINIMUM);

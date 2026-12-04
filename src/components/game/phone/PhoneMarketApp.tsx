@@ -273,89 +273,79 @@ function MarketAppContent({ characterId }: { characterId: string }) {
           <div className="market-app-section space-y-4 p-3">
             {tab === "stalls" && (
               <>
-                <section
-                  className="phone-card market-app-lease space-y-3 p-3"
-                  aria-label="Market stall rent"
-                >
-                  <div>
-                    <h3 className="text-sm font-bold">Oja-Oba Stall Lease</h3>
-                    <p className="text-xs text-muted-foreground">
-                      Rent is paid weekly. An overdue stall closes until rent is current and you
-                      reopen it.
-                    </p>
-                  </div>
-                  {rentQuery.isPending && <p role="status">Checking your stall lease…</p>}
-                  {rentQuery.isError && (
-                    <div role="alert" className="space-y-2">
-                      <p>{rentQuery.error.message}</p>
-                      <button
-                        type="button"
-                        className="market-app-action"
-                        onClick={() => void rentQuery.refetch()}
-                      >
-                        Try again
-                      </button>
-                    </div>
-                  )}
-                  {rentQuery.data === null && !rentQuery.isPending && !rentQuery.isError && (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold">
-                        {weeklyRentPrice
-                          ? `First week: ${formatNaira(weeklyRentPrice)}`
-                          : stallListing.isPending
-                            ? "Checking the stall price…"
-                            : "This stall is not available to rent right now."}
-                      </p>
-                      <button
-                        type="button"
-                        className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                        disabled={rentMutation.isPending || !character || !weeklyRentPrice}
-                        onClick={() => rentMutation.mutate()}
-                      >
-                        {rentMutation.isPending ? "Renting…" : "Rent a stall"}
-                      </button>
-                      {rentMutation.isError && (
-                        <p role="alert" className="w-full text-xs text-destructive">
-                          {marketStallErrorMessage(rentMutation.error)}
+                {(rentQuery.isPending ||
+                  rentQuery.isError ||
+                  rentQuery.data === null ||
+                  (rentQuery.data && rentQuery.data.status !== "current")) && (
+                  <section
+                    className="phone-card market-app-lease space-y-3 p-3"
+                    aria-label="Market stall rent"
+                  >
+                    {rentQuery.isPending && <p role="status">Checking your stall lease…</p>}
+                    {rentQuery.isError && (
+                      <div role="alert" className="space-y-2">
+                        <p>{rentQuery.error.message}</p>
+                        <button
+                          type="button"
+                          className="market-app-action"
+                          onClick={() => void rentQuery.refetch()}
+                        >
+                          Try again
+                        </button>
+                      </div>
+                    )}
+                    {rentQuery.data === null && !rentQuery.isPending && !rentQuery.isError && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-semibold">
+                          {weeklyRentPrice
+                            ? `Rent a stall: first week ${formatNaira(weeklyRentPrice)}`
+                            : stallListing.isPending
+                              ? "Checking the stall price…"
+                              : "This stall is not available to rent right now."}
                         </p>
-                      )}
-                    </div>
-                  )}
-                  {rentQuery.data && (
-                    <div className="space-y-2">
-                      <p className="text-xs">
-                        <strong>{formatNaira(rentQuery.data.weeklyRentMinor)} per week</strong>
-                        {" · "}
-                        <span className="capitalize">{rentQuery.data.status}</span>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Due{" "}
-                        {new Intl.DateTimeFormat("en-NG", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                          timeZone: "Africa/Lagos",
-                        }).format(new Date(rentQuery.data.dueAt))}
-                        {" (Lagos)"}
-                      </p>
-                      {rentQuery.data.status !== "current" && (
-                        <div className="space-y-2">
-                          <p role="status" className="text-xs">
-                            Your stall is closed while rent is overdue. Pay now or use the rent
-                            relief options on Property.
+                        <button
+                          type="button"
+                          className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
+                          disabled={rentMutation.isPending || !character || !weeklyRentPrice}
+                          onClick={() => rentMutation.mutate()}
+                        >
+                          {rentMutation.isPending ? "Renting…" : "Rent a stall"}
+                        </button>
+                        {rentMutation.isError && (
+                          <p role="alert" className="w-full text-xs text-destructive">
+                            {marketStallErrorMessage(rentMutation.error)}
                           </p>
-                          <button
-                            type="button"
-                            className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                            disabled={payRentMutation.isPending}
-                            onClick={() => payRentMutation.mutate()}
-                          >
-                            {payRentMutation.isPending ? "Paying…" : "Pay overdue rent"}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </section>
+                        )}
+                      </div>
+                    )}
+                    {rentQuery.data && rentQuery.data.status !== "current" && (
+                      <div className="space-y-2">
+                        <p className="text-xs">
+                          <strong>Stall rent is overdue</strong>
+                          {" · "}
+                          {formatNaira(rentQuery.data.weeklyRentMinor)} per week, due{" "}
+                          {new Intl.DateTimeFormat("en-NG", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: "Africa/Lagos",
+                          }).format(new Date(rentQuery.data.dueAt))}
+                        </p>
+                        <p role="status" className="text-xs">
+                          Your stall is closed while rent is overdue. Pay now or use the rent relief
+                          options on Property.
+                        </p>
+                        <button
+                          type="button"
+                          className="rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-50"
+                          disabled={payRentMutation.isPending}
+                          onClick={() => payRentMutation.mutate()}
+                        >
+                          {payRentMutation.isPending ? "Paying…" : "Pay overdue rent"}
+                        </button>
+                      </div>
+                    )}
+                  </section>
+                )}
                 {/* Player's Stall Builder Card */}
                 {stallQuery.isPending ? (
                   <p role="status">Loading your saved stall…</p>
