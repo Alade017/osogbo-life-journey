@@ -135,3 +135,21 @@ export function decideNpcActivity(
     startedAt: now,
   };
 }
+
+/** Pilot-only energy integration: reuse the normal decay rate, but preserve the
+ * existing rest-exit reserve until a real rest adapter is available. This is a
+ * rollout guard, not recovery: an already lower value is never increased.
+ * Other needs remain untouched and no unsupported recovery is simulated.
+ */
+export function consumeVerifiedNpcWorkEnergy(
+  needs: NpcNeeds,
+  elapsedMinutes: number,
+): NpcNeeds {
+  const restRule = RULES.find((rule) => rule.need === "energy");
+  if (!restRule || needs.energy <= restRule.exit) return needs;
+  const energy = Math.max(
+    restRule.exit,
+    advanceNpcNeeds(needs, "work", elapsedMinutes).energy,
+  );
+  return energy === needs.energy ? needs : Object.freeze({ ...needs, energy });
+}

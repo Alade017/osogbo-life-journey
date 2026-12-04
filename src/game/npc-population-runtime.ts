@@ -43,6 +43,8 @@ export type PopulationAgent = Readonly<{
   completedEconomyIds: readonly string[];
   venueExecution?: PopulationVenueExecution | undefined;
   lastVenueCompletion?: VenueActivityCompletion | undefined;
+  /** High-water mark prevents charging the same game minute twice across scene sessions. */
+  lastVerifiedWorkEnergyMinute?: number | undefined;
   /** A local walk from a venue exit to the authored residential approach. */
   neighborhoodReturn?:
     | Readonly<{

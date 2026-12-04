@@ -7,7 +7,7 @@ import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 import type { WalkPoint } from "./grid-walk-path";
 import { assignVenueNpcTask, venueNpcTask, type VenueNpcAssignment } from "./npc-population-venue";
 import { populationActivityAt, populationRoutineOffset } from "./npc-population-routine";
-import type { NpcActivityIntent } from "./npc-population-needs";
+import { consumeVerifiedNpcWorkEnergy, type NpcActivityIntent } from "./npc-population-needs";
 
 export function samePopulationScene(a: PopulationDestination, b: PopulationDestination): boolean {
   return (
@@ -161,7 +161,15 @@ export function observePopulationVenueActivity(
     requiredMinutes: previous?.deadlineMinute === deadline ? previous.requiredMinutes : Math.max(1, deadline - now),
     deadlineMinute: deadline,
   };
-  const next = { ...agent, venueExecution: { ...current, progress } };
+  const chargeWorkEnergy =
+    consecutive && previous && current.activity === "work" &&
+    now > (agent.lastVerifiedWorkEnergyMinute ?? -1);
+  const next = {
+    ...agent,
+    needs: chargeWorkEnergy ? consumeVerifiedNpcWorkEnergy(agent.needs, 1) : agent.needs,
+    lastVerifiedWorkEnergyMinute: chargeWorkEnergy ? now : agent.lastVerifiedWorkEnergyMinute,
+    venueExecution: { ...current, progress },
+  };
   if (now !== deadline || progress.verifiedMinutes < progress.requiredMinutes) return replace(next);
   return replace({ ...next, lastVenueCompletion: {
     id, scene: current.scene, fixtureId: current.assignment.fixtureId, activity: current.activity,
