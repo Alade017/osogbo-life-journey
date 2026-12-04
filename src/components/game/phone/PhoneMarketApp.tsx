@@ -733,7 +733,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                             </div>
                             <div className="flex flex-wrap gap-2">
                               <Button
-                                size="sm"
                                 variant="outline"
                                 disabled={stockManagement.blocked}
                                 onClick={() =>
@@ -747,7 +746,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                 Save quantity
                               </Button>
                               <Button
-                                size="sm"
                                 variant="outline"
                                 disabled={stockManagement.blocked}
                                 onClick={() =>
@@ -761,7 +759,6 @@ function MarketAppContent({ characterId }: { characterId: string }) {
                                 Save price
                               </Button>
                               <Button
-                                size="sm"
                                 variant="destructive"
                                 disabled={stockManagement.blocked}
                                 onClick={() =>

@@ -360,13 +360,13 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                               </div>
                               <div className="flex items-end gap-2">
                                 <label className="flex-1 text-xs font-semibold">
-                                  Units to buy (1 to 500)
+                                  Units to buy (30 to 500)
                                   <input
                                     aria-label={`${company.name} ${service.name} units to buy`}
                                     type="number"
                                     min={1}
                                     max={500}
-                                    defaultValue={10}
+                                    defaultValue={30}
                                     id={inputId}
                                     className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
                                   />
@@ -376,9 +376,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                                   disabled={mutation.isPending}
                                   onClick={() => {
                                     const units = readWhole(inputId);
-                                    if (!Number.isSafeInteger(units) || units < 1 || units > 500) {
+                                    if (!Number.isSafeInteger(units) || units < 30 || units > 500) {
                                       toast.error(
-                                        "Enter a whole number of units between 1 and 500.",
+                                        "Restock in bulk: enter a whole number between 30 and 500.",
                                       );
                                       return;
                                     }
@@ -401,8 +401,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                           <span>
                             <strong className="block text-sm">Auto-restock</strong>
                             <span className="text-xs text-muted-foreground">
-                              Tops a service up to a day's visitors when it falls below half, if you
-                              have the cash.
+                              When a service falls below half of a day's visitors, buys bulk stock
+                              of 30 to 500 units, up to 1,000 units per service, if you have the
+                              cash.
                             </span>
                           </span>
                           <Switch
@@ -539,26 +540,31 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                             Owned by {company.owner}. Visit payments go to the company and are paid
                             out at its next hourly settlement.
                           </small>
-                          {catalogue?.services.map((service) => (
-                            <Button
-                              key={service.id}
-                              size="sm"
-                              variant="outline"
-                              disabled={mutation.isPending}
-                              onClick={() =>
-                                mutation.mutate({
-                                  kind: "visit",
-                                  id: company.id,
-                                  serviceId: service.id,
-                                  requestId: crypto.randomUUID(),
-                                })
-                              }
-                            >
-                              {busy("visit", company.id) && pendingVars?.serviceId === service.id
-                                ? "Paying…"
-                                : `${service.name} · ${formatNaira(company.prices[service.id] ?? service.defaultPrice)}`}
-                            </Button>
-                          ))}
+                          {catalogue?.services.map((service) => {
+                            const stock = company.stock[service.id] ?? 0;
+                            return (
+                              <Button
+                                key={service.id}
+                                size="sm"
+                                variant="outline"
+                                disabled={mutation.isPending || stock < 1}
+                                onClick={() =>
+                                  mutation.mutate({
+                                    kind: "visit",
+                                    id: company.id,
+                                    serviceId: service.id,
+                                    requestId: crypto.randomUUID(),
+                                  })
+                                }
+                              >
+                                {busy("visit", company.id) && pendingVars?.serviceId === service.id
+                                  ? "Paying…"
+                                  : stock < 1
+                                    ? `${service.name} · Out of stock`
+                                    : `${service.name} · ${formatNaira(company.prices[service.id] ?? service.defaultPrice)}`}
+                              </Button>
+                            );
+                          })}
                         </article>
                       );
                     })}

@@ -227,3 +227,87 @@ export function supplyTotal(unitPrice: number, quantity: number) {
   const fee = Math.ceil(goods * DELIVERY_FEE_RATE);
   return { goods, fee, total: goods + fee };
 }
+
+export interface StallIncomeReceipt {
+  amount: number;
+  claimedAt: string | null;
+}
+
+export interface StallIncome {
+  hasStall: boolean;
+  enrolled: boolean;
+  isOpen: boolean;
+  /** Unclaimed income that can be paid into the wallet now. */
+  claimable: number;
+  todayEarned: number;
+  todayPaid: number;
+  ratePerHour: number;
+  dailyCap: number;
+  lastReceipt: StallIncomeReceipt | null;
+}
+
+export interface StallIncomeClaim {
+  requestId: string;
+  amount: number;
+  cash: number;
+  duplicate: boolean;
+}
+
+interface RawReceipt {
+  amount?: unknown;
+  claimedAt?: unknown;
+}
+
+function parseReceipt(value: unknown): StallIncomeReceipt | null {
+  if (!value || typeof value !== "object") return null;
+  const receipt = value as RawReceipt;
+  return {
+    amount: Number(receipt.amount ?? 0),
+    claimedAt: typeof receipt.claimedAt === "string" ? receipt.claimedAt : null,
+  };
+}
+
+interface RawIncome {
+  hasStall?: unknown;
+  enrolled?: unknown;
+  isOpen?: unknown;
+  claimable?: unknown;
+  todayEarned?: unknown;
+  todayPaid?: unknown;
+  ratePerHour?: unknown;
+  dailyCap?: unknown;
+  lastReceipt?: unknown;
+}
+
+interface RawClaim {
+  requestId?: unknown;
+  amount?: unknown;
+  cash?: unknown;
+  duplicate?: unknown;
+}
+
+export async function getMyStallIncome(): Promise<StallIncome> {
+  const raw = (await callRpc("get_stall_income", {})) as RawIncome;
+  return {
+    hasStall: raw.hasStall === true,
+    enrolled: raw.enrolled === true,
+    isOpen: raw.isOpen === true,
+    claimable: Number(raw.claimable ?? 0),
+    todayEarned: Number(raw.todayEarned ?? 0),
+    todayPaid: Number(raw.todayPaid ?? 0),
+    ratePerHour: Number(raw.ratePerHour ?? 0),
+    dailyCap: Number(raw.dailyCap ?? 0),
+    lastReceipt: parseReceipt(raw.lastReceipt),
+  };
+}
+
+/** Pays the unclaimed stall income into the wallet. Reusing the request ID never pays twice. */
+export async function claimStallIncome(requestId: string): Promise<StallIncomeClaim> {
+  const raw = (await callRpc("claim_stall_income", { p_request_id: requestId })) as RawClaim;
+  return {
+    requestId: String(raw.requestId ?? requestId),
+    amount: Number(raw.amount ?? 0),
+    cash: Number(raw.cash ?? 0),
+    duplicate: raw.duplicate === true,
+  };
+}
