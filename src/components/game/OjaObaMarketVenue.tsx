@@ -148,6 +148,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
               <PopulationVenueActors
                 slug="oja-oba"
                 kind="ojaObaMarket"
+                groceryLocationId={locationId}
                 fixtures={ojaObaPopulationFixtures}
                 initialPortal={populationPortal}
                 entry={OJA_OBA_MARKET.spawn}

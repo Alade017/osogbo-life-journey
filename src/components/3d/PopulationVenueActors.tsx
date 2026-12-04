@@ -1,3 +1,4 @@
+import { purchaseAtOjaObaGroceryStall } from "@/game/npc-population-grocery";
 import { purchaseAtPopulationDiningStation } from "@/game/npc-population-food-execution";
 import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
@@ -25,6 +26,7 @@ import {
 
 type Props = {
   slug: string;
+  groceryLocationId?: string | undefined;
   initialPortal?: PopulationScenePortal | null;
   kind: "market" | "workplace" | "ojaObaMarket" | "food";
   foodAccess?: PopulationFoodShopAccess | null | undefined;
@@ -52,6 +54,7 @@ export function PopulationVenueActors({
   navigation,
   initialPortal,
   foodAccess,
+  groceryLocationId,
 }: Props) {
   const population = useNpcPopulation();
   const runtime = population?.runtime;
@@ -185,6 +188,7 @@ export function PopulationVenueActors({
       playerPosition={playerPosition}
       navigation={navigation}
       foodAccess={foodAccess}
+      groceryLocationId={groceryLocationId}
       stationAvailable={isActive?.(slug) === true && execution.assignment.fixtureId !== reservedFixture && fixtures.some((fixture) => fixture.id === execution.assignment.fixtureId)}
       onPosition={checkpoint}
       onArrive={(position) =>
@@ -211,10 +215,12 @@ export function VenueActor({
   onPosition,
   stationAvailable = true,
   foodAccess,
+  groceryLocationId,
 }: {
   agent: PopulationAgent;
   execution: PopulationVenueExecution;
   stationAvailable?: boolean;
+  groceryLocationId?: string | undefined;
   foodAccess?: PopulationFoodShopAccess | null | undefined;
   entry: WalkPoint;
   playerPosition: Props["playerPosition"];
@@ -250,6 +256,13 @@ export function VenueActor({
           if (execution.activity === "eat" && foodAccess && population?.foodCatalogue)
             return purchaseAtPopulationDiningStation(current, execution, foodAccess,
               population.foodCatalogue, position, available, observedMinute);
+          if (execution.activity === "shop" && groceryLocationId && population?.foodCatalogue) {
+            const purchased = purchaseAtOjaObaGroceryStall(current, execution, groceryLocationId,
+              population.foodCatalogue, position, available, observedMinute);
+            return observePopulationVenueActivity(purchased, execution, {
+              session, minute: observedMinute, position, stationAvailable: available,
+            });
+          }
           return observePopulationVenueActivity(current, execution, {
             session, minute: observedMinute, position, stationAvailable: available,
           });

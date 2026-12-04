@@ -1,3 +1,4 @@
+import { ojaObaStalls } from "./oja-oba-market";
 import type { GameTime } from "@/lib/game-time";
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationDestination } from "./npc-population-movement";
@@ -63,7 +64,11 @@ export function planPopulationVenueExecution(args: {
     return null;
   const task = venueNpcTask(agent.identity, agent.effectiveDecision, args.sceneKind);
   if (!task) return null;
-  const assignment = assignVenueNpcTask({ ...args, npc: agent.identity, task });
+  const fixtures = args.sceneKind === "ojaObaMarket" && agent.effectiveDecision.activity === "shop"
+    ? args.fixtures.filter((fixture) => ojaObaStalls.some((stall) => stall.id === fixture.id &&
+        (stall.sector === "produce" || stall.sector === "staples")))
+    : args.fixtures;
+  const assignment = assignVenueNpcTask({ ...args, fixtures, npc: agent.identity, task });
   return assignment
     ? { scene, activity: agent.effectiveDecision.activity, assignment, startedAt: null }
     : null;
