@@ -1,0 +1,89 @@
+import { FUEL_AND_GO, fuelRoute, martFixtures } from "./fuel-and-go-lot";
+import { foodVenueNavigation } from "./food-venue-navigation";
+import { BUKA_VENUE_DESIGN } from "@/lib/location-venue-designs";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
+import type { PopulationFoodFacility } from "./npc-population-food";
+import type { PopulationFoodCatalogueRow, PopulationFoodShopAccess } from "./npc-population-food-catalogue";
+import type { WalkPoint } from "./grid-walk-path";
+
+export type FoodAccessLeg = Readonly<{
+  kind: "walk" | "door";
+  route: readonly WalkPoint[];
+  target: WalkPoint;
+}>;
+const reached = (a: WalkPoint, b: WalkPoint) =>
+  a.every(Number.isFinite) && b.every(Number.isFinite) && Math.hypot(a[0] - b[0], a[1] - b[1]) <= 0.15;
+
+/** Match the exact existing shop slug. A district-wide food query is not
+ * a storefront binding; an unregistered zone must remain unavailable.
+ */
+export function explicitFoodShopAccess(
+  facility: PopulationFoodFacility,
+  locationId: string,
+  shopSlug: string | null | undefined,
+  rows: readonly PopulationFoodCatalogueRow[],
+): PopulationFoodShopAccess | null {
+  if (!locationId || !shopSlug?.trim()) return null;
+  const shopIds = [...new Set(rows.filter((row) =>
+    row.shop?.location_id === locationId && row.shop.slug === shopSlug,
+  ).map((row) => row.shop!.id))];
+  return shopIds.length === 1 ? { facility, locationId, shopIds } : null;
+}
+
+export function bukaPopulationAccess(
+  facility: PopulationFoodFacility,
+  locationId: string,
+  rows: readonly PopulationFoodCatalogueRow[],
+) {
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) => item.id === facility.zoneId &&
+    item.landmarkId === facility.id && item.foodOnly && item.venueInterior === "buka");
+  if (!zone) return null;
+  const navigation = foodVenueNavigation("buka", BUKA_VENUE_DESIGN.fixtures);
+  const entry: WalkPoint = [navigation.spawn[0], navigation.spawn[2]];
+  const dining = BUKA_VENUE_DESIGN.fixtures.filter((item) => item.kind === "table" || item.kind === "seat");
+  return {
+    zoneId: zone.id, exteriorAccess: zone.accessPoint, entry, navigation, dining,
+    shopAccess: explicitFoodShopAccess(facility, locationId, zone.shopSlug, rows),
+  };
+}
+
+/** Plan each real leg separately. The doorway is the same authored crossing
+ * used by the player. The renderer must open the door and confirm each arrival;
+ * this function never places an actor or asserts that the door opened.
+ */
+export function planFuelMartPopulationAccess(from: WalkPoint): readonly FoodAccessLeg[] | null {
+  const checkout = martFixtures.find((item) => item.id === "checkout");
+  const snacks = martFixtures.find((item) => item.id === "snacks");
+  if (!checkout || !snacks) return null;
+  const outside = fuelRoute(from, FUEL_AND_GO.porch, false);
+  const browse = fuelRoute(FUEL_AND_GO.shop, snacks.approach, true);
+  const pay = fuelRoute(snacks.approach, checkout.approach, true);
+  if (!outside?.length || !browse?.length || !pay?.length) return null;
+  return [
+    { kind: "walk", route: outside, target: FUEL_AND_GO.porch },
+    { kind: "door", route: [FUEL_AND_GO.shop], target: FUEL_AND_GO.shop },
+    { kind: "walk", route: browse, target: snacks.approach },
+    { kind: "walk", route: pay, target: checkout.approach },
+  ];
+}
+
+export function advanceFoodAccessLeg(
+  legs: readonly FoodAccessLeg[],
+  index: number,
+  position: WalkPoint,
+  doorOpen: boolean,
+): number {
+  const leg = legs[index];
+  if (!leg || (leg.kind === "door" && !doorOpen) || !reached(position, leg.target)) return index;
+  return index + 1;
+}
+
+export function fuelMartPopulationShopAccess(
+  facility: PopulationFoodFacility,
+  locationId: string,
+  rows: readonly PopulationFoodCatalogueRow[],
+): PopulationFoodShopAccess | null {
+  if (facility.destination.kind !== "venue" || facility.destination.locationSlug !== "fuel-and-go" ||
+      !facility.purposes.includes("ready-to-eat")) return null;
+  return explicitFoodShopAccess(facility, locationId, FUEL_AND_GO.shopSlug, rows);
+}
