@@ -168,7 +168,7 @@ function advanceShopper(shopper: MallShopper, occupied: readonly WalkPoint[], el
   const walker = shopper.walker;
   if (elapsed <= 0) return { ...walker, moving: false };
   const proposed = stepWalker(walker, elapsed);
-  if (walker.dwellLeft > 0 || walker.done || distance(walker.pos, proposed.pos) === 0) return proposed;
+  if (walker.dwellLeft > 0 || walker.done || (walker.next === proposed.next && distance(walker.pos, proposed.pos) === 0)) return proposed;
   const followsClearSegments = (candidate: MallWalker) => {
     let from = walker.pos;
     for (let index = walker.next; index < candidate.next; index++) {
@@ -298,7 +298,7 @@ export function assignWaitingCheckouts(shoppers: readonly MallShopper[], visitor
       const exit = findMallPath(checkout, MALL_ENTRANCE);
       if (!approach?.length || !exit?.length) continue;
       reserved.push(checkout);
-      result[index] = { ...shopper, awaitingCheckout: false, queueSlot: undefined, checkoutWait: 0, routeStall: 0,
+      result[index] = { ...shopper, awaitingCheckout: false, queueSlot: undefined, checkoutWait: 0, routeStall: 0, routeRecoveryFailures: 0,
         walker: createWalker(shopper.walker.pos, [...approach, ...exit], {
           speed: shopper.walker.speed, dwellAt: new Map([[approach.length - 1, MALL_PAY_SECONDS]]),
         }) };
@@ -311,7 +311,7 @@ export function assignWaitingCheckouts(shoppers: readonly MallShopper[], visitor
       const path = findMallPath(shopper.walker.pos, slot);
       if (!path?.length) continue;
       queueReserved.push(slot);
-      result[index] = { ...shopper, queueSlot: slot, routeStall: 0,
+      result[index] = { ...shopper, queueSlot: slot, routeStall: 0, routeRecoveryFailures: 0,
         walker: createWalker(shopper.walker.pos, path, { speed: shopper.walker.speed }) };
       break;
     }

@@ -95,7 +95,8 @@ export function useMapTravelController<T extends { id: string }>({
     }
   }
   async function confirm(destinationId: string, mode: TravelMode) {
-    if (inFlight.current || confirmed.current || state.landmark?.id !== destinationId) return;
+    // Landmark identifiers are not server location identifiers.
+    if (inFlight.current || confirmed.current || !state.landmark || !destinationId) return;
     if (!character?.id || !character.user_id) {
       dispatch({
         type: "fail",
@@ -111,7 +112,8 @@ export function useMapTravelController<T extends { id: string }>({
     try {
       let departing = false;
       try {
-        departing = await hasConfirmedHomeDeparture(queryClient, character);
+        if (character.inside_home_property_id)
+          departing = await hasConfirmedHomeDeparture(queryClient, character);
       } catch {
         if (current())
           dispatch({

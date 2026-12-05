@@ -28,9 +28,14 @@ export function WorldCanvas({
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   // Keep explicit lower DPR settings, but cap expensive canvases on constrained devices.
   const requested = props.dpr;
-  const dpr = Array.isArray(requested)
-    ? [Math.min(requested[0], quality.maxDpr), Math.min(requested[1], quality.maxDpr)] as [number, number]
-    : typeof requested === "number" ? Math.min(requested, quality.maxDpr) : [1, quality.maxDpr] as [number, number];
+  const minDpr = Array.isArray(requested) ? requested[0] : 1;
+  const maxDpr = Array.isArray(requested) ? requested[1] : quality.maxDpr;
+  const dpr = useMemo<CanvasProps["dpr"]>(
+    () => typeof requested === "number"
+      ? Math.min(requested, quality.maxDpr)
+      : [Math.min(minDpr, maxDpr, quality.maxDpr), Math.min(maxDpr, quality.maxDpr)],
+    [typeof requested === "number" ? requested : null, minDpr, maxDpr, quality.maxDpr],
+  );
   if (!registry || !persistent) {
     const { onSceneError: _onSceneError, ...canvasProps } = props;
     return <Canvas {...canvasProps} dpr={dpr} />;
