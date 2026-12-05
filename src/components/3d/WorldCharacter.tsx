@@ -122,7 +122,7 @@ export function WorldCharacter({
     invalidate();
   }, [lookX, lookY, lookZ, invalidate]);
   useEffect(() => {
-    if (reduced && walkingRef.current) {
+    if ((reduced || taskPose || animation === "sleep") && walkingRef.current) {
       walkingRef.current = false;
       setWalking(false);
     }
@@ -153,7 +153,10 @@ export function WorldCharacter({
       } else rootGroup.rotation.y = yaw;
     }
     let travelled = 0;
-    if (rootGroup && rootGroup.position.distanceToSquared(goalPosition) > 0.000001) {
+    const settledPose = !!taskPose || animation === "sleep";
+    if (rootGroup && (reduced || settledPose)) {
+      rootGroup.position.copy(goalPosition);
+    } else if (rootGroup && rootGroup.position.distanceToSquared(goalPosition) > 0.000001) {
       const here = rootGroup.position;
       const currentCoords = movementBuffers.current;
       currentCoords[0] = here.x;
@@ -177,10 +180,10 @@ export function WorldCharacter({
       rootGroup.position.set(nx, ny, nz);
       invalidate();
     }
-    const travelling = !reduced && travelled > 0;
+    const travelling = !reduced && !settledPose && travelled > 0.000001;
     cadence.current = travelling
       ? walkingCadence(travelled, delta, h)
-      : animation === "walk"
+      : animation === "walk" && !settledPose && !reduced
         ? 1
         : 0;
     if (walkingRef.current !== travelling) {
@@ -224,7 +227,7 @@ export function WorldCharacter({
       invalidate();
     }
   });
-  const moving = walking && !reduced && !taskPose;
+  const moving = walking && !reduced && !taskPose && animation !== "sleep";
   const motion = motionFor(reduced && animation === "walk" ? "idle" : animation, moving, taskPose);
   const wornAccessory = equipment.find((item) => item.slot === "accessory") as
     { item?: { slug?: string } | null } | undefined;
