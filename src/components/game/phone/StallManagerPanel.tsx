@@ -3,9 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatNaira, q } from "@/lib/game";
 import {
-  claimStallIncome,
   dismissStallSalesman,
-  getMyStallIncome,
   getMyStallOverview,
   hireStallSalesman,
   stallSupplyErrorMessage,
@@ -14,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 
 const overviewKey = ["stallOverview"] as const;
-const incomeKey = ["stallIncome"] as const;
 
 // Number inputs are kept as typed digits so a cleared field stays empty instead of becoming 0.
 const digitsOnly = (value: string) => value.replace(/\D/g, "").replace(/^0+/, "");
@@ -90,7 +87,6 @@ export function StallManagerPanel() {
         <h3>{stall.name}</h3>
         <p>{statusLine}</p>
         <p>Closes at midnight and reopens at 07:00 Lagos time.</p>
-        <StallIncomeCard />
         <p>
           Takings {formatNaira(stall.takingsMinor)} · Today {stall.salesToday.units} sold for{" "}
           {formatNaira(stall.salesToday.amountMinor)}
@@ -187,76 +183,6 @@ export function StallManagerPanel() {
           </form>
         )}
       </div>
-    </section>
-  );
-}
-
-/** Passive income from keeping the stall open. Claims pay straight into the wallet. */
-function StallIncomeCard() {
-  const client = useQueryClient();
-  const income = useQuery({
-    queryKey: incomeKey,
-    queryFn: getMyStallIncome,
-    refetchInterval: 30_000,
-    retry: false,
-  });
-  const claim = useMutation({
-    // A fresh ID per click; a retried call with the same ID is answered from the stored receipt.
-    mutationFn: () => claimStallIncome(crypto.randomUUID()),
-    onSuccess: async (result) => {
-      toast.success(
-        result.duplicate
-          ? "That income was already paid into your wallet."
-          : `${formatNaira(result.amount)} paid into your wallet.`,
-      );
-      await Promise.all([
-        client.invalidateQueries({ queryKey: incomeKey }),
-        client.invalidateQueries({ queryKey: q.wallet().queryKey }),
-      ]);
-    },
-    onError: (error: Error) => toast.error(stallSupplyErrorMessage(error)),
-  });
-
-  if (income.isPending) return <p role="status">Loading stall income…</p>;
-  if (income.isError)
-    return (
-      <div role="alert" className="space-y-2">
-        <p>Stall income could not load.</p>
-        <Button size="sm" variant="outline" onClick={() => void income.refetch()}>
-          Retry income
-        </Button>
-      </div>
-    );
-
-  const data = income.data;
-  const canClaim = data.claimable > 0 && !claim.isPending;
-
-  return (
-    <section aria-label="Stall income" className="space-y-2 rounded-lg border p-3">
-      <div>
-        <strong className="text-sm">Stall income</strong>
-        <p className="text-xs text-muted-foreground">
-          Earns {formatNaira(data.ratePerHour)} an hour while your stall is open, up to{" "}
-          {formatNaira(data.dailyCap)} a day. Income is paid into your wallet when you claim it.
-        </p>
-      </div>
-      <p className="text-sm">
-        Ready to claim <strong>{formatNaira(data.claimable)}</strong>
-      </p>
-      <p className="text-xs text-muted-foreground">
-        Today {formatNaira(data.todayEarned)} earned · {formatNaira(data.todayPaid)} already paid
-        {data.isOpen ? "" : " · Your stall is closed, so no income is building up"}
-      </p>
-      {data.lastReceipt && (
-        <p className="text-xs text-muted-foreground">
-          Last claim: {formatNaira(data.lastReceipt.amount)}
-          {data.lastReceipt.claimedAt &&
-            ` on ${new Date(data.lastReceipt.claimedAt).toLocaleString("en-NG")}`}
-        </p>
-      )}
-      <Button size="sm" disabled={!canClaim} onClick={() => claim.mutate()}>
-        {claim.isPending ? "Claiming…" : "Claim income"}
-      </Button>
     </section>
   );
 }

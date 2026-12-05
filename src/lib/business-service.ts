@@ -66,6 +66,7 @@ const ownedCompany = z.object({
   visitSalesPending: money,
   stock: z.record(z.string(), money),
   autoRestock: z.boolean(),
+  takings: money,
   recentSettlements: z.array(settlement),
 });
 const product = z.object({
@@ -121,7 +122,8 @@ export type BusinessCommand =
   | { kind: "visit"; id: string; serviceId: string; requestId: string }
   | { kind: "cancelFixed"; id: string; requestId: string }
   | { kind: "restock"; id: string; serviceId: string; units: number; requestId: string }
-  | { kind: "autoRestock"; id: string; enabled: boolean };
+  | { kind: "autoRestock"; id: string; enabled: boolean }
+  | { kind: "withdraw"; id: string; requestId: string };
 
 export async function getBusinessOverview() {
   const { data, error } = await supabase.rpc("get_business_and_investment_market");
@@ -198,6 +200,11 @@ export async function executeBusinessCommand(command: BusinessCommand) {
         return supabase.rpc("set_company_auto_restock", {
           p_company_id: command.id,
           p_enabled: command.enabled,
+        });
+      case "withdraw":
+        return supabase.rpc("withdraw_company_takings", {
+          p_company_id: command.id,
+          p_request_id: command.requestId,
         });
     }
   })();

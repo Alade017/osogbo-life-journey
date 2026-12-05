@@ -6672,6 +6672,10 @@ export type Database = {
         Args: { p_company_id: string; p_enabled: boolean };
         Returns: Json;
       };
+      withdraw_company_takings: {
+        Args: { p_company_id: string; p_request_id: string };
+        Returns: Json;
+      };
       claim_stall_income: { Args: { p_request_id: string }; Returns: Json };
       clear_social_profile_cover_as_user: {
         Args: { p_character_id: string; p_user_id: string };

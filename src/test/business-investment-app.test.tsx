@@ -121,6 +121,7 @@ describe("business and investment interface", () => {
           visitSalesPending: 500,
           stock: { provisions: 0 },
           autoRestock: false,
+          takings: 0,
           recentSettlements: [
             {
               settledAt: "2026-12-04T07:00:00+00:00",
@@ -143,7 +144,7 @@ describe("business and investment interface", () => {
     );
     expect(screen.queryByText(/Virtual in-game Naira/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Earnings" }));
-    expect(await screen.findByText("Your net ₦6000")).toBeInTheDocument();
+    expect(await screen.findByText("Added to takings ₦6000")).toBeInTheDocument();
     expect(screen.getByText(/incl. ₦500 from visits/)).toBeInTheDocument();
     expect(screen.getByText("Stock bought ₦1200")).toBeInTheDocument();
   });
@@ -179,6 +180,7 @@ describe("business and investment interface", () => {
           visitSalesPending: 0,
           stock: { provisions: 0 },
           autoRestock: true,
+          takings: 4200,
           recentSettlements: [],
         },
       ],
