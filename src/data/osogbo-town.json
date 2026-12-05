@@ -1504,42 +1504,7 @@
         "z": 5
       },
       "buildingType": "market",
-      "actions": [
-        {
-          "id": "mall-bulk-shopping",
-          "label": "Shop bulk offers",
-          "description": "Buy larger packs at server-set wholesale prices.",
-          "time_cost_minutes": 20,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 8,
-            "end": 21
-          },
-          "verify": true
-        },
-        {
-          "id": "mall-career-board",
-          "label": "Check supermarket careers",
-          "description": "Browse stock, retail and customer service career opportunities.",
-          "time_cost_minutes": 8,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 8,
-            "end": 20
-          },
-          "verify": true
-        }
-      ]
+      "actions": []
     },
     {
       "id": "sports-ground",
@@ -2199,38 +2164,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "shrine-garden-park",
-      "label": "Shrine Garden Park",
-      "category": "services",
-      "districtId": "riverside",
-      "locationSlug": "shrine-garden-park",
-      "x": 1733,
-      "y": 72,
-      "verify": false,
-      "grid": {
-        "x": 17,
-        "z": 1
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
-      "id": "osun-festival-grounds",
-      "label": "Osun Festival Grounds",
-      "category": "sport",
-      "districtId": "riverside",
-      "locationSlug": "osun-festival-grounds",
-      "x": 1948,
-      "y": 72,
-      "verify": false,
-      "grid": {
-        "x": 19,
-        "z": 1
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
       "id": "central-church",
       "label": "Community Event Centre",
       "category": "services",
@@ -2274,22 +2207,6 @@
       "grid": {
         "x": 4,
         "z": 10
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
-      "id": "okada-stand",
-      "label": "Okada Stand",
-      "category": "transport",
-      "districtId": "isale-aro",
-      "locationSlug": "okada-stand",
-      "x": 660,
-      "y": 806,
-      "verify": false,
-      "grid": {
-        "x": 7,
-        "z": 11
       },
       "actions": [],
       "mapObjectType": "landmark"

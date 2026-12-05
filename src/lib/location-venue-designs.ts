@@ -1,3 +1,5 @@
+import { osunMallLocation } from "@/lib/osun-mall-location";
+import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -473,65 +475,15 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "osun-mall": {
-    retailInterior: true,
-    sceneBounds: { width: 16, depth: 14 },
-    name: "Osun Mall shopping gallery",
-    description:
-      "A shopping gallery opening into supermarket aisles, with a clear central walkway and checkout area. Display packs are scenery; the shop catalogue confirms actual offers.",
+  [osunMallLocation.slug]: {
+    name: "Osun Mall",
+    description: osunMallLocation.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
-    fixtures: [
-      fixture(
-        "mall-display",
-        "Featured display",
-        "Inspect the gallery display. Products and prices are confirmed in the existing shop catalogue.",
-        "display",
-        -4.6,
-        0,
-      ),
-      fixture(
-        "mall-shelves",
-        "Shop shelves",
-        "Supermarket shelving with a clear aisle in front. Display packs do not represent stock quantities.",
-        "shelf",
-        4,
-        -4.5,
-      ),
-      fixture(
-        "mall-essentials",
-        "Essentials aisle",
-        "Everyday-goods display shelving. Browse the catalogue to check current availability.",
-        "shelf",
-        4,
-        -1.3,
-      ),
-      fixture(
-        "mall-gallery-shop",
-        "Gallery shop display",
-        "A separate shopfront display beside the public gallery. It does not create another purchasable shop.",
-        "display",
-        -4.6,
-        -4.5,
-      ),
-      fixture(
-        "mall-seats",
-        "Gallery seats",
-        "Seating beside the entrance, outside the central walkway.",
-        "seat",
-        -4.6,
-        4.5,
-      ),
-      fixture(
-        "mall-checkout",
-        "Checkout counter",
-        "Use Browse shop catalogue for real offers. Purchases and payment stay in the existing server-checked shop flow.",
-        "counter",
-        4,
-        3.3,
-      ),
-    ],
+    fixtures: mallStops.map(({ id, label, level, point: [x, z] }) =>
+      fixture(id, label, MALL_LEVELS[level].name, "display", x, z),
+    ),
   },
   stadium: {
     name: "Osogbo Township Stadium",

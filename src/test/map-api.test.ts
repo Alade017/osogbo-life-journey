@@ -74,27 +74,29 @@ describe("map travel API", () => {
     expect(charges).toBe(1);
   });
 
-  it("does not load or start travel to Sunrise Health Post from a saved link", async () => {
-    const startTravel = vi.fn();
-    const getLandmark = vi.fn();
-    const handlers = createMapApiHandlers({
-      authenticate: async () => playerId,
-      startTravel,
-      getLandmark,
-      logAgeCheck: async () => {},
-    });
-    const retiredId = "sunrise-health-post";
-    const travel = await handlers.postTravel(request(idempotencyKey, retiredId));
-    const detail = await handlers.getLandmark(
-      new Request("http://localhost/api/map/landmarks"),
-      retiredId,
-    );
+  it.each(["sunrise-health-post", "shrine-garden-park", "osun-festival-grounds", "okada-stand"])(
+    "does not load or start travel to the retired %s from a saved link",
+    async (retiredId) => {
+      const startTravel = vi.fn();
+      const getLandmark = vi.fn();
+      const handlers = createMapApiHandlers({
+        authenticate: async () => playerId,
+        startTravel,
+        getLandmark,
+        logAgeCheck: async () => {},
+      });
+      const travel = await handlers.postTravel(request(idempotencyKey, retiredId));
+      const detail = await handlers.getLandmark(
+        new Request("http://localhost/api/map/landmarks"),
+        retiredId,
+      );
 
-    expect(travel.status).toBe(404);
-    expect(detail.status).toBe(404);
-    expect(startTravel).not.toHaveBeenCalled();
-    expect(getLandmark).not.toHaveBeenCalled();
-  });
+      expect(travel.status).toBe(404);
+      expect(detail.status).toBe(404);
+      expect(startTravel).not.toHaveBeenCalled();
+      expect(getLandmark).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns UNKNOWN_LANDMARK for a stale landmark id", async () => {
     const handlers = createMapApiHandlers({

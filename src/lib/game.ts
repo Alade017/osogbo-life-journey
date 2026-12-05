@@ -1,3 +1,4 @@
+import { osunMallLocation, retiredMallPlace, retiredMallShop } from "@/lib/osun-mall-location";
 import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
@@ -297,7 +298,13 @@ export const q = {
       queryKey: ["places"],
       staleTime: 5 * 60_000,
       queryFn: async () =>
-        unwrap(await supabase.from("game_places").select("*").order("sort_order")),
+        unwrap(
+          await supabase
+            .from("game_places")
+            .select("*")
+            .neq("slug", retiredMallPlace)
+            .order("sort_order"),
+        ),
     }),
   billboards: () =>
     queryOptions({
@@ -358,6 +365,7 @@ export const q = {
               .order("sort_order"),
           ) ?? []
         ).map((location) => {
+          if (location.slug === osunMallLocation.slug) return { ...location, ...osunMallLocation };
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
           if (location.slug === OLAIYA_LOCATION.slug)
             return { ...location, name: OLAIYA_LOCATION.name };
@@ -473,7 +481,10 @@ export const q = {
     queryOptions({
       queryKey: ["shops"],
       staleTime: 60_000,
-      queryFn: async () => unwrap(await supabase.from("shops").select("*").eq("is_open", true)),
+      queryFn: async () =>
+        unwrap(
+          await supabase.from("shops").select("*").eq("is_open", true).neq("slug", retiredMallShop),
+        ),
     }),
   shopItems: () =>
     queryOptions({
@@ -483,8 +494,9 @@ export const q = {
         unwrap(
           await supabase
             .from("shop_items")
-            .select("*, item:inventory_items(*), shop:shops(*)")
-            .eq("is_available", true),
+            .select("*, item:inventory_items(*), shop:shops!inner(*)")
+            .eq("is_available", true)
+            .neq("shop.slug", retiredMallShop),
         ),
     }),
   equipment: () =>

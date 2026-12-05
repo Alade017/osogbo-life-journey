@@ -10,11 +10,26 @@ const migration = readFileSync(
 );
 
 describe("phone and market feature contracts", () => {
-  it("adds Osun Mall as a verified supermarket map landmark", () => {
+  it("keeps Osun Mall as a verified landmark without the former supermarket actions", () => {
     const landmark = map.landmarks.find((item) => item.id === "osun-mall");
-    expect(landmark).toMatchObject({ label: "Osun Mall", category: "market", verify: true });
+    expect(landmark).toMatchObject({
+      label: "Osun Mall",
+      category: "market",
+      verify: true,
+      actions: [],
+    });
     expect(map.grid.buildings.some((item) => item.placeId === "osun-mall")).toBe(true);
   });
+
+  it.each(["shrine-garden-park", "osun-festival-grounds", "okada-stand"])(
+    "omits the retired %s pin and building from the city map",
+    (slug) => {
+      expect(map.landmarks.some((item) => item.id === slug || item.locationSlug === slug)).toBe(
+        false,
+      );
+      expect(map.grid.buildings.some((item) => item.placeId === slug)).toBe(false);
+    },
+  );
 
   it("keeps billboard edits and statuses behind authenticated RPCs", () => {
     expect(migration).toContain("update_player_advertisement");

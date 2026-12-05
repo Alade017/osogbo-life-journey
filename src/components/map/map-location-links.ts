@@ -1,7 +1,5 @@
 /** Explicit links connect fictional map markers to stable server location slugs. */
 export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
-  "shrine-garden-park": "shrine-garden-park",
-  "osun-festival-grounds": "osun-festival-grounds",
   "art-craft-gallery": "art-craft-gallery",
   "central-mosque": "central-mosque",
   "central-church": "central-church",
@@ -9,7 +7,6 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "general-hospital": "general-hospital",
   "state-hospital": "state-hospital",
   "fuel-station": "car-dealership",
-  "okada-stand": "okada-stand",
   "hair-salon-tailor": "hair-salon-tailor",
   "post-office-cafe": "post-office-cafe",
   "olaiya-junction": "city-centre",

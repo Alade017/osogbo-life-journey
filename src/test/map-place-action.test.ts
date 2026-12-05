@@ -77,6 +77,30 @@ describe("map place actions", () => {
     expect(perform).not.toHaveBeenCalled();
   });
 
+  it.each(["mall-bulk-shopping", "mall-career-board"])(
+    "rejects the retired %s action even when the database verifier is configured",
+    async (actionId) => {
+      const verifyAccess = vi.fn();
+      const perform = vi.fn();
+      const handler = createMapPlaceActionHandler({
+        authenticate: async () => "player-1",
+        verifyAccess,
+        perform,
+      });
+      const response = await handler(
+        new Request("http://local/api/map/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+          body: JSON.stringify({ landmarkId: "osun-mall", actionId }),
+        }),
+      );
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: { code: "UNKNOWN_ACTION" } });
+      expect(verifyAccess).not.toHaveBeenCalled();
+      expect(perform).not.toHaveBeenCalled();
+    },
+  );
+
   it("rejects stale place action ids without invoking the RPC", async () => {
     const perform = vi.fn();
     const handler = createMapPlaceActionHandler({ authenticate: async () => "player-1", perform });

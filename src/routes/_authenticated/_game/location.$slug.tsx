@@ -1,3 +1,4 @@
+import { isRetiredLocation } from "@/lib/retired-locations";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -76,7 +77,9 @@ function LocationPage() {
     ...q.playerSkills(),
     enabled: !!character && hasSkillRequirements,
   });
-  const savedLocation = locations?.find((l) => l.slug === slug);
+  const savedLocation = isRetiredLocation(slug)
+    ? undefined
+    : locations?.find((l) => l.slug === slug);
   const loc = useMemo(
     () =>
       savedLocation && slug === specialistHospital.slug

@@ -2,7 +2,6 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { memo, useRef } from "react";
 import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { MallGroceryShelves } from "./MallGroceryShelves";
 import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   MALL_COMPLEX,
@@ -587,49 +586,12 @@ function DisplayMonitor({
   );
 }
 
-function SupermarketFront({
-  y,
-  active,
-  onVisit,
-}: {
-  y: number;
-  active: boolean;
-  onVisit: (id: MallStop) => void;
-}) {
-  const { groceryCheckout, groceryDisplays } = mallShopFixtures;
-  return (
-    <>
-      <FloorFinish x={-13.4} y={y} z={0.15} width={9.6} depth={22.3} color="#ece0c8" />
-      <Box at={[-14.1, y + 1.68, -11.67]} size={[8.4, 3.15, 0.22]} color="#a58a68" />
-      {groceryDisplays.map((fixture, i) => (
-        <group key={fixture.x} position={[fixture.x, y, fixture.z]}>
-          <MallGroceryShelves width={fixture.width} length={fixture.depth} assortment={i} />
-        </group>
-      ))}
-      <Counter fixture={groceryCheckout} y={y} />
-      <DisplayMonitor at={[-16.45, y + 1.04, 2.95]} width={0.55} screen="#82a6a0" />
-      <Box at={[-15.1, y + 1.105, 3.04]} size={[1.36, 0.055, 0.61]} color="#363b3b" />
-      <MallSign label="SUPERMARKET" x={-14.25} z={-1.7} y={y} />
-      {active && (
-        <mesh
-          position={[-13.8, y + 1.23, -1.9]}
-          onClick={(event) => pick(event, () => onVisit("supermarket"))}
-        >
-          <boxGeometry args={[5.3, 2.43, 0.25]} />
-          <meshBasicMaterial visible={false} />
-        </mesh>
-      )}
-    </>
-  );
-}
-
-function RetailFloor({ active, onVisit }: { active: boolean; onVisit: (id: MallStop) => void }) {
+function RetailFloor() {
   const y = MALL_LEVELS[1].y;
   const [backCounter, carStage, sideCounter, laptopIsland, displayCase] =
     mallShopFixtures.electronics;
   return (
     <>
-      <SupermarketFront y={y} active={active} onVisit={onVisit} />
       <FloorFinish x={14.55} y={y} z={1.35} width={7.2} depth={22.9} color="#e0d3ba" />
       <Counter fixture={mallShopFixtures.directory} y={y} />
       <DisplayMonitor at={[-0.82, y + 1.04, 4.95]} width={0.62} screen="#6f9a9d" />
@@ -877,9 +839,7 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
           />
         ))}
       <Parking onVisit={onVisit} active={level === 0 && transitionLevel === null} />
-      {shown >= 1 && (
-        <RetailFloor active={level === 1 && transitionLevel === null} onVisit={onVisit} />
-      )}
+      {shown >= 1 && <RetailFloor />}
       {shown >= 2 &&
         mallShopFixtures.mezzanine.map(({ x, z, width, depth }) => (
           <group key={x} position={[x, MALL_LEVELS[2].y, z]}>

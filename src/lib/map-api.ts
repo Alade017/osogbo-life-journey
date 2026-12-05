@@ -1,3 +1,4 @@
+import { isRetiredMallAction, osunMallLocation } from "@/lib/osun-mall-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
@@ -174,8 +175,13 @@ export async function requestMapLandmark(
     !Array.isArray(result.jobs)
   )
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
+  const actions = result.actions.filter((action) => !isRetiredMallAction(landmarkId, action.id));
   return {
     ...result,
+    actions,
+    ...(landmarkId === osunMallLocation.slug && {
+      landmark: { ...result.landmark, description: osunMallLocation.description },
+    }),
     ...(landmarkId === veterinaryClinic.slug && {
       landmark: {
         ...result.landmark,
@@ -185,7 +191,7 @@ export async function requestMapLandmark(
     }),
     schedule: parseMapSchedule(
       result.schedule,
-      result.actions.map((a) => a.id),
+      actions.map((a) => a.id),
     ),
   };
 }
