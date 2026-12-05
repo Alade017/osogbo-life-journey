@@ -10,6 +10,14 @@ export function populationNpcMotion(moving: boolean, activity: string): PoseMoti
     case "socializing":
     case "talk":
       return "Talk";
+    case "wash":
+    case "wash_hands":
+    case "shower":
+    case "showering":
+      return "Wash";
+    case "toilet":
+    case "using_toilet":
+      return "Sit";
     case "sleeping":
     case "sleep":
       return "Sleep";
