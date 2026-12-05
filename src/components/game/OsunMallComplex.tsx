@@ -71,21 +71,23 @@ export function OsunMallComplex({
     [],
   );
   const markFailed = useCallback(() => {
-    request.current++;
+    // Preserve the active escalator ticket so its rollback and finally block run.
+    if (!riding.current) request.current++;
     cancel();
     setFailed(true);
   }, [cancel]);
 
   const walkTo = useCallback(
     async (destination: WalkPoint, stopId?: MallStop) => {
-      if (riding.current) return;
+      if (riding.current || failed) return;
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const path = routeInMallComplex(level, [x, z], destination);
       if (!path) {
         setStatus("Choose an open walkway or an escalator.");
         return;
       }
-      const ticket = ++request.current;
       setStatus("");
       if (
         !(await walk(path.map((point) => worldPoint(level, point)))) ||
@@ -97,7 +99,7 @@ export function OsunMallComplex({
       else if (stopId === "pickup") onPickup();
       else setStatus(mallStopById[stopId].label);
     },
-    [level, onPickup, onSupermarket, positionRef, walk],
+    [level, onPickup, onSupermarket, positionRef, walk, cancel, failed],
   );
 
   const onWalk = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -111,7 +113,9 @@ export function OsunMallComplex({
 
   const onRide = useCallback(
     async (flight: MallEscalator) => {
-      if (riding.current || (flight.from !== level && flight.to !== level)) return;
+      if (riding.current || failed || (flight.from !== level && flight.to !== level)) return;
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const landing = mallEscalatorLanding(flight, level);
       const approach = routeInMallComplex(level, [x, z], landing);
@@ -119,7 +123,6 @@ export function OsunMallComplex({
         setStatus("The escalator landing is out of reach.");
         return;
       }
-      const ticket = ++request.current;
       const upward = level === flight.from;
       const next = upward ? flight.to : flight.from;
       riding.current = true;
@@ -153,7 +156,7 @@ export function OsunMallComplex({
         }
       }
     },
-    [level, place, positionRef, walk],
+    [level, place, positionRef, walk, cancel, failed],
   );
 
   const up = mallEscalatorBetween(level, 1);

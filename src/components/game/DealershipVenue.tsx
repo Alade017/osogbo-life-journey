@@ -51,6 +51,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const [inside, setInside] = useState(false);
   const [upstairs, setUpstairs] = useState(false);
   const [climbing, setClimbing] = useState(false);
+  const climbLock = useRef(false);
   const crossing = useRef(false);
   const [transitioning, setTransitioning] = useState(false);
   const [message, setMessage] = useState("Walk to the entrance to enter.");
@@ -87,6 +88,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     cancel();
     crossing.current = false;
     setTransitioning(false);
+    climbLock.current = false;
     setClimbing(false);
     setSceneFailed(true);
     setStation(null);
@@ -142,7 +144,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
           resolve(false);
           return;
         }
-        const t = Math.min(1, (now - started) / duration);
+        const t = Math.max(0, Math.min(1, (now - started) / duration));
         // The height rides in the walker's y value, so one state update per frame moves the avatar.
         const rise = heightFrom + (heightTo - heightFrom) * t;
         walker.place([from[0], GROUND_Y + rise, from[1] + (to[1] - from[1]) * t]);
@@ -154,12 +156,13 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   }
   /** Walks to the foot of the stairs and climbs (or descends) them, then switches floor. */
   async function climbStairs(up: boolean) {
-    if (!inside || !character || sceneFailed || climbing || up === upstairs || crossing.current)
+    if (!inside || !character || sceneFailed || climbLock.current || up === upstairs || crossing.current)
       return;
     const ticket = ++request.current;
     cancel();
     setStation(null);
     setInspection(false);
+    climbLock.current = true;
     setClimbing(true);
     try {
       if (up) {
@@ -177,11 +180,14 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         setMessage("Ground floor.");
       }
     } finally {
-      if (ticket === request.current) setClimbing(false);
+      if (ticket === request.current) {
+        climbLock.current = false;
+        setClimbing(false);
+      }
     }
   }
   async function crossDoor(entering: boolean) {
-    if (crossing.current || climbing || !character || sceneFailed || entering === inside) return;
+    if (crossing.current || climbLock.current || !character || sceneFailed || entering === inside) return;
     const ticket = ++request.current;
     crossing.current = true;
     setTransitioning(true);
@@ -231,8 +237,13 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     if (!sceneFailed) return;
     request.current++;
     cancel();
+    const height = walker.positionRef.current[1];
+    if (inside && Math.abs(height - (GROUND_Y + (upstairs ? stairHeight : 0))) > 0.01) {
+      const landing = upstairs ? stairTop : stairBottom;
+      walker.place([landing[0], GROUND_Y + (upstairs ? stairHeight : 0), landing[1]]);
+    }
     if (
-      !(inside
+      !upstairs && !(inside
         ? navigation.canWalk(current())
         : !!showroomExteriorRoute(current(), layout.exteriorDoor, layout))
     )
@@ -249,7 +260,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     void crossDoor(true);
   }
   function exit() {
-    if (climbing || crossing.current) return;
+    if (climbLock.current || crossing.current) return;
     if (upstairs) {
       setMessage("Go back down the stairs before leaving.");
       return;
@@ -257,7 +268,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     void crossDoor(false);
   }
   function go(point: WalkPoint) {
-    if (crossing.current || climbing) return;
+    if (crossing.current || climbLock.current) return;
     if (upstairs) {
       setMessage("Use the stairs to go back down to the ground floor.");
       return;
@@ -284,7 +295,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   }
   function approach(index: number) {
     const model = models[index];
-    if (crossing.current || climbing || upstairs || !inside || !model) return;
+    if (crossing.current || climbLock.current || upstairs || !inside || !model) return;
     walk(navigation.approach(current(), index), () => {
       setStation(index);
       setMessage("Vehicle display reached.");
