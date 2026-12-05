@@ -70,6 +70,42 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("walks into PrimeRide, visits both floors, and returns to the forecourt", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], { id: "test", name: "Visitor", gender: "male" });
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene slug="car-dealership" locationName="PrimeRide" immersive />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Walk to entrance" }));
+      expect(await screen.findByText("Tap the floor to walk or approach a vehicle.")).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Service bays" }));
+      expect(
+        await screen.findByText("Two service bays for inspection and handover."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "First floor" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Finance suites" }));
+      expect(await screen.findByText("Consultation desks and a meeting suite.")).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Ground floor" }));
+      expect(await screen.findByRole("button", { name: "First floor" })).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Walk to exit" }));
+      expect(await screen.findByText("You are outside the dealership.")).toBeVisible();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

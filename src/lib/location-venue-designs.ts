@@ -871,9 +871,9 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
   "car-dealership": {
-    name: "PrimeRide showroom",
+    name: "PrimeRide",
     description:
-      "A fictional car dealership with standard and exotic vehicles. It is not a real business.",
+      "A vehicle showroom with sales desks, service bays, finance suites and a parts mezzanine.",
     floorColor: "#3a414d",
     wallColor: "#dce1e8",
     accentColor: "#f2b21c",
