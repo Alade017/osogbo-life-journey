@@ -55,7 +55,11 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -71,14 +75,15 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   );
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = fishMarketRoute([x, z], destination, inside);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     const arrived = await walker.walk(route.map(worldPoint));
@@ -86,11 +91,13 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
     if (!inside && !openRef.current) {
       setStatus("Trading resumes at 7:00 AM.");
       return;
     }
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? FISH_MARKET.hall : FISH_MARKET.porch;
     const route = fishMarketRoute([x, z], approach, inside);
@@ -99,7 +106,6 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setEstablishing(false);
     setStatus("");

@@ -65,6 +65,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     [],
   );
   const markFailed = useCallback(() => {
+    if (!locked.current) ++ticket.current;
     walker.cancel();
     setFailed(true);
     setDoors([]);
@@ -108,13 +109,14 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     }
     setStatus("");
     openDoors(path);
-    if (
-      !(await walker.walk(path.map((step) => hospitalPoint(step, area)))) ||
-      ticket.current !== request
-    )
-      return;
-    const arrived = room ?? roomAt(point);
-    setStatus(arrived ? `${arrived.label}. ${hospitalRoomNotes[arrived.use]}` : (label ?? ""));
+    try {
+      if (!(await walker.walk(path.map((step) => hospitalPoint(step, area)))) ||
+          ticket.current !== request) return;
+      const arrived = room ?? roomAt(point);
+      setStatus(arrived ? `${arrived.label}. ${hospitalRoomNotes[arrived.use]}` : (label ?? ""));
+    } finally {
+      if (ticket.current === request) setDoors([]);
+    }
   }
 
   async function transfer(kind: NonNullable<typeof busy>) {

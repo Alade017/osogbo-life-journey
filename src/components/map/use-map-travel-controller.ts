@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useLayoutEffect, useReducer, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { q, rpc, type Character } from "@/lib/game";
 import { clearPendingDepartureFromHome, requestDepartureFromHome } from "@/lib/home-departure";
@@ -34,7 +34,7 @@ export function useMapTravelController<T extends { id: string }>({
   const confirmed = useRef<string | null>(null);
   const characterId = character?.id;
   const accountId = character?.user_id;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const lifecycle = generation;
     mounted.current = true;
     return () => {
@@ -42,7 +42,7 @@ export function useMapTravelController<T extends { id: string }>({
       lifecycle.current++;
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const key = characterId && accountId ? `${accountId}:${characterId}` : null;
     if (actor.current !== null && actor.current !== key) {
       generation.current++;
@@ -68,7 +68,7 @@ export function useMapTravelController<T extends { id: string }>({
       // A confirmed trip must read a fresh authoritative location before mounting the destination.
       const saved = await queryClient.fetchQuery({ ...q.character(), staleTime: 0 });
       if (!current()) return;
-      if (saved?.current_location_id !== destinationId || saved.inside_home_property_id) {
+      if (!saved || saved.id !== characterId || saved.current_location_id !== destinationId || saved.inside_home_property_id) {
         dispatch({
           type: "fail",
           message:
@@ -95,7 +95,7 @@ export function useMapTravelController<T extends { id: string }>({
     }
   }
   async function confirm(destinationId: string, mode: TravelMode) {
-    if (inFlight.current || confirmed.current || !state.landmark) return;
+    if (inFlight.current || confirmed.current || state.landmark?.id !== destinationId) return;
     if (!character?.id || !character.user_id) {
       dispatch({
         type: "fail",
@@ -111,8 +111,7 @@ export function useMapTravelController<T extends { id: string }>({
     try {
       let departing = false;
       try {
-        if (character.inside_home_property_id)
-          departing = await hasConfirmedHomeDeparture(queryClient, character);
+        departing = await hasConfirmedHomeDeparture(queryClient, character);
       } catch {
         if (current())
           dispatch({

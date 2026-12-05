@@ -49,12 +49,10 @@ export function SchoolCampusVenue({
     [],
   );
   useEffect(() => {
-    const timer = window.setTimeout(
-      () => setStatus((previous) => (previous === "loading" ? "fallback" : previous)),
-      5000,
-    );
+    if (status !== "loading") return;
+    const timer = window.setTimeout(unavailable, 5000);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [status, unavailable]);
   return (
     <section
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3 md:p-5"}
