@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { gameTimeFromCharacter } from "@/lib/game-time";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { getWorshipLayout } from "@/game/worship-layouts";
 import { worshipNavigation } from "@/game/worship-navigation";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import {
   isPrayerDue,
   prayerWindowLabel,
@@ -32,7 +32,7 @@ type Phase = "idle" | "praying" | "sending";
 export function WorshipVenue({ slug, locationName }: { slug: string; locationName: string }) {
   const layout = getWorshipLayout(slug);
   const navigation = useMemo(() => layout ? worshipNavigation(layout) : null, [layout]);
-  const movement = useHouseMovement(slug, [layout?.spawn[0] ?? 0, 0.06, layout?.spawn[1] ?? 0]);
+  const movement = useVenueMovement(slug, [layout?.spawn[0] ?? 0, 0.06, layout?.spawn[1] ?? 0]);
   const prayers = prayersFor(slug);
   const client = useQueryClient();
   const { data: character } = useQuery(q.character());
@@ -44,6 +44,8 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
   const [secondsLeft, setSecondsLeft] = useState(PRAYER_SECONDS);
   const [message, setMessage] = useState<string | null>(null);
   const [prayerStarting, setPrayerStarting] = useState(false);
+  const request = useRef(0);
+  useEffect(() => () => { ++request.current; }, []);
 
   // The live game clock when it is on screen; otherwise the clock saved on the character.
   const now =
@@ -104,6 +106,7 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
 
   const walkTo = (point: readonly [number, number]) => {
     if (!navigation || phase !== "idle" || prayerStarting) return;
+    const ticket = ++request.current;
     movement.cancel();
     const from = movement.positionRef.current;
     const target = navigation.nearest(point);
@@ -114,14 +117,15 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
     }
     setMessage("Walking through the hall…");
     void movement.walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number])).then((arrived) => {
-      if (arrived) setMessage("You reached the selected spot.");
+      if (arrived && ticket === request.current) setMessage("You reached the selected spot.");
     });
   };
 
   const startPrayer = async (prayer: WorshipPrayer) => {
-    if (!navigation?.prayerTarget || prayerStarting) return;
+    if (!navigation?.prayerTarget || prayerStarting || phase !== "idle") return;
     setPrayerStarting(true);
     setMessage("Moving to the prayer area…");
+    const ticket = ++request.current;
     movement.cancel();
     const from = movement.positionRef.current;
     const path = navigation.route([from[0], from[2]], navigation.prayerTarget);
@@ -131,6 +135,7 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
       return;
     }
     const arrived = await movement.walk(path.map(([x, z]) => [x, 0.06, z] as [number, number, number]));
+    if (ticket !== request.current) return;
     if (arrived) {
       setMessage(null);
       setActivePrayer(prayer);
@@ -182,6 +187,22 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
               {message}
             </p>
           )}
+          <Button
+            variant="outline"
+            disabled={praying}
+            onClick={() => {
+              if (prayerStarting) {
+                ++request.current;
+                movement.cancel();
+                setPrayerStarting(false);
+                setMessage("Prayer preparation cancelled.");
+                return;
+              }
+              walkTo(layout.spawn);
+            }}
+          >
+            {prayerStarting ? "Cancel preparation" : "Return to entrance"}
+          </Button>
           <ul className="flex flex-col items-end gap-2" aria-label="Prayers">
             {prayers.map((prayer) => {
               const due =
