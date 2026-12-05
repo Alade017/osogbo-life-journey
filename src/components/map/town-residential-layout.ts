@@ -20,6 +20,11 @@ const FRONTAGES = [
   { dx: -1, dz: 0, rotation: -Math.PI / 2 },
 ];
 
+/** Only direct road frontage is safe without a separately authored pedestrian corridor. */
+export function residentialStreetFrontage(rows: readonly string[], x: number, z: number) {
+  return FRONTAGES.find(({ dx, dz }) => rows[z + dz]?.[x + dx] === "r");
+}
+
 /** District-owned scenery, oriented to streets. Never creates purchasable/server-owned homes. */
 export function townResidentialLayout({
   rows,
@@ -49,9 +54,7 @@ export function townResidentialLayout({
       const district = districts.find((item) => districtContainsCell(item, x, z));
       // Leave inter-district margins as open landscape rather than inventing extra blocks.
       if (districts.length && !district) continue;
-      const front =
-        FRONTAGES.find((d) => rows[z + d.dz]?.[x + d.dx] === "r") ??
-        FRONTAGES.find((d) => rows[z + d.dz * 2]?.[x + d.dx * 2] === "r");
+      const front = residentialStreetFrontage(rows, x, z);
       if (!front) continue;
       if (buildings.some((b) => Math.abs(x - b.x - 0.5) < 1.15 && Math.abs(z - b.z - 0.5) < 1.15))
         continue;

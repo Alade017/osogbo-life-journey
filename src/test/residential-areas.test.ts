@@ -12,7 +12,7 @@ if (typeof (globalThis as { self?: unknown }).self === "undefined") {
 
 const AREAS = [
   { label: "Greenbank Estates", area: ATIKU_AREA, glb: "greenbank-estates.glb" },
-  { label: "Hillview Quarter", area: OKE_FIA_AREA, glb: "hillview-quarter.glb" },
+  { label: "Oke-Fia Residential Area", area: OKE_FIA_AREA, glb: "hillview-quarter.glb" },
 ] as const;
 const ENTRANCE = { x: 320, y: 300 };
 
@@ -111,7 +111,7 @@ describe.each([
     depth: 45,
   },
   {
-    label: "Hillview Quarter",
+    label: "Oke-Fia Residential Area",
     glb: "hillview-quarter.glb",
     ground: "hvq_ground",
     width: 60,

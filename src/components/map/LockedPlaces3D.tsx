@@ -26,30 +26,18 @@ export type LockedSourcePlace = {
 export interface LockedPlaces3DProps {
   /** Every landmark the player cannot visit yet. */
   places: readonly LockedSourcePlace[];
-  cellSize: number;
-  gridCols: number;
-  gridRows: number;
+  anchor: (place: LockedSourcePlace) => [number, number, number];
   onSelectLocked?: (place: LockedPlace) => void;
 }
 
-/** Renders each locked landmark as a locked pin at its authored grid cell. */
-export const LockedPlaces3D: FC<LockedPlaces3DProps> = ({
-  places,
-  cellSize,
-  gridCols,
-  gridRows,
-  onSelectLocked,
-}) => {
+/** Renders each locked landmark as a locked pin at its atlas location. */
+export const LockedPlaces3D: FC<LockedPlaces3DProps> = ({ places, anchor, onSelectLocked }) => {
   const [activeModal, setActiveModal] = useState<LockedPlace | null>(null);
   const lockedSites: LockedPlace[] = places.map((place) => ({
     id: place.id,
     name: place.label,
     category: place.category,
-    position: [
-      (place.grid.x - (gridCols - 1) / 2) * cellSize,
-      0.2,
-      (place.grid.z - (gridRows - 1) / 2) * cellSize,
-    ],
+    position: anchor(place),
     reason: place.availabilityReason ?? "This map-only point is not a travel destination yet.",
     lore: place.description ?? "A point of interest in the Osogbo-inspired game world.",
     unlockRequirement: place.unlockRequirement ?? "A future map implementation phase.",
