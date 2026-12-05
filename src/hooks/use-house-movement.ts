@@ -70,10 +70,11 @@ function useMovement(
     resting = useRef(position),
     frame = useRef(0),
     resolve = useRef<((arrived: boolean) => void) | null>(null),
-    houseKey = useRef(resetKey);
-  houseKey.current = resetKey;
+    houseKey = useRef(resetKey),
+    generation = useRef(0);
   const cancel = useCallback(
     (restore = true) => {
+      ++generation.current;
       cancelAnimationFrame(frame.current);
       resolve.current?.(false);
       resolve.current = null;
@@ -87,6 +88,7 @@ function useMovement(
   );
   useEffect(() => {
     cancel();
+    houseKey.current = resetKey;
     const start = persist ? readSavedPosition(resetKey, bounds) : null;
     current.current = start?.point ?? initial;
     resting.current = current.current;
@@ -109,6 +111,11 @@ function useMovement(
   const walk = useCallback(
     (path: RoomPoint[], temporary = false) => {
       cancel(false);
+      if (!Number.isFinite(metresPerSecond) || metresPerSecond <= 0 ||
+          path.some((point) => !point.every(Number.isFinite))) return Promise.resolve(false);
+      if (path.length === 0) return Promise.resolve(true);
+      const ticket = generation.current;
+      const key = houseKey.current;
       resting.current = current.current;
       setWalking(true);
       return new Promise<boolean>((done) => {
@@ -118,6 +125,7 @@ function useMovement(
           paint = 0;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
+          if (ticket !== generation.current) return;
           // A frame requested by an input event can carry a timestamp older than that event.
           const frameTime = Math.max(last, now);
           let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
@@ -162,7 +170,7 @@ function useMovement(
             setWalking(false);
             resolve.current = null;
             if (persist && !temporary)
-              savePosition(houseKey.current, resting.current, floorRef.current);
+              savePosition(key, resting.current, floorRef.current);
             done(true);
           } else frame.current = requestAnimationFrame(tick);
         };
@@ -174,6 +182,7 @@ function useMovement(
   /** Puts the character at a point without walking, e.g. just inside the door when entering. */
   const place = useCallback(
     (point: RoomPoint, options?: PlacementOptions) => {
+      if (!point.every(Number.isFinite)) return;
       cancel(false);
       current.current = point;
       resting.current = point;
