@@ -17,6 +17,8 @@ const motions: PoseMotion[] = [
   "Collect",
   "Stretch",
   "Dance",
+  "Eat",
+  "Drink",
 ];
 describe("rebuilt humanoid animation coverage", () => {
   it.each(
@@ -102,4 +104,19 @@ it.each(["male", "female"] as const)("keeps %s clothing vertices finite througho
       expect([p.x, p.y, p.z].every(Number.isFinite)).toBe(true);
     }
   }
+});
+
+describe("meal animation loops", () => {
+  it.each([["Eat", 3.6], ["Drink", 4.2]] as const)("keeps %s continuous and stationary", (motion, period) => {
+    expect(poseFor(motion, period)).toEqual(poseFor(motion, 0));
+    const start = poseFor(motion, 0), raised = poseFor(motion, period * 0.32);
+    expect(raised.rootY ?? 0).toBe(0);
+    expect(raised.bones[BONE.rForearm]![0]).toBeLessThan(start.bones[BONE.rForearm]![0]);
+    expect(raised.bones[BONE.lThigh]).toBeUndefined();
+    expect(raised.bones[BONE.rThigh]).toBeUndefined();
+  });
+  it("distinguishes bites from sips", () => {
+    expect(poseFor("Eat", 1.2).bones[BONE.head]![0]).toBeGreaterThan(0);
+    expect(poseFor("Drink", 1.2).bones[BONE.head]![0]).toBeLessThan(0);
+  });
 });

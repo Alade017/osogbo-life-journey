@@ -5,12 +5,18 @@ describe("population NPC motion", () => {
   it("prioritizes movement over activities", () => {
     expect(populationNpcMotion(true, "working")).toBe("Walk");
     expect(populationNpcMotion(true, "sitting")).toBe("Walk");
+    expect(populationNpcMotion(true, "eating")).toBe("Walk");
+    expect(populationNpcMotion(true, "drinking")).toBe("Walk");
   });
   it.each([
     ["working", "Work"],
     ["socializing", "Talk"],
     ["sitting", "Sit"],
     ["cooking", "Cook"],
+    ["eat", "Eat"],
+    ["eating", "Eat"],
+    ["drink", "Drink"],
+    ["drinking", "Drink"],
     ["dancing", "Dance"],
     ["greeting", "Interact"],
     ["walking", "Idle"],

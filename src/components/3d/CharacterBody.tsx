@@ -33,6 +33,8 @@ const TASK_MOTIONS: Record<string, PoseMotion> = {
   cook: "Cook",
   collect: "Collect",
   stretch: "Stretch",
+  eat: "Eat",
+  drink: "Drink",
 };
 
 /** The body that best matches a saved gender. Non-binary characters use the female body. */
@@ -52,6 +54,8 @@ export function motionFor(animation: string, walking: boolean, taskPose?: string
   if (animation === "interact") return "Interact";
   if (animation === "talk") return "Talk";
   if (animation === "dance") return "Dance";
+  if (animation === "eat" || animation === "eating") return "Eat";
+  if (animation === "drink" || animation === "drinking") return "Drink";
   return "Idle";
 }
 
@@ -67,6 +71,8 @@ const LOOPING_MOTIONS = new Set<PoseMotion>([
   "Work",
   "Interact",
   "Dance",
+  "Eat",
+  "Drink",
 ]);
 
 /**

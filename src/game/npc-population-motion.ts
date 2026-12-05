@@ -16,6 +16,12 @@ export function populationNpcMotion(moving: boolean, activity: string): PoseMoti
     case "cooking":
     case "cook":
       return "Cook";
+    case "eating":
+    case "eat":
+      return "Eat";
+    case "drinking":
+    case "drink":
+      return "Drink";
     case "dancing":
     case "dance":
       return "Dance";

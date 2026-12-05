@@ -40,11 +40,22 @@ export type PoseMotion =
   | "Cook"
   | "Collect"
   | "Stretch"
-  | "Dance";
+  | "Dance"
+  | "Eat"
+  | "Drink";
 export type Pose = { bones: Partial<Record<BoneName, Euler3>>; rootY?: number };
 
 /** Four-beat, in-place club groove. No world movement or simulation rewards are implied. */
 export const DANCE_LOOP_SECONDS = 2;
+export const EAT_LOOP_SECONDS = 3.6;
+export const DRINK_LOOP_SECONDS = 4.2;
+
+/** Smooth lift, hold and return envelope. No movement of the world root. */
+function mealLift(t: number, period: number, holdEnd: number): number {
+  const phase = ((Number.isFinite(t) ? t : 0) % period + period) % period / period;
+  const smooth = (value: number) => { const u = Math.max(0, Math.min(1, value)); return u * u * (3 - 2 * u); };
+  return smooth(phase / 0.28) * (1 - smooth((phase - holdEnd) / 0.25));
+}
 
 const sin = Math.sin;
 const cos = Math.cos;
@@ -88,6 +99,34 @@ export function poseFor(
           [BONE.rCalf]: [0.12 + right * 0.28, 0, 0],
           [BONE.lFoot]: [-0.06 - left * 0.12, 0, -sway * 0.02],
           [BONE.rFoot]: [-0.06 - right * 0.12, 0, -sway * 0.02],
+        },
+      };
+    }
+    case "Eat": {
+      const lift = mealLift(t, EAT_LOOP_SECONDS, 0.43);
+      return {
+        bones: {
+          [BONE.spine]: [0.035 + lift * 0.045, 0, 0],
+          [BONE.head]: [0.07 + lift * 0.08, 0, -lift * 0.025],
+          [BONE.lUpperArm]: [-0.18, 0, 0.09],
+          [BONE.lForearm]: [-0.45, 0, 0],
+          [BONE.rUpperArm]: [-0.45 - lift * 0.65, -lift * 0.18, -0.06 + lift * 0.40],
+          [BONE.rForearm]: [-0.55 - lift * 1.05, 0, lift * 0.12],
+          [BONE.rHand]: [lift * 0.12, 0, 0],
+        },
+      };
+    }
+    case "Drink": {
+      const lift = mealLift(t, DRINK_LOOP_SECONDS, 0.58);
+      return {
+        bones: {
+          [BONE.spine]: [-lift * 0.04, 0, 0],
+          [BONE.head]: [0.02 - lift * 0.23, 0, 0],
+          [BONE.lUpperArm]: [-0.08, 0, 0.08],
+          [BONE.lForearm]: [-0.18, 0, 0],
+          [BONE.rUpperArm]: [-0.36 - lift * 0.79, -lift * 0.12, -0.06 + lift * 0.42],
+          [BONE.rForearm]: [-0.48 - lift * 1.13, 0, lift * 0.10],
+          [BONE.rHand]: [-lift * 0.36, 0, 0],
         },
       };
     }
