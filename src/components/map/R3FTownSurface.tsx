@@ -1,23 +1,25 @@
-import { estateHomes, inEstate, riverOffset, hasSignatureLandmark } from "./atlas-parcels";
+import {
+  atlasDistrictContains,
+  atlasDistricts,
+  atlasHomes,
+  atlasLandmarkPosition,
+  atlasRiverDistance,
+  atlasRiverLabel,
+  districtBillboards,
+} from "./atlas-geography";
+import { hasSignatureLandmark } from "./atlas-parcels";
 import { SignatureLandmark } from "./SignatureLandmark";
 import { MapPointerGesture } from "./map-pointer-gesture";
 import { MapMarkerLayout } from "./MapMarkerLayout";
+import { SceneHtml } from "@/components/3d/SceneHtml";
 import { DistrictZones } from "./DistrictZones";
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import town from "@/data/osogbo-town.json";
-import {
-  WorldBusStops,
-  WorldRoadSigns,
-  WorldMaterial,
-  WorldTrees,
-  type WorldTree,
-  WorldInstances,
-} from "../3d/WorldScene";
+import { WorldTrees, type WorldTree } from "../3d/WorldScene";
 import { WORLD_SCALE, WORLD_PALETTE } from "../3d/world-theme";
-import { TownBrandBillboards3D } from "./TownBrandBillboards3D";
+import { DistrictBillboards3D } from "./TownBrandBillboards3D";
 import { HouseBlocks3D } from "./HouseBlocks3D";
-import { townResidentialLayout } from "./town-residential-layout";
 import { TownBuilding3D } from "./TownBuilding3D";
 import { townBuildingProfile } from "./town-building-profile";
 import { LandmarkItem3D } from "./LandmarkItem3D";
@@ -62,6 +64,8 @@ type Props = TownMapData &
 /** Close-up framing sits well inside the whole-town distance. */
 const CLOSE_UP_DISTANCE_SCALE = 0.5;
 
+const districtBoards = districtBillboards();
+
 const townMapValidationErrors = validateTownMapData(town);
 
 const gridCols = town.meta.grid.columns;
@@ -72,14 +76,31 @@ const point = (x: number, z: number): [number, number, number] => [
   0,
   (z - (gridRows - 1) / 2) * cell,
 ];
-// A place's marker sits on the centre of its building (buildings span a 2x2 block of cells).
-const placeAnchor = (place: {
-  id: string;
-  grid: { x: number; z: number };
-}): [number, number, number] => {
-  const building = town.grid.buildings.find((b) => b.placeId === place.id);
-  return building ? point(building.x + 0.5, building.z + 0.5) : point(place.grid.x, place.grid.z);
+const modelCell = cell * 0.57;
+const placeAnchor = (place: Pick<TownMapPlace, "id" | "grid">) => {
+  const { x, z } = atlasLandmarkPosition(place.id, place.grid);
+  return point(x, z);
 };
+const atlasTrees: WorldTree[] = [];
+for (let z = 1; z < gridRows - 1; z++) {
+  for (let x = 1; x < gridCols - 1; x++) {
+    const site = { x, z };
+    const seed = (x * 17 + z * 31) % 100;
+    const distance = atlasRiverDistance(site);
+    if (
+      distance < 0.62 ||
+      atlasDistricts.some((district) => atlasDistrictContains(district, site, 1.1))
+    )
+      continue;
+    if (seed > (distance < 1.6 ? 48 : 9)) continue;
+    const [worldX, , worldZ] = point(x + 0.12, z);
+    atlasTrees.push({
+      position: [worldX, worldZ],
+      height: 0.62 + (seed % 30) / 100,
+      canopyScale: 0.71 + (seed % 35) / 100,
+    });
+  }
+}
 
 class SurfaceBoundary extends Component<
   { children: ReactNode; onUnavailable: () => void },
@@ -149,180 +170,13 @@ export function R3FTownSurface(props: Props) {
     });
   }, [props.selectedLandmarkId]);
   const closeUpTarget = props.focusCloseUp && selectedTarget ? selectedTarget.position : undefined;
-  const busStops = useMemo<[number, number][]>(() => {
-    const result: [number, number][] = [];
-    const rows = town.grid.rows;
-
-    rows.forEach((row, z) => {
-      Array.from(row).forEach((tile, x) => {
-        if (tile !== "r") return;
-
-        // Bus stops should sit beside roads, not on them.
-        const neighbors = [
-          { x, z: z - 1 },
-          { x, z: z + 1 },
-          { x: x - 1, z },
-          { x: x + 1, z },
-        ];
-
-        const available = neighbors.find(({ x: nx, z: nz }) => {
-          const neighborTile = rows[nz]?.[nx];
-          if (neighborTile !== "g") return false;
-
-          // Keep stops away from intersections and car positions.
-          const adjacentRoads = [
-            rows[nz - 1]?.[nx],
-            rows[nz + 1]?.[nx],
-            rows[nz]?.[nx - 1],
-            rows[nz]?.[nx + 1],
-          ].filter((value) => value === "r").length;
-
-          if (adjacentRoads !== 1) return false;
-
-          const occupiedByCar = town.grid.carCells.some(
-            ([carX, carZ]) => carX === nx && carZ === nz,
-          );
-
-          return !occupiedByCar;
-        });
-
-        if (!available) return;
-
-        const p = point(available.x, available.z);
-        result.push([p[0], p[2]]);
-      });
-    });
-
-    // Keep only two stops, spaced apart.
-    return result.filter((_, index) => index % 4 === 0).slice(0, 2);
-  }, []);
-  const roadSigns = useMemo(() => {
-    const candidates: [number, number][] = [];
-    const rows = town.grid.rows;
-
-    rows.forEach((row, z) => {
-      Array.from(row).forEach((tile, x) => {
-        if (tile !== "r") return;
-
-        const neighbors = [
-          { x, z: z - 1 },
-          { x, z: z + 1 },
-          { x: x - 1, z },
-          { x: x + 1, z },
-        ];
-
-        const available = neighbors.find(({ x: nx, z: nz }) => {
-          if (rows[nz]?.[nx] !== "g") return false;
-
-          const roadCount = [
-            rows[nz - 1]?.[nx],
-            rows[nz + 1]?.[nx],
-            rows[nz]?.[nx - 1],
-            rows[nz]?.[nx + 1],
-          ].filter((value) => value === "r").length;
-
-          if (roadCount !== 1) return false;
-
-          return !town.grid.carCells.some(([carX, carZ]) => carX === nx && carZ === nz);
-        });
-
-        if (!available) return;
-
-        const p = point(available.x, available.z);
-
-        const nearBusStop = busStops.some(
-          ([busX, busZ]) => Math.hypot(p[0] - busX, p[2] - busZ) < cell * 2,
-        );
-
-        if (!nearBusStop) {
-          candidates.push([p[0], p[2]]);
-        }
-      });
-    });
-
-    const destinations = [
-      { destination: "Osun Mall", direction: "right" as const },
-      { destination: "Cedar Bank", direction: "left" as const },
-      { destination: "Meridian Bank", direction: "right" as const },
-    ];
-
-    return candidates
-      .filter((_, index) => index % 6 === 0)
-      .slice(0, 3)
-      .map(([x, z], index) => ({
-        position: [x, z] as [number, number],
-        ...destinations[index]!,
-      }));
-  }, [busStops]);
-  const trees = useMemo<WorldTree[]>(() => {
-    const occupied = new Set<string>();
-
-    // Reserve building locations.
-    town.grid.buildings.forEach((building) => {
-      occupied.add(`${building.x},${building.z}`);
-      occupied.add(`${building.x + 1},${building.z}`);
-      occupied.add(`${building.x},${building.z + 1}`);
-      occupied.add(`${building.x + 1},${building.z + 1}`);
-    });
-
-    // Reserve water and road locations.
-    [...town.grid.waterCells, ...town.grid.plotCells].forEach(([x, z]) => {
-      occupied.add(`${x},${z}`);
-    });
-
-    const result: WorldTree[] = [];
-
-    town.grid.rows.forEach((row, z) => {
-      Array.from(row).forEach((tile, x) => {
-        if (
-          tile !== "g" ||
-          inEstate(x + 0.5, z + 0.5) ||
-          Math.abs(riverOffset(x + 0.5, z + 0.5)) < 1.1
-        )
-          return;
-        if (occupied.has(`${x},${z}`)) return;
-
-        // Deterministic variation without random changes on every render.
-        const seed = (x * 17 + z * 31) % 100;
-
-        // Avoid overly dense vegetation.
-        if (seed > (Math.abs(riverOffset(x + 0.5, z + 0.5)) < 2.1 ? 88 : 22)) return;
-
-        result.push({
-          position: [point(x + 0.5, z + 0.5)[0], point(x + 0.5, z + 0.5)[2]],
-          height: 0.85 + (seed % 30) / 100,
-          canopyScale: 0.85 + (seed % 35) / 100,
-        });
-      });
-    });
-
-    return result;
-  }, []);
-  const residentialHomes = useMemo(
-    () => [
-      ...townResidentialLayout({
-        rows: town.grid.rows,
-        buildings: town.grid.buildings,
-        landmarks: town.landmarks,
-        districts: town.districts,
-        reservedCells: town.grid.plotCells,
-        cell,
-        reserved: [
-          ...trees.map((tree) => tree.position),
-          ...busStops,
-          ...roadSigns.map((sign) => sign.position),
-        ],
-      }).filter((h) => !inEstate(h.x, h.z) && Math.abs(riverOffset(h.x, h.z)) > 1.35),
-      ...estateHomes().filter(
-        (h) =>
-          !town.landmarks.some((l) => Math.hypot(h.x - l.grid.x, h.z - l.grid.z) < 1.15) &&
-          !town.grid.buildings.some(
-            (b) => Math.abs(h.x - b.x - 0.5) < 1.35 && Math.abs(h.z - b.z - 0.5) < 1.35,
-          ),
-      ),
-    ],
-    [trees, busStops, roadSigns],
-  );
+  const currentSite = props.playerLocation
+    ? atlasLandmarkPosition(props.playerLocation.landmarkId ?? "", {
+        x: props.playerLocation.x,
+        z: props.playerLocation.y,
+      })
+    : null;
+  const playerPoint = currentSite ? point(currentSite.x, currentSite.z) : null;
   const select = (event: ThreeEvent<MouseEvent> | undefined, action: () => void) => {
     event?.stopPropagation();
     if ((event?.delta ?? 0) <= 5 && !gesture.current.moved) action();
@@ -337,6 +191,7 @@ export function R3FTownSurface(props: Props) {
   return (
     <SurfaceBoundary onUnavailable={props.onUnavailable}>
       <div
+        className="town-atlas-surface"
         style={{ position: "absolute", inset: 0, zIndex: 1 }}
         onPointerDownCapture={(event) =>
           gesture.current.down(event.pointerId, event.clientX, event.clientY)
@@ -373,19 +228,24 @@ export function R3FTownSurface(props: Props) {
           </button>
           <button
             type="button"
-            aria-label="Show destination and district names"
+            aria-label="Show destination names"
             aria-pressed={showNames}
             onClick={() => setShowNames((value) => !value)}
           >
             Names
           </button>
         </div>
+        <div className="town-atlas-frame" aria-hidden="true" />
+        <div className="town-atlas-compass" role="img" aria-label="North is up">
+          <span aria-hidden="true">N</span>
+          <span className="town-atlas-compass-rose" aria-hidden="true" />
+        </div>
         <Canvas
           orthographic
 
           frameloop="demand"
           dpr={[1, 1.5]}
-          gl={{ antialias: false, powerPreference: "low-power" }}
+          gl={{ antialias: true, powerPreference: "low-power" }}
           fallback={<span>WebGL is unavailable. Use the accessible map controls.</span>}
         >
           <MapMarkerLayout>
@@ -395,8 +255,8 @@ export function R3FTownSurface(props: Props) {
               width={gridCols * cell}
               depth={gridRows * cell}
               target={
-                followPlayer && props.playerLocation
-                  ? point(props.playerLocation.x, props.playerLocation.y)
+                followPlayer && playerPoint
+                  ? playerPoint
                   : (selectedTarget?.position ?? closeUpTarget ?? [0, 0, 0])
               }
               zoom={
@@ -409,57 +269,61 @@ export function R3FTownSurface(props: Props) {
                 setFollowPlayer(false);
               }}
             />
-            <color attach="background" args={["#c2dce7"]} />
+            <color attach="background" args={["#d7bea0"]} />
             <hemisphereLight args={["#fff5df", "#afc4ad", 1.7]} />
             <directionalLight position={[18, 32, 12]} intensity={1.8} />
             {/* Fixed-angle maps need clear visibility across the full authored city. */}
             <AtlasGround width={gridCols * cell} depth={gridRows * cell} />
-            <AtlasPlaceModels places={props.places} point={point} cell={cell} />
+            <SceneHtml
+              position={point(...atlasRiverLabel)}
+              center
+              zIndexRange={[9, 0]}
+              pointerEvents="none"
+            >
+              <span className="town-atlas-river-name">Osun River</span>
+            </SceneHtml>
+            <AtlasPlaceModels places={props.places} anchor={placeAnchor} cell={modelCell} />
 
-            <WorldBusStops positions={busStops} size={cell} />
-            <WorldRoadSigns positions={roadSigns.slice(2)} size={cell} />
-            <TownBrandBillboards3D positions={roadSigns} cell={cell} />
-            <WorldInstances
-              tone="wall"
-              castShadow={false}
-              items={town.grid.plotCells
-                .filter(([x, z]) => Math.abs(riverOffset(x!, z!)) > 1.35 && !inEstate(x!, z!))
-                .map(([x, z]) => ({
-                  position: [point(x!, z!)[0], 0.015, point(x!, z!)[2]],
-                  scale: [cell, 0.03, cell],
-                }))}
+            <DistrictBillboards3D
+              boards={districtBoards}
+              campaigns={props.billboardMarkers}
+              point={point}
+              cell={cell}
             />
-            <WorldTrees positions={trees} />
-            <HouseBlocks3D homes={residentialHomes} point={point} cell={cell} />
+            <WorldTrees positions={atlasTrees} />
+            <HouseBlocks3D homes={atlasHomes} point={point} cell={cell * 0.72} />
             {town.grid.buildings
               .filter((b) => !hasSignatureLandmark(b.placeId))
               .map((building) => (
                 <TownBuilding3D
                   key={`building-${building.x}-${building.z}`}
                   building={building}
-                  position={point(building.x + 0.5, building.z + 0.5)}
-                  cell={cell}
+                  position={placeAnchor({ id: building.placeId, grid: building })}
+                  cell={modelCell}
                 />
               ))}
             {town.landmarks
               .filter((p) => hasSignatureLandmark(p.id))
               .map((p) => (
-                <SignatureLandmark key={p.id} id={p.id} position={placeAnchor(p)} cell={cell} />
+                <SignatureLandmark
+                  key={p.id}
+                  id={p.id}
+                  position={placeAnchor(p)}
+                  cell={modelCell}
+                />
               ))}
             <LockedPlaces3D
               places={props.lockedPlaces ?? []}
-              cellSize={cell}
-              gridCols={gridCols}
-              gridRows={gridRows}
+              anchor={placeAnchor}
               onSelectLocked={(locked) => {
                 setSelectedTarget({ id: locked.id, position: locked.position });
               }}
             />
-            <DistrictZones districts={town.districts} point={point} />
+            <DistrictZones districts={atlasDistricts} point={point} />
             {selectedTarget && (
               <SelectionRing3D
                 position={selectedTarget.position}
-                color="#38bdf8"
+                color="#a86d37"
                 radius={cell * 0.75}
               />
             )}
@@ -468,10 +332,16 @@ export function R3FTownSurface(props: Props) {
               const buildingType =
                 town.grid.buildings.find((building) => building.placeId === place.id)
                   ?.buildingType ?? place.category;
-              const markerCategory = buildingType === "bank" ? "bank" : place.category;
+              const markerCategory =
+                buildingType === "mosque"
+                  ? "mosque"
+                  : buildingType === "bank"
+                    ? "bank"
+                    : place.category;
               const markerHeight = Math.max(
-                3.8,
-                townBuildingProfile(buildingType, place.grid.x, place.grid.z, cell).height + 0.5,
+                place.id === "olaiya-central" ? modelCell * 2.05 : 2.4,
+                townBuildingProfile(buildingType, place.grid.x, place.grid.z, modelCell).height +
+                  0.5,
               );
 
               return (
@@ -502,23 +372,8 @@ export function R3FTownSurface(props: Props) {
                 />
               );
             })}
-            {props.billboardMarkers.map((marker) => {
-              const place = props.places.find((p) => p.id === marker.landmarkId);
-              if (!place) return null;
-              const p = point(place.grid.x, place.grid.z);
-              return (
-                <mesh key={marker.campaignId} position={[p[0] + 1.9, 2, p[2]]} castShadow>
-                  <boxGeometry args={[1.2, 1.5, 0.18]} />
-                  <WorldMaterial tone="slate" />
-                </mesh>
-              );
-            })}
-            {props.playerLocation && (
-              <SelectionRing3D
-                position={point(props.playerLocation.x, props.playerLocation.y)}
-                color="#084faf"
-                radius={cell * 0.38}
-              />
+            {playerPoint && (
+              <SelectionRing3D position={playerPoint} color="#084faf" radius={cell * 0.38} />
             )}
           </MapMarkerLayout>
         </Canvas>

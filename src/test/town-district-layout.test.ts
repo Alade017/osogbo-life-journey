@@ -3,6 +3,13 @@ import town from "@/data/osogbo-town.json";
 import { districtContainsCell } from "@/lib/osogbo-districts";
 import { estateHomes } from "@/components/map/atlas-parcels";
 import {
+  atlasDistrictContains,
+  atlasDistricts,
+  atlasLandmarkPosition,
+  atlasRiverDistance,
+  districtBillboards,
+} from "@/components/map/atlas-geography";
+import {
   residentialStreetFrontage,
   townResidentialLayout,
 } from "@/components/map/town-residential-layout";
@@ -84,4 +91,34 @@ describe("authored estate scenery", () => {
         .every((home) => home.districtId === "isale-aro"),
     ).toBe(true);
   });
+});
+
+it("places one billboard and its venues inside each geographic atlas district", () => {
+  const boards = districtBillboards();
+  expect(boards).toHaveLength(10);
+  expect(boards.map(({ districtId }) => districtId)).toEqual(town.districts.map(({ id }) => id));
+  for (const district of atlasDistricts) {
+    const board = boards.find(({ districtId }) => districtId === district.id)!;
+    expect(atlasDistrictContains(district, board)).toBe(true);
+    expect(atlasRiverDistance(board)).toBeGreaterThanOrEqual(0.72);
+    const locations = town.landmarks.filter(({ districtId }) => districtId === district.id);
+    const sites = locations.map(({ id, grid }) => atlasLandmarkPosition(id, grid));
+    expect(new Set([...sites, board].map(({ x, z }) => `${x},${z}`)).size).toBe(sites.length + 1);
+    for (const site of sites) {
+      expect(atlasDistrictContains(district, site)).toBe(true);
+      expect(atlasRiverDistance(site)).toBeGreaterThanOrEqual(0.72);
+    }
+  }
+});
+
+it("uses a north-up geographic layout without changing route identities", () => {
+  const district = (id: string) => atlasDistricts.find((entry) => entry.id === id)!;
+  expect(district("oke-fia").z).toBeLessThan(district("olaiya").z);
+  expect(district("old-garage").z).toBeLessThan(district("olaiya").z);
+  expect(district("oke-baale").x).toBeGreaterThan(district("oja-oba").x);
+  expect(district("riverside").z).toBeGreaterThan(district("oja-oba").z);
+  expect(district("abere-ring-road").z).toBeGreaterThan(district("ogo-oluwa").z);
+  const mosque = town.landmarks.find(({ id }) => id === "mosque-square")!;
+  expect(mosque.locationSlug).toBe("osogbo-central-mosque");
+  expect(atlasLandmarkPosition(mosque.id, mosque.grid)).not.toEqual(mosque.grid);
 });

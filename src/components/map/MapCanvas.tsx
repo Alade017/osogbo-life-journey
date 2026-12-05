@@ -9,6 +9,7 @@ const TownSurface3D = lazy(() =>
 
 export type MapSearchTarget = string | { id: string; kind?: "landmark" };
 export type MapPlayerLocation = {
+  landmarkId?: string;
   x: number;
   y: number;
   label?: string | undefined;
@@ -16,12 +17,10 @@ export type MapPlayerLocation = {
   markerType?: "player" | "stall" | "job" | undefined;
 };
 export type MapBillboardMarker = {
-  campaignId: string;
-  landmarkId: string;
+  districtId: string;
   advertiserName: string;
   title?: string | undefined;
   imageUrl?: string | null | undefined;
-  count: number;
 };
 
 export interface MapCanvasProps {

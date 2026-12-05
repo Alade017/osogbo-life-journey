@@ -32,6 +32,7 @@ import {
 import type { PlaceActionResult } from "@/components/map/PlaceActionMenu";
 import { useCityEvents } from "@/hooks/use-city-events";
 import {
+  DISTRICT_BILLBOARD_ROTATION_MS,
   getBillboardLandmarkId,
   getCurrentMapBillboards,
   isCurrentAdvertisement,
@@ -158,7 +159,10 @@ export function CityMapDashboard(
     };
   }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => setBillboardNow(Date.now()), 10_000);
+    const timer = window.setInterval(
+      () => setBillboardNow(Date.now()),
+      DISTRICT_BILLBOARD_ROTATION_MS,
+    );
     return () => window.clearInterval(timer);
   }, []);
   const activeMapBillboards = useMemo(
@@ -173,12 +177,10 @@ export function CityMapDashboard(
     [advertisements.data, billboardNow, billboards.data, locations.data, playerAdvertisements.data],
   );
   const billboardMarkers: MapBillboardMarker[] = activeMapBillboards.map((entry) => ({
-    campaignId: entry.advertisement.id,
-    landmarkId: entry.landmarkId,
+    districtId: entry.districtId,
     advertiserName: entry.advertisement.advertiser_name,
     title: entry.advertisement.title,
     imageUrl: entry.advertisement.creative_image_url,
-    count: entry.count,
   }));
   useEffect(() => {
     if (
@@ -430,6 +432,7 @@ export function CityMapDashboard(
               playerLocation={
                 currentMapPlace
                   ? {
+                      landmarkId: currentMapPlace.id,
                       x: currentMapPlace.grid.x,
                       y: currentMapPlace.grid.z,
                       label: "You are here",

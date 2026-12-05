@@ -466,10 +466,8 @@ describe("isometric town map", () => {
         onSelectLandmark={onSelectLandmark}
         billboardMarkers={[
           {
-            campaignId: "campaign-1",
-            landmarkId: "cedar-bank",
+            districtId: "olaiya",
             advertiserName: "Cedar Goods",
-            count: 2,
           },
         ]}
       />,

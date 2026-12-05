@@ -1,12 +1,12 @@
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 
-import type { DistrictFootprint } from "@/lib/osogbo-districts";
-
-type District = DistrictFootprint & {
+type District = {
   id: string;
   name: string;
-  theme: string;
   traffic: string;
+  x: number;
+  z: number;
+  depth: number;
 };
 
 export function DistrictZones({
@@ -19,8 +19,7 @@ export function DistrictZones({
   return (
     <>
       {districts.map((district) => {
-        const a = district.gridArea;
-        const [cx, , cz] = point(a.x + a.width / 2 - 0.5, a.z + a.depth / 2 - 0.5);
+        const [cx, , cz] = point(district.x, district.z + district.depth * 0.21);
         return (
           <group key={district.id}>
             <Html position={[cx, 0.2, cz]} center zIndexRange={[10, 0]} pointerEvents="none">
