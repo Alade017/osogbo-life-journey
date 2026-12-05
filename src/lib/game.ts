@@ -54,6 +54,31 @@ export type BankAccount = {
   opened_at: string;
 };
 
+export type BankAccountLookup = {
+  account_number: string;
+  bank_name: string;
+  holder_name: string;
+};
+
+export type BankTransferResult = {
+  ok: boolean;
+  duplicate: boolean;
+  amount: number;
+  fee: number;
+  bank: number;
+  to_account: string;
+  to_name: string;
+};
+
+export type BankComplaint = {
+  id: string;
+  subject: string;
+  details: string;
+  status: "open" | "resolved";
+  created_at: string;
+  branch_name: string;
+};
+
 export { XP_PER_LEVEL };
 export const ENERGY_REGEN_SECONDS = 120;
 
@@ -212,6 +237,12 @@ export const q = {
     queryOptions({
       queryKey: ["bankAccount"],
       queryFn: async () => parseBankAccount(unwrap(await supabase.rpc("my_bank_account"))),
+    }),
+  bankComplaints: () =>
+    queryOptions({
+      queryKey: ["bankComplaints"],
+      queryFn: async () =>
+        unwrap(await supabase.rpc("my_bank_complaints")) as unknown as BankComplaint[],
     }),
   propertyListings: () =>
     queryOptions({
@@ -696,6 +727,26 @@ export const rpc = {
     unwrap(await supabase.rpc("bank_deposit_cash", { p_amount: amount })),
   withdrawCash: async (amount: number) =>
     unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount })),
+  lookupBankAccount: async (accountNumber: string) =>
+    unwrap(
+      await supabase.rpc("bank_lookup_account", { p_account_number: accountNumber }),
+    ) as unknown as BankAccountLookup,
+  transferBankMoney: async (args: { accountNumber: string; amount: number; requestId: string }) =>
+    unwrap(
+      await supabase.rpc("bank_transfer_to_account", {
+        p_account_number: args.accountNumber,
+        p_amount: args.amount,
+        p_request_id: args.requestId,
+      }),
+    ) as unknown as BankTransferResult,
+  fileBankComplaint: async (args: { subject: string; details: string; requestId: string }) =>
+    unwrap(
+      await supabase.rpc("bank_file_complaint", {
+        p_subject: args.subject,
+        p_details: args.details,
+        p_request_id: args.requestId,
+      }),
+    ) as unknown as { ok: boolean; duplicate: boolean; id?: string },
   openBankAccount: async () => {
     const account = parseBankAccount(unwrap(await supabase.rpc("open_bank_account")));
     if (!account) throw new Error("The bank account was not returned after opening.");
