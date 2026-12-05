@@ -35,6 +35,7 @@ export type PopulationVenueExecution = Readonly<{
   activity: NpcActivityIntent;
   assignment: VenueNpcAssignment;
   startedAt: number | null;
+  decisionMinute?: number | undefined;
   progress?: VenueActivityProgress | undefined;
 }>;
 const minute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
@@ -71,7 +72,7 @@ export function planPopulationVenueExecution(args: {
     : args.fixtures;
   const assignment = assignVenueNpcTask({ ...args, fixtures, npc: agent.identity, task });
   return assignment
-    ? { scene, activity: agent.effectiveDecision.activity, assignment, startedAt: null }
+    ? { scene, activity: agent.effectiveDecision.activity, assignment, startedAt: null, decisionMinute: agent.effectiveDecision.startedAt }
     : null;
 }
 
@@ -91,6 +92,7 @@ export function confirmPopulationVenueArrival(
     agent.location.journey ||
     !agent.destination ||
     agent.effectiveDecision?.activity !== execution.activity ||
+    (execution.decisionMinute !== undefined && agent.effectiveDecision.startedAt !== execution.decisionMinute) ||
     !samePopulationScene(agent.location.endpoint.destination, execution.scene) ||
     !samePopulationScene(agent.destination, execution.scene)
   )
@@ -102,6 +104,15 @@ export function confirmPopulationVenueArrival(
   )
     return execution.startedAt === null ? execution : { ...execution, startedAt: null };
   return execution.startedAt !== null ? execution : { ...execution, startedAt: minute(time) };
+}
+
+/** Stable execution identity: arrival/progress snapshots may change without
+ * invalidating the original route. Newly planned decisions carry a timestamp. */
+export function sameVenueExecution(a: PopulationVenueExecution, b: PopulationVenueExecution): boolean {
+  return a.activity === b.activity && a.decisionMinute === b.decisionMinute &&
+    a.assignment.npcId === b.assignment.npcId && a.assignment.fixtureId === b.assignment.fixtureId &&
+    samePopulationScene(a.scene,b.scene) &&
+    a.assignment.target[0] === b.assignment.target[0] && a.assignment.target[1] === b.assignment.target[1];
 }
 
 export type VenueActivityProgress = Readonly<{
@@ -138,8 +149,7 @@ export function observePopulationVenueActivity(
   const agent = state.agents.find((item) => item.identity.id === execution.assignment.npcId);
   const current = agent?.venueExecution;
   const now = minute(state.time);
-  if (!agent || !current || current.assignment.fixtureId !== execution.assignment.fixtureId ||
-      current.activity !== execution.activity || !samePopulationScene(current.scene, execution.scene) ||
+  if (!agent || !current || !sameVenueExecution(current, execution) ||
       current.startedAt === null || now !== observation.minute) return state;
   const id = JSON.stringify([agent.identity.id, current.scene.landmarkId, current.assignment.fixtureId,
     current.activity, current.startedAt]);

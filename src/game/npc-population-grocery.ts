@@ -2,7 +2,7 @@ import { ojaObaSectors, ojaObaStalls } from "./oja-oba-market";
 import { populationFoodFacilities } from "./npc-population-food";
 import { explicitFoodShopAccess } from "./npc-population-food-local-access";
 import { populationFoodOffers, type PopulationFoodCatalogueRow } from "./npc-population-food-catalogue";
-import { confirmPopulationVenueArrival, samePopulationScene, type PopulationVenueExecution } from "./npc-population-scene";
+import { confirmPopulationVenueArrival, samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
 import { runtimeNpcFoodPurchase } from "./npc-population-commands";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { WalkPoint } from "./grid-walk-path";
@@ -30,8 +30,7 @@ export function purchaseAtOjaObaGroceryStall(
   const decision = agent?.effectiveDecision;
   if (!agent || !current || current.startedAt === null || current.activity !== "shop" ||
       decision?.activity !== "shop" || current.scene.locationSlug !== "oja-oba" ||
-      !samePopulationScene(current.scene, execution.scene) ||
-      current.assignment.fixtureId !== execution.assignment.fixtureId) return state;
+      !sameVenueExecution(current, execution)) return state;
   const slug = ojaObaGroceryShopSlug(current.assignment.fixtureId);
   if (!slug) return state;
   const facility = populationFoodFacilities((value) => value === current.scene.locationSlug)

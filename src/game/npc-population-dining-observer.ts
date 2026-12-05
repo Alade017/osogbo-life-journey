@@ -1,5 +1,5 @@
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
-import { confirmPopulationVenueArrival, samePopulationScene, type PopulationVenueExecution } from "./npc-population-scene";
+import { confirmPopulationVenueArrival, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
 import { runtimeConsumeNpcMeal } from "./npc-population-consumption";
 import { purchaseAtPopulationDiningStation } from "./npc-population-food-execution";
 import type { PopulationFoodCatalogueRow, PopulationFoodShopAccess } from "./npc-population-food-catalogue";
@@ -30,8 +30,7 @@ export function observeDiningMeal(
   const agent=state.agents.find(a=>a.identity.id===npcId), current=agent?.venueExecution, decision=agent?.effectiveDecision;
   const now=(state.time.day-1)*1440+state.time.hour*60+state.time.minute;
   if(!agent || !current || current.activity!=="eat" || current.startedAt===null ||
-    decision?.activity!=="eat" || current.assignment.fixtureId!==execution.assignment.fixtureId ||
-    !samePopulationScene(current.scene,execution.scene) || observation.minute!==now ||
+    decision?.activity!=="eat" || !sameVenueExecution(current,execution) || observation.minute!==now ||
     agent.reaction==="safety" || agent.reaction==="closure" || !observation.session ||
     !observation.stationAvailable || !observation.position.every(Number.isFinite) ||
     Math.hypot(observation.position[0]-current.assignment.target[0],observation.position[1]-current.assignment.target[1])>0.15 ||

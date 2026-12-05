@@ -2,6 +2,7 @@ import type { PopulationRuntime, PopulationAgent } from "./npc-population-runtim
 import type { PopulationScenePortal } from "./npc-population-portal";
 import {
   samePopulationScene,
+  sameVenueExecution,
   planPopulationVenueExecution,
   confirmPopulationVenueArrival,
   type PopulationVenueExecution,
@@ -95,8 +96,7 @@ export function recordPopulationVenueArrival(
   if (
     !agent ||
     !agent.venueExecution ||
-    agent.venueExecution.assignment.fixtureId !== execution.assignment.fixtureId ||
-    agent.venueExecution.activity !== execution.activity
+    !sameVenueExecution(agent.venueExecution, execution)
   )
     return state;
   const confirmed = confirmPopulationVenueArrival(

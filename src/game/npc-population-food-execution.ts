@@ -4,7 +4,7 @@ import type { PopulationScenePortal } from "./npc-population-portal";
 import type { PopulationFoodFacility } from "./npc-population-food";
 import type { PopulationFoodCatalogueRow, PopulationFoodShopAccess } from "./npc-population-food-catalogue";
 import type { PopulationVenueExecution } from "./npc-population-scene";
-import { confirmPopulationVenueArrival, samePopulationScene } from "./npc-population-scene";
+import { confirmPopulationVenueArrival, samePopulationScene, sameVenueExecution } from "./npc-population-scene";
 import { runtimeNpcFoodPurchase } from "./npc-population-commands";
 import type { WalkPoint } from "./grid-walk-path";
 
@@ -57,15 +57,15 @@ export function purchaseAtPopulationDiningStation(
   const current = agent?.venueExecution;
   const decision = agent?.effectiveDecision;
   if (!agent || !current || current.startedAt === null || current.activity !== "eat" ||
-      decision?.activity !== "eat" || current.assignment.fixtureId !== execution.assignment.fixtureId ||
-      !samePopulationScene(current.scene, execution.scene) ||
+      decision?.activity !== "eat" || !sameVenueExecution(current, execution) ||
       !samePopulationScene(current.scene, access.facility.destination) ||
       agent.foodInventory?.some((item) => item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
         !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) && item.mealEffect.durationMinutes >= 1 &&
         item.mealEffect.durationMinutes <= 60 && Number.isInteger(item.mealEffect.hungerRestore) &&
         item.mealEffect.hungerRestore > 0 && item.mealEffect.hungerRestore <= 100)) return state;
   const confirmed = confirmPopulationVenueArrival(current, agent, position, state.time, stationAvailable);
-  if (!confirmed || confirmed.startedAt === null) return state;
+  if (!confirmed || confirmed.startedAt === null ||
+      Math.hypot(position[0]-current.assignment.target[0],position[1]-current.assignment.target[1])>0.15) return state;
   const purchaseId = JSON.stringify([agent.identity.id, "meal", decision.startedAt]);
   return runtimeNpcFoodPurchase(state, agent.identity.id, access, rows, "dine", purchaseId, {
     facilityId: access.facility.id, minute: observedMinute, arrived: true, stationAvailable,

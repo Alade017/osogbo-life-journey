@@ -129,7 +129,8 @@ export function PopulationVenueActors({
       if (!latest?.location || latest.venueExecution || latest.location.journey ||
           !latest.destination || !samePopulationScene(latest.destination, execution.scene) ||
           !samePopulationScene(latest.location.endpoint.destination, execution.scene) ||
-          latest.effectiveDecision?.activity !== execution.activity) return current;
+          latest.effectiveDecision?.activity !== execution.activity ||
+          latest.effectiveDecision.startedAt !== execution.decisionMinute) return current;
       return { ...current, agents: current.agents.map((item) => item === latest
         ? { ...item, venueExecution: execution } : item) };
     });
@@ -324,7 +325,7 @@ function VenueRouteActor({
 }) {
   const group = useRef<Group>(null);
   const index = useRef(0);
-  const [arrived, setArrived] = useState(alreadyArrived);
+  const [arrived, setArrived] = useState(alreadyArrived && Math.hypot(entry[0]-target[0],entry[1]-target[1]) <= 0.15);
   const [start] = useState<WalkPoint>(entry);
   const [route] = useState(() => routeFor(start, target));
   const lastCheckpoint = useRef(start);
@@ -339,6 +340,13 @@ function VenueRouteActor({
   const [moving, setMoving] = useState(false);
   const motion = useRef(false);
   const invalidate = useThree((state) => state.invalidate);
+  const arrivalCallback = useRef(onArrive);
+  arrivalCallback.current = onArrive;
+  useEffect(() => {
+    if (active && arrived && !alreadyArrived && group.current) {
+      arrivalCallback.current?.([group.current.position.x,group.current.position.z]);
+    }
+  }, [active, arrived, alreadyArrived, observationKey]);
   const observationCallback = useRef(onObservation);
   observationCallback.current = onObservation;
   useEffect(() => {
@@ -357,7 +365,7 @@ function VenueRouteActor({
       if (Math.hypot(actor.position.x - target[0], actor.position.z - target[1]) <= 0.15) {
         setMoving(false);
         setArrived(true);
-        onArrive?.([actor.position.x, actor.position.z]);
+        arrivalCallback.current?.([actor.position.x, actor.position.z]);
       }
       return;
     }
