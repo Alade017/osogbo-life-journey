@@ -54,6 +54,7 @@ export function planPopulationVenueExecution(args: {
 }): PopulationVenueExecution | null {
   const { agent, scene } = args;
   if (
+    agent.reaction === "safety" || agent.reaction === "closure" ||
     !agent.location ||
     agent.location.journey ||
     !agent.destination ||
@@ -84,6 +85,7 @@ export function confirmPopulationVenueArrival(
 ): PopulationVenueExecution | null {
   if (
     !stationAvailable ||
+    agent.reaction === "safety" || agent.reaction === "closure" ||
     agent.identity.id !== execution.assignment.npcId ||
     !agent.location ||
     agent.location.journey ||

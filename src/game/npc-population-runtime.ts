@@ -1,3 +1,4 @@
+import { interruptPopulationExecution, sameExecutionIntent } from "./npc-population-interruption";
 import type { SocialRecoveryProgress, NpcPeerRelationships } from "./npc-population-social-recovery";
 import type { MedicalVisitProgress } from "./npc-population-medical";
 import type { SanitationProgress } from "./npc-population-sanitation";
@@ -176,8 +177,10 @@ function updateAgent(
     : advanceNpcNeeds(agent.needs, performed, elapsed);
   const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
   if (!decision)
-    return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null, residentialRestProgress: undefined, sanitationProgress: undefined, medicalVisitProgress: undefined, socialRecoveryProgress: undefined };
-  const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
+    return { ...interruptPopulationExecution(agent), needs, decision, effectiveDecision: undefined, location, destination: null };
+  // Exclude closed locations before selection so another active facility can be considered.
+  const available = (slug: string) => inputs.isActive(slug) && !environment.closedLocationSlugs.has(slug);
+  const requested = resolvePopulationDestination(agent.identity, decision, available);
   const reaction = populationEnvironmentReaction({
     npc: agent.identity,
     decision,
@@ -191,7 +194,7 @@ function updateAgent(
     (reaction.reason === "closure" && reaction.decision === decision)
       ? null
       : (reaction.eventDestination ??
-        resolvePopulationDestination(agent.identity, reaction.decision, inputs.isActive));
+        resolvePopulationDestination(agent.identity, reaction.decision, available));
   const allowed =
     destination &&
     !environment.unsafeDistrictIds.has(destination.districtId) &&
@@ -210,32 +213,11 @@ function updateAgent(
           inputs.access,
         )
       : location;
-  const sameTask =
-    target &&
-    agent.destination &&
-    target.kind === agent.destination.kind &&
-    target.districtId === agent.destination.districtId &&
-    target.locationSlug === agent.destination.locationSlug &&
-    target.landmarkId === agent.destination.landmarkId &&
-    agent.effectiveDecision?.activity === reaction.decision.activity;
+  const effectiveDecision = target ? reaction.decision : undefined;
+  const retain = sameExecutionIntent(agent,effectiveDecision,target,nextLocation,reaction.reason);
   return {
-    ...agent,
-    needs,
-    decision,
-    effectiveDecision: target ? reaction.decision : undefined,
-    location: nextLocation,
-    reaction: reaction.reason,
-    destination: target,
-    venueExecution: sameTask ? agent.venueExecution : undefined,
-    diningMealProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt ? agent.diningMealProgress : undefined,
-    socialRecoveryProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
-      !nextLocation?.journey ? agent.socialRecoveryProgress : undefined,
-    medicalVisitProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
-      !nextLocation?.journey ? agent.medicalVisitProgress : undefined,
-    sanitationProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
-      !nextLocation?.journey ? agent.sanitationProgress : undefined,
-    residentialRestProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
-      !nextLocation?.journey ? agent.residentialRestProgress : undefined,
+    ...(retain ? agent : interruptPopulationExecution(agent)),
+    needs, decision, effectiveDecision, location: nextLocation, reaction: reaction.reason, destination: target,
   };
 }
 
@@ -254,17 +236,11 @@ export function advancePopulationRuntime(
       ...state,
       time: { ...time },
       agents: state.agents.map((agent) => ({
-        ...agent,
+        ...interruptPopulationExecution(agent),
         decision: decideNpcActivity(agent.identity, agent.needs, time),
         effectiveDecision: undefined,
         destination: null,
         reaction: "routine",
-        venueExecution: undefined,
-        diningMealProgress: undefined,
-        residentialRestProgress: undefined,
-        sanitationProgress: undefined,
-        medicalVisitProgress: undefined,
-        socialRecoveryProgress: undefined,
         location: agent.location?.journey ? null : agent.location,
       })),
     };

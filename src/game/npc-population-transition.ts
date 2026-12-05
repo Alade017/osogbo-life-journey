@@ -1,3 +1,4 @@
+import { interruptPopulationExecution } from "./npc-population-interruption";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationEnvironment } from "./npc-population-environment";
 import {
@@ -50,9 +51,8 @@ export function applyPopulationPortalCommand(
     agents: state.agents.map((item) =>
       item.identity.id === agent.identity.id
         ? {
-            ...item,
+            ...interruptPopulationExecution(item),
             location,
-            venueExecution: undefined,
             venuePosition: command.kind === "enter" ? command.portal.entry : undefined,
             neighborhoodReturn:
               command.kind === "exit" &&
