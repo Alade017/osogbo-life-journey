@@ -121,6 +121,7 @@ describe("business and investment interface", () => {
           visitSalesPending: 500,
           stock: { provisions: 0 },
           autoRestock: false,
+          takings: 0,
           recentSettlements: [
             {
               settledAt: "2026-12-04T07:00:00+00:00",
@@ -179,6 +180,7 @@ describe("business and investment interface", () => {
           visitSalesPending: 0,
           stock: { provisions: 0 },
           autoRestock: true,
+          takings: 4200,
           recentSettlements: [],
         },
       ],

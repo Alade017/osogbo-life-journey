@@ -98,4 +98,13 @@ describe("business service validation", () => {
       p_enabled: true,
     });
   });
+
+  it("withdraws takings with a request ID so a retry never pays twice", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({ kind: "withdraw", id: "c1", requestId: "w1" });
+    expect(mock.rpc).toHaveBeenLastCalledWith("withdraw_company_takings", {
+      p_company_id: "c1",
+      p_request_id: "w1",
+    });
+  });
 });

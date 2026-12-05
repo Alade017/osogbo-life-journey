@@ -257,8 +257,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   </div>
                 </section>
                 <p className="phone-finance-hint">
-                  Earnings are added to your wallet automatically every hour. Visit payments from
-                  other players are paid out at the next settlement.
+                  Earnings collect in each company's takings every hour, and move to your wallet at
+                  midnight (Lagos time) unless you withdraw them first. Visit payments from other
+                  players are paid out at the next settlement.
                 </p>
                 {!data.myCompanies.length && (
                   <EmptyNudge
@@ -329,6 +330,34 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       >
                         {busy("configure", company.id) ? "Saving…" : "Save service prices"}
                       </Button>
+                      <section
+                        className="space-y-3 rounded-lg border p-3"
+                        aria-label={`${company.name} takings`}
+                      >
+                        <div>
+                          <strong className="text-sm">Takings</strong>
+                          <p className="text-xs text-muted-foreground">
+                            Earnings collect here. Withdraw any time, or they move to your wallet
+                            automatically at midnight (Lagos time).
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="text-sm">{formatNaira(company.takings)} ready</strong>
+                          <Button
+                            size="sm"
+                            disabled={company.takings < 1 || mutation.isPending}
+                            onClick={() =>
+                              mutation.mutate({
+                                kind: "withdraw",
+                                id: company.id,
+                                requestId: crypto.randomUUID(),
+                              })
+                            }
+                          >
+                            {busy("withdraw", company.id) ? "Withdrawing…" : "Withdraw takings"}
+                          </Button>
+                        </div>
+                      </section>
                       <section
                         className="space-y-3 rounded-lg border p-3"
                         aria-label={`${company.name} stock`}
@@ -470,7 +499,8 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                         </Button>
                       </div>
                       <p className="phone-finance-hint">
-                        Earnings are added to your wallet automatically every hour.
+                        Earnings collect in takings every hour. They move to your wallet at midnight
+                        (Lagos time) unless you withdraw them first.
                       </p>
                       {company.recentSettlements.length > 0 && (
                         <div
