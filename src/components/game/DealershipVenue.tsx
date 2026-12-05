@@ -87,6 +87,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     cancel();
     crossing.current = false;
     setTransitioning(false);
+    setClimbing(false);
     setSceneFailed(true);
     setStation(null);
     setInspection(false);
@@ -180,7 +181,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     }
   }
   async function crossDoor(entering: boolean) {
-    if (crossing.current || !character || sceneFailed || entering === inside) return;
+    if (crossing.current || climbing || !character || sceneFailed || entering === inside) return;
     const ticket = ++request.current;
     crossing.current = true;
     setTransitioning(true);
@@ -248,6 +249,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     void crossDoor(true);
   }
   function exit() {
+    if (climbing || crossing.current) return;
     if (upstairs) {
       setMessage("Go back down the stairs before leaving.");
       return;
@@ -391,16 +393,26 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         )}
         <button
           type="button"
-          disabled={!character || sceneFailed || transitioning}
+          disabled={!character || sceneFailed || transitioning || climbing}
           onClick={inside ? exit : enter}
           className="rounded-full border border-edge px-3 py-1.5 text-sm"
         >
           {inside ? "Walk to exit" : "Walk to entrance"}
         </button>
+        {!inside && (
+          <button
+            type="button"
+            disabled={!character || sceneFailed || transitioning || climbing}
+            onClick={() => walk(showroomExteriorRoute(current(), layout.exteriorSpawn, layout))}
+            className="rounded-full border border-edge px-3 py-1.5 text-sm"
+          >
+            Return to entrance
+          </button>
+        )}
         {inside && style === "apex" && (
           <button
             type="button"
-            disabled={climbing}
+            disabled={climbing || transitioning || sceneFailed}
             onClick={() => void climbStairs(!upstairs)}
             className="rounded-full border border-edge px-3 py-1.5 text-sm"
           >
