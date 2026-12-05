@@ -44,6 +44,8 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
+  /** A completed meal is independent of purchase receipts. */
+  completedMealIds?: readonly string[] | undefined;
   groceryVisit?: GroceryVisit | undefined;
   /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
   fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
@@ -101,6 +103,7 @@ export function createPopulationRuntime(
           budget,
           completedEconomyIds: [],
           foodInventory: [],
+          completedMealIds: [],
           location: null,
           effectiveDecision: undefined,
           relationship: initialPopulationRelationship(),

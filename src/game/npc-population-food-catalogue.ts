@@ -1,3 +1,4 @@
+import { populationMealEffect, type PopulationMealEffect } from "./npc-population-meal-effects";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { isDiningItem } from "@/lib/food-venue";
 import type { ItemDefinition } from "@/lib/player-state";
@@ -23,6 +24,7 @@ export type PopulationFoodStock = Readonly<{
   name: string;
   quantity: number;
   preparation: "consumable" | "ingredient";
+  mealEffect?: PopulationMealEffect | undefined;
 }>;
 export type PopulationFoodOffer = Readonly<{
   id: string;
@@ -59,7 +61,7 @@ export function populationFoodOffers(
         shop.location_id !== access.locationId || !isDiningItem(item) ||
         !shopIsOpen(shop.is_open, shop.opening_hour, shop.closing_hour, hour)) return [];
     const preparation = item.usable ? "consumable" : "ingredient";
-    if (purpose !== "groceries" && preparation !== "consumable") return [];
+    if (purpose !== "groceries" && (preparation !== "consumable" || !populationMealEffect(item.effects))) return [];
     const owned = inventory.find((entry) => entry.itemId === item.id)?.quantity ?? 0;
     const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) - owned;
     const quantity = row.minimum_quantity;
@@ -81,6 +83,7 @@ export function addPopulationFoodStock(
     itemId: offer.item.id, name: offer.item.name,
     quantity: (current?.quantity ?? 0) + offer.quantity,
     preparation: offer.preparation,
+    mealEffect: offer.preparation === "consumable" ? populationMealEffect(offer.item.effects) ?? undefined : undefined,
   };
   return current ? inventory.map((entry) => entry === current ? next : entry) : [...inventory, next];
 }

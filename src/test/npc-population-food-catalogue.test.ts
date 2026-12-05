@@ -20,7 +20,7 @@ const state = { ...base, agents: [agent] };
 const row: PopulationFoodCatalogueRow = {
   id: "offer", is_available: true, buy_price: 100, stock: 10, minimum_quantity: 2,
   item: { id: "meal", slug: "meal", name: "Meal", category: "food", icon: "", usable: true,
-    effects: {}, buy_price: 200, max_stack: 4, stackable: true },
+    effects: { stat_changes: { hunger: -35 }, time_minutes: 3 }, buy_price: 200, max_stack: 4, stackable: true },
   shop: { id: "shop", slug: "shop", location_id: "location", is_open: true, opening_hour: 0, closing_hour: 0 },
 };
 const evidence = { facilityId: "food-court", minute: 480, arrived: true, stationAvailable: true };
