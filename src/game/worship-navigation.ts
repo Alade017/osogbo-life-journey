@@ -1,5 +1,5 @@
 import type { WorshipLayout } from "./worship-layouts";
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, type WalkPoint } from "./grid-walk-path";
 
 const PLAYER_CLEARANCE = 0.32;
 const COLUMN_RADIUS = 0.52;
@@ -33,20 +33,7 @@ export function worshipNavigation(layout: WorshipLayout) {
   };
   const route = (from: WalkPoint, to: WalkPoint) =>
     findGridWalkPath(from, to, canWalk);
-  const nearest = (point: WalkPoint): WalkPoint | null => {
-    if (canWalk(point)) return point;
-    for (let radius = 0.5; radius <= 3; radius += 0.5) {
-      for (let step = 0; step < 16; step++) {
-        const angle = (step / 16) * Math.PI * 2;
-        const candidate: WalkPoint = [
-          Math.round((point[0] + Math.cos(angle) * radius) * 2) / 2,
-          Math.round((point[1] + Math.sin(angle) * radius) * 2) / 2,
-        ];
-        if (canWalk(candidate)) return candidate;
-      }
-    }
-    return null;
-  };
+  const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk);
   const prayerTarget = nearest(layout.prayerSpot);
   return { canWalk, route, nearest, prayerTarget };
 }

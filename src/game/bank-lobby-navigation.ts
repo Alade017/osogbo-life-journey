@@ -1,4 +1,4 @@
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, type WalkPoint } from "./grid-walk-path";
 
 export const BANK_LOBBY = {
   halfWidth: 5.7,
@@ -81,15 +81,18 @@ export function createBankNavigation(
     return blocked[row * width + col] === 0;
   };
   const nearest = (point: WalkPoint, occupied: readonly WalkPoint[] = []): WalkPoint | null => {
-    let best: WalkPoint | null = null,
-      distance = Infinity;
-    for (let z = -Math.floor(halfDepth * 2) / 2; z <= halfDepth; z += 0.5)
-      for (let x = -Math.floor(halfWidth * 2) / 2; x <= halfWidth; x += 0.5) {
-        if (
-          !canWalk([x, z]) ||
-          occupied.some(([ox, oz]) => Math.hypot(x - ox, z - oz) < bodyRadius * 2 + 0.15)
-        )
-          continue;
+    const clear = ([x, z]: WalkPoint) =>
+      canWalk([x, z]) &&
+      occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) >= bodyRadius * 2 + 0.15);
+    if (!point.every(Number.isFinite)) return null;
+    // Keep the existing whole-room fallback for taps far outside the lobby.
+    const nearby = nearestWalkPoint(point, clear);
+    if (nearby) return nearby;
+    let best: WalkPoint | null = null;
+    let distance = Infinity;
+    for (let z = -Math.floor(halfDepth * 4) / 4; z <= halfDepth; z += 0.25)
+      for (let x = -Math.floor(halfWidth * 4) / 4; x <= halfWidth; x += 0.25) {
+        if (!clear([x, z])) continue;
         const d = (x - point[0]) ** 2 + (z - point[1]) ** 2;
         if (d < distance) {
           distance = d;
