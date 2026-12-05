@@ -43,7 +43,9 @@ describe("Klondike Solitaire engine", () => {
     expect(all).toHaveLength(52);
     expect(new Set(all.map((item) => item.id)).size).toBe(52);
     expect(state.tableau.map((pile) => pile.length)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(state.tableau.map((pile) => pile.filter((item) => item.faceUp).length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    expect(state.tableau.map((pile) => pile.filter((item) => item.faceUp).length)).toEqual([
+      1, 1, 1, 1, 1, 1, 1,
+    ]);
     expect(state.stock).toHaveLength(24);
     expect(state.waste).toHaveLength(0);
   });
@@ -83,14 +85,22 @@ describe("Klondike Solitaire engine", () => {
       ...emptyState(),
       tableau: [
         [card("clubs", 9, false), card("clubs", 7), card("hearts", 6), card("clubs", 5)],
-        [card("spades", 8)],
-        [], [], [], [], [],
+        [card("hearts", 8)],
+        [],
+        [],
+        [],
+        [],
+        [],
       ],
     };
-    const moved = moveSolitaireCard(state, { type: "tableau", column: 0, index: 2 }, { type: "tableau", column: 1 });
-    expect(moved.tableau[0]?.map((item) => item.rank)).toEqual([9, 7]);
-    expect(moved.tableau[0]?.[1]?.faceUp).toBe(true);
-    expect(moved.tableau[1]?.map((item) => item.rank)).toEqual([8, 6, 5]);
+    const moved = moveSolitaireCard(
+      state,
+      { type: "tableau", column: 0, index: 1 },
+      { type: "tableau", column: 1 },
+    );
+    expect(moved.tableau[0]?.map((item) => item.rank)).toEqual([9]);
+    expect(moved.tableau[0]?.[0]?.faceUp).toBe(true);
+    expect(moved.tableau[1]?.map((item) => item.rank)).toEqual([8, 7, 6, 5]);
     expect(moved.moves).toBe(1);
   });
 
@@ -100,10 +110,20 @@ describe("Klondike Solitaire engine", () => {
       tableau: [
         [card("clubs", 9, false), card("hearts", 9), card("diamonds", 8)],
         [card("spades", 10)],
-        [], [], [], [], [],
+        [],
+        [],
+        [],
+        [],
+        [],
       ],
     };
-    expect(moveSolitaireCard(state, { type: "tableau", column: 0, index: 1 }, { type: "tableau", column: 1 })).toBe(state);
+    expect(
+      moveSolitaireCard(
+        state,
+        { type: "tableau", column: 0, index: 1 },
+        { type: "tableau", column: 1 },
+      ),
+    ).toBe(state);
   });
 
   it("flips the newly exposed tableau card after moving its face-up top card", () => {
@@ -112,10 +132,18 @@ describe("Klondike Solitaire engine", () => {
       tableau: [
         [card("clubs", 4, false), card("hearts", 3)],
         [card("spades", 4)],
-        [], [], [], [], [],
+        [],
+        [],
+        [],
+        [],
+        [],
       ],
     };
-    const moved = moveSolitaireCard(state, { type: "tableau", column: 0, index: 1 }, { type: "tableau", column: 1 });
+    const moved = moveSolitaireCard(
+      state,
+      { type: "tableau", column: 0, index: 1 },
+      { type: "tableau", column: 1 },
+    );
     expect(moved.tableau[0]?.[0]?.faceUp).toBe(true);
   });
 
@@ -139,7 +167,11 @@ describe("Klondike Solitaire engine", () => {
   it("moves a waste ace to its matching empty foundation", () => {
     const ace = card("hearts", 1);
     const state = { ...emptyState(), waste: [ace] };
-    const moved = moveSolitaireCard(state, { type: "waste" }, { type: "foundation", suit: "hearts" });
+    const moved = moveSolitaireCard(
+      state,
+      { type: "waste" },
+      { type: "foundation", suit: "hearts" },
+    );
     expect(moved.waste).toHaveLength(0);
     expect(moved.foundations.hearts).toEqual([ace]);
     expect(moved.moves).toBe(1);
@@ -148,13 +180,21 @@ describe("Klondike Solitaire engine", () => {
   it("does not allow a foundation card to move back to the same foundation", () => {
     const ace = card("clubs", 1);
     const state = { ...emptyState(), foundations: { ...emptyState().foundations, clubs: [ace] } };
-    expect(moveSolitaireCard(state, { type: "foundation", suit: "clubs" }, { type: "foundation", suit: "clubs" })).toBe(state);
+    expect(
+      moveSolitaireCard(
+        state,
+        { type: "foundation", suit: "clubs" },
+        { type: "foundation", suit: "clubs" },
+      ),
+    ).toBe(state);
   });
 
   it("detects a win only when all four foundations contain thirteen cards", () => {
     const state = emptyState();
     expect(hasWonSolitaire(state)).toBe(false);
-    const full = Object.fromEntries(SUITS.map((suit) => [suit, Array.from({ length: 13 }, (_, index) => card(suit, index + 1))])) as SolitaireState["foundations"];
+    const full = Object.fromEntries(
+      SUITS.map((suit) => [suit, Array.from({ length: 13 }, (_, index) => card(suit, index + 1))]),
+    ) as SolitaireState["foundations"];
     expect(hasWonSolitaire({ ...state, foundations: full })).toBe(true);
   });
 });

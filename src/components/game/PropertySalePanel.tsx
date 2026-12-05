@@ -22,10 +22,12 @@ export function PropertySalePanel() {
 
   const sale = useMutation({
     mutationFn: (quote: PropertySaleQuote) => {
-      const requestId =
-        saleRequestIds.current.get(quote.playerPropertyId) ?? crypto.randomUUID();
+      const requestId = saleRequestIds.current.get(quote.playerPropertyId) ?? crypto.randomUUID();
       saleRequestIds.current.set(quote.playerPropertyId, requestId);
-      return sellPropertyToNpc(quote.playerPropertyId, requestId);
+      return sellPropertyToNpc(
+        quote.playerPropertyId,
+        requestId as Parameters<typeof sellPropertyToNpc>[1],
+      );
     },
     onSuccess: (result, quote) => {
       saleRequestIds.current.delete(quote.playerPropertyId);
@@ -76,9 +78,7 @@ export function PropertySalePanel() {
                     disabled={sale.isPending}
                     onClick={() => sale.mutate(quote)}
                   >
-                    {sale.isPending
-                      ? "Selling…"
-                      : `Confirm for ${formatNaira(quote.amountMinor)}`}
+                    {sale.isPending ? "Selling…" : `Confirm for ${formatNaira(quote.amountMinor)}`}
                   </button>
                   <button
                     type="button"

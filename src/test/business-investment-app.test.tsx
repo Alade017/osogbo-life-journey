@@ -56,6 +56,7 @@ describe("business and investment interface", () => {
     });
     mock.action.mockRejectedValueOnce(new Error("Response lost")).mockResolvedValue({ ok: true });
     mount("company");
+    fireEvent.click(await screen.findByRole("tab", { name: "Business" }));
     fireEvent.click(await screen.findByRole("button", { name: "Buy company" }));
     fireEvent.click(await screen.findByRole("button", { name: "Retry last action" }));
     await waitFor(() => expect(mock.action).toHaveBeenCalledTimes(2));
@@ -96,6 +97,107 @@ describe("business and investment interface", () => {
     });
     expect(invest).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Buy shares" })).not.toBeInTheDocument();
+  });
+  it("opens on the overview without the fictional-money notice and lists earnings records", async () => {
+    mock.market.mockResolvedValue({
+      ...empty,
+      myCompanies: [
+        {
+          id: "company-1",
+          slug: "studio",
+          name: "Studio",
+          location: "oke-fia",
+          purchasePrice: 500000,
+          dailyCustomers: 140,
+          services: [],
+          prices: {},
+          accruedAt: "2026-12-04T06:00:00+00:00",
+          sharesForSale: 0,
+          tier: 2,
+          staffCap: 2,
+          staffCount: 1,
+          weeklyRent: 14000,
+          staffDailyWage: 3000,
+          visitSalesPending: 500,
+          stock: { provisions: 0 },
+          autoRestock: false,
+          takings: 0,
+          recentSettlements: [
+            {
+              settledAt: "2026-12-04T07:00:00+00:00",
+              sales: 9000,
+              rent: 2000,
+              wages: 1000,
+              dividends: 0,
+              ownerNet: 6000,
+              visitSales: 500,
+              stockCost: 1200,
+            },
+          ],
+        },
+      ],
+    });
+    mount("company");
+    expect(await screen.findByRole("tab", { name: "Overview" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.queryByText(/Virtual in-game Naira/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Earnings" }));
+    expect(await screen.findByText("Added to takings ₦6000")).toBeInTheDocument();
+    expect(screen.getByText(/incl. ₦500 from visits/)).toBeInTheDocument();
+    expect(screen.getByText("Stock bought ₦1200")).toBeInTheDocument();
+  });
+  it("shows stock, flags sold-out services and sends a restock from the wallet", async () => {
+    mock.market.mockResolvedValue({
+      ...empty,
+      myCompanies: [
+        {
+          id: "company-2",
+          slug: "oja-oba-grocery",
+          name: "Grocer",
+          location: "oja-oba",
+          purchasePrice: 1800000,
+          services: [
+            {
+              id: "provisions",
+              name: "Household provisions",
+              defaultPrice: 409,
+              minPrice: 153,
+              maxPrice: 1150,
+              unitCost: 315,
+              visitorsPerDay: 102,
+            },
+          ],
+          prices: {},
+          accruedAt: "2026-12-04T06:00:00+00:00",
+          sharesForSale: 0,
+          tier: 2,
+          staffCap: 3,
+          staffCount: 0,
+          weeklyRent: 28000,
+          staffDailyWage: 3000,
+          visitSalesPending: 0,
+          stock: { provisions: 0 },
+          autoRestock: true,
+          takings: 4200,
+          recentSettlements: [],
+        },
+      ],
+    });
+    mount("company");
+    fireEvent.click(await screen.findByRole("tab", { name: "Companies" }));
+    expect(screen.getByText(/0 in stock · costs ₦315 a unit/)).toBeInTheDocument();
+    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Auto-restock for Grocer" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Restock" }));
+    await waitFor(() => expect(mock.action).toHaveBeenCalledTimes(1));
+    expect(mock.action.mock.calls[0]![0]).toMatchObject({
+      kind: "restock",
+      id: "company-2",
+      serviceId: "provisions",
+      units: 30,
+    });
   });
   it("shows loading failures with a retry control", async () => {
     mock.market.mockRejectedValue(new Error("Finance market unavailable"));

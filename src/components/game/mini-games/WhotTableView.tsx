@@ -65,9 +65,10 @@ export function WhotTableView({
   // Narrowed to the started game; null while the table waits for its second player.
   const live = data && data.started ? data : null;
   const startRequested = useRef(false);
-  const hasShownDeal = useRef(false);
-  const [shuffling, setShuffling] = useState(false);
+  // The deal animation is derived from the data so the first render of a started game already shows it.
+  const [dealShown, setDealShown] = useState(false);
   const isLive = live !== null;
+  const shuffling = isLive && !dealShown;
   const [choosing, setChoosing] = useState<Card | null>(null);
   const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
 
@@ -76,12 +77,10 @@ export function WhotTableView({
   }, []);
 
   useEffect(() => {
-    if (!isLive || hasShownDeal.current) return;
-    hasShownDeal.current = true;
-    setShuffling(true);
-    const timer = window.setTimeout(() => setShuffling(false), 1400);
+    if (!isLive || dealShown) return;
+    const timer = window.setTimeout(() => setDealShown(true), 1400);
     return () => window.clearTimeout(timer);
-  }, [isLive]);
+  }, [isLive, dealShown]);
 
   // Either seated player may trigger the start; the server starts the game once, so repeats are safe.
   const startNeeded = seated && table.status === "playing" && data !== null && live === null;
@@ -195,11 +194,22 @@ export function WhotTableView({
           <span className="mg-rules-hint">Game rules</span>
         </summary>
         <ul>
-          <li>Match the active shape or the top card number. Draw only when you have no playable card.</li>
+          <li>
+            Match the active shape or the top card number. Draw only when you have no playable card.
+          </li>
           <li>A Whot card lets you choose the next shape; it cannot defend a running penalty.</li>
-          <li>1 (Hold On) keeps your turn, 8 (Skip) skips the next player, and 14 (General Market) makes every opponent draw one while you play again.</li>
-          <li>2 (Pick Two) and 5 (Pick Three) start penalties. Only the same number can defend; penalties do not stack.</li>
-          <li>If you cannot defend, draw the full penalty and lose your turn. Empty your hand with a legal card to win.</li>
+          <li>
+            1 (Hold On) keeps your turn, 8 (Skip) skips the next player, and 14 (General Market)
+            makes every opponent draw one while you play again.
+          </li>
+          <li>
+            2 (Pick Two) and 5 (Pick Three) start penalties. Only the same number can defend;
+            penalties do not stack.
+          </li>
+          <li>
+            If you cannot defend, draw the full penalty and lose your turn. Empty your hand with a
+            legal card to win.
+          </li>
         </ul>
       </details>
 

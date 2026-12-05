@@ -10,6 +10,9 @@ const NOTIFICATION_APPS: Readonly<Record<string, string>> = {
   explore: "Map",
   welcome: "Find homes",
   level: "Profile",
+  money_credit: "Bank",
+  money_debit: "Bank",
+  work_reminder: "Career Life",
 };
 
 export function notificationAppFor(kind: string): string | null {

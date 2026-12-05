@@ -112,6 +112,9 @@ const SettingsPage = lazy(() =>
   })),
 );
 
+const PropertyPage = lazy(() =>
+  import("@/routes/_authenticated/_game/property").then((m) => ({ default: m.PropertyPage })),
+);
 const RealEstatePage = lazy(() =>
   import("@/routes/_authenticated/_game/real-estate").then((m) => ({
     default: m.RealEstatePage,
@@ -155,7 +158,6 @@ const GigWorkApp = lazy(() =>
 const VitalStatApp = lazy(() =>
   import("@/components/game/phone/VitalStatApp").then((m) => ({ default: m.VitalStatApp })),
 );
-
 
 type PhoneAppDefinition = {
   label: string;
@@ -481,12 +483,15 @@ export function PhoneLauncher({
   const openApp = useCallback(
     (appName: string, search?: string) => {
       playGameSound("ui");
+      // A Property link that names a home keeps its focused page; other legacy housing names open My Estate.
+      const focusesProperty = new URLSearchParams(search ?? "").has("property");
       const canonicalAppName =
-        appName === "Nesta" || appName === "Property" || appName === "Property Exchange"
+        appName === "Nesta" ||
+        (appName === "Property" && !focusesProperty) ||
+        appName === "Property Exchange"
           ? "My Estate"
           : appName;
-      const worldPath =
-        canonicalAppName === "Map" ? undefined : fullPageWorldApp(canonicalAppName);
+      const worldPath = canonicalAppName === "Map" ? undefined : fullPageWorldApp(canonicalAppName);
       if (worldPath === "/house") {
         // The phone's House app enters the house on the server before opening it.
         void enterHomeFromAnywhere(queryClient).then((entered) => {
@@ -611,10 +616,22 @@ export function PhoneLauncher({
       return <PhoneMarketApp />;
     }
 
+    const propertyId = new URLSearchParams(navigation.search ?? "").get("property") ?? undefined;
+    if (appName === "Property")
+      return (
+        <PropertyPage
+          key={propertyId ?? "all"}
+          {...(propertyId ? { focusedPropertyId: propertyId } : {})}
+        />
+      );
     if (appName === "Real Estate" || appName === "Find homes" || appName === "Housing")
-      return <RealEstatePage />;
-    if (appName === "My Estate")
-      return <MyEstateApp onOpenApp={(app) => openApp(app)} />;
+      return (
+        <RealEstatePage
+          key={propertyId ?? "all"}
+          {...(propertyId ? { focusedPropertyId: propertyId } : {})}
+        />
+      );
+    if (appName === "My Estate") return <MyEstateApp onOpenApp={(app) => openApp(app)} />;
 
     if (appName === "Party Life" || appName === "Party") {
       return <PhonePartyApp />;
@@ -635,7 +652,9 @@ export function PhoneLauncher({
 
     if (appName === "Invest" || appName === "Company" || appName === "Businesses") {
       const mode = appName === "Invest" ? "invest" : "company";
-      const HeroIcon = mode === "invest" ? ChartNoAxesCombined : Building2;
+      // The Businesses app is already named in the app bar, so it opens straight into its tabs.
+      if (mode === "company") return <BusinessInvestmentApp mode="company" />;
+      const HeroIcon = ChartNoAxesCombined;
       return (
         <div className="phone-finance-shell">
           <section className="phone-finance-hero">
@@ -643,12 +662,8 @@ export function PhoneLauncher({
               <HeroIcon aria-hidden="true" />
             </span>
             <div>
-              <h2>{mode === "invest" ? "Invest" : "Businesses"}</h2>
-              <p>
-                {mode === "invest"
-                  ? "Put your simulated savings to work."
-                  : "Own a company and manage what it sells."}
-              </p>
+              <h2>Invest</h2>
+              <p>Put your simulated savings to work.</p>
             </div>
           </section>
           <BusinessInvestmentApp mode={mode} />

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { CharacterWardrobePanel } from "@/components/game/CharacterWardrobePanel";
+import { CharacterViewPanel } from "@/components/game/CharacterViewPanel";
 import { useQuery } from "@tanstack/react-query";
 import {
   Backpack,
@@ -13,7 +13,6 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { CharacterPreview } from "@/components/3d/CharacterPreview";
 import { useGameTime } from "@/components/game/GameTimeProvider";
 import { useMissions } from "@/hooks/use-missions";
 import { q } from "@/lib/game";
@@ -247,14 +246,8 @@ export function PlayerLifeHub({
         </button>
         <header className="player-hub-header">
           <div className="player-hub-identity">
-            <div className="player-hub-avatar">
-              <CharacterPreview
-                appearance={appearance}
-                gender={gender}
-                equipment={player.equipment}
-                label={player.name}
-                framing="head"
-              />
+            <div className="player-hub-avatar" aria-hidden="true">
+              {(player.name ?? "?").trim().charAt(0).toUpperCase() || "?"}
             </div>
             <div className="player-hub-heading">
               <span className="player-hub-eyebrow">YOUR OSOGBO LIFE</span>
@@ -292,20 +285,9 @@ export function PlayerLifeHub({
         <div className="player-hub-content" key={tab}>
           {tab === "profile" && (
             <div className="player-hub-profile">
-              <div className="player-hub-character-stage">
-                <CharacterPreview
-                  appearance={appearance}
-                  gender={gender}
-                  equipment={player.equipment}
-                  label={player.name}
-                />
-              </div>
+              <CharacterViewPanel />
               <div className="player-hub-summary-grid">
-                <article>
-                  <span>Level</span>
-                  <strong>{player.level}</strong>
-                </article>
-                <article>
+                <article className="is-wide">
                   <span>Cash</span>
                   <strong>₦{numberValue(player.cash).toLocaleString("en-NG")}</strong>
                 </article>
@@ -318,10 +300,6 @@ export function PlayerLifeHub({
                   <strong>{readable(player.location?.name, "Location unavailable")}</strong>
                 </article>
               </div>
-              <p className="player-hub-note">
-                Your equipped appearance is shared with your in-world character.
-              </p>
-              <CharacterWardrobePanel />
             </div>
           )}
 

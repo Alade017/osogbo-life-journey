@@ -1,7 +1,20 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { Vector2 } from "three";
 import { BackpackModel, ShoesWorn, TrousersWorn } from "./world-item-models";
 import { FOOD_MODELS } from "./food-models";
+import { ProceduralHeadwear, type HeadwearStyle } from "./ProceduralHeadwear";
+import {
+  BangleWorn,
+  BeadedBraceletWorn,
+  BeadedNecklaceWorn,
+  ChandelierEarringsWorn,
+  HandbagWorn,
+  HoopEarringsWorn,
+  LayeredChainWorn,
+  LocketWorn,
+  SunglassesWorn,
+  WristwatchWorn,
+} from "./worn-accessories";
 
 const pbr = (color: string, roughness = 0.7) => (
   <meshStandardMaterial color={color} roughness={roughness} />
@@ -173,6 +186,148 @@ function Shirt({ color = "#f2efe6", accent = "#2f6f4e" }: { color?: string; acce
   );
 }
 
+/** Folded denim jacket preview: long sleeves, two front panels with topstitching and a collar. */
+function DenimJacket({
+  color = "#3b5f86",
+  accent = "#d7c9a3",
+}: {
+  color?: string;
+  accent?: string;
+}) {
+  return (
+    <group>
+      <LongSleeveShirt color={color} accent={accent} />
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.3, 0.5, 0.2]}>
+          <boxGeometry args={[0.02, 0.8, 0.02]} />
+          {pbr(accent, 0.8)}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Folded hoodie preview: long sleeves, a folded hood on top and a front pouch. */
+function Hoodie({ color = "#5b6470", accent = "#4a5260" }: { color?: string; accent?: string }) {
+  return (
+    <group>
+      <LongSleeveShirt color={color} accent={accent} />
+      <mesh position={[0, 1.04, -0.02]} castShadow>
+        <boxGeometry args={[0.44, 0.22, 0.36]} />
+        {pbr(color, 0.9)}
+      </mesh>
+      <mesh position={[0, 0.42, 0.205]}>
+        <boxGeometry args={[0.44, 0.2, 0.03]} />
+        {pbr(accent, 0.9)}
+      </mesh>
+    </group>
+  );
+}
+
+/** Centres a carried-accessory model in the shop preview. */
+function Carried({ children }: { children: ReactNode }) {
+  return (
+    <group position={[0, 0.5, 0]} scale={5}>
+      {children}
+    </group>
+  );
+}
+
+/** Headwear preview: the procedural hat, scaled and centred on the preview stage. */
+function HeadwearPreview({ style }: { style: Exclude<HeadwearStyle, 0> }) {
+  return (
+    <group position={[0, 0.5 - 0.155 * 4.5, 0]} scale={4.5}>
+      <ProceduralHeadwear style={style} color="#2b2b2b" />
+    </group>
+  );
+}
+
+/** Folded polo preview: a Shirt with a turned-down collar, two flaps and placket buttons. */
+function PoloShirt({ color = "#b9832f", accent = "#8a5f22" }: { color?: string; accent?: string }) {
+  return (
+    <group>
+      <Shirt color={color} accent={accent} />
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.1, 1.07, 0.23]} rotation={[0.35, 0, side * 0.25]}>
+          <boxGeometry args={[0.16, 0.11, 0.03]} />
+          {pbr(color, 0.8)}
+        </mesh>
+      ))}
+      {[0.66, 0.5].map((y) => (
+        <mesh key={y} position={[0, y, 0.215]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.02, 12]} />
+          {pbr("#f5f1e6", 0.5)}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Folded long-sleeved shirt preview: same body as Shirt, with sleeves that reach the wrist. */
+function LongSleeveShirt({
+  color = "#b96643",
+  accent = "#8f4a2f",
+}: {
+  color?: string;
+  accent?: string;
+}) {
+  return (
+    <group>
+      <mesh position={[0, 0.5, 0]} castShadow>
+        <boxGeometry args={[0.9, 1, 0.36]} />
+        {pbr(color, 0.9)}
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.6, 0.12, 0]} rotation={[0, 0, side * -0.12]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.32, 0.95, 0.3]} />
+            {pbr(color, 0.9)}
+          </mesh>
+          <mesh position={[0, -0.47, 0]}>
+            <boxGeometry args={[0.34, 0.05, 0.32]} />
+            {pbr(accent, 0.82)}
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 1.02, 0.19]}>
+        <boxGeometry args={[0.36, 0.14, 0.04]} />
+        {pbr(accent, 0.8)}
+      </mesh>
+      <mesh position={[0, 0.015, 0]}>
+        <boxGeometry args={[0.92, 0.04, 0.38]} />
+        {pbr(accent, 0.9)}
+      </mesh>
+    </group>
+  );
+}
+
+/** Folded cloth preview for wrappers and scarves: stacked layers with a contrast stripe. */
+function ClothFold({
+  color,
+  accent,
+  long = false,
+}: {
+  color: string;
+  accent: string;
+  long?: boolean;
+}) {
+  const w = long ? 1.1 : 0.8;
+  return (
+    <group>
+      {[0, 1, 2].map((layer) => (
+        <mesh key={layer} position={[0, 0.12 + layer * 0.2, 0]} castShadow>
+          <boxGeometry args={[w, 0.18, 0.6]} />
+          {pbr(color, 0.92)}
+        </mesh>
+      ))}
+      <mesh position={[0, 0.68, 0.31]}>
+        <boxGeometry args={[w * 0.8, 0.02, 0.02]} />
+        {pbr(accent, 0.8)}
+      </mesh>
+    </group>
+  );
+}
+
 export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   ...FOOD_MODELS,
   jollof_rice: JollofPlate,
@@ -183,4 +338,76 @@ export const ITEM_MODELS: Partial<Record<string, ComponentType>> = {
   basic_outfit: Shirt,
   sokoto: () => <TrousersWorn h={1} />,
   slippers: () => <ShoesWorn h={1} />,
+  // Clothing store previews. Colours match each item's wearable colour in its migration.
+  black_tee: () => <Shirt color="#1c1c1e" accent="#2a2a2e" />,
+  city_cream_tee: () => <Shirt color="#e8e0cc" accent="#b8a98a" />,
+  indigo_adire_shirt: () => <Shirt color="#3b5bb5" accent="#e9e2d0" />,
+  terracotta_long_sleeve: () => <LongSleeveShirt color="#b96643" accent="#8f4a2f" />,
+  ochre_polo: () => <PoloShirt color="#b9832f" accent="#8a5f22" />,
+  indigo_denim_jacket: () => <DenimJacket color="#3b5f86" accent="#d7c9a3" />,
+  slate_hoodie: () => <Hoodie color="#5b6470" accent="#4a5260" />,
+  cap: () => <HeadwearPreview style={3} />,
+  fila: () => <HeadwearPreview style={2} />,
+  gele: () => <HeadwearPreview style={1} />,
+  sunglasses: () => (
+    <Carried>
+      <SunglassesWorn />
+    </Carried>
+  ),
+  hoop_earrings: () => (
+    <Carried>
+      <HoopEarringsWorn />
+    </Carried>
+  ),
+  chandelier_earrings: () => (
+    <Carried>
+      <ChandelierEarringsWorn />
+    </Carried>
+  ),
+  layered_chain: () => (
+    <Carried>
+      <LayeredChainWorn />
+    </Carried>
+  ),
+  locket_necklace: () => (
+    <Carried>
+      <LocketWorn />
+    </Carried>
+  ),
+  beaded_necklace: () => (
+    <Carried>
+      <BeadedNecklaceWorn />
+    </Carried>
+  ),
+  handbag: () => (
+    <Carried>
+      <HandbagWorn />
+    </Carried>
+  ),
+  wristwatch: () => (
+    <Carried>
+      <WristwatchWorn />
+    </Carried>
+  ),
+  beanie: () => <HeadwearPreview style={4} />,
+  bucket_hat: () => <HeadwearPreview style={5} />,
+  beret: () => <HeadwearPreview style={6} />,
+  flat_cap: () => <HeadwearPreview style={7} />,
+  trucker_cap: () => <HeadwearPreview style={8} />,
+  newsboy_cap: () => <HeadwearPreview style={9} />,
+  ivy_cap: () => <HeadwearPreview style={10} />,
+  bangle: () => (
+    <Carried>
+      <BangleWorn />
+    </Carried>
+  ),
+  beaded_bracelet: () => (
+    <Carried>
+      <BeadedBraceletWorn />
+    </Carried>
+  ),
+  charcoal_trousers: () => <TrousersWorn h={1} color="#30343e" accent="#22252d" />,
+  cream_trainers: () => <ShoesWorn h={1} color="#eee5d5" />,
+  adire_indigo_wrapper: () => <ClothFold color="#2f3f63" accent="#e9e2d0" />,
+  adire_indigo_scarf: () => <ClothFold color="#2f3f63" accent="#e9e2d0" long />,
 };

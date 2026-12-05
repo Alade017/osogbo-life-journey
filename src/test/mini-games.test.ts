@@ -183,7 +183,14 @@ describe("whot", () => {
     const two = { id: "two", shape: "circle" as const, rank: 2 };
     const state: WhotState = {
       ...base,
-      hands: [[two, { id: "keep", shape: "star", rank: 3 }], base.hands[1] ?? []],
+      hands: [
+        [two, { id: "keep", shape: "star", rank: 3 }],
+        [
+          { id: "d1", shape: "star", rank: 3 },
+          { id: "d2", shape: "star", rank: 4 },
+          { id: "d3", shape: "star", rank: 5 },
+        ],
+      ],
       discard: [{ id: "top", shape: "circle", rank: 4 }],
       shape: "circle",
       turn: 0,
@@ -194,7 +201,7 @@ describe("whot", () => {
     expect(after.turn).toBe(1);
     expect(after.pendingDraw).toBe(2);
     const drawn = drawWhot(after, seeded(9));
-    expect(drawn.hands[1]?.length).toBe((base.hands[1]?.length ?? 0) + 2);
+    expect(drawn.hands[1]?.length).toBe(5);
     expect(drawn.turn).toBe(0);
     expect(drawn.pendingDraw).toBe(0);
   });

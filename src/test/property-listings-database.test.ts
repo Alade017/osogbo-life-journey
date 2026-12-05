@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const SALE_MIGRATION = "supabase/migrations/20261123053329_property_sales_to_npc.sql";
 const LISTING_MIGRATION = "supabase/migrations/20261123053356_property_listings_for_players.sql";
-const MULTI_HOME_MIGRATION = "supabase/migrations/20261202120000_property_exchange_multiple_homes.sql";
+const MULTI_HOME_MIGRATION =
+  "supabase/migrations/20261202120000_property_exchange_multiple_homes.sql";
 const SELLER_USER = "11111111-1111-4111-8111-111111111111";
 const BUYER_USER = "22222222-2222-4222-8222-222222222222";
 const HOMED_USER = "33333333-3333-4333-8333-333333333333";
@@ -228,10 +229,9 @@ describe("player listings for owned homes", () => {
       player_id: string;
       status: string;
       player_property_id: string | null;
-    }>(
-      "select player_id, status, player_property_id from public.player_houses where id = $1",
-      [HOUSE],
-    );
+    }>("select player_id, status, player_property_id from public.player_houses where id = $1", [
+      HOUSE,
+    ]);
     expect(sellerLegacyInterior.rows[0]).toMatchObject({
       player_id: SELLER_USER,
       status: "active",
@@ -269,7 +269,12 @@ describe("player listings for owned homes", () => {
     expect(await balance(BUYER)).toBe(buyerBefore - 900000);
     expect(await balance(SELLER)).toBe(sellerBefore + 900000);
 
-    const home = await db.query<{ character_id: string; user_id: string; is_active: boolean; is_home: boolean }>(
+    const home = await db.query<{
+      character_id: string;
+      user_id: string;
+      is_active: boolean;
+      is_home: boolean;
+    }>(
       "select character_id, user_id, is_active, is_home from public.player_properties where id = $1",
       [P_SELL],
     );
@@ -284,7 +289,7 @@ describe("player listings for owned homes", () => {
       [SELLER],
     );
     expect(sellerHomes.rows.find((row) => row.id === P_SELL_2)?.is_home).toBe(true);
-    expect(sellerHomes.rows.find((row) => row.id === P_SELL)?.is_home).toBe(false);
+    expect(sellerHomes.rows.some((row) => row.id === P_SELL)).toBe(false);
     const legacyHomes = await db.query<{ character_id: string; house_type_id: string }>(
       "select character_id, house_type_id from public.player_homes where character_id in ($1, $2)",
       [BUYER, SELLER],

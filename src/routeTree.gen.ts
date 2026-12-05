@@ -141,11 +141,12 @@ const ApiNewsRoute = ApiNewsRouteImport.update({
   path: '/api/news',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedGameActivitiesRoute = AuthenticatedGameActivitiesRouteImport.update({
-  id: '/activities',
-  path: '/activities',
-  getParentRoute: () => AuthenticatedGameRoute,
-} as any)
+const AuthenticatedGameActivitiesRoute =
+  AuthenticatedGameActivitiesRouteImport.update({
+    id: '/activities',
+    path: '/activities',
+    getParentRoute: () => AuthenticatedGameRoute,
+  } as any)
 const AuthenticatedGameBusinessesRoute =
   AuthenticatedGameBusinessesRouteImport.update({
     id: '/businesses',
@@ -549,13 +550,13 @@ const ApiThreadsIdStarRoute = ApiThreadsIdStarRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/activities': typeof AuthenticatedGameActivitiesRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/create-character': typeof AuthenticatedCreateCharacterRoute
   '/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/activities': typeof AuthenticatedGameActivitiesRoute
   '/businesses': typeof AuthenticatedGameBusinessesRoute
   '/education': typeof AuthenticatedGameEducationRoute
   '/home': typeof AuthenticatedGameHomeRoute
@@ -635,14 +636,14 @@ export interface FileRoutesByFullPath {
   '/api/mini-games/whot/': typeof ApiMiniGamesWhotIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AuthenticatedGameActivitiesRoute
-  '/activities': typeof AuthenticatedGameActivitiesRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/create-character': typeof AuthenticatedCreateCharacterRoute
   '/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/activities': typeof AuthenticatedGameActivitiesRoute
   '/businesses': typeof AuthenticatedGameBusinessesRoute
   '/education': typeof AuthenticatedGameEducationRoute
   '/home': typeof AuthenticatedGameHomeRoute
@@ -728,11 +729,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/_authenticated/_game': typeof AuthenticatedGameRouteWithChildren
-  '/_authenticated/_game/activities': typeof AuthenticatedGameActivitiesRoute
   '/_authenticated/create-character': typeof AuthenticatedCreateCharacterRoute
   '/_authenticated/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/_authenticated/_game/activities': typeof AuthenticatedGameActivitiesRoute
   '/_authenticated/_game/businesses': typeof AuthenticatedGameBusinessesRoute
   '/_authenticated/_game/education': typeof AuthenticatedGameEducationRoute
   '/_authenticated/_game/home': typeof AuthenticatedGameHomeRoute
@@ -819,9 +820,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/create-character'
     | '/enter'
-    | '/activities'
     | '/api/gig-work'
     | '/api/news'
+    | '/activities'
     | '/businesses'
     | '/education'
     | '/home'
@@ -906,9 +907,9 @@ export interface FileRouteTypes {
     | '/signup'
     | '/create-character'
     | '/enter'
-    | '/activities'
     | '/api/gig-work'
     | '/api/news'
+    | '/activities'
     | '/businesses'
     | '/education'
     | '/home'
@@ -995,9 +996,9 @@ export interface FileRouteTypes {
     | '/_authenticated/_game'
     | '/_authenticated/create-character'
     | '/_authenticated/enter'
-    | '/activities'
     | '/api/gig-work'
     | '/api/news'
+    | '/_authenticated/_game/activities'
     | '/_authenticated/_game/businesses'
     | '/_authenticated/_game/education'
     | '/_authenticated/_game/home'

@@ -14,6 +14,6 @@ describe("GamesApp", () => {
     expect(screen.getAllByRole("button", { name: /Ludo/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: /Draughts/i }).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Stake tables/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Tic-Tac-Toe/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Tic-Tac-Toe/i })).toBeInTheDocument();
   });
 });

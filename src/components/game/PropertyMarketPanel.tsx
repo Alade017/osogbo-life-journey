@@ -59,10 +59,12 @@ export function PropertyMarketPanel() {
 
   const buy = useMutation({
     mutationFn: (listing: PropertyMarketListing) => {
-      const requestId =
-        buyRequestIds.current.get(listing.listingId) ?? crypto.randomUUID();
+      const requestId = buyRequestIds.current.get(listing.listingId) ?? crypto.randomUUID();
       buyRequestIds.current.set(listing.listingId, requestId);
-      return buyPropertyListing(listing.listingId, requestId);
+      return buyPropertyListing(
+        listing.listingId,
+        requestId as Parameters<typeof buyPropertyListing>[1],
+      );
     },
     onSuccess: (result, listing) => {
       buyRequestIds.current.delete(listing.listingId);
@@ -101,7 +103,9 @@ export function PropertyMarketPanel() {
       {market.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load the property market.</p>
-          <button type="button" onClick={() => void market.refetch()}>Try again</button>
+          <button type="button" onClick={() => void market.refetch()}>
+            Try again
+          </button>
         </div>
       ) : null}
       {quotes.isPending ? (
@@ -112,7 +116,9 @@ export function PropertyMarketPanel() {
       {quotes.isError ? (
         <div className="property-sale-note" role="alert">
           <p>Could not load your properties for listing.</p>
-          <button type="button" onClick={() => void quotes.refetch()}>Try again</button>
+          <button type="button" onClick={() => void quotes.refetch()}>
+            Try again
+          </button>
         </div>
       ) : null}
 

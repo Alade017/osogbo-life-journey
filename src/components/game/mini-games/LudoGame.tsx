@@ -99,7 +99,9 @@ export function movesForPawn(
 ): LegalMove[] {
   return moves.filter(
     (move) =>
-      move.colour === colour && move.token === token && (selected === null || move.die === selected),
+      move.colour === colour &&
+      move.token === token &&
+      (selected === null || move.die === selected),
   );
 }
 
@@ -184,8 +186,12 @@ function LudoSetup({ onStart }: { onStart: (config: LocalGame) => void }) {
   const [choice, setChoice] = useState(2);
   const [humanColour, setHumanColour] = useState<Colour>("RED");
   const seats = seatsFor(choice, humanColour);
-  const yourColours = seats.filter((seat) => seat.playerId === HUMAN).map((seat) => COLOUR_NAMES[seat.colour]);
-  const computerColours = seats.filter((seat) => seat.playerId !== HUMAN).map((seat) => COLOUR_NAMES[seat.colour]);
+  const yourColours = seats
+    .filter((seat) => seat.playerId === HUMAN)
+    .map((seat) => COLOUR_NAMES[seat.colour]);
+  const computerColours = seats
+    .filter((seat) => seat.playerId !== HUMAN)
+    .map((seat) => COLOUR_NAMES[seat.colour]);
   return (
     <section className="mg-game mg-setup" aria-label="Ludo lobby">
       <div className="mg-setup-block">
@@ -220,31 +226,32 @@ function LudoSetup({ onStart }: { onStart: (config: LocalGame) => void }) {
           })}
         </div>
         <div className="lb-colour-pick" role="radiogroup" aria-label="Your colour">
-            <span className="lb-colour-label">Your colour</span>
-            <div className="lb-colour-row">
-              {COLOURS.map((colour) => {
-                const selected = humanColour === colour;
-                return (
-                  <button
-                    key={colour}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    className={`lb-colour-swatch ${selected ? "is-selected" : ""}`}
-                    style={{ "--swatch": LUDO_COLOURS[colour] } as CSSProperties}
-                    onClick={() => setHumanColour(colour)}
-                  >
-                    <span className="lb-colour-chip" aria-hidden="true" />
-                    {COLOUR_NAMES[colour]}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="lb-colour-note">
-              You play {yourColours.join(" and ")}. The {computerColours.length > 1 ? "computers play" : "computer plays"}{" "}
-              {computerColours.join(" and ")}.
-            </p>
+          <span className="lb-colour-label">Your colour</span>
+          <div className="lb-colour-row">
+            {COLOURS.map((colour) => {
+              const selected = humanColour === colour;
+              return (
+                <button
+                  key={colour}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`lb-colour-swatch ${selected ? "is-selected" : ""}`}
+                  style={{ "--swatch": LUDO_COLOURS[colour] } as CSSProperties}
+                  onClick={() => setHumanColour(colour)}
+                >
+                  <span className="lb-colour-chip" aria-hidden="true" />
+                  {COLOUR_NAMES[colour]}
+                </button>
+              );
+            })}
           </div>
+          <p className="lb-colour-note">
+            You play {yourColours.join(" and ")}. The{" "}
+            {computerColours.length > 1 ? "computers play" : "computer plays"}{" "}
+            {computerColours.join(" and ")}.
+          </p>
+        </div>
         <Button
           className="mg-setup-start"
           onClick={() => onStart({ players: choice, humanColour })}
@@ -323,7 +330,7 @@ function LudoResults({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="lb-results" portalContainer={portalContainer}>
+      <DialogContent className="lb-results" {...(portalContainer ? { portalContainer } : {})}>
         <DialogHeader className="lb-results-head">
           <PawnMark colour={winnerSeat.colour} size={48} />
           <div>
@@ -443,9 +450,7 @@ function LudoTable({
   const usableDie = (die: 0 | 1) => moves.some((move) => move.die === die);
   const playable = new Set(
     moves
-      .filter(
-        (move) => selectedDie === null || move.die === selectedDie || move.die === null,
-      )
+      .filter((move) => selectedDie === null || move.die === selectedDie || move.die === null)
       .map((move) => `${move.colour}-${move.token}`),
   );
   const faces: readonly [number, number] = game.dice ?? idle;

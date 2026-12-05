@@ -86,7 +86,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "student-district": {
     slug: "student-district",
-    name: "Campus Quarter",
+    name: "Campus Area",
     category: "education",
     anchor: { x: 0.12, y: 0.24 },
     world: { x: 5, y: 9 },
@@ -101,7 +101,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "cultural-district": {
     slug: "cultural-district",
-    name: "Arts Quarter",
+    name: "Arts Centre",
     category: "recreation",
     anchor: { x: 0.69, y: 0.07 },
     world: { x: 2, y: 2 },
@@ -206,7 +206,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "oke-fia": {
     slug: "oke-fia",
-    name: "Hillview Quarter",
+    name: "Oke-Fia Residential Area",
     category: "residential",
     anchor: { x: 0.07, y: 0.44 },
     world: { x: 10, y: 3 },
@@ -216,7 +216,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "industrial-area": {
     slug: "industrial-area",
-    name: "Workshop Quarter",
+    name: "Workshop Area",
     category: "work_industrial",
     anchor: { x: 0.33, y: 0.75 },
     world: { x: 4.62, y: 9 },

@@ -37,7 +37,7 @@ const STATUS_LABEL = {
   available: "Available",
 } as const;
 
-export function RealEstatePage() {
+export function RealEstatePage({ focusedPropertyId }: { focusedPropertyId?: string } = {}) {
   const queryClient = useQueryClient();
   const characterQuery = useQuery(q.character());
   const walletQuery = useQuery(q.wallet());
@@ -89,9 +89,17 @@ export function RealEstatePage() {
     [ownedQuery.data],
   );
   const rentListings = useMemo(() => rentQuery.data ?? [], [rentQuery.data]);
+  const [showAll, setShowAll] = useState(false);
+  const focus = showAll ? undefined : focusedPropertyId;
   const tiers = useMemo(
-    () => buildTiers(rentListings, saleQuery.data ?? []),
-    [rentListings, saleQuery.data],
+    () =>
+      buildTiers(
+        focus ? rentListings.filter((listing) => listing.propertyId === focus) : rentListings,
+        focus
+          ? (saleQuery.data ?? []).filter((listing) => listing.id === focus)
+          : (saleQuery.data ?? []),
+      ),
+    [rentListings, saleQuery.data, focus],
   );
   const context: Context = {
     balance: walletQuery.isPending || walletQuery.isError ? null : Number(wallet?.balance ?? 0),
@@ -185,6 +193,20 @@ export function RealEstatePage() {
         </nav>
       </header>
 
+      {focus && (
+        <p className="property-listings-empty">
+          Showing the home selected on the map.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setPending(null);
+              setShowAll(true);
+            }}
+          >
+            Show all homes
+          </button>
+        </p>
+      )}
       {loadError && (
         <p className="property-listings-error" role="alert">
           {loadError.message}
@@ -194,7 +216,9 @@ export function RealEstatePage() {
         <p className="property-listings-empty">Loading homes…</p>
       )}
       {!loadError && !rentQuery.isPending && !saleQuery.isPending && tiers.length === 0 && (
-        <p className="property-listings-empty">No homes are available right now.</p>
+        <p className="property-listings-empty">
+          {focus ? "The selected home is no longer listed." : "No homes are available right now."}
+        </p>
       )}
 
       <div className="property-listings-grid real-estate-grid">

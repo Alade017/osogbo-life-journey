@@ -43,7 +43,9 @@ const phone = {
   maxStack: 1,
 };
 
-function supplier(overrides: Partial<{ atLocation: boolean; isOpen: boolean }> = {}) {
+function supplier(
+  overrides: Partial<{ atLocation: boolean; isOpen: boolean; goods: never[] }> = {},
+) {
   return {
     id: "sup-1",
     slug: "oja-oba-electronics-depot",
@@ -85,46 +87,57 @@ afterEach(() => {
 });
 
 describe("stock supplier panel", () => {
-  it("keeps the bulk button disabled below the 30-piece minimum", async () => {
+  it("explains when a depot has no stock to order", async () => {
+    listSuppliers.mockResolvedValue([supplier({ goods: [] })]);
+    setup();
+    expect(await screen.findByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByText(/restocks every morning/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Order bulk stock" })).not.toBeInTheDocument();
+  });
+
+  it("offers bulk ordering only, with no individual option", async () => {
     listSuppliers.mockResolvedValue([supplier()]);
     setup();
-    fireEvent.change(await screen.findByLabelText("Buying mode for Phone"), {
-      target: { value: "bulk" },
+    expect(await screen.findByLabelText("Pieces of Phone to order")).toHaveValue("30");
+    expect(screen.queryByLabelText("Buying mode for Phone")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Buy individually" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the order button disabled below the 30-piece minimum", async () => {
+    listSuppliers.mockResolvedValue([supplier()]);
+    setup();
+    fireEvent.change(await screen.findByLabelText("Pieces of Phone to order"), {
+      target: { value: "29" },
     });
-    fireEvent.change(screen.getByLabelText("Quantity of Phone"), { target: { value: "29" } });
-    expect(screen.getByRole("button", { name: "Buy in bulk" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Order bulk stock" })).toBeDisabled();
   });
 
   it("sends a 30-piece bulk order and shows the fee in the total", async () => {
     listSuppliers.mockResolvedValue([supplier()]);
     setup();
-    fireEvent.change(await screen.findByLabelText("Buying mode for Phone"), {
-      target: { value: "bulk" },
+    fireEvent.change(await screen.findByLabelText("Pieces of Phone to order"), {
+      target: { value: "30" },
     });
-    fireEvent.change(screen.getByLabelText("Quantity of Phone"), { target: { value: "30" } });
-    expect(screen.getByText(/includes ₦40,500 delivery/)).toBeInTheDocument();
-    const button = screen.getByRole("button", { name: "Buy in bulk" });
+    expect(screen.getByText(/includes ₦40,500 delivery fee/)).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Order bulk stock" });
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
     await waitFor(() => expect(buy).toHaveBeenCalled());
     expect(buy.mock.calls[0]?.[0]).toMatchObject({
       supplierId: "sup-1",
       itemId: "phone-1",
-      mode: "bulk",
       quantity: 30,
     });
+    expect(buy.mock.calls[0]?.[0]).not.toHaveProperty("mode");
   });
 
   it("keeps a cleared quantity empty and never shows a leading zero", async () => {
     listSuppliers.mockResolvedValue([supplier()]);
     setup();
-    fireEvent.change(await screen.findByLabelText("Buying mode for Phone"), {
-      target: { value: "bulk" },
-    });
-    const quantity = screen.getByLabelText("Quantity of Phone") as HTMLInputElement;
+    const quantity = (await screen.findByLabelText("Pieces of Phone to order")) as HTMLInputElement;
     fireEvent.change(quantity, { target: { value: "" } });
     expect(quantity.value).toBe("");
-    expect(screen.getByRole("button", { name: "Buy in bulk" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Order bulk stock" })).toBeDisabled();
     fireEvent.change(quantity, { target: { value: "0100" } });
     expect(quantity.value).toBe("100");
   });
@@ -147,10 +160,10 @@ describe("stock supplier panel", () => {
     expect(travel.mock.calls[0]?.[0]).toEqual({ locationId: "loc-1", mode: "danfo" });
   });
 
-  it("blocks buying when the player is not at the supplier", async () => {
+  it("blocks ordering when the player is not at the depot", async () => {
     listSuppliers.mockResolvedValue([supplier({ atLocation: false })]);
     setup();
-    expect(await screen.findByText(/Travel here to buy/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy individually" })).toBeDisabled();
+    expect(await screen.findByText(/Travel here to order/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Order bulk stock" })).toBeDisabled();
   });
 });

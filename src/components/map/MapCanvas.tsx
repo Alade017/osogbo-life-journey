@@ -7,83 +7,42 @@ const TownSurface3D = lazy(() =>
   import("./R3FTownSurface").then((module) => ({ default: module.R3FTownSurface })),
 );
 
-export type MapSearchTarget = string | { id: string; kind?: "district" | "landmark" };
+export type MapSearchTarget = string | { id: string; kind?: "landmark" };
 export type MapPlayerLocation = {
+  landmarkId?: string;
   x: number;
   y: number;
   label?: string | undefined;
   activity?: string | undefined;
   markerType?: "player" | "stall" | "job" | undefined;
 };
-export type MapEventChip = { id: string; label: string; x: number; y: number };
 export type MapBillboardMarker = {
-  campaignId: string;
-  landmarkId: string;
+  districtId: string;
   advertiserName: string;
   title?: string | undefined;
   imageUrl?: string | null | undefined;
-  count: number;
-};
-
-/** Display-only property input. Ownership, rent, and status remain server/game-state owned. */
-export type MapProperty = {
-  districtId?: string | undefined;
-  id: string;
-  label?: string | undefined;
-  type: "compound" | "flat" | "shophouse";
-  tier: 1 | 2 | 3;
-  status: "owned" | "current" | "rent_due" | "overdue" | "vacant";
-  position: [number, number, number];
-  rotation?: number | undefined;
-  ownerName?: string | undefined;
 };
 
 export interface MapCanvasProps {
-  onSelectDistrict: (id: string) => void;
   onSelectLandmark: (id: string) => void;
   searchTarget?: MapSearchTarget | null | undefined;
   selectedLandmarkId?: string | null | undefined;
   travelMode?: import("@/lib/transport-service").TravelMode | null | undefined;
   travelPending?: boolean | undefined;
   playerLocation?: MapPlayerLocation | null | undefined;
-  eventChips?: MapEventChip[] | undefined;
   billboardMarkers?: MapBillboardMarker[] | undefined;
-  onSelectBillboard?: (campaignId: string) => void | undefined;
   availableLandmarkIds?: readonly string[] | undefined;
-  /** Pass undefined while the existing property source is loading. */
-  properties?: readonly MapProperty[] | undefined;
-  onSelectProperty?: (property: MapProperty) => void | undefined;
-  onSelectEvent?: (landmarkId: string) => void | undefined;
-}
-
-const propertyStatusText: Record<MapProperty["status"], string> = {
-  owned: "Owned",
-  current: "Your home",
-  rent_due: "Rent due",
-  overdue: "Rent overdue",
-  vacant: "Vacant",
-};
-
-function houseBadgeText(property: MapProperty) {
-  if (property.status === "owned" && property.ownerName) return property.ownerName;
-  return propertyStatusText[property.status];
 }
 
 export function MapCanvas({
-  onSelectDistrict,
   onSelectLandmark,
   searchTarget,
   selectedLandmarkId,
   travelMode,
   travelPending,
   playerLocation,
-  eventChips: _eventChips = [],
   billboardMarkers = [],
   availableLandmarkIds,
-  onSelectBillboard,
-  properties,
-  onSelectProperty,
-  onSelectEvent,
 }: MapCanvasProps) {
   const container = useRef<HTMLElement>(null);
   const [focusInsets, setFocusInsets] = useState({ right: 0, bottom: 0 });
@@ -130,10 +89,8 @@ export function MapCanvas({
     const id = typeof searchTarget === "string" ? searchTarget : searchTarget.id;
     if (townData.landmarks.some((landmark) => landmark.id === id)) {
       onSelectLandmark(id);
-      return;
     }
-    if (townData.districts.some((district) => district.id === id)) onSelectDistrict(id);
-  }, [onSelectDistrict, onSelectLandmark, searchTarget]);
+  }, [onSelectLandmark, searchTarget]);
 
   const availablePlaces = useMemo(
     () =>
@@ -169,7 +126,6 @@ export function MapCanvas({
           <TownSurface3D
             places={availablePlaces}
             lockedPlaces={lockedPlaces}
-            properties={properties}
             playerLocation={playerLocation}
             billboardMarkers={billboardMarkers}
             searchTarget={searchTarget ?? null}
@@ -178,11 +134,6 @@ export function MapCanvas({
             travelPending={travelPending}
             focusInsets={focusInsets}
             onSelectLandmark={onSelectLandmark}
-            onSelectDistrict={onSelectDistrict}
-            onSelectBillboard={onSelectBillboard}
-            {...(onSelectProperty ? { onSelectProperty } : {})}
-            eventChips={_eventChips}
-            {...(onSelectEvent ? { onSelectEvent } : {})}
             onReady={handleReady}
             onUnavailable={handleUnavailable}
           />
@@ -210,44 +161,10 @@ export function MapCanvas({
         </div>
       )}
       <ul className="town-map-accessible-list" aria-label="Places on the map">
-        {properties?.map((property) => (
-          <li key={property.id}>
-            <button
-              type="button"
-              onClick={() => onSelectProperty?.(property)}
-              aria-label={"Open " + (property.label ?? "house") + ": " + houseBadgeText(property)}
-            >
-              {property.label ?? "House"}, {houseBadgeText(property)} · View property
-            </button>
-          </li>
-        ))}
         {availablePlaces.map((place) => (
           <li key={place.id}>
             <button type="button" onClick={() => onSelectLandmark(place.id)}>
               {place.label}, {place.category}
-            </button>
-          </li>
-        ))}
-        {_eventChips.map((event) => (
-          <li key={event.id}>
-            <button type="button" onClick={() => onSelectEvent?.(event.id)}>
-              Live event: {event.label}
-            </button>
-          </li>
-        ))}
-        {billboardMarkers.map((billboard) => (
-          <li key={billboard.campaignId}>
-            <button type="button" onClick={() => onSelectBillboard?.(billboard.campaignId)}>
-              Billboard for {billboard.advertiserName}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <ul className="town-map-accessible-list" aria-label="Districts on the map">
-        {townData.districts.map((district) => (
-          <li key={district.id}>
-            <button type="button" onClick={() => onSelectDistrict(district.id)}>
-              {district.name} district
             </button>
           </li>
         ))}

@@ -1,5 +1,5 @@
 .player-hub-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgb(5 19 39 / 58%);backdrop-filter:blur(5px);animation:player-hub-fade 160ms ease-out}
-.player-hub-sheet{display:flex;flex-direction:column;width:100%;max-height:min(86dvh,820px);min-height:min(440px,78dvh);overflow:hidden;border:0;border-top:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 18%,var(--border));border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);background:var(--card,#fff);color:var(--foreground);box-shadow:0 -18px 48px rgb(0 0 0 / 24%);animation:player-hub-slide-up 260ms cubic-bezier(.2,.8,.2,1)}
+.player-hub-sheet{display:flex;flex-direction:column;width:100%;height:50dvh;max-height:50dvh;min-height:30dvh;overflow:hidden;border:0;border-top:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 18%,var(--border));border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);background:var(--card,#fff);color:var(--foreground);box-shadow:0 -18px 48px rgb(0 0 0 / 24%);animation:player-hub-slide-up 260ms cubic-bezier(.2,.8,.2,1)}
 @media (min-width:640px){.player-hub-sheet{width:clamp(18rem,28vw,25rem)}}
 .player-hub-sheet.is-expanded{max-height:min(94dvh,900px)}
 .player-hub-grabber{display:flex;align-items:center;justify-content:center;width:100%;min-height:20px;padding:10px 0 4px;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -16,9 +16,9 @@
 .player-hub-heading p{margin:0;color:#e0edff;font-size:12px}
 .player-hub-close{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid rgb(255 255 255 / 25%);border-radius:14px;background:rgb(255 255 255 / 12%);color:#fff}
 .player-hub-close:focus-visible,.player-hub-tab:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.player-hub-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:var(--card)}
+.player-hub-tabs{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:var(--card)}
 .player-hub-tabs::-webkit-scrollbar{display:none}
- .player-hub-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;flex:0 0 auto;padding:0 13px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted-foreground);font-size:12px;font-weight:750;white-space:nowrap}
+ .player-hub-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;flex:0 0 auto;padding:0 15px;border:1px solid var(--brand-mist,#dbe4f0);border-radius:999px;background:var(--brand-porcelain,#fff);color:var(--muted-foreground);font-size:12px;font-weight:750;white-space:nowrap}
 .player-hub-tab[aria-pressed=true]{border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 20%,transparent);background:var(--brand-royal,#0755ad);color:#fff;box-shadow:0 4px 12px rgb(7 65 133 / 18%)}
 .player-hub-content{flex:1;min-height:0;padding:clamp(13px,3vw,22px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .player-hub-profile{display:grid;gap:14px}
@@ -49,7 +49,7 @@
 .player-hub-skill>div:first-child strong{font-size:13px}.player-hub-career-card{display:flex;gap:13px;padding:16px;border:1px solid color-mix(in srgb,var(--brand-royal,#0755ad) 20%,var(--border));border-radius:17px;background:linear-gradient(130deg,color-mix(in srgb,var(--brand-royal,#0755ad) 8%,var(--card)),var(--card))}
 .player-hub-career-card>svg{flex:none;color:var(--brand-royal,#0755ad)}.player-hub-career-card>div{display:grid;gap:4px}.player-hub-career-card strong{color:var(--brand-ink,#102c52);font-size:15px}.player-hub-career-card p{margin:0;color:var(--muted-foreground);font-size:12px;line-height:1.45}
 @keyframes player-hub-fade{from{opacity:0}to{opacity:1}}@keyframes player-hub-rise{from{opacity:.7;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@keyframes player-hub-slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
-@media(max-width:420px){.player-hub-backdrop{padding:0 0 max(0px,env(safe-area-inset-bottom))}.player-hub-sheet{width:100%;max-height:88dvh;min-height:min(430px,78dvh);border-radius:25px 25px 0 0}.player-hub-tab{gap:5px;padding-inline:11px;font-size:11px}.player-hub-content{padding:13px}.player-hub-character-stage{height:clamp(180px,30dvh,250px)}}
+@media(max-width:420px){.player-hub-backdrop{padding:0 0 max(0px,env(safe-area-inset-bottom))}.player-hub-sheet{width:100%;height:50dvh;max-height:50dvh;min-height:30dvh;border-radius:25px 25px 0 0}.player-hub-tab{gap:5px;min-height:34px;padding-inline:12px;font-size:11px}.player-hub-content{padding:13px}.player-hub-character-stage{height:clamp(120px,18dvh,170px)}}
 @media(orientation:landscape) and (max-height:500px){.player-hub-sheet{max-height:94dvh;min-height:0}.player-hub-header{padding-block:6px}.player-hub-avatar{width:44px;height:44px}.player-hub-content{padding:10px}.player-hub-character-stage{height:150px}}
 @media(prefers-reduced-motion:reduce){.player-hub-backdrop,.player-hub-sheet{animation:none}.player-hub-meter>span{transition:none}}
 
@@ -63,3 +63,22 @@
 .player-hub-inventory .pi-inventory-masthead{grid-template-columns:auto minmax(0,1fr) auto;}
 .player-hub-inventory .pi-inventory-total{white-space:nowrap;}
 @media(max-width:480px){.player-hub-inventory .pi-inventory-masthead{grid-template-columns:auto minmax(0,1fr);}.player-hub-inventory .pi-inventory-total{grid-column:2;justify-self:start;}}
+
+/* Premium pass: scroll affordance on tabs, hero wardrobe stage, cash highlight, worn state. */
+.player-hub-tabs{scroll-snap-type:x proximity;scroll-padding-inline:12px;mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 28px),transparent 100%)}
+.player-hub-tab{scroll-snap-align:start}
+.player-hub-avatar{font-size:22px;font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,rgb(255 255 255 / 28%),rgb(255 255 255 / 10%))}
+.player-hub-summary-grid article.is-wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 22%,var(--border));background:linear-gradient(120deg,color-mix(in srgb,var(--brand-royal,#0755ad) 14%,var(--card)),var(--card))}
+.player-hub-summary-grid article.is-wide strong{font-size:22px;color:var(--brand-royal,#0755ad)}
+.pi-wardrobe-editor{border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 14%,var(--brand-mist));box-shadow:0 10px 28px rgb(7 65 133 / 7%)}
+.pi-wardrobe-preview{position:relative;min-height:260px;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--brand-royal,#0755ad) 18%,transparent) 0,transparent 55%),var(--brand-porcelain)}
+.pi-wardrobe-option{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.pi-wardrobe-option:hover{border-color:color-mix(in srgb,var(--brand-royal,#0755ad) 40%,var(--brand-mist))}
+.pi-wardrobe-option.is-worn{border-color:var(--brand-royal,#0755ad);background:color-mix(in srgb,var(--brand-royal,#0755ad) 7%,var(--brand-porcelain));box-shadow:inset 3px 0 0 var(--brand-royal,#0755ad)}
+@media (prefers-reduced-motion:reduce){.pi-wardrobe-option{transition:none}}
+
+/* Wardrobe save bar: unsaved-change count with Cancel and Save. */
+.pi-wardrobe-footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .85rem;margin:0 -1rem -1rem;border-top:1px solid var(--brand-mist);border-radius:0 0 22px 22px;background:color-mix(in srgb,var(--brand-cream) 92%,transparent);backdrop-filter:blur(8px)}
+.pi-wardrobe-footer > span{color:var(--brand-slate);font-size:.78rem;font-weight:700}
+.pi-wardrobe-footer > div{display:flex;gap:.4rem}
+.pi-wardrobe-slots button[aria-pressed="true"]{box-shadow:0 4px 12px rgb(7 65 133 / 18%)}

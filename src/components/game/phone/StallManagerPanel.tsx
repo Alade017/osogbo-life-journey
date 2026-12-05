@@ -4,16 +4,14 @@ import { toast } from "sonner";
 import { formatNaira, q } from "@/lib/game";
 import {
   dismissStallSalesman,
-  getMyMarketStock,
   getMyStallOverview,
   hireStallSalesman,
   stallSupplyErrorMessage,
-  stockStallFromMarket,
   withdrawStallTakings,
 } from "@/lib/stall-supply-service";
+import { Button } from "@/components/ui/button";
 
 const overviewKey = ["stallOverview"] as const;
-const marketStockKey = ["marketStock"] as const;
 
 // Number inputs are kept as typed digits so a cleared field stays empty instead of becoming 0.
 const digitsOnly = (value: string) => value.replace(/\D/g, "").replace(/^0+/, "");
@@ -23,9 +21,6 @@ export function StallManagerPanel() {
   const client = useQueryClient();
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [salesmanName, setSalesmanName] = useState("");
-  const [stockItem, setStockItem] = useState("");
-  const [stockQuantity, setStockQuantity] = useState("1");
-  const [stockPrice, setStockPrice] = useState("");
 
   const overview = useQuery({
     queryKey: overviewKey,
@@ -33,16 +28,9 @@ export function StallManagerPanel() {
     refetchInterval: 30_000,
     retry: false,
   });
-  const market = useQuery({
-    queryKey: marketStockKey,
-    queryFn: getMyMarketStock,
-    retry: false,
-  });
-
   const refresh = async () => {
     await Promise.all([
       client.invalidateQueries({ queryKey: overviewKey }),
-      client.invalidateQueries({ queryKey: marketStockKey }),
       client.invalidateQueries({ queryKey: q.wallet().queryKey }),
     ]);
   };
@@ -71,23 +59,14 @@ export function StallManagerPanel() {
     onSuccess: refresh,
     onError,
   });
-  const stock = useMutation({
-    mutationFn: stockStallFromMarket,
-    onSuccess: async () => {
-      toast.success("Stock is on your stall.");
-      await refresh();
-    },
-    onError,
-  });
-
   if (overview.isPending) return <p role="status">Loading your stall…</p>;
   if (overview.isError)
     return (
       <div role="alert" className="phone-card space-y-2 p-3">
         <p>Your stall could not load.</p>
-        <button type="button" onClick={() => void overview.refetch()}>
+        <Button size="sm" variant="outline" onClick={() => void overview.refetch()}>
           Retry stall
-        </button>
+        </Button>
       </div>
     );
   if (!overview.data.hasStall)
@@ -129,8 +108,9 @@ export function StallManagerPanel() {
               onChange={(event) => setWithdrawAmount(digitsOnly(event.target.value))}
             />
           </label>
-          <button
+          <Button
             type="submit"
+            size="sm"
             disabled={
               withdraw.isPending ||
               !isWholeNumber(withdrawAmount) ||
@@ -138,78 +118,21 @@ export function StallManagerPanel() {
             }
           >
             {withdraw.isPending ? "Withdrawing…" : "Move to wallet"}
-          </button>
+          </Button>
         </form>
       </div>
 
       <div className="phone-card space-y-2 p-3">
         <h4>Stock on your stall</h4>
+        <p className="text-xs text-muted-foreground">
+          To add, price or take off goods, use the Manage stock tab.
+        </p>
         {stall.stock.length === 0 && <p>Nothing is on your stall yet.</p>}
         {stall.stock.map((line) => (
           <p key={line.itemId}>
             {line.name} · {line.quantity} at {formatNaira(line.priceMinor)}
           </p>
         ))}
-        <form
-          className="space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            stock.mutate({
-              itemId: stockItem,
-              quantity: Number(stockQuantity),
-              priceMinor: Number(stockPrice),
-            });
-          }}
-        >
-          <label>
-            Item from market stock{" "}
-            <select
-              aria-label="Item from market stock"
-              value={stockItem}
-              onChange={(event) => setStockItem(event.target.value)}
-            >
-              <option value="">Choose an item</option>
-              {market.data?.stock.map((line) => (
-                <option key={line.itemId} value={line.itemId}>
-                  {line.name} ({line.quantity} available)
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Quantity{" "}
-            <input
-              aria-label="Quantity to stock"
-              type="text"
-              inputMode="numeric"
-              value={stockQuantity}
-              onChange={(event) => setStockQuantity(digitsOnly(event.target.value))}
-            />
-          </label>
-          <label>
-            Price{" "}
-            <input
-              aria-label="Price per piece"
-              type="text"
-              inputMode="numeric"
-              value={stockPrice}
-              onChange={(event) => setStockPrice(digitsOnly(event.target.value))}
-            />
-          </label>
-          <p>Price must be between 1 and 5 times the item's buy price.</p>
-          <button
-            type="submit"
-            disabled={
-              stock.isPending ||
-              !stockItem ||
-              !isWholeNumber(stockQuantity) ||
-              Number(stockQuantity) > 999 ||
-              !isWholeNumber(stockPrice)
-            }
-          >
-            {stock.isPending ? "Stocking…" : "Put on stall"}
-          </button>
-        </form>
       </div>
 
       <div className="phone-card space-y-2 p-3">
@@ -224,13 +147,14 @@ export function StallManagerPanel() {
               {man.name} · {man.active ? "working" : "paused until arrears are paid"}
               {man.arrearsMinor > 0 && ` · owes ${formatNaira(man.arrearsMinor)}`}
             </p>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="outline"
               disabled={dismiss.isPending || man.arrearsMinor > 0}
               onClick={() => dismiss.mutate(man.id)}
             >
               Let go
-            </button>
+            </Button>
           </div>
         ))}
         {stall.salesmen.length < 2 && (
@@ -249,9 +173,13 @@ export function StallManagerPanel() {
                 onChange={(event) => setSalesmanName(event.target.value)}
               />
             </label>
-            <button type="submit" disabled={hire.isPending || salesmanName.trim().length < 2}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={hire.isPending || salesmanName.trim().length < 2}
+            >
               {hire.isPending ? "Hiring…" : "Hire salesman"}
-            </button>
+            </Button>
           </form>
         )}
       </div>

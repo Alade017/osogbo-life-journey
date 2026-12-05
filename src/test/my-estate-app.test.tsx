@@ -66,10 +66,9 @@ it("switches between My Estate sections and keeps official home acquisition sepa
   const onOpenApp = vi.fn();
   render(<MyEstateApp onOpenApp={onOpenApp} />);
 
+  expect(screen.getByRole("heading", { name: "Your property hub." })).toBeVisible();
   expect(
-    screen.getByText(
-      "Your property hub. Choose an area to manage your living situation, assets or trades.",
-    ),
+    screen.getByText("Choose an area to manage your living situation, assets or trades."),
   ).toBeVisible();
   expect(screen.getByText("My owned home")).toBeVisible();
   expect(screen.getByText("Owned home")).toBeVisible();
@@ -86,7 +85,6 @@ it("switches between My Estate sections and keeps official home acquisition sepa
   fireEvent.click(within(navigation).getByRole("button", { name: "Exchange" }));
   expect(await screen.findByText("Exchange section fixture")).toBeVisible();
 });
-
 
 it("uses the phone container width for My Estate responsive navigation and cards", () => {
   const styles = readFileSync(

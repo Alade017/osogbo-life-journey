@@ -50,11 +50,14 @@ function PropertyHouseCamera({ width, height }: { width: number; height: number 
   return null;
 }
 
-export function PropertyPage() {
-  return <PropertyAssetsContent />;
+export function PropertyPage({ focusedPropertyId }: { focusedPropertyId?: string } = {}) {
+  return <PropertyAssetsContent {...(focusedPropertyId ? { focusedPropertyId } : {})} />;
 }
 
-export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boolean } = {}) {
+export function PropertyAssetsContent({
+  phoneMode = false,
+  focusedPropertyId,
+}: { phoneMode?: boolean; focusedPropertyId?: string } = {}) {
   const client = useQueryClient();
   const [offline, setOffline] = useState(false);
   const [selectedPreviewId, setSelectedPreviewId] = useState<string | null>(null);
@@ -184,7 +187,10 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
     (row) => row.tenure === "owned" && row.game_properties?.house_type_id,
   );
   const selectedPreview =
-    homeRows.find((row) => row.id === selectedPreviewId) ?? homeRows[0] ?? null;
+    homeRows.find((row) => row.id === selectedPreviewId) ??
+    (focusedPropertyId
+      ? (homeRows.find((row) => row.game_properties?.id === focusedPropertyId) ?? null)
+      : (homeRows[0] ?? null));
   const selectedIsDuplex = selectedPreview?.game_properties?.house_type_id === "duplex";
   const previewWidth = selectedIsDuplex ? 5.5 : 4.8;
   const previewDepth = selectedIsDuplex ? 4.6 : 4.2;
@@ -348,11 +354,7 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
   ) : homeRent.isError ? (
     <div className="property-market-message" role="alert">
       <p>Your home rent could not be loaded.</p>
-      <button
-        type="button"
-        className="map-primary-button"
-        onClick={() => void homeRent.refetch()}
-      >
+      <button type="button" className="map-primary-button" onClick={() => void homeRent.refetch()}>
         Try again
       </button>
     </div>
@@ -415,6 +417,14 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
           {homeRows.length > 0 && (
             <section className="property-market-district">
               <h2>Houses</h2>
+              {focusedPropertyId &&
+                !selectedPreview &&
+                rentedHome?.propertyId !== focusedPropertyId && (
+                  <p role="status">
+                    The selected property is not in your owned houses. Choose a house below to view
+                    it.
+                  </p>
+                )}
               {selectedPreview && (
                 <article className="property-market-card map-sheet">
                   <div
@@ -435,7 +445,11 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
                       <PropertyHouseCamera width={previewWidth} height={previewHeight} />
                       <WorldLighting size={12} refined contactShadows={false} />
                       <group position={[0, -0.35, 0]}>
-                        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+                        <mesh
+                          rotation={[-Math.PI / 2, 0, 0]}
+                          position={[0, -0.02, 0]}
+                          receiveShadow
+                        >
                           <planeGeometry args={[14, 14]} />
                           <meshStandardMaterial color="#b9a27a" roughness={1} />
                         </mesh>
@@ -453,7 +467,9 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
                   <div className="property-market-card-body">
                     <h3>{selectedPreview.game_properties?.name}</h3>
                     <p>
-                      {selectedPreview.game_properties?.metadata?.district ?? "Residential District"} · Owned
+                      {selectedPreview.game_properties?.metadata?.district ??
+                        "Residential District"}{" "}
+                      · Owned
                     </p>
                   </div>
                 </article>
@@ -473,7 +489,9 @@ export function PropertyAssetsContent({ phoneMode = false }: { phoneMode?: boole
                           aria-pressed={selectedPreview?.id === row.id}
                           onClick={() => setSelectedPreviewId(row.id)}
                         >
-                          {selectedPreview?.id === row.id ? "Previewing exterior" : "Preview exterior"}
+                          {selectedPreview?.id === row.id
+                            ? "Previewing exterior"
+                            : "Preview exterior"}
                         </button>
                         {row.is_home ? (
                           <HomeLink className="map-primary-button">Open Home</HomeLink>
