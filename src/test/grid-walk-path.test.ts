@@ -68,3 +68,9 @@ it("uses an alternative clear grid join when the nearest snapped endpoint is blo
 it("rejects unbounded coordinate distances without scanning the entire segment", () => {
   expect(findGridWalkPath([0, 0], [1e100, 0], () => true)).toBeNull();
 });
+
+it("supports finer snapping for rasterized interiors", () => {
+  const clear = ([x, z]: WalkPoint) => x === 0.125 && z === 0;
+  expect(nearestWalkPoint([0, 0], clear, 1, 0.125)).toEqual([0.125, 0]);
+  expect(nearestWalkPoint([0, 0], clear, 1, 0)).toBeNull();
+});

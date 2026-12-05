@@ -86,12 +86,14 @@ export function createBankNavigation(
       occupied.every(([ox, oz]) => Math.hypot(x - ox, z - oz) >= bodyRadius * 2 + 0.15);
     if (!point.every(Number.isFinite)) return null;
     // Keep the existing whole-room fallback for taps far outside the lobby.
-    const nearby = nearestWalkPoint(point, clear);
+    const nearby = nearestWalkPoint(point, clear, 3, cell);
     if (nearby) return nearby;
     let best: WalkPoint | null = null;
     let distance = Infinity;
-    for (let z = -Math.floor(halfDepth * 4) / 4; z <= halfDepth; z += 0.25)
-      for (let x = -Math.floor(halfWidth * 4) / 4; x <= halfWidth; x += 0.25) {
+    for (let row = 0; row < depth; row++)
+      for (let col = 0; col < width; col++) {
+        const x = -halfWidth + (col + 0.5) * cell;
+        const z = -halfDepth + (row + 0.5) * cell;
         if (!clear([x, z])) continue;
         const d = (x - point[0]) ** 2 + (z - point[1]) ** 2;
         if (d < distance) {

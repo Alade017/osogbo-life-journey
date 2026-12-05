@@ -393,7 +393,8 @@ export function neighborhoodNpcAvoidanceStep(
   const dx = waypoint.x - current.x;
   const dy = waypoint.y - current.y;
   const distance = Math.hypot(dx, dy);
-  if (distance <= 0 || maxStep <= 0) return current;
+  if (!Number.isFinite(distance) || !Number.isFinite(maxStep) ||
+      !Number.isFinite(minimumSeparation) || minimumSeparation <= 0 || distance <= 0 || maxStep <= 0) return current;
   const travel = Math.min(distance, maxStep);
   const direction = { x: dx / distance, y: dy / distance };
   // Search a full radial fan so dense crowds and corners can offer a
@@ -458,7 +459,8 @@ export function neighborhoodNpcCrowdRecoveryPoint(
   minimumSeparation = NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
   avoidanceBias = 1,
 ): NpcPoint | null {
-  if (blockers.length === 0) return null;
+  if (blockers.length === 0 || !Number.isFinite(current.x) || !Number.isFinite(current.y) ||
+      !Number.isFinite(minimumSeparation) || minimumSeparation <= 0) return null;
   const radius = minimumSeparation * 1.8;
   const candidates = Array.from({ length: 24 }, (_, index) => {
     const angle = (index * Math.PI * 2) / 24;

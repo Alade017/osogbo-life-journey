@@ -60,3 +60,9 @@ describe("NPC arrival lifecycle", () => {
     expect(neighborhoodNpcRouteStatus({ x: 4.9, y: 0 }, destination, [destination], 1)).toBe("blocked");
   });
 });
+
+it("rejects malformed NPC movement requests", () => {
+  expect(neighborhoodNpcAvoidanceStep(current, { x: 2, y: 0 }, [], NaN)).toEqual(current);
+  expect(neighborhoodNpcAvoidanceStep(current, { x: Infinity, y: 0 }, [], 1)).toEqual(current);
+  expect(neighborhoodNpcCrowdRecoveryPoint(current, [{ x: 1, y: 0 }], [], bounds, NaN)).toBeNull();
+});
