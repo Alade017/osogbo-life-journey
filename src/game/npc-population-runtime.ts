@@ -1,3 +1,4 @@
+import type { MedicalVisitProgress } from "./npc-population-medical";
 import type { SanitationProgress } from "./npc-population-sanitation";
 import type { ResidentialRestProgress } from "./npc-population-rest-observer";
 import type { DiningMealProgress } from "./npc-population-dining-observer";
@@ -53,6 +54,9 @@ export type PopulationAgent = Readonly<{
   diningMealProgress?: DiningMealProgress | undefined;
   residentialRestProgress?: ResidentialRestProgress | undefined;
   sanitationProgress?: SanitationProgress | undefined;
+  medicalVisitProgress?: MedicalVisitProgress | undefined;
+  completedMedicalIds?: readonly string[] | undefined;
+  lastMedicalCompletionMinute?: number | undefined;
   completedSanitationIds?: readonly string[] | undefined;
   lastSanitationCompletionMinute?: number | undefined;
   lastVerifiedRestEnergyMinute?: number | undefined;
@@ -168,7 +172,7 @@ function updateAgent(
     : advanceNpcNeeds(agent.needs, performed, elapsed);
   const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
   if (!decision)
-    return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null, residentialRestProgress: undefined, sanitationProgress: undefined };
+    return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null, residentialRestProgress: undefined, sanitationProgress: undefined, medicalVisitProgress: undefined };
   const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
   const reaction = populationEnvironmentReaction({
     npc: agent.identity,
@@ -220,6 +224,8 @@ function updateAgent(
     destination: target,
     venueExecution: sameTask ? agent.venueExecution : undefined,
     diningMealProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt ? agent.diningMealProgress : undefined,
+    medicalVisitProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
+      !nextLocation?.journey ? agent.medicalVisitProgress : undefined,
     sanitationProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
       !nextLocation?.journey ? agent.sanitationProgress : undefined,
     residentialRestProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
@@ -251,6 +257,7 @@ export function advancePopulationRuntime(
         diningMealProgress: undefined,
         residentialRestProgress: undefined,
         sanitationProgress: undefined,
+        medicalVisitProgress: undefined,
         location: agent.location?.journey ? null : agent.location,
       })),
     };

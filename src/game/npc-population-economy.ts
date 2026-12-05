@@ -1,7 +1,7 @@
 import { ECONOMY_ASSUMPTIONS, purchaseTotal } from "@/lib/economy-service";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
 
-export type NpcExpense = "food" | "transport" | "rent" | "household" | "recreation";
+export type NpcExpense = "food" | "transport" | "rent" | "household" | "recreation" | "medical";
 export type NpcEconomyEvent = Readonly<
   {
     id: string;
