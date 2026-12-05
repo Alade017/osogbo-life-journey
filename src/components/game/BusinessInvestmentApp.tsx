@@ -270,7 +270,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                 {!data.myCompanies.length && (
                   <EmptyNudge
                     title="Start your first company"
-                    body="Buy a business from the Business tab. Once you own it, it earns money automatically every hour. Staff and fair prices raise what it makes."
+                    body="Buy a business from the Business tab. Once you own it, its earnings collect in takings every hour. Staff and fair prices raise what it makes."
                     action="Browse businesses"
                     onAction={() => setTab("business")}
                   />
@@ -683,7 +683,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     body={
                       data.myCompanies.length
                         ? "Your first settlement appears here after the next hour."
-                        : "Earnings are paid every hour from companies you own. Buy one to start."
+                        : "Earnings collect in takings every hour from companies you own. Buy one to start."
                     }
                     action={data.myCompanies.length ? undefined : "Browse businesses"}
                     onAction={() => setTab("business")}
@@ -720,9 +720,6 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
           </>
         ) : (
           <>
-            <h2>
-              <ChartNoAxesCombined size={18} /> Invest
-            </h2>
             <label className="phone-finance-share-input">
               Investment amount in Naira
               <input
