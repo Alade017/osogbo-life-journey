@@ -1,5 +1,6 @@
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { RIVERSIDE_FOOD_COURT_SLUG } from "@/game/riverside-food-court";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
@@ -63,7 +64,7 @@ function LocationPage() {
   const { data: locations, isLoading } = useQuery(q.locations());
   const { data: character } = useQuery(q.character());
   const { data: wallet } = useQuery(q.wallet());
-  const { data: places } = useQuery(q.places());
+  const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
   const { data: jobs } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
   const { data: courses } = useQuery(q.educationCourses());
@@ -139,6 +140,7 @@ function LocationPage() {
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const destinationFrame = useDestinationSceneFrame(isHere);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
+  const mealSection = useRef<HTMLDivElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
   const hasSceneActivities =
@@ -355,6 +357,27 @@ function LocationPage() {
     ),
   );
 
+  const mealButtons = localPlaces
+    .filter((place) => place.meal_price !== null)
+    .map((place) => {
+      const price = place.meal_price ?? 0;
+      return (
+        <Button
+          key={place.id}
+          variant="plain"
+          disabled={eat.isPending || (wallet?.balance ?? 0) < price}
+          onClick={() => eat.mutate(place.id)}
+        >
+          <Utensils />
+          {eat.isPending
+            ? "Ordering…"
+            : (wallet?.balance ?? 0) < price
+              ? `Need ${formatNaira(price)}`
+              : `Eat at ${place.name} · ${formatNaira(price)}`}
+        </Button>
+      );
+    });
+
   return (
     <div
       ref={destinationFrame}
@@ -372,6 +395,12 @@ function LocationPage() {
             onOpenActivities: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;
               sceneActivities.current?.focus();
+            },
+          })}
+          {...(slug === RIVERSIDE_FOOD_COURT_SLUG && {
+            onOpenFoodMenu: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              mealSection.current?.focus();
             },
           })}
           {...(slug === "youth-arts-centre" && {
@@ -458,26 +487,29 @@ function LocationPage() {
                   </Link>
                 </Button>
               )}
-              {localPlaces
-                .filter((place) => place.meal_price !== null)
-                .map((place) => {
-                  const price = place.meal_price ?? 0;
-                  return (
-                    <Button
-                      key={place.id}
-                      variant="plain"
-                      disabled={eat.isPending || (wallet?.balance ?? 0) < price}
-                      onClick={() => eat.mutate(place.id)}
-                    >
-                      <Utensils />
-                      {eat.isPending
-                        ? "Ordering…"
-                        : (wallet?.balance ?? 0) < price
-                          ? `Need ${formatNaira(price)}`
-                          : `Eat at ${place.name} · ${formatNaira(price)}`}
-                    </Button>
-                  );
-                })}
+              {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
+                <div
+                  ref={mealSection}
+                  tabIndex={-1}
+                  role="group"
+                  aria-label="Food and drinks"
+                  className="flex flex-wrap gap-2"
+                >
+                  {mealButtons.length ? (
+                    mealButtons
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {placesPending
+                        ? "Loading the menu…"
+                        : placesFailed
+                          ? "The menu could not be loaded."
+                          : "No meals are currently listed for this venue."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                mealButtons
+              )}
               {jobOptions.map(({ job, eligibility }) => (
                 <Button
                   key={job.id}

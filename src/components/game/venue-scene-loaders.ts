@@ -26,6 +26,9 @@ const loaders = {
   retail: createPreloadableLoader(() =>
     import("@/components/3d/RetailInteriorScene").then((m) => ({ default: m.RetailInteriorScene })),
   ),
+  riversideFoodCourt: createPreloadableLoader(() =>
+    import("./RiversideFoodCourtVenue").then((m) => ({ default: m.RiversideFoodCourtVenue })),
+  ),
   food: createPreloadableLoader(() =>
     import("@/components/3d/BukaInteriorScene").then((m) => ({ default: m.BukaInteriorScene })),
   ),

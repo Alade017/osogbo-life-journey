@@ -1,4 +1,5 @@
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { RIVERSIDE_FOOD_COURT_SLUG, riversideCounters } from "@/game/riverside-food-court";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
@@ -593,41 +594,39 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "riverside-food-court": {
-    foodInterior: "courtyard",
-    sceneSize: {
-      width: FOOD_VENUE_LAYOUTS.courtyard.width,
-      depth: FOOD_VENUE_LAYOUTS.courtyard.depth,
-    },
-    name: "Riverside food court",
-    description: "An open-sided dining room with vendor counters and shared tables.",
-    floorColor: "#c7b99c",
-    wallColor: "#e3d8c2",
-    accentColor: "#bd7b48",
+  [RIVERSIDE_FOOD_COURT_SLUG]: {
+    name: "Riverside Food Court",
+    description:
+      "A navy steel-and-glass pavilion with a waterfront promenade and communal dining hall.",
+    floorColor: "#b7b6ac",
+    wallColor: "#e6e4d9",
+    accentColor: "#25374e",
     fixtures: [
-      fixture(
-        "riverside-counter",
-        "Vendor counter",
-        "A food service counter.",
-        "counter",
-        -2.7,
-        -1.3,
+      ...riversideCounters.map(({ id, label, x, z }) =>
+        fixture(
+          id,
+          label,
+          "Walk up to the counter to see the court’s available meals.",
+          "counter",
+          x,
+          z,
+        ),
       ),
       fixture(
-        "riverside-tables",
-        "Shared tables",
-        "Tables in the centre of the food court.",
+        "communal",
+        "Communal tables",
+        "Shared tables and window booths in the dining hall.",
         "table",
-        0,
-        0.8,
+        -7.1,
+        -4.9,
       ),
       fixture(
-        "riverside-planter",
-        "Courtyard planter",
-        "A planted edge beside the open side.",
-        "planter",
-        2.8,
-        -0.6,
+        "terrace",
+        "Waterfront terrace",
+        "Shaded seating beside the boardwalk.",
+        "table",
+        5.3,
+        5.4,
       ),
     ],
   },

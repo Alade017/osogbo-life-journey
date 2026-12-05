@@ -1,5 +1,6 @@
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { RIVERSIDE_FOOD_COURT_SLUG } from "@/game/riverside-food-court";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
@@ -33,6 +34,7 @@ export type VenueSceneKind =
   | "market"
   | "workplace"
   | "retail"
+  | "riversideFoodCourt"
   | "food"
   | "environment"
   | "generic";
@@ -70,6 +72,7 @@ export function resolveVenueScene(
   if (venue.scene === "market") return "market";
   if (venue.scene === "workplace") return "workplace";
   if (venue.retailInterior) return "retail";
+  if (slug === RIVERSIDE_FOOD_COURT_SLUG) return "riversideFoodCourt";
   if (venue.foodInterior) return "food";
   if (venue.environment) return "environment";
   return "generic";

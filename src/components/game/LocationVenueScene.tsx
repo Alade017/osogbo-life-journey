@@ -39,6 +39,7 @@ const HealthcareScene = lazy(venueSceneLoaders.healthcare);
 const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
 const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
+const RiversideFoodCourtVenue = lazy(venueSceneLoaders.riversideFoodCourt);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
@@ -1065,6 +1066,7 @@ export function LocationVenueScene(props: {
   onBankServices?: () => void;
   onOpenEvents?: () => void;
   onOpenActivities?: () => void;
+  onOpenFoodMenu?: () => void;
 }) {
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
@@ -1213,6 +1215,20 @@ export function LocationVenueScene(props: {
           }
         >
           <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "riversideFoodCourt") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Riverside Food Court" />}>
+          <RiversideFoodCourtVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenFoodMenu={props.onOpenFoodMenu}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );

@@ -70,6 +70,42 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("hands off to existing meal offers after reaching a Riverside counter", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const openFoodMenu = vi.fn();
+    const matchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...matchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="riverside-food-court"
+            locationName="Riverside Food Court"
+            onOpenFoodMenu={openFoodMenu}
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Riverside Food Court" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Enter food court" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Suya & Grill" }));
+      const viewMeals = await screen.findByRole("button", { name: "View available meals" });
+      expect(openFoodMenu).not.toHaveBeenCalled();
+      fireEvent.click(viewMeals);
+      expect(openFoodMenu).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Return to deck" }));
+      expect(await screen.findByRole("button", { name: "Enter food court" })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: "View available meals" })).toBeNull();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
