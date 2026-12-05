@@ -9,6 +9,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useRenderQuality } from "@/hooks/use-render-quality";
+import { WORLD_RENDER_QUALITY } from "./render-quality";
 import { HostContext } from "./world-scene-context";
 import type { WorldSceneRegistry } from "./world-scene-registry";
 const emptySnapshot = () => null;
@@ -23,11 +25,17 @@ export function WorldCanvas({
   onSceneError?: (error: Error) => void;
 }) {
   const registry = useContext(HostContext);
+  const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
+  // Keep explicit lower DPR settings, but cap expensive canvases on constrained devices.
+  const requested = props.dpr;
+  const dpr = Array.isArray(requested)
+    ? [Math.min(requested[0], quality.maxDpr), Math.min(requested[1], quality.maxDpr)] as [number, number]
+    : typeof requested === "number" ? Math.min(requested, quality.maxDpr) : [1, quality.maxDpr] as [number, number];
   if (!registry || !persistent) {
     const { onSceneError: _onSceneError, ...canvasProps } = props;
-    return <Canvas {...canvasProps} />;
+    return <Canvas {...canvasProps} dpr={dpr} />;
   }
-  return <RegisteredCanvas registry={registry} {...props} />;
+  return <RegisteredCanvas registry={registry} {...props} dpr={dpr} />;
 }
 function RegisteredCanvas({
   registry,

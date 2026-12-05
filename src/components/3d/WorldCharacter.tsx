@@ -141,7 +141,9 @@ export function WorldCharacter({
   useEffect(() => {
     invalidate();
   }, [yaw, invalidate]);
-  useFrame((_state, delta) => {
+  useFrame((_state, frameDelta) => {
+    if (!Number.isFinite(frameDelta) || frameDelta <= 0) return;
+    const delta = Math.min(frameDelta, 0.1);
     const rootGroup = root.current;
     if (rootGroup) {
       const difference = shortestFacingDifference(yaw, rootGroup.rotation.y);
@@ -179,6 +181,8 @@ export function WorldCharacter({
       travelled = Math.hypot(nx - here.x, nz - here.z);
       rootGroup.position.set(nx, ny, nz);
       invalidate();
+    } else if (rootGroup) {
+      rootGroup.position.copy(goalPosition);
     }
     const travelling = !reduced && !settledPose && travelled > 0.000001;
     cadence.current = travelling

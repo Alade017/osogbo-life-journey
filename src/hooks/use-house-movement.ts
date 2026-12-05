@@ -66,6 +66,7 @@ function useMovement(
   const floorRef = useRef(floor);
   const [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
+  const facingRef = useRef(facing);
   const current = useRef(position),
     resting = useRef(position),
     frame = useRef(0),
@@ -126,6 +127,7 @@ function useMovement(
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
           if (ticket !== generation.current) return;
+          if (!Number.isFinite(now)) { cancel(false); return; }
           // A frame requested by an input event can carry a timestamp older than that event.
           const frameTime = Math.max(last, now);
           let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
@@ -138,15 +140,17 @@ function useMovement(
               dy = to[1] - from[1],
               distance = Math.hypot(dx, dy, dz);
             if (Math.hypot(dx, dz) > 0.001) {
-              setFacing(
-                Math.abs(dx) > Math.abs(dz)
+              const nextFacing = Math.abs(dx) > Math.abs(dz)
                   ? dx > 0
                     ? "east"
                     : "west"
                   : dz > 0
                     ? "south"
-                    : "north",
-              );
+                    : "north";
+              if (nextFacing !== facingRef.current) {
+                facingRef.current = nextFacing;
+                setFacing(nextFacing);
+              }
             }
             if (distance <= remaining || reduced) {
               current.current = to;
