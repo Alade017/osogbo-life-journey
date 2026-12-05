@@ -70,6 +70,44 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("walks into Ataoja, reaches the report desk and views the staff wing from intake", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    const openServices = vi.fn();
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="ataoja-police-station"
+            locationName="Ataoja Police Station"
+            immersive
+            onOpenActivities={openServices}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter charge office" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Incident reports" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View available services" }));
+      expect(openServices).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Staff entrance" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View staff wing" }));
+      expect(await screen.findByText("Investigations and custody cutaway")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Return to public intake" }));
+      fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter charge office" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

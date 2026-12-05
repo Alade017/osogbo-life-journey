@@ -1,3 +1,8 @@
+import {
+  ATAOJA_STATION_LANDMARK,
+  ATAOJA_STATION_NAME,
+  ataojaArrivalSearch,
+} from "@/game/ataoja-station";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -47,6 +52,8 @@ import { canPreloadVenueInBrowser } from "@/lib/venue-preload-policy";
 
 export const Route = createFileRoute("/_authenticated/_game/location/$slug")({
   head: () => pageMeta("District", "Visit a district of Osogbo."),
+  validateSearch: (search): { landmark?: typeof ATAOJA_STATION_LANDMARK } =>
+    search["landmark"] === ATAOJA_STATION_LANDMARK ? { landmark: ATAOJA_STATION_LANDMARK } : {},
   component: LocationPage,
 });
 
@@ -56,6 +63,10 @@ function LocationPage() {
   const gameTime = worldTime ?? INITIAL_GAME_TIME;
   const weather = weatherForDay(gameTime.day);
   const { slug } = Route.useParams();
+  const { landmark } = Route.useSearch();
+  const stationSearch = ataojaArrivalSearch(slug, landmark);
+  const isStation = Boolean(stationSearch);
+  const sceneSlug = stationSearch?.landmark ?? slug;
   const [travelState, dispatchTravel] = useReducer(travelReducer, initialTravelState);
   const travelStartTimer = useRef<number | null>(null);
   const travelPreflight = useRef<object | null>(null);
@@ -142,7 +153,10 @@ function LocationPage() {
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
   const hasSceneActivities =
-    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
+    isStation ||
+    slug === "sports-ground" ||
+    slug === EAST_TRANSIT_TERMINAL_SLUG ||
+    slug === pulsePlayPark.slug;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -164,8 +178,9 @@ function LocationPage() {
             : current,
         );
       }
-      const destinationName =
-        loc && slug === specialistHospital.slug
+      const destinationName = isStation
+        ? ATAOJA_STATION_NAME
+        : loc && slug === specialistHospital.slug
           ? loc.name
           : slug === veterinaryClinic.slug
             ? veterinaryClinic.name
@@ -229,10 +244,10 @@ function LocationPage() {
   ]);
 
   useEffect(() => {
-    if (!isHere || !loc) return;
+    if (!isHere || !loc || isStation) return;
     const target = destinationSceneRoute(loc);
     if (target) void navigate({ ...target, replace: true });
-  }, [isHere, loc, navigate]);
+  }, [isHere, isStation, loc, navigate]);
 
   function selectDestination() {
     travelPreflight.current = null;
@@ -286,7 +301,11 @@ function LocationPage() {
     if (travelPreflight.current !== check) return;
     travelPreflight.current = null;
     if (departing) {
-      const departure = requestDepartureFromHome({ locationId: loc.id, mode: travelState.mode });
+      const departure = requestDepartureFromHome({
+        locationId: loc.id,
+        mode: travelState.mode,
+        ...stationSearch,
+      });
       void navigate({ to: "/house" }).catch(() => clearPendingDepartureFromHome(departure));
       return;
     }
@@ -299,8 +318,8 @@ function LocationPage() {
       travelAnimationDurationMs(travelState.estimatedMinutes ?? 1),
     );
     if (loc.type !== "bank" && meetsLevelRequirement && canPreloadVenueInBrowser()) {
-      const venue = getLocationVenueDesign(loc.slug, loc.name);
-      void preloadVenueModule(loc.slug, venue, loc.id);
+      const venue = getLocationVenueDesign(sceneSlug, loc.name);
+      void preloadVenueModule(sceneSlug, venue, loc.id);
     }
   }
 
@@ -325,7 +344,7 @@ function LocationPage() {
   if (isLoading || !character) return <LoadingState />;
   if (!loc) return <EmptyState title="District not found" body="That place isn't on the map." />;
 
-  if (isHere && destinationSceneRoute(loc))
+  if (isHere && !isStation && destinationSceneRoute(loc))
     return <LoadingState title="Opening your destination" />;
 
   const jobOptions = localJobs
@@ -348,6 +367,7 @@ function LocationPage() {
       );
       return { job, eligibility };
     });
+  const destinationName = isStation ? ATAOJA_STATION_NAME : loc.name;
   const hasBankService = localPlaces.some((place) => ["bank", "atm"].includes(place.category));
   const hasShops = localPlaces.some((place) =>
     ["market", "supermarket", "food-market", "electronics", "phone-store", "clothing"].includes(
@@ -360,12 +380,12 @@ function LocationPage() {
       ref={destinationFrame}
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
-      <h1 className="sr-only">{loc.name}</h1>
+      <h1 className="sr-only">{destinationName}</h1>
       {isHere ? (
         <LocationVenueScene
-          key={loc.id}
-          slug={loc.slug}
-          locationName={loc.name}
+          key={`${loc.id}:${sceneSlug}`}
+          slug={sceneSlug}
+          locationName={destinationName}
           locationId={loc.id}
           immersive
           {...(hasSceneActivities && {
@@ -384,7 +404,7 @@ function LocationPage() {
       ) : (
         <section className="game-panel flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="text-lg font-bold">{loc.name}</p>
+            <p className="text-lg font-bold">{destinationName}</p>
             <p className="text-sm text-muted-foreground">{loc.tagline}</p>
           </div>
           {!meetsLevelRequirement ? (
@@ -497,7 +517,7 @@ function LocationPage() {
 
           {loc.type !== "bank" &&
             (hasSceneActivities && isHere ? (
-              <div ref={sceneActivities} tabIndex={-1} aria-label={`${loc.name} activities`}>
+              <div ref={sceneActivities} tabIndex={-1} aria-label={`${destinationName} activities`}>
                 <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
               </div>
             ) : (

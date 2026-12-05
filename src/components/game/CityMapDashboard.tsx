@@ -1,3 +1,4 @@
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { transportPreference } from "@/lib/transport-park";
 import "@/components/map/map-compact.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -148,6 +149,13 @@ export function CityMapDashboard(
     : null;
   const billboards = useQuery(q.billboards());
   const advertisements = useQuery(q.advertisements());
+  const stationArrival =
+    selectedDestination &&
+    character.data &&
+    selectedDestination.id === character.data.current_location_id &&
+    !character.data.inside_home_property_id
+      ? ataojaArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -487,6 +495,16 @@ export function CityMapDashboard(
           }}
           onCancel={closeTravelSelector}
           onRetryArrival={() => void travelController.retryArrival()}
+          onEnterVenue={
+            stationArrival && selectedDestination
+              ? () =>
+                  void navigate({
+                    to: "/location/$slug",
+                    params: { slug: selectedDestination.slug },
+                    search: stationArrival,
+                  })
+              : undefined
+          }
           detailsProps={{
             description:
               selectedLandmark.category === "worship" && !selectedDestinationSlug

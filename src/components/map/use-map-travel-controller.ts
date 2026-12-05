@@ -1,3 +1,4 @@
+import { ATAOJA_STATION_LANDMARK, ataojaArrivalSearch } from "@/game/ataoja-station";
 import { toast } from "sonner";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -23,7 +24,13 @@ export function useMapTravelController<T extends { id: string }>({
   character: Player | null | undefined;
   queryClient: QueryClient;
   navigate: (
-    options: { to: "/house" } | { to: "/location/$slug"; params: { slug: string } },
+    options:
+      | { to: "/house" }
+      | {
+          to: "/location/$slug";
+          params: { slug: string };
+          search?: { landmark: typeof ATAOJA_STATION_LANDMARK };
+        },
   ) => Promise<unknown>;
 }) {
   const [state, dispatch] = useReducer(reduceMapTravelState<T>, initialMapTravelState<T>());
@@ -79,7 +86,12 @@ export function useMapTravelController<T extends { id: string }>({
       if (!current()) return;
       const destination = locations?.find((location) => location.id === destinationId);
       if (!destination?.slug) throw new Error("Saved destination is unavailable.");
-      await navigate({ to: "/location/$slug", params: { slug: destination.slug } });
+      const search = ataojaArrivalSearch(destination.slug, state.landmark?.id);
+      await navigate({
+        to: "/location/$slug",
+        params: { slug: destination.slug },
+        ...(search && { search }),
+      });
       toast.success("Arrived at your destination", { id: `map-arrival-${destinationId}` });
       if (current()) dispatch({ type: "arrived" });
     } catch {
@@ -121,7 +133,11 @@ export function useMapTravelController<T extends { id: string }>({
       if (!current()) return;
       if (departing) {
         dispatch({ type: "start", departing: true });
-        const departure = requestDepartureFromHome({ locationId: destinationId, mode });
+        const departure = requestDepartureFromHome({
+          locationId: destinationId,
+          mode,
+          ...(state.landmark.id === ATAOJA_STATION_LANDMARK && { landmark: state.landmark.id }),
+        });
         try {
           await navigate({ to: "/house" });
         } catch {

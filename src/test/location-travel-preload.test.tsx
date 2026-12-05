@@ -6,6 +6,8 @@ import { peekPendingDepartureFromHome, takeDepartureFromHome } from "@/lib/home-
 
 const state = vi.hoisted(() => ({
   slug: "osun-mall",
+  landmark: undefined as string | undefined,
+  currentLocationId: "origin",
   type: "commercial",
   balance: 1000,
   preload: vi.fn(),
@@ -20,6 +22,7 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: { component: React.ComponentType }) => ({
     options,
     useParams: () => ({ slug: state.slug }),
+    useSearch: () => ({ landmark: state.landmark }),
   }),
   useNavigate: () => state.navigate,
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
@@ -31,7 +34,7 @@ vi.mock("@/lib/home-departure-query", () => ({ hasConfirmedHomeDeparture: state.
 vi.mock("@/hooks/use-world-clock", () => ({ useWorldClock: () => ({ data: undefined }) }));
 vi.mock("@/lib/seo", () => ({ pageMeta: vi.fn() }));
 vi.mock("@/components/game/LocationVenueScene", () => ({
-  LocationVenueScene: () => <div>Venue interior</div>,
+  LocationVenueScene: ({ slug }: { slug: string }) => <div data-testid="venue-scene">{slug}</div>,
 }));
 vi.mock("@/components/game/LocationActivities", () => ({ LocationActivities: () => null }));
 vi.mock("@/components/game/CityEventParticipation", () => ({ CityEventParticipation: () => null }));
@@ -82,6 +85,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
   state.slug = "osun-mall";
+  state.landmark = undefined;
+  state.currentLocationId = "origin";
   state.type = "commercial";
   state.balance = 1000;
   state.preload.mockReset().mockResolvedValue(true);
@@ -118,7 +123,7 @@ function show() {
   );
   client.setQueryData(["character"], {
     id: "player",
-    current_location_id: "origin",
+    current_location_id: state.currentLocationId,
     level: 5,
   });
   client.setQueryData(["wallet"], { balance: state.balance });
@@ -234,7 +239,7 @@ it("preserves travel when venue preloading fails", async () => {
 it("opens the clinic as the destination world only after the saved arrival is confirmed", async () => {
   state.slug = "community-clinic";
   show();
-  expect(screen.queryByText("Venue interior")).not.toBeInTheDocument();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
   await act(async () => {
     client.setQueryData(["character"], {
       id: "player",
@@ -243,7 +248,7 @@ it("opens the clinic as the destination world only after the saved arrival is co
     });
     await vi.advanceTimersByTimeAsync(1);
   });
-  expect(screen.getByText("Venue interior").closest(".destination-scene")).not.toBeNull();
+  expect(screen.getByTestId("venue-scene").closest(".destination-scene")).not.toBeNull();
   expect(screen.queryByText(/^Walk /)).not.toBeInTheDocument();
   expect(screen.queryByText("arrived")).not.toBeInTheDocument();
 });
@@ -261,4 +266,29 @@ it("opens confirmed district streets without asking the player to walk there aga
   });
   expect(state.navigate).toHaveBeenCalledWith({ to: "/neighborhood", replace: true });
   expect(state.travel).not.toHaveBeenCalled();
+});
+
+it("opens Ataoja only after arrival at the shared district with the station selected", () => {
+  state.slug = "government-area";
+  state.landmark = "ataoja-police-station";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("ataoja-police-station");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("keeps the default district arrival when no station was selected", () => {
+  state.slug = "government-area";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/neighborhood", replace: true });
+});
+
+it("does not show the scene before the server confirms station arrival", () => {
+  state.slug = "government-area";
+  state.landmark = "ataoja-police-station";
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Choose destination" })).toBeEnabled();
 });

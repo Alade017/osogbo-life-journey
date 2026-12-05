@@ -2,6 +2,9 @@ import { createPreloadableLoader } from "@/lib/preloadable-loader";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 
 const loaders = {
+  ataojaStation: createPreloadableLoader(() =>
+    import("./AtaojaStationVenue").then((m) => ({ default: m.AtaojaStationVenue })),
+  ),
   civic: createPreloadableLoader(() =>
     import("@/components/3d/CivicServiceScene").then((m) => ({ default: m.CivicServiceScene })),
   ),

@@ -180,6 +180,19 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         level_required: 1,
         metadata: { available_transport_modes: ["walking", "danfo"] },
       },
+      ...(currentSlug === "government-area"
+        ? []
+        : [
+            {
+              id: "destination-government-area",
+              slug: "government-area",
+              name: "Civic Services District",
+              travel_fare: 100,
+              travel_minutes: 8,
+              level_required: 1,
+              metadata: { available_transport_modes: ["walking", "danfo"] },
+            },
+          ]),
       {
         id: "destination-cedar-bank",
         slug: "cedar-bank",
@@ -308,6 +321,39 @@ describe("isometric town map", () => {
       mode: "danfo",
     });
   }, 15_000);
+
+  it("keeps Ataoja's landmark selected after the shared district trip is confirmed", async () => {
+    renderDashboard("residential");
+    testState.travelToLocation.mockImplementation(
+      async ({ locationId }: { locationId: string }) => {
+        testState.character = { ...testState.character, current_location_id: locationId };
+      },
+    );
+    openPlace("Ataoja Police Station");
+    await screen.findByText("Destination access confirmed.");
+    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    await vi.waitFor(() =>
+      expect(testState.navigate).toHaveBeenCalledWith({
+        to: "/location/$slug",
+        params: { slug: "government-area" },
+        search: { landmark: "ataoja-police-station" },
+      }),
+    );
+    expect(testState.travelToLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows entering Ataoja without paying again when already at the district", async () => {
+    renderDashboard("government-area");
+    openPlace("Ataoja Police Station");
+    fireEvent.click(await screen.findByRole("button", { name: "Enter station" }));
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "government-area" },
+      search: { landmark: "ataoja-police-station" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
 
   it.each([
     ["Oja-Oba Mosque", "destination-central-mosque", "osogbo-central-mosque"],

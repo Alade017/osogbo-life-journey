@@ -1,3 +1,4 @@
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { useHouseMovement } from "@/hooks/use-house-movement";
 import {
   findRoomPath,
@@ -1021,7 +1022,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         const destination = locations?.find((location) => location.id === departure.locationId);
         if (saved?.current_location_id !== departure.locationId || !destination?.slug)
           throw new Error("Destination is not ready.");
-        await navigate({ to: "/location/$slug", params: { slug: destination.slug } });
+        const search = ataojaArrivalSearch(destination.slug, departure.landmark);
+        await navigate({
+          to: "/location/$slug",
+          params: { slug: destination.slug },
+          ...(search && { search }),
+        });
         endTransition();
       } catch {
         endTransition();

@@ -57,6 +57,7 @@ const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const VeterinaryClinicVenue = lazy(venueSceneLoaders.veterinaryClinic);
 const SpecialistHospitalVenue = lazy(venueSceneLoaders.specialistHospital);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
+const AtaojaStationVenue = lazy(venueSceneLoaders.ataojaStation);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
 const SchoolCampusVenue = lazy(venueSceneLoaders.campus);
@@ -1091,6 +1092,20 @@ export function LocationVenueScene(props: {
       </VenueSceneBoundary>
     );
   }
+  if (sceneKind === "ataojaStation") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Ataoja Police Station" />}>
+          <AtaojaStationVenue
+            venue={venue}
+            immersive={Boolean(props.immersive)}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
   if (sceneKind === "mall" && props.locationId) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>

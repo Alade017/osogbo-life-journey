@@ -1,6 +1,6 @@
 import type { TravelMode } from "@/lib/transport-service";
 
-export type HomeDeparture = { locationId: string; mode: TravelMode };
+export type HomeDeparture = { locationId: string; mode: TravelMode; landmark?: string };
 
 export type HomeDepartureReadiness = {
   houseAvailable: boolean;

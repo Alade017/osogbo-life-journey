@@ -1,3 +1,4 @@
+import { ATAOJA_STATION_LANDMARK, ATAOJA_STATION_NAME, ataojaStops } from "@/game/ataoja-station";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -63,6 +64,17 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [ATAOJA_STATION_LANDMARK]: {
+    name: ATAOJA_STATION_NAME,
+    description:
+      "A precinct with covered patrol bays, a public charge office and a staff investigations wing.",
+    floorColor: "#adb9c3",
+    wallColor: "#cfd5d5",
+    accentColor: "#20304e",
+    fixtures: ataojaStops.intake.map(({ id, label, detail, point: [x, z] }) =>
+      fixture(id, label, detail, "display", x, z),
+    ),
+  },
   residential: {
     scene: "residential",
     sceneSize: { width: RESIDENTIAL_COMPOUND.cameraWidth, depth: RESIDENTIAL_COMPOUND.cameraDepth },
