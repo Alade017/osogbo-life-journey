@@ -1,3 +1,4 @@
+import type { DiningMealProgress } from "./npc-population-dining-observer";
 import type { GroceryVisit } from "./npc-population-grocery-visit";
 import type { PopulationFoodStock } from "./npc-population-food-catalogue";
 import type { PopulationVenueExecution, VenueActivityCompletion } from "./npc-population-scene";
@@ -47,6 +48,7 @@ export type PopulationAgent = Readonly<{
   /** A completed meal is independent of purchase receipts. */
   completedMealIds?: readonly string[] | undefined;
   completedCookingIds?: readonly string[] | undefined;
+  diningMealProgress?: DiningMealProgress | undefined;
   groceryVisit?: GroceryVisit | undefined;
   /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
   fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
@@ -210,6 +212,7 @@ function updateAgent(
     reaction: reaction.reason,
     destination: target,
     venueExecution: sameTask ? agent.venueExecution : undefined,
+    diningMealProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt ? agent.diningMealProgress : undefined,
   };
 }
 
@@ -234,6 +237,7 @@ export function advancePopulationRuntime(
         destination: null,
         reaction: "routine",
         venueExecution: undefined,
+        diningMealProgress: undefined,
         location: agent.location?.journey ? null : agent.location,
       })),
     };

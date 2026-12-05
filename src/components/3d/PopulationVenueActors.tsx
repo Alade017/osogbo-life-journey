@@ -1,5 +1,5 @@
 import { purchaseAtOjaObaGroceryStall } from "@/game/npc-population-grocery";
-import { purchaseAtPopulationDiningStation } from "@/game/npc-population-food-execution";
+import { observeDiningMeal, clearDiningMealProgress } from "@/game/npc-population-dining-observer";
 import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
@@ -235,6 +235,14 @@ export function VenueActor({
   const observedMinute = time ? (time.day - 1) * 1440 + time.hour * 60 + time.minute : undefined;
   const ready = clock?.ready === true && !clock.simulation.paused;
   const dispatch = population?.dispatch;
+  const dining = execution.activity === "eat";
+  const npcId = agent.identity.id;
+  const eating = dining && agent.diningMealProgress?.session === session &&
+    agent.diningMealProgress.decisionMinute === agent.effectiveDecision?.startedAt;
+  useEffect(() => {
+    if (dining && (!ready || !stationAvailable)) dispatch?.(current => clearDiningMealProgress(current, npcId, session));
+    return () => { if (dining) dispatch?.(current => clearDiningMealProgress(current, npcId, session)); };
+  }, [dining, ready, stationAvailable, dispatch, npcId, session]);
   return (
     <VenueRouteActor
       agent={agent}
@@ -244,7 +252,7 @@ export function VenueActor({
       playerPosition={playerPosition}
       navigation={navigation}
       alreadyArrived={execution.startedAt !== null}
-      activity={stationAvailable && ready ? execution.assignment.task.motion.toLowerCase() : "idle"}
+      activity={stationAvailable && ready ? (dining ? (eating ? "eat" : "idle") : execution.assignment.task.motion.toLowerCase()) : "idle"}
       observedMinute={execution.startedAt === null ? undefined : observedMinute}
       active={ready}
       onObservation={(position) => {
@@ -253,9 +261,9 @@ export function VenueActor({
         const clear = stationAvailable && (!player || Math.hypot(position[0] - player[0], position[1] - player[2]) >= 0.8);
         dispatch?.((current) => {
           const available = clear && navigation.canWalk(position);
-          if (execution.activity === "eat" && foodAccess && population?.foodCatalogue)
-            return purchaseAtPopulationDiningStation(current, execution, foodAccess,
-              population.foodCatalogue, position, available, observedMinute);
+          if (dining) return observeDiningMeal(current, execution, {
+            session, minute: observedMinute, position, stationAvailable: available,
+          }, foodAccess, population?.foodCatalogue);
           if (execution.activity === "shop" && groceryLocationId && population?.foodCatalogue) {
             const purchased = purchaseAtOjaObaGroceryStall(current, execution, groceryLocationId,
               population.foodCatalogue, position, available, observedMinute);
