@@ -143,11 +143,12 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
   );
   const weeklyRent = data.myCompanies.reduce((sum, company) => sum + company.weeklyRent, 0);
   const staffHired = data.myCompanies.reduce((sum, company) => sum + company.staffCount, 0);
-  // Each company's newest settlement is its latest hour, so summing those gives the last hour's net.
+  // Each company's newest settlement is its latest hour, so summing those gives what the last hour added to takings.
   const lastHourNet = data.myCompanies.reduce(
     (sum, company) => sum + (company.recentSettlements[0]?.ownerNet ?? 0),
     0,
   );
+  const takingsReady = data.myCompanies.reduce((sum, company) => sum + company.takings, 0);
   const records = data.myCompanies
     .flatMap((company) =>
       company.recentSettlements.map((entry) => ({
@@ -229,8 +230,13 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                     <strong>{data.myCompanies.length}</strong>
                   </div>
                   <div>
+                    <WalletCards size={17} />
+                    <span>Takings ready</span>
+                    <strong>{formatNaira(takingsReady)}</strong>
+                  </div>
+                  <div>
                     <TrendingUp size={17} />
-                    <span>Last hour net</span>
+                    <span>Added last hour</span>
                     <strong>{formatNaira(lastHourNet)}</strong>
                   </div>
                   <div>
@@ -257,8 +263,9 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                   </div>
                 </section>
                 <p className="phone-finance-hint">
-                  Earnings are added to your wallet automatically every hour. Visit payments from
-                  other players are paid out at the next settlement.
+                  Earnings collect in each company's takings every hour, and move to your wallet at
+                  midnight (Lagos time) unless you withdraw them first. Visit payments from other
+                  players are paid out at the next settlement.
                 </p>
                 {!data.myCompanies.length && (
                   <EmptyNudge
@@ -329,6 +336,35 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                       >
                         {busy("configure", company.id) ? "Saving…" : "Save service prices"}
                       </Button>
+                      <section
+                        className="space-y-3 rounded-lg border p-3"
+                        aria-label={`${company.name} takings`}
+                      >
+                        <div>
+                          <strong className="text-sm">Takings</strong>
+                          <p className="text-xs text-muted-foreground">
+                            Earnings collect here. Withdraw any time, or they move to your wallet
+                            automatically at midnight (Lagos time). Investors receive their share
+                            when takings are paid out.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="text-sm">{formatNaira(company.takings)} ready</strong>
+                          <Button
+                            size="sm"
+                            disabled={company.takings < 1 || mutation.isPending}
+                            onClick={() =>
+                              mutation.mutate({
+                                kind: "withdraw",
+                                id: company.id,
+                                requestId: crypto.randomUUID(),
+                              })
+                            }
+                          >
+                            {busy("withdraw", company.id) ? "Withdrawing…" : "Withdraw takings"}
+                          </Button>
+                        </div>
+                      </section>
                       <section
                         className="space-y-3 rounded-lg border p-3"
                         aria-label={`${company.name} stock`}
@@ -470,7 +506,8 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                         </Button>
                       </div>
                       <p className="phone-finance-hint">
-                        Earnings are added to your wallet automatically every hour.
+                        Earnings collect in takings every hour. They move to your wallet at midnight
+                        (Lagos time) unless you withdraw them first.
                       </p>
                       {company.recentSettlements.length > 0 && (
                         <div
@@ -495,7 +532,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                               {entry.stockCost > 0
                                 ? ` · stock bought ${formatNaira(entry.stockCost)}`
                                 : ""}
-                              {" · your net "}
+                              {" · added to takings "}
                               {formatNaira(entry.ownerNet)}
                             </small>
                           ))}
@@ -671,8 +708,7 @@ export function BusinessInvestmentApp({ mode }: { mode: "company" | "invest" }) 
                           {entry.stockCost > 0 && (
                             <span>Stock bought {formatNaira(entry.stockCost)}</span>
                           )}
-                          <span>Paid to investors {formatNaira(entry.dividends)}</span>
-                          <strong>Your net {formatNaira(entry.ownerNet)}</strong>
+                          <strong>Added to takings {formatNaira(entry.ownerNet)}</strong>
                         </div>
                       </article>
                     ))}

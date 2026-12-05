@@ -33,6 +33,16 @@ vi.mock("@/components/game/phone/CameraApp", () => ({
 vi.mock("@/components/game/phone/CityServicesApp", () => ({
   default: () => <div>City Services content</div>,
 }));
+vi.mock("@/routes/_authenticated/_game/property", () => ({
+  PropertyPage: ({ focusedPropertyId }: { focusedPropertyId?: string }) => (
+    <div>Owned home: {focusedPropertyId}</div>
+  ),
+}));
+vi.mock("@/routes/_authenticated/_game/real-estate", () => ({
+  RealEstatePage: ({ focusedPropertyId }: { focusedPropertyId?: string }) => (
+    <div>Listing: {focusedPropertyId}</div>
+  ),
+}));
 vi.mock("@/components/game/phone/PropertyExchangeApp", () => ({
   default: () => <div>Property Exchange content</div>,
 }));
@@ -71,6 +81,20 @@ it("redirects external neighborhood and friend-home requests without opening a p
     expect(state.navigate).toHaveBeenLastCalledWith({ href });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   }
+});
+
+it("opens the requested housing app with the property selected on the map", async () => {
+  render(<PhoneLauncher />);
+  for (const [app, property, content] of [
+    ["Find homes", "vacant-42", "Listing: vacant-42"],
+    ["Property", "owned-17", "Owned home: owned-17"],
+    ["Property", "owned-19", "Owned home: owned-19"],
+  ] as const) {
+    const search = "?" + new URLSearchParams({ property }).toString();
+    fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app, search } }));
+    expect(await screen.findByText(content)).toBeVisible();
+  }
+  expect(state.navigate).not.toHaveBeenCalled();
 });
 
 it("dismisses an open phone after programmatic navigation to a world page", async () => {

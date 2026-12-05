@@ -606,11 +606,9 @@ export function WorldWasteBins({
 export function WorldBusStops({
   positions,
   size,
-  onSelectTransit,
 }: {
   positions: readonly [number, number][];
   size: number;
-  onSelectTransit: () => void;
 }) {
   const roofHeight = size * 0.95;
   const shelterWidth = size * 1.15;
@@ -619,20 +617,7 @@ export function WorldBusStops({
   return (
     <>
       {positions.map(([x, z], index) => (
-        <group
-          key={`bus-stop-${index}`}
-          position={[x, 0, z]}
-          onClick={(event) => {
-            event.stopPropagation();
-            onSelectTransit();
-          }}
-          onPointerEnter={() => {
-            document.body.style.cursor = "pointer";
-          }}
-          onPointerLeave={() => {
-            document.body.style.cursor = "";
-          }}
-        >
+        <group key={`bus-stop-${index}`} position={[x, 0, z]}>
           {/* Shelter roof */}
           <mesh position={[0, roofHeight, 0]} castShadow>
             <boxGeometry args={[shelterWidth, size * 0.12, shelterDepth]} />
