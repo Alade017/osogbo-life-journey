@@ -1,5 +1,6 @@
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { COMMUNITY_EVENT_CENTRE_SLUG } from "@/game/community-event-centre";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
@@ -22,6 +23,7 @@ export type VenueSceneKind =
   | "pharmacy"
   | "library"
   | "artsCentre"
+  | "communityEventCentre"
   | "worship"
   | "campus"
   | "civic"
@@ -44,6 +46,7 @@ export function resolveVenueScene(
 ): VenueSceneKind {
   if (slug === specialistHospital.slug) return "specialistHospital";
   if (slug === veterinaryClinic.slug) return "veterinaryClinic";
+  if (slug === COMMUNITY_EVENT_CENTRE_SLUG) return "communityEventCentre";
   if (slug === "youth-arts-centre") return "artsCentre";
   if (slug === "oja-oba" && locationId) return "ojaObaMarket";
   if (slug === "fish-market") return "fishMarket";

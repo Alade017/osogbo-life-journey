@@ -32,6 +32,9 @@ const loaders = {
   market: createPreloadableLoader(() =>
     import("@/components/3d/MarketTradingScene").then((m) => ({ default: m.MarketTradingHall })),
   ),
+  communityEventCentre: createPreloadableLoader(() =>
+    import("./CommunityEventCentreVenue").then((m) => ({ default: m.CommunityEventCentreVenue })),
+  ),
   artsCentre: createPreloadableLoader(() =>
     import("./YouthArtsCentreVenue").then((m) => ({ default: m.YouthArtsCentreVenue })),
   ),

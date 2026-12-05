@@ -70,6 +70,51 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("opens activities from the Event Centre check-in desk after arrival", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const onOpenActivities = vi.fn();
+    const originalMatchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...originalMatchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="central-church"
+            locationName="Community Event Centre"
+            immersive
+            onOpenActivities={onOpenActivities}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter event hall" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Check-in desk" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View venue activities" }));
+      expect(onOpenActivities).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Stage viewing area" }));
+      expect(await screen.findByText("View the stage from the public aisle.")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Dance floor" }));
+      expect(
+        await screen.findByText("The open floor at the heart of the banquet room."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Up to lounge" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Terrace" }));
+      expect(
+        await screen.findByText("The open terrace overlooks the arrival plaza."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Down to foyer" }));
+      await screen.findByRole("button", { name: "Check-in desk" });
+      fireEvent.click(screen.getByRole("button", { name: "Return to plaza" }));
+      expect(await screen.findByRole("button", { name: "Enter event hall" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

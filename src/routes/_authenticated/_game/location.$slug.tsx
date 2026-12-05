@@ -1,5 +1,6 @@
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { COMMUNITY_EVENT_CENTRE_SLUG } from "@/game/community-event-centre";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
@@ -142,7 +143,10 @@ function LocationPage() {
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
   const hasSceneActivities =
-    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
+    slug === "sports-ground" ||
+    slug === EAST_TRANSIT_TERMINAL_SLUG ||
+    slug === pulsePlayPark.slug ||
+    slug === COMMUNITY_EVENT_CENTRE_SLUG;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];

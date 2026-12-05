@@ -1,4 +1,9 @@
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import {
+  COMMUNITY_EVENT_CENTRE_SLUG,
+  centre,
+  centrePerformanceSeats,
+} from "@/game/community-event-centre";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
@@ -901,6 +906,56 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         "screen",
         2.7,
         -1,
+      ),
+    ],
+  },
+  [COMMUNITY_EVENT_CENTRE_SLUG]: {
+    name: "Community Event Centre",
+    description:
+      "A glazed event centre with a performance room, banquet hall, and upstairs lounge terrace.",
+    floorColor: "#eee1cd",
+    wallColor: "#d9cabc",
+    accentColor: "#465795",
+    fixtures: [
+      fixture(
+        "check-in",
+        "Check-in desk",
+        "Find venue activities and services.",
+        "counter",
+        centre.desk.x,
+        centre.desk.z,
+      ),
+      fixture(
+        "seating",
+        "Performance seating",
+        "Seats face the violet-lit stage.",
+        "seat",
+        centrePerformanceSeats[0]!.x,
+        centrePerformanceSeats[0]!.z,
+      ),
+      fixture(
+        "stage-view",
+        "Stage viewing area",
+        "A public viewing area in front of the stage.",
+        "display",
+        centre.stage.x,
+        centre.stage.z,
+      ),
+      fixture(
+        "dance-floor",
+        "Banquet dance floor",
+        "Round tables surround the open dance floor.",
+        "display",
+        centre.danceFloor.x,
+        centre.danceFloor.z,
+      ),
+      fixture(
+        "terrace",
+        "Upper lounge and terrace",
+        "The foyer staircase leads to lounge seating and the glass-railed terrace.",
+        "display",
+        8.5,
+        1.5,
       ),
     ],
   },

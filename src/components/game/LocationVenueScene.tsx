@@ -41,6 +41,7 @@ const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
+const CommunityEventCentreVenue = lazy(venueSceneLoaders.communityEventCentre);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
 const OjaObaMarketVenue = lazy(venueSceneLoaders.ojaObaMarket);
 const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
@@ -1100,6 +1101,20 @@ export function LocationVenueScene(props: {
           }
         >
           <OsunMallVenue locationId={props.locationId} locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "communityEventCentre") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Community Event Centre" />}>
+          <CommunityEventCentreVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenActivities={props.onOpenActivities}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );
