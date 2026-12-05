@@ -89,7 +89,7 @@ import {
 } from "@/lib/venue-furniture-lifecycle";
 import { VenueFurnitureStatus } from "./VenueFurnitureStatus";
 import { getVenueSceneIdentity } from "@/lib/venue-scene-identity";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { venueNavigation } from "@/game/venue-navigation";
 import { marketNavigation } from "@/game/market-navigation";
 import { createEmbeddedBankNavigation } from "@/game/embedded-bank-navigation";
@@ -294,7 +294,7 @@ function BasicLocationVenueScene({
                     : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
     [sceneKind, bankNavigation, environmentNav, venueWidth, venueDepth, venue.fixtures],
   );
-  const walker = useHouseMovement(slug, playerSpawn);
+  const walker = useVenueMovement(slug, playerSpawn);
   const navigation = useMemo(
     () =>
       sceneKind === "food" && foodNavigation

@@ -79,8 +79,8 @@ function useMovement(
       resolve.current = null;
       if (persist && restore) {
         current.current = resting.current;
-        setPosition([...resting.current]);
       }
+      setPosition([...current.current]);
       setWalking(false);
     },
     [persist],

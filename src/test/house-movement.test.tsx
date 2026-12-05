@@ -121,3 +121,36 @@ it("keeps saved house positions separate from a venue's entry floor", () => {
   const house = renderHook(() => useHouseMovement("position-test", [...entrance]));
   expect(house.result.current.position).toEqual(saved);
 });
+
+it("keeps the current venue position when movement is interrupted between frames", async () => {
+  const { result } = renderHook(() => useVenueMovement("venue", [0, 0.06, 0]));
+  let first!: Promise<boolean>;
+  act(() => {
+    first = result.current.walk([[2, 0.06, 0]]);
+  });
+  tick();
+  now += 10;
+  runFrame(now);
+  const stopped = [...result.current.positionRef.current];
+  act(() => result.current.cancel());
+  expect(await first).toBe(false);
+  expect(result.current.position).toEqual(stopped);
+  expect(result.current.position[0]).toBeGreaterThan(0);
+  expect(result.current.walking).toBe(false);
+  expect(frames.size).toBe(0);
+});
+
+it("starts a fresh venue visit at the entrance after an interrupted route", async () => {
+  const entrance = [0, 0.06, 0] as const;
+  const visit = renderHook(() => useVenueMovement("shop", [...entrance]));
+  let arrival!: Promise<boolean>;
+  act(() => {
+    arrival = visit.result.current.walk([[2, 0.06, 0]]);
+  });
+  tick();
+  visit.unmount();
+  expect(await arrival).toBe(false);
+  expect(frames.size).toBe(0);
+  const next = renderHook(() => useVenueMovement("shop", [...entrance]));
+  expect(next.result.current.position).toEqual(entrance);
+});
