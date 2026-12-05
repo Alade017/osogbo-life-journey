@@ -1,12 +1,27 @@
 export type WalkPoint = readonly [number, number];
-/** Four-way half-unit routing with sampled endpoint joins; never smooths across corners. */
+/** Four-way routing with a quarter-unit fallback with sampled endpoint joins; never smooths across corners. */
 export function findGridWalkPath(
   from: WalkPoint,
   to: WalkPoint,
   canWalk: (p: WalkPoint) => boolean,
   maxNodes = 5000,
 ): WalkPoint[] | null {
-  const snap = (p: WalkPoint): WalkPoint => [Math.round(p[0] * 2) / 2, Math.round(p[1] * 2) / 2];
+  if (![...from, ...to].every(Number.isFinite) || !canWalk(from) || !canWalk(to)) return null;
+  return searchGrid(from, to, canWalk, maxNodes, 0.5) ??
+    searchGrid(from, to, canWalk, maxNodes, 0.25);
+}
+
+function searchGrid(
+  from: WalkPoint,
+  to: WalkPoint,
+  canWalk: (p: WalkPoint) => boolean,
+  maxNodes: number,
+  step: number,
+): WalkPoint[] | null {
+  const snap = (p: WalkPoint): WalkPoint => [
+    Math.round(p[0] / step) * step,
+    Math.round(p[1] / step) * step,
+  ];
   const start = snap(from),
     end = snap(to),
     key = (p: WalkPoint) => `${p[0]},${p[1]}`;
@@ -30,10 +45,10 @@ export function findGridWalkPath(
       return [from, ...path.reverse(), to];
     }
     for (const [dx, dz] of [
-      [0.5, 0],
-      [-0.5, 0],
-      [0, 0.5],
-      [0, -0.5],
+      [step, 0],
+      [-step, 0],
+      [0, step],
+      [0, -step],
     ] as const) {
       const next: WalkPoint = [p[0] + dx, p[1] + dz];
       if (parents.has(key(next)) || !clear(p, next)) continue;
