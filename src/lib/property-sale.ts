@@ -110,7 +110,6 @@ const PROPERTY_MARKET_COPY: Readonly<Record<string, string>> = {
   LISTING_NOT_OPEN: "This listing is no longer available.",
   CANNOT_BUY_OWN_LISTING: "You can’t buy your own listing.",
   NOT_FOR_SALE: "This home is no longer for sale.",
-  ALREADY_HAS_HOME: "You already have a home. End that rental before you buy another.",
   INSUFFICIENT_FUNDS: "You do not have enough cash for this home.",
 };
 

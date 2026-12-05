@@ -2144,51 +2144,58 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onClose={() => setDrawerOpen(false)}
         />
       )}
-      {!editing && !taskBusy && selectedPlacement?.item_id === "character-wardrobe" && typeof document !== "undefined" && createPortal(
-        <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
-          <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
-        </div>,
-        document.body,
-      )}
-      {!editing && !taskBusy && selectedPlacement && selectedPlacement.item_id !== "character-wardrobe" && (
-        <HomeFurniturePanel
-          key={selectedPlacement.id}
-          placement={selectedPlacement}
-          roomLabel={selectedRoomLabel}
-          disabledReason={
-            isOffline
-              ? "Reconnect to use this accessory."
-              : houseOverdue
-                ? "Pay overdue rent before changing or using this home."
-                : !isInsideHome
-                  ? "Enter your home to use this accessory."
-                  : !gameTime.ready
-                    ? "Connecting your character…"
-                    : gameTime.busy
-                      ? "Finish your current activity first."
-                      : null
-          }
-          pending={!!usingPlacementId || actionMutation.isPending}
-          error={activityError || apiError}
-          onClose={() => setSelectedPlacement(null)}
-          onUse={(action) => interactWithPlacement(selectedPlacement, action)}
-          onMove={() => startMove(selectedPlacement, true)}
-          onStore={async () => {
-            if (
-              isOffline ||
-              actionMutation.isPending ||
-              taskBusy ||
-              houseOverdue ||
-              !isInsideHome ||
-              !gameTime.ready ||
-              gameTime.busy ||
-              interactionLock.current
-            )
-              return;
-            await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
-          }}
-        />
-      )}
+      {!editing &&
+        !taskBusy &&
+        selectedPlacement?.item_id === "character-wardrobe" &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
+            <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
+          </div>,
+          document.body,
+        )}
+      {!editing &&
+        !taskBusy &&
+        selectedPlacement &&
+        selectedPlacement.item_id !== "character-wardrobe" && (
+          <HomeFurniturePanel
+            key={selectedPlacement.id}
+            placement={selectedPlacement}
+            roomLabel={selectedRoomLabel}
+            disabledReason={
+              isOffline
+                ? "Reconnect to use this accessory."
+                : houseOverdue
+                  ? "Pay overdue rent before changing or using this home."
+                  : !isInsideHome
+                    ? "Enter your home to use this accessory."
+                    : !gameTime.ready
+                      ? "Connecting your character…"
+                      : gameTime.busy
+                        ? "Finish your current activity first."
+                        : null
+            }
+            pending={!!usingPlacementId || actionMutation.isPending}
+            error={activityError || apiError}
+            onClose={() => setSelectedPlacement(null)}
+            onUse={(action) => interactWithPlacement(selectedPlacement, action)}
+            onMove={() => startMove(selectedPlacement, true)}
+            onStore={async () => {
+              if (
+                isOffline ||
+                actionMutation.isPending ||
+                taskBusy ||
+                houseOverdue ||
+                !isInsideHome ||
+                !gameTime.ready ||
+                gameTime.busy ||
+                interactionLock.current
+              )
+                return;
+              await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
+            }}
+          />
+        )}
 
       {editing && (
         <HouseCatalogue

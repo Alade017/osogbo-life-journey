@@ -40,6 +40,8 @@ describe("phone navigation controller", () => {
     expect(phoneAppForPath("/home")).toBeUndefined();
     expect(phoneAppForPath("/house")).toBeUndefined();
     expect(phoneAppForPath("/jobs")).toBe("Career Life");
+    expect(phoneAppForPath("/property")).toBe("My Estate");
+    expect(phoneAppForPath("/properties")).toBe("Real Estate");
     expect(phoneAppForPath("/location/market-square")).toBeUndefined();
     expect(phoneAppForPath("/not-an-app")).toBeUndefined();
 
