@@ -164,3 +164,13 @@ export function consumeVerifiedNpcWorkEnergy(
   );
   return energy === needs.energy ? needs : Object.freeze({ ...needs, energy });
 }
+
+/** Only energy is recovered by the verified residential pilot. Reuse the existing
+ * per-activity rates and bounded integration, without simulating unrelated needs.
+ */
+export function recoverVerifiedNpcRestEnergy(needs: NpcNeeds, activity: "sleep" | "rest", elapsedMinutes: number): NpcNeeds {
+  if (activity !== "sleep" && activity !== "rest") return needs;
+  if (!Number.isFinite(needs.energy) || needs.energy < 0 || needs.energy > 100) return needs;
+  const energy = advanceNpcNeeds(needs, activity, elapsedMinutes).energy;
+  return energy === needs.energy ? needs : Object.freeze({ ...needs, energy });
+}

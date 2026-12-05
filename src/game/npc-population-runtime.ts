@@ -1,3 +1,4 @@
+import type { ResidentialRestProgress } from "./npc-population-rest-observer";
 import type { DiningMealProgress } from "./npc-population-dining-observer";
 import type { GroceryVisit } from "./npc-population-grocery-visit";
 import type { PopulationFoodStock } from "./npc-population-food-catalogue";
@@ -49,6 +50,8 @@ export type PopulationAgent = Readonly<{
   completedMealIds?: readonly string[] | undefined;
   completedCookingIds?: readonly string[] | undefined;
   diningMealProgress?: DiningMealProgress | undefined;
+  residentialRestProgress?: ResidentialRestProgress | undefined;
+  lastVerifiedRestEnergyMinute?: number | undefined;
   groceryVisit?: GroceryVisit | undefined;
   /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
   fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
@@ -161,7 +164,7 @@ function updateAgent(
     : advanceNpcNeeds(agent.needs, performed, elapsed);
   const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
   if (!decision)
-    return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null };
+    return { ...agent, needs, decision, effectiveDecision: undefined, location, destination: null, residentialRestProgress: undefined };
   const requested = resolvePopulationDestination(agent.identity, decision, inputs.isActive);
   const reaction = populationEnvironmentReaction({
     npc: agent.identity,
@@ -213,6 +216,8 @@ function updateAgent(
     destination: target,
     venueExecution: sameTask ? agent.venueExecution : undefined,
     diningMealProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt ? agent.diningMealProgress : undefined,
+    residentialRestProgress: sameTask && agent.effectiveDecision?.startedAt === reaction.decision.startedAt &&
+      !nextLocation?.journey ? agent.residentialRestProgress : undefined,
   };
 }
 
@@ -238,6 +243,7 @@ export function advancePopulationRuntime(
         reaction: "routine",
         venueExecution: undefined,
         diningMealProgress: undefined,
+        residentialRestProgress: undefined,
         location: agent.location?.journey ? null : agent.location,
       })),
     };
