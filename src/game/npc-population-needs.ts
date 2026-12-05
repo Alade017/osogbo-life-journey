@@ -174,3 +174,11 @@ export function recoverVerifiedNpcRestEnergy(needs: NpcNeeds, activity: "sleep" 
   const energy = advanceNpcNeeds(needs, activity, elapsedMinutes).energy;
   return energy === needs.energy ? needs : Object.freeze({ ...needs, energy });
 }
+
+/** Credit only verified social/mood effects, not unrelated passive needs. */
+export function recoverVerifiedNpcSocialNeeds(needs:NpcNeeds, activity:"socialize"|"recreation", elapsedMinutes:number):NpcNeeds {
+  if(activity!=="socialize"&&activity!=="recreation")return needs;
+  if(![needs.social,needs.mood].every(v=>Number.isFinite(v)&&v>=0&&v<=100))return needs;
+  const next=advanceNpcNeeds(needs,activity,elapsedMinutes);
+  return next.social===needs.social&&next.mood===needs.mood?needs:Object.freeze({...needs,social:next.social,mood:next.mood});
+}
