@@ -1,3 +1,4 @@
+import { civicHq, hqStops, municipalServices } from "@/game/oke-baale-hq";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -63,6 +64,23 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [civicHq.slug]: {
+    name: civicHq.name,
+    description:
+      "A municipal compound with a civic registry, service counters, and a first-floor council chamber.",
+    floorColor: "#cb9371",
+    wallColor: "#e7cfaa",
+    accentColor: "#306350",
+    fixtures: hqStops.registry.map(({ id, label, point }) =>
+      fixture(
+        id,
+        label,
+        municipalServices[id]?.instruction ?? label,
+        id === "archive" ? "shelf" : "counter",
+        ...point,
+      ),
+    ),
+  },
   residential: {
     scene: "residential",
     sceneSize: { width: RESIDENTIAL_COMPOUND.cameraWidth, depth: RESIDENTIAL_COMPOUND.cameraDepth },

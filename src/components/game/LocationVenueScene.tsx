@@ -33,6 +33,7 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const OkeBaaleHqVenue = lazy(venueSceneLoaders.civicHq);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
@@ -1079,6 +1080,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             hasPartyPage={Boolean(props.locationId)}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "civicHq" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the civic headquarters"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <OkeBaaleHqVenue />
         </Suspense>
       </VenueSceneBoundary>
     );
