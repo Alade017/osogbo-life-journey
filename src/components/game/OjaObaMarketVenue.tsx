@@ -61,6 +61,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   const catalogTrigger = useRef<HTMLElement | null>(null);
   const primaryAction = useRef<HTMLButtonElement>(null);
   const markFailed = useCallback(() => {
+    request.current++;
     setFailed(true);
     cancel();
   }, [cancel]);
@@ -74,13 +75,14 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
 
   const walkTo = useCallback(
     async (destination: WalkPoint, sector?: OjaObaSector) => {
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const route = findOjaObaRoute([x, z], destination);
       if (!route) {
         setStatus("Choose an open aisle.");
         return;
       }
-      const ticket = ++request.current;
       setOverview(false);
       setStatus(sector ? `Walking to ${ojaObaSectors[sector].label.toLowerCase()}…` : "");
       if ((await walk(route.map(worldPoint))) && request.current === ticket && sector) {
@@ -88,7 +90,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
         setCatalog(sector);
       }
     },
-    [positionRef, walk],
+    [positionRef, walk, cancel],
   );
 
   const walkOnFloor = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -101,7 +103,11 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   function openSector(sector: OjaObaSector) {
     catalogTrigger.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (failed) setCatalog(sector);
+    if (failed) {
+      request.current++;
+      cancel();
+      setCatalog(sector);
+    }
     else void walkTo(ojaObaSectors[sector].approach, sector);
   }
 
@@ -194,6 +200,15 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
           <Button
             type="button"
             size="sm"
+            variant="outline"
+            disabled={failed}
+            onClick={() => void walkTo(OJA_OBA_MARKET.spawn)}
+          >
+            Return to entrance
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             variant="ghost"
             className="rounded-full"
             disabled={failed}
@@ -207,7 +222,11 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
       <Dialog
         open={catalog !== null}
         onOpenChange={(open) => {
-          if (!open) setCatalog(null);
+          if (!open) {
+            request.current++;
+            cancel();
+            setCatalog(null);
+          }
         }}
       >
         <DialogContent

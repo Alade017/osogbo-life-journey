@@ -85,6 +85,8 @@ export function OsunMallVenue({
     point: MALL_COMPLEX.spawn,
   });
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [departing, setDeparting] = useState(false);
+  const departure = useRef(false);
   const inSupermarket = area === "supermarket";
   const [playerMoving, setPlayerMoving] = useState(false);
   const [people, setPeople] = useState<MallPerson[]>([]);
@@ -118,6 +120,8 @@ export function OsunMallVenue({
           sim.current.player.pos = data.position;
           sim.current.player.walker = null;
           sim.current.player.moving = false;
+          departure.current = false;
+          setDeparting(false);
           setMessage(
             data.reason === "speed"
               ? "You moved too fast. Try the walk again."
@@ -169,6 +173,8 @@ export function OsunMallVenue({
     sim.current.player.walker = null;
     sim.current.player.moving = false;
     setPlayerMoving(false);
+    departure.current = false;
+    setDeparting(false);
     setStatus("joining");
     setBubbles([]);
     setMessage(null);
@@ -180,9 +186,52 @@ export function OsunMallVenue({
     setComplexStart(
       area === "supermarket" ? mallStopById.supermarket : { level: 0, point: MALL_COMPLEX.spawn },
     );
+    sim.current.player.walker = null;
+    sim.current.player.moving = false;
+    departure.current = false;
+    setDeparting(false);
+    setPlayerMoving(false);
     setCatalogOpen(false);
     setArea("complex");
   }, [area]);
+
+  const stopWalking = () => {
+    departure.current = false;
+    setDeparting(false);
+    sim.current.player.walker = null;
+    sim.current.player.moving = false;
+    setPlayerMoving(false);
+    roomRef.current?.send("move", { to: sim.current.player.pos });
+  };
+
+  const returnToAtrium = () => {
+    if (departure.current || catalogOpen) return;
+    const path = findMallPath(sim.current.player.pos, MALL_ENTRANCE);
+    if (!path) {
+      setMessage("No clear route to the entrance.");
+      return;
+    }
+    departure.current = true;
+    setDeparting(true);
+    sim.current.player.walker = createWalker(sim.current.player.pos, path);
+    setMessage("Walking to the entrance…");
+  };
+
+  useEffect(() => {
+    if (!inSupermarket || !departing) return;
+    const timer = window.setInterval(() => {
+      if (!departure.current || sim.current.player.walker) return;
+      const [x, z] = sim.current.player.pos;
+      if (Math.hypot(x - MALL_ENTRANCE[0], z - MALL_ENTRANCE[1]) <= 0.035) {
+        enterComplex();
+      } else {
+        departure.current = false;
+        setDeparting(false);
+        setMessage("Departure interrupted. Try again.");
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [inSupermarket, departing, enterComplex]);
 
   /** Shows one line in a speech bubble above the character it belongs to. */
   const say = (targetId: string, text: string) => {
@@ -193,6 +242,8 @@ export function OsunMallVenue({
   };
 
   const onWalk = (point: WalkPoint) => {
+    if (catalogOpen) return;
+    stopWalking();
     if (!canWalkInMall(point)) {
       const zone = restrictedZoneAt(point);
       setMessage(zone ? `${zone.label}: staff only.` : "You can't walk there.");
@@ -213,6 +264,7 @@ export function OsunMallVenue({
   };
 
   const onInteract = (target: MallTarget) => {
+    if (departing || catalogOpen) return;
     const shopper =
       target.kind === "shopper" ? getShopperById(sim.current.shoppers, target.id) : undefined;
     if (
@@ -309,7 +361,7 @@ export function OsunMallVenue({
           type="button"
           size="sm"
           className="pointer-events-auto rounded-full"
-          onClick={() => setCatalogOpen(true)}
+          onClick={() => { stopWalking(); setCatalogOpen(true); }}
         >
           Browse supermarket
         </Button>
@@ -318,9 +370,10 @@ export function OsunMallVenue({
           size="sm"
           variant="outline"
           className="pointer-events-auto rounded-full"
-          onClick={enterComplex}
+          disabled={departing}
+          onClick={returnToAtrium}
         >
-          Back to atrium
+          {departing ? "Walking to entrance…" : "Back to atrium"}
         </Button>
       </div>
       <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
