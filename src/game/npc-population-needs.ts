@@ -182,3 +182,8 @@ export function recoverVerifiedNpcSocialNeeds(needs:NpcNeeds, activity:"socializ
   const next=advanceNpcNeeds(needs,activity,elapsedMinutes);
   return next.social===needs.social&&next.mood===needs.mood?needs:Object.freeze({...needs,social:next.social,mood:next.mood});
 }
+
+/** Return the existing exit threshold, not a second independent recovery policy. */
+export function populationNeedRecoveryTarget(need: Need): number | undefined {
+  return RULES.find(rule => rule.need === need)?.exit;
+}

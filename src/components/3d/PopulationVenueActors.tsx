@@ -181,7 +181,7 @@ export function PopulationVenueActors({
   if (!execution || !agent.venueExecution) return null;
   return (
     <VenueActor
-      key={JSON.stringify([agent.identity.id, execution.assignment.fixtureId, execution.activity])}
+      key={JSON.stringify([agent.identity.id, execution.assignment.fixtureId, execution.activity, agent.effectiveDecision?.startedAt])}
       agent={agent}
       execution={execution}
       entry={agent.venuePosition ?? entry}
@@ -230,10 +230,18 @@ export function VenueActor({
 }) {
   const population = useNpcPopulation();
   const clock = useOptionalGameTime();
-  const session = useId();
+  const mountId = useId();
+  const sessionEpoch = useRef(0);
+  const previouslyActive = useRef(false);
   const time = population?.runtime?.time;
   const observedMinute = time ? (time.day - 1) * 1440 + time.hour * 60 + time.minute : undefined;
   const ready = clock?.ready === true && !clock.simulation.paused;
+  // A pause or station closure invalidates the observation session even if
+  // the provider refuses cleanup dispatches while paused.
+  const observing = ready && stationAvailable;
+  if (observing && !previouslyActive.current) sessionEpoch.current++;
+  previouslyActive.current = observing;
+  const session = mountId + ":" + sessionEpoch.current;
   const dispatch = population?.dispatch;
   const dining = execution.activity === "eat";
   const npcId = agent.identity.id;
@@ -255,6 +263,7 @@ export function VenueActor({
       activity={stationAvailable && ready ? (dining ? (eating ? "eat" : "idle") : execution.assignment.task.motion.toLowerCase()) : "idle"}
       observedMinute={execution.startedAt === null ? undefined : observedMinute}
       active={ready}
+      observationKey={session + ":" + stationAvailable}
       onObservation={(position) => {
         if (observedMinute === undefined || !ready || execution.startedAt === null) return;
         const player = playerPosition.current;
@@ -292,6 +301,7 @@ function VenueRouteActor({
   alreadyArrived = false,
   activity = "idle",
   observedMinute,
+  observationKey,
   active = true,
   onObservation,
   onPosition,
@@ -306,6 +316,7 @@ function VenueRouteActor({
   alreadyArrived?: boolean;
   activity?: string;
   observedMinute?: number | undefined;
+  observationKey?: string | undefined;
   active?: boolean;
   onObservation?: ((position: WalkPoint) => void) | undefined;
   onPosition?: ((position: WalkPoint) => void) | undefined;
@@ -334,7 +345,7 @@ function VenueRouteActor({
     const actor = group.current;
     if (active && arrived && actor && observedMinute !== undefined)
       observationCallback.current?.([actor.position.x, actor.position.z]);
-  }, [active, arrived, observedMinute]);
+  }, [active, arrived, observedMinute, observationKey]);
   useEffect(() => {
     invalidate();
   }, [invalidate, arrived, active]);

@@ -40,7 +40,8 @@ export function runtimeConsumeNpcMeal(
     return reject("Meal completion not confirmed.");
   // One completed meal per decision, including remount/replay with altered start time.
   const id = JSON.stringify([npcId, "meal", decision.startedAt]);
-  if (agent.completedMealIds?.includes(id)) return reject("Meal already consumed.");
+  if (now <= (agent.lastMealCompletionMinute ?? -1) ||
+      evidence.startedMinute < (agent.lastMealCompletionMinute ?? -1) || agent.completedMealIds?.includes(id)) return reject("Meal already consumed.");
   const inventory = agent.foodInventory ?? [];
   const item = inventory.find((entry) => entry.itemId === evidence.itemId);
   const effect = item?.mealEffect;
@@ -62,6 +63,7 @@ export function runtimeConsumeNpcMeal(
         ...agent,
         foodInventory: remaining,
         completedMealIds: [...(agent.completedMealIds ?? []), id],
+        lastMealCompletionMinute: now,
         needs: Object.freeze({ ...agent.needs, hunger: Math.min(100, agent.needs.hunger + effect.hungerRestore) }),
       }),
     },

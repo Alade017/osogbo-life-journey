@@ -1,3 +1,4 @@
+import { renewIncompleteRecovery } from "./npc-population-recovery-retry";
 import { interruptPopulationExecution, sameExecutionIntent } from "./npc-population-interruption";
 import type { SocialRecoveryProgress, NpcPeerRelationships } from "./npc-population-social-recovery";
 import type { MedicalVisitProgress } from "./npc-population-medical";
@@ -52,6 +53,7 @@ export type PopulationAgent = Readonly<{
   foodInventory?: readonly PopulationFoodStock[] | undefined;
   /** A completed meal is independent of purchase receipts. */
   completedMealIds?: readonly string[] | undefined;
+  lastMealCompletionMinute?: number | undefined;
   completedCookingIds?: readonly string[] | undefined;
   diningMealProgress?: DiningMealProgress | undefined;
   residentialRestProgress?: ResidentialRestProgress | undefined;
@@ -175,7 +177,8 @@ function updateAgent(
   const needs = inputs.planningOnly
     ? agent.needs
     : advanceNpcNeeds(agent.needs, performed, elapsed);
-  const decision = decideNpcActivity(agent.identity, needs, time, agent.decision);
+  const planned = decideNpcActivity(agent.identity, needs, time, agent.decision);
+  const decision = planned ? renewIncompleteRecovery(agent, planned, needs, minute(time)) : undefined;
   if (!decision)
     return { ...interruptPopulationExecution(agent), needs, decision, effectiveDecision: undefined, location, destination: null };
   // Exclude closed locations before selection so another active facility can be considered.

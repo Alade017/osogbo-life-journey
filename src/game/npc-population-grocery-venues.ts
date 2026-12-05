@@ -1,3 +1,4 @@
+import { isDiningItem } from "@/lib/food-venue";
 import { MALL_ENTRANCE, MALL_BROWSE_SPOTS, MALL_TILL_QUEUE, findMallPath } from "./osun-mall-layout";
 import { FISH_MARKET, fishMarketFixtures, fishMarketRoute } from "./fish-market-lot";
 import { explicitFoodShopAccess, type FoodAccessLeg } from "./npc-population-food-local-access";
@@ -16,7 +17,7 @@ export function mallGroceryAccess(facility: PopulationFoodFacility, locationId: 
 export function fishMarketGroceryAccess(facility: PopulationFoodFacility, locationId: string, rows: readonly PopulationFoodCatalogueRow[]) {
   if (facility.destination.locationSlug !== "fish-market" || !facility.purposes.includes("groceries")) return null;
   const slugs = [...new Set(rows.filter((row) => row.shop?.location_id === locationId &&
-    row.item && ["food", "consumable"].includes(row.item.category.toLowerCase())).map((row) => row.shop!.slug))];
+    row.item && isDiningItem(row.item)).map((row) => row.shop!.slug))];
   return slugs.length === 1 ? explicitFoodShopAccess(facility, locationId, slugs[0], rows) : null;
 }
 export function mallGroceryLegs(): readonly FoodAccessLeg[] | null {

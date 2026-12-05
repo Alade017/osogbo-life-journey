@@ -60,7 +60,10 @@ export function purchaseAtPopulationDiningStation(
       decision?.activity !== "eat" || current.assignment.fixtureId !== execution.assignment.fixtureId ||
       !samePopulationScene(current.scene, execution.scene) ||
       !samePopulationScene(current.scene, access.facility.destination) ||
-      agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0 && !!item.mealEffect)) return state;
+      agent.foodInventory?.some((item) => item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+        !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) && item.mealEffect.durationMinutes >= 1 &&
+        item.mealEffect.durationMinutes <= 60 && Number.isInteger(item.mealEffect.hungerRestore) &&
+        item.mealEffect.hungerRestore > 0 && item.mealEffect.hungerRestore <= 100)) return state;
   const confirmed = confirmPopulationVenueArrival(current, agent, position, state.time, stationAvailable);
   if (!confirmed || confirmed.startedAt === null) return state;
   const purchaseId = JSON.stringify([agent.identity.id, "meal", decision.startedAt]);
