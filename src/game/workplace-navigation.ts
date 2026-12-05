@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 import { WORKPLACE_FOOTPRINTS, WORKPLACE_LAYOUT as layout } from "./workplace-layout";
 
 export const workplaceSpawn: WalkPoint = [0, layout.depth / 2 - 0.75];
@@ -53,7 +53,7 @@ export function workplaceNavigation(fixtures: readonly VenueFixture[]) {
     let best: WalkPoint[] | null = null;
     for (const point of points) {
       const path = route(from, point);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

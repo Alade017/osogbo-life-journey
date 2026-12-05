@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 
 const BOUNDS = { halfWidth: 6.92, halfDepth: 5.42 } as const;
 const PLAYER_CLEARANCE = 0.28;
@@ -91,7 +91,7 @@ export function civicServiceNavigation(fixtures: readonly VenueFixture[]) {
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

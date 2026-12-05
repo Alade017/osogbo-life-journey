@@ -1,4 +1,4 @@
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 import { RESIDENTIAL_COMPOUND, COMPOUND_FEATURES, type CompoundFeatureId } from "./residential-compound";
 
 const HALF_WIDTH = RESIDENTIAL_COMPOUND.width / 2;
@@ -85,7 +85,7 @@ export function residentialCompoundNavigation() {
     for (const candidate of candidates) {
       if (!canWalk(candidate)) continue;
       const path = route(from, candidate);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

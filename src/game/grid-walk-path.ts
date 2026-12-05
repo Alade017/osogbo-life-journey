@@ -1,5 +1,17 @@
 export type WalkPoint = readonly [number, number];
-/** Four-way routing with a quarter-unit fallback with sampled endpoint joins; never smooths across corners. */
+
+/** Compare routes in world units regardless of their grid resolution. */
+export function walkPathDistance(path: readonly WalkPoint[]): number {
+  let distance = 0;
+  for (let index = 1; index < path.length; index++) {
+    const previous = path[index - 1]!;
+    const current = path[index]!;
+    distance += Math.hypot(current[0] - previous[0], current[1] - previous[1]);
+  }
+  return distance;
+}
+
+/** Four-way routing with sampled endpoint joins and a quarter-unit fallback; never smooths across corners. */
 export function findGridWalkPath(
   from: WalkPoint,
   to: WalkPoint,

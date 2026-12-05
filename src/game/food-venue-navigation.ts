@@ -1,4 +1,4 @@
-import { findGridWalkPath, type WalkPoint } from "@/game/grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
 import { FOOD_VENUE_LAYOUTS, type FoodVenueVariant } from "@/game/food-venue-layout";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 
@@ -55,7 +55,7 @@ export function foodVenueNavigation(variant: FoodVenueVariant, fixtures: readonl
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   };

@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "@/game/grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
 
 type Footprint = { width: number; depth: number };
 const FIXTURE_FOOTPRINTS: Record<VenueFixture["kind"], Footprint> = {
@@ -82,7 +82,7 @@ export function venueNavigation(
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

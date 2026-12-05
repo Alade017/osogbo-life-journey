@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 
 export const ENVIRONMENT_STAGE = { width: 9, depth: 7 } as const;
 const PLAYER_CLEARANCE = 0.3;
@@ -92,7 +92,7 @@ export function environmentNavigation(fixtures: readonly VenueFixture[]) {
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }
