@@ -144,7 +144,7 @@ describe("business and investment interface", () => {
     );
     expect(screen.queryByText(/Virtual in-game Naira/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Earnings" }));
-    expect(await screen.findByText("Your net ₦6000")).toBeInTheDocument();
+    expect(await screen.findByText("Added to takings ₦6000")).toBeInTheDocument();
     expect(screen.getByText(/incl. ₦500 from visits/)).toBeInTheDocument();
     expect(screen.getByText("Stock bought ₦1200")).toBeInTheDocument();
   });
