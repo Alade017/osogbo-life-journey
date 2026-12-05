@@ -1,3 +1,4 @@
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
@@ -176,6 +177,13 @@ export async function requestMapLandmark(
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
   return {
     ...result,
+    ...(landmarkId === osunHighCourt.slug && {
+      landmark: {
+        ...result.landmark,
+        name: osunHighCourt.name,
+        description: osunHighCourt.description,
+      },
+    }),
     ...(landmarkId === veterinaryClinic.slug && {
       landmark: {
         ...result.landmark,

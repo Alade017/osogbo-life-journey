@@ -34,6 +34,7 @@ const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
+const OsunHighCourtVenue = lazy(venueSceneLoaders.osunHighCourt);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
 const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
@@ -1213,6 +1214,23 @@ export function LocationVenueScene(props: {
           }
         >
           <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "osunHighCourt") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={venue.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Osun High Court" />}>
+          <OsunHighCourtVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenActivities={props.onOpenActivities}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );

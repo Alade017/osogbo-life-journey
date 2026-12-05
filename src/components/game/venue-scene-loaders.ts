@@ -5,6 +5,9 @@ const loaders = {
   civic: createPreloadableLoader(() =>
     import("@/components/3d/CivicServiceScene").then((m) => ({ default: m.CivicServiceScene })),
   ),
+  osunHighCourt: createPreloadableLoader(() =>
+    import("./OsunHighCourtVenue").then((m) => ({ default: m.OsunHighCourtVenue })),
+  ),
   bank: createPreloadableLoader(() =>
     import("@/components/3d/BankInteriorScene").then((m) => ({ default: m.BankInteriorScene })),
   ),

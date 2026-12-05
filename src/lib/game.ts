@@ -11,6 +11,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { normalizeCityLocation, normalizeLocationName } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
@@ -327,6 +328,7 @@ export const q = {
               .order("sort_order"),
           ) ?? []
         ).map((location) => {
+          if (location.slug === osunHighCourt.slug) return { ...location, ...osunHighCourt };
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
           if (location.slug === OLAIYA_LOCATION.slug)
             return { ...location, name: OLAIYA_LOCATION.name };
@@ -405,7 +407,7 @@ export const q = {
             .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
             .not("longitude", "is", null);
-        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const displayNames = [pulsePlayPark, OLAIYA_LOCATION, osunHighCourt];
         const matchingSlugs = displayNames
           .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
           .map(({ slug }) => slug);

@@ -70,6 +70,44 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("walks through Osun High Court using the saved court destination", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const openActivities = vi.fn();
+    const originalMatchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...originalMatchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="civic-court"
+            locationName="Civic Court"
+            immersive
+            onOpenActivities={openActivities}
+          />
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Osun High Court" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Enter courthouse" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Public registry" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Open court activities" }));
+      expect(openActivities).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Up to first floor" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Law reading room" }));
+      expect(await screen.findByText(/Browse the display shelves/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Down to public registry" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter courthouse" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

@@ -349,7 +349,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
     name: "Civic Services",
     directionLabel: "North · 5 min ride",
     compassPosition: "north",
-    summary: "Civic court, community safety desk & public administration.",
+    summary: "Osun High Court, community safety desk & public administration.",
   },
   {
     id: "old-garage",

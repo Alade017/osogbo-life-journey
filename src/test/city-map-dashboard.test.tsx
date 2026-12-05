@@ -397,7 +397,7 @@ describe("isometric town map", () => {
     expect(screen.getByRole("list", { name: "Places on the map" })).toBeInTheDocument();
     expect(
       within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: /Civic court, services/i,
+        name: /Osun High Court, services/i,
       }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Illustrated town map fallback" })).toBeNull();
@@ -434,7 +434,7 @@ describe("isometric town map", () => {
     ]);
     expect(townData.landmarks.map((place) => place.label)).toEqual(
       expect.arrayContaining([
-        "Civic court",
+        "Osun High Court",
         "Fire and Rescue Station",
         "Cedar Bank",
         "Meridian Bank",
@@ -474,7 +474,7 @@ describe("isometric town map", () => {
     );
     fireEvent.click(
       within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: /Civic court, services/i,
+        name: /Osun High Court, services/i,
       }),
     );
     expect(onSelectLandmark).toHaveBeenCalledWith("civic-court");

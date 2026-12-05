@@ -1,5 +1,6 @@
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
   Banknote,
@@ -349,6 +350,10 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
   return {
     ...location,
     name: normalizeLocationName(location.name),
+    ...(location.slug === osunHighCourt.slug && {
+      name: osunHighCourt.name,
+      description: osunHighCourt.description,
+    }),
     ...(location.slug === veterinaryClinic.slug && {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,

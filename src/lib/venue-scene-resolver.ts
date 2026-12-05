@@ -1,5 +1,6 @@
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
@@ -25,6 +26,7 @@ export type VenueSceneKind =
   | "worship"
   | "campus"
   | "civic"
+  | "osunHighCourt"
   | "bank"
   | "pulsePlayPark"
   | "eastTransitTerminal"
@@ -63,6 +65,7 @@ export function resolveVenueScene(
   if (venue.scene === "clinic") return "clinic";
   if (venue.scene === "worship") return "worship";
   if (venue.scene === "campus") return "campus";
+  if (slug === osunHighCourt.slug) return "osunHighCourt";
   if (venue.civicService) return "civic";
   if (venue.bankInterior) return "bank";
   if (venue.transportPark) return "transport";

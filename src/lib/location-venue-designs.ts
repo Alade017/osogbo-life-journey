@@ -1,4 +1,5 @@
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
@@ -238,20 +239,19 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "civic-court": {
+  [osunHighCourt.slug]: {
     civicService: "civic",
     sceneBounds: { width: 14, depth: 11 },
-    name: "Civic service hall",
-    description:
-      "A public reception hall with clerk counters, waiting seats and a consultation office.",
+    name: osunHighCourt.name,
+    description: osunHighCourt.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
     fixtures: [
       fixture(
         "public-counter",
-        "Public counter",
-        "Clerk reception for the fictional town. Use the existing place activities for supported services.",
+        "Public registry",
+        "Visit the registry desk for in-game court activities and visitor information.",
         "counter",
         -3.2,
         -1.5,
