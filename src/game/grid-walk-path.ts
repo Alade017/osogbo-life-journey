@@ -11,7 +11,49 @@ export function walkPathDistance(path: readonly WalkPoint[]): number {
   return distance;
 }
 
-/** Four-way routing with sampled endpoint joins and a quarter-unit fallback; never smooths across corners. */
+const GRID_STEPS = [0.5, 0.25] as const;
+const SAMPLE_STEP = 0.1;
+
+function segmentClear(a: WalkPoint, b: WalkPoint, canWalk: (p: WalkPoint) => boolean): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / SAMPLE_STEP));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    if (!canWalk([a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t])) return false;
+  }
+  return true;
+}
+
+/** Preserve valid floor taps; search the fine grid only when the point is obstructed. */
+export function nearestWalkPoint(
+  point: WalkPoint,
+  canWalk: (p: WalkPoint) => boolean,
+  radius = 3,
+): WalkPoint | null {
+  if (!point.every(Number.isFinite) || !Number.isFinite(radius) || radius < 0) return null;
+  if (canWalk(point)) return point;
+  const step = GRID_STEPS[1];
+  const limit = Math.ceil(radius / step);
+  let best: WalkPoint | null = null;
+  let bestDistance = radius;
+  for (let ring = 1; ring <= limit; ring++) {
+    for (let dx = -ring; dx <= ring; dx++) {
+      for (let dz = -ring; dz <= ring; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
+        const distance = Math.hypot(dx, dz) * step;
+        if (distance > bestDistance || (best && distance === bestDistance)) continue;
+        const candidate: WalkPoint = [point[0] + dx * step, point[1] + dz * step];
+        if (canWalk(candidate)) {
+          best = candidate;
+          bestDistance = distance;
+        }
+      }
+    }
+    if (best && ring * step >= bestDistance) break;
+  }
+  return best;
+}
+
+/** Four-way A* with sampled endpoint joins and a finer fallback for narrow doors. */
 export function findGridWalkPath(
   from: WalkPoint,
   to: WalkPoint,
@@ -19,54 +61,102 @@ export function findGridWalkPath(
   maxNodes = 5000,
 ): WalkPoint[] | null {
   if (![...from, ...to].every(Number.isFinite) || !canWalk(from) || !canWalk(to)) return null;
-  return searchGrid(from, to, canWalk, maxNodes, 0.5) ??
-    searchGrid(from, to, canWalk, maxNodes, 0.25);
+  if (!Number.isFinite(maxNodes) || maxNodes < 1) return null;
+  const clear = (a: WalkPoint, b: WalkPoint) => segmentClear(a, b, canWalk);
+  if (clear(from, to)) return [from, to];
+  for (const step of GRID_STEPS) {
+    const path = searchGrid(from, to, clear, Math.floor(maxNodes), step);
+    if (path) return path;
+  }
+  return null;
 }
+
+type Node = { point: WalkPoint; cost: number; score: number; parent: Node | null };
 
 function searchGrid(
   from: WalkPoint,
   to: WalkPoint,
-  canWalk: (p: WalkPoint) => boolean,
+  clear: (a: WalkPoint, b: WalkPoint) => boolean,
   maxNodes: number,
   step: number,
 ): WalkPoint[] | null {
-  const snap = (p: WalkPoint): WalkPoint => [
-    Math.round(p[0] / step) * step,
-    Math.round(p[1] / step) * step,
-  ];
-  const start = snap(from),
-    end = snap(to),
-    key = (p: WalkPoint) => `${p[0]},${p[1]}`;
-  const clear = (a: WalkPoint, b: WalkPoint) => {
-    const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.1));
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      if (!canWalk([a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t])) return false;
+  const key = (p: WalkPoint) => `${p[0]},${p[1]}`;
+  const joins = (p: WalkPoint): WalkPoint[] => {
+    const xs = [Math.floor(p[0] / step) * step, Math.ceil(p[0] / step) * step];
+    const zs = [Math.floor(p[1] / step) * step, Math.ceil(p[1] / step) * step];
+    const unique = new Map<string, WalkPoint>();
+    for (const x of xs) for (const z of zs) {
+      const candidate: WalkPoint = [x, z];
+      if (clear(p, candidate)) unique.set(key(candidate), candidate);
     }
-    return true;
+    return [...unique.values()];
   };
-  if (![...from, ...to].every(Number.isFinite) || !clear(from, start) || !clear(end, to))
-    return null;
-  const queue: WalkPoint[] = [start],
-    parents = new Map<string, WalkPoint | null>([[key(start), null]]);
-  for (let i = 0; i < queue.length && i < maxNodes; i++) {
-    const p = queue[i]!;
-    if (key(p) === key(end)) {
-      const path: WalkPoint[] = [];
-      for (let at: WalkPoint | null = p; at; at = parents.get(key(at)) ?? null) path.push(at);
-      return [from, ...path.reverse(), to];
+  const starts = joins(from);
+  const ends = joins(to);
+  if (!starts.length || !ends.length) return null;
+  const endKeys = new Set(ends.map(key));
+  const heuristic = (p: WalkPoint) => Math.hypot(p[0] - to[0], p[1] - to[1]);
+  const costs = new Map<string, number>();
+  const heap: Node[] = [];
+  function push(node: Node) {
+    let i = heap.length;
+    heap.push(node);
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (heap[parent]!.score <= node.score) break;
+      heap[i] = heap[parent]!;
+      i = parent;
     }
-    for (const [dx, dz] of [
-      [step, 0],
-      [-step, 0],
-      [0, step],
-      [0, -step],
-    ] as const) {
-      const next: WalkPoint = [p[0] + dx, p[1] + dz];
-      if (parents.has(key(next)) || !clear(p, next)) continue;
-      parents.set(key(next), p);
-      queue.push(next);
+    heap[i] = node;
+  }
+  function pop(): Node {
+    const first = heap[0]!;
+    const last = heap.pop()!;
+    if (heap.length) {
+      let i = 0;
+      while (i * 2 + 1 < heap.length) {
+        let child = i * 2 + 1;
+        if (child + 1 < heap.length && heap[child + 1]!.score < heap[child]!.score) child++;
+        if (heap[child]!.score >= last.score) break;
+        heap[i] = heap[child]!;
+        i = child;
+      }
+      heap[i] = last;
+    }
+    return first;
+  }
+  for (const point of starts) {
+    const cost = Math.hypot(point[0] - from[0], point[1] - from[1]);
+    costs.set(key(point), cost);
+    push({ point, cost, score: cost + heuristic(point), parent: null });
+  }
+  let expanded = 0;
+  let bestGoal: Node | null = null;
+  let bestCost = Infinity;
+  const directions = [[step, 0], [-step, 0], [0, step], [0, -step]] as const;
+  while (heap.length && expanded < maxNodes) {
+    const node = pop();
+    if (node.cost !== costs.get(key(node.point))) continue;
+    if (node.score >= bestCost) break;
+    expanded++;
+    if (endKeys.has(key(node.point))) {
+      bestGoal = node;
+      bestCost = node.cost + heuristic(node.point);
+      continue;
+    }
+    for (const [dx, dz] of directions) {
+      const point: WalkPoint = [node.point[0] + dx, node.point[1] + dz];
+      const id = key(point);
+      const cost = node.cost + step;
+      if (cost >= (costs.get(id) ?? Infinity) || !clear(node.point, point)) continue;
+      costs.set(id, cost);
+      push({ point, cost, score: cost + heuristic(point), parent: node });
     }
   }
-  return null;
+  if (!bestGoal) return null;
+  const path: WalkPoint[] = [];
+  for (let node: Node | null = bestGoal; node; node = node.parent) path.push(node.point);
+  return [from, ...path.reverse(), to].filter((point, i, points) =>
+    i === 0 || point[0] !== points[i - 1]![0] || point[1] !== points[i - 1]![1],
+  );
 }

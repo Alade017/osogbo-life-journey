@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findGridWalkPath, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
 
 describe("grid walk path", () => {
   const canWalk = ([x, z]: WalkPoint) =>
@@ -42,4 +42,25 @@ describe("grid walk path", () => {
     expect(findGridWalkPath([0, -1], [0, 0], canWalk)).toBeNull();
     expect(findGridWalkPath([NaN, 0], [0, 1], canWalk)).toBeNull();
   });
+});
+
+it("preserves exact walkable taps and finds nearby quarter-unit clearance", () => {
+  const clear = ([x, z]: WalkPoint) => x >= 0.2 && x <= 0.4 && Math.abs(z) <= 1;
+  expect(nearestWalkPoint([0.3, 0.1], clear)).toEqual([0.3, 0.1]);
+  expect(nearestWalkPoint([0, 0], clear)).toEqual([0.25, 0]);
+  expect(nearestWalkPoint([NaN, 0], clear)).toBeNull();
+});
+
+it("takes a direct unobstructed route without expanding grid nodes", () => {
+  expect(findGridWalkPath([0, 0], [4, 0], () => true, 1)).toEqual([[0, 0], [4, 0]]);
+});
+
+it("uses an alternative clear grid join when the nearest snapped endpoint is blocked", () => {
+  const clear = ([x, z]: WalkPoint) =>
+    Math.abs(x) <= 3 && Math.abs(z) <= 3 &&
+    !(Math.abs(x) < 0.08 && Math.abs(z) < 0.08) &&
+    !(Math.abs(x - 1) < 0.2 && Math.abs(z) < 0.4);
+  const path = findGridWalkPath([0.1, 0], [2, 0], clear);
+  expect(path).not.toBeNull();
+  expect(path?.at(-1)).toEqual([2, 0]);
 });

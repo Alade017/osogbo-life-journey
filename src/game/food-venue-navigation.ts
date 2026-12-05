@@ -1,4 +1,4 @@
-import { findGridWalkPath, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
 import { FOOD_VENUE_LAYOUTS, type FoodVenueVariant } from "@/game/food-venue-layout";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 
@@ -28,20 +28,8 @@ export function foodVenueNavigation(variant: FoodVenueVariant, fixtures: readonl
     );
   };
   const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
-  const nearest = (point: WalkPoint): WalkPoint | null => {
-    if (canWalk(point)) return point;
-    for (let radius = 0.5; radius <= 4; radius += 0.5) {
-      const candidates: WalkPoint[] = [
-        [point[0] + radius, point[1]], [point[0] - radius, point[1]],
-        [point[0], point[1] + radius], [point[0], point[1] - radius],
-        [point[0] + radius, point[1] + radius], [point[0] - radius, point[1] + radius],
-        [point[0] + radius, point[1] - radius], [point[0] - radius, point[1] - radius],
-      ];
-      const found = candidates.find(canWalk);
-      if (found) return found;
-    }
-    return null;
-  };
+  const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk, 4);
+
   const approach = (from: WalkPoint, fixture: VenueFixture) => {
     const solid = fixtureSolid(fixture);
     const gap = APPROACH_GAP + PLAYER_RADIUS;
