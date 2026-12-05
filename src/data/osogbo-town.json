@@ -2228,22 +2228,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "central-mosque",
-      "label": "Islamic Learning Centre",
-      "category": "services",
-      "districtId": "oja-oba",
-      "locationSlug": "central-mosque",
-      "x": 660,
-      "y": 1027,
-      "verify": false,
-      "grid": {
-        "x": 7,
-        "z": 14
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
       "id": "community-pharmacy",
       "label": "Community Pharmacy",
       "category": "health",

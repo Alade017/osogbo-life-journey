@@ -146,6 +146,15 @@ async function finishTravelTimer() {
   });
 }
 
+it("blocks an old link even when the retired destination remains in the local cache", () => {
+  state.slug = "central-mosque";
+  show();
+  expect(screen.queryByRole("button", { name: "Choose destination" })).toBeNull();
+  expect(screen.queryByText("Venue interior")).toBeNull();
+  expect(state.preload).not.toHaveBeenCalled();
+  expect(state.travel).not.toHaveBeenCalled();
+});
+
 it("does not preload while browsing a destination", () => {
   show();
   selectDestination();

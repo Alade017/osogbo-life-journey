@@ -267,7 +267,14 @@ export const q = {
       queryKey: ["jobs"],
       staleTime: 5 * 60_000,
       retry: false,
-      queryFn: async () => unwrap(await supabase.from("jobs").select("*").order("sort_order")),
+      queryFn: async () =>
+        unwrap(
+          await supabase
+            .from("jobs")
+            .select("*")
+            .neq("slug", "learning_assistant")
+            .order("sort_order"),
+        ),
     }),
   activities: () =>
     queryOptions({

@@ -53,29 +53,32 @@ describe("map place actions", () => {
     expect(perform.mock.calls[0]![4].money_minor).toEqual({ min: 250, max: 450 });
   });
 
-  it("rejects Sunrise Health Post actions before checking the database", async () => {
-    const verifyAccess = vi.fn();
-    const perform = vi.fn();
-    const handler = createMapPlaceActionHandler({
-      authenticate: async () => "player-1",
-      verifyAccess,
-      perform,
-    });
-    const response = await handler(
-      new Request("http://local/api/map/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
-        body: JSON.stringify({
-          landmarkId: "sunrise-health-post",
-          actionId: "sunrise-health-post-visit",
+  it.each(["sunrise-health-post", "central-mosque"])(
+    "rejects retired %s actions before checking the database",
+    async (landmarkId) => {
+      const verifyAccess = vi.fn();
+      const perform = vi.fn();
+      const handler = createMapPlaceActionHandler({
+        authenticate: async () => "player-1",
+        verifyAccess,
+        perform,
+      });
+      const response = await handler(
+        new Request("http://local/api/map/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+          body: JSON.stringify({
+            landmarkId,
+            actionId: "visit",
+          }),
         }),
-      }),
-    );
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: { code: "UNKNOWN_LANDMARK" } });
-    expect(verifyAccess).not.toHaveBeenCalled();
-    expect(perform).not.toHaveBeenCalled();
-  });
+      );
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: { code: "UNKNOWN_LANDMARK" } });
+      expect(verifyAccess).not.toHaveBeenCalled();
+      expect(perform).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(["mall-bulk-shopping", "mall-career-board"])(
     "rejects the retired %s action even when the database verifier is configured",

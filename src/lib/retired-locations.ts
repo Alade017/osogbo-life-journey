@@ -1,6 +1,7 @@
 // Older saves can still reference retired destinations.
 const retiredLocationSlugs = [
   "adire-makers-yard",
+  "central-mosque",
   "eastside-produce-coop",
   "sunrise-health-post",
   "shrine-garden-park",
