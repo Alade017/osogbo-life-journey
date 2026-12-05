@@ -1,8 +1,36 @@
 import { useId, useRef, useState, type FC } from "react";
 import type { Group } from "three";
+import {
+  Building2,
+  BusFront,
+  Church,
+  Cross,
+  GraduationCap,
+  Landmark,
+  MapPin,
+  MoonStar,
+  ShoppingBasket,
+  TrafficCone,
+  Trophy,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 import { useMapMarkerLayout } from "./map-marker-registry";
-import { placeBadgeFor } from "./map-badge";
+const atlasMarkerIcons: Record<string, LucideIcon> = {
+  bank: Landmark,
+  junction: TrafficCone,
+  transit: BusFront,
+  transport: BusFront,
+  food: Utensils,
+  market: ShoppingBasket,
+  health: Cross,
+  services: Building2,
+  worship: Church,
+  mosque: MoonStar,
+  sport: Trophy,
+  school: GraduationCap,
+};
 
 export interface MapPin3DProps {
   position: [number, number, number];
@@ -33,12 +61,12 @@ export const MapPin3D: FC<MapPin3DProps> = ({
   onPointerOut,
 }) => {
   const pinGroupRef = useRef<Group>(null);
-  const badgeInfo = placeBadgeFor(category);
+  const Icon = atlasMarkerIcons[category] ?? MapPin;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const markerId = useId();
   useMapMarkerLayout(markerId, { group: pinGroupRef, button: buttonRef, selected: isSelected });
 
-  const pinColor = isLocked ? "#82705d" : badgeInfo.tone;
+  const pinColor = isLocked ? "#82705d" : "#65472c";
   const [hovered, setHovered] = useState(false);
   const showLabel = showName || isSelected || isHovered || hovered;
   return (
@@ -90,7 +118,7 @@ export const MapPin3D: FC<MapPin3DProps> = ({
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
           >
-            <span aria-hidden="true">{badgeInfo.emoji}</span>
+            <Icon size={15} strokeWidth={1.7} aria-hidden="true" />
             {isLocked && (
               <small className="map-location-lock" aria-hidden="true">
                 🔒

@@ -32,6 +32,56 @@ function SportsGround() {
     </>
   );
 }
+/** A map-scale clock tower gives the junction a distinct silhouette at overview zoom. */
+function OlaiyaClockTower() {
+  return (
+    <>
+      <WorldInstances
+        tone="timber"
+        color="#59462f"
+        items={[
+          box(0, 0.08, 0, 0.9, 0.16, 0.9),
+          box(0, 0.74, 0, 0.55, 0.08, 0.55),
+          box(0, 1.1, 0, 0.66, 0.1, 0.66),
+          box(0, 1.61, 0, 0.7, 0.1, 0.7),
+        ]}
+      />
+      <WorldInstances
+        tone="linen"
+        color="#d1b285"
+        items={[
+          box(0, 0.19, 0, 0.72, 0.14, 0.72),
+          box(0, 0.54, 0, 0.47, 0.61, 0.47),
+          box(0, 0.92, 0, 0.4, 0.37, 0.4),
+          box(0, 1.37, 0, 0.55, 0.47, 0.55),
+        ]}
+      />
+      <mesh position={[0, 1.77, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[0.5, 0.3, 4]} />
+        <meshStandardMaterial color="#55473d" />
+      </mesh>
+      {[0, 1, 2, 3].map((side) => (
+        <group key={side} rotation={[0, (side * Math.PI) / 2, 0]}>
+          <mesh position={[0, 1.37, 0.277]}>
+            <circleGeometry args={[0.178, 28]} />
+            <meshStandardMaterial color="#4e3826" />
+          </mesh>
+          <mesh position={[0, 1.37, 0.28]}>
+            <circleGeometry args={[0.145, 28]} />
+            <meshStandardMaterial color="#f4e5b8" />
+          </mesh>
+          <WorldInstances
+            tone="timber"
+            color="#4b3926"
+            castShadow={false}
+            items={[box(0, 1.42, 0.283, 0.02, 0.1, 0.01), box(0.04, 1.37, 0.283, 0.08, 0.02, 0.01)]}
+          />
+        </group>
+      ))}
+    </>
+  );
+}
+
 export function SignatureLandmark({
   id,
   position,
@@ -43,7 +93,9 @@ export function SignatureLandmark({
 }) {
   return (
     <group name={id} position={position} scale={cell}>
-      {id === "osogbo-township-stadium" ? (
+      {id === "olaiya-central" ? (
+        <OlaiyaClockTower />
+      ) : id === "osogbo-township-stadium" ? (
         <SportsGround />
       ) : id === "osun-mall" ? (
         <>
