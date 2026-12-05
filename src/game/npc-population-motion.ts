@@ -10,6 +10,17 @@ export function populationNpcMotion(moving: boolean, activity: string): PoseMoti
     case "socializing":
     case "talk":
       return "Talk";
+    case "sleeping":
+    case "sleep":
+      return "Sleep";
+    case "resting":
+    case "rest":
+      return "Rest";
+    case "lie_down":
+      return "LieDown";
+    case "wake":
+    case "waking":
+      return "Wake";
     case "sitting":
     case "sit":
       return "Sit";

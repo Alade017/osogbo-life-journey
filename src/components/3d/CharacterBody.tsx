@@ -35,6 +35,10 @@ const TASK_MOTIONS: Record<string, PoseMotion> = {
   stretch: "Stretch",
   eat: "Eat",
   drink: "Drink",
+  sleep: "Sleep",
+  rest: "Rest",
+  lie_down: "LieDown",
+  wake: "Wake",
 };
 
 /** The body that best matches a saved gender. Non-binary characters use the female body. */
@@ -73,6 +77,8 @@ const LOOPING_MOTIONS = new Set<PoseMotion>([
   "Dance",
   "Eat",
   "Drink",
+  "Sleep",
+  "Rest",
 ]);
 
 /**

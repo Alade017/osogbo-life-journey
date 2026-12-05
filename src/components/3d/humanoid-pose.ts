@@ -42,7 +42,11 @@ export type PoseMotion =
   | "Stretch"
   | "Dance"
   | "Eat"
-  | "Drink";
+  | "Drink"
+  | "Sleep"
+  | "Rest"
+  | "LieDown"
+  | "Wake";
 export type Pose = { bones: Partial<Record<BoneName, Euler3>>; rootY?: number };
 
 /** Four-beat, in-place club groove. No world movement or simulation rewards are implied. */
@@ -99,6 +103,47 @@ export function poseFor(
           [BONE.rCalf]: [0.12 + right * 0.28, 0, 0],
           [BONE.lFoot]: [-0.06 - left * 0.12, 0, -sway * 0.02],
           [BONE.rFoot]: [-0.06 - right * 0.12, 0, -sway * 0.02],
+        },
+      };
+    }
+    case "Sleep":
+    case "LieDown":
+    case "Wake": {
+      // Pose-only transition. The bed adapter must place the hip root at the
+      // actual mattress anchor and reserve the bed before selecting this motion.
+      // Existing exponential blending transitions between upright and lying poses.
+      const lying = motion !== "Wake";
+      const breath = motion === "Sleep" && Number.isFinite(t) ? sin(t * 1.5) * 0.008 : 0;
+      return {
+        bones: {
+          [BONE.root]: [lying ? -Math.PI / 2 : 0, 0, 0],
+          [BONE.spine]: [breath, 0, 0],
+          [BONE.spine2]: [breath, 0, 0],
+          [BONE.head]: [lying ? 0.04 : 0.06, 0, 0],
+          [BONE.lUpperArm]: [lying ? -0.08 : 0, 0, 0.12],
+          [BONE.rUpperArm]: [lying ? -0.08 : 0, 0, -0.12],
+          [BONE.lForearm]: [-0.14, 0, 0],
+          [BONE.rForearm]: [-0.14, 0, 0],
+          [BONE.lThigh]: [lying ? -0.035 : 0, 0, 0.015],
+          [BONE.rThigh]: [lying ? -0.035 : 0, 0, -0.015],
+          [BONE.lCalf]: [lying ? 0.07 : 0, 0, 0],
+          [BONE.rCalf]: [lying ? 0.07 : 0, 0, 0],
+        },
+      };
+    }
+    case "Rest": {
+      const seated = poseFor("Sit", t, options);
+      return {
+        ...seated,
+        bones: {
+          ...seated.bones,
+          [BONE.spine]: [0.08, 0, 0],
+          [BONE.head]: [0.07, 0, 0],
+          [BONE.spine2]: [Number.isFinite(t) ? sin(t * 1.4) * 0.012 : 0, 0, 0],
+          [BONE.lUpperArm]: [-0.22, 0, 0.12],
+          [BONE.rUpperArm]: [-0.22, 0, -0.12],
+          [BONE.lForearm]: [-0.65, 0, 0],
+          [BONE.rForearm]: [-0.65, 0, 0],
         },
       };
     }

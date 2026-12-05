@@ -19,6 +19,10 @@ const motions: PoseMotion[] = [
   "Dance",
   "Eat",
   "Drink",
+  "Sleep",
+  "Rest",
+  "LieDown",
+  "Wake",
 ];
 describe("rebuilt humanoid animation coverage", () => {
   it.each(
@@ -118,5 +122,17 @@ describe("meal animation loops", () => {
   it("distinguishes bites from sips", () => {
     expect(poseFor("Eat", 1.2).bones[BONE.head]![0]).toBeGreaterThan(0);
     expect(poseFor("Drink", 1.2).bones[BONE.head]![0]).toBeLessThan(0);
+  });
+});
+
+describe("residential rest poses", () => {
+  it("uses the same lying orientation for entering sleep and sleeping", () => {
+    expect(poseFor("Sleep", 0).bones[BONE.root]).toEqual(poseFor("LieDown", 0).bones[BONE.root]);
+    expect(poseFor("Sleep", 0).bones[BONE.root]?.[0]).toBeCloseTo(-Math.PI / 2);
+    expect(poseFor("Wake", 0).bones[BONE.root]?.[0]).toBe(0);
+  });
+  it("reuses the seated leg pose for resting", () => {
+    expect(poseFor("Rest", 1).bones[BONE.lThigh]).toEqual(poseFor("Sit", 1).bones[BONE.lThigh]);
+    expect(poseFor("Rest", 1).bones[BONE.rCalf]).toEqual(poseFor("Sit", 1).bones[BONE.rCalf]);
   });
 });
