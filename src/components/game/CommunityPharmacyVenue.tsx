@@ -43,6 +43,7 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
   const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
     walker.cancel();
     setFailed(true);
   }, [walker.cancel]);
@@ -77,7 +78,9 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? PHARMACY.lobby : PHARMACY.porch;
     const route = pharmacyRoute([x, z], approach, inside);

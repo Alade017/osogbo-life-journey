@@ -61,6 +61,7 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
   const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
     walker.cancel();
     setFailed(true);
   }, [walker.cancel]);
@@ -98,7 +99,9 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed || catalogOpen) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? FUEL_AND_GO.shop : FUEL_AND_GO.porch;
     const route = fuelRoute([x, z], approach, inside);

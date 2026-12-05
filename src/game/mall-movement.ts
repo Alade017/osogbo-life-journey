@@ -92,6 +92,7 @@ export function stepWalker(walker: MallWalker, dt: number): MallWalker {
 /** True when every point along the straight line from `from` to `to` can be walked. */
 export function isSegmentWalkable(from: WalkPoint, to: WalkPoint): boolean {
   const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (!Number.isFinite(distance) || distance / SEGMENT_STEP > 100_000) return false;
   const steps = Math.max(1, Math.ceil(distance / SEGMENT_STEP));
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;

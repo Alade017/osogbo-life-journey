@@ -302,7 +302,7 @@ function NeighborhoodNpcActor({
       const distance = Math.hypot(waypoint.x - current.x, waypoint.y - current.y);
       const desiredStep = Math.min(
         distance,
-        Math.max(0.035, (1 - Math.exp(-Math.min(delta, 0.1) * 2.8)) * distance),
+        Math.max(2.2 * Math.min(delta, 0.1), (1 - Math.exp(-Math.min(delta, 0.1) * 2.8)) * distance),
       );
       const blockers: NpcPoint[] = [];
       for (const [id, position] of actorPositions.current) {

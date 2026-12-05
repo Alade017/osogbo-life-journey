@@ -195,13 +195,13 @@ export function OsunMallVenue({
     setArea("complex");
   }, [area]);
 
-  const stopWalking = () => {
+  const stopWalking = (reportPosition = true) => {
     departure.current = false;
     setDeparting(false);
     sim.current.player.walker = null;
     sim.current.player.moving = false;
     setPlayerMoving(false);
-    roomRef.current?.send("move", { to: sim.current.player.pos });
+    if (reportPosition) roomRef.current?.send("move", { to: sim.current.player.pos });
   };
 
   const returnToAtrium = () => {
@@ -243,7 +243,7 @@ export function OsunMallVenue({
 
   const onWalk = (point: WalkPoint) => {
     if (catalogOpen) return;
-    stopWalking();
+    stopWalking(false);
     if (!canWalkInMall(point)) {
       const zone = restrictedZoneAt(point);
       setMessage(zone ? `${zone.label}: staff only.` : "You can't walk there.");

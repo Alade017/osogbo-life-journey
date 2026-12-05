@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RoomPoint } from "@/game/house-navigation";
 
 type HouseFloor = 0 | 1;
@@ -87,7 +87,7 @@ function useMovement(
     },
     [persist],
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     cancel();
     houseKey.current = resetKey;
     const start = persist ? readSavedPosition(resetKey, bounds) : null;
@@ -139,6 +139,10 @@ function useMovement(
               dz = to[2] - from[2],
               dy = to[1] - from[1],
               distance = Math.hypot(dx, dy, dz);
+            if (!Number.isFinite(distance)) {
+              cancel(false);
+              return;
+            }
             if (Math.hypot(dx, dz) > 0.001) {
               const nextFacing = Math.abs(dx) > Math.abs(dz)
                   ? dx > 0
