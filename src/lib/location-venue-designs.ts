@@ -295,10 +295,10 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     sceneBounds: { width: 14, depth: 11 },
     name: "Fire and Rescue Station",
     description:
-      "A neighbourhood fire and rescue station with reception, waiting seats, a report desk and a staff briefing office.",
+      "The state fire and rescue headquarters has a public reception, four appliance bays, a watchroom, and a training tower.",
     floorColor: WORLD_PALETTE.sidewalk,
     wallColor: WORLD_PALETTE.wall,
-    accentColor: WORLD_PALETTE.indigo,
+    accentColor: "#a9342c",
     fixtures: [
       fixture(
         "front-desk",

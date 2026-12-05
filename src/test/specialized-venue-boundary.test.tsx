@@ -28,6 +28,7 @@ vi.mock("@/components/game/venue-scene-loaders", async (importOriginal) => {
       ...actual.venueSceneLoaders,
       mall: loader("mall"),
       clinic: loader("clinic"),
+      fireRescueHq: loader("fireRescueHq"),
       worship: loader("worship"),
       campus: loader("campus"),
     },
@@ -46,6 +47,7 @@ describe("specialized venue error isolation", () => {
   const venues = [
     ["mall", "osun-mall"],
     ["clinic", "community-clinic"],
+    ["fireRescueHq", "community-police"],
     ["worship", "osogbo-central-mosque"],
     ["campus", "student-district"],
   ] as const;

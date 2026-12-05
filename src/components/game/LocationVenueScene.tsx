@@ -34,6 +34,7 @@ const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
+const FireRescueHqVenue = lazy(venueSceneLoaders.fireRescueHq);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
 const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
@@ -1213,6 +1214,20 @@ export function LocationVenueScene(props: {
           }
         >
           <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fireRescueHq") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening the Fire and Rescue Station" />}>
+          <FireRescueHqVenue
+            locationName={venue.name}
+            venue={venue}
+            immersive={props.immersive ?? false}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );

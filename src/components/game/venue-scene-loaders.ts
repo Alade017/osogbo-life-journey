@@ -5,6 +5,9 @@ const loaders = {
   civic: createPreloadableLoader(() =>
     import("@/components/3d/CivicServiceScene").then((m) => ({ default: m.CivicServiceScene })),
   ),
+  fireRescueHq: createPreloadableLoader(() =>
+    import("./FireRescueHqVenue").then((m) => ({ default: m.FireRescueHqVenue })),
+  ),
   bank: createPreloadableLoader(() =>
     import("@/components/3d/BankInteriorScene").then((m) => ({ default: m.BankInteriorScene })),
   ),
