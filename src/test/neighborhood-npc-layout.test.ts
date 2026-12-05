@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   neighborhoodNpcAvoidanceStep,
   neighborhoodNpcCrowdRecoveryPoint,
+  neighborhoodNpcRouteStatus,
 } from "@/game/neighborhood-npc-layout";
 
 const current = { x: 0, y: 0 };
@@ -42,5 +43,20 @@ describe("NPC actor segment clearance", () => {
       return { x: Math.cos(angle) * 0.6, y: Math.sin(angle) * 0.6 };
     });
     expect(neighborhoodNpcCrowdRecoveryPoint(current, blockers, [], bounds, 0.5)).toBeNull();
+  });
+});
+
+describe("NPC arrival lifecycle", () => {
+  const destination = { x: 5, y: 0 };
+  it("does not report arrival when a route is missing or exhausted away from its destination", () => {
+    expect(neighborhoodNpcRouteStatus(current, destination, [], 0)).toBe("blocked");
+    expect(neighborhoodNpcRouteStatus(current, destination, [current], 1)).toBe("blocked");
+  });
+  it("continues walking when an intermediate waypoint remains", () => {
+    expect(neighborhoodNpcRouteStatus(current, destination, [current, destination], 0)).toBe("walking");
+  });
+  it("reports arrival only within the destination tolerance after the route ends", () => {
+    expect(neighborhoodNpcRouteStatus({ x: 4.98, y: 0 }, destination, [destination], 1)).toBe("arrived");
+    expect(neighborhoodNpcRouteStatus({ x: 4.9, y: 0 }, destination, [destination], 1)).toBe("blocked");
   });
 });

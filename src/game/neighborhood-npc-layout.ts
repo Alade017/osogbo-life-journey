@@ -10,6 +10,20 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export type NpcPoint = { x: number; y: number };
 
+/** Exhausted or failed routes are not evidence of arrival. */
+export function neighborhoodNpcRouteStatus(
+  current: NpcPoint,
+  destination: NpcPoint,
+  route: readonly NpcPoint[],
+  index: number,
+): "walking" | "arrived" | "blocked" {
+  if (route[index]) return "walking";
+  return Math.hypot(destination.x - current.x, destination.y - current.y) <= 0.035
+    ? "arrived"
+    : "blocked";
+}
+
+
 /**
  * Build the live corridor reservation from the actor's rendered position and
  * only the waypoints it has not reached yet. Near-duplicate points are omitted

@@ -41,6 +41,7 @@ import {
   NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
   neighborhoodNpcAvoidanceBias,
   neighborhoodNpcAvoidanceStep,
+  neighborhoodNpcRouteStatus,
   neighborhoodNpcPathWithFallback,
   neighborhoodNpcReplanDelay,
   neighborhoodNpcReservationPath,
@@ -186,6 +187,7 @@ function NeighborhoodNpcActor({
   const route = useRef<readonly NpcPoint[]>([]);
   const waypointIndex = useRef(0);
   const targetKeyRef = useRef("");
+  const confirmedStart = useRef<NpcPoint | null>(null);
   const blockedFor = useRef(0);
   const retryAfter = useRef(neighborhoodNpcReplanDelay(npc.id));
   const arrivedTarget = useRef<string | null>(null);
@@ -218,6 +220,7 @@ function NeighborhoodNpcActor({
       route.current = next ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
+      if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
       targetKeyRef.current = targetKey;
 
       if (route.current.length > 1) {
@@ -249,9 +252,10 @@ function NeighborhoodNpcActor({
 
     // Apply authoritative spawn/confirmed-position updates only when they differ
     // materially; ordinary parent renders must not snap a walking actor backwards.
-    const known = actorPositions.current.get(npc.id);
+    const known = confirmedStart.current;
 
     if (!known || Math.hypot(known.x - startX, known.y - startZ) > 1.5) {
+      confirmedStart.current = { x: startX, y: startZ };
       actor.position.set(startX, startY, startZ);
       actorPositions.current.set(npc.id, {
         x: startX,
@@ -278,10 +282,10 @@ function NeighborhoodNpcActor({
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
     const waypoint = route.current[waypointIndex.current];
     const destination = { x: targetX, y: targetZ };
-    const atDestination = Math.hypot(destination.x - current.x, destination.y - current.y) <= 0.035;
+    const status = neighborhoodNpcRouteStatus(current, destination, route.current, waypointIndex.current);
     let walking = false;
     if (!waypoint) {
-      if (atDestination) {
+      if (status === "arrived") {
         actorRoutes.current.delete(npc.id);
         if (arrivedTarget.current !== targetKey) {
           arrivedTarget.current = targetKey;
