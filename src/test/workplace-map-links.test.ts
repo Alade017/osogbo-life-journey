@@ -12,10 +12,11 @@ describe("workplace map routing", () => {
     expect(resolveWorkplaceLandmark("unknown", [bank], ["cedar-bank"])).toBeNull();
   });
   it("does not guess between ambiguous district markers", () => {
-    const candidates = [{ id: "mosque-square" }, { id: "oja-oba-market" }];
+    // Both pins map to city-centre, and neither is the slug itself, so the resolver must return null.
+    const candidates = [{ id: "olaiya-junction" }, { id: "olaiya-central" }];
     expect(
       resolveWorkplaceLandmark(
-        "oja-oba",
+        "city-centre",
         candidates,
         candidates.map((item) => item.id),
       ),
