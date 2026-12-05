@@ -5,7 +5,7 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
 import { GraduationCap, Utensils } from "lucide-react";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
@@ -136,7 +136,8 @@ function LocationPage() {
             : null;
   const conditions = travelConditionAdjustment(travelState.mode, gameTime, weather);
   const travelMessage = [routeMessage, conditions.explanation].filter(Boolean).join(" ") || null;
-  const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
+  const isHere = !character?.inside_home_property_id &&
+    hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const destinationFrame = useDestinationSceneFrame(isHere);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
@@ -147,8 +148,11 @@ function LocationPage() {
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
   const currentJob = myJobs?.find((job) => job.is_current);
+  const routeGeneration = useRef(0);
+  const activeTravel = useRef<number | null>(null);
   const travel = useGameAction(rpc.travelToLocation, {
     onSuccess: (r) => {
+      if (activeTravel.current !== routeGeneration.current) return;
       dispatchTravel({ type: "arrive", estimatedMinutes: r.travel_minutes });
       const gameTime = r.game_time;
       if (gameTime) {
@@ -176,7 +180,10 @@ function LocationPage() {
           : `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)}`,
       );
     },
-    onError: (error) => dispatchTravel({ type: "fail", message: error.message }),
+    onError: (error) => {
+      if (activeTravel.current === routeGeneration.current)
+        dispatchTravel({ type: "fail", message: error.message });
+    },
   });
   const selectJob = useGameAction(rpc.selectJob, {
     onSuccess: () => toast.success("You got the job!"),
@@ -188,12 +195,21 @@ function LocationPage() {
       ),
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    ++routeGeneration.current;
+    activeTravel.current = null;
     if (travelStartTimer.current !== null) window.clearTimeout(travelStartTimer.current);
     travelStartTimer.current = null;
     travelPreflight.current = null;
     dispatchTravel({ type: "reset" });
-  }, [slug]);
+    return () => {
+      ++routeGeneration.current;
+      activeTravel.current = null;
+      travelPreflight.current = null;
+      if (travelStartTimer.current !== null) window.clearTimeout(travelStartTimer.current);
+      travelStartTimer.current = null;
+    };
+  }, [slug, character?.id]);
 
   useEffect(
     () => () => {
@@ -253,6 +269,7 @@ function LocationPage() {
 
   async function startTravel() {
     if (
+      travel.isPending ||
       travelPreflight.current !== null ||
       travelStartTimer.current !== null ||
       !loc ||
@@ -290,10 +307,13 @@ function LocationPage() {
       void navigate({ to: "/house" }).catch(() => clearPendingDepartureFromHome(departure));
       return;
     }
+    const generation = routeGeneration.current;
     dispatchTravel({ type: "start" });
     travelStartTimer.current = window.setTimeout(
       () => {
         travelStartTimer.current = null;
+        if (generation !== routeGeneration.current) return;
+        activeTravel.current = generation;
         travel.mutate({ locationId: loc.id, mode: travelState.mode });
       },
       travelAnimationDurationMs(travelState.estimatedMinutes ?? 1),
@@ -368,6 +388,7 @@ function LocationPage() {
           locationName={loc.name}
           locationId={loc.id}
           immersive
+          onExit={() => { void navigate({ to: "/map" }); }}
           {...(hasSceneActivities && {
             onOpenActivities: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;

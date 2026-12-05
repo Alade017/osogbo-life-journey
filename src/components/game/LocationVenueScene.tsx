@@ -294,7 +294,7 @@ function BasicLocationVenueScene({
                         number,
                       ])
                     : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
-    [sceneKind, bankNavigation, environmentNav, venueWidth, venueDepth, venue.fixtures],
+    [sceneKind, bankNavigation, environmentNav, foodNavigation, venueWidth, venueDepth, venue.fixtures],
   );
   const walker = useVenueMovement(slug, playerSpawn);
   const navigation = useMemo(
@@ -354,7 +354,11 @@ function BasicLocationVenueScene({
   const handleExit = useCallback(() => {
     if (!onExit) return;
     cancelVenueMovement();
-    if (sceneStatus !== "ready") {
+    if (sceneStatus === "loading") {
+      setMovementMessage("The scene is still loading. Try again when it is ready.");
+      return;
+    }
+    if (sceneStatus === "fallback") {
       onExit();
       return;
     }

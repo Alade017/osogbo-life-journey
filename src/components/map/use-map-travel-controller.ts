@@ -65,9 +65,10 @@ export function useMapTravelController<T extends { id: string }>({
   async function syncArrival(destinationId: string, version: number) {
     const current = () => mounted.current && generation.current === version;
     try {
-      const saved = await queryClient.fetchQuery(q.character());
+      // A confirmed trip must read a fresh authoritative location before mounting the destination.
+      const saved = await queryClient.fetchQuery({ ...q.character(), staleTime: 0 });
       if (!current()) return;
-      if (saved?.current_location_id !== destinationId) {
+      if (saved?.current_location_id !== destinationId || saved.inside_home_property_id) {
         dispatch({
           type: "fail",
           message:
@@ -80,8 +81,10 @@ export function useMapTravelController<T extends { id: string }>({
       const destination = locations?.find((location) => location.id === destinationId);
       if (!destination?.slug) throw new Error("Saved destination is unavailable.");
       await navigate({ to: "/location/$slug", params: { slug: destination.slug } });
-      toast.success("Arrived at your destination", { id: `map-arrival-${destinationId}` });
-      if (current()) dispatch({ type: "arrived" });
+      if (current()) {
+        toast.success("Arrived at your destination", { id: `map-arrival-${destinationId}` });
+        dispatch({ type: "arrived" });
+      }
     } catch {
       if (current())
         dispatch({
