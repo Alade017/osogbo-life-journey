@@ -1,5 +1,6 @@
 import { osunMallLocation, retiredMallPlace, retiredMallShop } from "@/lib/osun-mall-location";
 import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
+import { uniosunCampus } from "@/game/uniosun-campus";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
@@ -376,6 +377,13 @@ export const q = {
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
           if (location.slug === OLAIYA_LOCATION.slug)
             return { ...location, name: OLAIYA_LOCATION.name };
+          if (location.slug === uniosunCampus.slug)
+            return {
+              ...location,
+              name: uniosunCampus.name,
+              tagline: uniosunCampus.description,
+              description: uniosunCampus.description,
+            };
           if (location.slug === pulsePlayPark.slug)
             return { ...location, name: pulsePlayPark.name };
           const name = normalizeLocationName(location.name);
@@ -451,13 +459,22 @@ export const q = {
             .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
             .not("longitude", "is", null);
-        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const displayNames = [pulsePlayPark, OLAIYA_LOCATION, uniosunCampus];
         const matchingSlugs = displayNames
-          .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
+          .filter(({ name, slug }) => {
+            const query = search.trim().toLowerCase();
+            return (
+              name.toLowerCase().includes(query) ||
+              (slug === uniosunCampus.slug &&
+                ("uniosun".includes(query) || "osogbo school of art".includes(query)))
+            );
+          })
           .map(({ slug }) => slug);
         const hiddenNames = `(${displayNames.map(({ slug }) => slug).join(",")})`;
         const [result, renamedResult] = await Promise.all([
           request()
+            .not("latitude", "is", null)
+            .not("longitude", "is", null)
             .not("slug", "in", hiddenNames)
             .ilike("name", `%${search}%`)
             .order("name")

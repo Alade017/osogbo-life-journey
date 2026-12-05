@@ -21,7 +21,7 @@ import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links"
 describe("fictional city world model", () => {
   it("defines all blueprint destinations with normalized anchors and valid connections", () => {
     const nodes = Object.values(OSOGBO_WORLD_NODES);
-    const slugs = new Set(nodes.map((node) => node.slug));
+    const slugs = new Set<string>(nodes.map((node) => node.slug));
     expect(nodes).toHaveLength(20);
     expect((slugs as Set<string>).has("sunrise-health-post")).toBe(false);
     expect(slugs.size).toBe(nodes.length);

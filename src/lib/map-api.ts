@@ -1,4 +1,5 @@
 import { isRetiredMallAction, osunMallLocation } from "@/lib/osun-mall-location";
+import { uniosunCampus } from "@/game/uniosun-campus";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,12 +176,24 @@ export async function requestMapLandmark(
     !Array.isArray(result.jobs)
   )
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
-  const actions = result.actions.filter((action) => !isRetiredMallAction(landmarkId, action.id));
+  const university = landmarkId === uniosunCampus.landmarkId;
+  const actions = result.actions.filter(
+    ({ id }) =>
+      !isRetiredMallAction(landmarkId, id) &&
+      (!university || !id.startsWith(`${uniosunCampus.landmarkId}-`)),
+  );
   return {
     ...result,
     actions,
     ...(landmarkId === osunMallLocation.slug && {
       landmark: { ...result.landmark, description: osunMallLocation.description },
+    }),
+    ...(university && {
+      landmark: {
+        ...result.landmark,
+        name: uniosunCampus.name,
+        description: uniosunCampus.description,
+      },
     }),
     ...(landmarkId === veterinaryClinic.slug && {
       landmark: {

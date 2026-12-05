@@ -516,7 +516,7 @@
       "name": "Oke-Baale",
       "theme": "residential",
       "traffic": "medium",
-      "description": "Residential compounds, public services and the Osogbo School of Art.",
+      "description": "Residential compounds, public services and the Osun State University Main Campus.",
       "shape": [
         [
           0,
@@ -2082,7 +2082,7 @@
     },
     {
       "id": "osogbo-school-of-art",
-      "label": "Osogbo School of Art",
+      "label": "Osun State University Main Campus",
       "category": "school",
       "districtId": "oke-baale",
       "locationSlug": "student-district",

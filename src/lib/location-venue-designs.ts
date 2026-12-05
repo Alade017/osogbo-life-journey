@@ -1,5 +1,7 @@
 import { osunMallLocation } from "@/lib/osun-mall-location";
 import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
+import { uniosunCampus, campusStops } from "@/game/uniosun-campus";
+import { civicHq, hqStops, municipalServices } from "@/game/oke-baale-hq";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -65,6 +67,23 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [civicHq.slug]: {
+    name: civicHq.name,
+    description:
+      "A municipal compound with a civic registry, service counters, and a first-floor council chamber.",
+    floorColor: "#cb9371",
+    wallColor: "#e7cfaa",
+    accentColor: "#306350",
+    fixtures: hqStops.registry.map(({ id, label, point }) =>
+      fixture(
+        id,
+        label,
+        municipalServices[id]?.instruction ?? label,
+        id === "archive" ? "shelf" : "counter",
+        ...point,
+      ),
+    ),
+  },
   residential: {
     scene: "residential",
     sceneSize: { width: RESIDENTIAL_COMPOUND.cameraWidth, depth: RESIDENTIAL_COMPOUND.cameraDepth },
@@ -133,40 +152,16 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
 
-  "student-district": {
+  [uniosunCampus.slug]: {
     scene: "campus",
-    name: "School campus",
-    description:
-      "A teaching campus with a shared courtyard, classroom, library and administration office.",
+    name: uniosunCampus.name,
+    description: uniosunCampus.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
-    fixtures: [
-      fixture(
-        "campus-classroom",
-        "Classroom",
-        "Inspect the teaching space, then browse available courses.",
-        "table",
-        -2.5,
-        0,
-      ),
-      fixture(
-        "campus-library",
-        "Campus library",
-        "Browse the campus study space.",
-        "shelf",
-        2.5,
-        0,
-      ),
-      fixture(
-        "campus-administration",
-        "Administration",
-        "Find the existing course and enrolment options.",
-        "counter",
-        0,
-        -2,
-      ),
-    ],
+    fixtures: campusStops.senateGround.map(({ id, name, detail, point }) =>
+      fixture(id, name, detail, "counter", ...point),
+    ),
   },
 
   "oja-oba": {

@@ -33,6 +33,8 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const UniosunCampusVenue = lazy(venueSceneLoaders.uniosunCampus);
+const OkeBaaleHqVenue = lazy(venueSceneLoaders.civicHq);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
@@ -1201,6 +1203,40 @@ export function LocationVenueScene(props: {
     );
   }
 
+  if (sceneKind === "uniosunCampus" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the university campus"
+              detail="Preparing the UNIOSUN main gate…"
+            />
+          }
+        >
+          <UniosunCampusVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "civicHq" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the civic headquarters"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <OkeBaaleHqVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
   if (sceneKind === "pulsePlayPark" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
@@ -1398,7 +1434,7 @@ export function LocationVenueScene(props: {
     );
   }
 
-  if (sceneKind === "campus") {
+  if (sceneKind === "campus" || sceneKind === "uniosunCampus") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense

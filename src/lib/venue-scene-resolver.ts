@@ -1,3 +1,5 @@
+import { uniosunCampus } from "@/game/uniosun-campus";
+import { civicHq } from "@/game/oke-baale-hq";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -23,7 +25,9 @@ export type VenueSceneKind =
   | "library"
   | "artsCentre"
   | "worship"
+  | "uniosunCampus"
   | "campus"
+  | "civicHq"
   | "civic"
   | "bank"
   | "pulsePlayPark"
@@ -50,6 +54,8 @@ export function resolveVenueScene(
   if (slug === "stadium") return "stadium";
   if (slug === "sports-ground") return "sportsGround";
   if (slug === "lantern-club") return "nightclub";
+  if (slug === uniosunCampus.slug) return "uniosunCampus";
+  if (slug === civicHq.slug) return "civicHq";
   if (slug === pulsePlayPark.slug) return "pulsePlayPark";
   if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
