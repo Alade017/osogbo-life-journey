@@ -18,7 +18,8 @@ import {
 import { WORN_ITEM_MODELS } from "./world-item-models";
 import { WORN_ATTACHMENTS } from "./worn-accessories";
 
-export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
+export type TaskPose =
+  "motorcycleDriver" | "motorcyclePassenger" | "sit" | "wash" | "cook" | "collect" | "stretch";
 
 const blend = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
 
@@ -46,6 +47,7 @@ export function WorldCharacter({
   held = null,
   poseUpdateInterval = 0,
   body,
+  seatHeight,
 }: {
   appearance?: Appearance;
   gender?: string;
@@ -63,6 +65,8 @@ export function WorldCharacter({
   poseUpdateInterval?: number;
   /** Forces a specific body, such as the bank staff body. Defaults from the saved gender. */
   body?: BodyVariant | undefined;
+  /** Vehicle seat surface in character-local world units. */
+  seatHeight?: number;
 }) {
   const safe = normalizeAvatarAppearance(appearance, gender);
   const outfit = resolveNormalizedWornOutfit(safe, equipment);
@@ -247,22 +251,27 @@ export function WorldCharacter({
   });
   return (
     <group ref={root} name={`character:${name}`} rotation={[0, initialYaw.current, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} renderOrder={-1}>
-        <circleGeometry args={[h * CHARACTER_GROUND.shadowRadius, 20]} />
-        <meshBasicMaterial
-          color={CHARACTER_GROUND.shadowColor}
-          transparent
-          opacity={CHARACTER_GROUND.shadowOpacity}
-          depthWrite={false}
-        />
-      </mesh>
+      {seatHeight === undefined && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} renderOrder={-1}>
+          <circleGeometry args={[h * CHARACTER_GROUND.shadowRadius, 20]} />
+          <meshBasicMaterial
+            color={CHARACTER_GROUND.shadowColor}
+            transparent
+            opacity={CHARACTER_GROUND.shadowOpacity}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
       <group
         position={
           animation === "sleep"
             ? [0, 0.5, h * 0.5]
-            : taskPose === "sit"
-              ? [0, -h * 0.24, 0]
-              : [0, 0, 0]
+            : seatHeight !== undefined &&
+                (taskPose === "motorcycleDriver" || taskPose === "motorcyclePassenger")
+              ? [0, seatHeight - h * 0.5, 0]
+              : taskPose === "sit"
+                ? [0, -h * 0.24, 0]
+                : [0, 0, 0]
         }
         rotation={[animation === "sleep" ? -Math.PI / 2 : 0, 0, 0]}
       >

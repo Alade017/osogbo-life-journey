@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
+import { TownTrafficOccupancy, TRAFFIC_FOOTPRINTS } from "@/game/town-traffic-occupancy";
+import {
+  TRAFFIC_MOTION,
+  trafficFrameSeconds,
+  trafficSpeed,
+  trafficBrakingSpeed,
+  trafficHeading,
+} from "@/game/town-traffic-motion";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 import { WorldMaterial } from "@/components/3d/WorldScene";
 import {
@@ -46,6 +54,7 @@ export const MovingTraffic3D: FC<MovingTraffic3DProps> = ({
   onSelectTransit,
 }) => {
   const [activeSpeech, setActiveSpeech] = useState<{ id: string; text: string } | null>(null);
+  const occupancy = useMemo(() => new TownTrafficOccupancy(), []);
   const speechTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -106,6 +115,7 @@ export const MovingTraffic3D: FC<MovingTraffic3DProps> = ({
         <TrafficVehicle
           key={v.id}
           config={v}
+          occupancy={occupancy}
           crossingScheduler={crossingScheduler}
           onInteract={(text) => showSpeech(v.id, text, 3200)}
           onSelectTransit={onSelectTransit}
@@ -119,6 +129,7 @@ export const MovingTraffic3D: FC<MovingTraffic3DProps> = ({
 
 function TrafficVehicle({
   config,
+  occupancy,
   crossingScheduler,
   onInteract,
   onSelectTransit,
@@ -126,6 +137,7 @@ function TrafficVehicle({
   speechText,
 }: {
   config: VehicleConfig;
+  occupancy: TownTrafficOccupancy;
   crossingScheduler: TownRoadCrossingPriorityScheduler;
   onInteract: (text: string) => void;
   onSelectTransit: () => void;
@@ -135,6 +147,8 @@ function TrafficVehicle({
   const groupRef = useRef<Group>(null);
   const currentSegment = useRef(0);
   const progress = useRef(0);
+  const velocity = useRef(0);
+  const heading = useRef<number | null>(null);
   const activeJunction = useRef<string | null>(null);
   const activeJunctionIndex = useRef<number | null>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -144,7 +158,21 @@ function TrafficVehicle({
     const start = locateTrafficLoopDistance(config.path, config.startDistance);
     currentSegment.current = start.segment;
     progress.current = start.progress;
-  }, [config.path, config.startDistance]);
+    velocity.current = 0;
+    heading.current = null;
+    activeJunction.current = null;
+    activeJunctionIndex.current = null;
+    const a = config.path[start.segment]!;
+    const b = config.path[(start.segment + 1) % config.path.length]!;
+    occupancy.set(config.id, {
+      position: [a[0] + (b[0] - a[0]) * start.progress, a[1] + (b[1] - a[1]) * start.progress],
+      radius: TRAFFIC_FOOTPRINTS[config.type],
+    });
+    return () => {
+      crossingScheduler.cancelActor(config.id);
+      occupancy.remove(config.id);
+    };
+  }, [config.path, config.startDistance, config.id, config.type, crossingScheduler, occupancy]);
 
   useFrame(({ clock }, delta) => {
     crossingScheduler.advanceTime(clock.elapsedTime);
@@ -153,11 +181,10 @@ function TrafficVehicle({
     const { path, speed } = config;
     if (path.length < 2 || !Number.isFinite(routeLength) || routeLength < 0.001) return;
 
-    // Advance in world-space distance so crossing a corner never discards
-    // leftover frame time. Modulo the cached loop length also bounds catch-up
-    // work after a background-tab pause.
-    if (!Number.isFinite(delta) || delta <= 0) return;
-    let distanceToTravel = (speed * delta * 8) % routeLength;
+    // Do not catch up a suspended tab by jumping across junctions.
+    const dt = trafficFrameSeconds(delta);
+    if (dt === 0) return;
+    const cruise = speed * 8;
     const nextJunctionIndex = (currentSegment.current + 1) % path.length;
     const nextJunction = config.junctionIds[nextJunctionIndex] ?? null;
     const segmentStart = path[currentSegment.current]!;
@@ -180,26 +207,53 @@ function TrafficVehicle({
         activeSegmentEnd[0] - activeSegmentStart[0],
         activeSegmentEnd[1] - activeSegmentStart[1],
       );
-      if (progress.current * activeSegmentLength >= clearanceDistance) {
+      const outgoingClearance = Math.min(1.35, activeSegmentLength * 0.3);
+      if (progress.current * activeSegmentLength >= outgoingClearance) {
         crossingScheduler.release(activeJunction.current, config.id);
         activeJunction.current = null;
         activeJunctionIndex.current = null;
       }
     }
-    if (nextJunction && remainingToJunction <= clearanceDistance + distanceToTravel) {
-      if (!crossingScheduler.request(nextJunction, config.id, "vehicle")) {
-        distanceToTravel = Math.min(
-          distanceToTravel,
-          Math.max(0, remainingToJunction - clearanceDistance),
-        );
-        if (distanceToTravel <= 0) return;
+    const nextEnd = path[(nextJunctionIndex + 1) % path.length]!;
+    const incoming = Math.atan2(segmentEnd[0] - segmentStart[0], segmentEnd[1] - segmentStart[1]);
+    const outgoing = Math.atan2(nextEnd[0] - segmentEnd[0], nextEnd[1] - segmentEnd[1]);
+    const turn = Math.abs(Math.atan2(Math.sin(outgoing - incoming), Math.cos(outgoing - incoming)));
+    const cornerSpeed = cruise * (1 - 0.55 * Math.min(1, turn / (Math.PI / 2)));
+    let targetSpeed = Math.min(
+      cruise,
+      Math.sqrt(cornerSpeed ** 2 + 2 * TRAFFIC_MOTION.braking * Math.max(0, remainingToJunction)),
+    );
+    let travelLimit = remainingToJunction;
+    const stopDistance = Math.max(0, remainingToJunction - clearanceDistance);
+    const requestDistance = cruise ** 2 / (2 * TRAFFIC_MOTION.braking) + cruise * dt;
+    if (nextJunction && stopDistance <= requestDistance) {
+      // Keep at most one reservation per actor, even on short segments.
+      const granted =
+        (!activeJunction.current || activeJunction.current === nextJunction) &&
+        crossingScheduler.request(nextJunction, config.id, "vehicle");
+      if (!granted) {
+        targetSpeed = Math.min(targetSpeed, trafficBrakingSpeed(stopDistance));
+        travelLimit = stopDistance;
       } else {
         activeJunction.current = nextJunction;
         activeJunctionIndex.current = nextJunctionIndex;
-        // Do not let a long animation frame skip over a second junction before
-        // its reservation can be requested on the next frame.
-        distanceToTravel = Math.min(distanceToTravel, remainingToJunction + clearanceDistance);
       }
+    }
+    const from = [
+      segmentStart[0] + (segmentEnd[0] - segmentStart[0]) * progress.current,
+      segmentStart[1] + (segmentEnd[1] - segmentStart[1]) * progress.current,
+    ] as const;
+    const radius = TRAFFIC_FOOTPRINTS[config.type];
+    const clearDistance = occupancy.clearance(config.id, from, segmentEnd, radius);
+    if (clearDistance < remainingToJunction) {
+      targetSpeed = Math.min(targetSpeed, trafficBrakingSpeed(clearDistance));
+      travelLimit = Math.min(travelLimit, clearDistance);
+    }
+    velocity.current = trafficSpeed(velocity.current, targetSpeed, dt);
+    const requestedDistance = velocity.current * dt;
+    let distanceToTravel = Math.min(requestedDistance, travelLimit);
+    if (distanceToTravel < requestedDistance && travelLimit < remainingToJunction) {
+      velocity.current = distanceToTravel / dt;
     }
 
     let safetyIterations = 0;
@@ -237,8 +291,10 @@ function TrafficVehicle({
     const posZ = curP1[1] + curDz * progress.current;
     const angle = Math.atan2(curDx, curDz);
 
+    occupancy.set(config.id, { position: [posX, posZ], radius });
     groupRef.current.position.set(posX, 0.05, posZ);
-    groupRef.current.rotation.y = angle;
+    heading.current = heading.current === null ? angle : trafficHeading(heading.current, angle, dt);
+    groupRef.current.rotation.y = heading.current;
   });
 
   useEffect(
