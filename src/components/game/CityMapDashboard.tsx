@@ -1,3 +1,4 @@
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import { transportPreference } from "@/lib/transport-park";
 import "@/components/map/map-compact.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -126,6 +127,14 @@ export function CityMapDashboard(
     staleTime: 60_000,
     enabled: !offline,
   });
+  const galleryHasMapTravel = availableLandmarks.data?.includes(artCraftGallery.slug);
+  const availablePlaceIds = useMemo(
+    () => [
+      ...(availableLandmarks.data ?? []),
+      ...(galleryHasMapTravel ? [] : [artCraftGallery.slug]),
+    ],
+    [availableLandmarks.data, galleryHasMapTravel],
+  );
   const currentLocation = locations.data?.find(
     (row) => row.id === character.data?.current_location_id,
   );
@@ -283,6 +292,10 @@ export function CityMapDashboard(
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
+      if (id === artCraftGallery.slug && !galleryHasMapTravel) {
+        void navigate({ to: "/location/$slug", params: { slug: artCraftGallery.slug } });
+        return;
+      }
       if (!availableLandmarks.data?.includes(id)) return;
 
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
@@ -294,7 +307,14 @@ export function CityMapDashboard(
         setPlaceActionResult(null);
       }
     },
-    [availableLandmarks.data, selectDestination, preferredTransport, selectPreferredMode],
+    [
+      availableLandmarks.data,
+      galleryHasMapTravel,
+      navigate,
+      selectDestination,
+      preferredTransport,
+      selectPreferredMode,
+    ],
   );
   useEffect(() => {
     if (!requestedWorkplace) {
@@ -439,7 +459,7 @@ export function CityMapDashboard(
                     }
                   : null
               }
-              availableLandmarkIds={availableLandmarks.data ?? []}
+              availableLandmarkIds={availablePlaceIds}
               onSelectLandmark={onLandmark}
               searchTarget={searchTarget}
               billboardMarkers={billboardMarkers}

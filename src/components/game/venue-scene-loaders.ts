@@ -2,6 +2,9 @@ import { createPreloadableLoader } from "@/lib/preloadable-loader";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 
 const loaders = {
+  artCraftGallery: createPreloadableLoader(() =>
+    import("./ArtCraftGalleryVenue").then((m) => ({ default: m.ArtCraftGalleryVenue })),
+  ),
   uniosunCampus: createPreloadableLoader(() =>
     import("./UniosunCampusVenue").then((m) => ({ default: m.UniosunCampusVenue })),
   ),

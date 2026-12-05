@@ -1,3 +1,4 @@
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -167,6 +168,15 @@ export function UniosunCampusVenue() {
           <div>
             <h3 className="text-sm font-bold">{stop.name}</h3>
             <p className="text-xs">{stop.detail}</p>
+            {stop.id === "e-library" && (
+              <Link
+                to="/location/$slug"
+                params={{ slug: artCraftGallery.slug }}
+                className="block text-xs font-semibold underline"
+              >
+                Riverside gallery field visit
+              </Link>
+            )}
             {stop.education && (
               <Link to="/education" className="text-xs font-semibold underline">
                 Open education

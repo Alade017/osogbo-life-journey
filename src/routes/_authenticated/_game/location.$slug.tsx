@@ -1,4 +1,5 @@
 import { isRetiredLocation } from "@/lib/retired-locations";
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -61,7 +62,7 @@ function LocationPage() {
   const travelStartTimer = useRef<number | null>(null);
   const travelPreflight = useRef<object | null>(null);
   const queryClient = useQueryClient();
-  const { data: locations, isLoading } = useQuery(q.locations());
+  const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
   const { data: character } = useQuery(q.character());
   const { data: wallet } = useQuery(q.wallet());
   const { data: places } = useQuery(q.places());
@@ -140,7 +141,8 @@ function LocationPage() {
   const conditions = travelConditionAdjustment(travelState.mode, gameTime, weather);
   const travelMessage = [routeMessage, conditions.explanation].filter(Boolean).join(" ") || null;
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
-  const destinationFrame = useDestinationSceneFrame(isHere);
+  const localGalleryVisit = locationsReady && !loc && slug === artCraftGallery.slug;
+  const destinationFrame = useDestinationSceneFrame(isHere || localGalleryVisit);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
@@ -326,6 +328,19 @@ function LocationPage() {
   }
 
   if (isLoading || !character) return <LoadingState />;
+  if (localGalleryVisit) {
+    return (
+      <div ref={destinationFrame} className="destination-scene">
+        <h1 className="sr-only">{artCraftGallery.name}</h1>
+        <LocationVenueScene
+          slug={artCraftGallery.slug}
+          locationName={artCraftGallery.name}
+          immersive
+          localGalleryVisit
+        />
+      </div>
+    );
+  }
   if (!loc) return <EmptyState title="District not found" body="That place isn't on the map." />;
 
   if (isHere && destinationSceneRoute(loc))

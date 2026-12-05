@@ -1,3 +1,4 @@
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import { uniosunCampus } from "@/game/uniosun-campus";
 import { civicHq } from "@/game/oke-baale-hq";
 import { pulsePlayPark } from "@/game/pulse-play-park";
@@ -25,6 +26,7 @@ export type VenueSceneKind =
   | "library"
   | "artsCentre"
   | "worship"
+  | "artCraftGallery"
   | "uniosunCampus"
   | "campus"
   | "civicHq"
@@ -54,6 +56,7 @@ export function resolveVenueScene(
   if (slug === "stadium") return "stadium";
   if (slug === "sports-ground") return "sportsGround";
   if (slug === "lantern-club") return "nightclub";
+  if (slug === artCraftGallery.slug) return "artCraftGallery";
   if (slug === uniosunCampus.slug) return "uniosunCampus";
   if (slug === civicHq.slug) return "civicHq";
   if (slug === pulsePlayPark.slug) return "pulsePlayPark";

@@ -33,6 +33,7 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const ArtCraftGalleryVenue = lazy(venueSceneLoaders.artCraftGallery);
 const UniosunCampusVenue = lazy(venueSceneLoaders.uniosunCampus);
 const OkeBaaleHqVenue = lazy(venueSceneLoaders.civicHq);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
@@ -1057,6 +1058,7 @@ export function LocationVenueScene(props: {
   slug: string;
   locationName: string;
   immersive?: boolean;
+  localGalleryVisit?: boolean;
   /** The server location id; the Osun Mall room needs it to confirm the visitor is inside. */
   locationId?: string;
   /** A venue design supplied by the caller, such as the neighbourhood Buka interior. */
@@ -1198,6 +1200,23 @@ export function LocationVenueScene(props: {
             locationName={props.locationName}
             hasPartyPage={Boolean(props.locationId)}
           />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "artCraftGallery" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the gallery"
+              detail="Preparing the sculpture courtyard…"
+            />
+          }
+        >
+          <ArtCraftGalleryVenue localVisit={Boolean(props.localGalleryVisit)} />
         </Suspense>
       </VenueSceneBoundary>
     );

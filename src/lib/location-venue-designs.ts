@@ -1,5 +1,6 @@
 import { osunMallLocation } from "@/lib/osun-mall-location";
 import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
+import { artCraftGallery, galleryExhibits } from "@/game/art-craft-gallery";
 import { uniosunCampus, campusStops } from "@/game/uniosun-campus";
 import { civicHq, hqStops, municipalServices } from "@/game/oke-baale-hq";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
@@ -67,6 +68,16 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [artCraftGallery.slug]: {
+    name: artCraftGallery.name,
+    description: artCraftGallery.description,
+    floorColor: "#bd986e",
+    wallColor: "#e6d2ae",
+    accentColor: "#29415e",
+    fixtures: galleryExhibits.exhibition.map(({ id, title, note, point }) =>
+      fixture(id, title, note, "display", ...point),
+    ),
+  },
   [civicHq.slug]: {
     name: civicHq.name,
     description:

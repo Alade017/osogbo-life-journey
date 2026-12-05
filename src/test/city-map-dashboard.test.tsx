@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CityMapDashboard } from "@/components/game/CityMapDashboard";
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import townData from "@/data/osogbo-town.json";
 import osunPlaces from "@/data/osun-public-places.json";
 import { MapCanvas } from "@/components/map/MapCanvas";
@@ -140,7 +141,15 @@ function openPlace(label: string) {
   );
 }
 
-function renderDashboard(currentSlug?: string, insideHome = false) {
+function renderDashboard(
+  currentSlug?: string,
+  insideHome = false,
+  availableLandmarkIds: string[] = [
+    ...townData.landmarks.map((place) => place.id),
+    "olaiya-junction",
+    "oja-oba-market",
+  ],
+) {
   testState.insideHome = insideHome;
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   if (currentSlug) {
@@ -198,10 +207,7 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
     queryClient.setQueryData(["wallet"], testState.wallet);
   }
   clients.push(queryClient);
-  queryClient.setQueryData(
-    ["mapAvailableLandmarks"],
-    [...townData.landmarks.map((place) => place.id), "olaiya-junction", "oja-oba-market"],
-  );
+  queryClient.setQueryData(["mapAvailableLandmarks"], availableLandmarkIds);
   return render(
     <QueryClientProvider client={queryClient}>
       <CityMapDashboard />
@@ -401,6 +407,17 @@ describe("isometric town map", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Illustrated town map fallback" })).toBeNull();
+  });
+
+  it("opens the local gallery when the travel catalogue has no matching venue", async () => {
+    renderDashboard(undefined, false, []);
+    await screen.findByRole("button", { name: /^Art and Craft Gallery,/i });
+    openPlace(artCraftGallery.name);
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: artCraftGallery.slug },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
   it("keeps district and housing listings out of map selection", async () => {
