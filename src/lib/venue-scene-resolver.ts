@@ -1,3 +1,4 @@
+import { ELECTRONICS_WORLD_SLUG } from "@/game/electronics-world";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -5,6 +6,7 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
 
 export type VenueSceneKind =
+  | "electronicsWorld"
   | "mall"
   | "clinic"
   | "specialistHospital"
@@ -42,6 +44,7 @@ export function resolveVenueScene(
   venue: LocationVenueDesign,
   locationId?: string,
 ): VenueSceneKind {
+  if (slug === ELECTRONICS_WORLD_SLUG) return "electronicsWorld";
   if (slug === specialistHospital.slug) return "specialistHospital";
   if (slug === veterinaryClinic.slug) return "veterinaryClinic";
   if (slug === "youth-arts-centre") return "artsCentre";

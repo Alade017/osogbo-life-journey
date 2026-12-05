@@ -1,3 +1,7 @@
+import {
+  electronicsWorldLocation,
+  describeElectronicsWorldJob,
+} from "@/lib/electronics-world-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
@@ -176,6 +180,14 @@ export async function requestMapLandmark(
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
   return {
     ...result,
+    ...(landmarkId === electronicsWorldLocation.slug && {
+      landmark: {
+        ...result.landmark,
+        name: electronicsWorldLocation.name,
+        description: electronicsWorldLocation.description,
+      },
+      jobs: result.jobs.map(describeElectronicsWorldJob),
+    }),
     ...(landmarkId === veterinaryClinic.slug && {
       landmark: {
         ...result.landmark,

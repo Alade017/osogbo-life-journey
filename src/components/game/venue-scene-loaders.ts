@@ -2,6 +2,9 @@ import { createPreloadableLoader } from "@/lib/preloadable-loader";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 
 const loaders = {
+  electronicsWorld: createPreloadableLoader(() =>
+    import("./ElectronicsWorldVenue").then((m) => ({ default: m.ElectronicsWorldVenue })),
+  ),
   civic: createPreloadableLoader(() =>
     import("@/components/3d/CivicServiceScene").then((m) => ({ default: m.CivicServiceScene })),
   ),

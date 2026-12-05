@@ -70,6 +70,43 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("walks through the Electronics World entrance and connects the service desk", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    const openServices = vi.fn();
+
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="post-office-cafe"
+            locationName="Electronics World"
+            immersive
+            onOpenActivities={openServices}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter showroom" }));
+      fireEvent.click(await screen.findByRole("button", { name: "TV wall" }));
+      expect(await screen.findByText(/Compare the television display sizes/)).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Service desk" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View venue services" }));
+      expect(openServices).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter showroom" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);

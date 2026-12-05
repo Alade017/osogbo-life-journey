@@ -33,6 +33,7 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const ElectronicsWorldVenue = lazy(venueSceneLoaders.electronicsWorld);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
@@ -1195,6 +1196,20 @@ export function LocationVenueScene(props: {
           <LanternClubVenue
             locationName={props.locationName}
             hasPartyPage={Boolean(props.locationId)}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "electronicsWorld") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Electronics World" />}>
+          <ElectronicsWorldVenue
+            venue={venue}
+            immersive={Boolean(props.immersive)}
+            onOpenActivities={props.onOpenActivities}
           />
         </Suspense>
       </VenueSceneBoundary>

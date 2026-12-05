@@ -1,3 +1,5 @@
+import { showroomDestinations } from "@/data/showroom-destinations";
+import { ELECTRONICS_WORLD_SLUG, showroomStops } from "@/game/electronics-world";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
@@ -63,6 +65,16 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [ELECTRONICS_WORLD_SLUG]: {
+    name: showroomDestinations[ELECTRONICS_WORLD_SLUG].name,
+    description: showroomDestinations[ELECTRONICS_WORLD_SLUG].description,
+    floorColor: "#c9ced3",
+    wallColor: "#e7ebef",
+    accentColor: "#233753",
+    fixtures: showroomStops.showroom.map(({ id, label, detail, point: [x, z] }) =>
+      fixture(id, label, detail, id === "checkout" ? "counter" : "display", x, z),
+    ),
+  },
   residential: {
     scene: "residential",
     sceneSize: { width: RESIDENTIAL_COMPOUND.cameraWidth, depth: RESIDENTIAL_COMPOUND.cameraDepth },

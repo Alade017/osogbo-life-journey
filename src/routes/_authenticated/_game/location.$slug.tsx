@@ -1,3 +1,4 @@
+import { ELECTRONICS_WORLD_SLUG } from "@/game/electronics-world";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -142,7 +143,10 @@ function LocationPage() {
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
   const hasSceneActivities =
-    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
+    slug === ELECTRONICS_WORLD_SLUG ||
+    slug === "sports-ground" ||
+    slug === EAST_TRANSIT_TERMINAL_SLUG ||
+    slug === pulsePlayPark.slug;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -165,7 +169,7 @@ function LocationPage() {
         );
       }
       const destinationName =
-        loc && slug === specialistHospital.slug
+        loc && (slug === specialistHospital.slug || slug === ELECTRONICS_WORLD_SLUG)
           ? loc.name
           : slug === veterinaryClinic.slug
             ? veterinaryClinic.name
@@ -371,7 +375,8 @@ function LocationPage() {
           {...(hasSceneActivities && {
             onOpenActivities: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;
-              sceneActivities.current?.focus();
+              if (slug === ELECTRONICS_WORLD_SLUG) servicesPanel.current?.focus();
+              else sceneActivities.current?.focus();
             },
           })}
           {...(slug === "youth-arts-centre" && {
@@ -431,6 +436,7 @@ function LocationPage() {
 
       <details
         ref={servicesPanel}
+        tabIndex={slug === ELECTRONICS_WORLD_SLUG ? -1 : undefined}
         name={isHere ? "destination-panels" : undefined}
         className={isHere ? "destination-services" : "space-y-4"}
         open={!isHere}

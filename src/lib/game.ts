@@ -1,3 +1,7 @@
+import {
+  electronicsWorldLocation,
+  describeElectronicsWorldJob,
+} from "@/lib/electronics-world-location";
 import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
@@ -235,7 +239,10 @@ export const q = {
       queryKey: ["jobs"],
       staleTime: 5 * 60_000,
       retry: false,
-      queryFn: async () => unwrap(await supabase.from("jobs").select("*").order("sort_order")),
+      queryFn: async () =>
+        unwrap(await supabase.from("jobs").select("*").order("sort_order"))?.map(
+          describeElectronicsWorldJob,
+        ) ?? null,
     }),
   activities: () =>
     queryOptions({
@@ -327,6 +334,8 @@ export const q = {
               .order("sort_order"),
           ) ?? []
         ).map((location) => {
+          if (location.slug === electronicsWorldLocation.slug)
+            return { ...location, ...electronicsWorldLocation };
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
           if (location.slug === OLAIYA_LOCATION.slug)
             return { ...location, name: OLAIYA_LOCATION.name };
@@ -405,7 +414,7 @@ export const q = {
             .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
             .not("longitude", "is", null);
-        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const displayNames = [pulsePlayPark, OLAIYA_LOCATION, electronicsWorldLocation];
         const matchingSlugs = displayNames
           .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
           .map(({ slug }) => slug);
