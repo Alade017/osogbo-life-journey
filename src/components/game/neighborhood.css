@@ -1036,3 +1036,64 @@ body:has(.neighborhood-page) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* Floating action pills above the nearest interactable target. Positioned by SceneHtml. */
+.scene-action-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.scene-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--shape-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  background: color-mix(in srgb, var(--card, #ffffff) 94%, transparent);
+  color: var(--card-foreground, #1a1a1a);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.scene-action-pill--primary {
+  padding: 0 14px;
+  border-color: color-mix(in srgb, var(--primary-foreground) 22%, transparent);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow:
+    0 10px 24px -12px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent);
+}
+
+.scene-action-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.scene-action-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.scene-action-pill kbd {
+  font:
+    700 11px ui-monospace,
+    monospace;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 5px;
+  opacity: 0.8;
+}
+
+@media (pointer: coarse) {
+  .scene-action-pill kbd {
+    display: none;
+  }
+}
