@@ -1128,10 +1128,13 @@ function townAreaForSlug(slug: string): NeighborhoodArea | null {
   const cached = townAreaCache.get(anchor.id);
   if (cached) return cached;
   const node = Object.values(OSOGBO_WORLD_NODES).find((item) => item.slug === slug);
-  const area = townNeighborhoodArea(
+  const town = townNeighborhoodArea(
     anchor,
     slug === CITY_CENTRE_AREA.slug ? CITY_CENTRE_AREA.name : (node?.name ?? anchor.label),
   );
+  // Districts with features get the same feature blocks and houses as generated districts.
+  const features = DISTRICT_FEATURES[slug];
+  const area = features ? addHouseBlocks(addFeatureBlocks(town, features)) : town;
   townAreaCache.set(anchor.id, area);
   return area;
 }

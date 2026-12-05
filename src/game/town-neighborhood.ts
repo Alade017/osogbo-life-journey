@@ -48,6 +48,11 @@ const WINDOW = { left: 4, right: 3, up: 3, down: 3 } as const;
 /** Keep the spawn point and its neighbourhood clear of obstacles. */
 const SPAWN_CLEARANCE = 28;
 const ROAD_WIDTH = 72;
+/**
+ * Building footprints that differ from the usual 2 x 2 cells. The mosque is smaller so its street
+ * has room for houses beside the roads.
+ */
+const BUILDING_FOOTPRINT: Readonly<Record<string, number>> = { "mosque-square": 96 };
 
 const TOWN_STYLE: NeighborhoodArea["style"] = {
   ground: 0xe8eedf,
@@ -322,7 +327,7 @@ export function townNeighborhoodArea(
     const landmark = town.landmarks.find((item) => item.id === building.placeId);
     if (!landmark) continue;
     // A building is a 2 x 2 footprint, so its centre sits half a cell past its top-left cell.
-    const footprint = TOWN_TILE_SIZE * 2 - 12;
+    const footprint = BUILDING_FOOTPRINT[landmark.id] ?? TOWN_TILE_SIZE * 2 - 12;
     const point =
       landmark.id === anchorLandmark.id
         ? frontageFor(footprint)
@@ -335,8 +340,8 @@ export function townNeighborhoodArea(
       label: landmark.label,
       x: point.x,
       y: point.y,
-      width: TOWN_TILE_SIZE * 2 - 12,
-      height: TOWN_TILE_SIZE * 2 - 12,
+      width: footprint,
+      height: footprint,
     });
   }
 
