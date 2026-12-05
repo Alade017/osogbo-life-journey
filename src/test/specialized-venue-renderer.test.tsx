@@ -23,7 +23,11 @@ vi.mock("@tanstack/react-query", async (original) => ({
 }));
 vi.mock("@/components/3d/WorldCharacter", () => ({
   WorldCharacter: ({ name, equipment }: { name?: string; equipment?: unknown[] }) => (
-    <div data-testid="saved-player-character" data-name={name ?? ""} data-equipment-count={equipment?.length ?? 0} />
+    <div
+      data-testid="saved-player-character"
+      data-name={name ?? ""}
+      data-equipment-count={equipment?.length ?? 0}
+    />
   ),
 }));
 vi.mock("@react-three/fiber", async (original) => ({
@@ -62,6 +66,8 @@ vi.mock("@/hooks/use-campus-walkthrough", () => ({
     message: "Ready",
     selectArea: vi.fn(),
     walkTo: state.walkTo,
+    cancelActivity: vi.fn(),
+    returnToEntrance: vi.fn(),
   }),
 }));
 vi.mock("@/hooks/use-clinic-walkthrough", () => ({
