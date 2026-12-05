@@ -100,7 +100,6 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
       setStatus("Choose a clear spot.");
       return;
     }
-    setSeated(null);
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && request.current === ticket) {

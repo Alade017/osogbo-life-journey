@@ -92,7 +92,6 @@ export function LanternClubVenue({
       setStatus("Choose a clear spot.");
       return;
     }
-    setDancing(false);
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && ticket === request.current) {

@@ -64,3 +64,7 @@ it("uses an alternative clear grid join when the nearest snapped endpoint is blo
   expect(path).not.toBeNull();
   expect(path?.at(-1)).toEqual([2, 0]);
 });
+
+it("rejects unbounded coordinate distances without scanning the entire segment", () => {
+  expect(findGridWalkPath([0, 0], [1e100, 0], () => true)).toBeNull();
+});

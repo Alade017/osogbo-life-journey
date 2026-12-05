@@ -15,7 +15,9 @@ const GRID_STEPS = [0.5, 0.25] as const;
 const SAMPLE_STEP = 0.1;
 
 function segmentClear(a: WalkPoint, b: WalkPoint, canWalk: (p: WalkPoint) => boolean): boolean {
-  const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / SAMPLE_STEP));
+  const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (!Number.isFinite(distance) || distance / SAMPLE_STEP > 100_000) return false;
+  const n = Math.max(1, Math.ceil(distance / SAMPLE_STEP));
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     if (!canWalk([a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t])) return false;
@@ -32,7 +34,7 @@ export function nearestWalkPoint(
   if (!point.every(Number.isFinite) || !Number.isFinite(radius) || radius < 0) return null;
   if (canWalk(point)) return point;
   const step = GRID_STEPS[1];
-  const limit = Math.ceil(radius / step);
+  const limit = Math.min(256, Math.ceil(radius / step));
   let best: WalkPoint | null = null;
   let bestDistance = radius;
   for (let ring = 1; ring <= limit; ring++) {
@@ -61,6 +63,7 @@ export function findGridWalkPath(
   maxNodes = 5000,
 ): WalkPoint[] | null {
   if (![...from, ...to].every(Number.isFinite) || !canWalk(from) || !canWalk(to)) return null;
+  if (Math.hypot(from[0] - to[0], from[1] - to[1]) / SAMPLE_STEP > 100_000) return null;
   if (!Number.isFinite(maxNodes) || maxNodes < 1) return null;
   const clear = (a: WalkPoint, b: WalkPoint) => segmentClear(a, b, canWalk);
   if (clear(from, to)) return [from, to];

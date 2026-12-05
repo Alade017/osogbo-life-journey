@@ -83,7 +83,7 @@ export function WorldCharacter({
   // The root glides toward `position` each frame, so a new spot is walked to rather than jumped to.
   const root = useRef<Group>(null);
   const goal = useRef<Vector3 | null>(null);
-  const goalPosition = goal.current ?? (goal.current = new Vector3(...position));
+  const goalPosition = goal.current ?? (goal.current = new Vector3(...(position.every(Number.isFinite) ? position : [0, 0, 0] as Vec3)));
   const [movementBuffers] = useState(() => ({
     current: [0, 0, 0] as Vec3,
     goal: [0, 0, 0] as Vec3,
@@ -92,17 +92,18 @@ export function WorldCharacter({
   // Speed of the server's last update, so the glide keeps pace with the walk rather than easing off.
   const speed = useRef(0);
   const updateAt = useRef(performance.now());
-  const previousGoal = useRef<Vec3>(position);
-  const [x, y, z] = position;
+  const previousGoal = useRef<Vec3>(position.every(Number.isFinite) ? position : [0, 0, 0]);
+  const validPosition = position.every(Number.isFinite) ? position : previousGoal.current;
+  const [x, y, z] = validPosition;
   if (
     previousGoal.current[0] !== x ||
     previousGoal.current[1] !== y ||
     previousGoal.current[2] !== z
   ) {
     const now = performance.now();
-    speed.current = measuredSpeed(previousGoal.current, position, (now - updateAt.current) / 1000);
+    speed.current = measuredSpeed(previousGoal.current, validPosition, (now - updateAt.current) / 1000);
     updateAt.current = now;
-    previousGoal.current = position;
+    previousGoal.current = [...validPosition];
   }
   goalPosition.set(x, y, z);
   useLayoutEffect(() => {
