@@ -40,7 +40,10 @@ export function SchoolCampusVenue({
   const area = campusArea(walk.area);
   const heading = useId();
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
-  const unavailable = useCallback(() => setStatus("fallback"), []);
+  const unavailable = useCallback(() => {
+    walk.cancelActivity();
+    setStatus("fallback");
+  }, [walk.cancelActivity]);
   const ready = useCallback(
     () => setStatus((status) => (status === "loading" ? "ready" : status)),
     [],
@@ -66,6 +69,7 @@ export function SchoolCampusVenue({
         </div>
         <Link
           to="/education"
+          onClick={walk.cancelActivity}
           className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
         >
           View courses
@@ -77,6 +81,14 @@ export function SchoolCampusVenue({
         aria-label="Campus areas"
         className="flex gap-2 overflow-x-auto pb-1"
       >
+        <button
+          type="button"
+          disabled={walk.entering || status === "fallback"}
+          onClick={() => void walk.returnToEntrance()}
+          className="shrink-0 rounded-lg border border-edge bg-card px-3 py-3 text-sm"
+        >
+          Return to entrance
+        </button>
         {CAMPUS_AREAS.map((item) => (
           <button
             key={item.id}

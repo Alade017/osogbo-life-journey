@@ -64,7 +64,11 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     },
     [],
   );
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+    setDoors([]);
+  }, [walker.cancel]);
 
   function routeTo(point: WalkPoint) {
     const [x, , z] = walker.positionRef.current;
@@ -94,12 +98,14 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
 
   async function walkTo(point: WalkPoint, room?: HospitalRoom, label?: string) {
     if (locked.current || failed) return;
+    const request = ++ticket.current;
+    walker.cancel();
+    setDoors([]);
     const path = routeTo(point);
     if (!path) {
       setStatus("Choose a clear walkway or tap a door.");
       return;
     }
-    const request = ++ticket.current;
     setStatus("");
     openDoors(path);
     if (
@@ -125,6 +131,8 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           : area === 0
             ? hospital.lowerApproach
             : hospital.upperApproach;
+    walker.cancel();
+    setDoors([]);
     const path = routeTo(approach);
     if (!path) {
       setStatus("The passage is blocked.");
@@ -236,6 +244,16 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             </Button>
           )}
           {area === "grounds" ? (
+            <>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={disabled}
+              onClick={() => void walkTo(hospital.spawn, undefined, "Hospital entrance")}
+            >
+              Return to entrance
+            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -245,6 +263,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             >
               Ambulance bay
             </Button>
+            </>
           ) : (
             <>
               <Button

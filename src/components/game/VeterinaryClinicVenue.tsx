@@ -70,18 +70,20 @@ export function VeterinaryClinicVenue() {
 
   const walkTo = useCallback(
     async (destination: WalkPoint, label?: string) => {
+      if (failed) return;
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const waypoints = vetClinicRoute([x, z], destination);
       if (!waypoints) {
         setStatus("Choose an open path or doorway.");
         return;
       }
-      const ticket = ++request.current;
       setStatus("");
       const arrived = await walk(waypoints.map(point3));
       if (arrived && request.current === ticket && label) setStatus(label);
     },
-    [positionRef, walk],
+    [positionRef, walk, cancel, failed],
   );
 
   const onWalk = useCallback((target: WalkPoint) => void walkTo(target), [walkTo]);
@@ -162,6 +164,16 @@ export function VeterinaryClinicVenue() {
             onClick={() => onDoor(entrance)}
           >
             {inside ? "Courtyard" : "Enter clinic"}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={failed}
+            onClick={() => void walkTo(VET_LOT.spawn, "Clinic entrance")}
+          >
+            Return to entrance
           </Button>
           {visibleStops.map(({ id, label }) => (
             <Button
