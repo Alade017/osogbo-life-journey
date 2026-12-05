@@ -171,3 +171,7 @@ Existing cooking-menu is presentation-only: no authoritative ingredient quantiti
 ## FIX-05B.6 — Mounted dining consumption pilot
 
 The existing dining venue actor now purchases eligible food only when necessary, observes uninterrupted consecutive game minutes at its actual assigned station, displays Eat during active meal progress and invokes atomic consumption only when catalogue duration is satisfied. Session changes, time gaps, station unavailability, pause/unmount and intent changes invalidate progress. Hunger increases only through the owned-item consumption transaction. No generic eat observer fallback. This is limited to mounted dining actors; Fuel & Go takeaway/home consumption, drinking-only products, Buka binding, cooking and passive need decay remain pending. Tests authored, not executed; browser verification outstanding.
+
+## FIX-05C.1 — Rest and sleep intentions
+
+Distinguish daytime exhaustion (rest) from exhaustion during scheduled sleep (sleep). An ongoing daytime rest override promotes to sleep when the scheduled sleep block begins, preserving its original override timestamp and existing 15-minute minimum/65 energy exit threshold. Sleep intent can persist across midnight, while higher-priority needs can interrupt. The existing home destination is still a district-level intention only: no quarters, private house assignment, bed access, animation, or live recovery is inferred. The verified-work energy reserve and planning-only mode remain unchanged until a real rest adapter exists. Regression tests authored, not run.

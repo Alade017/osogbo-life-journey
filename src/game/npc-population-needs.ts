@@ -115,11 +115,22 @@ export function decideNpcActivity(
     (urgentIndex < 0 || urgentIndex >= currentIndex) &&
     (needs[current.need] < current.exit || now - previous.startedAt < MIN_OVERRIDE_MINUTES)
   ) {
+    // If a daytime rest override continues into the scheduled sleep block,
+    // request sleep instead. Keep its original start for hysteresis; changing
+    // the activity invalidates any existing scene execution in the runtime.
+    if (current.need === "energy" && previous.activity === "rest" &&
+        scheduled.activity === "sleep") {
+      return { ...previous, activity: "sleep" };
+    }
     return previous;
   }
   const urgent = RULES[urgentIndex];
   if (urgent) {
-    return { activity: urgent.activity, place: urgent.place, reason: urgent.need, startedAt: now };
+    // Preserve the normal overnight sleep intention when exhaustion occurs
+    // during a scheduled sleep block. Daytime exhaustion requests rest.
+    const activity = urgent.need === "energy" && scheduled.activity === "sleep"
+      ? "sleep" : urgent.activity;
+    return { activity, place: urgent.place, reason: urgent.need, startedAt: now };
   }
   if (
     previous?.reason === "schedule" &&
