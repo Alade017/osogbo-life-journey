@@ -30,10 +30,11 @@ export function WorldCanvas({
   const requested = props.dpr;
   const minDpr = Array.isArray(requested) ? requested[0] : 1;
   const maxDpr = Array.isArray(requested) ? requested[1] : quality.maxDpr;
-  const dpr = useMemo<CanvasProps["dpr"]>(
-    () => typeof requested === "number"
-      ? Math.min(requested, quality.maxDpr)
-      : [Math.min(minDpr, maxDpr, quality.maxDpr), Math.min(maxDpr, quality.maxDpr)],
+  const dpr = useMemo<NonNullable<CanvasProps["dpr"]>>(
+    () =>
+      typeof requested === "number"
+        ? Math.min(requested, quality.maxDpr)
+        : [Math.min(minDpr, maxDpr, quality.maxDpr), Math.min(maxDpr, quality.maxDpr)],
     [typeof requested === "number" ? requested : null, minDpr, maxDpr, quality.maxDpr],
   );
   if (!registry || !persistent) {
