@@ -18,8 +18,8 @@ export const showroomDestinations = {
   },
   "post-office-cafe": {
     name: "Electronics World",
-    description: "Television and home electronics showroom",
-    departments: ["televisions", "home-electronics"],
+    description: "A showroom for home appliances, televisions, computers, audio and gaming.",
+    departments: ["appliances", "televisions", "computing", "home-audio", "gaming"],
     mode: "replacement",
   },
   "harvest-tech-hub": {

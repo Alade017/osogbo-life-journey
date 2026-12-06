@@ -11,8 +11,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   atBank: true,
   bankAccountExists: true,
+  bankBalance: 4000,
   deposit: vi.fn(),
   withdraw: vi.fn(),
+  lookup: vi.fn(),
+  transfer: vi.fn(),
+  complaint: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -31,8 +35,10 @@ vi.mock("@/lib/game", async () => {
   return {
     formatNaira: (amount: number) => `₦${amount.toLocaleString("en-NG")}`,
     q: {
-      wallet: () => options(["wallet"], async () => ({ balance: 5000, bank_balance: 4000 })),
+      wallet: () =>
+        options(["wallet"], async () => ({ balance: 5000, bank_balance: mocks.bankBalance })),
       transactions: () => options(["transactions"], async () => []),
+      bankComplaints: () => options(["bankComplaints"], async () => []),
       character: () =>
         options(["character"], async () => ({
           current_location_id: mocks.atBank ? "bank-location" : "street-location",
@@ -59,7 +65,13 @@ vi.mock("@/lib/game", async () => {
           { id: "street-location", type: "district", slug: "street" },
         ]),
     },
-    rpc: { depositCash: mocks.deposit, withdrawCash: mocks.withdraw },
+    rpc: {
+      depositCash: mocks.deposit,
+      withdrawCash: mocks.withdraw,
+      lookupBankAccount: mocks.lookup,
+      transferBankMoney: mocks.transfer,
+      fileBankComplaint: mocks.complaint,
+    },
     useGameAction: (
       mutationFn: (args: number) => Promise<unknown>,
       callbacks?: {
@@ -81,7 +93,7 @@ function renderBankApp() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
-  queryClient.setQueryData(["wallet"], { balance: 5000, bank_balance: 4000 });
+  queryClient.setQueryData(["wallet"], { balance: 5000, bank_balance: mocks.bankBalance });
   queryClient.setQueryData(["transactions"], []);
   queryClient.setQueryData(["character"], {
     current_location_id: mocks.atBank ? "bank-location" : "street-location",
@@ -123,6 +135,10 @@ describe("PhoneBankApp network and transfer states", () => {
     mocks.bankAccountExists = true;
     mocks.deposit.mockReset().mockResolvedValue(undefined);
     mocks.withdraw.mockReset().mockResolvedValue(undefined);
+    mocks.lookup.mockReset();
+    mocks.transfer.mockReset();
+    mocks.complaint.mockReset();
+    mocks.bankBalance = 4000;
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
   });
 
@@ -158,7 +174,9 @@ describe("PhoneBankApp network and transfer states", () => {
     mocks.atBank = false;
     renderBankApp();
 
-    expect(await screen.findByText(/You need to be at a bank or ATM/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Deposits and complaints need a bank branch/),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Deposit$/ }));
     expect(screen.getByRole("button", { name: /Deposit Funds/ })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Find a bank on the map" })).toHaveAttribute(
@@ -216,5 +234,83 @@ describe("PhoneBankApp network and transfer states", () => {
       await screen.findByText(/Account and history refreshed\. Review the latest transaction/),
     ).toBeInTheDocument();
     expect(mocks.deposit).toHaveBeenCalledTimes(1);
+  });
+
+  it("withdraws from the phone without visiting a bank", async () => {
+    mocks.atBank = false;
+    renderBankApp();
+    await screen.findByText("₦5,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Withdraw$/ }));
+    fireEvent.change(await screen.findByPlaceholderText("e.g. 2000"), {
+      target: { value: "500" },
+    });
+    expect(screen.getByRole("button", { name: /Withdraw ₦500/ })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: /Withdraw ₦500/ }));
+
+    expect(await screen.findByText("Withdrawal confirmed by the game server.")).toBeInTheDocument();
+    expect(mocks.withdraw).toHaveBeenCalledTimes(1);
+    expect(mocks.withdraw.mock.calls[0]?.[0]).toBe(500);
+  });
+
+  it("sends a transfer only after the recipient is confirmed, showing the 2% fee", async () => {
+    mocks.atBank = false;
+    mocks.bankBalance = 100000;
+    mocks.lookup.mockResolvedValue({
+      account_number: "2000000002",
+      bank_name: "Cedar Bank",
+      holder_name: "Ade Bola",
+    });
+    mocks.transfer.mockResolvedValue({
+      ok: true,
+      duplicate: false,
+      amount: 60000,
+      fee: 1200,
+      bank: 38800,
+      to_account: "2000000002",
+      to_name: "Ade Bola",
+    });
+    renderBankApp();
+    await screen.findByText("₦5,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Transfer$/ }));
+    fireEvent.change(screen.getByLabelText("Recipient account number"), {
+      target: { value: "2000000002" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check account" }));
+    expect(await screen.findByText("Ade Bola")).toBeInTheDocument();
+    expect(screen.getByText("Cedar Bank")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Amount (₦)"), { target: { value: "60000" } });
+    expect(screen.getByText("₦1,200")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send ₦60,000" }));
+
+    expect(await screen.findByText(/Sent ₦60,000 to Ade Bola/)).toBeInTheDocument();
+    expect(mocks.transfer).toHaveBeenCalledTimes(1);
+    expect(mocks.transfer.mock.calls[0]?.[0]).toMatchObject({
+      accountNumber: "2000000002",
+      amount: 60000,
+      requestId: expect.any(String),
+    });
+  });
+
+  it("does not send a transfer to an account that has not been checked", async () => {
+    mocks.bankBalance = 100000;
+    renderBankApp();
+    await screen.findByText("₦5,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Transfer$/ }));
+    fireEvent.change(screen.getByLabelText("Amount (₦)"), { target: { value: "500" } });
+
+    expect(screen.getByRole("button", { name: "Send ₦500" })).toBeDisabled();
+    expect(mocks.transfer).not.toHaveBeenCalled();
+  });
+
+  it("only files complaints at a bank branch", async () => {
+    mocks.atBank = false;
+    renderBankApp();
+    await screen.findByText("₦5,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Complaints$/ }));
+
+    expect(await screen.findByText(/You are not at a bank branch/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "File Complaint" })).toBeDisabled();
+    expect(mocks.complaint).not.toHaveBeenCalled();
   });
 });

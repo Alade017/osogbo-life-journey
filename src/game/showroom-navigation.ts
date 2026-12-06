@@ -54,7 +54,10 @@ export function createShowroomLayout(count: number) {
 
 export type ShowroomLayout = ReturnType<typeof createShowroomLayout>;
 
-export function showroomNavigation(layout = createShowroomLayout(4)) {
+export function showroomNavigation(
+  layout = createShowroomLayout(4),
+  fixtures: readonly { x: number; z: number; width: number; depth: number }[] = [],
+) {
   const obstacles = [
     ...layout.bays.map((bay) => ({
       ...bay,
@@ -62,6 +65,7 @@ export function showroomNavigation(layout = createShowroomLayout(4)) {
       depth: layout.displayDepth,
     })),
     layout.reception,
+    ...fixtures,
   ];
   const canWalk = ([x, z]: WalkPoint) =>
     Number.isFinite(x) &&

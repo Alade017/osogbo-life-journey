@@ -15,16 +15,18 @@ const STATUS_LABEL: Record<string, string> = {
   overdue: "Overdue",
 };
 
-/** Your home's rent and status, with payment and links to browse or manage homes. */
+/** The player's selected residence, including ownership and rent management. */
 export function NestaApp({ onOpenApp }: { onOpenApp: (app: string) => void }) {
   const client = useQueryClient();
-  const character = useQuery(q.character()).data;
+  const characterQuery = useQuery(q.character());
+  const character = characterQuery.data;
   const homeOptions = canonicalHomeOptions(character?.id);
   const home = useQuery({
     ...homeOptions,
     enabled: !!character?.id,
     select: normalizeCanonicalHome,
   });
+
   // Reuse the key when retrying a payment that did not return, so the server records it once.
   const payKey = useRef<string | null>(null);
   const pay = useMutation({
@@ -41,32 +43,85 @@ export function NestaApp({ onOpenApp }: { onOpenApp: (app: string) => void }) {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const rented = home.data?.tenure === "rented" ? home.data : null;
+  const activeHome = home.data;
+  const rented = activeHome?.tenure === "rented" ? activeHome : null;
+  const owned = activeHome?.tenure === "owned" ? activeHome : null;
   const isCurrent = rented?.status === "current";
   const dueLabel = rented?.dueAt
     ? new Date(rented.dueAt).toLocaleDateString("en-NG", { day: "numeric", month: "short" })
     : null;
 
+  const retryHome = () => {
+    if (characterQuery.isError) {
+      void characterQuery.refetch();
+    } else {
+      void home.refetch();
+    }
+  };
+
   return (
-    <section className="nesta-app" aria-label="Nesta">
+    <section className="nesta-app" aria-label="My Home">
       <header className="nesta-hero">
         <span className="nesta-mark" aria-hidden="true">
           <House size={20} />
         </span>
         <div>
-          <h2>Nesta</h2>
-          <p>Your home, rent and what you can upgrade.</p>
+          <h2>My Home</h2>
+          <p>Your active residence, ownership and rent status.</p>
         </div>
       </header>
 
-      {home.isPending && character?.id ? <p className="nesta-note">Loading your home…</p> : null}
+      {(characterQuery.isPending || (home.isPending && character?.id)) ? (
+        <p className="nesta-note" role="status">
+          Loading your home…
+        </p>
+      ) : null}
 
-      {!home.isPending && !rented ? (
+      {characterQuery.isError || home.isError ? (
+        <div className="nesta-card" role="alert">
+          <p>We couldn&apos;t load your home details.</p>
+          <button type="button" className="nesta-button" onClick={retryHome}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+
+      {!characterQuery.isPending &&
+      !characterQuery.isError &&
+      !home.isPending &&
+      !home.isError &&
+      !activeHome ? (
         <div className="nesta-card">
-          <p>You don&apos;t rent a home yet.</p>
+          <p>You don&apos;t have an active home yet.</p>
           <button type="button" className="nesta-button" onClick={() => onOpenApp("Find homes")}>
             Browse homes
           </button>
+        </div>
+      ) : null}
+
+      {owned ? (
+        <div className="nesta-card">
+          <h3>{owned.name}</h3>
+          {owned.district ? <p className="nesta-muted">{owned.district}</p> : null}
+          <dl className="nesta-facts">
+            <div>
+              <dt>Ownership</dt>
+              <dd>Owned</dd>
+            </div>
+            <div>
+              <dt>Residence</dt>
+              <dd>Active home</dd>
+            </div>
+          </dl>
+          <p className="nesta-muted">You own this home. No weekly rent is due.</p>
+          <div className="nesta-links">
+            <button type="button" onClick={() => onOpenApp("Property")}>
+              Manage assets
+            </button>
+            <button type="button" onClick={() => onOpenApp("Find homes")}>
+              Browse homes
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -103,7 +158,7 @@ export function NestaApp({ onOpenApp }: { onOpenApp: (app: string) => void }) {
               Browse homes
             </button>
             <button type="button" onClick={() => onOpenApp("Property")}>
-              Manage home
+              Manage assets
             </button>
           </div>
         </div>

@@ -6765,6 +6765,16 @@ export type Database = {
       delete_player_status: { Args: { p_status_id: string }; Returns: Json };
       bank_deposit_cash: { Args: { p_amount: number }; Returns: Json };
       bank_withdraw_cash: { Args: { p_amount: number }; Returns: Json };
+      bank_lookup_account: { Args: { p_account_number: string }; Returns: Json };
+      bank_transfer_to_account: {
+        Args: { p_account_number: string; p_amount: number; p_request_id: string };
+        Returns: Json;
+      };
+      bank_file_complaint: {
+        Args: { p_subject: string; p_details: string; p_request_id: string };
+        Returns: Json;
+      };
+      my_bank_complaints: { Args: never; Returns: Json };
       deposit_cash: { Args: { p_amount: number }; Returns: Json };
       discard_inventory_item: {
         Args: { p_inventory_id: string; p_quantity?: number };

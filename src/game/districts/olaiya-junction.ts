@@ -67,7 +67,7 @@ const places: readonly DistrictPlace[] = [
     10,
   ),
   rowPlace("olaiya-buka", "Mama Sikira Buka Kitchen", "shop", -10, "south", 10),
-  rowPlace("olaiya-barber", "Dele Cutz Barber Salon", "shop", 40, "south", 10),
+  rowPlace("olaiya-barber", "Beauty Salon & Spa", "shop", 40, "south", 10),
   rowPlace("olaiya-pos", "FastCash POS & Airtime Kiosk", "kiosk", 80, "south", 5, 5),
   rowPlace("olaiya-accessory", "Iya Adire Style & Accessories", "shop", 150, "south", 10),
   {

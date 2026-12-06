@@ -80,13 +80,15 @@ vi.mock("@/hooks/use-clinic-walkthrough", () => ({
     walkTo: state.walkTo,
   }),
 }));
-vi.mock("@/hooks/use-house-movement", () => ({
-  useHouseMovement: () => ({
+vi.mock("@/hooks/use-house-movement", () => {
+  const useMovement = () => ({
     positionRef: { current: [0, 0.06, 0] },
     walk: () => Promise.resolve(true),
     cancel: () => {},
-  }),
-}));
+    cancelActivity: () => {},
+  });
+  return { useHouseMovement: useMovement, useVenueMovement: useMovement };
+});
 vi.mock("@/components/3d/ResidentialCompoundScene", () => ({
   ResidentialCompoundScene: () => {
     if (state.broken === "compound") throw new Error("Compound failed");

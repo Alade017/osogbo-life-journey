@@ -83,9 +83,7 @@ vi.mock("@/lib/game", () => ({
   },
 }));
 vi.mock("@/components/game/CharacterViewPanel", () => ({
-  CharacterViewPanel: () => (
-    <div data-testid="character-wardrobe">Character wardrobe editor</div>
-  ),
+  CharacterViewPanel: () => <div data-testid="character-wardrobe">Character wardrobe editor</div>,
 }));
 vi.mock("@/components/game/GameInventoryPanel", () => ({
   GameInventoryPanel: () => <div data-testid="inventory-panel">Saved inventory content</div>,

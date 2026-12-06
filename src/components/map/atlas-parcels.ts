@@ -47,7 +47,7 @@ export function estateHomes(): TownInfillHome[] {
   );
 }
 
-export const atlasMarkets = new Set(["oja-oba-market", "town-market"]);
+export const atlasMarkets = new Set(["oja-oba-market"]);
 const transit = new Set(["east-transit-terminal", "transit-park"]);
 export const hasSignatureLandmark = (id: string) =>
   atlasMarkets.has(id) ||

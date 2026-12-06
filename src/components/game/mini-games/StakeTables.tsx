@@ -15,6 +15,19 @@ const HEARTBEAT_MS = 20_000;
 const REFRESH_MS = 3_000;
 type GameKind = "tictactoe" | "whot";
 const GAME_LABELS: Record<GameKind, string> = { tictactoe: "Tic-Tac-Toe", whot: "Whot" };
+const STAKE_GAME_RULES: Record<GameKind, readonly string[]> = {
+  tictactoe: [
+    "Player X moves first, then players alternate placing a mark in an empty square.",
+    "Make a horizontal, vertical or diagonal line of three to win.",
+    "If all nine squares fill without a winning line, the game is a draw and both stakes are refunded.",
+  ],
+  whot: [
+    "Match the active shape or top card number. Draw only when you have no playable card.",
+    "Whot chooses the next shape. 1 keeps your turn, 8 skips, and 14 makes every opponent draw one while you play again.",
+    "2 and 5 start non-stacking penalties. Defend with the same number or draw the full penalty and lose your turn.",
+    "The final card cannot be a 1 (Hold On).",
+  ],
+};
 const gameLabel = (game: string) => GAME_LABELS[game as GameKind] ?? "Stake game";
 
 type OpenTable = {
@@ -206,6 +219,15 @@ function StakeLobby({
           </div>
           <span className="mg-stake-balance">Cash {formatNaira(balance)}</span>
         </div>
+        <details className={`mg-rules mg-rules-${game}`}>
+          <summary>
+            <span>How to play {GAME_LABELS[game]}</span>
+            <span className="mg-rules-hint">Game rules</span>
+          </summary>
+          <ul>
+            {STAKE_GAME_RULES[game].map((rule) => <li key={rule}>{rule}</li>)}
+          </ul>
+        </details>
         <div className="mg-stake-fields">
           <label className="mg-stake-field">
             <span>
@@ -489,6 +511,15 @@ function StakeTableView({
         Stake {formatNaira(table.stake)} · Pot {formatNaira(table.pot)}
         {me ? ` · You are ${me.seat === 1 ? "X" : "O"}` : ""}
       </p>
+      <details className="mg-rules mg-rules-tictactoe">
+        <summary>
+          <span>How to play Tic-Tac-Toe</span>
+          <span className="mg-rules-hint">Game rules</span>
+        </summary>
+        <ul>
+          {STAKE_GAME_RULES.tictactoe.map((rule) => <li key={rule}>{rule}</li>)}
+        </ul>
+      </details>
       <div className="mg-ttt" role="grid" aria-label="Tic-Tac-Toe table board">
         {Array.from({ length: 9 }, (_, index) => {
           const mark = board?.cells[index] ?? "-";

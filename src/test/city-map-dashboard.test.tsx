@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CityMapDashboard } from "@/components/game/CityMapDashboard";
+import { artCraftGallery } from "@/game/art-craft-gallery";
 import townData from "@/data/osogbo-town.json";
 import osunPlaces from "@/data/osun-public-places.json";
 import { MapCanvas } from "@/components/map/MapCanvas";
@@ -38,6 +39,7 @@ const testState = vi.hoisted(() => ({
   locations: [] as Record<string, unknown>[],
   wallet: null as Record<string, unknown> | null,
   insideHome: false,
+  salonOnServer: true,
 }));
 vi.mock("@/lib/living-cost-service", () => ({
   canonicalHomeOptions: (id: string) => ({
@@ -63,7 +65,9 @@ vi.mock("@/hooks/use-city-events", () => ({
 vi.mock("@/lib/map-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/map-api")>()),
   requestAvailableMapLandmarks: vi.fn(async () => [
-    ...townData.landmarks.map((place) => place.id),
+    ...townData.landmarks
+      .map((place) => place.id)
+      .filter((id) => testState.salonOnServer || id !== "hair-salon-tailor"),
     "olaiya-junction",
     "oja-oba-market",
   ]),
@@ -111,6 +115,7 @@ beforeEach(() => {
   testState.locations = [];
   testState.wallet = null;
   testState.insideHome = false;
+  testState.salonOnServer = true;
   const pending = takeDepartureFromHome();
   if (pending) clearPendingDepartureFromHome(pending);
   class TestResizeObserver {
@@ -140,7 +145,15 @@ function openPlace(label: string) {
   );
 }
 
-function renderDashboard(currentSlug?: string, insideHome = false) {
+function renderDashboard(
+  currentSlug?: string,
+  insideHome = false,
+  availableLandmarkIds: string[] = [
+    ...townData.landmarks.map((place) => place.id),
+    "olaiya-junction",
+    "oja-oba-market",
+  ],
+) {
   testState.insideHome = insideHome;
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   if (currentSlug) {
@@ -180,6 +193,19 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
         level_required: 1,
         metadata: { available_transport_modes: ["walking", "danfo"] },
       },
+      ...(currentSlug === "government-area"
+        ? []
+        : [
+            {
+              id: "destination-government-area",
+              slug: "government-area",
+              name: "Civic Services District",
+              travel_fare: 100,
+              travel_minutes: 8,
+              level_required: 1,
+              metadata: { available_transport_modes: ["walking", "danfo"] },
+            },
+          ]),
       {
         id: "destination-cedar-bank",
         slug: "cedar-bank",
@@ -200,7 +226,7 @@ function renderDashboard(currentSlug?: string, insideHome = false) {
   clients.push(queryClient);
   queryClient.setQueryData(
     ["mapAvailableLandmarks"],
-    [...townData.landmarks.map((place) => place.id), "olaiya-junction", "oja-oba-market"],
+    availableLandmarkIds.filter((id) => testState.salonOnServer || id !== "hair-salon-tailor"),
   );
   return render(
     <QueryClientProvider client={queryClient}>
@@ -242,17 +268,32 @@ describe("isometric town map", () => {
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   }, 15_000);
 
+  it("routes the Olaiya salon pin through the existing City Centre destination", async () => {
+    renderDashboard("oja-oba");
+    const pin = await within(screen.getByRole("list", { name: "Places on the map" })).findByRole(
+      "button",
+      { name: /^Beauty Salon & Spa,/i },
+    );
+    fireEvent.click(pin);
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "city-centre" },
+      search: { landmark: "olaiya-barber" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
   it("matches a selected venue with its server event landmark ID", async () => {
     eventState.events = [
       {
-        occurrenceId: "market-week",
-        id: "market-day",
-        title: "Town Market Day",
+        occurrenceId: "arts-week",
+        id: "arts-day",
+        title: "Youth Arts Open Day",
         description: "Meet neighbours.",
-        locationSlug: "town-market",
-        locationName: "Town Market",
-        landmarkId: "town-market",
-        districtId: "market-quarter",
+        locationSlug: "youth-arts-centre",
+        locationName: "Youth Arts Centre",
+        landmarkId: "youth-arts-centre",
+        districtId: "east-gate",
         startsAt: "2026-10-28T08:00:00Z",
         endsAt: "2026-10-28T15:00:00Z",
         status: "active",
@@ -262,11 +303,24 @@ describe("isometric town map", () => {
     renderDashboard();
     fireEvent.click(
       within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: /Town market,/i,
+        name: /Youth Arts Centre,/i,
       }),
     );
     fireEvent.click(await screen.findByRole("tab", { name: "Details & activities" }));
-    expect(await screen.findByText(/Town Market Day · Until/)).toBeVisible();
+    expect(await screen.findByText(/Youth Arts Open Day · Until/)).toBeVisible();
+  });
+
+  it("opens the salon's Oja-Oba arrival route when the venue has no dedicated map record", async () => {
+    testState.salonOnServer = false;
+    renderDashboard("residential");
+    await screen.findByRole("button", { name: /^Hair Salon and Tailor,/i });
+    openPlace("Hair Salon and Tailor");
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "oja-oba" },
+      search: { landmark: "hair-salon-tailor" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
   it("opens the transport selector on landmark selection and cancellation does not travel", async () => {
@@ -308,6 +362,39 @@ describe("isometric town map", () => {
       mode: "danfo",
     });
   }, 15_000);
+
+  it("keeps Ataoja's landmark selected after the shared district trip is confirmed", async () => {
+    renderDashboard("residential");
+    testState.travelToLocation.mockImplementation(
+      async ({ locationId }: { locationId: string }) => {
+        testState.character = { ...testState.character, current_location_id: locationId };
+      },
+    );
+    openPlace("Ataoja Police Station");
+    await screen.findByText("Destination access confirmed.");
+    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    await vi.waitFor(() =>
+      expect(testState.navigate).toHaveBeenCalledWith({
+        to: "/location/$slug",
+        params: { slug: "government-area" },
+        search: { landmark: "ataoja-police-station" },
+      }),
+    );
+    expect(testState.travelToLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows entering Ataoja without paying again when already at the district", async () => {
+    renderDashboard("government-area");
+    openPlace("Ataoja Police Station");
+    fireEvent.click(await screen.findByRole("button", { name: "Enter station" }));
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "government-area" },
+      search: { landmark: "ataoja-police-station" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
 
   it.each([
     ["Oja-Oba Mosque", "destination-central-mosque", "osogbo-central-mosque"],
@@ -397,10 +484,21 @@ describe("isometric town map", () => {
     expect(screen.getByRole("list", { name: "Places on the map" })).toBeInTheDocument();
     expect(
       within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: /Civic court, services/i,
+        name: /Osun High Court, services/i,
       }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Illustrated town map fallback" })).toBeNull();
+  });
+
+  it("opens the local gallery when the travel catalogue has no matching venue", async () => {
+    renderDashboard(undefined, false, []);
+    await screen.findByRole("button", { name: /^Art and Craft Gallery,/i });
+    openPlace(artCraftGallery.name);
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: artCraftGallery.slug },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
   it("keeps district and housing listings out of map selection", async () => {
@@ -434,7 +532,7 @@ describe("isometric town map", () => {
     ]);
     expect(townData.landmarks.map((place) => place.label)).toEqual(
       expect.arrayContaining([
-        "Civic court",
+        "Osun High Court",
         "Fire and Rescue Station",
         "Cedar Bank",
         "Meridian Bank",
@@ -474,7 +572,7 @@ describe("isometric town map", () => {
     );
     fireEvent.click(
       within(screen.getByRole("list", { name: "Places on the map" })).getByRole("button", {
-        name: /Civic court, services/i,
+        name: /Osun High Court, services/i,
       }),
     );
     expect(onSelectLandmark).toHaveBeenCalledWith("civic-court");

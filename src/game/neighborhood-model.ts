@@ -233,7 +233,7 @@ const OLAIYA_PLACES = [
   },
   {
     id: "olaiya-barber",
-    label: "Dele Cutz Barber Salon",
+    label: "Beauty Salon & Spa",
     kind: "shop",
     x: 825,
     y: 450,
