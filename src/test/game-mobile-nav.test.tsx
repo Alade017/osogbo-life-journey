@@ -32,7 +32,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameMobileNav } from "@/components/game/GameMobileNav";
 
-it.each([["Home", "/home"]])(
+it.each([["Home", "/home"], ["Activities", "/activities"]])(
   "%s keeps its full-page route and closes the phone",
   (label, route) => {
     const closePhone = vi.fn();
@@ -46,16 +46,24 @@ it.each([["Home", "/home"]])(
   },
 );
 
-it.each([
-  ["Map", "/map"],
-  ["Career Life", "/jobs"],
-])("%s links directly without issuing a separate phone-close navigation", (label, route) => {
-  const closePhone = vi.fn();
-  render(<GameMobileNav onNavigate={closePhone} />);
-  const link = screen.getByRole("link", { name: label });
-  expect(link).toHaveAttribute("href", route);
-  fireEvent.click(link);
-  expect(closePhone).not.toHaveBeenCalled();
+it.each([["Map", "/map"]])(
+  "%s links directly without issuing a separate phone-close navigation",
+  (label, route) => {
+    const closePhone = vi.fn();
+    render(<GameMobileNav onNavigate={closePhone} />);
+    const link = screen.getByRole("link", { name: label });
+    expect(link).toHaveAttribute("href", route);
+    fireEvent.click(link);
+    expect(closePhone).not.toHaveBeenCalled();
+  },
+);
+
+it("shows Activities in the bottom navigation instead of Jobs and Career", () => {
+  render(<GameMobileNav onNavigate={vi.fn()} />);
+  expect(screen.queryByRole("link", { name: "Career Life" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Map" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Activities" })).toHaveAttribute("href", "/activities");
 });
 
 it("keeps the phone launcher in the same navigation landmark", () => {

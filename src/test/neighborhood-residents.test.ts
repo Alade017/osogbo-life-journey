@@ -1,11 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import {
-  ATIKU_AREA,
-  CITY_CENTRE_AREA,
-  OKE_FIA_AREA,
-  type NeighborhoodArea,
-} from "@/game/neighborhood-model";
+import { CITY_CENTRE_AREA, OKE_FIA_AREA, type NeighborhoodArea } from "@/game/neighborhood-model";
 import {
   AMBIENT_RESIDENT_COUNT,
   ambientPauseMs,
@@ -15,7 +10,7 @@ import {
 } from "@/game/neighborhood-residents";
 import type { GroundRect } from "@/game/neighborhood-geometry";
 
-const AREAS: readonly NeighborhoodArea[] = [CITY_CENTRE_AREA, ATIKU_AREA, OKE_FIA_AREA];
+const AREAS: readonly NeighborhoodArea[] = [CITY_CENTRE_AREA, OKE_FIA_AREA];
 
 function insideRect(point: { x: number; y: number }, rect: GroundRect) {
   return (

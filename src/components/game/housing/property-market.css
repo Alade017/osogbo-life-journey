@@ -286,3 +286,14 @@
   max-width: 100%;
   white-space: normal;
 }
+
+
+/* My Estate embeds the assets content inside the phone's own scroll container. */
+.property-market-page--phone {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.property-market-page--phone .property-market-district {
+  margin-block: 1rem;
+}

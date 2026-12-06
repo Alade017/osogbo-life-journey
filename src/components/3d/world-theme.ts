@@ -1,7 +1,7 @@
 /** Presentation units only. Never use these to change simulation coordinates. */
 const CHARACTER_HEIGHT = 1.7;
 /** Body height in metres, separate from the environment scale that CHARACTER_HEIGHT drives. */
-const CHARACTER_BODY_HEIGHT = 1.55;
+const CHARACTER_BODY_HEIGHT = 1.7;
 /**
  * The playable street is drawn larger than the character so buildings, roads and lamps read at a
  * believable size next to people. Collision and positions stay in simulation coordinates.

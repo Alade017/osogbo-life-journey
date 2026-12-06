@@ -130,3 +130,72 @@ it("keeps garment weights finite with missing or invalid source influences", () 
   }
   expect(() => createVisibleSkin(body)).not.toThrow();
 });
+
+it.each(["male", "female"] as const)(
+  "adds a collar and placket trim group to the %s polo without breaking the budget",
+  (variant) => {
+    const rig = createHumanoid({ variant, skinColor: "#754c32", hairColor: null });
+    const body = rig.meshes[0]!;
+    const polo = createFittedClothing(body, ["#b9832f", "#27334a", "#22242a"], false, "polo");
+    const tee = createFittedClothing(body, ["#b9832f", "#27334a", "#22242a"], false, "tee");
+    expect(polo.geometry.groups).toHaveLength(4);
+    expect(polo.material).toHaveLength(4);
+    const trim = polo.geometry.groups[3]!;
+    expect(trim.count).toBeGreaterThan(0);
+    // Trim sits on the upper torso and neck only.
+    const p = polo.geometry.getAttribute("position");
+    for (let i = trim.start; i < trim.start + trim.count; i += 7) {
+      expect(p.getY(i)).toBeGreaterThan(0.6);
+      expect(p.getY(i)).toBeLessThan(0.86);
+    }
+    // The shirt body is unchanged, so polo reuses the tee's fit.
+    expect(polo.geometry.groups[0]!.count).toBe(tee.geometry.groups[0]!.count);
+    expect(tee.geometry.groups).toHaveLength(3);
+    const triangles = polo.geometry.index
+      ? polo.geometry.index.count / 3
+      : polo.geometry.getAttribute("position").count / 3;
+    expect(triangles).toBeLessThan(10_000);
+  },
+);
+
+it("leaves the denim jacket open at the front and keeps the chest skin visible there", () => {
+  const rig = createHumanoid({ variant: "male", skinColor: "#754c32", hairColor: null });
+  const body = rig.meshes[0]!;
+  const jacket = createFittedClothing(body, ["#3b5f86", "#27334a", "#22242a"], false, "denim");
+  expect(jacket.geometry.groups).toHaveLength(4);
+  const p = jacket.geometry.getAttribute("position");
+  const shirt = jacket.geometry.groups[0]!;
+  // No shirt-panel vertex sits in the front opening at chest height.
+  for (let i = shirt.start; i < shirt.start + shirt.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    if (z > 0.05 && y > 0.6 && y < 0.78) expect(Math.abs(x)).toBeGreaterThan(0.045);
+  }
+  const visible = createVisibleSkin(body, "denim");
+  const bodyTris = body.geometry.index
+    ? body.geometry.index.count
+    : body.geometry.getAttribute("position").count;
+  const skinTris = visible.geometry.index!.count;
+  expect(skinTris).toBeGreaterThan(0);
+  expect(skinTris).toBeLessThan(bodyTris);
+});
+
+it("builds a hood over the head and a pouch pocket for the hoodie within budget", () => {
+  const rig = createHumanoid({ variant: "female", skinColor: "#754c32", hairColor: null });
+  const body = rig.meshes[0]!;
+  const hoodie = createFittedClothing(body, ["#5b6470", "#27334a", "#22242a"], false, "hoodie");
+  expect(hoodie.geometry.groups).toHaveLength(6);
+  expect(hoodie.material).toHaveLength(5);
+  const p = hoodie.geometry.getAttribute("position");
+  const hood = hoodie.geometry.groups[4]!;
+  expect(hood.count).toBeGreaterThan(100);
+  for (let i = hood.start; i < hood.start + hood.count; i += 5) {
+    expect(p.getY(i)).toBeGreaterThan(0.8);
+    expect(Math.abs(p.getX(i))).toBeLessThan(0.11);
+  }
+  const pocket = hoodie.geometry.groups[5]!;
+  expect(pocket.count).toBeGreaterThan(0);
+  expect(hoodie.geometry.groups[5]!.materialIndex).toBe(3);
+  expect(hoodie.geometry.getAttribute("position").count / 3).toBeLessThan(10_000);
+});

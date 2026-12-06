@@ -111,7 +111,7 @@ it.each(["/house?hud=phone", "/house?hud=map", "/house?hud=inventory"])(
 it("supports direct HUD links and still allows legacy full-page navigation", async () => {
   const { router, mounted, departed } = fixture("/house?hud=jobs");
   await screen.findByText("Home world remains mounted");
-  expect(screen.getByTestId("panel")).toHaveTextContent("Career Life");
+  expect(screen.getByTestId("panel")).toHaveTextContent("Jobs and Career");
   fireEvent.click(screen.getByRole("button", { name: "Close phone" }));
   await waitFor(() => expect(screen.getByTestId("panel")).toHaveTextContent("closed"));
   expect(mounted).toHaveBeenCalledOnce();
@@ -123,16 +123,11 @@ it("supports direct HUD links and still allows legacy full-page navigation", asy
 });
 
 it.each(["/house?hud=jobs", "/house?hud=phone", "/house?hud=inventory"])(
-  "opens the full career page from %s without an intermediate HUD transition",
+  "no longer offers a Career shortcut in the bottom navigation from %s",
   async (initial) => {
-    const { router } = fixture(initial);
+    fixture(initial);
     await screen.findByText("Home world remains mounted");
-    fireEvent.click(screen.getByRole("link", { name: "Career Life" }));
-    await screen.findByText("Legacy jobs page");
-    expect(screen.getByTestId("href").textContent).toBe("/jobs");
-    expect(screen.getByTestId("panel")).toHaveTextContent("closed");
-    await act(async () => router.history.back());
-    await screen.findByText("Home world remains mounted");
-    expect(screen.getByTestId("href").textContent).toBe(initial);
+    expect(screen.queryByRole("link", { name: "Career Life" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Jobs and Career" })).toBeNull();
   },
 );

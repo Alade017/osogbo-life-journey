@@ -2254,7 +2254,7 @@
 
 
 
-/* Okada rides: hero, fare card, destination field, and ride history. */
+/* InRide: the app is styled with Tailwind utilities in src/components/game/inride. */
 
 /* Party: hero, mood card, segmented tabs, and phone-style panels inside the app. */
 .phone-party {
@@ -2576,9 +2576,23 @@
 
 /* Businesses and Invest inside the phone: hero, rounded cards, soft disclaimer. */
 .phone-finance-shell {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 14px;
+  min-height: 0;
   padding: 14px;
+}
+
+/* The investment app scrolls inside its own panel, so the hero and tab bar stay put.
+   The phone body must not scroll as well, or the whole screen moves. */
+.phone-app-body:has(.business-finance-app) {
+  overflow-y: hidden;
+}
+
+.phone-finance-shell > .business-finance-app {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .phone-finance-hero {
@@ -2801,26 +2815,26 @@
 }
 
 /* Activity catalogue in the phone: a clear header, filter chips, and one card per activity. */
-.phone-app-body .activity-catalogue {
+.activities-hub-page .activity-catalogue {
   display: grid;
   gap: 12px;
 }
-.phone-app-body .activity-hero {
+.activities-hub-page .activity-hero {
   align-items: center;
   display: flex;
   gap: 10px;
   justify-content: space-between;
 }
-.phone-app-body .activity-hero h2 {
+.activities-hub-page .activity-hero h2 {
   font-size: 1.05rem;
   margin: 0;
 }
-.phone-app-body .activity-hero p {
+.activities-hub-page .activity-hero p {
   color: var(--muted-foreground);
   font-size: 0.8rem;
   margin: 2px 0 0;
 }
-.phone-app-body .activity-clock {
+.activities-hub-page .activity-clock {
   background: var(--muted);
   border-radius: 999px;
   color: var(--muted-foreground);
@@ -2830,12 +2844,12 @@
   padding: 5px 10px;
   white-space: nowrap;
 }
-.phone-app-body .activity-chips {
+.activities-hub-page .activity-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.phone-app-body .activity-chip {
+.activities-hub-page .activity-chip {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -2843,16 +2857,16 @@
   font-size: 0.78rem;
   padding: 6px 12px;
 }
-.phone-app-body .activity-chip[aria-pressed="true"] {
+.activities-hub-page .activity-chip[aria-pressed="true"] {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-foreground);
 }
-.phone-app-body .activity-list {
+.activities-hub-page .activity-list {
   display: grid;
   gap: 10px;
 }
-.phone-app-body .activity-card {
+.activities-hub-page .activity-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--shape-card, 14px);
@@ -2862,74 +2876,74 @@
   gap: 8px;
   padding: 14px;
 }
-.phone-app-body .activity-card-top {
+.activities-hub-page .activity-card-top {
   align-items: flex-start;
   display: flex;
   gap: 10px;
   justify-content: space-between;
 }
-.phone-app-body .activity-card-title {
+.activities-hub-page .activity-card-title {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.phone-app-body .activity-card-title h3 {
+.activities-hub-page .activity-card-title h3 {
   font-size: 0.95rem;
   margin: 0;
 }
-.phone-app-body .activity-tag {
+.activities-hub-page .activity-tag {
   background: var(--muted);
   border-radius: 999px;
   color: var(--muted-foreground);
   font-size: 0.68rem;
   padding: 2px 8px;
 }
-.phone-app-body .activity-desc {
+.activities-hub-page .activity-desc {
   color: var(--muted-foreground);
   font-size: 0.8rem;
   line-height: 1.4;
   margin: 0;
 }
-.phone-app-body .activity-duration {
+.activities-hub-page .activity-duration {
   color: var(--muted-foreground);
   flex-shrink: 0;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
-.phone-app-body .activity-meta {
+.activities-hub-page .activity-meta {
   color: var(--muted-foreground);
   display: flex;
   flex-wrap: wrap;
   font-size: 0.75rem;
   gap: 4px 12px;
 }
-.phone-app-body .activity-note {
+.activities-hub-page .activity-note {
   color: var(--muted-foreground);
   font-size: 0.72rem;
   margin: 0;
 }
-.phone-app-body .activity-blocked {
+.activities-hub-page .activity-blocked {
   color: var(--destructive);
   font-size: 0.78rem;
   margin: 0;
 }
-.phone-app-body .activity-action {
+.activities-hub-page .activity-action {
   margin-top: 4px;
   width: 100%;
 }
-.phone-app-body .activity-history {
+.activities-hub-page .activity-history {
   display: grid;
   gap: 8px;
 }
-.phone-app-body .activity-history h3 {
+.activities-hub-page .activity-history h3 {
   margin: 0;
 }
-.phone-app-body .activity-history-list {
+.activities-hub-page .activity-history-list {
   display: grid;
   gap: 6px;
 }
-.phone-app-body .activity-history-row {
+.activities-hub-page .activity-history-row {
   align-items: center;
   background: var(--card);
   border: 1px solid var(--border);
@@ -2940,7 +2954,7 @@
   justify-content: space-between;
   padding: 10px 12px;
 }
-.phone-app-body .activity-history-row strong {
+.activities-hub-page .activity-history-row strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3816,190 +3830,8 @@
   font-weight: 500;
 }
 
-/* Okada rides in the phone: an iOS-style grouped screen with a large title, a fare card, hairline ride rows
+/* InRide in the phone: an iOS-style grouped screen with a large title, a fare card, hairline ride rows
    and status pills. Markup and behaviour are unchanged. */
-.okada-app {
-  display: grid;
-  gap: 14px;
-  padding: 16px 16px 24px;
-}
-.okada-hero {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-.okada-hero h2 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.okada-hero p {
-  margin: 3px 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-}
-.okada-hero-icon,
-.okada-ride-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--primary-foreground);
-  background: var(--primary);
-}
-.okada-ride-icon {
-  width: 38px;
-  height: 38px;
-  background: var(--muted);
-  color: var(--primary);
-}
-.okada-hero-icon svg,
-.okada-ride-icon svg {
-  width: 20px;
-  height: 20px;
-}
-.okada-request,
-.okada-history {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 0 0 0.5px var(--border);
-}
-.okada-history h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-}
-.okada-fare {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 0.5px solid var(--border);
-}
-.okada-fare span {
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.okada-fare strong {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-}
-.okada-field {
-  display: grid;
-  gap: 6px;
-}
-.okada-field > span {
-  color: var(--foreground);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.okada-field input {
-  min-height: 42px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--muted);
-  color: var(--foreground);
-  font-size: 0.92rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-.okada-submit {
-  min-height: 46px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-size: 0.92rem;
-  font-weight: 700;
-  width: 100%;
-}
-.okada-submit:disabled {
-  opacity: 0.45;
-}
-.okada-balance {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  text-align: center;
-}
-.okada-notice {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
-  color: var(--destructive);
-  font-size: 0.8rem;
-}
-.okada-ride {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  border-top: 0.5px solid var(--border);
-}
-.okada-ride:first-of-type {
-  border-top: 0;
-}
-.okada-ride-copy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.okada-ride-copy strong {
-  overflow-wrap: anywhere;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.okada-ride-copy small {
-  color: var(--muted-foreground);
-  font-size: 0.72rem;
-}
-.okada-status {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-  font-size: 0.68rem;
-  font-weight: 700;
-}
-.okada-status-active {
-  background: color-mix(in srgb, #d97706 16%, var(--card));
-  color: #b45309;
-}
-.okada-status-done {
-  background: color-mix(in srgb, var(--success) 16%, var(--card));
-  color: var(--success);
-}
-.okada-status-stopped {
-  background: color-mix(in srgb, var(--destructive) 12%, var(--card));
-  color: var(--destructive);
-}
-.okada-cancel {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
-  color: var(--destructive);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-.okada-cancel:disabled {
-  opacity: 0.45;
-}
 
 /* Missions and notifications in the phone: an iOS-style grouped list. Hairline cards, status pills and
    pill buttons. Markup and behaviour are unchanged. */
@@ -4309,6 +4141,67 @@
   gap: 6px 10px;
   padding: 12px;
 }
+
+.phone-app-body .phone-job-row.phone-job-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--card);
+}
+.phone-app-body .phone-job-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.phone-app-body .phone-job-card-heading .phone-job-copy strong {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.phone-app-body .phone-job-description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.phone-app-body .phone-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.phone-app-body .phone-job-meta span {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.phone-app-body .phone-job-requirement,
+.phone-app-body .phone-job-location-state {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+.phone-app-body .phone-job-action {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  border-radius: 14px;
+}
+.phone-app-body .phone-job-current {
+  align-self: flex-start;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .phone-app-body .phone-job-workplace,
 .phone-app-body .phone-job-location-state {
   grid-column: 1 / -1;
@@ -4465,5 +4358,305 @@
   .phone-screen-home .phone-app {
     min-height: 54px;
     gap: 3px;
+  }
+}
+
+
+/* High-contrast primary actions on Jobs and Career opportunity cards. */
+.phone-app-body .phone-job-action--primary {
+  min-height: 48px;
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #4c2a91 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, #6840b5 0%, #4b278e 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 0 rgb(55 29 105 / 18%), 0 8px 18px rgb(76 42 145 / 16%);
+  font-size: 0.94rem;
+  font-weight: 750;
+  letter-spacing: 0.005em;
+  text-shadow: none !important;
+}
+.phone-app-body .phone-job-action--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7650c4 0%, #57319d 100%) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+.phone-app-body .phone-job-action--primary:focus-visible {
+  outline: 3px solid rgb(104 64 181 / 35%);
+  outline-offset: 3px;
+}
+.phone-app-body .phone-job-action--primary:disabled {
+  background: #8c82a1 !important;
+  border-color: #8c82a1 !important;
+  color: #fff !important;
+  box-shadow: none;
+}
+.phone-app-body .phone-job-action--locked {
+  min-height: 46px;
+  width: 100%;
+  justify-content: center;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  white-space: normal;
+  text-align: center;
+}
+
+
+/* Full-page Activities hub shares the catalogue's card system with the phone app. */
+.activities-hub-page {
+  display: grid;
+  gap: 28px;
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px);
+}
+.activities-hub-page .activity-catalogue {
+  display: grid;
+  gap: 16px;
+}
+.activities-hub-page .activity-hero {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.activities-hub-page .activity-hero h2 {
+  color: var(--foreground);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.activities-hub-page .activity-hero p {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  margin: 4px 0 0;
+}
+.activities-hub-page .activity-location-field {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+}
+.activities-hub-page .activity-location-field > span {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.activities-hub-page .activity-location-trigger {
+  min-height: 42px;
+}
+.activities-hub-page .activities-hub-games {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.activities-hub-page .activities-hub-games > header h2 {
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 750;
+  margin: 0;
+}
+.activities-hub-page .activities-hub-games > header p {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  margin: 4px 0 0;
+}
+@media (max-width: 640px) {
+  .activities-hub-page {
+    gap: 22px;
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+  .activities-hub-page .activity-hero {
+    align-items: flex-start;
+  }
+  .activities-hub-page .activity-clock {
+    order: -1;
+  }
+}
+
+
+/* Activities hub: links into existing world, NPC social and party systems. */
+.activities-hub-discovery {
+  display: grid;
+  gap: 14px;
+}
+.activities-hub-discovery > header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.activities-hub-discovery > header p {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+.activities-hub-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.activities-hub-discovery-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--card);
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.activities-hub-discovery-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.activities-hub-discovery-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.activities-hub-discovery-card > span:first-child {
+  font-size: 1.65rem;
+}
+.activities-hub-discovery-card strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.activities-hub-discovery-card small {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.activities-hub-card-action {
+  margin-top: 4px;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+.football-training {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
+}
+.football-training-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.football-training-heading h4 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.football-training-heading p,
+.football-training-status {
+  margin: 3px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+.football-training-heading > strong {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.football-training-score {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.football-training-score span {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.football-training-score span.is-goal {
+  background: var(--success, #16834a);
+}
+.football-training-score span.is-saved {
+  background: var(--destructive, #b42318);
+}
+.football-training-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.football-training-lanes button,
+.football-training-complete,
+.football-training-retry {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--foreground);
+  background: var(--card);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+.football-training-lanes button:hover,
+.football-training-retry:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+.football-training-complete {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+.football-training-lanes button:focus-visible,
+.football-training-complete:focus-visible,
+.football-training-retry:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.football-training-lanes button:disabled,
+.football-training-complete:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+@media (max-width: 720px) {
+  .activities-hub-discovery-grid {
+    grid-template-columns: 1fr;
+  }
+  .activities-hub-discovery-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .activities-hub-discovery-card > span:first-child {
+    grid-row: span 3;
+  }
+  .activities-hub-discovery-card small,
+  .activities-hub-card-action {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activities-hub-discovery-card {
+    transition: none;
+  }
+  .activities-hub-discovery-card:hover {
+    transform: none;
   }
 }

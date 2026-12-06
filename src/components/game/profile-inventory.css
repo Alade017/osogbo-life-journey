@@ -1752,3 +1752,40 @@
 .pi-wardrobe-option.is-preview { border-color:var(--brand-royal); box-shadow:0 0 0 2px var(--color-primary-soft); }
 .pi-collection-detail { align-self:stretch; }
 @media(max-width:520px) { .pi-wardrobe-preview,.pi-wardrobe-preview .pi-canvas { min-height:220px; height:220px; } .pi-wardrobe-option-actions { width:100%; } }
+
+
+/* Customisation layout: category rail, centre character, right item panel, bottom action bar. */
+.pi-look-body{display:grid;gap:.85rem}
+.pi-look-rail{display:flex;gap:.45rem;overflow-x:auto;scrollbar-width:none}
+.pi-look-rail button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:84px;padding:.7rem .5rem;border:1px solid var(--brand-mist);border-radius:16px;background:var(--brand-porcelain);color:var(--brand-slate);font-size:.74rem;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.pi-look-rail button[aria-pressed="true"]{background:var(--brand-royal,#0755ad);border-color:var(--brand-royal,#0755ad);color:#fff;box-shadow:0 8px 18px rgb(7 65 133 / 18%)}
+.pi-look-stage{display:grid;gap:.4rem}
+.pi-look-stage .pi-wardrobe-preview{min-height:clamp(130px,22dvh,190px)}
+.pi-look-view .pi-wardrobe-preview{min-height:clamp(130px,22dvh,190px)}
+.pi-look-rotate{display:flex;align-items:center;justify-content:center;gap:.35rem;margin:0;color:var(--brand-slate);font-size:.76rem;font-weight:700}
+.pi-look-panel{display:grid;gap:.6rem;align-content:start}
+.pi-look-chips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none}
+.pi-look-chips button{flex:0 0 auto;min-height:38px;padding:.35rem .75rem;border:1px solid var(--brand-mist);border-radius:999px;background:var(--brand-porcelain);color:var(--brand-ink);font-size:.78rem;font-weight:750;cursor:pointer}
+.pi-look-chips button[aria-pressed="true"]{background:var(--brand-royal,#0755ad);border-color:var(--brand-royal,#0755ad);color:#fff}
+.pi-look-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.pi-look-tile{display:flex;flex-direction:column;justify-content:space-between;gap:.5rem;min-height:104px;padding:.7rem;border:1px solid var(--brand-mist);border-radius:14px;background:var(--brand-porcelain);transition:border-color .18s ease,box-shadow .18s ease}
+.pi-look-tile strong{color:var(--brand-ink);font-size:.86rem}
+.pi-look-tile small{display:block;color:var(--brand-slate);font-size:.72rem}
+.pi-look-tile.is-worn{border-color:var(--brand-royal,#0755ad);background:color-mix(in srgb,var(--brand-royal,#0755ad) 7%,var(--brand-porcelain))}
+.pi-look-tile.is-preview{box-shadow:0 0 0 2px var(--color-primary-soft)}
+.pi-look-bar{position:sticky;bottom:.5rem;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem .85rem;border:1px solid var(--brand-mist);border-radius:20px;background:color-mix(in srgb,var(--brand-porcelain) 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 10px 24px rgb(7 65 133 / 10%)}
+.pi-look-bar > span{color:var(--brand-slate);font-size:.8rem;font-weight:700}
+.pi-look-bar > div{display:flex;gap:.5rem}
+@media(min-width:900px){
+  .pi-look-body{grid-template-columns:104px minmax(0,1fr) minmax(280px,340px);align-items:start}
+  .pi-look-rail{flex-direction:column;overflow:visible}
+  .pi-look-rail button{flex:0 0 auto;min-width:0}
+  .pi-look-stage .pi-wardrobe-preview{min-height:460px}
+  .pi-look-stage .pi-wardrobe-preview .pi-canvas{height:440px}
+  .pi-look-panel{max-height:520px;overflow-y:auto}
+  .pi-look-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){.pi-look-bar{flex-direction:column;align-items:stretch}.pi-look-bar > div{justify-content:stretch}.pi-look-bar > div > button{flex:1}}
+
+/* Character drag is horizontal only: vertical touch passes through so the sheet can scroll. */
+.pi-canvas canvas{touch-action:pan-y!important}

@@ -28,10 +28,10 @@ const data = {
   billboards: [
     {
       id: "11111111-1111-4111-8111-111111111111",
-      name: "Town Market Board",
+      name: "Fish Market Board",
       placement: "Facing the city route",
       sizeType: "large" as const,
-      location: "Town Market",
+      location: "Fish Market",
       locationId: "22222222-2222-4222-8222-222222222222",
       dailyPrice: 5000,
     },
@@ -53,7 +53,7 @@ describe("player billboard campaign app", () => {
     mock.market.mockReset().mockResolvedValue(data);
     mock.locations
       .mockReset()
-      .mockResolvedValue([{ id: data.billboards[0]!.locationId, slug: "town-market" }]);
+      .mockResolvedValue([{ id: data.billboards[0]!.locationId, slug: "fish-market" }]);
     mock.purchase.mockReset();
     mock.update.mockReset();
     vi.stubGlobal("crypto", { randomUUID: () => "33333333-3333-4333-8333-333333333333" });

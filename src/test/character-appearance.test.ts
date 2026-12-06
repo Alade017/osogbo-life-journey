@@ -81,19 +81,23 @@ it("adds the reference short crop without moving existing female hairstyle indic
   );
 });
 
-
 describe("inventory headwear rendering", () => {
   it("renders no headwear when the head slot is empty", () => {
     expect(resolveEquippedHeadwear([])).toBe(0);
     expect(resolveEquippedHeadwear([{ slot: "top", item: { slug: "gele" } }])).toBe(0);
   });
 
-  it.each([["gele", 1], ["fila", 2], ["cap", 3]] as const)(
-    "maps equipped %s to its procedural model",
-    (slug, style) => {
-      expect(resolveEquippedHeadwear([{ slot: "head", item: { slug } }])).toBe(style);
-    },
-  );
+  it.each([
+    ["gele", 1],
+    ["fila", 2],
+    ["cap", 3],
+    ["flat_cap", 7],
+    ["trucker_cap", 8],
+    ["newsboy_cap", 9],
+    ["ivy_cap", 10],
+  ] as const)("maps equipped %s to its procedural model", (slug, style) => {
+    expect(resolveEquippedHeadwear([{ slot: "head", item: { slug } }])).toBe(style);
+  });
 
   it("does not invent a cap for unknown inventory headwear", () => {
     expect(resolveEquippedHeadwear([{ slot: "head", item: { slug: "unmodeled_hat" } }])).toBe(0);

@@ -43,9 +43,16 @@ Source: https://kenney.nl/assets/interface-sounds
 Official archive: https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip
 License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
 Verified: 2026-10-18 against the creator page and archive License.txt.
-Included files: click_001, select_002, open_001, confirmation_001, glass_001,
+Included files: click_001, select_002, open_001, confirmation_001,
 confirmation_004, confirmation_003, pluck_001, tick_001 (OGG originals, unchanged).
+The notification chime is no longer Kenney's glass_001; see plinkfx below.
 License copy: sfx/KENNEY-LICENSE.txt. These replace the unavailable legacy Mixkit cue.
 
 City ambience, health/energy recharge, and fallback tones are original synthesized audio.
 Effects are served locally and decoded on demand; no runtime third-party requests.
+
+## plinkfx notify chime
+
+Creator: plinkfx (https://github.com/maximilianfeix/plinkfx), version 0.3.0
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Rendered with `plinkfx render notify`, converted to OGG (sfx/plinkfx-notify.ogg). Checked 2026-12-05.

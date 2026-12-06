@@ -7,7 +7,19 @@ export type ItemDefinition = Database["public"]["Tables"]["inventory_items"]["Ro
 
 export type PlayerInventoryEntry = InventoryRow & { item: ItemDefinition | null };
 
-export type EquipmentSlot = "head" | "top" | "bottom" | "shoes" | "accessory";
+export type EquipmentSlot =
+  | "head"
+  | "hair"
+  | "face"
+  | "ear"
+  | "neck"
+  | "top"
+  | "bottom"
+  | "shoes"
+  | "wrist"
+  | "hand"
+  | "leg"
+  | "accessory";
 
 export type EquippedItem = {
   id: string;

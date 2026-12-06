@@ -12,7 +12,6 @@ describe("phone community app database contract", () => {
     for (const table of [
       "town_events",
       "food_orders",
-      "okada_ride_requests",
       "community_contributions",
       "town_news_posts",
       "player_course_plans",
@@ -25,7 +24,11 @@ describe("phone community app database contract", () => {
 
   it("keeps balance-changing actions inside retry-safe server functions", () => {
     expect(migration).toContain("request_food_delivery");
-    expect(migration).toContain("request_okada_ride");
+    const inride = readFileSync(
+      join(process.cwd(), "supabase/migrations/20261206120000_inride_rides.sql"),
+      "utf8",
+    );
+    expect(inride).toContain("inride_request");
     expect(migration).toContain("contribute_to_community_fund");
     expect(migration).toContain("pg_advisory_xact_lock");
     expect(migration).toContain("economy_request_results");

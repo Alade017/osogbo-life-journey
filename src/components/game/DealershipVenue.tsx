@@ -8,10 +8,20 @@ import type { Appearance } from "@/game/avatar-appearance";
 import { useVenueMovement } from "@/hooks/use-house-movement";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
-import { SHOWROOM_LOAD_RADIUS, clearFailedShowroomAsset } from "@/components/3d/ShowroomAsset";
+import { SHOWROOM_LOAD_RADIUS } from "@/components/3d/showroom-asset-config";
+import { clearFailedShowroomAsset } from "@/components/3d/ShowroomAsset";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { ApexMezzanine } from "@/components/3d/ApexFirstFloor";
+import {
+  createPrimeRideLayout,
+  primeRideForecourt,
+  primeRideGroundObstacles,
+  primeRideSpaces,
+  primeRideUpperFloor,
+  PRIMERIDE_UPPER_Y,
+} from "@/game/primeride-layout";
 import { DealershipExterior, DealershipInterior } from "@/components/3d/DealershipEnvironment";
 import {
   createShowroomLayout,
@@ -45,8 +55,25 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     [raw],
   );
   const models = useMemo(() => getShowroomModels(slug), [slug]);
-  const layout = useMemo(() => createShowroomLayout(models.length), [models.length]);
-  const navigation = useMemo(() => showroomNavigation(layout), [layout]);
+  const primeRide = slug === "car-dealership";
+  const layout = useMemo(
+    () => (primeRide ? createPrimeRideLayout(models.length) : createShowroomLayout(models.length)),
+    [models.length, primeRide],
+  );
+  const spaces = useMemo(() => primeRideSpaces(layout), [layout]);
+  const navigation = useMemo(
+    () => showroomNavigation(layout, primeRide ? primeRideGroundObstacles(layout) : []),
+    [layout, primeRide],
+  );
+  const forecourt = useMemo(() => primeRideForecourt(layout), [layout]);
+  const upperFloor = useMemo(() => primeRideUpperFloor(layout), [layout]);
+  const exteriorRoute = (from: WalkPoint, to: WalkPoint) =>
+    primeRide ? forecourt.route(from, to) : showroomExteriorRoute(from, to, layout);
+  const toUpper = ([x, z]: WalkPoint): [number, number, number] => [
+    x,
+    GROUND_Y + PRIMERIDE_UPPER_Y,
+    z,
+  ];
   const walker = useVenueMovement(slug, toRoom(layout.exteriorSpawn));
   const [inside, setInside] = useState(false);
   const [upstairs, setUpstairs] = useState(false);
@@ -87,6 +114,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     cancel();
     crossing.current = false;
     setTransitioning(false);
+    setClimbing(false);
     setSceneFailed(true);
     setStation(null);
     setInspection(false);
@@ -109,7 +137,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
       return;
     }
     setMessage("Walking…");
-    void walker.walk(path.map(toRoom)).then((arrived) => {
+    void walker.walk(path.map(upstairs ? toUpper : toRoom)).then((arrived) => {
       if (ticket !== request.current) return;
       setMessage(arrived ? "Arrived." : "Walk stopped.");
       if (arrived) after?.();
@@ -119,68 +147,68 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     const [x, , z] = walker.positionRef.current;
     return [x, z];
   }
-  // Staircase in the apex showroom (see ApexStairs): it runs from the ground at stairBottom up to
-  // the mezzanine at stairTop, 4.1 m higher. Both points sit on the left side, clear of the bays.
-  const stairHeight = 4.1;
-  const stairX = -layout.width / 2 + 1;
-  const stairBottom: WalkPoint = [stairX, -2];
-  const stairTop: WalkPoint = [stairX, layout.depth / 2 - 14 + 1.2];
-  /** Moves the avatar along the stairs while its height changes. Resolves false if cancelled. */
-  function animateClimb(
-    from: WalkPoint,
-    to: WalkPoint,
-    heightFrom: number,
-    heightTo: number,
-    ticket: number,
-  ) {
-    const duration = 3200;
-    return new Promise<boolean>((resolve) => {
-      const started = performance.now();
-      const step = (now: number) => {
-        if (ticket !== request.current) {
-          resolve(false);
-          return;
-        }
-        const t = Math.min(1, (now - started) / duration);
-        // The height rides in the walker's y value, so one state update per frame moves the avatar.
-        const rise = heightFrom + (heightTo - heightFrom) * t;
-        walker.place([from[0], GROUND_Y + rise, from[1] + (to[1] - from[1]) * t]);
-        if (t < 1) requestAnimationFrame(step);
-        else resolve(true);
-      };
-      requestAnimationFrame(step);
-    });
-  }
-  /** Walks to the foot of the stairs and climbs (or descends) them, then switches floor. */
   async function climbStairs(up: boolean) {
     if (!inside || !character || sceneFailed || climbing || up === upstairs || crossing.current)
       return;
+    const origin = up ? spaces.groundStairs : spaces.upperStairs;
+    const originPoint = up ? toRoom : toUpper;
+    const route = (up ? navigation : upperFloor).route(current(), origin);
+    if (!route) {
+      setMessage("Choose a clear route to the stairs.");
+      return;
+    }
     const ticket = ++request.current;
     cancel();
     setStation(null);
     setInspection(false);
     setClimbing(true);
+    setMessage(up ? "Walking upstairs…" : "Walking downstairs…");
+    let completed = false;
     try {
-      if (up) {
-        setMessage("Walking to the stairs…");
-        const path = navigation.route(current(), stairBottom);
-        if (!path || !(await walker.walk(path.map(toRoom))) || ticket !== request.current) return;
-        setMessage("Climbing the stairs…");
-        if (!(await animateClimb(stairBottom, stairTop, 0, stairHeight, ticket))) return;
-        setUpstairs(true);
-        setMessage("First floor. Use the stairs to go back down.");
-      } else {
-        setMessage("Going down the stairs…");
-        if (!(await animateClimb(stairTop, stairBottom, stairHeight, 0, ticket))) return;
-        setUpstairs(false);
-        setMessage("Ground floor.");
-      }
+      if (!(await walker.walk(route.map(originPoint))) || ticket !== request.current) return;
+      const lower = [toRoom(spaces.groundStairs), toRoom(spaces.stairFoot)];
+      const upper = [toUpper(spaces.stairHead), toUpper(spaces.upperStairs)];
+      const path = [...lower, ...upper];
+      if (!(await walker.walk(up ? path : path.reverse())) || ticket !== request.current) return;
+      completed = true;
+      setUpstairs(up);
+      setMessage(up ? "First floor" : "Ground floor");
     } finally {
-      if (ticket === request.current) setClimbing(false);
+      if (ticket === request.current) {
+        setClimbing(false);
+        if (!completed) {
+          const canWalk = up ? navigation.canWalk : upperFloor.canWalk;
+          if (!canWalk(current()) || walker.positionRef.current[1] !== originPoint(origin)[1]) {
+            walker.place(originPoint(origin));
+          }
+          setMessage("Walk stopped.");
+        }
+      }
     }
   }
+
+  function visitUpperRoom(id: string) {
+    if (climbing) return;
+    const room = spaces.upperStops.find((stop) => stop.id === id);
+    if (room) walk(upperFloor.route(current(), room.point), () => setMessage(room.detail));
+  }
+
+  function visitGroundPoint(id: string) {
+    if (climbing || crossing.current || upstairs) return;
+    const stop = spaces.groundStops.find((point) => point.id === id);
+    if (stop) walk(navigation.route(current(), stop.point), () => setMessage(stop.detail));
+  }
+
   async function crossDoor(entering: boolean) {
-    if (crossing.current || !character || sceneFailed || entering === inside) return;
+    if (
+      crossing.current ||
+      climbing ||
+      upstairs ||
+      !character ||
+      sceneFailed ||
+      entering === inside
+    )
+      return;
     const ticket = ++request.current;
     crossing.current = true;
     setTransitioning(true);
@@ -191,7 +219,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     let crossed = false;
     try {
       const path = entering
-        ? showroomExteriorRoute(current(), layout.exteriorDoor, layout)
+        ? exteriorRoute(current(), layout.exteriorDoor)
         : navigation.route(current(), layout.entrance);
       if (!path || !(await walker.walk(path.map(toRoom))) || ticket !== request.current) return;
       if (!(await walker.walk([toRoom(layout.threshold)])) || ticket !== request.current) return;
@@ -214,7 +242,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         const settledInside = crossed ? entering : inside;
         const valid = settledInside
           ? navigation.canWalk(position)
-          : !!showroomExteriorRoute(position, layout.exteriorDoor, layout);
+          : !!exteriorRoute(position, layout.exteriorDoor);
         if (!valid) walker.place(toRoom(settledInside ? layout.entrance : layout.exteriorDoor));
         crossing.current = false;
         setTransitioning(false);
@@ -230,12 +258,18 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     if (!sceneFailed) return;
     request.current++;
     cancel();
+    const expectedY = upstairs ? GROUND_Y + PRIMERIDE_UPPER_Y : GROUND_Y;
     if (
+      walker.positionRef.current[1] !== expectedY ||
       !(inside
-        ? navigation.canWalk(current())
-        : !!showroomExteriorRoute(current(), layout.exteriorDoor, layout))
+        ? (upstairs ? upperFloor : navigation).canWalk(current())
+        : !!exteriorRoute(current(), layout.exteriorDoor))
     )
-      walker.place(toRoom(inside ? layout.entrance : layout.exteriorDoor));
+      walker.place(
+        upstairs
+          ? toUpper(spaces.upperStairs)
+          : toRoom(inside ? layout.entrance : layout.exteriorDoor),
+      );
     setStation(null);
     setInspection(false);
     setSceneFailed(false);
@@ -257,7 +291,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   function go(point: WalkPoint) {
     if (crossing.current || climbing) return;
     if (upstairs) {
-      setMessage("Use the stairs to go back down to the ground floor.");
+      walk(upperFloor.route(current(), point));
       return;
     }
     if (
@@ -273,11 +307,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     ) {
       exit();
     } else {
-      walk(
-        inside
-          ? navigation.route(current(), point)
-          : showroomExteriorRoute(current(), point, layout),
-      );
+      walk(inside ? navigation.route(current(), point) : exteriorRoute(current(), point));
     }
   }
   function approach(index: number) {
@@ -311,8 +341,24 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
               fallback={<p>WebGL is unavailable.</p>}
             >
               <WorldCamera
-                width={inspecting ? layout.displayWidth + 1 : style === "apex" ? 26 : 12}
-                depth={inspecting ? layout.displayDepth + 1 : style === "apex" ? 26 : 12}
+                width={
+                  inspecting
+                    ? layout.displayWidth + 1
+                    : primeRide && !inside
+                      ? layout.width + 14
+                      : primeRide
+                        ? 29
+                        : 12
+                }
+                depth={
+                  inspecting
+                    ? layout.displayDepth + 1
+                    : primeRide && !inside
+                      ? layout.depth + 11
+                      : primeRide
+                        ? 27
+                        : 12
+                }
                 stage
                 horizontalOrbit={inspecting}
                 verticalOrbit={inspecting}
@@ -321,20 +367,35 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   inspecting && station !== null
                     ? [layout.bays[station]!.x, 0.9, layout.bays[station]!.z]
                     : upstairs && inside
-                      ? [0, 4.5, layout.depth / 2 - 7]
-                      : [
-                          walker.position[0],
-                          1.2 + Math.max(0, walker.position[1] - GROUND_Y),
-                          walker.position[2],
+                      ? [
+                          walker.position[0] * 0.45,
+                          PRIMERIDE_UPPER_Y + 0.55,
+                          spaces.galleryEdge - 5,
                         ]
+                      : primeRide && !inside
+                        ? [2, 1.6, 3.5]
+                        : [
+                            walker.position[0],
+                            1.2 + Math.max(0, walker.position[1] - GROUND_Y),
+                            walker.position[2],
+                          ]
                 }
-                zoom={inspecting ? 1.65 : upstairs && inside ? 1.6 : style === "apex" ? 1.3 : 1.5}
+                zoom={
+                  inspecting ? 1.65 : upstairs && inside ? 1.22 : primeRide && !inside ? 1 : 1.35
+                }
               />
               <WorldLighting
                 size={Math.max(layout.width, layout.depth) / 2 + 8}
                 contactShadows={false}
               />
-              {inside ? (
+              {inside && upstairs ? (
+                <ApexMezzanine
+                  layout={layout}
+                  onWalk={go}
+                  onRoom={visitUpperRoom}
+                  onStairs={() => void climbStairs(false)}
+                />
+              ) : inside ? (
                 <DealershipInterior
                   loadRadius={loadRadius}
                   layout={layout}
@@ -345,7 +406,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   onWalk={go}
                   onSelect={approach}
                   onExit={exit}
-                  onInfo={setMessage}
+                  onPoint={visitGroundPoint}
                   onStairs={() => void climbStairs(!upstairs)}
                   onAssetReady={assetReady}
                   onAssetError={assetError}
@@ -353,13 +414,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                   attempts={attempts}
                 />
               ) : (
-                <DealershipExterior
-                  layout={layout}
-                  style={style}
-                  onEnter={enter}
-                  onWalk={go}
-                  onInfo={setMessage}
-                />
+                <DealershipExterior layout={layout} style={style} onEnter={enter} onWalk={go} />
               )}
               {character && (
                 <group position={[walker.position[0], walker.position[1], walker.position[2]]}>
@@ -391,22 +446,35 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
         )}
         <button
           type="button"
-          disabled={!character || sceneFailed || transitioning}
+          disabled={!character || sceneFailed || transitioning || climbing || upstairs}
           onClick={inside ? exit : enter}
           className="rounded-full border border-edge px-3 py-1.5 text-sm"
         >
           {inside ? "Walk to exit" : "Walk to entrance"}
         </button>
-        {inside && style === "apex" && (
+        {inside && primeRide && (
           <button
             type="button"
-            disabled={climbing}
+            disabled={!character || sceneFailed || climbing || transitioning}
             onClick={() => void climbStairs(!upstairs)}
             className="rounded-full border border-edge px-3 py-1.5 text-sm"
           >
             {upstairs ? "Ground floor" : "First floor"}
           </button>
         )}
+        {inside &&
+          primeRide &&
+          (upstairs ? spaces.upperStops : spaces.groundStops).map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              disabled={!character || transitioning || climbing || sceneFailed}
+              className="rounded-full border border-edge px-3 py-1.5 text-sm"
+              onClick={() => (upstairs ? visitUpperRoom(id) : visitGroundPoint(id))}
+            >
+              {label}
+            </button>
+          ))}
         {inside && station !== null && !walker.walking && !sceneFailed && (
           <div className="flex flex-wrap items-center gap-2" aria-label="Vehicle interactions">
             <span className="text-sm font-medium capitalize">{models[station]?.label}</span>

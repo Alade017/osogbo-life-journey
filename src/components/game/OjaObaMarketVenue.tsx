@@ -1,3 +1,5 @@
+import { CivicWorksSign } from "@/components/3d/CivicWorksSign";
+import { useCivicProject } from "@/hooks/use-civic-project";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
@@ -31,6 +33,7 @@ const vendors = ["Alhaja Sade", "Baba Tayo", "Iya Bisi", "Aunty Morenike"];
 
 export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefined }) {
   const { data: character } = useQuery(q.character());
+  const civicProject = useCivicProject(character?.id, "oja-oba");
   const { data: equipment } = useQuery(q.equipment());
   const savedAppearance = character?.appearance;
   const appearance = useMemo(
@@ -61,6 +64,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   const catalogTrigger = useRef<HTMLElement | null>(null);
   const primaryAction = useRef<HTMLButtonElement>(null);
   const markFailed = useCallback(() => {
+    request.current++;
     setFailed(true);
     cancel();
   }, [cancel]);
@@ -74,13 +78,14 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
 
   const walkTo = useCallback(
     async (destination: WalkPoint, sector?: OjaObaSector) => {
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const route = findOjaObaRoute([x, z], destination);
       if (!route) {
         setStatus("Choose an open aisle.");
         return;
       }
-      const ticket = ++request.current;
       setOverview(false);
       setStatus(sector ? `Walking to ${ojaObaSectors[sector].label.toLowerCase()}…` : "");
       if ((await walk(route.map(worldPoint))) && request.current === ticket && sector) {
@@ -88,7 +93,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
         setCatalog(sector);
       }
     },
-    [positionRef, walk],
+    [positionRef, walk, cancel],
   );
 
   const walkOnFloor = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -101,7 +106,11 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
   function openSector(sector: OjaObaSector) {
     catalogTrigger.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (failed) setCatalog(sector);
+    if (failed) {
+      request.current++;
+      cancel();
+      setCatalog(sector);
+    }
     else void walkTo(ojaObaSectors[sector].approach, sector);
   }
 
@@ -122,6 +131,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             ? `${presence.visitors.length} other ${presence.visitors.length === 1 ? "player" : "players"} here`
             : "Live visitors unavailable"}
         </span>
+        {civicProject && <p className="text-xs">{civicProject.notice}</p>}
       </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
@@ -137,6 +147,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             <OjaObaCamera player={position} overview={overview} />
             <OjaObaMarketScene onWalk={walkOnFloor} onStall={visitStall} />
             <OjaObaShoppers />
+            {civicProject && <CivicWorksSign at={[3.9, 0, 22.8]} text="MARKET CLEAN-UP" />}
             {sectorKeys.map((sector, index) => {
               const [x, z] = ojaObaSectors[sector].approach;
               return (
@@ -194,6 +205,15 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
           <Button
             type="button"
             size="sm"
+            variant="outline"
+            disabled={failed}
+            onClick={() => void walkTo(OJA_OBA_MARKET.spawn)}
+          >
+            Return to entrance
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             variant="ghost"
             className="rounded-full"
             disabled={failed}
@@ -207,7 +227,11 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
       <Dialog
         open={catalog !== null}
         onOpenChange={(open) => {
-          if (!open) setCatalog(null);
+          if (!open) {
+            request.current++;
+            cancel();
+            setCatalog(null);
+          }
         }}
       >
         <DialogContent

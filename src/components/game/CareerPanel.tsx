@@ -1,9 +1,17 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCareerDeadline } from "@/hooks/use-career-deadline";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BriefcaseBusiness, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { q, rpc, formatNaira, useGameAction } from "@/lib/game";
 import {
   canUseWorkplaceEntrance,
@@ -41,6 +49,8 @@ export function CareerPanel({
   workplaceArrival?: WorkplaceArrival | undefined;
   onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
+  const [selectedCareerJobId, setSelectedCareerJobId] = useState<string | null>(null);
+  const [applicationComplete, setApplicationComplete] = useState(false);
   const { data: character } = useQuery(q.character());
   const { data: jobs } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
@@ -68,7 +78,10 @@ export function CareerPanel({
       : 0;
   const now = useCareerDeadline(mode === "opportunities" ? 0 : deadline);
   const apply = useGameAction(rpc.selectJob, {
-    onSuccess: () => toast.success("Career application accepted"),
+    onSuccess: () => {
+      setApplicationComplete(true);
+      toast.success("Career application accepted");
+    },
   });
   const start = useGameAction(startCareerShift, {
     onSuccess: () => toast.success("Shift started"),
@@ -103,6 +116,14 @@ export function CareerPanel({
   const careerJobs = useMemo(
     () => (jobs ?? []).filter((job) => isCareerJob(job.slug) && job.is_available),
     [jobs],
+  );
+  const selectedCareerJob = careerJobs.find((job) => job.id === selectedCareerJobId);
+  const selectedCareerPath = selectedCareerJob ? careerPathForJob(selectedCareerJob.slug) : null;
+  const selectedCareerRank = selectedCareerPath
+    ? catalog.data?.ranks.find((rank) => rank.path_slug === selectedCareerPath && rank.level === 1)
+    : undefined;
+  const selectedCareerLocation = locations?.find(
+    (location) => location.id === selectedCareerJob?.location_id,
   );
   const resolvedWorkplace = locations?.find(
     (location) => location.id === (timedShift?.location_id ?? timedJob?.location_id),
@@ -201,39 +222,22 @@ export function CareerPanel({
 
   return (
     <section
-      className="game-panel mb-5 space-y-4 p-4"
+      className="game-panel career-panel-shell mb-5 space-y-4 p-4"
       aria-label={mode === "current" ? "Current career" : "Career paths"}
     >
-      <div>
-        <p className="jobs-eyebrow">BUILD YOUR FUTURE</p>
-        <h2 id="career-title" className="font-display text-xl font-bold">
-          {mode === "current" ? "Your career progression" : "Career paths"}
+      {mode !== "current" && (
+        <h2 id="career-title" className="font-display text-lg font-bold">
+          Career paths
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Apply at a workplace, complete three steps per shift, then claim your pay.
-        </p>
-      </div>
-
-      {mode === "current" && !activeCareer && (
-        <p className="text-sm text-muted-foreground">
-          Choose a career path in Opportunities to start working toward promotions.
-        </p>
       )}
       {mode !== "opportunities" && activeCareer && currentEmployment && rank && (
         <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                Your career · Level {rank.level}/3
+                Progress · Level {rank.level}/3
               </p>
-              <h3 className="font-display text-lg font-bold">{rank.title}</h3>
-              <p className="text-sm">
-                {activeCareer.name} · {formatNaira(rank.salary)} per completed shift
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {currentEmployment.times_performed} completed shifts · {skillLevel}{" "}
-                {activeCareer.skill_reward_slug.replaceAll("_", " ")} skill
-              </p>
+              <h3 className="font-display text-lg font-bold">Promotion progress</h3>
             </div>
             <Button
               variant="plain"
@@ -444,7 +448,7 @@ export function CareerPanel({
             return (
               <article
                 key={job.id}
-                className="min-w-0 space-y-2 rounded-xl border border-border bg-card p-3"
+                className="career-path-card min-w-0 space-y-2 rounded-xl border border-border bg-card p-3"
               >
                 <p className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
                   <MapPin size={13} /> {location?.name ?? "Workplace"}
@@ -452,25 +456,25 @@ export function CareerPanel({
                 <h3 className="flex items-center gap-2 font-display font-bold">
                   <BriefcaseBusiness size={17} /> {path?.name ?? job.name}
                 </h3>
-                <p className="text-sm text-muted-foreground">
-                  {path?.description ?? job.description}
-                </p>
                 <p className="text-sm">
                   <strong>{entry?.title}</strong> · {formatNaira(entry?.salary)}/shift · 3 ranks
                 </p>
                 {activeCareer?.id === job.id ? (
                   <p className="text-sm font-bold">Your current workplace</p>
                 ) : status === "away" && location ? (
-                  <Button asChild variant="plain" className="w-full">
+                  <Button asChild variant="plain" className="career-action-button w-full">
                     <a href={workplaceMapHref(location.slug)}>Plan travel to apply</a>
                   </Button>
                 ) : (
                   <Button
-                    className="w-full"
+                    className="career-action-button w-full"
                     disabled={
                       !here || pending || alreadyEmployed || character.level < job.required_level
                     }
-                    onClick={() => apply.mutate(job.id)}
+                    onClick={() => {
+                      setApplicationComplete(false);
+                      setSelectedCareerJobId(job.id);
+                    }}
                   >
                     {!here
                       ? workplaceStatusMessage(status)
@@ -488,6 +492,93 @@ export function CareerPanel({
           })}
         </div>
       )}
+      <Dialog
+        open={!!selectedCareerJob}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCareerJobId(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Review your career application</DialogTitle>
+            <DialogDescription>
+              Check the starting role and workplace before applying. Your eligibility and employment
+              will still be validated by the game server.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedCareerJob && (
+            <div className="career-application-review">
+              {applicationComplete ? (
+                <div className="career-application-success" role="status">
+                  <span aria-hidden="true">✓</span>
+                  <strong>Application successful</strong>
+                  <p>You are now on the {selectedCareerPath ?? "selected"} career path.</p>
+                  <p>
+                    {selectedCareerJob.name} ·{" "}
+                    {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per shift
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <span className="career-application-step">STEP 2 OF 3 · REVIEW</span>
+                  <h3>{selectedCareerJob.name}</h3>
+                  <p>
+                    {selectedCareerLocation?.name ?? "Workplace"} ·{" "}
+                    {selectedCareerPath ?? "Career path"}
+                  </p>
+                  <dl>
+                    <div>
+                      <dt>Starting rank</dt>
+                      <dd>{selectedCareerRank?.title ?? "Level 1"}</dd>
+                    </div>
+                    <div>
+                      <dt>Starting pay</dt>
+                      <dd>
+                        {formatNaira(selectedCareerRank?.salary ?? selectedCareerJob.salary)} per
+                        shift
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Progression</dt>
+                      <dd>3 career ranks</dd>
+                    </div>
+                    <div>
+                      <dt>Work schedule</dt>
+                      <dd>
+                        {selectedCareerJob.shift_start_hour}:00–{selectedCareerJob.shift_end_hour}
+                        :00
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="career-application-note">
+                    Applying changes your active career. Existing work and payment history remains
+                    recorded.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {applicationComplete ? (
+              <Button onClick={() => setSelectedCareerJobId(null)}>Done</Button>
+            ) : (
+              <>
+                <Button variant="plain" onClick={() => setSelectedCareerJobId(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  disabled={!selectedCareerJob || apply.isPending}
+                  onClick={() => {
+                    if (selectedCareerJob) apply.mutate(selectedCareerJob.id);
+                  }}
+                >
+                  {apply.isPending ? "Submitting…" : "Confirm & apply"}
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {mode === "all" && (
         <section className="text-sm">
           <h3 className="font-semibold">Shift history</h3>

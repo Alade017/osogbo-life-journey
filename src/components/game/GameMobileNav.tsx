@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Briefcase, House, Map } from "lucide-react";
+import { Compass, House, Map } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function GameMobileNav({
@@ -41,16 +41,14 @@ export function GameMobileNav({
         <span>Map</span>
       </Link>
       <Link
-        to="/jobs"
-        title="Career"
-        aria-label="Career Life"
-        data-core-action="true"
+        to="/activities"
+        title="Activities"
         activeProps={{ className: "gbb-active" }}
         className="gbb-link"
-        search={{}}
+        onClick={onNavigate}
       >
-        <Briefcase className="h-4.75 w-4.75" />
-        <span>Career</span>
+        <Compass className="h-4.75 w-4.75" />
+        <span>Activities</span>
       </Link>
       {children}
     </nav>

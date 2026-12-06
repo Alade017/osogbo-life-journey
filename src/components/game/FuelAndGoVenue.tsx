@@ -60,7 +60,11 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -76,14 +80,15 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   );
 
   async function walkTo(destination: WalkPoint, label: string | undefined, onArrival?: () => void) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed || catalogOpen) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = fuelRoute([x, z], destination, inside);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     const arrived = await walker.walk(route.map(worldPoint));
@@ -94,7 +99,9 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed || catalogOpen) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? FUEL_AND_GO.shop : FUEL_AND_GO.porch;
     const route = fuelRoute([x, z], approach, inside);
@@ -103,7 +110,6 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setEstablishing(false);
     setStatus("");
@@ -193,6 +199,12 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
           >
             {inside ? "Return to forecourt" : "Enter mini-mart"}
           </Button>
+          {!inside && (
+          <Button size="sm" variant="outline" className="rounded-full" disabled={crossing || failed}
+            onClick={() => void walkTo(FUEL_AND_GO.spawn, "At the entrance")}>
+            Return to entrance
+          </Button>
+        )}
           {inside && (
             <Button
               size="sm"
@@ -238,7 +250,13 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
         </nav>
         <span role="status">{status}</span>
       </div>
-      <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
+      <Dialog open={catalogOpen} onOpenChange={(open) => {
+        if (!open) {
+          ++request.current;
+          walker.cancel();
+        }
+        setCatalogOpen(open);
+      }}>
         <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Fuel &amp; Go Mini-mart</DialogTitle>

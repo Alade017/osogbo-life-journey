@@ -39,14 +39,26 @@ import { venueSceneLoaders } from "./venue-scene-loaders";
 const CivicServiceScene = lazy(venueSceneLoaders.civic);
 const BankInteriorScene = lazy(venueSceneLoaders.bank);
 const TransitParkScene = lazy(venueSceneLoaders.transport);
+const ArtCraftGalleryVenue = lazy(venueSceneLoaders.artCraftGallery);
+const UniosunCampusVenue = lazy(venueSceneLoaders.uniosunCampus);
+const OkeBaaleHqVenue = lazy(venueSceneLoaders.civicHq);
+const ElectronicsWorldVenue = lazy(venueSceneLoaders.electronicsWorld);
 const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
+const FireRescueHqVenue = lazy(venueSceneLoaders.fireRescueHq);
+const OsunHighCourtVenue = lazy(venueSceneLoaders.osunHighCourt);
+const HardwareDepotVenue = lazy(venueSceneLoaders.hardwareDepot);
+const ElectronicsDepotVenue = lazy(venueSceneLoaders.electronicsDepot);
+const DrinksDepotVenue = lazy(venueSceneLoaders.drinksDepot);
+const FabricMillVenue = lazy(venueSceneLoaders.fabricMill);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
-const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
+const EleganceTechHubVenue = lazy(venueSceneLoaders.eleganceTechHub);
 const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
+const RiversideFoodCourtVenue = lazy(venueSceneLoaders.riversideFoodCourt);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
+const CommunityEventCentreVenue = lazy(venueSceneLoaders.communityEventCentre);
 const YouthArtsCentreVenue = lazy(venueSceneLoaders.artsCentre);
 const OjaObaMarketVenue = lazy(venueSceneLoaders.ojaObaMarket);
 const FishMarketVenue = lazy(venueSceneLoaders.fishMarket);
@@ -62,7 +74,10 @@ const OldTownLibraryVenue = lazy(venueSceneLoaders.library);
 const CommunityPharmacyVenue = lazy(venueSceneLoaders.pharmacy);
 const VeterinaryClinicVenue = lazy(venueSceneLoaders.veterinaryClinic);
 const SpecialistHospitalVenue = lazy(venueSceneLoaders.specialistHospital);
+const BeautySpaVenue = lazy(venueSceneLoaders.beautySpa);
 const ClinicVenue = lazy(venueSceneLoaders.clinic);
+const AtaojaStationVenue = lazy(venueSceneLoaders.ataojaStation);
+const SalonTailorVenue = lazy(venueSceneLoaders.salonTailor);
 const OsunMallVenue = lazy(venueSceneLoaders.mall);
 const WorshipVenue = lazy(venueSceneLoaders.worship);
 const SchoolCampusVenue = lazy(venueSceneLoaders.campus);
@@ -95,7 +110,7 @@ import {
 } from "@/lib/venue-furniture-lifecycle";
 import { VenueFurnitureStatus } from "./VenueFurnitureStatus";
 import { getVenueSceneIdentity } from "@/lib/venue-scene-identity";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import { venueNavigation } from "@/game/venue-navigation";
 import { marketNavigation } from "@/game/market-navigation";
 import { createEmbeddedBankNavigation } from "@/game/embedded-bank-navigation";
@@ -211,6 +226,7 @@ function BasicLocationVenueScene({
   design,
   onBrowseMarket,
   onBankServices,
+  onExit,
   immersive = false,
 }: {
   slug: string;
@@ -218,6 +234,7 @@ function BasicLocationVenueScene({
   design?: LocationVenueDesign;
   onBrowseMarket?: () => void;
   onBankServices?: () => void;
+  onExit?: () => void;
   immersive?: boolean;
 }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
@@ -299,9 +316,9 @@ function BasicLocationVenueScene({
                         number,
                       ])
                     : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
-    [sceneKind, bankNavigation, environmentNav, venueWidth, venueDepth, venue.fixtures],
+    [sceneKind, bankNavigation, environmentNav, foodNavigation, venueWidth, venueDepth, venue.fixtures],
   );
-  const walker = useHouseMovement(slug, playerSpawn);
+  const walker = useVenueMovement(slug, playerSpawn);
   const navigation = useMemo(
     () =>
       sceneKind === "food" && foodNavigation
@@ -345,6 +362,44 @@ function BasicLocationVenueScene({
   const [movementMessage, setMovementMessage] = useState("Choose a feature to approach it.");
   const movementRequest = useRef(0);
   const [sceneStatus, setSceneStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const cancelVenueMovement = useCallback(() => {
+    ++movementRequest.current;
+    walker.cancel();
+    setArrivedFixture(null);
+    setMovementMessage("Movement stopped.");
+  }, [walker.cancel]);
+
+  useEffect(() => () => {
+    ++movementRequest.current;
+  }, []);
+
+  const handleExit = useCallback(() => {
+    if (!onExit) return;
+    cancelVenueMovement();
+    if (sceneStatus === "loading") {
+      setMovementMessage("The scene is still loading. Try again when it is ready.");
+      return;
+    }
+    if (sceneStatus === "fallback") {
+      onExit();
+      return;
+    }
+    const ticket = movementRequest.current;
+    const [x, , z] = walker.positionRef.current;
+    const path = navigation.route([x, z], [playerSpawn[0], playerSpawn[2]]);
+    if (!path) {
+      setMovementMessage("The entrance route is blocked. Choose a clear point and try again.");
+      return;
+    }
+    setMovementMessage("Walking to the entrance…");
+    void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+      .then((arrived) => {
+        if (ticket !== movementRequest.current) return;
+        if (arrived) onExit();
+        else setMovementMessage("Departure cancelled.");
+      });
+  }, [onExit, cancelVenueMovement, sceneStatus, walker.positionRef, walker.walk, navigation, playerSpawn]);
+
   const [slowLoading, setSlowLoading] = useState(false);
   const [furnitureRegistry, setFurnitureRegistry] = useState<FurnitureRegistry>(() => new Map());
   const [environmentScale, setEnvironmentScale] = useState<[number, number]>([1, 1]);
@@ -942,6 +997,7 @@ function BasicLocationVenueScene({
               </p>
               <a
                 href={transportMapHref(preferredMode)}
+                onClick={cancelVenueMovement}
                 className="inline-flex rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
               >
                 Choose destination
@@ -952,12 +1008,14 @@ function BasicLocationVenueScene({
             <nav aria-label="Workplace links" className="flex flex-wrap gap-2">
               <Link
                 to="/jobs"
+                onClick={cancelVenueMovement}
                 className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
               >
                 Jobs & shifts
               </Link>
               <Link
                 to="/education"
+                onClick={cancelVenueMovement}
                 className="rounded-lg border border-edge bg-card px-4 py-3 text-sm font-semibold"
               >
                 Courses
@@ -967,7 +1025,7 @@ function BasicLocationVenueScene({
           {venue.bankInterior && onBankServices && (
             <button
               type="button"
-              onClick={onBankServices}
+              onClick={() => { cancelVenueMovement(); onBankServices(); }}
               className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               Access bank services
@@ -976,10 +1034,19 @@ function BasicLocationVenueScene({
           {(venue.scene === "market" || venue.retailInterior) && onBrowseMarket && (
             <button
               type="button"
-              onClick={onBrowseMarket}
+              onClick={() => { cancelVenueMovement(); onBrowseMarket(); }}
               className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               {venue.retailInterior ? "Browse shop catalogue" : "Browse market offers"}
+            </button>
+          )}
+          {onExit && (
+            <button
+              type="button"
+              onClick={handleExit}
+              className="rounded-lg border border-edge bg-card px-3 py-2 text-sm font-semibold"
+            >
+              Exit venue
             </button>
           )}
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.8fr)]">
@@ -1034,6 +1101,7 @@ function BasicLocationVenueScene({
                 arrivedFixture === selectedFixture) ? (
                 <a
                   href={selectedAction.href}
+                  onClick={cancelVenueMovement}
                   className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {selectedAction.label}
@@ -1041,6 +1109,7 @@ function BasicLocationVenueScene({
               ) : sceneKind === "transport" ? (
                 <a
                   href={transportMapHref(preferredMode)}
+                onClick={cancelVenueMovement}
                   className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   Choose destination and transport
@@ -1062,6 +1131,7 @@ export function LocationVenueScene(props: {
   slug: string;
   locationName: string;
   immersive?: boolean;
+  localGalleryVisit?: boolean;
   /** The server location id; the Osun Mall room needs it to confirm the visitor is inside. */
   locationId?: string;
   /** A venue design supplied by the caller, such as the neighbourhood Buka interior. */
@@ -1070,8 +1140,10 @@ export function LocationVenueScene(props: {
   shopSlug?: string | null;
   onBrowseMarket?: () => void;
   onBankServices?: () => void;
+  onExit?: () => void;
   onOpenEvents?: () => void;
   onOpenActivities?: () => void;
+  onOpenFoodMenu?: () => void;
 }) {
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
@@ -1085,19 +1157,63 @@ export function LocationVenueScene(props: {
   const specializedFallback = (
     <SpecializedVenueFallback locationName={props.locationName} venue={venue} />
   );
-  if (sceneKind === "workplace" && props.immersive && props.locationId) {
+  if (
+    sceneKind === "drinksDepot" ||
+    sceneKind === "fabricMill" ||
+    sceneKind === "hardwareDepot" ||
+    sceneKind === "electronicsDepot"
+  ) {
+    const DepotVenue = {
+      drinksDepot: DrinksDepotVenue,
+      fabricMill: FabricMillVenue,
+      electronicsDepot: ElectronicsDepotVenue,
+      hardwareDepot: HardwareDepotVenue,
+    }[sceneKind];
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense
-          fallback={
-            <WorldLoadingIndicator title="Entering the Tech Hub" detail="Opening the workplace…" />
-          }
-        >
-          <HarvestTechHubVenue venue={venue} />
+        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+          <DepotVenue venue={venue} immersive={Boolean(props.immersive)} />
         </Suspense>
       </VenueSceneBoundary>
     );
   }
+  if (sceneKind === "eleganceTechHub") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+          <EleganceTechHubVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+  if (sceneKind === "ataojaStation") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Ataoja Police Station" />}>
+          <AtaojaStationVenue
+            venue={venue}
+            immersive={Boolean(props.immersive)}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "salonTailor") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Hair Salon & Tailor" />}>
+          <SalonTailorVenue
+            venue={venue}
+            immersive={Boolean(props.immersive)}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
   if (sceneKind === "mall" && props.locationId) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
@@ -1107,6 +1223,20 @@ export function LocationVenueScene(props: {
           }
         >
           <OsunMallVenue locationId={props.locationId} locationName={props.locationName} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "communityEventCentre") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Community Event Centre" />}>
+          <CommunityEventCentreVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenActivities={props.onOpenActivities}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );
@@ -1208,6 +1338,71 @@ export function LocationVenueScene(props: {
     );
   }
 
+  if (sceneKind === "artCraftGallery" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the gallery"
+              detail="Preparing the sculpture courtyard…"
+            />
+          }
+        >
+          <ArtCraftGalleryVenue localVisit={Boolean(props.localGalleryVisit)} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "uniosunCampus" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the university campus"
+              detail="Preparing the UNIOSUN main gate…"
+            />
+          }
+        >
+          <UniosunCampusVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "civicHq" && props.immersive) {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator
+              title="Opening the civic headquarters"
+              detail="Preparing the forecourt…"
+            />
+          }
+        >
+          <OkeBaaleHqVenue />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "electronicsWorld") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Electronics World" />}>
+          <ElectronicsWorldVenue
+            venue={venue}
+            immersive={Boolean(props.immersive)}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
   if (sceneKind === "pulsePlayPark" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
@@ -1220,6 +1415,51 @@ export function LocationVenueScene(props: {
           }
         >
           <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "fireRescueHq") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening the Fire and Rescue Station" />}>
+          <FireRescueHqVenue
+            locationName={venue.name}
+            venue={venue}
+            immersive={props.immersive ?? false}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "osunHighCourt") {
+    return (
+      <VenueSceneBoundary
+        key={sceneIdentity}
+        fallback={<SpecializedVenueFallback locationName={venue.name} venue={venue} />}
+      >
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Osun High Court" />}>
+          <OsunHighCourtVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenActivities={props.onOpenActivities}
+          />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
+  if (sceneKind === "riversideFoodCourt") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening Riverside Food Court" />}>
+          <RiversideFoodCourtVenue
+            venue={venue}
+            immersive={props.immersive ?? false}
+            onOpenFoodMenu={props.onOpenFoodMenu}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );
@@ -1373,6 +1613,16 @@ export function LocationVenueScene(props: {
       </VenueSceneBoundary>
     );
   }
+  if (sceneKind === "beautySpa") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title="Opening the salon" />}>
+          <BeautySpaVenue venue={venue} immersive={Boolean(props.immersive)} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+
   if (sceneKind === "clinic") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
@@ -1405,7 +1655,7 @@ export function LocationVenueScene(props: {
     );
   }
 
-  if (sceneKind === "campus") {
+  if (sceneKind === "campus" || sceneKind === "uniosunCampus") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense

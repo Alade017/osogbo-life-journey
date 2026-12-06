@@ -22,11 +22,11 @@ const built = new Set(town.grid.buildings.map((building) => building.placeId));
 /** Small venues without an authored building share a handful of instanced meshes. */
 export function AtlasPlaceModels({
   places,
-  point,
+  anchor,
   cell,
 }: {
   places: readonly TownMapPlace[];
-  point: (x: number, z: number) => [number, number, number];
+  anchor: (place: TownMapPlace) => [number, number, number];
   cell: number;
 }) {
   const parts = useMemo(() => {
@@ -40,7 +40,7 @@ export function AtlasPlaceModels({
       crosses: WorldInstance[] = [];
     for (const place of places) {
       if (built.has(place.id) || hasSignatureLandmark(place.id)) continue;
-      const [x, , z] = point(place.grid.x, place.grid.z);
+      const [x, , z] = anchor(place);
       const box = (
         dx: number,
         y: number,
@@ -69,13 +69,13 @@ export function AtlasPlaceModels({
       if (place.category === "worship") towers.push(box(0.25, 0.48, -0.1, 0.11, 0.85, 0.11));
     }
     return { walls, roofs, awnings, glass, pitches, towers, platforms, crosses };
-  }, [places, point, cell]);
+  }, [places, anchor, cell]);
   return (
     <group name="atlas-places">
-      <WorldInstances items={parts.platforms} tone="concrete" />
-      <WorldInstances items={parts.walls} tone="linen" />
-      <WorldInstances items={parts.roofs} tone="indigo" />
-      <WorldInstances items={parts.awnings} tone="rust" />
+      <WorldInstances items={parts.platforms} tone="concrete" color="#b39d72" />
+      <WorldInstances items={parts.walls} tone="linen" color="#dcc39b" />
+      <WorldInstances items={parts.roofs} tone="rust" color="#775548" />
+      <WorldInstances items={parts.awnings} tone="rust" color="#b56646" />
       <WorldInstances items={parts.glass} tone="glass" />
       <WorldInstances items={parts.pitches} tone="cityLawn" color="#548750" />
       <WorldInstances items={parts.towers} tone="linen" />

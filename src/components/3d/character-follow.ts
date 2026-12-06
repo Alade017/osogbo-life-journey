@@ -19,6 +19,13 @@ export function followStep(
   const dy = goal[1] - current[1];
   const dz = goal[2] - current[2];
   const distance = Math.hypot(dx, dy, dz);
+  if (!Number.isFinite(distance) || !Number.isFinite(delta) || delta <= 0 ||
+      !Number.isFinite(speed) || speed < 0 || !Number.isFinite(catchUpRate) || catchUpRate < 0) {
+    output[0] = current[0];
+    output[1] = current[1];
+    output[2] = current[2];
+    return output;
+  }
   if (distance === 0) {
     output[0] = goal[0];
     output[1] = goal[1];
@@ -45,7 +52,8 @@ export function measuredSpeed(
   maxSpeed = 6,
 ): number {
   const distance = Math.hypot(next[0] - previous[0], next[1] - previous[1], next[2] - previous[2]);
-  if (distance === 0) return 0;
+  if (!Number.isFinite(distance) || !Number.isFinite(elapsedSeconds) || elapsedSeconds < 0 ||
+      !Number.isFinite(maxSpeed) || maxSpeed < 0 || distance === 0) return 0;
   return Math.min(maxSpeed, distance / Math.max(elapsedSeconds, 0.02));
 }
 

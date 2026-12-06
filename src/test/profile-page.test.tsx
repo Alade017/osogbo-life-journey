@@ -9,8 +9,8 @@ vi.mock("@/components/3d/CharacterPreview", () => ({
   CharacterPreview: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
 }));
 
-vi.mock("@/components/game/CharacterWardrobePanel", () => ({
-  CharacterWardrobePanel: () => <div aria-label="Character wardrobe" role="region" />,
+vi.mock("@/components/game/CharacterViewPanel", () => ({
+  CharacterViewPanel: () => <div aria-label="Character wardrobe" role="region" />,
 }));
 
 const character = {

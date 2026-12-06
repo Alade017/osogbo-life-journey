@@ -7,6 +7,7 @@ import {
 const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: mock }));
 const empty = {
+  myLocationSlug: null,
   businesses: [],
   companies: [],
   products: [],
@@ -26,7 +27,7 @@ describe("business service validation", () => {
       myInvestments: [
         {
           id: "investment",
-          product: "Susu",
+          product: "7-day Fixed Vault",
           principal: 10000,
           yieldBps: 200,
           maturesAt: "2026-10-19T09:00:00+00:00",
@@ -52,6 +53,20 @@ describe("business service validation", () => {
       p_request_id: "same-request",
     });
   });
+  it("sends a visit as a server-checked, retry-safe purchase", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({
+      kind: "visit",
+      id: "company-1",
+      serviceId: "food-basket",
+      requestId: "visit-request",
+    });
+    expect(mock.rpc).toHaveBeenCalledWith("visit_player_company", {
+      p_company_id: "company-1",
+      p_service_id: "food-basket",
+      p_request_id: "visit-request",
+    });
+  });
   it("rejects server errors and unconfirmed outcomes", async () => {
     mock.rpc.mockResolvedValueOnce({ data: null, error: { message: "Insufficient cash" } });
     await expect(executeBusinessCommand({ kind: "claimFixed", id: "a" })).rejects.toThrow(
@@ -61,5 +76,35 @@ describe("business service validation", () => {
     await expect(executeBusinessCommand({ kind: "claimFixed", id: "a" })).rejects.toThrow(
       /did not confirm/,
     );
+  });
+  it("maps restock and auto-restock to their database functions", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({
+      kind: "restock",
+      id: "c1",
+      serviceId: "provisions",
+      units: 10,
+      requestId: "r1",
+    });
+    expect(mock.rpc).toHaveBeenLastCalledWith("restock_player_company", {
+      p_company_id: "c1",
+      p_service_id: "provisions",
+      p_units: 10,
+      p_request_id: "r1",
+    });
+    await executeBusinessCommand({ kind: "autoRestock", id: "c1", enabled: true });
+    expect(mock.rpc).toHaveBeenLastCalledWith("set_company_auto_restock", {
+      p_company_id: "c1",
+      p_enabled: true,
+    });
+  });
+
+  it("withdraws takings with a request ID so a retry never pays twice", async () => {
+    mock.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await executeBusinessCommand({ kind: "withdraw", id: "c1", requestId: "w1" });
+    expect(mock.rpc).toHaveBeenLastCalledWith("withdraw_company_takings", {
+      p_company_id: "c1",
+      p_request_id: "w1",
+    });
   });
 });

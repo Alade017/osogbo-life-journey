@@ -60,7 +60,11 @@ export function LanternClubVenue({
   const request = useRef(0);
   const locked = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+    setDancing(false);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -79,14 +83,15 @@ export function LanternClubVenue({
     return clubRoute([x, z], point, area)?.map((step) => clubPoint(step, area));
   }
   async function walkTo(point: WalkPoint, label?: string, dance = false) {
-    if (locked.current) return;
+    if (locked.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
+    setDancing(false);
     const route = routeTo(point);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
-    setDancing(false);
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && ticket === request.current) {
@@ -95,7 +100,7 @@ export function LanternClubVenue({
     }
   }
   function toggleDance() {
-    if (area !== "club" || locked.current) return;
+    if (area !== "club" || locked.current || failed) return;
     if (dancing) {
       setDancing(false);
       setStatus("");
@@ -103,7 +108,7 @@ export function LanternClubVenue({
   }
   async function change(kind: "door" | "stairs") {
     const door = kind === "door";
-    if (locked.current || (door ? area === "mezzanine" : area === "forecourt")) return;
+    if (locked.current || failed || (door ? area === "mezzanine" : area === "forecourt")) return;
     const outside = area === "forecourt";
     const upstairs = area === "mezzanine";
     const approach = door
@@ -113,6 +118,7 @@ export function LanternClubVenue({
       : upstairs
         ? CLUB.stairTop
         : CLUB.stairFoot;
+    walker.cancel();
     const route = routeTo(approach);
     if (!route) {
       setStatus("The passage is blocked.");
@@ -196,6 +202,12 @@ export function LanternClubVenue({
       <div data-venue-controls>
         {failed && <p role="alert">The 3D club scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          {area === "forecourt" && (
+            <Button size="sm" variant="outline" className="rounded-full" disabled={busy || failed}
+              onClick={() => void walkTo(CLUB.spawn, "At the entrance")}>
+              Return to entrance
+            </Button>
+          )}
           {area !== "mezzanine" && (
             <Button
               size="sm"
@@ -231,7 +243,12 @@ export function LanternClubVenue({
           )}
           {area !== "forecourt" && hasPartyPage && (
             <Button asChild size="sm" variant="ghost" className="rounded-full">
-              <Link to="/party" search={{ tab: "events" }}>
+              <Link to="/party" search={{ tab: "events" }} onClick={(event) => {
+                if (locked.current) { event.preventDefault(); return; }
+                ++request.current;
+                walker.cancel();
+                setDancing(false);
+              }}>
                 Club activities
               </Link>
             </Button>

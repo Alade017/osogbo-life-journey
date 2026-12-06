@@ -516,7 +516,7 @@
       "name": "Oke-Baale",
       "theme": "residential",
       "traffic": "medium",
-      "description": "Residential compounds, public services and the Osogbo School of Art.",
+      "description": "Residential compounds and public services.",
       "shape": [
         [
           0,
@@ -548,7 +548,7 @@
     "rows": [
       "ggggrrrgggrrrgggggrrrrrrrgggggrgrggggggg",
       "ggggrgggggrggggggggggggrrgggggrgrggggggg",
-      "ggggrgggggrggggggggggggrrgggggrgrggggggg",
+      "ggggrgggggrggggggggggggrrggggrrgrggggggg",
       "ggggrgggggrggggggggggggrrgggggrgrggggggg",
       "rrrrrrrrrrrrrrrrrggggggrrgggggrrrggggggg",
       "ggggggrgggggrgggrrrggggrrgggggrrrggggggg",
@@ -620,12 +620,6 @@
       ]
     ],
     "buildings": [
-      {
-        "placeId": "town-market",
-        "x": 2,
-        "z": 2,
-        "buildingType": "market"
-      },
       {
         "placeId": "civic-court",
         "x": 5,
@@ -808,94 +802,8 @@
   },
   "landmarks": [
     {
-      "id": "town-market",
-      "label": "Town market",
-      "category": "market",
-      "districtId": "oja-oba",
-      "locationSlug": "town-market",
-      "x": 185,
-      "y": 145,
-      "verify": false,
-      "grid": {
-        "x": 2,
-        "z": 2
-      },
-      "buildingType": "market",
-      "actions": [
-        {
-          "id": "browse-market",
-          "label": "Browse market stalls",
-          "description": "Explore fictional stalls and community vendors.",
-          "time_cost_minutes": 12,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 2,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 6,
-            "end": 21
-          },
-          "cooldown_game_minutes": 60,
-          "verify": false
-        },
-        {
-          "id": "ask-market-work",
-          "label": "Ask about market work",
-          "description": "Learn about fictional market jobs.",
-          "time_cost_minutes": 8,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 18
-          },
-          "verify": false
-        },
-        {
-          "id": "meet-market-visitors",
-          "label": "Meet other visitors",
-          "description": "Spend time with people around the market.",
-          "time_cost_minutes": 15,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 3,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 6,
-            "end": 21
-          },
-          "verify": false
-        },
-        {
-          "id": "help-market-cleanup",
-          "label": "Help tidy a shared aisle",
-          "description": "Take part in a small community activity.",
-          "time_cost_minutes": 20,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 2,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 7,
-            "end": 18
-          },
-          "verify": false
-        }
-      ]
-    },
-    {
       "id": "civic-court",
-      "label": "Civic court",
+      "label": "Osun High Court",
       "category": "services",
       "districtId": "abere-ring-road",
       "locationSlug": "civic-court",
@@ -1504,42 +1412,7 @@
         "z": 5
       },
       "buildingType": "market",
-      "actions": [
-        {
-          "id": "mall-bulk-shopping",
-          "label": "Shop bulk offers",
-          "description": "Buy larger packs at server-set wholesale prices.",
-          "time_cost_minutes": 20,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 8,
-            "end": 21
-          },
-          "verify": true
-        },
-        {
-          "id": "mall-career-board",
-          "label": "Check supermarket careers",
-          "description": "Browse stock, retail and customer service career opportunities.",
-          "time_cost_minutes": 8,
-          "money_minor": {
-            "min": 0,
-            "max": 0
-          },
-          "mood_effect": 1,
-          "requirement": "Travel here first",
-          "open_hours": {
-            "start": 8,
-            "end": 20
-          },
-          "verify": true
-        }
-      ]
+      "actions": []
     },
     {
       "id": "sports-ground",
@@ -1663,7 +1536,7 @@
     },
     {
       "id": "harvest-tech-hub",
-      "label": "Harvest Tech Hub",
+      "label": "Elegance Tech Hub",
       "category": "services",
       "districtId": "riverside",
       "locationSlug": "harvest-tech-hub",
@@ -1679,7 +1552,7 @@
         {
           "id": "harvest-tech-hub-visit",
           "label": "Look around",
-          "description": "Spend time at Harvest Tech Hub.",
+          "description": "Spend time at Elegance Tech Hub.",
           "time_cost_minutes": 10,
           "money_minor": {
             "min": 0,
@@ -1946,7 +1819,7 @@
       "label": "Oja-Oba Mosque",
       "category": "worship",
       "districtId": "oja-oba",
-      "locationSlug": "oja-oba",
+      "locationSlug": "osogbo-central-mosque",
       "x": 2975,
       "y": 145,
       "verify": false,
@@ -2116,23 +1989,6 @@
       "availabilityReason": "Map landmark linked to an existing game destination."
     },
     {
-      "id": "osogbo-school-of-art",
-      "label": "Osogbo School of Art",
-      "category": "school",
-      "districtId": "oke-baale",
-      "locationSlug": "student-district",
-      "x": 521,
-      "y": 1645,
-      "verify": false,
-      "grid": {
-        "x": 5,
-        "z": 22
-      },
-      "actions": [],
-      "mapObjectType": "landmark",
-      "availabilityReason": "Map landmark linked to an existing game destination."
-    },
-    {
       "id": "osogbo-township-stadium",
       "label": "Osogbo Township Stadium",
       "category": "sport",
@@ -2199,38 +2055,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "shrine-garden-park",
-      "label": "Shrine Garden Park",
-      "category": "services",
-      "districtId": "riverside",
-      "locationSlug": "shrine-garden-park",
-      "x": 1733,
-      "y": 72,
-      "verify": false,
-      "grid": {
-        "x": 17,
-        "z": 1
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
-      "id": "osun-festival-grounds",
-      "label": "Osun Festival Grounds",
-      "category": "sport",
-      "districtId": "riverside",
-      "locationSlug": "osun-festival-grounds",
-      "x": 1948,
-      "y": 72,
-      "verify": false,
-      "grid": {
-        "x": 19,
-        "z": 1
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
       "id": "central-church",
       "label": "Community Event Centre",
       "category": "services",
@@ -2279,22 +2103,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "okada-stand",
-      "label": "Okada Stand",
-      "category": "transport",
-      "districtId": "isale-aro",
-      "locationSlug": "okada-stand",
-      "x": 660,
-      "y": 806,
-      "verify": false,
-      "grid": {
-        "x": 7,
-        "z": 11
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
       "id": "post-office-cafe",
       "label": "Electronics World",
       "category": "services",
@@ -2305,22 +2113,6 @@
       "verify": false,
       "grid": {
         "x": 2,
-        "z": 14
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
-      "id": "central-mosque",
-      "label": "Islamic Learning Centre",
-      "category": "services",
-      "districtId": "oja-oba",
-      "locationSlug": "central-mosque",
-      "x": 660,
-      "y": 1027,
-      "verify": false,
-      "grid": {
-        "x": 7,
         "z": 14
       },
       "actions": [],
@@ -2514,7 +2306,7 @@
     },
     {
       "id": "olaiya-barber",
-      "label": "Dele Cutz Barber Salon",
+      "label": "Beauty Salon & Spa",
       "category": "services",
       "districtId": "olaiya",
       "locationSlug": null,
@@ -2527,7 +2319,7 @@
       },
       "actions": [],
       "mapObjectType": "landmark",
-      "availabilityReason": "Olaiya place in the town map."
+      "availabilityReason": "Walk-in salon and spa in Olaiya Junction."
     },
     {
       "id": "olaiya-pos",

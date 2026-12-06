@@ -49,7 +49,7 @@ function resolveLocationStyle(location: Location) {
     `${location.slug} ${location.name} ${location.type} ${location.district_type} ${override}`.toLowerCase();
   if (/oja|market|stall|bazaar/.test(label)) return "market";
   if (/keke|tricycle/.test(label)) return "keke-park";
-  if (/okada|motorcycle|bike/.test(label)) return "bike-park";
+  if (/inride|okada|motorcycle|bike/.test(label)) return "bike-park";
   if (/transport-compound|multi.?park/.test(override) || location.slug === "old-garage")
     return "transport-compound";
   if (/transport|motor.?park|terminal|garage|danfo/.test(label)) return "danfo-park";

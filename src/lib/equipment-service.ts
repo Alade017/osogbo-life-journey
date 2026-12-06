@@ -4,9 +4,16 @@ import type { PlayerInventoryEntry } from "@/lib/player-state";
 
 export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
   "head",
+  "hair",
+  "face",
+  "ear",
+  "neck",
   "top",
   "bottom",
   "shoes",
+  "wrist",
+  "hand",
+  "leg",
   "accessory",
 ];
 

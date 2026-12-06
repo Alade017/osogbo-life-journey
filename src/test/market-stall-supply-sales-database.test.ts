@@ -53,6 +53,7 @@ beforeAll(async () => {
     "supabase/migrations/20261129175251_stall_sales_salesmen_takings.sql",
     "supabase/migrations/20261129190543_stall_categories_six_short_labels.sql",
     "supabase/migrations/20261129192833_stall_depot_map_locations.sql",
+    "supabase/migrations/20261204150000_bulk_depot_and_stall_scope.sql",
   ])
     await db.exec(readFileSync(file, "utf8"));
 
@@ -92,8 +93,8 @@ afterAll(async () => {
   await db?.close();
 });
 
-describe("stall supply: individual and bulk buying", () => {
-  it("refuses individual buying away from the supplier", async () => {
+describe("stall supply: bulk buying only", () => {
+  it("refuses individual buying, even at the supplier", async () => {
     const supplier = await scalar<string>(
       "select id from public.stall_suppliers where slug='oja-oba-electronics-depot'",
     );
@@ -104,7 +105,7 @@ describe("stall supply: individual and bulk buying", () => {
           supplier,
           phone,
         ]),
-      "TRAVEL_TO_SUPPLIER_FIRST",
+      "BULK_ONLY",
     );
   });
 
@@ -161,6 +162,20 @@ describe("stall supply: individual and bulk buying", () => {
     expect(after.inTransit).toHaveLength(0);
   });
 
+  it("only lets a stall list goods for its category or goods ordered from a depot", async () => {
+    const phone = await scalar<string>("select id from public.inventory_items where slug='phone'");
+    expect(
+      await scalar<boolean>("public._stall_item_in_scope(gen_random_uuid(), 'phones', $1)", [
+        phone,
+      ]),
+    ).toBe(true);
+    expect(
+      await scalar<boolean>("public._stall_item_in_scope(gen_random_uuid(), 'fabrics', $1)", [
+        phone,
+      ]),
+    ).toBe(false);
+  });
+
   it("returns the same receipt for a repeated request id", async () => {
     const supplier = await scalar<string>(
       "select id from public.stall_suppliers where slug='oja-oba-drinks-depot'",
@@ -174,11 +189,11 @@ describe("stall supply: individual and bulk buying", () => {
     );
     const request = "44444444-4444-4444-8444-444444444444";
     const first = await scalar<{ totalMinor: number; duplicate: boolean }>(
-      "public.buy_stall_supply($1,$2,'individual',2,$3)::jsonb",
+      "public.buy_stall_supply($1,$2,'bulk',30,$3)::jsonb",
       [supplier, bottle, request],
     );
     const second = await scalar<{ totalMinor: number; duplicate: boolean }>(
-      "public.buy_stall_supply($1,$2,'individual',2,$3)::jsonb",
+      "public.buy_stall_supply($1,$2,'bulk',30,$3)::jsonb",
       [supplier, bottle, request],
     );
     expect(first.duplicate).toBe(false);
@@ -256,9 +271,18 @@ describe("stall sales, salesmen, takings and hours", () => {
       [stall],
     );
     await db.query(
-      "update public.player_stalls set is_open=true, sales_settled_at=now() where id=$1",
+      "select public.save_player_stall('Test Stall','Household Goods, Plastics & Hardware',true)",
+    );
+    await db.query("update public.player_stalls set sales_settled_at=now() where id=$1", [stall]);
+    const sellerEligible = await scalar<boolean>(
+      `select stall.is_open
+        and public._market_stall_active(stall.character_id, statement_timestamp())
+        and not public._stall_closed_hour(statement_timestamp())
+       from public.player_stalls stall
+       where stall.id=$1`,
       [stall],
     );
+    expect(sellerEligible).toBe(true);
     await db.query(
       "update public.characters set current_location_id=(select id from public.locations where slug='oja-oba-electronics-depot') where user_id=$1",
       [rival],

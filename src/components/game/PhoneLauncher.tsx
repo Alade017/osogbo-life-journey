@@ -20,7 +20,7 @@ import {
   Megaphone,
   Settings2,
   Wrench,
-  Bike,
+  Car,
   Camera,
   BriefcaseBusiness,
   Building2,
@@ -29,11 +29,8 @@ import {
   ChevronLeft,
   GraduationCap,
   HandCoins,
-  Handshake,
   Activity,
   HeartPulse,
-  House,
-  HousePlus,
   MapPinned,
   MessageCircleCheck,
   MessageCircle,
@@ -87,6 +84,8 @@ import {
   reducePhoneNavigation,
 } from "@/components/game/phone-navigation";
 import "./phone.css";
+import "./phone-toast.css";
+import { Toaster } from "@/components/ui/sonner";
 
 // Start downloading the most-used phone app chunks early, so opening them is faster.
 // Skipped when the visitor asked for less data or is on a slow connection.
@@ -112,6 +111,7 @@ const SettingsPage = lazy(() =>
     default: module.SettingsPage,
   })),
 );
+
 const PropertyPage = lazy(() =>
   import("@/routes/_authenticated/_game/property").then((m) => ({ default: m.PropertyPage })),
 );
@@ -151,16 +151,13 @@ const CommunityPhoneApps = lazy(() =>
 const PhoneCommunityServices = lazy(() => import("@/components/game/phone/PhoneCommunityServices"));
 const CityServicesApp = lazy(() => import("@/components/game/phone/CityServicesApp"));
 const CameraApp = lazy(() => import("@/components/game/phone/CameraApp"));
-const NestaApp = lazy(() =>
-  import("@/components/game/phone/NestaApp").then((m) => ({ default: m.NestaApp })),
-);
+const MyEstateApp = lazy(() => import("@/components/game/phone/MyEstateApp"));
 const GigWorkApp = lazy(() =>
   import("@/components/game/phone/GigWorkApp").then((m) => ({ default: m.GigWorkApp })),
 );
 const VitalStatApp = lazy(() =>
   import("@/components/game/phone/VitalStatApp").then((m) => ({ default: m.VitalStatApp })),
 );
-const PropertyExchangeApp = lazy(() => import("@/components/game/phone/PropertyExchangeApp"));
 
 type PhoneAppDefinition = {
   label: string;
@@ -176,7 +173,12 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Businesses", icon: Building2, tone: "phone-app-green" },
   { label: "Calendar", icon: CalendarDays, tone: "phone-app-blue", emphasis: "utility" },
   { label: "Camera", icon: Camera, tone: "phone-app-blue", emphasis: "important" },
-  { label: "Career Life", icon: BriefcaseBusiness, tone: "phone-app-gold", emphasis: "important" },
+  {
+    label: "Jobs and Career",
+    icon: BriefcaseBusiness,
+    tone: "phone-app-gold",
+    emphasis: "important",
+  },
   { label: "City Services", icon: HeartPulse, tone: "phone-app-green", emphasis: "important" },
   { label: "Contribution", icon: HandCoins, tone: "phone-app-gold" },
   { label: "Education", icon: GraduationCap, tone: "phone-app-blue" },
@@ -189,12 +191,10 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Market", icon: Store, tone: "phone-app-coral", emphasis: "important" },
   { label: "Messages", icon: MessageCircleCheck, tone: "phone-app-green", emphasis: "important" },
   { label: "Missions", icon: Target, tone: "phone-app-gold", emphasis: "important" },
-  { label: "Nesta", icon: House, tone: "phone-app-blue", emphasis: "important" },
-  { label: "Okada Rides", icon: Bike, tone: "phone-app-green" },
+  { label: "My Estate", icon: Building2, tone: "phone-app-green", emphasis: "important" },
+  { label: "InRide", icon: Car, tone: "phone-app-green" },
   { label: "Osun Gist", icon: Megaphone, tone: "phone-app-blue" },
   { label: "Party", icon: PartyPopper, tone: "phone-app-coral" },
-  { label: "Property", icon: HousePlus, tone: "phone-app-green" },
-  { label: "Property Exchange", icon: Handshake, tone: "phone-app-gold", emphasis: "important" },
   { label: "Real Estate", icon: KeyRound, tone: "phone-app-green" },
   { label: "Settings", icon: Settings2, tone: "phone-app-muted" },
   { label: "Support", icon: MessageCircle, tone: "phone-app-blue", emphasis: "utility" },
@@ -483,7 +483,15 @@ export function PhoneLauncher({
   const openApp = useCallback(
     (appName: string, search?: string) => {
       playGameSound("ui");
-      const worldPath = appName === "Map" ? undefined : fullPageWorldApp(appName);
+      // A Property link that names a home keeps its focused page; other legacy housing names open My Estate.
+      const focusesProperty = new URLSearchParams(search ?? "").has("property");
+      const canonicalAppName =
+        appName === "Nesta" ||
+        (appName === "Property" && !focusesProperty) ||
+        appName === "Property Exchange"
+          ? "My Estate"
+          : appName;
+      const worldPath = canonicalAppName === "Map" ? undefined : fullPageWorldApp(canonicalAppName);
       if (worldPath === "/house") {
         // The phone's House app enters the house on the server before opening it.
         void enterHomeFromAnywhere(queryClient).then((entered) => {
@@ -497,10 +505,10 @@ export function PhoneLauncher({
       }
       dispatchNavigation({
         type: "open",
-        app: appName,
+        app: canonicalAppName,
         ...(search ? { search } : {}),
       });
-      onNavigationChange?.({ app: appName, ...(search ? { search } : {}) });
+      onNavigationChange?.({ app: canonicalAppName, ...(search ? { search } : {}) });
     },
     [openWorld, queryClient, onNavigationChange],
   );
@@ -608,9 +616,22 @@ export function PhoneLauncher({
       return <PhoneMarketApp />;
     }
 
-    if (appName === "Property") return <PropertyPage />;
+    const propertyId = new URLSearchParams(navigation.search ?? "").get("property") ?? undefined;
+    if (appName === "Property")
+      return (
+        <PropertyPage
+          key={propertyId ?? "all"}
+          {...(propertyId ? { focusedPropertyId: propertyId } : {})}
+        />
+      );
     if (appName === "Real Estate" || appName === "Find homes" || appName === "Housing")
-      return <RealEstatePage />;
+      return (
+        <RealEstatePage
+          key={propertyId ?? "all"}
+          {...(propertyId ? { focusedPropertyId: propertyId } : {})}
+        />
+      );
+    if (appName === "My Estate") return <MyEstateApp onOpenApp={(app) => openApp(app)} />;
 
     if (appName === "Party Life" || appName === "Party") {
       return <PhonePartyApp />;
@@ -621,19 +642,19 @@ export function PhoneLauncher({
     if (appName === "Camera") return <CameraApp />;
     if (appName === "VitalStat") return <VitalStatApp />;
     if (appName === "Gig Work") return <GigWorkApp />;
-    if (appName === "Nesta") return <NestaApp onOpenApp={(app) => openApp(app)} />;
-    if (appName === "Property Exchange") return <PropertyExchangeApp />;
 
     if (appName === "Bank") {
       return <PhoneBankApp />;
     }
 
-    if (appName === "Career Life" || appName === "Jobs")
+    if (appName === "Jobs and Career" || appName === "Career Life" || appName === "Jobs")
       return <CareerLifeApp phone opportunities={<PhoneJobList />} />;
 
     if (appName === "Invest" || appName === "Company" || appName === "Businesses") {
       const mode = appName === "Invest" ? "invest" : "company";
-      const HeroIcon = mode === "invest" ? ChartNoAxesCombined : Building2;
+      // The Businesses app is already named in the app bar, so it opens straight into its tabs.
+      if (mode === "company") return <BusinessInvestmentApp mode="company" />;
+      const HeroIcon = ChartNoAxesCombined;
       return (
         <div className="phone-finance-shell">
           <section className="phone-finance-hero">
@@ -641,12 +662,8 @@ export function PhoneLauncher({
               <HeroIcon aria-hidden="true" />
             </span>
             <div>
-              <h2>{mode === "invest" ? "Invest" : "Businesses"}</h2>
-              <p>
-                {mode === "invest"
-                  ? "Put your simulated savings to work."
-                  : "Own a company and manage what it sells."}
-              </p>
+              <h2>Invest</h2>
+              <p>Put your simulated savings to work.</p>
             </div>
           </section>
           <BusinessInvestmentApp mode={mode} />
@@ -665,7 +682,7 @@ export function PhoneLauncher({
     if (
       appName === "Calendar" ||
       appName === "Food Delivery" ||
-      appName === "Okada Rides" ||
+      appName === "InRide" ||
       appName === "Contribution"
     ) {
       return <PhoneCommunityServices app={appName} />;
@@ -772,6 +789,8 @@ export function PhoneLauncher({
             </span>
           </span>
         </div>
+
+        <Toaster position="top-center" className="toaster group phone-toast-surface" />
 
         {/* Launcher Home Grid: visible when no app is active */}
         <div

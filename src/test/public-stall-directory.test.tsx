@@ -99,7 +99,7 @@ it("shows empty listings and error/retry states", async () => {
   render(wrap());
   expect(await screen.findByRole("alert")).toHaveTextContent("Unavailable");
   fireEvent.click(screen.getByRole("button", { name: "Retry stalls" }));
-  expect(await screen.findByText("No other player stalls are open right now.")).toBeInTheDocument();
+  expect(await screen.findByText("No other player stalls are open right now")).toBeInTheDocument();
 });
 it("retains cached listings offline and disables requests", async () => {
   render(wrap());
@@ -107,7 +107,6 @@ it("retains cached listings offline and disables requests", async () => {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
   act(() => window.dispatchEvent(new Event("offline")));
   expect(screen.getByRole("status")).toHaveTextContent("cached listings");
-  expect(screen.getByRole("button", { name: "Refresh stalls" })).toBeDisabled();
   expect(getPublicStalls).toHaveBeenCalledTimes(1);
 });
 it("does not show another account's cached page while the new query loads", async () => {
@@ -128,13 +127,33 @@ it("does not poll while hidden and refreshes after becoming visible", async () =
   expect(await screen.findByText("Bisi's beads")).toBeInTheDocument();
 });
 
-it("filters the directory by a server-validated category", async () => {
-  render(wrap());
-  await screen.findByText("Bisi's beads");
-  fireEvent.click(screen.getByRole("button", { name: "Fabrics, Fashion & Cultural Attire" }));
-  await waitFor(() => expect(getPublicStalls).toHaveBeenLastCalledWith(a, null, "fabrics"));
+it("searches stalls by name, owner or goods and lists town vendors with them", async () => {
+  render(
+    <QueryClientProvider client={client()}>
+      <PublicStallDirectory
+        accountId={a}
+        townVendors={[
+          {
+            id: "v1",
+            name: "Aunty Bisi Fabrics",
+            goods: "Adire and Ankara",
+            status: "open",
+            visitor_count: 14,
+          },
+        ]}
+      />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("Bisi's beads")).toBeInTheDocument();
+  expect(screen.getByText("Aunty Bisi Fabrics")).toBeInTheDocument();
+  const search = screen.getByRole("searchbox", { name: "Search stalls" });
+  fireEvent.change(search, { target: { value: "handmade" } });
+  expect(screen.getByText("Bisi's beads")).toBeInTheDocument();
+  expect(screen.queryByText("Aunty Bisi Fabrics")).not.toBeInTheDocument();
+  fireEvent.change(search, { target: { value: "zzz" } });
+  expect(screen.getByText("No stalls match your search.")).toBeInTheDocument();
+  expect(screen.queryByText("Bisi's beads")).not.toBeInTheDocument();
 });
-
 it("loads public stock and purchases without exposing owner controls", async () => {
   render(wrap());
   await screen.findByText("Bisi's beads");

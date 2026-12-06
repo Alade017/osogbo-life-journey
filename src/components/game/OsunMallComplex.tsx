@@ -10,6 +10,7 @@ import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import type { RoomPoint } from "@/game/house-navigation";
 import {
+  MALL_COMPLEX,
   MALL_LEVELS,
   mallEscalatorBetween,
   mallEscalatorLanding,
@@ -18,7 +19,6 @@ import {
   routeInMallComplex,
   type MallEscalator,
   type MallLevel,
-  type MallRoomPoint,
   type MallStop,
 } from "@/game/osun-mall-complex";
 import { useVenueMovement } from "@/hooks/use-house-movement";
@@ -30,17 +30,7 @@ function worldPoint(level: MallLevel, [x, z]: WalkPoint): RoomPoint {
   return [x, MALL_LEVELS[level].y + 0.045, z];
 }
 
-export function OsunMallComplex({
-  start,
-  name,
-  onSupermarket,
-  onPickup,
-}: {
-  start: MallRoomPoint;
-  name: string;
-  onSupermarket: () => void;
-  onPickup: () => void;
-}) {
+export function OsunMallComplex({ name }: { name: string }) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const appearance = useMemo(() => {
@@ -53,10 +43,10 @@ export function OsunMallComplex({
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.95, 300), []);
   const { walk, position, positionRef, place, facing, walking, cancel } = useVenueMovement(
     "osun-mall-atrium",
-    worldPoint(start.level, start.point),
+    worldPoint(0, MALL_COMPLEX.spawn),
     4.35,
   );
-  const [level, setLevel] = useState<MallLevel>(start.level);
+  const [level, setLevel] = useState<MallLevel>(0);
   const [targetLevel, setTargetLevel] = useState<MallLevel | null>(null);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
@@ -71,21 +61,23 @@ export function OsunMallComplex({
     [],
   );
   const markFailed = useCallback(() => {
-    request.current++;
+    // Preserve the active escalator ticket so its rollback and finally block run.
+    if (!riding.current) request.current++;
     cancel();
     setFailed(true);
   }, [cancel]);
 
   const walkTo = useCallback(
     async (destination: WalkPoint, stopId?: MallStop) => {
-      if (riding.current) return;
+      if (riding.current || failed) return;
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const path = routeInMallComplex(level, [x, z], destination);
       if (!path) {
         setStatus("Choose an open walkway or an escalator.");
         return;
       }
-      const ticket = ++request.current;
       setStatus("");
       if (
         !(await walk(path.map((point) => worldPoint(level, point)))) ||
@@ -93,11 +85,9 @@ export function OsunMallComplex({
         !stopId
       )
         return;
-      if (stopId === "supermarket") onSupermarket();
-      else if (stopId === "pickup") onPickup();
-      else setStatus(mallStopById[stopId].label);
+      setStatus(mallStopById[stopId].label);
     },
-    [level, onPickup, onSupermarket, positionRef, walk],
+    [level, positionRef, walk, cancel, failed],
   );
 
   const onWalk = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -111,7 +101,9 @@ export function OsunMallComplex({
 
   const onRide = useCallback(
     async (flight: MallEscalator) => {
-      if (riding.current || (flight.from !== level && flight.to !== level)) return;
+      if (riding.current || failed || (flight.from !== level && flight.to !== level)) return;
+      const ticket = ++request.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const landing = mallEscalatorLanding(flight, level);
       const approach = routeInMallComplex(level, [x, z], landing);
@@ -119,7 +111,6 @@ export function OsunMallComplex({
         setStatus("The escalator landing is out of reach.");
         return;
       }
-      const ticket = ++request.current;
       const upward = level === flight.from;
       const next = upward ? flight.to : flight.from;
       riding.current = true;
@@ -153,7 +144,7 @@ export function OsunMallComplex({
         }
       }
     },
-    [level, place, positionRef, walk],
+    [level, place, positionRef, walk, cancel, failed],
   );
 
   const up = mallEscalatorBetween(level, 1);

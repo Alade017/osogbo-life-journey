@@ -18,6 +18,7 @@ import { Route as AuthenticatedCreateCharacterRouteImport } from './routes/_auth
 import { Route as AuthenticatedEnterRouteImport } from './routes/_authenticated/enter'
 import { Route as ApiGigWorkRouteImport } from './routes/api/gig-work'
 import { Route as ApiNewsRouteImport } from './routes/api/news'
+import { Route as AuthenticatedGameActivitiesRouteImport } from './routes/_authenticated/_game/activities'
 import { Route as AuthenticatedGameBusinessesRouteImport } from './routes/_authenticated/_game/businesses'
 import { Route as AuthenticatedGameEducationRouteImport } from './routes/_authenticated/_game/education'
 import { Route as AuthenticatedGameHomeRouteImport } from './routes/_authenticated/_game/home'
@@ -140,6 +141,12 @@ const ApiNewsRoute = ApiNewsRouteImport.update({
   path: '/api/news',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedGameActivitiesRoute =
+  AuthenticatedGameActivitiesRouteImport.update({
+    id: '/activities',
+    path: '/activities',
+    getParentRoute: () => AuthenticatedGameRoute,
+  } as any)
 const AuthenticatedGameBusinessesRoute =
   AuthenticatedGameBusinessesRouteImport.update({
     id: '/businesses',
@@ -549,6 +556,7 @@ export interface FileRoutesByFullPath {
   '/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/activities': typeof AuthenticatedGameActivitiesRoute
   '/businesses': typeof AuthenticatedGameBusinessesRoute
   '/education': typeof AuthenticatedGameEducationRoute
   '/home': typeof AuthenticatedGameHomeRoute
@@ -635,6 +643,7 @@ export interface FileRoutesByTo {
   '/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/activities': typeof AuthenticatedGameActivitiesRoute
   '/businesses': typeof AuthenticatedGameBusinessesRoute
   '/education': typeof AuthenticatedGameEducationRoute
   '/home': typeof AuthenticatedGameHomeRoute
@@ -724,6 +733,7 @@ export interface FileRoutesById {
   '/_authenticated/enter': typeof AuthenticatedEnterRoute
   '/api/gig-work': typeof ApiGigWorkRoute
   '/api/news': typeof ApiNewsRoute
+  '/_authenticated/_game/activities': typeof AuthenticatedGameActivitiesRoute
   '/_authenticated/_game/businesses': typeof AuthenticatedGameBusinessesRoute
   '/_authenticated/_game/education': typeof AuthenticatedGameEducationRoute
   '/_authenticated/_game/home': typeof AuthenticatedGameHomeRoute
@@ -812,6 +822,7 @@ export interface FileRouteTypes {
     | '/enter'
     | '/api/gig-work'
     | '/api/news'
+    | '/activities'
     | '/businesses'
     | '/education'
     | '/home'
@@ -898,6 +909,7 @@ export interface FileRouteTypes {
     | '/enter'
     | '/api/gig-work'
     | '/api/news'
+    | '/activities'
     | '/businesses'
     | '/education'
     | '/home'
@@ -986,6 +998,7 @@ export interface FileRouteTypes {
     | '/_authenticated/enter'
     | '/api/gig-work'
     | '/api/news'
+    | '/_authenticated/_game/activities'
     | '/_authenticated/_game/businesses'
     | '/_authenticated/_game/education'
     | '/_authenticated/_game/home'
@@ -1194,6 +1207,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/news'
       preLoaderRoute: typeof ApiNewsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/_game/activities': {
+      id: '/_authenticated/_game/activities'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof AuthenticatedGameActivitiesRouteImport
+      parentRoute: typeof AuthenticatedGameRoute
     }
     '/_authenticated/_game/businesses': {
       id: '/_authenticated/_game/businesses'
@@ -1738,6 +1758,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedGameRouteChildren {
+  AuthenticatedGameActivitiesRoute: typeof AuthenticatedGameActivitiesRoute
   AuthenticatedGameBusinessesRoute: typeof AuthenticatedGameBusinessesRoute
   AuthenticatedGameEducationRoute: typeof AuthenticatedGameEducationRoute
   AuthenticatedGameHomeRoute: typeof AuthenticatedGameHomeRoute
@@ -1762,6 +1783,7 @@ interface AuthenticatedGameRouteChildren {
 }
 
 const AuthenticatedGameRouteChildren: AuthenticatedGameRouteChildren = {
+  AuthenticatedGameActivitiesRoute: AuthenticatedGameActivitiesRoute,
   AuthenticatedGameBusinessesRoute: AuthenticatedGameBusinessesRoute,
   AuthenticatedGameEducationRoute: AuthenticatedGameEducationRoute,
   AuthenticatedGameHomeRoute: AuthenticatedGameHomeRoute,

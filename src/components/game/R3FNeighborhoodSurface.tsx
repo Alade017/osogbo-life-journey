@@ -17,6 +17,8 @@ import {
 } from "react";
 import { Line, useGLTF } from "@react-three/drei";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
+import type { NearbySceneActions } from "@/game/nearby-actions";
+import { NearbyActionPills } from "@/components/game/NearbyActionPills";
 import { fitFurniture } from "@/components/3d/VenueFurniture";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { BuildingOcclusion } from "@/components/3d/BuildingOcclusion";
@@ -41,6 +43,7 @@ import {
   NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
   neighborhoodNpcAvoidanceBias,
   neighborhoodNpcAvoidanceStep,
+  neighborhoodNpcRouteStatus,
   neighborhoodNpcPathWithFallback,
   neighborhoodNpcReplanDelay,
   neighborhoodNpcReservationPath,
@@ -186,6 +189,7 @@ function NeighborhoodNpcActor({
   const route = useRef<readonly NpcPoint[]>([]);
   const waypointIndex = useRef(0);
   const targetKeyRef = useRef("");
+  const confirmedStart = useRef<NpcPoint | null>(null);
   const blockedFor = useRef(0);
   const retryAfter = useRef(neighborhoodNpcReplanDelay(npc.id));
   const arrivedTarget = useRef<string | null>(null);
@@ -215,9 +219,10 @@ function NeighborhoodNpcActor({
         (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
       );
 
-      route.current = next ?? [origin];
+      route.current = next ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
+      if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
       targetKeyRef.current = targetKey;
 
       if (route.current.length > 1) {
@@ -238,7 +243,7 @@ function NeighborhoodNpcActor({
       y: actor.position.z,
     };
 
-    if (targetKeyRef.current !== targetKey || route.current.length === 0) {
+    if (targetKeyRef.current !== targetKey) {
       rebuildRoute(current);
     }
   }, [rebuildRoute, targetKey, startX, startZ]);
@@ -249,9 +254,10 @@ function NeighborhoodNpcActor({
 
     // Apply authoritative spawn/confirmed-position updates only when they differ
     // materially; ordinary parent renders must not snap a walking actor backwards.
-    const known = actorPositions.current.get(npc.id);
+    const known = confirmedStart.current;
 
     if (!known || Math.hypot(known.x - startX, known.y - startZ) > 1.5) {
+      confirmedStart.current = { x: startX, y: startZ };
       actor.position.set(startX, startY, startZ);
       actorPositions.current.set(npc.id, {
         x: startX,
@@ -273,26 +279,37 @@ function NeighborhoodNpcActor({
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused) return;
+    if (!actor || npc.isPaused || !Number.isFinite(delta) || delta <= 0) return;
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
-    const waypoint = route.current[waypointIndex.current] ?? { x: target[0], y: target[2] };
-    const distance = Math.hypot(waypoint.x - current.x, waypoint.y - current.y);
-    const walking = distance > 0.035;
-    if (walking) {
-      arrivedTarget.current = null;
-      const desiredStep = Math.min(
-        distance,
-        (1 - Math.exp(-Math.min(delta, 0.1) * 2.8)) * distance,
-      );
-      const blockers: NpcPoint[] = [];
-
-      for (const [id, position] of actorPositions.current) {
-        if (id !== npc.id) {
-          blockers.push(position);
+    const waypoint = route.current[waypointIndex.current];
+    const destination = { x: targetX, y: targetZ };
+    const status = neighborhoodNpcRouteStatus(current, destination, route.current, waypointIndex.current);
+    let walking = false;
+    if (!waypoint) {
+      if (status === "arrived") {
+        actorRoutes.current.delete(npc.id);
+        if (arrivedTarget.current !== targetKey) {
+          arrivedTarget.current = targetKey;
+          onArrive();
+        }
+      } else {
+        blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
+        if (blockedFor.current >= retryAfter.current) {
+          rebuildRoute(current);
+          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
         }
       }
-
+    } else {
+      const distance = Math.hypot(waypoint.x - current.x, waypoint.y - current.y);
+      const desiredStep = Math.min(
+        distance,
+        Math.max(2.2 * Math.min(delta, 0.1), (1 - Math.exp(-Math.min(delta, 0.1) * 2.8)) * distance),
+      );
+      const blockers: NpcPoint[] = [];
+      for (const [id, position] of actorPositions.current) {
+        if (id !== npc.id) blockers.push(position);
+      }
       for (const position of playerPositions) {
         blockers.push({ x: position[0], y: position[2] });
       }
@@ -311,42 +328,32 @@ function NeighborhoodNpcActor({
         actor.position.x = next.x;
         actor.position.z = next.y;
         actor.rotation.y = Math.atan2(next.x - current.x, next.y - current.y);
+        actorPositions.current.set(npc.id, next);
+        walking = true;
+        arrivedTarget.current = null;
+      }
+      const remaining = Math.hypot(waypoint.x - next.x, waypoint.y - next.y);
+      if (remaining <= 0.035) {
+        waypointIndex.current += 1;
         blockedFor.current = 0;
         retryAfter.current = neighborhoodNpcReplanDelay(npc.id);
-        actorPositions.current.set(npc.id, next);
-      } else {
-        blockedFor.current += Math.min(delta, 0.1);
-        if (blockedFor.current >= retryAfter.current) {
-          rebuildRoute(current);
-          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
-        }
-      }
-      if (Math.hypot(waypoint.x - actor.position.x, waypoint.y - actor.position.z) <= 0.12) {
-        waypointIndex.current += 1;
         if (waypointIndex.current >= route.current.length) {
-          actor.position.x = target[0];
-          actor.position.z = target[2];
-          actorPositions.current.set(npc.id, { x: target[0], y: target[2] });
           actorRoutes.current.delete(npc.id);
         } else {
           actorRoutes.current.set(
             npc.id,
-            neighborhoodNpcReservationPath(
-              { x: actor.position.x, y: actor.position.z },
-              route.current,
-              waypointIndex.current,
-            ),
+            neighborhoodNpcReservationPath(next, route.current, waypointIndex.current),
           );
         }
-      }
-    } else {
-      actor.position.x = target[0];
-      actor.position.z = target[2];
-      actorPositions.current.set(npc.id, { x: target[0], y: target[2] });
-      actorRoutes.current.delete(npc.id);
-      if (arrivedTarget.current !== targetKey) {
-        arrivedTarget.current = targetKey;
-        onArrive();
+      } else if (distance - remaining > 0.0001) {
+        blockedFor.current = 0;
+        retryAfter.current = neighborhoodNpcReplanDelay(npc.id);
+      } else {
+        blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
+        if (blockedFor.current >= retryAfter.current) {
+          rebuildRoute(next);
+          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+        }
       }
     }
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
@@ -533,6 +540,7 @@ export function R3FNeighborhoodSurface({
   onSelectFeature,
   onHoverZone,
   overview,
+  nearbyActions = null,
 }: {
   onGroundTap: (point: { x: number; y: number }) => void;
   groundTarget: { x: number; y: number } | null;
@@ -563,6 +571,8 @@ export function R3FNeighborhoodSurface({
   onHoverZone?: (zoneId: string | null) => void;
   /** Reuse the playable world's geometry for the map without a second world definition. */
   overview?: { camera: ReactNode; markers: ReactNode };
+  /** Action pills floating above the nearest interactable target, hidden while a panel is open. */
+  nearbyActions?: NearbySceneActions | null;
 }) {
   const renderQuality = useRenderQuality();
   const quality = WORLD_RENDER_QUALITY[renderQuality];
@@ -996,6 +1006,23 @@ export function R3FNeighborhoodSurface({
                   </mesh>
                 );
               })}
+          {!overview && nearbyActions && nearbyActions.actions.length > 0 && (
+            <Html
+              portal={overlayHost}
+              center
+              position={[
+                point(nearbyActions.x, nearbyActions.y)[0],
+                nearbyActions.height,
+                point(nearbyActions.x, nearbyActions.y)[2],
+              ]}
+              distanceFactor={18}
+            >
+              <NearbyActionPills
+                actions={nearbyActions.actions}
+                onAction={nearbyActions.onAction}
+              />
+            </Html>
+          )}
           {!overview &&
             area.obstacles
               ?.filter((obstacle) => obstacle.kind === "landmark" && obstacle.label)

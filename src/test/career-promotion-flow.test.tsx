@@ -107,14 +107,14 @@ it("uses the real promotion service/action hook, preserves rank on rejection, an
   await waitFor(() =>
     expect(state.error).toHaveBeenCalledWith("Finish your active shift before promotion"),
   );
-  expect(screen.getByText("Your career · Level 1/3")).toBeInTheDocument();
+  expect(screen.getByText("Progress · Level 1/3")).toBeInTheDocument();
   expect(state.success).not.toHaveBeenCalled();
   const button = await screen.findByRole("button", { name: "Claim promotion" });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
   await waitFor(() => expect(state.rpc).toHaveBeenCalledTimes(2));
   expect(screen.getByRole("button", { name: "Promoting…" })).toBeDisabled();
-  expect(screen.getByText("Your career · Level 1/3")).toBeInTheDocument();
+  expect(screen.getByText("Progress · Level 1/3")).toBeInTheDocument();
   await act(async () => {
     state.level = 2;
     confirm({
@@ -122,7 +122,7 @@ it("uses the real promotion service/action hook, preserves rank on rejection, an
       error: null,
     });
   });
-  expect(await screen.findByText("Your career · Level 2/3")).toBeInTheDocument();
+  expect(await screen.findByText("Progress · Level 2/3")).toBeInTheDocument();
   expect(state.rpc.mock.calls).toEqual([["promote_career"], ["promote_career"]]);
   expect(state.success).toHaveBeenCalledTimes(1);
 });

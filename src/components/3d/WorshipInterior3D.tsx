@@ -5,6 +5,8 @@ import type { Appearance } from "@/game/avatar-appearance";
 import type { AvatarEquipment } from "@/components/game/Avatar";
 import { shopperLook } from "@/game/mall-appearance";
 import type { WorshipLayout } from "@/game/worship-layouts";
+import { CENTRAL_MOSQUE_SLUG } from "@/game/central-mosque";
+import { CentralMosqueGroundArchitecture } from "./CentralMosqueScene";
 import { WorldCharacter } from "./WorldCharacter";
 import { WorldLighting, WorldMaterial } from "./WorldScene";
 import { useWorshipRowGeometry } from "./worship-row-geometry";
@@ -221,10 +223,11 @@ export function WorshipInterior3D({
   playerWalking: boolean;
   onWalk: (point: readonly [number, number]) => void;
 }) {
+  const isCentralMosque = layout.slug === CENTRAL_MOSQUE_SLUG;
   return (
     <>
       <WorldLighting size={Math.max(layout.hall.width, layout.hall.depth)} />
-      <Shell layout={layout} />
+      {isCentralMosque ? <CentralMosqueGroundArchitecture /> : <Shell layout={layout} />}
       <mesh
         position={[0, 0.025, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -236,8 +239,12 @@ export function WorshipInterior3D({
         <planeGeometry args={[layout.hall.width, layout.hall.depth]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <Focal layout={layout} />
-      <Rows layout={layout} />
+      {!isCentralMosque && (
+        <>
+          <Focal layout={layout} />
+          <Rows layout={layout} />
+        </>
+      )}
       {layout.columns.map(([x, z]) => (
         <mesh key={`column-${x}-${z}`} position={[x, WALL_HEIGHT / 2, z]} castShadow>
           <cylinderGeometry args={[0.35, 0.35, WALL_HEIGHT, 12]} />

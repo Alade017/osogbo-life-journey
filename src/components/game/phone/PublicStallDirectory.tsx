@@ -8,15 +8,34 @@ import { getPublicStalls, publicStallKey, type PublicStall } from "@/lib/public-
 import {
   getPublicStallStock,
   purchasePlayerStallItem,
-  STALL_CATEGORY_OPTIONS,
   type PublicStallCategory,
 } from "@/lib/market-stall-service";
 
-export function PublicStallDirectory({ accountId }: { accountId: string }) {
+/** Town vendors are not player stalls, but they are listed with them so the player has one list. */
+export type TownVendor = {
+  id: string;
+  name: string;
+  goods: string;
+  status: string;
+  visitor_count: number;
+};
+
+const matchesSearch = (needle: string, fields: string[]) =>
+  needle === "" || fields.some((field) => field.toLowerCase().includes(needle));
+
+export function PublicStallDirectory({
+  accountId,
+  townVendors = [],
+}: {
+  accountId: string;
+  townVendors?: TownVendor[];
+}) {
   const queryClient = useQueryClient();
   const uid = useId();
   const buying = useRef(false);
-  const [category, setCategory] = useState<PublicStallCategory | null>(null);
+  // The directory lists every open stall; search narrows it on the device.
+  const category: PublicStallCategory | null = null;
+  const [search, setSearch] = useState("");
   const [stockStall, setStockStall] = useState<PublicStall | null>(null);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
@@ -74,89 +93,32 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
       buying.current = false;
     },
   });
-  const rows = listing.data?.pages.flatMap((page) => page.items) ?? [];
+  const allRows = listing.data?.pages.flatMap((page) => page.items) ?? [];
+  const needle = search.trim().toLowerCase();
+  const rows = allRows.filter((row) => matchesSearch(needle, [row.name, row.ownerName, row.goods]));
+  const vendors = townVendors.filter((vendor) =>
+    matchesSearch(needle, [vendor.name, vendor.goods]),
+  );
   return (
-    <section className="space-y-3 p-3" aria-label="Player stall directory">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold">Player stalls</h3>
-        <button
-          type="button"
-          className="market-app-action"
-          disabled={!online || listing.isFetching}
-          onClick={() => void listing.refetch()}
-        >
-          Refresh stalls
-        </button>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Browse open, rented stalls and buy available stock from other players.
-      </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter stalls by category">
-        <button
-          type="button"
-          aria-pressed={category === null}
-          className={
-            category === null
-              ? "rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground"
-              : "rounded-full border px-3 py-1 text-xs"
-          }
-          onClick={() => {
-            setCategory(null);
-            setStockStall(null);
-          }}
-        >
-          All
-        </button>
-        {STALL_CATEGORY_OPTIONS.map((option) => (
-          <button
-            type="button"
-            key={option.id}
-            aria-pressed={category === option.id}
-            className={
-              category === option.id
-                ? "rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground"
-                : "rounded-full border px-3 py-1 text-xs"
-            }
-            onClick={() => {
-              setCategory(option.id);
-              setStockStall(null);
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-pressed={category === "general"}
-          className={
-            category === "general"
-              ? "rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground"
-              : "rounded-full border px-3 py-1 text-xs"
-          }
-          onClick={() => {
-            setCategory("general");
-            setStockStall(null);
-          }}
-        >
-          Other
-        </button>
-      </div>
+    <section className="space-y-3" aria-label="Player stall directory">
+      <label className="block">
+        <span className="sr-only">Search stalls</span>
+        <input
+          type="search"
+          aria-label="Search stalls"
+          placeholder="Search stalls, owners or goods"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
+        />
+      </label>
       {!online && (
         <p role="status" className="text-xs">
-          Offline. {rows.length ? "Showing cached listings." : "Connect to browse player stalls."}
+          Offline.{" "}
+          {allRows.length ? "Showing cached listings." : "Connect to browse player stalls."}
         </p>
       )}
       {online && listing.isPending && <p role="status">Loading player stalls…</p>}
-      {listing.dataUpdatedAt > 0 && (
-        <p className="text-xs text-muted-foreground">
-          Last fetched:{" "}
-          {new Intl.DateTimeFormat("en-NG", {
-            timeStyle: "short",
-            timeZone: "Africa/Lagos",
-          }).format(listing.dataUpdatedAt)}{" "}
-          (Lagos)
-        </p>
-      )}
       {listing.isError && (
         <div role="alert">
           <p>{listing.error.message}</p>
@@ -169,8 +131,16 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
           </button>
         </div>
       )}
-      {!listing.isPending && !listing.isError && rows.length === 0 && (
-        <p role="status">No other player stalls are open right now.</p>
+      {!listing.isPending && !listing.isError && allRows.length === 0 && (
+        <div className="market-empty" role="status">
+          <strong>No other player stalls are open right now</strong>
+          <p>Stalls appear here when other players rent one and open it.</p>
+        </div>
+      )}
+      {!listing.isPending && !listing.isError && allRows.length > 0 && rows.length === 0 && (
+        <p role="status" className="text-xs text-muted-foreground">
+          No stalls match your search.
+        </p>
       )}
       <ul className="space-y-3" aria-label="Open player stalls">
         {rows.map((row) => (
@@ -311,6 +281,29 @@ export function PublicStallDirectory({ accountId }: { accountId: string }) {
         >
           {listing.isFetchingNextPage ? "Loading more stalls…" : "Load more stalls"}
         </button>
+      )}
+      {vendors.length > 0 && (
+        <div className="space-y-2" aria-label="Town vendors">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Town vendors
+          </h4>
+          <ul className="space-y-2">
+            {vendors.map((vendor) => (
+              <li key={vendor.id} className="phone-card market-app-vendor min-w-0 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-sm font-bold">{vendor.name}</strong>
+                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold capitalize text-emerald-600">
+                    {vendor.status}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{vendor.goods}</p>
+                <small className="mt-1 block text-[11px] text-primary">
+                  {vendor.visitor_count} visits
+                </small>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

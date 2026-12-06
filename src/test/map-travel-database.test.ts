@@ -61,7 +61,6 @@ describe("map travel database actions", () => {
       "airport-terminal",
       "oke-baale",
       "isale-osun",
-      "atiku",
       "industrial-area",
       "osun-mall",
       "aiyegbaju-market",

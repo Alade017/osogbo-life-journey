@@ -2,6 +2,10 @@ import { OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts"
 import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
 import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
+import { townNameForSlug } from "../lib/town-names.ts";
+
+/** District or place name from the town layout; falls back to the slug when the town has none. */
+const areaName = (slug: string) => townNameForSlug(slug) ?? slug;
 
 const TOWN_STYLE_OLAIYA = {
   ground: 0xd9c9ad,
@@ -124,7 +128,7 @@ export const NEIGHBORHOOD_SCENE_BOUNDS = {
  * keeps the name for the default fallback and for callers that want the Olaiya layout directly.
  */
 /**
- * Olaiya, hand-built as a 60 x 45 m district like Greenbank and Hillview. Every place from the
+ * Olaiya, hand-built as a 60 x 45 m district like the Oke-Fia district. Every place from the
  * town data (osogbo-town.json, district "olaiya") stands on the street; the Olaiya test checks it.
  * Each place has a spot: its position and the road point in front of it where players stand.
  */
@@ -233,7 +237,7 @@ const OLAIYA_PLACES = [
   },
   {
     id: "olaiya-barber",
-    label: "Dele Cutz Barber Salon",
+    label: "Beauty Salon & Spa",
     kind: "shop",
     x: 825,
     y: 450,
@@ -887,110 +891,16 @@ export const FUEL_AND_GO_AREA: NeighborhoodArea = {
  * obstacles below are the same footprints the GLB environment was authored on, so the model and
  * movement agree. Regenerate both together rather than editing one by hand.
  */
-export const ATIKU_AREA: NeighborhoodArea = {
-  slug: "atiku",
-  name: "Greenbank Estates",
-  objects: [
-    { id: "home", name: "Greenbank homes", kind: "home", shopSlug: null, x: 707, y: 233 },
-    { id: "market", name: "Greenbank Provisions", kind: "market", shopSlug: null, x: 467, y: 233 },
-    { id: "work", name: "Greenbank opportunities", kind: "work", shopSlug: null, x: 493, y: 367 },
-    {
-      id: "npc",
-      name: "Neighbour in Greenbank Estates",
-      kind: "npc",
-      shopSlug: null,
-      x: 293,
-      y: 332,
-    },
-  ],
-  roads: [
-    { id: "greenbank-avenue", axis: "horizontal", offset: 300, width: 160, type: "arterial" },
-    { id: "greenbank-cross-street", axis: "vertical", offset: 560, width: 107, type: "street" },
-    { id: "greenbank-east-street", axis: "vertical", offset: 1150, width: 107, type: "street" },
-    { id: "greenbank-south-street", axis: "horizontal", offset: 840, width: 107, type: "street" },
-  ],
-  obstacles: [
-    { id: "atiku-compound-nw", kind: "compound", x: 187, y: 127, width: 267, height: 187 },
-    { id: "atiku-compound-sw", kind: "compound", x: 187, y: 473, width: 267, height: 187 },
-    { id: "atiku-compound-ne", kind: "compound", x: 707, y: 127, width: 160, height: 187 },
-    { id: "atiku-compound-se", kind: "compound", x: 707, y: 473, width: 160, height: 187 },
-    { id: "atiku-compound-n-east", kind: "compound", x: 953, y: 127, width: 267, height: 187 },
-    { id: "atiku-compound-n-far", kind: "compound", x: 1380, y: 127, width: 267, height: 187 },
-    { id: "atiku-compound-s-east", kind: "compound", x: 953, y: 473, width: 267, height: 187 },
-    { id: "atiku-compound-s-far", kind: "compound", x: 1380, y: 473, width: 267, height: 187 },
-    { id: "atiku-compound-c-w", kind: "compound", x: 187, y: 680, width: 267, height: 187 },
-    { id: "atiku-compound-c-mid", kind: "compound", x: 423, y: 680, width: 147, height: 187 },
-    { id: "atiku-compound-c-e", kind: "compound", x: 707, y: 680, width: 160, height: 187 },
-    { id: "atiku-compound-c-east", kind: "compound", x: 953, y: 680, width: 267, height: 187 },
-    { id: "atiku-compound-c-far", kind: "compound", x: 1380, y: 680, width: 267, height: 187 },
-    { id: "atiku-compound-d-w", kind: "compound", x: 187, y: 1000, width: 267, height: 187 },
-    { id: "atiku-compound-d-mid", kind: "compound", x: 423, y: 1000, width: 147, height: 187 },
-    { id: "atiku-compound-d-e", kind: "compound", x: 707, y: 1000, width: 160, height: 187 },
-    { id: "atiku-compound-d-east", kind: "compound", x: 953, y: 1000, width: 267, height: 187 },
-    { id: "atiku-compound-d-far", kind: "compound", x: 1380, y: 1000, width: 267, height: 187 },
-    {
-      id: "atiku-provisions",
-      kind: "shop",
-      label: "Greenbank Provisions",
-      x: 467,
-      y: 113,
-      width: 107,
-      height: 160,
-    },
-    { id: "atiku-pos-kiosk", kind: "kiosk", label: "POS", x: 493, y: 420, width: 40, height: 40 },
-    { id: "atiku-tree-0", kind: "tree", x: 27, y: 17, width: 24, height: 24 },
-    { id: "atiku-tree-1", kind: "tree", x: 27, y: 583, width: 24, height: 24 },
-    { id: "atiku-tree-2", kind: "tree", x: 773, y: 17, width: 24, height: 24 },
-    { id: "atiku-tree-3", kind: "tree", x: 1573, y: 1177, width: 24, height: 24 },
-    { id: "atiku-tree-4", kind: "tree", x: 1573, y: 17, width: 24, height: 24 },
-    { id: "atiku-tree-5", kind: "tree", x: 27, y: 1177, width: 24, height: 24 },
-    {
-      id: "district-feature-0",
-      kind: "landmark",
-      label: "Housing",
-      x: 367,
-      y: 120,
-      width: 60,
-      height: 40,
-    },
-    {
-      id: "district-feature-1",
-      kind: "landmark",
-      label: "Community",
-      x: 400,
-      y: 500,
-      width: 60,
-      height: 40,
-    },
-  ],
-  environment: {
-    url: "/models/environments/neighborhoods/greenbank-estates.glb",
-    x: 800,
-    y: 600,
-    width: 1600,
-    height: 1200,
-  },
-  style: {
-    ground: 0xd9c9ad,
-    grid: 0xcbbd9f,
-    road: 0x777872,
-    paving: 0xc5b9a5,
-    marking: 0xeee6d5,
-    verticalRoad: { x: 560, width: 107 },
-    horizontalRoad: { y: 300, height: 160 },
-  },
-};
-
 export const OKE_FIA_AREA: NeighborhoodArea = {
   slug: "oke-fia",
-  name: "Hillview Quarter",
+  name: areaName("oke-fia"),
   objects: [
-    { id: "home", name: "Hillview homes", kind: "home", shopSlug: null, x: 600, y: 233 },
-    { id: "market", name: "Hillview Mini-Mart", kind: "market", shopSlug: null, x: 293, y: 207 },
+    { id: "home", name: "Oke-Fia homes", kind: "home", shopSlug: null, x: 600, y: 233 },
+    { id: "market", name: "Oke-Fia Mini-Mart", kind: "market", shopSlug: null, x: 293, y: 207 },
     { id: "work", name: "Estate Security Post", kind: "work", shopSlug: null, x: 213, y: 220 },
     {
       id: "npc",
-      name: "Gardener in Hillview Quarter",
+      name: `Gardener in ${areaName("oke-fia")}`,
       kind: "npc",
       shopSlug: null,
       x: 507,
@@ -1022,7 +932,7 @@ export const OKE_FIA_AREA: NeighborhoodArea = {
     {
       id: "oke-fia-estate-mini-mart",
       kind: "shop",
-      label: "Hillview Mini-Mart",
+      label: "Oke-Fia Mini-Mart",
       x: 293,
       y: 73,
       width: 107,
@@ -1101,7 +1011,6 @@ const generatedAreas = Object.fromEntries(
 export const NEIGHBORHOOD_AREAS: Readonly<Record<string, NeighborhoodArea>> = {
   ...generatedAreas,
   [FUEL_AND_GO_AREA.slug]: FUEL_AND_GO_AREA,
-  [ATIKU_AREA.slug]: ATIKU_AREA,
   [OKE_FIA_AREA.slug]: OKE_FIA_AREA,
   [CITY_CENTRE_AREA.slug]: CITY_CENTRE_AREA,
   [OJA_OBA_AREA.slug]: OJA_OBA_AREA,
@@ -1115,7 +1024,6 @@ export const NEIGHBORHOOD_OBJECTS = CITY_CENTRE_AREA.objects;
 const HAND_BUILT_SLUGS: ReadonlySet<string> = new Set([
   FUEL_AND_GO_AREA.slug,
   OJA_OBA_AREA.slug,
-  ATIKU_AREA.slug,
   OKE_FIA_AREA.slug,
 ]);
 const townAreaCache = new Map<string, NeighborhoodArea>();
@@ -1128,10 +1036,13 @@ function townAreaForSlug(slug: string): NeighborhoodArea | null {
   const cached = townAreaCache.get(anchor.id);
   if (cached) return cached;
   const node = Object.values(OSOGBO_WORLD_NODES).find((item) => item.slug === slug);
-  const area = townNeighborhoodArea(
+  const town = townNeighborhoodArea(
     anchor,
     slug === CITY_CENTRE_AREA.slug ? CITY_CENTRE_AREA.name : (node?.name ?? anchor.label),
   );
+  // Districts with features get the same feature blocks and houses as generated districts.
+  const features = DISTRICT_FEATURES[slug];
+  const area = features ? addHouseBlocks(addFeatureBlocks(town, features)) : town;
   townAreaCache.set(anchor.id, area);
   return area;
 }

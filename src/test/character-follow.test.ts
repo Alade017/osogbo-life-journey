@@ -177,3 +177,16 @@ describe("lookAtBodyTurn", () => {
     }
   });
 });
+
+
+describe("invalid movement inputs", () => {
+  it("holds the last valid position when a goal or frame is invalid", () => {
+    expect(followStep([1, 0, 2], [NaN, 0, 2], 0.016, 2, 6)).toEqual([1, 0, 2]);
+    expect(followStep([1, 0, 2], [3, 0, 2], Infinity, 2, 6)).toEqual([1, 0, 2]);
+    expect(followStep([1, 0, 2], [3, 0, 2], 0.016, -1, 6)).toEqual([1, 0, 2]);
+  });
+  it("rejects invalid speed measurements", () => {
+    expect(measuredSpeed([0, 0, 0], [NaN, 0, 0], 1)).toBe(0);
+    expect(measuredSpeed([0, 0, 0], [1, 0, 0], -1)).toBe(0);
+  });
+});

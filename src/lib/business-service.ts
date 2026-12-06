@@ -8,7 +8,10 @@ const service = z.object({
   defaultPrice: money,
   minPrice: money,
   maxPrice: money,
+  unitCost: money,
+  visitorsPerDay: money,
 });
+const tier = z.number().int().min(1).max(3);
 const business = z.object({
   slug: z.string(),
   name: z.string(),
@@ -17,6 +20,12 @@ const business = z.object({
   price: money,
   dailyCustomers: money,
   services: z.array(service),
+  tier,
+  staffCap: money.max(15),
+  weeklyRent: money,
+  staffDailyWage: money,
+  owned: z.boolean(),
+  ownerName: z.string().nullable(),
 });
 const company = z.object({
   id: z.string(),
@@ -25,7 +34,19 @@ const company = z.object({
   location: z.string(),
   sharesForSale: money.max(3000),
   pricePerShare: money,
+  prices: z.record(z.string(), money),
+  stock: z.record(z.string(), money),
   isOwner: z.boolean(),
+});
+const settlement = z.object({
+  settledAt: z.string().datetime({ offset: true }),
+  sales: money,
+  rent: money,
+  wages: money,
+  dividends: money,
+  ownerNet: money,
+  visitSales: money,
+  stockCost: money,
 });
 const ownedCompany = z.object({
   id: z.string(),
@@ -37,6 +58,16 @@ const ownedCompany = z.object({
   prices: z.record(z.string(), money),
   accruedAt: z.string().datetime({ offset: true }),
   sharesForSale: money.max(3000),
+  tier,
+  staffCap: money.max(15),
+  staffCount: money.max(15),
+  weeklyRent: money,
+  staffDailyWage: money,
+  visitSalesPending: money,
+  stock: z.record(z.string(), money),
+  autoRestock: z.boolean(),
+  takings: money,
+  recentSettlements: z.array(settlement),
 });
 const product = z.object({
   slug: z.string(),
@@ -57,6 +88,7 @@ const investment = z.object({
   yieldBps: money,
 });
 const overviewSchema = z.object({
+  myLocationSlug: z.string().nullable(),
   businesses: z.array(business),
   companies: z.array(company),
   products: z.array(product),
@@ -86,12 +118,24 @@ export type BusinessCommand =
   | { kind: "configure"; id: string; prices: Record<string, number> }
   | { kind: "offer"; id: string; shares: number }
   | { kind: "claimBusiness" | "claimFixed"; id: string }
-  | { kind: "cancelFixed"; id: string; requestId: string };
+  | { kind: "hire" | "dismiss"; id: string }
+  | { kind: "visit"; id: string; serviceId: string; requestId: string }
+  | { kind: "cancelFixed"; id: string; requestId: string }
+  | { kind: "restock"; id: string; serviceId: string; units: number; requestId: string }
+  | { kind: "autoRestock"; id: string; enabled: boolean }
+  | { kind: "withdraw"; id: string; requestId: string };
 
 export async function getBusinessOverview() {
   const { data, error } = await supabase.rpc("get_business_and_investment_market");
   if (error) throw new Error(error.message);
   return parseBusinessOverview(data);
+}
+
+// Settles the player's own companies up to now. Earnings are automatic; this only catches up
+// on open, so the hourly job is not the only settlement the player can see.
+export async function settleMyCompanies() {
+  const { error } = await supabase.rpc("settle_my_companies");
+  if (error) throw new Error(error.message);
 }
 
 export async function executeBusinessCommand(command: BusinessCommand) {
@@ -126,11 +170,40 @@ export async function executeBusinessCommand(command: BusinessCommand) {
         });
       case "claimBusiness":
         return supabase.rpc("claim_player_company_earnings", { p_company_id: command.id });
+      case "hire":
+      case "dismiss":
+        return supabase.rpc("change_company_staff", {
+          p_company_id: command.id,
+          p_delta: command.kind === "hire" ? 1 : -1,
+        });
+      case "visit":
+        return supabase.rpc("visit_player_company", {
+          p_company_id: command.id,
+          p_service_id: command.serviceId,
+          p_request_id: command.requestId,
+        });
       case "claimFixed":
         return supabase.rpc("claim_fixed_term_investment", { p_investment_id: command.id });
       case "cancelFixed":
         return supabase.rpc("cancel_fixed_term_investment", {
           p_investment_id: command.id,
+          p_request_id: command.requestId,
+        });
+      case "restock":
+        return supabase.rpc("restock_player_company", {
+          p_company_id: command.id,
+          p_service_id: command.serviceId,
+          p_units: command.units,
+          p_request_id: command.requestId,
+        });
+      case "autoRestock":
+        return supabase.rpc("set_company_auto_restock", {
+          p_company_id: command.id,
+          p_enabled: command.enabled,
+        });
+      case "withdraw":
+        return supabase.rpc("withdraw_company_takings", {
+          p_company_id: command.id,
           p_request_id: command.requestId,
         });
     }

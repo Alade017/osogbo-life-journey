@@ -19,6 +19,12 @@ describe("food venue navigation", () => {
         const path = nav.approach(spawn, item);
         expect(path).not.toBeNull();
         for (const point of path ?? []) expect(nav.canWalk(point)).toBe(true);
+        const target = path?.at(-1);
+        if (!target) throw new Error("expected fixture approach");
+        const exitPath = nav.route(target, spawn);
+        expect(exitPath).not.toBeNull();
+        expect(exitPath?.at(-1)).toEqual(spawn);
+        expect(exitPath?.every(nav.canWalk)).toBe(true);
       }
     }
   });

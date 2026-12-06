@@ -51,7 +51,7 @@ describe("car travel needs an owned car", () => {
 
   it("the travel RPC rejects car trips without a character_vehicles row", () => {
     const migration = readFileSync(
-      resolve(__dirname, "../../supabase/migrations/20261202090000_car_ownership.sql"),
+      resolve(__dirname, "../../supabase/migrations/20261202042151_car_ownership.sql"),
       "utf8",
     );
     expect(migration).toMatch(
@@ -62,7 +62,7 @@ describe("car travel needs an owned car", () => {
 
   it("purchases are restricted to PrimeRide and cannot be granted by clients", () => {
     const migration = readFileSync(
-      resolve(__dirname, "../../supabase/migrations/20261202090000_car_ownership.sql"),
+      resolve(__dirname, "../../supabase/migrations/20261202042151_car_ownership.sql"),
       "utf8",
     );
     expect(migration).toMatch(/Go to PrimeRide to buy a car/);
@@ -70,5 +70,17 @@ describe("car travel needs an owned car", () => {
       /revoke execute on function public\.buy_dealership_vehicle\(text\) from public, anon;/,
     );
     expect(migration).not.toMatch(/grant insert on public\.character_vehicles/);
+  });
+
+  it("car purchases are idempotent per request ID", () => {
+    const migration = readFileSync(
+      resolve(__dirname, "../../supabase/migrations/20261206151125_buy_dealership_vehicle_idempotent.sql"),
+      "utf8",
+    );
+    expect(migration).toMatch(/buy_dealership_vehicle\(p_model_id text, p_request_id uuid\)/);
+    expect(migration).toMatch(/operation = 'buy_dealership_vehicle'/);
+    expect(migration).toMatch(
+      /revoke execute on function public\.buy_dealership_vehicle\(text, uuid\) from public, anon;/,
+    );
   });
 });

@@ -6,6 +6,8 @@ const api = vi.hoisted(() => ({
   profile: vi.fn(),
   rent: vi.fn(),
   stock: vi.fn(),
+  scope: vi.fn(),
+  market: vi.fn(),
   manage: vi.fn(),
   save: vi.fn(),
   error: vi.fn(),
@@ -19,6 +21,11 @@ vi.mock("@/lib/market-stall-service", async (original) => ({
   getMyStallStock: api.stock,
   manageMyStallStock: api.manage,
   saveMyPlayerStall: api.save,
+}));
+vi.mock("@/lib/stall-supply-service", async (original) => ({
+  ...(await original<typeof import("@/lib/stall-supply-service")>()),
+  getMyStallStockScope: api.scope,
+  getMyMarketStock: api.market,
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ select: async () => ({ data: [], error: null }) }), rpc: vi.fn() },
@@ -84,6 +91,12 @@ vi.mock("@/lib/game", () => ({
           quantity: 3,
           item: { name: "Cotton", sellable: true, buy_price: 100 },
         },
+        {
+          id: "bag-kettle",
+          item_id: "33333333-3333-4333-8333-333333333333",
+          quantity: 1,
+          item: { name: "Electric kettle", sellable: true, buy_price: 9000 },
+        },
       ],
     }),
     shopItems: () => ({ queryKey: ["shopItems"], queryFn: async () => [] }),
@@ -96,6 +109,13 @@ const profile = {
   stall_category: "fabrics",
   goods: "Fabrics",
   is_open: false,
+};
+const cottonLine = {
+  itemId: "22222222-2222-4222-8222-222222222222",
+  name: "Cotton",
+  quantity: 3,
+  stackable: true,
+  referenceBuyPrice: 100,
 };
 const clients: QueryClient[] = [];
 function setup() {
@@ -115,12 +135,17 @@ beforeEach(() => {
   localStorage.clear();
   api.actor = "player";
   api.profile.mockResolvedValue(profile);
+  api.scope.mockResolvedValue({
+    category: "fabrics",
+    itemIds: ["22222222-2222-4222-8222-222222222222"],
+  });
   api.rent.mockResolvedValue({
     status: "current",
     weeklyRentMinor: 2000,
     dueAt: "2026-11-25T12:00:00Z",
   });
   api.stock.mockResolvedValue([]);
+  api.market.mockResolvedValue({ stock: [cottonLine], inTransit: [] });
   api.manage.mockResolvedValue({ ok: true, action: "add", id: profile.id, quantity: 1 });
   api.save.mockImplementation(async (input) => {
     api.profile.mockResolvedValue({
@@ -165,7 +190,7 @@ it("blocks the editor on profile loading failure and offers recovery", async () 
   await screen.findByDisplayValue("Ade Cloth");
   expect(api.save).not.toHaveBeenCalled();
 });
-it("displays sold-out listings with restock and remove controls", async () => {
+it("displays sold-out listings with save and take-off controls", async () => {
   api.stock.mockResolvedValue([
     {
       id: profile.id,
@@ -178,9 +203,9 @@ it("displays sold-out listings with restock and remove controls", async () => {
   ]);
   setup();
   fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
-  expect(await screen.findByText(/Sold out/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Remove" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Put on stall" })).toBeEnabled();
+  expect(await screen.findByText("Sold out")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Take off stall" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Save price" })).toBeEnabled();
 });
 it("persists before submission, blocks duplicate clicks and recovers the exact request across remount", async () => {
   api.manage.mockImplementationOnce(async (intent) => {
@@ -242,4 +267,26 @@ it("loads a new character editor without carrying over unsaved details", async (
   );
   await screen.findByDisplayValue("Other stall");
   expect(screen.queryByDisplayValue("Unsaved name")).not.toBeInTheDocument();
+});
+it("explains how selling works and only lets stall-category goods be put on the stall", async () => {
+  api.market.mockResolvedValue({
+    stock: [
+      cottonLine,
+      {
+        itemId: "33333333-3333-4333-8333-333333333333",
+        name: "Electric kettle",
+        quantity: 1,
+        stackable: false,
+        referenceBuyPrice: 9000,
+      },
+    ],
+    inTransit: [],
+  });
+  setup();
+  fireEvent.click(await screen.findByRole("button", { name: "Manage stock" }));
+  expect(await screen.findByText("How selling works")).toBeInTheDocument();
+  expect(await screen.findByText("Not for your stall")).toBeInTheDocument();
+  const putOnStall = screen.getAllByRole("button", { name: "Put on stall" });
+  expect(putOnStall[0]).toBeEnabled();
+  expect(putOnStall[1]).toBeDisabled();
 });

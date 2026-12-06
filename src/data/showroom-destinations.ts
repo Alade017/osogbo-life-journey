@@ -1,3 +1,5 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
+
 /**
  * Frontend showroom definitions. Existing landmark identifiers remain unchanged.
  * These definitions do not grant travel access or enable transactions.
@@ -18,13 +20,13 @@ export const showroomDestinations = {
   },
   "post-office-cafe": {
     name: "Electronics World",
-    description: "Television and home electronics showroom",
-    departments: ["televisions", "home-electronics"],
+    description: "A showroom for home appliances, televisions, computers, audio and gaming.",
+    departments: ["appliances", "televisions", "computing", "home-audio", "gaming"],
     mode: "replacement",
   },
-  "harvest-tech-hub": {
-    name: "Harvest Tech Store & Hub",
-    description: "Computer showroom alongside the existing workplace",
+  [eleganceTechHub.slug]: {
+    name: eleganceTechHub.name,
+    description: eleganceTechHub.description,
     departments: ["laptops", "desktops"],
     mode: "additional",
   },

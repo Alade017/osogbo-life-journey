@@ -1,3 +1,4 @@
+import { BEAUTY_SPA_ZONE, beautySpaDestination } from "@/game/beauty-spa";
 import { AdireCraftingPanel } from "./AdireCraftingPanel";
 import { NeighborhoodPersonalService } from "./NeighborhoodPersonalService";
 import { LocationVenueScene } from "./LocationVenueScene";
@@ -273,6 +274,20 @@ export function NeighborhoodZoneModal({
               </div>
             </div>
 
+            {zone.id === BEAUTY_SPA_ZONE && (
+              <button
+                className="neighborhood-service-card"
+                type="button"
+                disabled={serviceBusy}
+                onClick={() => {
+                  onOpenChange(false);
+                  void navigate(beautySpaDestination());
+                }}
+              >
+                Enter Beauty Salon &amp; Spa
+              </button>
+            )}
+
             <div className="neighborhood-zone-tabs" role="group" aria-label="Local services">
               <button
                 type="button"
@@ -311,6 +326,7 @@ export function NeighborhoodZoneModal({
                   slug={currentLocationSlug}
                   locationName={zone.title}
                   design={BUKA_VENUE_DESIGN}
+                  onExit={() => handleClose(false)}
                   {...(zone.shopSlug !== undefined ? { shopSlug: zone.shopSlug } : {})}
                 />
               ) : (

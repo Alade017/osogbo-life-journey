@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -42,13 +42,25 @@ export function PrimeRideSalesPanel() {
     return counts;
   }, [owned.data]);
 
+  // The request ID stays the same while a purchase is being retried, so a retry
+  // after a lost response cannot charge the wallet twice.
+  const pendingPurchase = useRef<{ modelId: string; requestId: string } | null>(null);
+
   const buy = useMutation({
     mutationFn: async (modelId: string) => {
-      const { data, error } = await supabase.rpc("buy_dealership_vehicle", { p_model_id: modelId });
+      if (pendingPurchase.current?.modelId !== modelId) {
+        pendingPurchase.current = { modelId, requestId: crypto.randomUUID() };
+      }
+      const requestId = pendingPurchase.current.requestId;
+      const { data, error } = await supabase.rpc("buy_dealership_vehicle", {
+        p_model_id: modelId,
+        p_request_id: requestId,
+      });
       if (error) throw error;
       return data;
     },
     onSuccess: (_data, modelId) => {
+      pendingPurchase.current = null;
       const car = catalogue.data?.find((item) => item.model_id === modelId);
       toast.success(`You bought the ${car?.name ?? "car"}.`);
       void queryClient.invalidateQueries({ queryKey: [OWNS_CAR_QUERY_KEY] });

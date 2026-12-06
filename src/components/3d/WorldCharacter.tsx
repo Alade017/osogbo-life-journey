@@ -16,6 +16,7 @@ import {
   type Vec3,
 } from "./character-follow";
 import { WORN_ITEM_MODELS } from "./world-item-models";
+import { WORN_ATTACHMENTS } from "./worn-accessories";
 
 export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
 
@@ -82,7 +83,7 @@ export function WorldCharacter({
   // The root glides toward `position` each frame, so a new spot is walked to rather than jumped to.
   const root = useRef<Group>(null);
   const goal = useRef<Vector3 | null>(null);
-  const goalPosition = goal.current ?? (goal.current = new Vector3(...position));
+  const goalPosition = goal.current ?? (goal.current = new Vector3(...(position.every(Number.isFinite) ? position : [0, 0, 0] as Vec3)));
   const [movementBuffers] = useState(() => ({
     current: [0, 0, 0] as Vec3,
     goal: [0, 0, 0] as Vec3,
@@ -91,17 +92,18 @@ export function WorldCharacter({
   // Speed of the server's last update, so the glide keeps pace with the walk rather than easing off.
   const speed = useRef(0);
   const updateAt = useRef(performance.now());
-  const previousGoal = useRef<Vec3>(position);
-  const [x, y, z] = position;
+  const previousGoal = useRef<Vec3>(position.every(Number.isFinite) ? position : [0, 0, 0]);
+  const validPosition = position.every(Number.isFinite) ? position : previousGoal.current;
+  const [x, y, z] = validPosition;
   if (
     previousGoal.current[0] !== x ||
     previousGoal.current[1] !== y ||
     previousGoal.current[2] !== z
   ) {
     const now = performance.now();
-    speed.current = measuredSpeed(previousGoal.current, position, (now - updateAt.current) / 1000);
+    speed.current = measuredSpeed(previousGoal.current, validPosition, (now - updateAt.current) / 1000);
     updateAt.current = now;
-    previousGoal.current = position;
+    previousGoal.current = [...validPosition];
   }
   goalPosition.set(x, y, z);
   useLayoutEffect(() => {
@@ -121,7 +123,7 @@ export function WorldCharacter({
     invalidate();
   }, [lookX, lookY, lookZ, invalidate]);
   useEffect(() => {
-    if (reduced && walkingRef.current) {
+    if ((reduced || taskPose || animation === "sleep") && walkingRef.current) {
       walkingRef.current = false;
       setWalking(false);
     }
@@ -140,7 +142,9 @@ export function WorldCharacter({
   useEffect(() => {
     invalidate();
   }, [yaw, invalidate]);
-  useFrame((_state, delta) => {
+  useFrame((_state, frameDelta) => {
+    if (!Number.isFinite(frameDelta) || frameDelta <= 0) return;
+    const delta = Math.min(frameDelta, 0.1);
     const rootGroup = root.current;
     if (rootGroup) {
       const difference = shortestFacingDifference(yaw, rootGroup.rotation.y);
@@ -152,7 +156,10 @@ export function WorldCharacter({
       } else rootGroup.rotation.y = yaw;
     }
     let travelled = 0;
-    if (rootGroup && rootGroup.position.distanceToSquared(goalPosition) > 0.000001) {
+    const settledPose = !!taskPose || animation === "sleep";
+    if (rootGroup && (reduced || settledPose)) {
+      rootGroup.position.copy(goalPosition);
+    } else if (rootGroup && rootGroup.position.distanceToSquared(goalPosition) > 0.000001) {
       const here = rootGroup.position;
       const currentCoords = movementBuffers.current;
       currentCoords[0] = here.x;
@@ -175,11 +182,13 @@ export function WorldCharacter({
       travelled = Math.hypot(nx - here.x, nz - here.z);
       rootGroup.position.set(nx, ny, nz);
       invalidate();
+    } else if (rootGroup) {
+      rootGroup.position.copy(goalPosition);
     }
-    const travelling = !reduced && travelled > 0;
+    const travelling = !reduced && !settledPose && travelled > 0.000001;
     cadence.current = travelling
       ? walkingCadence(travelled, delta, h)
-      : animation === "walk"
+      : animation === "walk" && !settledPose && !reduced
         ? 1
         : 0;
     if (walkingRef.current !== travelling) {
@@ -223,13 +232,27 @@ export function WorldCharacter({
       invalidate();
     }
   });
-  const moving = walking && !reduced && !taskPose;
+  const moving = walking && !reduced && !taskPose && animation !== "sleep";
   const motion = motionFor(reduced && animation === "walk" ? "idle" : animation, moving, taskPose);
   const wornAccessory = equipment.find((item) => item.slot === "accessory") as
     { item?: { slug?: string } | null } | undefined;
   const AccessoryModel = wornAccessory?.item?.slug
     ? WORN_ITEM_MODELS[wornAccessory.item.slug]
     : undefined;
+  // Accessories carried on a bone (face, neck, wrist, or a carried bag), one per slot.
+  const carried = equipment.flatMap((entry) => {
+    const attachment = entry.item?.slug ? WORN_ATTACHMENTS[entry.item.slug] : undefined;
+    return attachment
+      ? [
+          {
+            key: entry.slot,
+            bone: attachment.bone,
+            offset: attachment.offset,
+            node: attachment.node(),
+          },
+        ]
+      : [];
+  });
   return (
     <group ref={root} name={`character:${name}`} rotation={[0, initialYaw.current, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} renderOrder={-1}>
@@ -262,6 +285,7 @@ export function WorldCharacter({
             walkCadence={cadence}
             held={held}
             backAccessory={AccessoryModel ? <AccessoryModel h={1} /> : null}
+            wornAccessories={carried}
             appearance={safe}
             gender={gender}
           />

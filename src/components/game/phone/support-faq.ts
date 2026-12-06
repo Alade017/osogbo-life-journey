@@ -44,7 +44,7 @@ export const SUPPORT_FAQS: readonly SupportFaq[] = [
   {
     id: "property",
     question: "How do I buy property?",
-    answer: "Open Property to browse listings. Open Real Estate for more options and availability.",
+    answer: "Open My Estate to manage your home and owned assets. Open Real Estate to browse and acquire homes.",
     keywords: ["property", "house", "buy", "real estate", "land", "home"],
   },
   {

@@ -2,6 +2,7 @@ import { CHARACTER_GROUND } from "./character-config";
 import type { TopCut } from "@/game/wearable-outfits";
 import {
   BufferGeometry,
+  Color,
   Float32BufferAttribute,
   MeshStandardMaterial,
   SkinnedMesh,
@@ -15,9 +16,41 @@ const GARMENT_FIT = {
   collar: 0.814,
   collarSlope: 0.08,
   shoeTop: 0.067,
-  sleeves: { tee: 0.657, "long-sleeve": 0.482 },
-  clearance: { top: 0.012, bottom: 0.009, shoes: 0.006 },
+  sleeves: { tee: 0.657, polo: 0.657, "long-sleeve": 0.482, denim: 0.482, hoodie: 0.482 },
+  clearance: { top: 0.012, bottom: 0.009, shoes: 0.006, trim: 0.017, hood: 0.026, pocket: 0.019 },
+  /** Hoodie hood: a shell over the head and back of the neck, with a face window at the front. */
+  hood: { bottom: 0.83, sideLimit: 0.08, face: { halfWidth: 0.045, front: 0.0, top: 1.02 } },
+  /** Hoodie pouch: a front patch below the waist line of the torso. */
+  pocket: { halfWidth: 0.075, bottom: 0.54, top: 0.62, front: 0.04 },
+  /** Polo placket: a narrow strip down the front of the torso, from the collar to the chest. */
+  placket: { halfWidth: 0.022, bottom: 0.655 },
+  /** Polo collar: a band that sits just above the neckline of the shirt. */
+  collarBand: { below: 0.03, above: 0.014, halfWidth: 0.075 },
+  /** Denim jacket: the front is open between two panels, with a stitched edge on each side. */
+  opening: { halfWidth: 0.05, edge: 0.012 },
 } as const;
+
+/** Cuts with a deeper-shade trim group: polo, denim and hoodie (pouch and collar). */
+function hasTrim(cut: TopCut): boolean {
+  return cut === "polo" || cut === "denim" || cut === "hoodie";
+}
+
+/** Group count: shirt, trousers, shoes, plus trim and hood groups where a cut has them. */
+function groupCount(cut: TopCut): number {
+  return cut === "hoodie" ? 6 : hasTrim(cut) ? 4 : 3;
+}
+
+/** Front centre of the torso that an open jacket leaves uncovered. */
+function inFrontOpening(x: number, y: number, z: number, cut: TopCut, arm: boolean): boolean {
+  return (
+    cut === "denim" &&
+    !arm &&
+    z > 0 &&
+    Math.abs(x) < GARMENT_FIT.opening.halfWidth + GARMENT_FIT.opening.edge &&
+    y >= GARMENT_FIT.waist &&
+    y <= collarBoundary(x)
+  );
+}
 
 function shirtLowerBoundary(arm: boolean, cut: TopCut): number {
   return arm ? GARMENT_FIT.sleeves[cut] : GARMENT_FIT.waist;
@@ -74,7 +107,8 @@ export function createFittedClothing(
       uv = source.getAttribute("uv"),
       skin = source.getAttribute("skinIndex"),
       weights = source.getAttribute("skinWeight");
-    const groups: Vertex[][] = [[], [], []];
+    // Polo adds a fourth group for its trim (collar and placket); other cuts keep three.
+    const groups: Vertex[][] = Array.from({ length: groupCount(cut) }, () => []);
 
     const vertex = (i: number): Vertex => {
       const bones = new Map<number, number>();
@@ -110,7 +144,119 @@ export function createFittedClothing(
       const arm = armWeight > ARM_WEIGHT_THRESHOLD;
       let shirt = clip(tri, (v) => v.p[1]! - shirtLowerBoundary(arm, cut));
       shirt = clip(shirt, (v) => collarBoundary(v.p[0]!) - v.p[1]!);
-      add(shirt, 0);
+      const centroidZ = (tri[0]!.p[2]! + tri[1]!.p[2]! + tri[2]!.p[2]!) / 3;
+      if (cut === "denim" && !arm && centroidZ > 0) {
+        // Open front: the shirt keeps the sides, and the stitched edges become trim.
+        const { halfWidth: h, edge } = GARMENT_FIT.opening;
+        const o = h + edge;
+        add(
+          clip(shirt, (v) => v.p[0]! - o),
+          0,
+        );
+        add(
+          clip(shirt, (v) => -o - v.p[0]!),
+          0,
+        );
+        add(
+          clip(
+            clip(shirt, (v) => v.p[0]! - h),
+            (v) => o - v.p[0]!,
+          ),
+          3,
+        );
+        add(
+          clip(
+            clip(shirt, (v) => -v.p[0]! - h),
+            (v) => o + v.p[0]!,
+          ),
+          3,
+        );
+      } else add(shirt, 0);
+      if (cut === "hoodie") {
+        const pk = GARMENT_FIT.pocket;
+        if (!arm && centroidZ > pk.front) {
+          const pocket = clip(
+            clip(
+              clip(
+                clip(tri, (v) => v.p[1]! - pk.bottom),
+                (v) => pk.top - v.p[1]!,
+              ),
+              (v) => pk.halfWidth - v.p[0]!,
+            ),
+            (v) => v.p[0]! + pk.halfWidth,
+          );
+          if (tri.every((v) => v.n[2]! > 0.2)) add(pocket, 5);
+        }
+        const hd = GARMENT_FIT.hood;
+        const hood = clip(
+          clip(
+            clip(tri, (v) => v.p[1]! - hd.bottom),
+            (v) => hd.sideLimit - v.p[0]!,
+          ),
+          (v) => v.p[0]! + hd.sideLimit,
+        );
+        if (hood.length >= 3) {
+          // Keep everything except the face window (|x| < halfWidth, z > front, y < top).
+          // Clipping along the window's planes keeps the opening edge smooth.
+          const f = hd.face,
+            h = f.halfWidth;
+          const inFront = clip(hood, (v) => v.p[2]! - f.front);
+          add(
+            clip(hood, (v) => f.front - v.p[2]!),
+            4,
+          );
+          add(
+            clip(inFront, (v) => v.p[0]! - h),
+            4,
+          );
+          add(
+            clip(inFront, (v) => -h - v.p[0]!),
+            4,
+          );
+          add(
+            clip(
+              clip(
+                clip(inFront, (v) => h - v.p[0]!),
+                (v) => v.p[0]! + h,
+              ),
+              (v) => v.p[1]! - f.top,
+            ),
+            4,
+          );
+        }
+      }
+      if (hasTrim(cut) && !arm) {
+        const frontFacing = tri.every((v) => v.n[2]! > 0.2);
+        if (cut === "polo" && frontFacing) {
+          const h = GARMENT_FIT.placket.halfWidth;
+          const plackets = clip(
+            clip(
+              clip(tri, (v) => h - v.p[0]!),
+              (v) => v.p[0]! + h,
+            ),
+            (v) => collarBoundary(v.p[0]!) - v.p[1]!,
+          );
+          add(
+            clip(plackets, (v) => v.p[1]! - GARMENT_FIT.placket.bottom),
+            3,
+          );
+        }
+        // Only the neck: the band must not run over the shoulder tops.
+        const band = GARMENT_FIT.collarBand;
+        add(
+          clip(
+            clip(
+              clip(
+                clip(tri, (v) => v.p[1]! - (collarBoundary(v.p[0]!) - band.below)),
+                (v) => collarBoundary(v.p[0]!) + band.above - v.p[1]!,
+              ),
+              (v) => band.halfWidth - v.p[0]!,
+            ),
+            (v) => v.p[0]! + band.halfWidth,
+          ),
+          3,
+        );
+      }
       if (!arm) {
         add(
           clip(
@@ -137,12 +283,14 @@ export function createFittedClothing(
         const normal = new Vector3(...(v.n as [number, number, number])).normalize();
         // Give the basic outfit a fabric silhouette rather than skin-tight paint.
         // Keep the clearance small enough for the shared skeleton and mobile camera.
-        const ease =
-          group === 0
-            ? GARMENT_FIT.clearance.top
-            : group === 1
-              ? GARMENT_FIT.clearance.bottom
-              : GARMENT_FIT.clearance.shoes;
+        const ease = [
+          GARMENT_FIT.clearance.top,
+          GARMENT_FIT.clearance.bottom,
+          GARMENT_FIT.clearance.shoes,
+          GARMENT_FIT.clearance.trim,
+          GARMENT_FIT.clearance.hood,
+          GARMENT_FIT.clearance.pocket,
+        ][group]!;
         const hemFlare = group === 0 && v.p[1]! < 0.56 ? 0.004 : 0;
         positions.push(
           v.p[0]! + normal.x * (ease + hemFlare),
@@ -159,7 +307,8 @@ export function createFittedClothing(
           skinWeights.push(validWeights ? (influence[j]?.[1] ?? 0) / total : j === 0 ? 1 : 0);
         }
       }
-      geometry.addGroup(start, groups[group]!.length, group);
+      // The pouch (group 5) is trimmed in the same material as the collar.
+      geometry.addGroup(start, groups[group]!.length, group === 5 ? 3 : group);
       start += groups[group]!.length;
     }
     geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
@@ -173,7 +322,7 @@ export function createFittedClothing(
     variants.set(cut, geometry);
     cache.set(source, variants);
   }
-  const materials = colors.map(
+  const materials: MeshStandardMaterial[] = colors.map(
     (color, i) =>
       new MeshStandardMaterial({
         color,
@@ -182,6 +331,20 @@ export function createFittedClothing(
         map: i === 0 && patterned ? adireTexture() : null,
       }),
   );
+  if (hasTrim(cut)) {
+    // Trim is a deeper shade of the shirt, so the collar and placket read as separate fabric.
+    materials.push(
+      new MeshStandardMaterial({
+        color: new Color(colors[0]).multiplyScalar(0.7),
+        roughness: 0.96,
+        side: 2,
+      }),
+    );
+  }
+  if (cut === "hoodie") {
+    // The hood is the same fabric as the body of the top.
+    materials.push(new MeshStandardMaterial({ color: colors[0], roughness: 0.96, side: 2 }));
+  }
   const mesh = new SkinnedMesh(geometry, materials);
   mesh.name = "fitted-character-outfit";
   mesh.bind(body.skeleton, body.bindMatrix);
@@ -212,7 +375,9 @@ export function createVisibleSkin(body: SkinnedMesh, cut: TopCut = "tee") {
       const arm = armWeight > ARM_WEIGHT_THRESHOLD;
       const covered = [i, i + 1, i + 2].every((v) => {
         const y = p.getY(v),
-          x = p.getX(v);
+          x = p.getX(v),
+          z = p.getZ(v);
+        if (inFrontOpening(x, y, z, cut, arm)) return false;
         return (
           (!arm && y <= GARMENT_FIT.waist) ||
           (y >= shirtLowerBoundary(arm, cut) && y <= collarBoundary(x))

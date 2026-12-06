@@ -2,6 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
 import { FishMarketScene, FishMarketCamera } from "@/components/3d/FishMarketScene";
+import { FishDepotScene } from "@/components/3d/FishDepotScene";
+import {
+  FISH_DEPOT_NAME,
+  FISH_DEPOT_SLUG,
+  fishDepot,
+  fishDepotRoute,
+  fishDepotStops,
+  type FishDepotDoor,
+  type FishDepotStop,
+} from "@/game/fish-depot";
+import { StallSupplyPanel } from "./phone/StallSupplyPanel";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
@@ -22,6 +33,8 @@ import { useVenueMovement } from "@/hooks/use-house-movement";
 import { Button } from "@/components/ui/button";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
+type MarketArea = "courtyard" | "hall" | "depot";
+
 const trading = getLocationVenueDesign("fish-market", "Fish Market").environment?.trading;
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
@@ -40,7 +53,11 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(43, 1, 0.1, 180), []);
   const walker = useVenueMovement("fish-market", worldPoint(FISH_MARKET.spawn));
-  const [inside, setInside] = useState(false);
+  const [area, setArea] = useState<MarketArea>("courtyard");
+  const [openDepotDoor, setOpenDepotDoor] = useState<FishDepotDoor | null>(null);
+  const [atCounter, setAtCounter] = useState(false);
+  const inside = area === "hall";
+  const inDepot = area === "depot";
   const [crossing, setCrossing] = useState(false);
   const time = useOptionalGameTime();
   const open = isTradingOpen(time?.simulation.gameTime.hour ?? 12, trading);
@@ -55,7 +72,11 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -70,57 +91,79 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
     [],
   );
 
-  async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+  function routeTo(from: WalkPoint, to: WalkPoint) {
+    return inDepot ? fishDepotRoute(from, to) : fishMarketRoute(from, to, inside);
+  }
+
+  async function walkTo(destination: WalkPoint, label?: string, orders = false) {
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
-    const route = fishMarketRoute([x, z], destination, inside);
+    const route = routeTo([x, z], destination);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
+    setAtCounter(false);
     const arrived = await walker.walk(route.map(worldPoint));
-    if (arrived && request.current === ticket && label) setStatus(label);
+    if (arrived && request.current === ticket) {
+      if (label) setStatus(label);
+      setAtCounter(orders);
+    }
   }
 
-  async function crossDoor() {
-    if (doorBusy.current) return;
-    if (!inside && !openRef.current) {
+  async function crossDoor(depotDoor?: FishDepotDoor) {
+    if (doorBusy.current || failed) return;
+    const fromCourtyard = area === "courtyard";
+    if (fromCourtyard && !openRef.current) {
       setStatus("Trading resumes at 7:00 AM.");
       return;
     }
+    const depotPassage = depotDoor ? fishDepot.doors[depotDoor] : undefined;
+    const passage = depotPassage ?? { outside: FISH_MARKET.porch, inside: FISH_MARKET.hall };
+    const approach = fromCourtyard ? passage.outside : passage.inside;
+    const destination = fromCourtyard ? passage.inside : passage.outside;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
-    const approach = inside ? FISH_MARKET.hall : FISH_MARKET.porch;
-    const route = fishMarketRoute([x, z], approach, inside);
+    const route = routeTo([x, z], approach);
     if (!route) {
       setStatus("The path to the door is blocked.");
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
+    setAtCounter(false);
     setEstablishing(false);
     setStatus("");
     try {
       if (!(await walker.walk(route.map(worldPoint))) || request.current !== ticket) return;
-      if (!inside && !openRef.current) {
+      if (fromCourtyard && !openRef.current) {
         setStatus("Trading resumes at 7:00 AM.");
         return;
       }
-      const destination = inside ? FISH_MARKET.porch : FISH_MARKET.hall;
+      setOpenDepotDoor(depotDoor ?? null);
       if (await walker.walk([worldPoint(destination)])) {
-        if (request.current === ticket) setInside(!inside);
+        if (request.current === ticket)
+          setArea(fromCourtyard ? (depotDoor ? "depot" : "hall") : "courtyard");
       } else if (request.current === ticket) {
         walker.place(worldPoint(approach));
       }
     } finally {
       if (request.current === ticket) {
+        setOpenDepotDoor(null);
         doorBusy.current = false;
         setCrossing(false);
       }
     }
+  }
+
+  function visitDepot(id: FishDepotStop) {
+    const stop = fishDepotStops.find((item) => item.id === id);
+    if (stop && inDepot) void walkTo(stop.point, stop.label, id === "orders");
   }
 
   function visit(fixture: FishMarketFixture) {
@@ -130,13 +173,15 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
-        <h2 className="font-bold">{locationName}</h2>
+        <h2 className="font-bold">{inDepot ? FISH_DEPOT_NAME : locationName}</h2>
         <span className="text-xs text-muted-foreground">
-          {inside
-            ? "Trading hall"
-            : open
-              ? "Courtyard · Open 7 AM–7 PM"
-              : "Courtyard · Trading closed"}
+          {inDepot
+            ? "Wholesale and dispatch"
+            : inside
+              ? "Trading hall"
+              : open
+                ? "Courtyard · Open 7 AM–7 PM"
+                : "Courtyard · Trading closed"}
         </span>
       </header>
       <div data-venue-viewport>
@@ -148,17 +193,41 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
             gl={{ antialias: false, powerPreference: "low-power" }}
             onSceneError={markFailed}
             fallback={<p>The 3D market scene is unavailable.</p>}
-            aria-label={inside ? "Trading hall" : "Fish Market courtyard"}
+            aria-label={
+              inDepot ? FISH_DEPOT_NAME : inside ? "Trading hall" : "Fish Market courtyard"
+            }
           >
             <WorldSceneReady onReady={markReady} />
-            <FishMarketCamera inHall={inside} wide={establishing} player={walker.position} />
-            <FishMarketScene
+            <FishMarketCamera
+              inDepot={inDepot}
               inHall={inside}
-              closed={!open}
-              onDoor={() => void crossDoor()}
-              onWalk={(point) => void walkTo(point)}
-              onVisit={visit}
+              wide={establishing}
+              player={walker.position}
             />
+            {inDepot ? (
+              <>
+                <color attach="background" args={["#e4e4df"]} />
+                <hemisphereLight args={["#fff4e5", "#8f9ca1", 2.15]} />
+                <directionalLight position={[4, 16, 15]} intensity={1.6} color="#fff4e2" />
+              </>
+            ) : (
+              <FishMarketScene
+                inHall={inside}
+                closed={!open}
+                onDoor={() => void crossDoor()}
+                onWalk={(point) => void walkTo(point)}
+                onVisit={visit}
+              />
+            )}
+            {!inside && (
+              <FishDepotScene
+                inside={inDepot}
+                openDoor={openDepotDoor}
+                onDoor={(door) => void crossDoor(door)}
+                onWalk={(point) => void walkTo(point)}
+                onVisit={visitDepot}
+              />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
@@ -179,15 +248,54 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
             The 3D market scene could not load. The location activities are still available.
           </p>
         )}
-        <Button
-          type="button"
-          size="sm"
-          className="rounded-full"
-          disabled={crossing || failed || (!inside && !open)}
-          onClick={() => void crossDoor()}
-        >
-          {inside ? "Return to courtyard" : "Enter trading hall"}
-        </Button>
+        {!inDepot && (
+          <Button
+            type="button"
+            size="sm"
+            className="rounded-full"
+            disabled={crossing || failed || (!inside && !open)}
+            onClick={() => void crossDoor()}
+          >
+            {inside ? "Return to courtyard" : "Enter trading hall"}
+          </Button>
+        )}
+        {!inside && (
+          <Button
+            type="button"
+            size="sm"
+            className="rounded-full"
+            disabled={crossing || failed || (!inDepot && !open)}
+            onClick={() => void crossDoor("market")}
+          >
+            {inDepot ? "Return to market courtyard" : "Enter wholesale depot"}
+          </Button>
+        )}
+        {inDepot && (
+          <nav aria-label="Wholesale depot destinations" className="venue-waypoints">
+            {fishDepotStops.map((stop) => (
+              <Button
+                key={stop.id}
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={crossing || failed}
+                onClick={() => visitDepot(stop.id)}
+              >
+                {stop.label}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={crossing || failed}
+              onClick={() => void crossDoor("dispatch")}
+            >
+              Exit to loading bay
+            </Button>
+          </nav>
+        )}
+        {inDepot && atCounter && <StallSupplyPanel supplierSlug={FISH_DEPOT_SLUG} />}
         {inside && (
           <nav aria-label="Trading hall destinations" className="venue-waypoints">
             {fishMarketFixtures.map((fixture) => (
