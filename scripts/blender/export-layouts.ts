@@ -12,7 +12,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ATIKU_AREA,
   CITY_CENTRE_AREA,
   OKE_FIA_AREA,
   type NeighborhoodArea,
@@ -36,13 +35,9 @@ function metres(x: number, y: number, origin: Origin) {
   return { x: snap((x - origin.x) / UNIT), z: snap((y - origin.y) / UNIT) };
 }
 
-export const LAYOUT_AREAS: readonly NeighborhoodArea[] = [
-  ATIKU_AREA,
-  OKE_FIA_AREA,
-  CITY_CENTRE_AREA,
-];
+export const LAYOUT_AREAS: readonly NeighborhoodArea[] = [OKE_FIA_AREA, CITY_CENTRE_AREA];
 
-/** Short id ("nw", "provisions") from an obstacle id like "atiku-compound-nw". */
+/** Short id ("nw", "provisions") from an obstacle id like "oke-fia-compound-nw". */
 function shortId(slug: string, id: string): string {
   return id.startsWith(`${slug}-`) ? id.slice(slug.length + 1).replace(/^compound-/, "") : id;
 }

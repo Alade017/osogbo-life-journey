@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ATIKU_AREA, OKE_FIA_AREA, neighborhoodAreaForSlug } from "@/game/neighborhood-model";
+import { OKE_FIA_AREA, neighborhoodAreaForSlug } from "@/game/neighborhood-model";
 import { neighborhoodObstacleFootprint, type GroundRect } from "@/game/neighborhood-geometry";
 
 // The GLBs carry baked PNG textures; three's loader reads `self` while parsing them, which Node lacks.
@@ -11,7 +11,6 @@ if (typeof (globalThis as { self?: unknown }).self === "undefined") {
 }
 
 const AREAS = [
-  { label: "Greenbank Estates", area: ATIKU_AREA, glb: "greenbank-estates.glb" },
   { label: "Oke-Fia Residential Area", area: OKE_FIA_AREA, glb: "hillview-quarter.glb" },
 ] as const;
 const ENTRANCE = { x: 320, y: 300 };
@@ -104,13 +103,6 @@ describe.each(AREAS)("$label residential neighbourhood", ({ label, area }) => {
 
 describe.each([
   {
-    label: "Greenbank Estates",
-    glb: "greenbank-estates.glb",
-    ground: "atk_ground",
-    width: 60,
-    depth: 45,
-  },
-  {
     label: "Oke-Fia Residential Area",
     glb: "hillview-quarter.glb",
     ground: "hvq_ground",
@@ -132,22 +124,5 @@ describe.each([
       .getSize(new (await import("three")).Vector3());
     expect(size.x).toBeCloseTo(width, 2);
     expect(size.z).toBeCloseTo(depth, 2);
-  });
-});
-
-describe("Greenbank Estates GLB orientation", () => {
-  it("puts the north-east plot east of the entrance and north of the avenue, matching the game's street axes", async () => {
-    const loader = new GLTFLoader();
-    const bytes = readFileSync("public/models/environments/neighborhoods/greenbank-estates.glb");
-    const gltf = await loader.parseAsync(
-      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-      "",
-    );
-    const block = gltf.scene.getObjectByName("atk_ne_block");
-    expect(block).toBeTruthy();
-    const world = block!.getWorldPosition(block!.position.clone());
-    // Frame centre is street (800, 600). The entrance is street x 320 (-18 m) and the avenue is at street y 300 (-11.25 m).
-    expect(world.x).toBeGreaterThan(-18);
-    expect(world.z).toBeLessThan(-11.25);
   });
 });
