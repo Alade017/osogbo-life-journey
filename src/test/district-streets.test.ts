@@ -4,7 +4,7 @@ import { STREET_SIZE } from "@/game/district-streets";
 import { neighborhoodAreaForLocation, type NeighborhoodArea } from "@/game/neighborhood-model";
 
 const DISTRICTS = Object.keys(DISTRICT_FEATURES);
-const HAND_BUILT_RESIDENTIAL: ReadonlySet<string> = new Set(["atiku", "oke-fia"]);
+const HAND_BUILT_RESIDENTIAL: ReadonlySet<string> = new Set(["oke-fia"]);
 
 function streetFor(slug: string): NeighborhoodArea {
   return neighborhoodAreaForLocation({ slug, name: slug, map_category: "commercial" });
@@ -20,7 +20,7 @@ function overlaps(a: ReturnType<typeof box>, b: ReturnType<typeof box>) {
 
 describe("district feature blocks", () => {
   it("covers every district that has features", () => {
-    expect(DISTRICTS).toHaveLength(20);
+    expect(DISTRICTS).toHaveLength(19);
   });
 
   it.each(DISTRICTS)("shows every feature of %s as a block", (slug) => {

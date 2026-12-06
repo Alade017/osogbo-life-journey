@@ -906,3 +906,11 @@ function render(ui: ReactElement) {
     ),
   });
 }
+
+it("allows an explicit venue exit when the 3D scene is unavailable", () => {
+  const onExit = vi.fn();
+  render(<LocationVenueScene slug="unknown-location" locationName="Test Venue" onExit={onExit} />);
+  fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
+  fireEvent.click(screen.getByRole("button", { name: "Exit venue" }));
+  expect(onExit).toHaveBeenCalledTimes(1);
+});

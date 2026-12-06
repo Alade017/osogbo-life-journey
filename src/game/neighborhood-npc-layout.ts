@@ -10,6 +10,20 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export type NpcPoint = { x: number; y: number };
 
+/** Exhausted or failed routes are not evidence of arrival. */
+export function neighborhoodNpcRouteStatus(
+  current: NpcPoint,
+  destination: NpcPoint,
+  route: readonly NpcPoint[],
+  index: number,
+): "walking" | "arrived" | "blocked" {
+  if (route[index]) return "walking";
+  return Math.hypot(destination.x - current.x, destination.y - current.y) <= 0.035
+    ? "arrived"
+    : "blocked";
+}
+
+
 /**
  * Build the live corridor reservation from the actor's rendered position and
  * only the waypoints it has not reached yet. Near-duplicate points are omitted
@@ -337,6 +351,30 @@ export function neighborhoodNpcPath(
   return null;
 }
 
+/** Test the entire actor movement segment, not just its destination. */
+function npcActorSegmentIsClear(
+  current: NpcPoint,
+  candidate: NpcPoint,
+  blockers: readonly NpcPoint[],
+  minimumSeparation: number,
+): boolean {
+  const dx = candidate.x - current.x;
+  const dy = candidate.y - current.y;
+  const lengthSquared = dx * dx + dy * dy;
+  return blockers.every((blocker) => {
+    const bx = blocker.x - current.x;
+    const by = blocker.y - current.y;
+    const initial = Math.hypot(bx, by);
+    const dot = bx * dx + by * dy;
+    const projection = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, dot / lengthSquared));
+    const closest = Math.hypot(bx - dx * projection, by - dy * projection);
+    // An overlapping actor may escape, but must not move deeper into the overlap.
+    return initial < minimumSeparation
+      ? dot <= 0 && Math.hypot(bx - dx, by - dy) > initial + 0.0001
+      : closest >= minimumSeparation;
+  });
+}
+
 /**
  * Resolve one frame of movement against live actor positions. The preferred
  * direction is retained when clear; otherwise the actor tries either side
@@ -355,7 +393,8 @@ export function neighborhoodNpcAvoidanceStep(
   const dx = waypoint.x - current.x;
   const dy = waypoint.y - current.y;
   const distance = Math.hypot(dx, dy);
-  if (distance <= 0 || maxStep <= 0) return current;
+  if (!Number.isFinite(distance) || !Number.isFinite(maxStep) ||
+      !Number.isFinite(minimumSeparation) || minimumSeparation <= 0 || distance <= 0 || maxStep <= 0) return current;
   const travel = Math.min(distance, maxStep);
   const direction = { x: dx / distance, y: dy / distance };
   // Search a full radial fan so dense crowds and corners can offer a
@@ -392,29 +431,7 @@ export function neighborhoodNpcAvoidanceStep(
       )
         return false;
     }
-    return blockers.every((blocker) => {
-      const initialDistance = Math.hypot(current.x - blocker.x, current.y - blocker.y);
-      const endpointDistance = Math.hypot(candidate.x - blocker.x, candidate.y - blocker.y);
-      const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY;
-      const projection =
-        segmentLengthSquared === 0
-          ? 0
-          : Math.max(
-              0,
-              Math.min(
-                1,
-                ((blocker.x - current.x) * segmentX + (blocker.y - current.y) * segmentY) /
-                  segmentLengthSquared,
-              ),
-            );
-      const closestX = current.x + segmentX * projection;
-      const closestY = current.y + segmentY * projection;
-      const closestDistance = Math.hypot(closestX - blocker.x, closestY - blocker.y);
-      // If actors are already overlapping, allow only a step that separates them further.
-      return initialDistance < minimumSeparation
-        ? endpointDistance > initialDistance + 0.0001
-        : closestDistance >= minimumSeparation;
-    });
+    return npcActorSegmentIsClear(current, candidate, blockers, minimumSeparation);
   });
   if (clear.length === 0) return current;
   clear.sort((a, b) => {
@@ -442,7 +459,8 @@ export function neighborhoodNpcCrowdRecoveryPoint(
   minimumSeparation = NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
   avoidanceBias = 1,
 ): NpcPoint | null {
-  if (blockers.length === 0) return null;
+  if (blockers.length === 0 || !Number.isFinite(current.x) || !Number.isFinite(current.y) ||
+      !Number.isFinite(minimumSeparation) || minimumSeparation <= 0) return null;
   const radius = minimumSeparation * 1.8;
   const candidates = Array.from({ length: 24 }, (_, index) => {
     const angle = (index * Math.PI * 2) / 24;
@@ -462,11 +480,7 @@ export function neighborhoodNpcCrowdRecoveryPoint(
       };
       if (!isInsideScene(point, bounds) || overlapsFootprint(point, occupied)) return false;
     }
-    return blockers.every((blocker) => {
-      const initial = Math.hypot(current.x - blocker.x, current.y - blocker.y);
-      const next = Math.hypot(candidate.x - blocker.x, candidate.y - blocker.y);
-      return initial < minimumSeparation ? next > initial + 0.0001 : next >= minimumSeparation;
-    });
+    return npcActorSegmentIsClear(current, candidate, blockers, minimumSeparation);
   });
   candidates.sort((a, b) => {
     const clearanceA = Math.min(

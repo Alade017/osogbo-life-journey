@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 
 export const ENVIRONMENT_STAGE = { width: 9, depth: 7 } as const;
 const PLAYER_CLEARANCE = 0.3;
@@ -54,29 +54,7 @@ export function environmentNavigation(fixtures: readonly VenueFixture[]) {
   const route = (from: WalkPoint, to: WalkPoint) =>
     findGridWalkPath(from, to, canWalk);
 
-  function nearest(point: WalkPoint): WalkPoint | null {
-    if (!point.every(Number.isFinite)) return null;
-    const snapped: WalkPoint = [
-      Math.round(point[0] * 2) / 2,
-      Math.round(point[1] * 2) / 2,
-    ];
-    if (canWalk(snapped)) return snapped;
-    for (let radius = 0.5; radius <= 2.5; radius += 0.5) {
-      for (let dx = -radius; dx <= radius; dx += 0.5) {
-        for (const dz of [-radius, radius]) {
-          const candidate: WalkPoint = [snapped[0] + dx, snapped[1] + dz];
-          if (canWalk(candidate)) return candidate;
-        }
-      }
-      for (let dz = -radius + 0.5; dz < radius; dz += 0.5) {
-        for (const dx of [-radius, radius]) {
-          const candidate: WalkPoint = [snapped[0] + dx, snapped[1] + dz];
-          if (canWalk(candidate)) return candidate;
-        }
-      }
-    }
-    return null;
-  }
+  const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk, 2.5);
 
   function approach(from: WalkPoint, fixture: VenueFixture): WalkPoint[] | null {
     const footprint = FOOTPRINTS[fixture.kind];
@@ -92,7 +70,7 @@ export function environmentNavigation(fixtures: readonly VenueFixture[]) {
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

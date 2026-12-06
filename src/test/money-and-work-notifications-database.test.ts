@@ -68,7 +68,7 @@ describe("money movement and work reminder notifications", () => {
     await insertTx("purchase", "expense", 3000, "Bought Basic Outfit x1");
     await insertTx("job", "income", 2000, "Completed Delivery Rider");
     const { rows } = await db.query<{ title: string; body: string; kind: string }>(
-      "select title, body, kind from public.notifications order by created_at, id",
+      "select title, body, kind from public.notifications order by created_at, ctid",
     );
     expect(rows).toEqual([
       { title: "Money debited", body: "₦1,500 out: Meal at Canopy Cup Cafe", kind: "money_debit" },
@@ -85,7 +85,7 @@ describe("money movement and work reminder notifications", () => {
     await insertTx("bank_fee", "expense", 1200, "Transfer fee (2%)");
     await insertTx("transfer", "income", 5000, "Transfer received from Tope");
     const { rows } = await db.query<{ kind: string }>(
-      "select kind from public.notifications where kind like 'money_%' order by created_at, id",
+      "select kind from public.notifications where kind like 'money_%' order by created_at, ctid",
     );
     expect(rows.map((row) => row.kind)).toEqual([
       "money_debit",

@@ -20,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
-import { normalizeCityLocation, normalizeLocationName } from "@/lib/location-service";
+import { displayNameForLocation, normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
 import { getMissions } from "@/lib/mission-service";
 
@@ -402,7 +402,7 @@ export const q = {
             };
           if (location.slug === pulsePlayPark.slug)
             return { ...location, name: pulsePlayPark.name };
-          const name = normalizeLocationName(location.name);
+          const name = displayNameForLocation(location);
           return name === location.name ? location : { ...location, name };
         }),
     }),

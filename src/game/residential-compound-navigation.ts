@@ -1,4 +1,4 @@
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "./grid-walk-path";
 import { RESIDENTIAL_COMPOUND, COMPOUND_FEATURES, type CompoundFeatureId } from "./residential-compound";
 
 const HALF_WIDTH = RESIDENTIAL_COMPOUND.width / 2;
@@ -48,26 +48,7 @@ export function residentialCompoundNavigation() {
 
   const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
 
-  function nearest(point: WalkPoint): WalkPoint | null {
-    if (!point.every(Number.isFinite)) return null;
-    const snapped: WalkPoint = [Math.round(point[0] * 2) / 2, Math.round(point[1] * 2) / 2];
-    if (canWalk(snapped)) return snapped;
-    for (let radius = 0.5; radius <= 3; radius += 0.5) {
-      for (let dx = -radius; dx <= radius; dx += 0.5) {
-        for (const dz of [-radius, radius]) {
-          const candidate: WalkPoint = [snapped[0] + dx, snapped[1] + dz];
-          if (canWalk(candidate)) return candidate;
-        }
-      }
-      for (let dz = -radius + 0.5; dz < radius; dz += 0.5) {
-        for (const dx of [-radius, radius]) {
-          const candidate: WalkPoint = [snapped[0] + dx, snapped[1] + dz];
-          if (canWalk(candidate)) return candidate;
-        }
-      }
-    }
-    return null;
-  }
+  const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk);
 
   function approach(from: WalkPoint, featureId: CompoundFeatureId): WalkPoint[] | null {
     const feature = COMPOUND_FEATURES.find((item) => item.id === featureId);
@@ -85,7 +66,7 @@ export function residentialCompoundNavigation() {
     for (const candidate of candidates) {
       if (!canWalk(candidate)) continue;
       const path = route(from, candidate);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

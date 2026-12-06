@@ -72,7 +72,11 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -92,14 +96,15 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   }
 
   async function walkTo(destination: WalkPoint, label?: string, orders = false) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = routeTo([x, z], destination);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     setAtCounter(false);
@@ -111,7 +116,7 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor(depotDoor?: FishDepotDoor) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
     const fromCourtyard = area === "courtyard";
     if (fromCourtyard && !openRef.current) {
       setStatus("Trading resumes at 7:00 AM.");
@@ -121,6 +126,8 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
     const passage = depotPassage ?? { outside: FISH_MARKET.porch, inside: FISH_MARKET.hall };
     const approach = fromCourtyard ? passage.outside : passage.inside;
     const destination = fromCourtyard ? passage.inside : passage.outside;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = routeTo([x, z], approach);
     if (!route) {
@@ -128,7 +135,6 @@ export function FishMarketVenue({ locationName }: { locationName: string }) {
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setAtCounter(false);
     setEstablishing(false);

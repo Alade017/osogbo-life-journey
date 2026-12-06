@@ -49,6 +49,8 @@ export function createWalker(
 /** Advances a walker by `dt` seconds. Pure: returns a new state, never mutates the old one. */
 export function stepWalker(walker: MallWalker, dt: number): MallWalker {
   if (walker.done) return walker.moving ? { ...walker, moving: false } : walker;
+  if (!Number.isFinite(dt) || dt <= 0 || !Number.isFinite(walker.speed) || walker.speed <= 0)
+    return walker;
   if (walker.dwellLeft > 0) {
     const left = Math.max(0, walker.dwellLeft - dt);
     return {
@@ -58,35 +60,39 @@ export function stepWalker(walker: MallWalker, dt: number): MallWalker {
       done: left === 0 && walker.next >= walker.points.length,
     };
   }
-  const target = walker.points[walker.next];
-  if (!target) return { ...walker, moving: false, done: true };
-  const dx = target[0] - walker.pos[0];
-  const dz = target[1] - walker.pos[1];
-  const distance = Math.hypot(dx, dz);
-  const step = walker.speed * dt;
-  if (step < distance) {
-    const t = step / distance;
-    return {
-      ...walker,
-      pos: [walker.pos[0] + dx * t, walker.pos[1] + dz * t],
-      moving: true,
-    };
+  let remaining = walker.speed * dt;
+  let pos = walker.pos;
+  let next = walker.next;
+  while (next < walker.points.length) {
+    const target = walker.points[next]!;
+    const dx = target[0] - pos[0];
+    const dz = target[1] - pos[1];
+    const distance = Math.hypot(dx, dz);
+    if (!Number.isFinite(distance)) return { ...walker, moving: false };
+    if (remaining < distance) {
+      const t = remaining / distance;
+      return {
+        ...walker,
+        pos: [pos[0] + dx * t, pos[1] + dz * t],
+        next,
+        moving: remaining > 0 || next > walker.next,
+      };
+    }
+    remaining -= distance;
+    pos = target;
+    const dwell = walker.dwellAt.get(next) ?? 0;
+    next += 1;
+    // Keep the full authored shopping pause once the waypoint is reached.
+    if (dwell > 0)
+      return { ...walker, pos, next, dwellLeft: dwell, moving: false, done: false };
   }
-  const reached = walker.next + 1;
-  const dwell = walker.dwellAt.get(walker.next) ?? 0;
-  return {
-    ...walker,
-    pos: target,
-    next: reached,
-    dwellLeft: dwell,
-    moving: false,
-    done: reached >= walker.points.length && dwell === 0,
-  };
+  return { ...walker, pos, next, dwellLeft: 0, moving: false, done: true };
 }
 
 /** True when every point along the straight line from `from` to `to` can be walked. */
 export function isSegmentWalkable(from: WalkPoint, to: WalkPoint): boolean {
   const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (!Number.isFinite(distance) || distance / SEGMENT_STEP > 100_000) return false;
   const steps = Math.max(1, Math.ceil(distance / SEGMENT_STEP));
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;

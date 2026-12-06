@@ -20,7 +20,7 @@ import {
   Megaphone,
   Settings2,
   Wrench,
-  Bike,
+  Car,
   Camera,
   BriefcaseBusiness,
   Building2,
@@ -192,7 +192,7 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Messages", icon: MessageCircleCheck, tone: "phone-app-green", emphasis: "important" },
   { label: "Missions", icon: Target, tone: "phone-app-gold", emphasis: "important" },
   { label: "My Estate", icon: Building2, tone: "phone-app-green", emphasis: "important" },
-  { label: "Okada Rides", icon: Bike, tone: "phone-app-green" },
+  { label: "InRide", icon: Car, tone: "phone-app-green" },
   { label: "Osun Gist", icon: Megaphone, tone: "phone-app-blue" },
   { label: "Party", icon: PartyPopper, tone: "phone-app-coral" },
   { label: "Real Estate", icon: KeyRound, tone: "phone-app-green" },
@@ -682,7 +682,7 @@ export function PhoneLauncher({
     if (
       appName === "Calendar" ||
       appName === "Food Delivery" ||
-      appName === "Okada Rides" ||
+      appName === "InRide" ||
       appName === "Contribution"
     ) {
       return <PhoneCommunityServices app={appName} />;

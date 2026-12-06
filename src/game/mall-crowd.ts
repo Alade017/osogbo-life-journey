@@ -46,6 +46,8 @@ export type MallShopper = {
   checkoutWait?: number;
   /** Seconds without advancing a route waypoint; used to bound congestion retries. */
   routeStall?: number;
+  /** Consecutive failed recovery attempts, bounded to avoid repeated expensive searches. */
+  routeRecoveryFailures?: number;
 };
 
 const shopperIndexes = new WeakMap<readonly MallShopper[], Map<string, MallShopper>>();
@@ -166,12 +168,21 @@ function advanceShopper(shopper: MallShopper, occupied: readonly WalkPoint[], el
   const walker = shopper.walker;
   if (elapsed <= 0) return { ...walker, moving: false };
   const proposed = stepWalker(walker, elapsed);
-  if (walker.dwellLeft > 0 || walker.done || distance(walker.pos, proposed.pos) === 0) return proposed;
-  if (clearsShopperSegment(walker.pos, proposed.pos, occupied) && isSegmentWalkable(walker.pos, proposed.pos)) return proposed;
+  if (walker.dwellLeft > 0 || walker.done || (walker.next === proposed.next && distance(walker.pos, proposed.pos) === 0)) return proposed;
+  const followsClearSegments = (candidate: MallWalker) => {
+    let from = walker.pos;
+    for (let index = walker.next; index < candidate.next; index++) {
+      const to = walker.points[index]!;
+      if (!clearsShopperSegment(from, to, occupied) || !isSegmentWalkable(from, to)) return false;
+      from = to;
+    }
+    return clearsShopperSegment(from, candidate.pos, occupied) && isSegmentWalkable(from, candidate.pos);
+  };
+  if (followsClearSegments(proposed)) return proposed;
   // Try shorter advances before stepping sideways. Do not change the authored route or its dwell indices.
   for (const fraction of [0.5, 0.25]) {
     const shorter = stepWalker(walker, elapsed * fraction);
-    if (clearsShopperSegment(walker.pos, shorter.pos, occupied) && isSegmentWalkable(walker.pos, shorter.pos)) return shorter;
+    if (followsClearSegments(shorter)) return shorter;
   }
   return sidestep(walker, elapsed, occupied) ?? { ...walker, moving: false };
 }
@@ -287,7 +298,7 @@ export function assignWaitingCheckouts(shoppers: readonly MallShopper[], visitor
       const exit = findMallPath(checkout, MALL_ENTRANCE);
       if (!approach?.length || !exit?.length) continue;
       reserved.push(checkout);
-      result[index] = { ...shopper, awaitingCheckout: false, queueSlot: undefined, checkoutWait: 0, routeStall: 0,
+      result[index] = { ...shopper, awaitingCheckout: false, queueSlot: undefined, checkoutWait: 0, routeStall: 0, routeRecoveryFailures: 0,
         walker: createWalker(shopper.walker.pos, [...approach, ...exit], {
           speed: shopper.walker.speed, dwellAt: new Map([[approach.length - 1, MALL_PAY_SECONDS]]),
         }) };
@@ -300,7 +311,7 @@ export function assignWaitingCheckouts(shoppers: readonly MallShopper[], visitor
       const path = findMallPath(shopper.walker.pos, slot);
       if (!path?.length) continue;
       queueReserved.push(slot);
-      result[index] = { ...shopper, queueSlot: slot, routeStall: 0,
+      result[index] = { ...shopper, queueSlot: slot, routeStall: 0, routeRecoveryFailures: 0,
         walker: createWalker(shopper.walker.pos, path, { speed: shopper.walker.speed }) };
       break;
     }
@@ -323,11 +334,17 @@ export function advanceCrowd(
   const moved = shoppers.map((shopper, index) => {
     const occupied = [...visitors, ...positions.filter((_, other) => other !== index && (!shoppers[other]?.walker.done || shoppers[other]?.awaitingCheckout === true))];
     let walker = advanceShopper(shopper, occupied, elapsed);
-    let routeStall = !walker.done && walker.dwellLeft === 0 && shopper.walker.dwellLeft === 0 &&
-      walker.next === shopper.walker.next ? (shopper.routeStall ?? 0) + elapsed : 0;
-    // Bound search frequency even when a route cannot be recovered. Never teleport or skip a stop.
-    if (routeStall >= ROUTE_RETRY_SECONDS) {
-      walker = recoverShopperRoute(walker, occupied);
+    const nextPoint = shopper.walker.points[shopper.walker.next];
+    const progressed = walker.next !== shopper.walker.next ||
+      (nextPoint !== undefined && distance(shopper.walker.pos, nextPoint) - distance(walker.pos, nextPoint) > 0.001);
+    const stalled = !walker.done && walker.dwellLeft === 0 && shopper.walker.dwellLeft === 0 && !progressed;
+    let routeStall = stalled ? (shopper.routeStall ?? 0) + elapsed : 0;
+    let routeRecoveryFailures = stalled ? (shopper.routeRecoveryFailures ?? 0) : 0;
+    const retryAfter = ROUTE_RETRY_SECONDS * Math.min(4, 2 ** routeRecoveryFailures);
+    if (routeStall >= retryAfter) {
+      const recovered = recoverShopperRoute(walker, occupied);
+      routeRecoveryFailures = recovered === walker ? Math.min(2, routeRecoveryFailures + 1) : 0;
+      walker = recovered;
       routeStall = 0;
     }
     positions[index] = walker.pos;
@@ -336,7 +353,7 @@ export function advanceCrowd(
     const heading = Math.hypot(dx, dz) > 1e-6 ? Math.atan2(dx, dz) : shopper.heading ?? 0;
     const checkoutWait = shopper.awaitingCheckout && (walker.done || shopper.queueSlot)
       ? (shopper.checkoutWait ?? 0) + elapsed : shopper.checkoutWait ?? 0;
-    return { ...shopper, walker, heading, checkoutWait, routeStall };
+    return { ...shopper, walker, heading, checkoutWait, routeStall, routeRecoveryFailures };
   });
   const remaining = assignWaitingCheckouts(moved.filter((shopper) => !shopper.walker.done || shopper.awaitingCheckout), visitors);
   let seed = nextSeed;

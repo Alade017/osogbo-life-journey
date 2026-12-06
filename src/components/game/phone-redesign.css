@@ -1064,8 +1064,7 @@ body:has(.phone-ui-refresh) :is(
   .property-exchange-hero,
   .city-services-hero,
   .food-hero,
-  .calendar-hero,
-  .okada-hero
+  .calendar-hero
 ) {
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);

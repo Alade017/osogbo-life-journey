@@ -3392,53 +3392,90 @@ export type Database = {
         };
         Relationships: [];
       };
-      okada_ride_requests: {
+      inride_trips: {
         Row: {
-          assigned_at: string | null;
-          character_id: string;
-          completed_at: string | null;
-          created_at: string;
-          destination: string;
-          fare_minor: number;
           id: string;
-          status: string;
           user_id: string;
+          character_id: string;
+          request_id: string;
+          pickup_location_id: string;
+          destination_location_id: string;
+          suggested_fare_minor: number;
+          offer_minor: number;
+          counter_minor: number | null;
+          agreed_fare_minor: number | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          responded_at: string | null;
+          agreed_at: string | null;
+          arrived_at: string | null;
+          riding_at: string | null;
+          completed_at: string | null;
+          cancelled_at: string | null;
         };
         Insert: {
-          assigned_at?: string | null;
-          character_id: string;
-          completed_at?: string | null;
-          created_at?: string;
-          destination: string;
-          fare_minor: number;
           id?: string;
-          status: string;
           user_id: string;
+          character_id: string;
+          request_id: string;
+          pickup_location_id: string;
+          destination_location_id: string;
+          suggested_fare_minor: number;
+          offer_minor: number;
+          counter_minor?: number | null;
+          agreed_fare_minor?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          responded_at?: string | null;
+          agreed_at?: string | null;
+          arrived_at?: string | null;
+          riding_at?: string | null;
+          completed_at?: string | null;
+          cancelled_at?: string | null;
         };
         Update: {
-          assigned_at?: string | null;
-          character_id?: string;
-          completed_at?: string | null;
-          created_at?: string;
-          destination?: string;
-          fare_minor?: number;
           id?: string;
-          status?: string;
           user_id?: string;
+          character_id?: string;
+          request_id?: string;
+          pickup_location_id?: string;
+          destination_location_id?: string;
+          suggested_fare_minor?: number;
+          offer_minor?: number;
+          counter_minor?: number | null;
+          agreed_fare_minor?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          responded_at?: string | null;
+          agreed_at?: string | null;
+          arrived_at?: string | null;
+          riding_at?: string | null;
+          completed_at?: string | null;
+          cancelled_at?: string | null;
         };
         Relationships: [
           {
-            foreignKeyName: "okada_ride_requests_character_id_fkey";
+            foreignKeyName: "inride_trips_character_id_fkey";
             columns: ["character_id"];
             isOneToOne: false;
             referencedRelation: "characters";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "okada_ride_requests_user_id_fkey";
-            columns: ["user_id"];
+            foreignKeyName: "inride_trips_destination_location_id_fkey";
+            columns: ["destination_location_id"];
             isOneToOne: false;
-            referencedRelation: "profiles";
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inride_trips_pickup_location_id_fkey";
+            columns: ["pickup_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
             referencedColumns: ["id"];
           },
         ];
@@ -6415,6 +6452,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      inride_cancel: { Args: { p_trip: string }; Returns: Json };
+      inride_request: {
+        Args: { p_destination_slug: string; p_offer_minor: number; p_request_id: string };
+        Returns: Json;
+      };
+      inride_respond: { Args: { p_accept: boolean; p_trip: string }; Returns: Json };
+      inride_sync: { Args: never; Returns: undefined };
       _acquire_game_property_original: {
         Args: { p_property_id: string; p_tenure: string };
         Returns: Json;
@@ -7106,8 +7150,6 @@ export type Database = {
       mini_game_join_table: { Args: { p_table: string }; Returns: string };
       mini_game_leave_table: { Args: { p_table: string }; Returns: undefined };
       mini_game_play_move: { Args: { p_cell: number; p_table: string }; Returns: Json };
-      okada_ride_cancel: { Args: { p_ride: string }; Returns: Json };
-      okada_ride_sync: { Args: never; Returns: undefined };
       open_bank_account: { Args: never; Returns: Json };
       offer_player_company_shares: {
         Args: { p_company_id: string; p_shares: number };
@@ -7276,10 +7318,6 @@ export type Database = {
       };
       request_food_delivery: {
         Args: { p_items: Json; p_request_id: string; p_vendor_id: string };
-        Returns: Json;
-      };
-      request_okada_ride: {
-        Args: { p_destination: string; p_request_id: string };
         Returns: Json;
       };
       resolve_property_overdue: {

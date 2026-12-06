@@ -326,6 +326,7 @@ export function NeighborhoodZoneModal({
                   slug={currentLocationSlug}
                   locationName={zone.title}
                   design={BUKA_VENUE_DESIGN}
+                  onExit={() => handleClose(false)}
                   {...(zone.shopSlug !== undefined ? { shopSlug: zone.shopSlug } : {})}
                 />
               ) : (
