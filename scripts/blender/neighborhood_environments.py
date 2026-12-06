@@ -1,7 +1,6 @@
 """Residential neighbourhood environments for Osun Life.
 
 Single source of truth for two hand-built areas:
-  * atiku  -> Greenbank Estates (mid-income flats and bungalows; spec Tier 2)
   * oke-fia -> Hillview Quarter (GRA executive duplexes; spec Tier 3)
 
 The layout (roads, plots, shops, kiosks, trees, home/market/work points) is exported from the
@@ -45,21 +44,6 @@ P = dict(
 LAYOUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layouts")
 
 DECOR = {
-    "atiku": dict(
-        prefix="atk_", out="greenbank-estates.glb",
-        houses={
-            "nw": "flat", "sw": "bungalow", "ne": "flat", "se": "bungalow",
-            "n-east": "flat", "n-far": "flat", "s-east": "bungalow", "s-far": "bungalow",
-            "c-w": "flat", "c-mid": "bungalow", "c-e": "flat", "c-east": "bungalow", "c-far": "flat",
-            "d-w": "bungalow", "d-mid": "flat", "d-e": "bungalow", "d-east": "flat", "d-far": "bungalow",
-        },
-        benches=[(-16.5, -7.05)],
-        bins=[(-21.3, -7.65)],
-        poles=[(-15.4, -21.85)],  # concrete utility pole on the north edge, cables run east-west
-        palms=[(-29.2, -18.25), (-29.2, -4.25)],  # west verge, clear of the avenue
-        lamps=[(-25.0, -14.95), (-17.0, -14.95), (-5.0, -14.95), (-25.0, -7.55), (-17.0, -7.55), (-5.0, -7.55)],
-        features=[("Housing", 367, 120), ("Community", 400, 500)],
-    ),
     "oke-fia": dict(
         prefix="hvq_", out="hillview-quarter.glb",
         houses={
@@ -105,7 +89,6 @@ def load_area(slug):
     return layout
 
 
-ATIKU = load_area("atiku")
 HILLVIEW = load_area("oke-fia")
 CITY = load_area("city-centre")
 
@@ -573,7 +556,7 @@ def clear(prefix):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out_dir = argv[0] if argv else None
-    for area in (ATIKU, HILLVIEW, CITY):
+    for area in (HILLVIEW, CITY):
         clear(area["prefix"])
         build(area)
         if out_dir:

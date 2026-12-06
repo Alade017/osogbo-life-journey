@@ -22,7 +22,7 @@ describe("fictional city world model", () => {
   it("defines all blueprint destinations with normalized anchors and valid connections", () => {
     const nodes = Object.values(OSOGBO_WORLD_NODES);
     const slugs = new Set(nodes.map((node) => node.slug));
-    expect(nodes).toHaveLength(20);
+    expect(nodes).toHaveLength(19);
     expect((slugs as Set<string>).has("sunrise-health-post")).toBe(false);
     expect(slugs.size).toBe(nodes.length);
     for (const node of nodes) {
@@ -46,7 +46,6 @@ describe("fictional city world model", () => {
     expect(Object.keys(OSOGBO_WORLD_NODES).sort()).toEqual(
       [
         "airport-terminal",
-        "atiku",
         "city-centre",
         "cultural-district",
         "government-area",
@@ -146,7 +145,7 @@ describe("fictional city world model", () => {
     expect(cityDistrictForLocation("neighborhood-play-park")).toBe("oke-fia");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({
-        slug: "atiku",
+        slug: "oke-fia",
         map_x: 0,
         map_y: 0,
       }),
