@@ -1,5 +1,9 @@
+import { osunMallLocation } from "@/lib/osun-mall-location";
+import { uniosunCampus } from "@/game/uniosun-campus";
+import { electronicsWorldLocation } from "@/lib/electronics-world-location";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
   Banknote,
@@ -349,11 +353,21 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
   return {
     ...location,
     name: normalizeLocationName(location.name),
+    ...(location.slug === osunHighCourt.slug && {
+      name: osunHighCourt.name,
+      description: osunHighCourt.description,
+    }),
     ...(location.slug === veterinaryClinic.slug && {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,
     }),
+    ...(location.slug === osunMallLocation.slug && osunMallLocation),
+    ...(location.slug === electronicsWorldLocation.slug && electronicsWorldLocation),
     ...(location.slug === OLAIYA_LOCATION.slug && { name: OLAIYA_LOCATION.name }),
+    ...(location.slug === uniosunCampus.slug && {
+      name: uniosunCampus.name,
+      description: uniosunCampus.description,
+    }),
     ...(location.slug === pulsePlayPark.slug && { name: pulsePlayPark.name }),
     category: getLocationCategory(location),
     availableActions: getLocationActions(location.metadata),

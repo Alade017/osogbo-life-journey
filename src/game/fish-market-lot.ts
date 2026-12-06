@@ -1,3 +1,4 @@
+import { isFishMarketCourtyardPoint } from "./fish-depot";
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
 export const FISH_MARKET = {
@@ -69,9 +70,7 @@ const courtyardObstacles = [
 
 export function fishMarketRoute(from: WalkPoint, to: WalkPoint, inHall: boolean) {
   return findGridWalkPath(from, to, ([x, z]) => {
-    if (
-      inHall ? Math.abs(x) > 8.45 || z < -2.65 || z > 5.5 : Math.abs(x) > 9.5 || z < 6.5 || z > 12.5
-    )
+    if (inHall ? Math.abs(x) > 8.45 || z < -2.65 || z > 5.5 : !isFishMarketCourtyardPoint([x, z]))
       return false;
     return (inHall ? fishMarketFixtures : courtyardObstacles).every(
       (item) =>

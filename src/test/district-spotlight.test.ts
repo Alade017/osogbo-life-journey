@@ -3,7 +3,7 @@ import { districtSpotlight } from "@/lib/district-spotlight";
 
 describe("district spotlight", () => {
   it("describes the district that holds a location, with its landmarks", () => {
-    const spotlight = districtSpotlight("town-market");
+    const spotlight = districtSpotlight("oja-oba");
     expect(spotlight).not.toBeNull();
     expect(spotlight?.id).toBe("oja-oba");
     expect(spotlight?.landmarks.length).toBeGreaterThan(0);

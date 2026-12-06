@@ -11,8 +11,8 @@ function distanceFromSpawn(point: { x: number; y: number }) {
 
 describe("town-driven neighbourhoods", () => {
   it("builds the walk for a town place from its grid window", () => {
-    const area = neighborhoodAreaForLocation({ slug: "town-market", name: "Town market" });
-    expect(area.name).toBe("Town market");
+    const area = neighborhoodAreaForLocation({ slug: "cedar-bank", name: "Cedar Bank" });
+    expect(area.name).toBe("Cedar Bank");
     expect(area.roads?.length ?? 0).toBeGreaterThan(0);
     const compounds = area.obstacles?.filter((obstacle) => obstacle.kind === "compound") ?? [];
     expect(compounds.length).toBeGreaterThan(0);
@@ -21,7 +21,7 @@ describe("town-driven neighbourhoods", () => {
   });
 
   it("keeps the spawn point clear of obstacles", () => {
-    const anchor = townAnchorForSlug("town-market");
+    const anchor = townAnchorForSlug("cedar-bank");
     expect(anchor).not.toBeNull();
     const area = townNeighborhoodArea(anchor!);
     for (const obstacle of area.obstacles ?? []) {
@@ -49,7 +49,7 @@ describe("town-driven neighbourhoods", () => {
   });
 
   it("places roads on the grid so each road is a run of road cells", () => {
-    const anchor = townAnchorForSlug("town-market")!;
+    const anchor = townAnchorForSlug("cedar-bank")!;
     const area = townNeighborhoodArea(anchor);
     for (const road of area.roads ?? []) {
       expect(road.width).toBeGreaterThan(0);

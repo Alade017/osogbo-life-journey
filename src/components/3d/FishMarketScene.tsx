@@ -381,10 +381,12 @@ export function FishMarketScene({
 
 export function FishMarketCamera({
   inHall,
+  inDepot = false,
   player,
   wide,
 }: {
   inHall: boolean;
+  inDepot?: boolean;
   player: Point;
   wide: boolean;
 }) {
@@ -394,11 +396,11 @@ export function FishMarketCamera({
   const first = useRef(true);
   useFrame(({ camera, size, invalidate }, delta) => {
     const portrait = Math.max(1, 0.98 / Math.max(0.3, size.width / size.height));
-    const zoom = (inHall ? 1 : 1.51) * portrait;
+    const zoom = (inDepot ? 0.83 : inHall ? 1 : wide ? 2.05 : 1.51) * portrait;
     target.current.set(
-      wide ? 0 : player[0] * 0.33,
-      inHall ? 0.71 : 1.16,
-      inHall ? player[2] * 0.34 : 1.18 + (wide ? 0 : (player[2] - 10) * 0.22),
+      inDepot ? 16 + (player[0] - 16) * 0.24 : wide ? 6 : player[0] * (inHall ? 0.33 : 0.76),
+      inHall || inDepot ? 0.71 : 1.16,
+      inHall || inDepot ? player[2] * 0.34 : 1.18 + (wide ? 0 : (player[2] - 10) * 0.22),
     );
     const blend =
       first.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches
