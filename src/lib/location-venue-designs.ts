@@ -1,3 +1,4 @@
+import { bukaLocation } from "@/game/buka-compound";
 import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { osunMallLocation } from "@/lib/osun-mall-location";
 import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
@@ -1292,12 +1293,18 @@ const fallbackVenue: LocationVenueDesign = {
 };
 
 export function getLocationVenueDesign(slug: string, locationName: string): LocationVenueDesign {
+  if (slug === bukaLocation.id)
+    return {
+      ...BUKA_VENUE_DESIGN,
+      name: bukaLocation.name,
+      description: "A timber-and-glass courtyard restaurant with a buffet hall and suya patio.",
+    };
   const design = venues[slug] ?? fallbackVenue;
   return design === fallbackVenue ? { ...fallbackVenue, name: locationName } : design;
 }
 
 export function hasLocationVenueDesign(slug: string) {
-  return Object.hasOwn(venues, slug);
+  return slug === bukaLocation.id || Object.hasOwn(venues, slug);
 }
 
 /**

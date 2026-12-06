@@ -1,3 +1,4 @@
+import { bukaLocation } from "@/game/buka-compound";
 import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { artCraftGallery } from "@/game/art-craft-gallery";
 import { uniosunCampus } from "@/game/uniosun-campus";
@@ -22,6 +23,7 @@ import type { LocationVenueDesign } from "@/lib/location-venue-designs";
 
 export type VenueSceneKind =
   | "eleganceTechHub"
+  | "bukaCompound"
   | "electronicsWorld"
   | "ataojaStation"
   | "salonTailor"
@@ -74,6 +76,7 @@ export function resolveVenueScene(
   venue: LocationVenueDesign,
   locationId?: string,
 ): VenueSceneKind {
+  if (slug === bukaLocation.id) return "bukaCompound";
   if (slug === eleganceTechHub.slug && locationId) return "eleganceTechHub";
   if (slug === ELECTRONICS_WORLD_SLUG) return "electronicsWorld";
   if (slug === ATAOJA_STATION_LANDMARK) return "ataojaStation";

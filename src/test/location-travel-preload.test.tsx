@@ -379,3 +379,27 @@ it("preserves the hardware depot destination when travelling from home", async (
   });
   expect(state.travel).not.toHaveBeenCalled();
 });
+
+it("opens the Buka compound only after confirmed arrival in City Centre", () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-buka";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("olaiya-buka");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("preserves the Buka pin when travel starts at home", async () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-buka";
+  state.homeCheck.mockResolvedValue(true);
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  selectDestination();
+  await confirmTravel();
+  expect(peekPendingDepartureFromHome()).toMatchObject({
+    locationId: "destination",
+    landmark: "olaiya-buka",
+  });
+  expect(state.travel).not.toHaveBeenCalled();
+});

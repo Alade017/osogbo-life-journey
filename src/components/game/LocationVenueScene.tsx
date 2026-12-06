@@ -56,6 +56,7 @@ const EleganceTechHubVenue = lazy(venueSceneLoaders.eleganceTechHub);
 const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const RiversideFoodCourtVenue = lazy(venueSceneLoaders.riversideFoodCourt);
+const BukaCompoundVenue = lazy(venueSceneLoaders.bukaCompound);
 const BukaInteriorScene = lazy(venueSceneLoaders.food);
 const MarketTradingHall = lazy(venueSceneLoaders.market);
 const CommunityEventCentreVenue = lazy(venueSceneLoaders.communityEventCentre);
@@ -1158,6 +1159,7 @@ export function LocationVenueScene(props: {
   locationName: string;
   immersive?: boolean;
   localGalleryVisit?: boolean;
+  bukaFromNeighborhood?: boolean;
   /** The server location id; the Osun Mall room needs it to confirm the visitor is inside. */
   locationId?: string;
   /** A venue design supplied by the caller, such as the neighbourhood Buka interior. */
@@ -1199,6 +1201,18 @@ export function LocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
           <DepotVenue venue={venue} immersive={Boolean(props.immersive)} />
+        </Suspense>
+      </VenueSceneBoundary>
+    );
+  }
+  if (sceneKind === "bukaCompound") {
+    return (
+      <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
+        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+          <BukaCompoundVenue
+            fromNeighborhood={Boolean(props.bukaFromNeighborhood)}
+            onOpenFoodMenu={props.onOpenFoodMenu}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );
