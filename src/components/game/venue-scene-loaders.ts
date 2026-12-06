@@ -11,6 +11,9 @@ const loaders = {
   civicHq: createPreloadableLoader(() =>
     import("./OkeBaaleHqVenue").then((m) => ({ default: m.OkeBaaleHqVenue })),
   ),
+  eleganceTechHub: createPreloadableLoader(() =>
+    import("./EleganceTechHubVenue").then((m) => ({ default: m.EleganceTechHubVenue })),
+  ),
   electronicsWorld: createPreloadableLoader(() =>
     import("./ElectronicsWorldVenue").then((m) => ({ default: m.ElectronicsWorldVenue })),
   ),

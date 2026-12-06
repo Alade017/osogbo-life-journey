@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { osunMallLocation } from "@/lib/osun-mall-location";
 import { uniosunCampus } from "@/game/uniosun-campus";
 import { electronicsWorldLocation } from "@/lib/electronics-world-location";
@@ -353,6 +354,11 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
   return {
     ...location,
     name: normalizeLocationName(location.name),
+    ...(location.slug === eleganceTechHub.slug && {
+      name: eleganceTechHub.name,
+      description: eleganceTechHub.description,
+      tagline: eleganceTechHub.tagline,
+    }),
     ...(location.slug === osunHighCourt.slug && {
       name: osunHighCourt.name,
       description: osunHighCourt.description,
