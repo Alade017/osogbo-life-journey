@@ -46,7 +46,7 @@ const DrinksDepotVenue = lazy(venueSceneLoaders.drinksDepot);
 const FabricMillVenue = lazy(venueSceneLoaders.fabricMill);
 const EastTransitTerminalVenue = lazy(venueSceneLoaders.eastTransitTerminal);
 const HealthcareScene = lazy(venueSceneLoaders.healthcare);
-const HarvestTechHubVenue = lazy(() => import("./HarvestTechHubVenue"));
+const EleganceTechHubVenue = lazy(venueSceneLoaders.eleganceTechHub);
 const WorkplaceScene = lazy(venueSceneLoaders.workplace);
 const RetailInteriorScene = lazy(venueSceneLoaders.retail);
 const RiversideFoodCourtVenue = lazy(venueSceneLoaders.riversideFoodCourt);
@@ -1115,15 +1115,11 @@ export function LocationVenueScene(props: {
       </VenueSceneBoundary>
     );
   }
-  if (sceneKind === "workplace" && props.immersive && props.locationId) {
+  if (sceneKind === "eleganceTechHub") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense
-          fallback={
-            <WorldLoadingIndicator title="Entering the Tech Hub" detail="Opening the workplace…" />
-          }
-        >
-          <HarvestTechHubVenue venue={venue} />
+        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+          <EleganceTechHubVenue />
         </Suspense>
       </VenueSceneBoundary>
     );

@@ -1536,7 +1536,7 @@
     },
     {
       "id": "harvest-tech-hub",
-      "label": "Harvest Tech Hub",
+      "label": "Elegance Tech Hub",
       "category": "services",
       "districtId": "riverside",
       "locationSlug": "harvest-tech-hub",
@@ -1552,7 +1552,7 @@
         {
           "id": "harvest-tech-hub-visit",
           "label": "Look around",
-          "description": "Spend time at Harvest Tech Hub.",
+          "description": "Spend time at Elegance Tech Hub.",
           "time_cost_minutes": 10,
           "money_minor": {
             "min": 0,
