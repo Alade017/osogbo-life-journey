@@ -12,12 +12,7 @@ import {
 } from "@/components/3d/OsunMallStreet3D";
 import type { Appearance } from "@/game/avatar-appearance";
 import type { WalkPoint } from "@/game/grid-walk-path";
-import {
-  OKADA_DESTINATIONS,
-  okadaDestinationLabel,
-  rideProgress,
-  type OkadaRideStatus,
-} from "@/game/okada-destinations";
+import { OKADA_DESTINATIONS, rideProgress, type OkadaRideStatus } from "@/game/okada-destinations";
 import { canWalkOnStreet, findStreetPath, nextRiderTarget } from "@/game/osun-mall-street-layout";
 import { supabase } from "@/integrations/supabase/client";
 import { PRESENCE_HEARTBEAT_MS, reportMallZone } from "@/lib/osun-mall-presence";
@@ -257,7 +252,7 @@ export function OsunMallStreet({
                     <option value="">Choose a destination</option>
                     {OKADA_DESTINATIONS.map((place) => (
                       <option key={place} value={place}>
-                        {okadaDestinationLabel(place)}
+                        {place}
                       </option>
                     ))}
                   </select>
@@ -291,7 +286,7 @@ export function OsunMallStreet({
                   return (
                     <li key={ride.id} className="rounded-md border border-edge p-2">
                       <div className="flex items-center justify-between gap-2">
-                        <strong>{okadaDestinationLabel(ride.destination)}</strong>
+                        <strong>{ride.destination}</strong>
                         <span className="text-xs">{formatNaira(ride.fare_minor)}</span>
                       </div>
                       <p className="text-muted-foreground">{progress.label}</p>

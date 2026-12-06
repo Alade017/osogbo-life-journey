@@ -1,6 +1,6 @@
 {
   "slug": "oke-fia",
-  "name": "Oke-Fia Residential Area",
+  "name": "Oke-Fia",
   "frame": {
     "width_m": 60,
     "depth_m": 45
@@ -163,7 +163,7 @@
     "z": -19.75,
     "w": 4,
     "d": 4,
-    "label": "Hillview Mini-Mart"
+    "label": "Oke-Fia Mini-Mart"
   },
   "kiosk": {
     "id": "pos-kiosk",
@@ -189,7 +189,7 @@
       "w": 4,
       "d": 4,
       "kind": "shop",
-      "label": "Hillview Mini-Mart"
+      "label": "Oke-Fia Mini-Mart"
     },
     {
       "id": "gatehouse",
@@ -270,14 +270,14 @@
   "objects": [
     {
       "id": "home",
-      "name": "Hillview homes",
+      "name": "Oke-Fia homes",
       "kind": "home",
       "x": -7.5,
       "z": -13.75
     },
     {
       "id": "market",
-      "name": "Hillview Mini-Mart",
+      "name": "Oke-Fia Mini-Mart",
       "kind": "market",
       "x": -19,
       "z": -14.75
@@ -291,7 +291,7 @@
     },
     {
       "id": "npc",
-      "name": "Gardener in Oke-Fia Residential Area",
+      "name": "Gardener in Oke-Fia",
       "kind": "npc",
       "x": -11,
       "z": -9.75

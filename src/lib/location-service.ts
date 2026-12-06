@@ -1,4 +1,5 @@
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+import { townNameForSlug } from "@/lib/town-names";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
@@ -297,9 +298,14 @@ export function getLocationOpeningHours(metadataValue: Json): string | null {
 
 export function getLocationNeighborhood(location: Pick<MetadataOwner, "metadata">): string | null {
   const metadata = metadataRecord(location.metadata);
+  const neighborhoodId = metadata?.["neighborhood_id"];
+  if (typeof neighborhoodId === "string") {
+    const townName = townNameForSlug(neighborhoodId);
+    if (townName) return townName;
+  }
   for (const key of ["neighborhood", "neighborhood_name", "district_name", "district"]) {
     const value = metadata?.[key];
-    if (typeof value === "string" && value.trim()) return normalizeLocationName(value.trim());
+    if (typeof value === "string" && value.trim()) return value.trim();
   }
   return null;
 }
@@ -331,24 +337,16 @@ function getLocationMetadataDetails(value: Json) {
   };
 }
 
-// Older location records can retain obsolete names without changing their stable slugs.
-const LEGACY_LOCATION_NAMES: Readonly<Record<string, string>> = {
-  "Hillview Quarter": "Oke-Fia Residential Area",
-  "Campus Quarter": "Campus Area",
-  "Arts Quarter": "Arts Centre",
-  "Workshop Quarter": "Workshop Area",
-  "Ogo-Oluwa Quarter": "Ogo-Oluwa",
-};
-
-export function normalizeLocationName(name: string): string {
-  return Object.hasOwn(LEGACY_LOCATION_NAMES, name) ? LEGACY_LOCATION_NAMES[name]! : name;
+/** Display name from the town layout, so a row's name cannot drift from the map. */
+export function displayNameForLocation(location: Pick<MapLocation, "slug" | "name">): string {
+  return townNameForSlug(location.slug) ?? location.name;
 }
 
 export function normalizeCityLocation(location: MapLocation): CityLocationData {
   const metadataDetails = getLocationMetadataDetails(location.metadata);
   return {
     ...location,
-    name: normalizeLocationName(location.name),
+    name: displayNameForLocation(location),
     ...(location.slug === veterinaryClinic.slug && {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,

@@ -1,6 +1,6 @@
 {
   "slug": "atiku",
-  "name": "Greenbank Estates",
+  "name": "atiku",
   "frame": {
     "width_m": 60,
     "depth_m": 45
@@ -187,7 +187,7 @@
     "z": -18.25,
     "w": 4,
     "d": 6,
-    "label": "Greenbank Provisions"
+    "label": "atiku Provisions"
   },
   "kiosk": {
     "id": "pos-kiosk",
@@ -206,7 +206,7 @@
       "w": 4,
       "d": 6,
       "kind": "shop",
-      "label": "Greenbank Provisions"
+      "label": "atiku Provisions"
     },
     {
       "id": "pos-kiosk",
@@ -265,28 +265,28 @@
   "objects": [
     {
       "id": "home",
-      "name": "Greenbank homes",
+      "name": "atiku homes",
       "kind": "home",
       "x": -3.5,
       "z": -13.75
     },
     {
       "id": "market",
-      "name": "Greenbank Provisions",
+      "name": "atiku Provisions",
       "kind": "market",
       "x": -12.5,
       "z": -13.75
     },
     {
       "id": "work",
-      "name": "Greenbank opportunities",
+      "name": "atiku opportunities",
       "kind": "work",
       "x": -11.5,
       "z": -8.75
     },
     {
       "id": "npc",
-      "name": "Neighbour in Greenbank Estates",
+      "name": "Neighbour in atiku",
       "kind": "npc",
       "x": -19,
       "z": -10.05

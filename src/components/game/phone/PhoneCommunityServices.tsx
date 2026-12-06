@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { foodDeliveryService, type FoodDelivery } from "@/lib/food-delivery-service";
 import { formatNaira, q } from "@/lib/game";
 import { lagosDateKey, OSOGBO_CALENDAR } from "@/lib/osogbo-calendar";
-import { OKADA_DESTINATIONS, okadaDestinationLabel } from "@/game/okada-destinations";
+import { OKADA_DESTINATIONS } from "@/game/okada-destinations";
 import { PaletteSelect } from "@/components/ui/palette-select";
 import { Bike, MapPin, PackageCheck, ShoppingBasket, UtensilsCrossed } from "lucide-react";
 import "./food-delivery-app.css";
@@ -607,7 +607,7 @@ function RidesApp() {
               <option value="">Choose a destination</option>
               {OKADA_DESTINATIONS.map((place) => (
                 <option key={place} value={place}>
-                  {okadaDestinationLabel(place)}
+                  {place}
                 </option>
               ))}
             </select>
@@ -641,7 +641,7 @@ function RidesApp() {
               <MapPin aria-hidden="true" />
             </span>
             <span className="okada-ride-copy">
-              <strong>{okadaDestinationLabel(ride.destination)}</strong>
+              <strong>{ride.destination}</strong>
               <small>{new Date(ride.created_at).toLocaleDateString("en-NG")}</small>
             </span>
             <span className={`okada-status okada-status-${rideTone(ride.status)}`}>

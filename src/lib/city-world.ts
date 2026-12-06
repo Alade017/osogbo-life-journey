@@ -1,6 +1,10 @@
 import town from "@/data/osogbo-town.json";
 import { OLAIYA_LOCATION, osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { townNameForSlug } from "@/lib/town-names";
+
+/** Names come from the town layout; a node without a town entry keeps its slug as its label. */
+const nameFor = (slug: string) => townNameForSlug(slug) ?? slug;
 export type CityWorldPosition = { x: number; y: number };
 export type WorldMapCategory =
   | "residential"
@@ -66,7 +70,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "oja-oba": {
     slug: "oja-oba",
-    name: "Market Square",
+    name: nameFor("oja-oba"),
     category: "commercial",
     anchor: { x: 0.6, y: 0.26 },
     world: { x: 3, y: 5 },
@@ -76,7 +80,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "government-area": {
     slug: "government-area",
-    name: "Abere & Ring Road",
+    name: nameFor("government-area"),
     category: "government",
     anchor: { x: 0.38, y: 0.21 },
     world: { x: 5.32, y: 2.52 },
@@ -86,7 +90,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "student-district": {
     slug: "student-district",
-    name: "Campus Area",
+    name: nameFor("student-district"),
     category: "education",
     anchor: { x: 0.12, y: 0.24 },
     world: { x: 5, y: 9 },
@@ -101,7 +105,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "cultural-district": {
     slug: "cultural-district",
-    name: "Arts Centre",
+    name: nameFor("cultural-district"),
     category: "recreation",
     anchor: { x: 0.69, y: 0.07 },
     world: { x: 2, y: 2 },
@@ -111,7 +115,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   stadium: {
     slug: "stadium",
-    name: "Northfield Stadium",
+    name: nameFor("stadium"),
     category: "recreation",
     anchor: { x: 0.53, y: 0.73 },
     world: { x: 7.42, y: 8.76 },
@@ -131,7 +135,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "old-garage": {
     slug: "old-garage",
-    name: "North Gate Transit Hub",
+    name: nameFor("old-garage"),
     category: "transport",
     anchor: { x: 0.14, y: 0.6 },
     world: { x: 3, y: 8 },
@@ -147,7 +151,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "airport-terminal": {
     slug: "airport-terminal",
-    name: "Regional Air Terminal",
+    name: nameFor("airport-terminal"),
     category: "transport",
     anchor: { x: 0.75, y: 0.8 },
     world: { x: 10.5, y: 9.6 },
@@ -157,7 +161,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "oke-baale": {
     slug: "oke-baale",
-    name: "Highland Commons",
+    name: nameFor("oke-baale"),
     category: "recreation",
     anchor: { x: 0.48, y: 0.06 },
     world: { x: 6.72, y: 0.72 },
@@ -167,7 +171,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "isale-osun": {
     slug: "isale-osun",
-    name: "South Market Row",
+    name: nameFor("isale-osun"),
     category: "commercial",
     anchor: { x: 0.68, y: 0.56 },
     world: { x: 9.52, y: 6.72 },
@@ -177,7 +181,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   atiku: {
     slug: "atiku",
-    name: "Greenbank Estates",
+    name: nameFor("atiku"),
     category: "residential",
     anchor: { x: 0.93, y: 0.44 },
     world: { x: 13.02, y: 5.28 },
@@ -196,7 +200,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "rural-outskirts": {
     slug: "rural-outskirts",
-    name: "Greenbelt Outskirts",
+    name: nameFor("rural-outskirts"),
     category: "water_nature",
     anchor: { x: 0.92, y: 0.66 },
     world: { x: 13, y: 11 },
@@ -206,7 +210,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "oke-fia": {
     slug: "oke-fia",
-    name: "Oke-Fia Residential Area",
+    name: nameFor("oke-fia"),
     category: "residential",
     anchor: { x: 0.07, y: 0.44 },
     world: { x: 10, y: 3 },
@@ -216,7 +220,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "industrial-area": {
     slug: "industrial-area",
-    name: "Workshop Area",
+    name: nameFor("industrial-area"),
     category: "work_industrial",
     anchor: { x: 0.33, y: 0.75 },
     world: { x: 4.62, y: 9 },
@@ -226,7 +230,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "riverside-food-court": {
     slug: "riverside-food-court",
-    name: "Riverside Food Court",
+    name: nameFor("riverside-food-court"),
     category: "commercial",
     anchor: { x: 0.8, y: 0.125 },
     world: { x: 16, y: 2 },
@@ -236,7 +240,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "harvest-tech-hub": {
     slug: "harvest-tech-hub",
-    name: "Harvest Tech Hub",
+    name: nameFor("harvest-tech-hub"),
     category: "education",
     anchor: { x: 0.8, y: 0.4375 },
     world: { x: 16, y: 7 },
@@ -252,7 +256,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "old-town-library": {
     slug: "old-town-library",
-    name: "Old Town Library",
+    name: nameFor("old-town-library"),
     category: "education",
     anchor: { x: 1, y: 0.4375 },
     world: { x: 20, y: 7 },
@@ -262,7 +266,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "east-transit-terminal": {
     slug: "east-transit-terminal",
-    name: "East Transit Terminal",
+    name: nameFor("east-transit-terminal"),
     category: "transport",
     anchor: { x: 0.87, y: 0.22 },
     world: { x: 18, y: 4 },
@@ -272,7 +276,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "neighborhood-play-park": {
     slug: "neighborhood-play-park",
-    name: "Pulse Play Park",
+    name: nameFor("neighborhood-play-park"),
     category: "recreation",
     anchor: { x: 0.96, y: 0.9 },
     world: { x: 20, y: 15 },

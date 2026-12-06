@@ -60,8 +60,8 @@ describe("city location model", () => {
       metadata: { neighborhood: "Hillview Quarter", neighborhood_id: "oke-fia" },
     });
     const normalized = normalizeCityLocation(source);
-    expect(normalized.name).toBe("Oke-Fia Residential Area");
-    expect(normalized.neighborhood).toBe("Oke-Fia Residential Area");
+    expect(normalized.name).toBe("Oke-Fia");
+    expect(normalized.neighborhood).toBe("Oke-Fia");
     expect(normalized.id).toBe(source.id);
     expect(normalized.slug).toBe(source.slug);
     expect(normalized.neighborhoodId).toBe("oke-fia");

@@ -1,23 +1,30 @@
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+import { townNameForSlug } from "@/lib/town-names";
 
 /**
  * Where an okada rider can take a passenger. The server accepts only these names (it checks
  * "Home" and the location names in the database), so the phone app and the street use this list.
+ * Each name is read from the town layout, which is also the database name for the location.
  */
-export function okadaDestinationLabel(destination: string) {
-  return destination === "Central Crossing" ? OLAIYA_LOCATION.name : destination;
+const DESTINATION_SLUGS = [
+  "oja-oba",
+  "meridian-bank",
+  "town-market",
+  OLAIYA_LOCATION.slug,
+  "riverside-food-court",
+  "youth-arts-centre",
+] as const;
+
+function destinationName(slug: string): string {
+  if (slug === OLAIYA_LOCATION.slug) return OLAIYA_LOCATION.name;
+  return townNameForSlug(slug) ?? slug;
 }
 
 export const OKADA_HOME = "Home";
 
 export const OKADA_DESTINATIONS: readonly string[] = [
   OKADA_HOME,
-  "Market Square",
-  "Meridian Bank",
-  "Town Market",
-  "Central Crossing",
-  "Riverside Food Court",
-  "Youth Arts Centre",
+  ...DESTINATION_SLUGS.map(destinationName),
 ];
 
 /** A ride lasts this long on the server: searching for 20 seconds, then 3 minutes on the road. */

@@ -2,6 +2,10 @@ import { OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts"
 import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
 import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
+import { townNameForSlug } from "../lib/town-names.ts";
+
+/** District or place name from the town layout; falls back to the slug when the town has none. */
+const areaName = (slug: string) => townNameForSlug(slug) ?? slug;
 
 const TOWN_STYLE_OLAIYA = {
   ground: 0xd9c9ad,
@@ -124,7 +128,7 @@ export const NEIGHBORHOOD_SCENE_BOUNDS = {
  * keeps the name for the default fallback and for callers that want the Olaiya layout directly.
  */
 /**
- * Olaiya, hand-built as a 60 x 45 m district like Greenbank and Hillview. Every place from the
+ * Olaiya, hand-built as a 60 x 45 m district like the Atiku and Oke-Fia districts. Every place from the
  * town data (osogbo-town.json, district "olaiya") stands on the street; the Olaiya test checks it.
  * Each place has a spot: its position and the road point in front of it where players stand.
  */
@@ -889,14 +893,35 @@ export const FUEL_AND_GO_AREA: NeighborhoodArea = {
  */
 export const ATIKU_AREA: NeighborhoodArea = {
   slug: "atiku",
-  name: "Greenbank Estates",
+  name: areaName("atiku"),
   objects: [
-    { id: "home", name: "Greenbank homes", kind: "home", shopSlug: null, x: 707, y: 233 },
-    { id: "market", name: "Greenbank Provisions", kind: "market", shopSlug: null, x: 467, y: 233 },
-    { id: "work", name: "Greenbank opportunities", kind: "work", shopSlug: null, x: 493, y: 367 },
+    {
+      id: "home",
+      name: `${areaName("atiku")} homes`,
+      kind: "home",
+      shopSlug: null,
+      x: 707,
+      y: 233,
+    },
+    {
+      id: "market",
+      name: `${areaName("atiku")} Provisions`,
+      kind: "market",
+      shopSlug: null,
+      x: 467,
+      y: 233,
+    },
+    {
+      id: "work",
+      name: `${areaName("atiku")} opportunities`,
+      kind: "work",
+      shopSlug: null,
+      x: 493,
+      y: 367,
+    },
     {
       id: "npc",
-      name: "Neighbour in Greenbank Estates",
+      name: `Neighbour in ${areaName("atiku")}`,
       kind: "npc",
       shopSlug: null,
       x: 293,
@@ -931,7 +956,7 @@ export const ATIKU_AREA: NeighborhoodArea = {
     {
       id: "atiku-provisions",
       kind: "shop",
-      label: "Greenbank Provisions",
+      label: `${areaName("atiku")} Provisions`,
       x: 467,
       y: 113,
       width: 107,
@@ -983,14 +1008,14 @@ export const ATIKU_AREA: NeighborhoodArea = {
 
 export const OKE_FIA_AREA: NeighborhoodArea = {
   slug: "oke-fia",
-  name: "Oke-Fia Residential Area",
+  name: areaName("oke-fia"),
   objects: [
-    { id: "home", name: "Hillview homes", kind: "home", shopSlug: null, x: 600, y: 233 },
-    { id: "market", name: "Hillview Mini-Mart", kind: "market", shopSlug: null, x: 293, y: 207 },
+    { id: "home", name: "Oke-Fia homes", kind: "home", shopSlug: null, x: 600, y: 233 },
+    { id: "market", name: "Oke-Fia Mini-Mart", kind: "market", shopSlug: null, x: 293, y: 207 },
     { id: "work", name: "Estate Security Post", kind: "work", shopSlug: null, x: 213, y: 220 },
     {
       id: "npc",
-      name: "Gardener in Oke-Fia Residential Area",
+      name: `Gardener in ${areaName("oke-fia")}`,
       kind: "npc",
       shopSlug: null,
       x: 507,
@@ -1022,7 +1047,7 @@ export const OKE_FIA_AREA: NeighborhoodArea = {
     {
       id: "oke-fia-estate-mini-mart",
       kind: "shop",
-      label: "Hillview Mini-Mart",
+      label: "Oke-Fia Mini-Mart",
       x: 293,
       y: 73,
       width: 107,
