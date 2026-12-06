@@ -60,6 +60,7 @@ import { createHouseStairModel } from "./house-stair-model";
 import { disposeStudioInterior } from "./studio-interior";
 import { BlueprintInterior, StudioRug } from "./StudioInterior";
 import { STUDIO_FINISH, isBlueprintHomeType } from "./house-blueprints";
+import { HOME_EDIT_POLAR_ANGLE, HOME_INTERIOR_POLAR_ANGLE } from "@/game/camera-presets";
 
 type WaitingCourier = { delivery: FoodDelivery; index: number };
 
@@ -2483,7 +2484,7 @@ export function HouseRoom3D({
               horizontalOrbit={!editMode}
               orbitArc={Math.PI}
               verticalOrbit={!editMode}
-              polarAngle={editMode ? Math.PI / 5 : Math.PI / 4}
+              polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
               target={
                 followedActor
                   ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
