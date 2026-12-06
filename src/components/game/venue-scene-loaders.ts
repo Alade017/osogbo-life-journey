@@ -2,6 +2,9 @@ import { createPreloadableLoader } from "@/lib/preloadable-loader";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 
 const loaders = {
+  bukaCompound: createPreloadableLoader(() =>
+    import("./BukaCompoundVenue").then((m) => ({ default: m.BukaCompoundVenue })),
+  ),
   artCraftGallery: createPreloadableLoader(() =>
     import("./ArtCraftGalleryVenue").then((m) => ({ default: m.ArtCraftGalleryVenue })),
   ),

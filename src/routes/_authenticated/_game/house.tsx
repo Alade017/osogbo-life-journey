@@ -1,3 +1,4 @@
+import { bukaLocation } from "@/game/buka-compound";
 import { BEAUTY_SPA_ID, BEAUTY_SPA_DISTRICT } from "@/game/beauty-spa";
 import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
@@ -1028,11 +1029,15 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           destination.slug === SALON_TAILOR_DISTRICT && departure.landmark === SALON_TAILOR_SLUG;
         const spaVisit =
           destination.slug === BEAUTY_SPA_DISTRICT && departure.landmark === BEAUTY_SPA_ID;
-        const search = spaVisit
-          ? { landmark: BEAUTY_SPA_ID }
-          : salonVisit
-            ? { landmark: SALON_TAILOR_SLUG }
-            : ataojaArrivalSearch(destination.slug, departure.landmark);
+        const bukaVisit =
+          destination.slug === bukaLocation.district && departure.landmark === bukaLocation.id;
+        const search = bukaVisit
+          ? { landmark: bukaLocation.id }
+          : spaVisit
+            ? { landmark: BEAUTY_SPA_ID }
+            : salonVisit
+              ? { landmark: SALON_TAILOR_SLUG }
+              : ataojaArrivalSearch(destination.slug, departure.landmark);
         await navigate({
           to: "/location/$slug",
           params: { slug: departure.venueSlug ?? destination.slug },

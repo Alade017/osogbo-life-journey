@@ -283,6 +283,21 @@ describe("isometric town map", () => {
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
+  it("opens Mama Sikira Buka through the existing City Centre arrival route", async () => {
+    renderDashboard("oja-oba", false, []);
+    const pin = await within(screen.getByRole("list", { name: "Places on the map" })).findByRole(
+      "button",
+      { name: /^Mama Sikira Buka Kitchen,/i },
+    );
+    fireEvent.click(pin);
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "city-centre" },
+      search: { landmark: "olaiya-buka" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
   it("matches a selected venue with its server event landmark ID", async () => {
     eventState.events = [
       {

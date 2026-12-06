@@ -78,10 +78,16 @@ function FoodBag() {
   );
 }
 
-export function FoodVenueServices({ shopSlug }: { shopSlug?: string | null }) {
-  const [open, setOpen] = useState(false);
+export function FoodVenueServices({
+  shopSlug,
+  initiallyOpen = false,
+}: {
+  shopSlug?: string | null;
+  initiallyOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(initiallyOpen);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer rounded-lg border border-edge p-3 text-sm font-semibold">
         Browse food & eat
       </summary>

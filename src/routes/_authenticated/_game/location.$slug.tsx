@@ -1,3 +1,4 @@
+import { bukaLocation } from "@/game/buka-compound";
 import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { isRetiredLocation } from "@/lib/retired-locations";
 import { artCraftGallery } from "@/game/art-craft-gallery";
@@ -74,7 +75,8 @@ export const Route = createFileRoute("/_authenticated/_game/location/$slug")({
   validateSearch: (search): { landmark?: string } =>
     search["landmark"] === ATAOJA_STATION_LANDMARK ||
     search["landmark"] === SALON_TAILOR_SLUG ||
-    search["landmark"] === BEAUTY_SPA_ID
+    search["landmark"] === BEAUTY_SPA_ID ||
+    search["landmark"] === bukaLocation.id
       ? { landmark: search["landmark"] }
       : {},
   component: LocationPage,
@@ -87,15 +89,18 @@ function LocationPage() {
   const weather = weatherForDay(gameTime.day);
   const { slug } = Route.useParams();
   const { landmark } = Route.useSearch();
+  const isBukaVisit = slug === bukaLocation.district && landmark === bukaLocation.id;
   const isSpaVisit = slug === BEAUTY_SPA_DISTRICT && landmark === BEAUTY_SPA_ID;
   const stationSearch = ataojaArrivalSearch(slug, landmark);
   const isStation = Boolean(stationSearch);
   const isSalonDistrictVisit = slug === SALON_TAILOR_DISTRICT && landmark === SALON_TAILOR_SLUG;
-  const sceneSlug = isSpaVisit
-    ? BEAUTY_SPA_ID
-    : isSalonDistrictVisit
-      ? SALON_TAILOR_SLUG
-      : (stationSearch?.landmark ?? slug);
+  const sceneSlug = isBukaVisit
+    ? bukaLocation.id
+    : isSpaVisit
+      ? BEAUTY_SPA_ID
+      : isSalonDistrictVisit
+        ? SALON_TAILOR_SLUG
+        : (stationSearch?.landmark ?? slug);
   const [travelState, dispatchTravel] = useReducer(travelReducer, initialTravelState);
   const travelStartTimer = useRef<number | null>(null);
   const travelPreflight = useRef<object | null>(null);
@@ -135,13 +140,15 @@ function LocationPage() {
       return { ...savedLocation, tagline: ELECTRONICS_DEPOT_TAGLINE };
     return savedLocation;
   }, [hardwareDepot, savedLocation, slug]);
-  const venueName = isSpaVisit
-    ? BEAUTY_SPA_NAME
-    : isStation
-      ? ATAOJA_STATION_NAME
-      : sceneSlug === SALON_TAILOR_SLUG
-        ? SALON_TAILOR_NAME
-        : (loc?.name ?? "");
+  const venueName = isBukaVisit
+    ? bukaLocation.name
+    : isSpaVisit
+      ? BEAUTY_SPA_NAME
+      : isStation
+        ? ATAOJA_STATION_NAME
+        : sceneSlug === SALON_TAILOR_SLUG
+          ? SALON_TAILOR_NAME
+          : (loc?.name ?? "");
   const availableModes = useMemo(
     () => (loc ? allowedTravelModes(getAvailableTravelModes(loc.metadata), ownsCar) : []),
     [loc, ownsCar],
@@ -235,7 +242,7 @@ function LocationPage() {
         );
       }
       const destinationName =
-        isSpaVisit || sceneSlug === SALON_TAILOR_SLUG
+        isBukaVisit || isSpaVisit || sceneSlug === SALON_TAILOR_SLUG
           ? venueName
           : isStation
             ? ATAOJA_STATION_NAME
@@ -309,10 +316,28 @@ function LocationPage() {
   ]);
 
   useEffect(() => {
-    if (!isHere || !loc || hardwareDepot || isSpaVisit || isStation || isSalonDistrictVisit) return;
+    if (
+      !isHere ||
+      !loc ||
+      hardwareDepot ||
+      isBukaVisit ||
+      isSpaVisit ||
+      isStation ||
+      isSalonDistrictVisit
+    )
+      return;
     const target = destinationSceneRoute(loc);
     if (target) void navigate({ ...target, replace: true });
-  }, [hardwareDepot, isHere, isSpaVisit, isStation, isSalonDistrictVisit, loc, navigate]);
+  }, [
+    hardwareDepot,
+    isHere,
+    isBukaVisit,
+    isSpaVisit,
+    isStation,
+    isSalonDistrictVisit,
+    loc,
+    navigate,
+  ]);
 
   function selectDestination() {
     travelPreflight.current = null;
@@ -373,6 +398,7 @@ function LocationPage() {
         ...stationSearch,
         ...(isSalonDistrictVisit && { landmark: SALON_TAILOR_SLUG }),
         ...(isSpaVisit && { landmark: BEAUTY_SPA_ID }),
+        ...(isBukaVisit && { landmark: bukaLocation.id }),
         ...(hardwareDepot && { venueSlug: HARDWARE_DEPOT_SLUG }),
       });
       void navigate({ to: "/house" }).catch(() => clearPendingDepartureFromHome(departure));
@@ -429,6 +455,7 @@ function LocationPage() {
   if (
     isHere &&
     !isSpaVisit &&
+    !isBukaVisit &&
     !hardwareDepot &&
     !isStation &&
     !isSalonDistrictVisit &&
@@ -523,7 +550,7 @@ function LocationPage() {
           <div>
             <p className="text-lg font-bold">{destinationName}</p>
             <p className="text-sm text-muted-foreground">
-              {isSpaVisit ? "Olaiya Junction" : loc.tagline}
+              {isSpaVisit || isBukaVisit ? "Olaiya Junction" : loc.tagline}
             </p>
           </div>
           {!meetsLevelRequirement ? (

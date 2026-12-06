@@ -1,3 +1,4 @@
+import { bukaDestination, bukaLocation } from "@/game/buka-compound";
 import { artCraftGallery } from "@/game/art-craft-gallery";
 import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
@@ -155,13 +156,15 @@ export function CityMapDashboard(
   ]);
   const canVisitBeautySpa =
     !offline && Boolean(locations.data?.some(({ slug }) => slug === BEAUTY_SPA_DISTRICT));
-  const availableLandmarkIds = useMemo(
-    () =>
-      canVisitBeautySpa && !availablePlaceIds.includes(BEAUTY_SPA_ID)
-        ? [...availablePlaceIds, BEAUTY_SPA_ID]
-        : availablePlaceIds,
-    [availablePlaceIds, canVisitBeautySpa],
-  );
+  const canVisitBuka =
+    !offline && Boolean(locations.data?.some(({ slug }) => slug === bukaLocation.district));
+  const availableLandmarkIds = useMemo(() => {
+    const local = [
+      ...(canVisitBeautySpa ? [BEAUTY_SPA_ID] : []),
+      ...(canVisitBuka ? [bukaLocation.id] : []),
+    ];
+    return [...new Set([...availablePlaceIds, ...local])];
+  }, [availablePlaceIds, canVisitBeautySpa, canVisitBuka]);
   const currentLocation = locations.data?.find(
     (row) => row.id === character.data?.current_location_id,
   );
@@ -326,6 +329,10 @@ export function CityMapDashboard(
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
+      if (id === bukaLocation.id) {
+        if (canVisitBuka) void navigate(bukaDestination());
+        return;
+      }
       if (id === BEAUTY_SPA_ID) {
         if (canVisitBeautySpa) void navigate(beautySpaDestination());
         return;
@@ -358,6 +365,7 @@ export function CityMapDashboard(
       galleryHasMapTravel,
       availablePlaceIds,
       canVisitBeautySpa,
+      canVisitBuka,
       navigate,
       selectDestination,
       preferredTransport,
@@ -415,8 +423,8 @@ export function CityMapDashboard(
     const landmarkId = params.get("landmark");
     if (!landmarkId || params.get("details") !== "1" || deepLinkedLandmark.current === landmarkId)
       return;
-    if (landmarkId === BEAUTY_SPA_ID) {
-      if (canVisitBeautySpa) {
+    if (landmarkId === BEAUTY_SPA_ID || landmarkId === bukaLocation.id) {
+      if (landmarkId === BEAUTY_SPA_ID ? canVisitBeautySpa : canVisitBuka) {
         deepLinkedLandmark.current = landmarkId;
         onLandmark(landmarkId);
       }
@@ -434,7 +442,7 @@ export function CityMapDashboard(
       "",
       query ? "?" + query : window.location.pathname,
     );
-  }, [availableLandmarks.data, canVisitBeautySpa, onLandmark, setDestinationTab]);
+  }, [availableLandmarks.data, canVisitBeautySpa, canVisitBuka, onLandmark, setDestinationTab]);
   const effectivePocketBalance = useMemo(() => {
     if (typeof wallet.data?.balance === "number") return wallet.data.balance;
     return 0;
