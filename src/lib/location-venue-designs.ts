@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { osunMallLocation } from "@/lib/osun-mall-location";
 import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
 import { artCraftGallery, galleryExhibits } from "@/game/art-craft-gallery";
@@ -846,12 +847,11 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture(room.id, room.label, hospitalRoomNotes[room.use], "display", ...room.point),
     ),
   },
-  "harvest-tech-hub": {
+  [eleganceTechHub.slug]: {
     scene: "workplace",
     sceneSize: { width: WORKPLACE_LAYOUT.cameraWidth, depth: WORKPLACE_LAYOUT.cameraDepth },
-    name: "Harvest Tech Hub",
-    description:
-      "A shared workplace with reception, computer workstations, a training area and equipment storage.",
+    name: eleganceTechHub.name,
+    description: eleganceTechHub.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.linen,
     accentColor: WORLD_PALETTE.foliage,

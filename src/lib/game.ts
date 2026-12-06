@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { osunMallLocation, retiredMallPlace, retiredMallShop } from "@/lib/osun-mall-location";
 import {
   electronicsWorldLocation,
@@ -379,6 +380,13 @@ export const q = {
           ) ?? []
         ).map((location) => {
           if (location.slug === osunMallLocation.slug) return { ...location, ...osunMallLocation };
+          if (location.slug === eleganceTechHub.slug)
+            return {
+              ...location,
+              name: eleganceTechHub.name,
+              description: eleganceTechHub.description,
+              tagline: eleganceTechHub.tagline,
+            };
           if (location.slug === osunHighCourt.slug) return { ...location, ...osunHighCourt };
           if (location.slug === electronicsWorldLocation.slug)
             return { ...location, ...electronicsWorldLocation };
@@ -473,6 +481,7 @@ export const q = {
           uniosunCampus,
           osunHighCourt,
           electronicsWorldLocation,
+          eleganceTechHub,
         ];
         const matchingSlugs = displayNames
           .filter(({ name, slug }) => {

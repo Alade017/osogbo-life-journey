@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { isRetiredMallAction, osunMallLocation } from "@/lib/osun-mall-location";
 import { uniosunCampus } from "@/game/uniosun-campus";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
@@ -199,6 +200,18 @@ export async function requestMapLandmark(
         name: uniosunCampus.name,
         description: uniosunCampus.description,
       },
+    }),
+    ...(landmarkId === eleganceTechHub.slug && {
+      landmark: {
+        ...result.landmark,
+        name: eleganceTechHub.name,
+        description: eleganceTechHub.description,
+      },
+      actions: actions.map((action) =>
+        action.id === `${eleganceTechHub.slug}-visit`
+          ? { ...action, description: `Spend time at ${eleganceTechHub.name}.` }
+          : action,
+      ),
     }),
     ...(landmarkId === osunHighCourt.slug && {
       landmark: {

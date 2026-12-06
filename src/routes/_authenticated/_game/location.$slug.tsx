@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { isRetiredLocation } from "@/lib/retired-locations";
 import { artCraftGallery } from "@/game/art-craft-gallery";
 import { ELECTRONICS_WORLD_SLUG } from "@/game/electronics-world";
@@ -232,7 +233,10 @@ function LocationPage() {
             ? ATAOJA_STATION_NAME
             : slug === osunHighCourt.slug
               ? osunHighCourt.name
-              : loc && (slug === specialistHospital.slug || slug === ELECTRONICS_WORLD_SLUG)
+              : loc &&
+                  (slug === specialistHospital.slug ||
+                    slug === ELECTRONICS_WORLD_SLUG ||
+                    slug === eleganceTechHub.slug)
                 ? loc.name
                 : slug === veterinaryClinic.slug
                   ? veterinaryClinic.name

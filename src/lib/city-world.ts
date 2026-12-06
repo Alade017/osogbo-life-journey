@@ -1,3 +1,4 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
 import { uniosunCampus } from "@/game/uniosun-campus";
 import town from "@/data/osogbo-town.json";
 import { OLAIYA_LOCATION, osogboDistrictForPlace } from "@/lib/osogbo-districts";
@@ -222,7 +223,7 @@ export const OSOGBO_WORLD_NODES = {
   },
   "harvest-tech-hub": {
     slug: "harvest-tech-hub",
-    name: nameFor("harvest-tech-hub"),
+    name: eleganceTechHub.name,
     category: "education",
     anchor: { x: 0.8, y: 0.4375 },
     world: { x: 16, y: 7 },
