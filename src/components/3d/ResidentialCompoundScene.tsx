@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
 import {
   RESIDENTIAL_COMPOUND,
+  RESIDENTIAL_GARAGE,
   compoundFeatures,
   type CompoundFeatureId,
   type residentialHomePresentation,
@@ -51,6 +54,35 @@ function Frontage({ floors = 1, personal = false }: { floors?: number; personal?
     </group>
   );
 }
+/** Spacing between the dots on the rim of the plinth, in metres. */
+const RIM_DOT_SPACING = 1.2;
+
+/**
+ * The round plinth the compound stands on, as in the reference. It is a circle that reaches the
+ * courtyard corners, with a dotted rim. Walking stays inside the walls; this is ground only.
+ */
+function CompoundPlinth({ width, depth }: { width: number; depth: number }) {
+  const radius = Math.hypot(width, depth) / 2 + 0.6;
+  const dots = Math.round((2 * Math.PI * radius) / RIM_DOT_SPACING);
+  return (
+    <group>
+      <mesh position={[0, -0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[radius, 96]} />
+        <WorldMaterial tone="compoundGround" />
+      </mesh>
+      {Array.from({ length: dots }, (_, index) => {
+        const angle = (index / dots) * Math.PI * 2;
+        return (
+          <mesh key={index} position={[radius * Math.cos(angle), 0.02, radius * Math.sin(angle)]}>
+            <sphereGeometry args={[0.12, 8, 6]} />
+            <meshBasicMaterial color={WORLD_PALETTE.windowFrame} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 function WaterPoint() {
   return (
     <group>
@@ -91,22 +123,72 @@ function DryingArea() {
     </group>
   );
 }
+/** The owned car, loaded from the same GLB the showroom uses, facing out of the garage. */
+function ParkedCar({ modelId }: { modelId: string }) {
+  const { scene } = useGLTF(`/models/showrooms/${modelId}.glb`);
+  return (
+    <group rotation={[0, Math.PI / 2, 0]}>
+      <Clone object={scene} />
+    </group>
+  );
+}
+
+/**
+ * Open-sided carport after the reference: slim dark posts, a flat frame with a light panel roof,
+ * tiled paving and glass at the back. Sized from the car models, so the car is never scaled.
+ */
+function Garage({ carId }: { carId: string | null }) {
+  const { width, depth, height } = RESIDENTIAL_GARAGE;
+  const post = 0.08;
+  const paving = 0.06;
+  const glassHeight = 1.1;
+  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [sx, sz] as const));
+  return (
+    <group>
+      <Block at={[0, paving / 2, 0]} size={[width + 0.3, paving, depth + 0.3]} tone="paving" />
+      {corners.map(([sx, sz]) => (
+        <Block
+          key={sx + ":" + sz}
+          at={[(sx * (width - post)) / 2, height / 2, (sz * (depth - post)) / 2]}
+          size={[post, height, post]}
+          tone="garageFrame"
+        />
+      ))}
+      <Block at={[0, height, 0]} size={[width, 0.06, depth]} tone="garageFrame" />
+      <Block at={[0, height + 0.05, 0]} size={[width - 0.1, 0.03, depth - 0.1]} tone="glassPanel" />
+      <Block
+        at={[0, glassHeight / 2 + paving, -(depth - post) / 2]}
+        size={[width - post, glassHeight, 0.03]}
+        tone="glassPanel"
+      />
+      {carId && (
+        <Suspense fallback={null}>
+          <ParkedCar modelId={carId} />
+        </Suspense>
+      )}
+    </group>
+  );
+}
+
 export function ResidentialCompoundScene({
   home,
   selected,
   onSelect,
   onWalk,
+  ownedModelId = null,
 }: {
   home: ReturnType<typeof residentialHomePresentation>;
   selected: CompoundFeatureId;
   onSelect: (id: CompoundFeatureId) => void;
   onWalk: (point: [number, number]) => void;
+  /** The first car the player owns, parked in the garage. */
+  ownedModelId?: string | null;
 }) {
   const layout = RESIDENTIAL_COMPOUND,
     features = compoundFeatures(home?.sharedFacilities ?? false);
   return (
     <group name="residential-compound-courtyard">
-      <Block at={[0, -0.1, 0]} size={[layout.width, 0.2, layout.depth]} tone="ground" />
+      <CompoundPlinth width={layout.width} depth={layout.depth} />
       <mesh
         position={[0, 0.012, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -154,7 +236,9 @@ export function ResidentialCompoundScene({
             if (event.delta <= 5) onSelect(feature.id);
           }}
         >
-          {feature.id === "courtyard" ? (
+          {feature.id === "garage" ? (
+            <Garage carId={ownedModelId} />
+          ) : feature.id === "courtyard" ? (
             <>
               <Block at={[0, 0.5, 0]} size={[2.4, 0.14, 0.65]} tone="timber" />
               <Block at={[0, 0.85, -0.3]} size={[2.4, 0.65, 0.1]} tone="timber" />

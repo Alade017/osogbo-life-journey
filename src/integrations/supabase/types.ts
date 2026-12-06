@@ -2462,6 +2462,75 @@ export type Database = {
           },
         ];
       };
+      character_vehicles: {
+        Row: {
+          character_id: string;
+          id: string;
+          model_id: string;
+          price_paid: number;
+          purchased_at: string;
+          user_id: string;
+        };
+        Insert: {
+          character_id: string;
+          id?: string;
+          model_id: string;
+          price_paid: number;
+          purchased_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          character_id?: string;
+          id?: string;
+          model_id?: string;
+          price_paid?: number;
+          purchased_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_vehicles_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_vehicles_model_id_fkey";
+            columns: ["model_id"];
+            isOneToOne: false;
+            referencedRelation: "dealership_vehicles";
+            referencedColumns: ["model_id"];
+          },
+        ];
+      };
+      dealership_vehicles: {
+        Row: {
+          category: string;
+          is_active: boolean;
+          model_id: string;
+          name: string;
+          price: number;
+          sort_order: number;
+        };
+        Insert: {
+          category: string;
+          is_active?: boolean;
+          model_id: string;
+          name: string;
+          price: number;
+          sort_order?: number;
+        };
+        Update: {
+          category?: string;
+          is_active?: boolean;
+          model_id?: string;
+          name?: string;
+          price?: number;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       location_visits: {
         Row: {
           character_id: string;
@@ -7459,6 +7528,10 @@ export type Database = {
           p_world_x: number;
           p_world_y: number;
         };
+        Returns: Json;
+      };
+      buy_dealership_vehicle: {
+        Args: { p_model_id: string; p_request_id: string };
         Returns: Json;
       };
       travel_to_location: {

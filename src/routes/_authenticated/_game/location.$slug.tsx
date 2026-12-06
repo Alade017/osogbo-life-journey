@@ -42,12 +42,16 @@ import { getDrivingRoute, hasValidCoordinates } from "@/lib/route-service";
 import { checkJobEligibility } from "@/lib/job-board-service";
 import { parseJobActivityRequirements } from "@/lib/job-activity-model";
 import {
+  allowedTravelModes,
+  CAR_OWNERSHIP_HINT,
   estimateTrip,
   getAvailableTravelModes,
   travelAnimationDurationMs,
   validateTripRequest,
 } from "@/lib/transport-service";
 import { useWorldClock } from "@/hooks/use-world-clock";
+import { useOwnsCar } from "@/hooks/use-owns-car";
+import { PrimeRideSalesPanel } from "@/components/game/PrimeRideSalesPanel";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
@@ -98,6 +102,7 @@ function LocationPage() {
   const queryClient = useQueryClient();
   const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
   const { data: character } = useQuery(q.character());
+  const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: wallet } = useQuery(q.wallet());
   const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
   const { data: jobs } = useQuery(q.jobs());
@@ -137,7 +142,10 @@ function LocationPage() {
       : sceneSlug === SALON_TAILOR_SLUG
         ? SALON_TAILOR_NAME
         : (loc?.name ?? "");
-  const availableModes = useMemo(() => (loc ? getAvailableTravelModes(loc.metadata) : []), [loc]);
+  const availableModes = useMemo(
+    () => (loc ? allowedTravelModes(getAvailableTravelModes(loc.metadata), ownsCar) : []),
+    [loc, ownsCar],
+  );
   const origin = locations?.find((location) => location.id === character?.current_location_id);
   const savedPlayerCoordinates =
     character &&
@@ -339,6 +347,7 @@ function LocationPage() {
       availableModes,
       balance: Number(wallet?.balance ?? 0),
       fare: travelState.fare ?? 0,
+      ownsCar,
     });
     if (validationError) {
       toast.error(validationError);
@@ -535,6 +544,14 @@ function LocationPage() {
               Choose destination
             </Button>
           )}
+          {meetsLevelRequirement &&
+            !ownsCar &&
+            !!loc &&
+            getAvailableTravelModes(loc.metadata).includes("car") && (
+              <p className="text-sm text-muted-foreground" role="status">
+                {CAR_OWNERSHIP_HINT}
+              </p>
+            )}
         </section>
       )}
 
@@ -563,11 +580,18 @@ function LocationPage() {
         ref={servicesPanel}
         tabIndex={slug === ELECTRONICS_WORLD_SLUG ? -1 : undefined}
         name={isHere ? "destination-panels" : undefined}
-        className={isHere ? "destination-services" : "space-y-4"}
+        className={
+          isHere
+            ? slug === "car-dealership"
+              ? "destination-services destination-services--tall"
+              : "destination-services"
+            : "space-y-4"
+        }
         open={!isHere}
       >
         <summary>Activities & services</summary>
         <div className="destination-services-body">
+          {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
           {isHere && (
             <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
               {hasBankService && (
