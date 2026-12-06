@@ -1,12 +1,5 @@
 import { ShowroomAsset } from "./ShowroomAsset";
-import {
-  ApexFlagshipModel,
-  ApexMezzanine,
-  ApexServiceBay,
-  ApexSign,
-  ApexStairs,
-  type ApexInfo,
-} from "./ApexFirstFloor";
+import { ApexFlagship, ApexGroundRooms, ApexStairs } from "./ApexFirstFloor";
 import { useMemo } from "react";
 import { WorldMaterial, WorldInstances, type WorldInstance } from "./WorldScene";
 import type { WorldTone } from "./world-theme";
@@ -35,11 +28,11 @@ const finishes = {
   },
   apex: {
     wall: "#dce1e8",
-    fascia: "#16225c",
+    fascia: "#202c46",
     floor: "#3a414d",
-    platform: "#2b3a63",
-    accent: "#f2b21c",
-    trim: "#f2b21c",
+    platform: "#707d8c",
+    accent: "#bd9b65",
+    trim: "#596676",
   },
 } as const;
 function Block({
@@ -51,7 +44,7 @@ function Block({
   at: Point;
   size: Point;
   tone?: WorldTone;
-  color?: string;
+  color?: string | undefined;
 }) {
   return (
     <mesh position={at} castShadow receiveShadow>
@@ -147,17 +140,16 @@ export function DealershipExterior({
   layout,
   onEnter,
   onWalk,
-  onInfo,
   style = "standard",
 }: {
   layout: ShowroomLayout;
   onEnter?: () => void;
   onWalk: (point: WalkPoint) => void;
-  onInfo?: ApexInfo | undefined;
   style?: DealershipStyle;
 }) {
+  if (style === "apex") return <ApexFlagship layout={layout} onEnter={onEnter} onWalk={onWalk} />;
   const finish = finishes[style];
-  const wallH = style === "apex" ? height * 2 : height;
+  const wallH = height;
   const front = layout.depth / 2;
   const halfWidth = layout.width / 2;
   return (
@@ -171,46 +163,22 @@ export function DealershipExterior({
         <Block at={[0, -0.1, front + 1.5]} size={[layout.width, 0.2, 3]} tone="sidewalk" />
       </group>
       <Block at={[0, -0.08, front + 4.5]} size={[layout.width + 8, 0.18, 5]} tone="road" />
-      {style !== "apex" && (
-        <>
-          <Block
-            at={[0, wallH / 2, -front]}
-            size={[layout.width, wallH, 0.2]}
-            color={finish.wall}
-          />
-          {[-1, 1].map((side) => (
-            <Block
-              key={side}
-              at={[side * halfWidth, wallH / 2, 0]}
-              size={[0.2, wallH, layout.depth]}
-              color={finish.wall}
-            />
-          ))}
-          <Block
-            at={[0, wallH, 0]}
-            size={[layout.width + 0.4, 0.25, layout.depth + 0.4]}
-            tone="slate"
-            color={finish.fascia}
-          />
-        </>
-      )}
-      {style !== "apex" && (
-        <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
-      )}
-      {style === "apex" && <ApexFlagshipModel layout={layout} />}
-      {style === "apex" && onEnter && (
-        <mesh
-          position={[0, 2, layout.depth / 2 + 0.4]}
-          onClick={(event) => {
-            event.stopPropagation();
-            onEnter();
-          }}
-        >
-          <planeGeometry args={[layout.width - 4, 4]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
-      )}
-      {style === "apex" && <ApexSign layout={layout} />}
+      <Block at={[0, wallH / 2, -front]} size={[layout.width, wallH, 0.2]} color={finish.wall} />
+      {[-1, 1].map((side) => (
+        <Block
+          key={side}
+          at={[side * halfWidth, wallH / 2, 0]}
+          size={[0.2, wallH, layout.depth]}
+          color={finish.wall}
+        />
+      ))}
+      <Block
+        at={[0, wallH, 0]}
+        size={[layout.width + 0.4, 0.25, layout.depth + 0.4]}
+        tone="slate"
+        color={finish.fascia}
+      />
+      <DealershipFacade layout={layout} style={style} {...(onEnter ? { onEnter } : {})} />
     </group>
   );
 }
@@ -221,7 +189,7 @@ export function DealershipInterior({
   onWalk,
   onSelect,
   onExit,
-  onInfo,
+  onPoint,
   onStairs,
   style = "standard",
   activeBay,
@@ -239,7 +207,7 @@ export function DealershipInterior({
   onWalk: (point: WalkPoint) => void;
   onSelect: (index: number) => void;
   onExit: () => void;
-  onInfo?: ApexInfo | undefined;
+  onPoint?: ((id: string) => void) | undefined;
   onStairs?: (() => void) | undefined;
   style?: DealershipStyle;
   activeBay?: number | null;
@@ -249,19 +217,19 @@ export function DealershipInterior({
   attempts: Readonly<Record<string, number>>;
 }) {
   const finish = finishes[style];
-  const wallH = style === "apex" ? height * 2 : height;
+  const wallH = height;
   const front = layout.depth / 2;
   const halfWidth = layout.width / 2;
   const platforms = useMemo(
     () =>
-      layout.bays.map(
+      (style === "apex" ? layout.bays.slice(1) : layout.bays).map(
         (bay) =>
           ({
             position: [bay.x, 0.08, bay.z],
             scale: [layout.displayWidth, 0.16, layout.displayDepth],
           }) satisfies WorldInstance,
       ),
-    [layout],
+    [layout, style],
   );
   return (
     <group name="dealership-interior">
@@ -284,8 +252,16 @@ export function DealershipInterior({
           color={finish.trim}
         />
       </group>
-      <Block at={[0, wallH / 2, -front]} size={[layout.width, wallH, 0.2]} />
-      <Block at={[-halfWidth, wallH / 2, 0]} size={[0.2, wallH, layout.depth]} />
+      <Block
+        at={[0, wallH / 2, -front]}
+        size={[layout.width, wallH, 0.2]}
+        color={style === "apex" ? finish.fascia : undefined}
+      />
+      <Block
+        at={[-halfWidth, wallH / 2, 0]}
+        size={[0.2, wallH, layout.depth]}
+        color={style === "apex" ? finish.fascia : undefined}
+      />
       <Block at={[halfWidth, 0.18, 0]} size={[0.2, 0.36, layout.depth]} tone="metal" />
       {[-1, 1].map((side) => (
         <Block
@@ -325,8 +301,21 @@ export function DealershipInterior({
         />
         <Block at={[0.7, 1.33, -0.15]} size={[0.65, 0.4, 0.08]} tone="slate" />
       </group>
-      {style === "apex" && <ApexMezzanine layout={layout} info={onInfo} />}
-      {style === "apex" && <ApexServiceBay layout={layout} info={onInfo} />}
+      {style === "apex" && (
+        <group name="showroom-side-windows">
+          {[-front + 4, -front + 9.5, -front + 15].map((z) => (
+            <group key={z}>
+              <Block at={[-halfWidth + 0.14, 2.1, z]} size={[0.2, 2.9, 5.05]} tone="glass" />
+              <Block
+                at={[-halfWidth + 0.26, 1.74, z]}
+                size={[0.09, 0.11, 5.05]}
+                color={finish.fascia}
+              />
+            </group>
+          ))}
+        </group>
+      )}
+      {style === "apex" && <ApexGroundRooms layout={layout} onPoint={onPoint} />}
       {style === "apex" && <ApexStairs layout={layout} onStairs={onStairs} />}
       {style === "exotic" &&
         [-5.5, -2.75, 0, 2.75, 5.5].map((x) => (
@@ -346,8 +335,9 @@ export function DealershipInterior({
       <group
         onClick={(event) => {
           event.stopPropagation();
-          const index = event.instanceId;
-          if (event.delta <= 5 && index !== undefined && models[index]) onSelect(index);
+          if (event.delta > 5 || event.instanceId === undefined) return;
+          const index = event.instanceId + (style === "apex" ? 1 : 0);
+          if (models[index]) onSelect(index);
         }}
       >
         <WorldInstances items={platforms} tone="tileShade" color={finish.platform} />
@@ -363,6 +353,17 @@ export function DealershipInterior({
               if (model && event.delta <= 5) onSelect(index);
             }}
           >
+            {style === "apex" && index === 0 && (
+              <mesh
+                position={[0, 0.075, 0]}
+                scale={[1, 1, layout.displayDepth / layout.displayWidth]}
+              >
+                <cylinderGeometry
+                  args={[layout.displayWidth / 2, layout.displayWidth / 2, 0.15, 32]}
+                />
+                <WorldMaterial tone="tileShade" color={finish.platform} />
+              </mesh>
+            )}
             {(style === "exotic" || activeBay === index) &&
               [-1, 1].map((side) => (
                 <group key={side}>

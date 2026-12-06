@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WhotGame } from "@/components/game/mini-games/WhotGame";
+import { newWhot, playableCards } from "@/lib/mini-games/whot";
 
 /** A deterministic random source, so each seed deals a different but repeatable hand. */
 function seeded(seed: number) {
@@ -12,6 +13,19 @@ function seeded(seed: number) {
 }
 
 describe("Whot 20 in a real deal", () => {
+  it("lets the player draw from the deck when no card is playable", () => {
+    let seed = 1;
+    while (seed < 500 && playableCards(newWhot(2, seeded(seed))).length > 0) seed += 1;
+    expect(seed).toBeLessThan(500);
+    vi.spyOn(Math, "random").mockImplementation(seeded(seed));
+    vi.useFakeTimers();
+    render(<WhotGame />);
+    act(() => vi.advanceTimersByTime(1500));
+    const draw = screen.getByRole("button", { name: "Pick 1 card from the deck" });
+    fireEvent.click(draw);
+    expect(screen.getByRole("status")).toHaveTextContent("The computer is playing…");
+  });
+
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

@@ -16,8 +16,8 @@ export type PhoneNavigationAction =
 /** Internal game routes represented by apps in the phone. */
 export const PHONE_APP_ROUTES: Readonly<Record<string, string>> = {
   "/real-estate": "Real Estate",
-  "/property": "Property",
-  "/properties": "Find homes",
+  "/property": "My Estate",
+  "/properties": "Real Estate",
   "/jobs": "Career Life",
   "/education": "Education",
   "/wallet": "Bank",

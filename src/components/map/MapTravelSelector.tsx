@@ -50,6 +50,7 @@ type Props = {
   onConfirm: (mode: TravelMode) => void;
   onCancel: () => void;
   onRetryArrival: () => void;
+  onEnterVenue?: (() => void) | undefined;
   detailsProps: DetailsProps;
 };
 /** Data/eligibility adapter. The visual sheet receives no network or transaction dependencies. */
@@ -145,6 +146,13 @@ export function MapTravelSelector(props: Props) {
     (selected.fare === 0 || (props.walletBalance !== null && props.walletBalance >= selected.fare));
   const actionPending = props.detailsProps.pending || props.detailsProps.actionPending;
   const canChoose = status.tone === "ready" && !busy && !confirmed && !actionPending;
+  const canEnterVenue =
+    props.destination?.id === props.currentLocationId &&
+    detailsQuery.isSuccess &&
+    !restricted &&
+    !busy &&
+    !confirmed &&
+    !actionPending;
   return (
     <DestinationSheet
       open={props.open}
@@ -172,6 +180,7 @@ export function MapTravelSelector(props: Props) {
       }}
       onClose={props.onCancel}
       onRetryArrival={props.onRetryArrival}
+      onEnterVenue={canEnterVenue ? props.onEnterVenue : undefined}
       details={
         <LandmarkDetailsContent
           {...props.detailsProps}

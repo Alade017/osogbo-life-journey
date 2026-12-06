@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useComputerTurn } from "@/components/game/mini-games/computer-turn";
 import { CardBack, CardFace, ShapeGlyph } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
+import { WhotShuffle } from "@/components/game/mini-games/WhotShuffle";
 import {
   SHAPES,
   bestWhotCard,
@@ -21,6 +22,17 @@ export function WhotGame() {
 
 function WhotTable() {
   const [state, setState] = useState<WhotState>(() => newWhot(2));
+  const [shuffling, setShuffling] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShuffling(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setOverlayRoot(document.querySelector<HTMLElement>(".phone-screen") ?? document.body);
+  }, []);
   const [pendingWhot, setPendingWhot] = useState<string | null>(null);
   useEffect(() => {
     if (!pendingWhot) return;
@@ -56,19 +68,35 @@ function WhotTable() {
         : humanTurn
           ? state.pendingDraw > 0
             ? `Penalty: defend with a ${state.pendingRank} or pick ${state.pendingDraw}.`
-            : `Your turn. Play shape ${SHAPE_LABELS[state.shape].toLowerCase()} or a matching number.`
+            : mustDraw
+              ? "No matching card. Draw one from the deck."
+              : `Your turn. Play shape ${SHAPE_LABELS[state.shape].toLowerCase()} or a matching number.`
           : "The computer is playing…";
 
   const drawFromDeck = () => setState((current) => drawWhot(current));
 
   return (
     <section className="mg-game mg-whot" aria-label="Whot">
+      {shuffling ? <WhotShuffle /> : <>
       <p className={`mg-status ${state.winner === 0 ? "is-win" : ""}`} role="status">
         {status}
       </p>
       <div className="mg-whot-table">
         <div className="mg-pile">
-          <CardBack />
+          <button
+            type="button"
+            className={"mg-draw-deck-button " + (mustDraw ? "is-needed" : "")}
+            onClick={drawFromDeck}
+            disabled={!mustDraw || state.winner !== null}
+            aria-label={
+              mustDraw
+                ? `Pick ${drawCount} card${drawCount > 1 ? "s" : ""} from the deck`
+                : `Draw pile, ${state.stock.length} cards remaining`
+            }
+          >
+            <CardBack />
+            {mustDraw && <span className="mg-draw-hint">Tap to draw</span>}
+          </button>
           <small>{state.stock.length} left</small>
         </div>
         <div className="mg-discard">
@@ -116,34 +144,6 @@ function WhotTable() {
           );
         })}
       </div>
-      {mustDraw &&
-        state.winner === null &&
-        createPortal(
-          <div className="mg-shape-overlay" role="presentation">
-            <div
-              className="mg-shape-pick mg-draw-pick"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Pick a card"
-            >
-              <p>
-                {state.pendingDraw > 0
-                  ? `You have no ${state.pendingRank} to defend. Pick ${drawCount} cards.`
-                  : "No card matches. Pick a new card."}
-              </p>
-              <button
-                type="button"
-                className="mg-draw-deck"
-                onClick={drawFromDeck}
-                aria-label={`Pick ${drawCount} card${drawCount > 1 ? "s" : ""} from the deck`}
-              >
-                <CardBack />
-                <small>Tap the deck</small>
-              </button>
-            </div>
-          </div>,
-          document.body,
-        )}
       {pendingWhot &&
         createPortal(
           <div className="mg-shape-overlay" onClick={() => setPendingWhot(null)}>
@@ -179,9 +179,14 @@ function WhotTable() {
               </button>
             </div>
           </div>,
-          document.body,
+          overlayRoot ?? document.body,
         )}
-      {state.winner !== null && <Button onClick={() => setState(newWhot(2))}>Play again</Button>}
+      {state.winner !== null && <Button onClick={() => {
+        setState(newWhot(2));
+        setShuffling(true);
+        window.setTimeout(() => setShuffling(false), 1400);
+      }}>Play again</Button>}
+      </>}
     </section>
   );
 }

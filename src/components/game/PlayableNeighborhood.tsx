@@ -60,6 +60,11 @@ import {
   type WorldPoint,
 } from "@/game/neighborhood-model";
 import { commuteIntent, planCommuteRoute } from "@/game/commute-route";
+import {
+  nearbyActionsFor,
+  type NearbyActionId,
+  type NearbySceneActions,
+} from "@/game/nearby-actions";
 import { scenePointToThreeXZ } from "@/data/neighborhoodLocations";
 import { consumeNeighborhoodNavigation, publishLivePlayerPose } from "@/store/neighborhoodNavSync";
 import {
@@ -1151,6 +1156,62 @@ export function PlayableNeighborhood() {
       setActivePanel("business");
     }
   };
+  const sceneNearbyActions: NearbySceneActions | null = (() => {
+    if (nearbyZoneMatch) {
+      const { zone } = nearbyZoneMatch;
+      return {
+        x: zone.position.x,
+        y: zone.position.y,
+        height: 3,
+        actions: nearbyActionsFor({
+          kind: "zone",
+          promptLabel: zone.promptLabel,
+          category: zone.category,
+          hasShop: Boolean(zone.shopSlug),
+          hasHungerAction: zone.actions.some((action) => (action.needDeltas?.hunger ?? 0) > 0),
+        }),
+        onAction: handleSceneAction,
+      };
+    }
+    if (nearbyZoneNpcMatch) {
+      const { npc } = nearbyZoneNpcMatch;
+      return {
+        x: npc.position.x,
+        y: npc.position.y,
+        height: 2.6,
+        actions: nearbyActionsFor({
+          kind: "zoneNpc",
+          npcName: npc.name.split("·")[0]?.trim() ?? npc.name,
+        }),
+        onAction: handleSceneAction,
+      };
+    }
+    if (nearbyObject) {
+      return {
+        x: nearbyObject.x,
+        y: nearbyObject.y,
+        height: nearbyObject.walkIn ? 5.7 : 4.6,
+        actions: nearbyActionsFor({
+          kind: "object",
+          objectKind: nearbyObject.kind,
+          name:
+            nearbyObject.kind === "npc"
+              ? (nearbyNpc?.name ?? nearbyObject.name)
+              : nearbyObject.name,
+          enteringHome,
+        }),
+        onAction: handleSceneAction,
+      };
+    }
+    return null;
+  })();
+  function handleSceneAction(id: NearbyActionId) {
+    if (id === "bag") {
+      void navigate({ to: "/inventory" });
+      return;
+    }
+    openInteraction();
+  }
   /** Tapping a building or person walks the character to it, then opens the interaction. */
   const selectWorldTarget = (targetId: string) => {
     const target = interactionTargets.find((candidate) => candidate.id === targetId);
@@ -1471,6 +1532,7 @@ export function PlayableNeighborhood() {
                   <R3FNeighborhoodSurface
                     key={currentLocation?.id}
                     onGroundTap={connectionState === "connected" ? tapGround : () => {}}
+                    nearbyActions={anyModalOpen ? null : sceneNearbyActions}
                     district={district}
                     players={scenePlayers}
                     npcs={activeNpcs}
@@ -1553,89 +1615,6 @@ export function PlayableNeighborhood() {
                     <MapIcon size={16} aria-hidden="true" />
                   </Link>
                 </div>
-                {(nearbyZoneMatch || nearbyZoneNpcMatch || nearbyObject) && (
-                  <button
-                    type="button"
-                    className="neighborhood-interaction"
-                    disabled={
-                      !nearbyZoneMatch &&
-                      !nearbyZoneNpcMatch &&
-                      nearbyObject?.kind === "home" &&
-                      enteringHome
-                    }
-                    onClick={openInteraction}
-                    aria-label={
-                      nearbyZoneMatch
-                        ? nearbyZoneMatch.zone.promptLabel
-                        : nearbyZoneNpcMatch
-                          ? `Chat with ${nearbyZoneNpcMatch.npc.name}`
-                          : nearbyObject?.kind === "npc"
-                            ? `Talk with ${nearbyNpc?.name ?? nearbyObject.name}`
-                            : nearbyObject?.kind === "home"
-                              ? "Enter your home"
-                              : `Interact with ${nearbyObject?.name ?? ""}`
-                    }
-                  >
-                    {nearbyZoneMatch ? (
-                      <Store size={17} aria-hidden="true" />
-                    ) : nearbyZoneNpcMatch ? (
-                      <MessageCircle size={17} aria-hidden="true" />
-                    ) : nearbyObject?.kind === "home" ? (
-                      <Home size={17} aria-hidden="true" />
-                    ) : nearbyObject?.kind === "market" ? (
-                      <Store size={17} aria-hidden="true" />
-                    ) : nearbyObject?.kind === "work" ? (
-                      <BriefcaseBusiness size={17} aria-hidden="true" />
-                    ) : (
-                      <MessageCircle size={17} aria-hidden="true" />
-                    )}
-                    {nearbyZoneMatch
-                      ? nearbyZoneMatch.zone.promptLabel
-                      : nearbyZoneNpcMatch
-                        ? `Chat · ${nearbyZoneNpcMatch.npc.name.split("·")[0]?.trim()}`
-                        : nearbyObject?.kind === "home"
-                          ? enteringHome
-                            ? "Opening your home..."
-                            : "Enter your home"
-                          : nearbyObject?.kind === "npc"
-                            ? `Talk with ${nearbyNpc?.name ?? nearbyObject.name}`
-                            : nearbyObject?.kind === "work"
-                              ? `Work at ${nearbyObject.name}`
-                              : `Explore ${nearbyObject?.name ?? ""}`}
-                    <kbd>E</kbd>
-                  </button>
-                )}
-                {!anyModalOpen && nearbyZoneMatch?.zone.category === "market" && (
-                  <div
-                    className="neighborhood-scene-pills"
-                    role="group"
-                    aria-label="Market actions"
-                  >
-                    <Link to="/inventory" className="neighborhood-scene-pill">
-                      <ShoppingBag size={15} aria-hidden="true" /> Bag
-                    </Link>
-                    {nearbyZoneMatch.zone.shopSlug && (
-                      <button
-                        type="button"
-                        className="neighborhood-scene-pill"
-                        onClick={openInteraction}
-                      >
-                        <Handshake size={15} aria-hidden="true" /> Haggle
-                      </button>
-                    )}
-                    {nearbyZoneMatch.zone.actions.some(
-                      (action) => (action.needDeltas?.hunger ?? 0) > 0,
-                    ) && (
-                      <button
-                        type="button"
-                        className="neighborhood-scene-pill"
-                        onClick={openInteraction}
-                      >
-                        <Store size={15} aria-hidden="true" /> Eat
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
               {(activeNpcs.length > 0 || zoneNpcs.length > 0) && (
                 <button

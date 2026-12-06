@@ -17,19 +17,16 @@ const modelIds = {
     "hilux-2022",
     "range-rover-2025",
     "g63-2025",
-    "keke",
-    "okada",
-    "commercial-minibus",
-  ],
-  "cinema-event-hall": [
     "911-gt3-2025",
     "urus-se-2026",
     "temerario-2026",
     "296-gtb-2026",
     "purosangue-2026",
     "revuelto-2026",
-    "revuelto-yellow-2026",
   ],
+  // The cinema hall is deactivated; its exotics now sell at PrimeRide.
+  // Keke, okada and minibus are transport vehicles, not for sale.
+  "cinema-event-hall": [],
   "post-office-cafe": ["crt-14", "led-24", "digital-32", "smart-43", "oled-55", "oled-65"],
   "harvest-tech-hub": [
     "pavilion-15",

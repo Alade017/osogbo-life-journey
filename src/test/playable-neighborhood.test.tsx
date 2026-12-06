@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { NearbyActionPills } from "@/components/game/NearbyActionPills";
+import type { NearbySceneActions } from "@/game/nearby-actions";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -151,6 +153,7 @@ vi.mock("@/components/game/R3FNeighborhoodSurface", () => ({
     groundTarget: { x: number; y: number } | null;
     onNpcArrive: (npcId: string, x: number, y: number) => void;
     onScene: (handle: NeighborhoodSceneHandle | null) => void;
+    nearbyActions?: NearbySceneActions | null;
   }) => {
     state.scene({
       area: props.district.area,
@@ -169,7 +172,17 @@ vi.mock("@/components/game/R3FNeighborhoodSurface", () => ({
       onScene({ setPlayers: vi.fn(), setFollow: vi.fn(), setZoom: vi.fn() });
       return () => onScene(null);
     }, [onScene]);
-    return <div>R3F neighbourhood</div>;
+    return (
+      <div>
+        R3F neighbourhood
+        {props.nearbyActions && (
+          <NearbyActionPills
+            actions={props.nearbyActions.actions}
+            onAction={props.nearbyActions.onAction}
+          />
+        )}
+      </div>
+    );
   },
 }));
 
@@ -328,9 +341,9 @@ it("offers shop interactions only when real local shop offers are configured", a
   state.position = toWorld({ x: 145, y: 165 }, { x: 3, y: 5 });
   state.shopRows = [{ shop: { location_id: "market", slug: "market-sales-stall" } }];
   show();
-  await screen.findByRole("button", { name: /Interact with Oja-Oba stalls/i });
+  await screen.findByRole("button", { name: /Explore Oja-Oba stalls/i });
   await act(async () => {
-    screen.getByRole("button", { name: /Interact with Oja-Oba stalls/i }).click();
+    screen.getByRole("button", { name: /Explore Oja-Oba stalls/i }).click();
   });
   await screen.findByRole("button", { name: "Browse Oja-Oba stalls shop offers" });
   screen.getByRole("button", { name: "Browse Oja-Oba stalls shop offers" }).click();
@@ -342,9 +355,7 @@ it("does not offer fake business interactions for decorative buildings", async (
   state.position = toWorld({ x: 515, y: 165 }, { x: 3, y: 5 });
   show();
   await screen.findByText("R3F neighbourhood");
-  expect(
-    screen.queryByRole("button", { name: /Interact with Oja-Oba stalls/i }),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Explore Oja-Oba stalls/i })).not.toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: /Browse local shop offers/i }),
   ).not.toBeInTheDocument();
@@ -592,10 +603,10 @@ it("preloads the market venue when its action panel opens", async () => {
   state.position = toWorld({ x: 145, y: 165 }, { x: 3, y: 5 });
   state.shopRows = [{ shop: { location_id: "market", slug: "market-sales-stall" } }];
   show();
-  await screen.findByRole("button", { name: /Interact with Oja-Oba stalls/i });
+  await screen.findByRole("button", { name: /Explore Oja-Oba stalls/i });
   expect(state.preloadVenue).not.toHaveBeenCalled();
   await act(async () => {
-    screen.getByRole("button", { name: /Interact with Oja-Oba stalls/i }).click();
+    screen.getByRole("button", { name: /Explore Oja-Oba stalls/i }).click();
   });
   await screen.findByRole("button", { name: "Explore venue interior" });
   await waitFor(() => {
@@ -615,7 +626,7 @@ it("skips venue preloading when network policy disallows it", async () => {
   state.shopRows = [{ shop: { location_id: "market", slug: "market-sales-stall" } }];
   show();
   const interaction = await screen.findByRole("button", {
-    name: /Interact with Oja-Oba stalls/i,
+    name: /Explore Oja-Oba stalls/i,
   });
   await act(async () => {
     interaction.click();

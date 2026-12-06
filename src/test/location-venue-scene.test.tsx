@@ -70,6 +70,112 @@ describe("location venue scene", () => {
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
 
+  it("walks through Osun High Court using the saved court destination", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const openActivities = vi.fn();
+    const originalMatchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...originalMatchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="civic-court"
+            locationName="Civic Court"
+            immersive
+            onOpenActivities={openActivities}
+          />
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Osun High Court" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Enter courthouse" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Public registry" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Open court activities" }));
+      expect(openActivities).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Up to first floor" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Law reading room" }));
+      expect(await screen.findByText(/Browse the display shelves/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Down to public registry" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter courthouse" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
+  it("hands off to existing meal offers after reaching a Riverside counter", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const openFoodMenu = vi.fn();
+    const matchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...matchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="riverside-food-court"
+            locationName="Riverside Food Court"
+            onOpenFoodMenu={openFoodMenu}
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Riverside Food Court" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Enter food court" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Suya & Grill" }));
+      const viewMeals = await screen.findByRole("button", { name: "View available meals" });
+      expect(openFoodMenu).not.toHaveBeenCalled();
+      fireEvent.click(viewMeals);
+      expect(openFoodMenu).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Return to deck" }));
+      expect(await screen.findByRole("button", { name: "Enter food court" })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: "View available meals" })).toBeNull();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
+  it("walks from the drinks depot forecourt through cold storage and back to dispatch", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="oja-oba-drinks-depot"
+            locationName="Oja-Oba Drinks Depot"
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter showroom" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Cold room" }));
+      expect(await screen.findByText(/glass-fronted refrigerators/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Wholesale counter" }));
+      expect(await screen.findByRole("button", { name: "Browse bulk stock" })).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Exit to loading bay" }));
+      expect(await screen.findByRole("button", { name: "Loading bay" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
+    }
+  });
+
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
     render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
@@ -504,6 +610,289 @@ describe("venue scene transitions", () => {
       expect(screen.getByText("The interior is taking longer than expected.")).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
+    }
+  });
+  it("opens activities from the Event Centre check-in desk after arrival", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const onOpenActivities = vi.fn();
+    const originalMatchMedia = window.matchMedia;
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      ...originalMatchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)",
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="central-church"
+            locationName="Community Event Centre"
+            immersive
+            onOpenActivities={onOpenActivities}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter event hall" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Check-in desk" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View venue activities" }));
+      expect(onOpenActivities).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Stage viewing area" }));
+      expect(await screen.findByText("View the stage from the public aisle.")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Dance floor" }));
+      expect(
+        await screen.findByText("The open floor at the heart of the banquet room."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Up to lounge" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Terrace" }));
+      expect(
+        await screen.findByText("The open terrace overlooks the arrival plaza."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Down to foyer" }));
+      await screen.findByRole("button", { name: "Check-in desk" });
+      fireEvent.click(screen.getByRole("button", { name: "Return to plaza" }));
+      expect(await screen.findByRole("button", { name: "Enter event hall" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
+  it("walks through the Electronics World entrance and connects the service desk", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    const openServices = vi.fn();
+
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="post-office-cafe"
+            locationName="Electronics World"
+            immersive
+            onOpenActivities={openServices}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter showroom" }));
+      fireEvent.click(await screen.findByRole("button", { name: "TV wall" }));
+      expect(await screen.findByText(/Compare the television display sizes/)).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Service desk" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View venue services" }));
+      expect(openServices).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter showroom" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
+  it("walks into PrimeRide, visits both floors, and returns to the forecourt", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], { id: "test", name: "Visitor", gender: "male" });
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene slug="car-dealership" locationName="PrimeRide" immersive />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Walk to entrance" }));
+      expect(await screen.findByText("Tap the floor to walk or approach a vehicle.")).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Service bays" }));
+      expect(
+        await screen.findByText("Two service bays for inspection and handover."),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "First floor" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Finance suites" }));
+      expect(await screen.findByText("Consultation desks and a meeting suite.")).toBeVisible();
+
+      fireEvent.click(screen.getByRole("button", { name: "Ground floor" }));
+      expect(await screen.findByRole("button", { name: "First floor" })).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Walk to exit" }));
+      expect(await screen.findByText("You are outside the dealership.")).toBeVisible();
+    } finally {
+      reducedMotion.mockRestore();
+    }
+  });
+
+  it("walks into Ataoja, reaches the report desk and views the staff wing from intake", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    const openServices = vi.fn();
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="ataoja-police-station"
+            locationName="Ataoja Police Station"
+            immersive
+            onOpenActivities={openServices}
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter charge office" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Incident reports" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View available services" }));
+      expect(openServices).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Staff entrance" }));
+      fireEvent.click(await screen.findByRole("button", { name: "View staff wing" }));
+      expect(await screen.findByText("Investigations and custody cutaway")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Return to public intake" }));
+      fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter charge office" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
+    }
+  });
+
+  it("walks between the salon and tailoring zones from the shared reception", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="hair-salon-tailor"
+            locationName="Hair Salon & Tailor"
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter studio" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Reception" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Visit salon" }));
+      expect(await screen.findByText(/styling chairs sit beside/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Fitting area" }));
+      expect(await screen.findByText(/timber fitting area has full-length mirrors/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
+      expect(await screen.findByRole("button", { name: "Enter studio" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
+    }
+  });
+
+  it("walks through the beauty salon to the sauna and leaves by the garden door", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene slug="olaiya-barber" locationName="Beauty Salon & Spa" immersive />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter main doors" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Cedar sauna" }));
+      expect(await screen.findByText("At Cedar sauna")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Reception" }));
+      expect(await screen.findByRole("button", { name: "Choose hairstyle" })).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Exit to garden" }));
+      expect(await screen.findByRole("button", { name: "Enter garden door" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
+    }
+  });
+
+  it("opens the Oja-Oba Mosque courtyard, prayer hall and mezzanine", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const motion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="osogbo-central-mosque"
+            locationName="Oja-Oba Mosque"
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "Enter prayer hall" }));
+      expect(await screen.findByRole("list", { name: "Prayers" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Ablution atrium" }));
+      fireEvent.click(screen.getByRole("button", { name: "Up to mezzanine" }));
+      expect(await screen.findByRole("button", { name: "Library" })).toBeEnabled();
+      expect(screen.queryByRole("list", { name: "Prayers" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Down to prayer hall" }));
+      expect(await screen.findByRole("button", { name: "Return to courtyard" })).toBeEnabled();
+    } finally {
+      motion.mockRestore();
+      client.clear();
+    }
+  });
+
+  it("connects the fabric mill’s compound, packing floor and trade counter", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["character"], null);
+    client.setQueryData(["equipment"], []);
+    const reducedMotion = vi.spyOn(window, "matchMedia").mockImplementation((media) => ({
+      ...({} as MediaQueryList),
+      media,
+      matches: true,
+    }));
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <LocationVenueScene
+            slug="oja-oba-fabric-mill"
+            locationName="Oja-Oba Fabric Mill"
+            locationId="fabric-mill"
+            immersive
+          />
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole("heading", { name: "Oja-Oba Fabric Mill" })).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Enter through dispatch" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Packing station" }));
+      expect(await screen.findByText(/Bundles go through the dispatch door/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Trade counter" }));
+      expect(await screen.findByRole("button", { name: "Browse bulk stock" })).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Use front entrance" }));
+      expect(await screen.findByRole("button", { name: "Loading bay" })).toBeEnabled();
+    } finally {
+      reducedMotion.mockRestore();
+      client.clear();
     }
   });
 });

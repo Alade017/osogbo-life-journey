@@ -11,7 +11,7 @@ import {
 } from "@/game/osun-mall-complex";
 
 describe("Osun Mall atrium layout", () => {
-  it("connects the forecourt to the entrance, pickup point and first escalator", () => {
+  it("connects the forecourt to the entrance and first escalator", () => {
     const entryFlight = mallEscalators[0];
     const landing = mallEscalatorLanding(entryFlight, 0);
     expect(routeInMallComplex(0, MALL_COMPLEX.spawn, landing)?.at(-1)).toEqual(landing);
@@ -48,6 +48,9 @@ describe("Osun Mall atrium layout", () => {
   });
 
   it("keeps walkers out of upper-floor openings, stairs and display fixtures", () => {
+    expect(mallStops.map((stop) => stop.id)).not.toContain("pickup");
+    expect(mallStops.map((stop) => stop.id)).not.toContain("supermarket");
+    expect(canWalkInMallComplex(1, [-14.4, -6])).toBe(true);
     expect(canWalkInMallComplex(1, [0, 0])).toBe(true);
     expect(canWalkInMallComplex(2, [0, 0])).toBe(false);
     expect(routeInMallComplex(3, [13, 3], [0, 0])).toBeNull();

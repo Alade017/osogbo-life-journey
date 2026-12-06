@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { foodDeliveryService, type FoodDelivery } from "@/lib/food-delivery-service";
 import { formatNaira, q } from "@/lib/game";
 import { lagosDateKey, OSOGBO_CALENDAR } from "@/lib/osogbo-calendar";
-import { OKADA_DESTINATIONS, okadaDestinationLabel } from "@/game/okada-destinations";
+import { okadaDestinationLabel } from "@/game/okada-destinations";
 import { PaletteSelect } from "@/components/ui/palette-select";
 import { Bike, MapPin, PackageCheck, ShoppingBasket, UtensilsCrossed } from "lucide-react";
 import "./food-delivery-app.css";
@@ -45,7 +45,6 @@ type PhoneRowTable =
   | "community_contributions"
   | "player_event_reminders"
   | "town_events"
-  | "town_service_prices"
   | "okada_ride_requests";
 
 function usePhoneRows<T>(
@@ -515,36 +514,11 @@ function FoodApp() {
 
 function RidesApp() {
   const client = useQueryClient();
-  const price = usePhoneRows<{ service: string; amount_minor: number }>(
-    "town_service_prices",
-    "service,amount_minor",
-  );
   const rides = usePhoneRows<Ride>(
     "okada_ride_requests",
     "id,destination,fare_minor,status,created_at",
     "created_at",
   );
-  const walletQuery = useQuery(q.wallet());
-  const wallet = walletQuery.data;
-  const [destination, setDestination] = useState("");
-  const fare = price.data?.find((item) => item.service === "okada_ride")?.amount_minor;
-  const request = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc("request_okada_ride", {
-        p_destination: destination.trim(),
-        p_request_id: crypto.randomUUID(),
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      setDestination("");
-      void client.invalidateQueries({ queryKey: ["phoneService", "okada_ride_requests"] });
-      void client.invalidateQueries({ queryKey: q.wallet().queryKey });
-      void client.invalidateQueries({ queryKey: q.transactions().queryKey });
-      toast.success("Ride requested. Searching for a rider.");
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
   const cancel = useMutation({
     mutationFn: async (rideId: string) => {
       const { error } = await supabase.rpc("okada_ride_cancel", { p_ride: rideId });
@@ -578,55 +552,12 @@ function RidesApp() {
         </span>
         <div>
           <h2>Okada rides</h2>
-          <p>Quick motorbike trips around town</p>
+          <p>Review past rides and manage outstanding requests</p>
         </div>
       </section>
-      <StateMessage
-        loading={price.isLoading}
-        error={price.isError}
-        empty={!fare}
-        retry={() => void price.refetch()}
-      />
-      {walletQuery.isError && (
-        <p role="alert" className="okada-notice">
-          Cash balance is unavailable. Try reopening this app.
-        </p>
-      )}
-      {!!fare && (
-        <section className="okada-request" aria-label="Request a ride">
-          <div className="okada-fare">
-            <span>Fare</span>
-            <strong>{formatNaira(fare)}</strong>
-          </div>
-          <label className="okada-field">
-            <span>
-              <MapPin aria-hidden="true" />
-              Destination
-            </span>
-            <select value={destination} onChange={(event) => setDestination(event.target.value)}>
-              <option value="">Choose a destination</option>
-              {OKADA_DESTINATIONS.map((place) => (
-                <option key={place} value={place}>
-                  {okadaDestinationLabel(place)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="okada-submit"
-            disabled={request.isPending || !destination || !wallet || fare > wallet.balance}
-            onClick={() => request.mutate()}
-          >
-            {request.isPending
-              ? "Requesting…"
-              : fare > (wallet?.balance ?? 0)
-                ? "Insufficient cash"
-                : "Request ride"}
-          </button>
-          {wallet && <p className="okada-balance">Cash balance {formatNaira(wallet.balance)}</p>}
-        </section>
-      )}
+      <p className="okada-notice">
+        Okada pickup stops have closed. Existing rides are shown below.
+      </p>
       <section className="okada-history" aria-labelledby="okada-rides-heading">
         <h3 id="okada-rides-heading">Your rides</h3>
         <StateMessage

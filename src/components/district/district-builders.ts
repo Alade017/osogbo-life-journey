@@ -42,7 +42,6 @@ export const ROOF_TONES = [
 /** Business names for shopfronts, in the style of Nigerian street shops. Fictional. */
 export const SHOP_NAMES = [
   "MAMA SIKIRA PROVISIONS",
-  "DELE CUTZ BARBING SALON",
   "FASTCASH AIRTIME & POS",
   "IYA ADIRE STYLES",
   "OLAIYA PHARMACY",

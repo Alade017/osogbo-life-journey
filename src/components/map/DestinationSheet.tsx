@@ -56,6 +56,7 @@ export type DestinationSheetProps = {
   onConfirm: () => void;
   onClose: () => void;
   onRetryArrival: () => void;
+  onEnterVenue?: (() => void) | undefined;
   details: ReactNode;
 };
 const TRANSPORT_ICONS = {
@@ -340,6 +341,16 @@ export function DestinationSheet(props: DestinationSheetProps) {
                   <p role="status">Loading your saved destination…</p>
                 )}
               </>
+            ) : props.onEnterVenue ? (
+              <button
+                type="button"
+                className="destination-primary"
+                disabled={locked}
+                onClick={props.onEnterVenue}
+              >
+                Enter station
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
             ) : (
               <>
                 <div className="destination-booking">
