@@ -2279,22 +2279,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "inride-stand",
-      "label": "InRide Stand",
-      "category": "transport",
-      "districtId": "isale-aro",
-      "locationSlug": "inride-stand",
-      "x": 660,
-      "y": 806,
-      "verify": false,
-      "grid": {
-        "x": 7,
-        "z": 11
-      },
-      "actions": [],
-      "mapObjectType": "landmark"
-    },
-    {
       "id": "post-office-cafe",
       "label": "Electronics World",
       "category": "services",
