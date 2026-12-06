@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({
   place: vi.fn(),
 }));
 vi.mock("@/hooks/use-house-movement", () => {
-  const useMovement = () => ({
+  const movementMock = () => ({
     get position() {
       return state.point;
     },
@@ -32,7 +32,7 @@ vi.mock("@/hooks/use-house-movement", () => {
       state.finish?.(false);
     },
   });
-  return { useHouseMovement: useMovement, useVenueMovement: useMovement };
+  return { useHouseMovement: movementMock, useVenueMovement: movementMock };
 });
 beforeEach(() => {
   state.point = [0, 0.06, 12];
