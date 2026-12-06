@@ -43,3 +43,44 @@ export function findGridWalkPath(
   }
   return null;
 }
+
+export function nearestWalkPoint(
+  point: WalkPoint,
+  canWalk: (p: WalkPoint) => boolean,
+  radius = 3,
+  step: number = 0.25,
+): WalkPoint | null {
+  if (
+    !point.every(Number.isFinite) ||
+    !Number.isFinite(radius) ||
+    radius < 0 ||
+    !Number.isFinite(step) ||
+    step <= 0
+  )
+    return null;
+  if (canWalk(point)) return point;
+  const limit = Math.min(256, Math.ceil(radius / step));
+  let best: WalkPoint | null = null;
+  let bestDistance = radius;
+  for (let ring = 1; ring <= limit; ring++) {
+    const consider = (dx: number, dz: number) => {
+      const distance = Math.hypot(dx, dz) * step;
+      if (distance > bestDistance || (best && distance === bestDistance)) return;
+      const candidate: WalkPoint = [point[0] + dx * step, point[1] + dz * step];
+      if (canWalk(candidate)) {
+        best = candidate;
+        bestDistance = distance;
+      }
+    };
+    for (let offset = -ring; offset <= ring; offset++) {
+      consider(-ring, offset);
+      consider(ring, offset);
+    }
+    for (let offset = -ring + 1; offset < ring; offset++) {
+      consider(offset, -ring);
+      consider(offset, ring);
+    }
+    if (best && ring * step >= bestDistance) break;
+  }
+  return best;
+}

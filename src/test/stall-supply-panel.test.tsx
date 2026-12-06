@@ -10,6 +10,18 @@ const { buy, listSuppliers, marketStock, overview, travel } = vi.hoisted(() => (
   travel: vi.fn(),
 }));
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    to,
+    params,
+    children,
+  }: {
+    to: string;
+    params: { slug: string };
+    children: React.ReactNode;
+  }) => <a href={to.replace("$slug", params.slug)}>{children}</a>,
+}));
+
 vi.mock("@/lib/game", () => ({
   formatNaira: (n: number) => `₦${n.toLocaleString("en-NG")}`,
   q: {
@@ -62,13 +74,13 @@ function supplier(
 }
 
 let client: QueryClient;
-function setup() {
+function setup(supplierSlug?: string) {
   client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <StallSupplyPanel />
+      <StallSupplyPanel {...(supplierSlug && { supplierSlug })} />
     </QueryClientProvider>,
   );
 }
@@ -87,6 +99,41 @@ afterEach(() => {
 });
 
 describe("stock supplier panel", () => {
+  it("shows only the mill’s catalogue when opened from the trade counter", async () => {
+    listSuppliers.mockResolvedValue([
+      supplier(),
+      {
+        ...supplier(),
+        id: "sup-fabric",
+        slug: "oja-oba-fabric-mill",
+        name: "Oja-Oba Fabric Mill",
+        category: "fabrics",
+        goods: [{ ...phone, itemId: "adire-cotton", name: "Adire Cotton" }],
+      },
+    ]);
+    setup("oja-oba-fabric-mill");
+    expect(await screen.findByText("Oja-Oba Fabric Mill")).toBeInTheDocument();
+    expect(screen.queryByText("Oja-Oba Electronics Depot")).not.toBeInTheDocument();
+    expect(overview).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Order bulk stock" }));
+    await waitFor(() =>
+      expect(buy.mock.calls[0]?.[0]).toEqual({
+        supplierId: "sup-fabric",
+        itemId: "adire-cotton",
+        quantity: 30,
+      }),
+    );
+  });
+
+  it("opens the electronics depot from the supplier card after arrival", async () => {
+    listSuppliers.mockResolvedValue([supplier()]);
+    setup();
+    expect(await screen.findByRole("link", { name: "Enter electronics depot" })).toHaveAttribute(
+      "href",
+      "/location/oja-oba-electronics-depot",
+    );
+  });
+
   it("explains when a depot has no stock to order", async () => {
     listSuppliers.mockResolvedValue([supplier({ goods: [] })]);
     setup();

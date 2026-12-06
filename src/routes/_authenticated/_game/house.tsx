@@ -1,3 +1,6 @@
+import { BEAUTY_SPA_ID, BEAUTY_SPA_DISTRICT } from "@/game/beauty-spa";
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
+import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
 import { useHouseMovement } from "@/hooks/use-house-movement";
 import {
   findRoomPath,
@@ -1021,7 +1024,20 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         const destination = locations?.find((location) => location.id === departure.locationId);
         if (saved?.current_location_id !== departure.locationId || !destination?.slug)
           throw new Error("Destination is not ready.");
-        await navigate({ to: "/location/$slug", params: { slug: destination.slug } });
+        const salonVisit =
+          destination.slug === SALON_TAILOR_DISTRICT && departure.landmark === SALON_TAILOR_SLUG;
+        const spaVisit =
+          destination.slug === BEAUTY_SPA_DISTRICT && departure.landmark === BEAUTY_SPA_ID;
+        const search = spaVisit
+          ? { landmark: BEAUTY_SPA_ID }
+          : salonVisit
+            ? { landmark: SALON_TAILOR_SLUG }
+            : ataojaArrivalSearch(destination.slug, departure.landmark);
+        await navigate({
+          to: "/location/$slug",
+          params: { slug: departure.venueSlug ?? destination.slug },
+          ...(search && { search }),
+        });
         endTransition();
       } catch {
         endTransition();

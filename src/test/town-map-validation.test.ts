@@ -1,10 +1,41 @@
 import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
+import legacyMap from "@/data/osogbo-map.json";
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
+import { getLocationVenueDesign } from "@/lib/location-venue-designs";
+import { isRetiredLocation } from "@/lib/retired-locations";
 import { validateTownMapData } from "@/game/town-map-validation";
 
 describe("authored town map validation", () => {
   it("accepts the current data-driven town layout", () => {
     expect(validateTownMapData(town)).toEqual([]);
+  });
+
+  it("retains the shared campus after removing the School of Art from both maps", () => {
+    const removedId = "osogbo-school-of-art";
+    expect(town.landmarks.some(({ id }) => id === removedId)).toBe(false);
+    expect(town.grid.buildings.some(({ placeId }) => placeId === removedId)).toBe(false);
+    expect(
+      legacyMap.districts.flatMap(({ landmarks }) => landmarks.map(({ id }) => id)),
+    ).not.toContain(removedId);
+    expect(
+      legacyMap.districts.flatMap(
+        ({ buildings }) => buildings?.map(({ landmark_id }) => landmark_id) ?? [],
+      ),
+    ).not.toContain(removedId);
+    expect(MAP_LANDMARK_LOCATION_SLUG[removedId]).toBeUndefined();
+    expect(isRetiredLocation("student-district")).toBe(false);
+    expect(getLocationVenueDesign("student-district", "School campus").scene).toBe("campus");
+  });
+
+  it("omits Town Market geometry and map travel without retiring the venue", () => {
+    const id = "town-market";
+    expect(town.landmarks.some((landmark) => landmark.id === id)).toBe(false);
+    expect(town.grid.buildings.some(({ placeId }) => placeId === id)).toBe(false);
+    expect(MAP_LANDMARK_LOCATION_SLUG[id]).toBeUndefined();
+    expect(isRetiredLocation(id)).toBe(false);
+    expect(getLocationVenueDesign(id, "Town Market").environment).toBeDefined();
+    expect(town.landmarks.some((landmark) => landmark.id === "oja-oba-market")).toBe(true);
   });
 
   it("detects grid dimension and terrain-overlay errors", () => {

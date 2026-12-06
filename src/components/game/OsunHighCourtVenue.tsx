@@ -1,0 +1,211 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { OsunHighCourtCamera, OsunHighCourtScene } from "@/components/3d/OsunHighCourtScene";
+import { WorldCanvas } from "@/components/3d/WorldCanvas";
+import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { Button } from "@/components/ui/button";
+import type { Appearance } from "@/game/avatar-appearance";
+import { parseSavedAppearance } from "@/game/character-animation";
+import type { WalkPoint } from "@/game/grid-walk-path";
+import {
+  court,
+  courtFixtures,
+  courtPoint,
+  courtRoute,
+  courtTransition,
+  type CourtArea,
+  type CourtPassage,
+} from "@/game/osun-high-court";
+import { useVenueMovement } from "@/hooks/use-house-movement";
+import { normalizeEquippedItems } from "@/lib/equipment-service";
+import { q } from "@/lib/game";
+import type { LocationVenueDesign } from "@/lib/location-venue-designs";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
+import { SpecializedVenueFallback } from "./SpecializedVenueFallback";
+import { VenueSceneBoundary } from "./VenueSceneBoundary";
+
+const labels: Record<CourtArea, string> = {
+  courtyard: "Forecourt",
+  ground: "Ground floor · Public registry and Courtroom No. 1",
+  upper: "First floor · Courtroom, law reading room and bar lounge",
+};
+
+export function OsunHighCourtVenue({
+  venue,
+  immersive,
+  onOpenActivities,
+}: {
+  venue: LocationVenueDesign;
+  immersive: boolean;
+  onOpenActivities?: (() => void) | undefined;
+}) {
+  const { data: character } = useQuery(q.character());
+  const { data: equipment } = useQuery(q.equipment());
+  const rawAppearance = character?.appearance;
+  const appearance = useMemo(
+    () =>
+      rawAppearance && typeof rawAppearance === "object" && !Array.isArray(rawAppearance)
+        ? (rawAppearance as Appearance)
+        : parseSavedAppearance(rawAppearance),
+    [rawAppearance],
+  );
+  const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
+  const walker = useVenueMovement(osunHighCourt.slug, courtPoint("courtyard", court.spawn), 4.2);
+  const [area, setArea] = useState<CourtArea>("courtyard");
+  const [crossing, setCrossing] = useState<CourtPassage | null>(null);
+  const [doorOpen, setDoorOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState("");
+  const [atRegistry, setAtRegistry] = useState(false);
+  const busy = useRef(false);
+  const markFailed = useCallback(() => setFailed(true), []);
+
+  function pathTo(point: WalkPoint) {
+    const [x, , z] = walker.positionRef.current;
+    return courtRoute(area, [x, z], point)?.map((step) => courtPoint(area, step));
+  }
+
+  async function walkTo(point: WalkPoint, detail = "", registry = false) {
+    if (busy.current) return;
+    const path = pathTo(point);
+    if (!path) {
+      setStatus("Choose a clear spot in the public area.");
+      return;
+    }
+    setAtRegistry(false);
+    setStatus("");
+    if ((await walker.walk(path)) && !busy.current) {
+      setStatus(detail);
+      setAtRegistry(registry);
+    }
+  }
+
+  function visit(id: string) {
+    const fixture = courtFixtures[area].find((item) => item.id === id);
+    if (fixture?.approach) void walkTo(fixture.approach, fixture.detail, fixture.id === "registry");
+  }
+
+  async function cross(passage: CourtPassage) {
+    if (busy.current) return;
+    const transition = courtTransition(area, passage);
+    if (!transition) return;
+    const path = pathTo(transition.approach);
+    if (!path) {
+      setStatus("The path to the passage is blocked.");
+      return;
+    }
+    busy.current = true;
+    setAtRegistry(false);
+    setStatus("");
+    setCrossing(passage);
+    try {
+      if (!(await walker.walk(path))) return;
+      if (passage === "entrance") setDoorOpen(true);
+      if (await walker.walk([...transition.path])) setArea(transition.destination);
+      else walker.place(courtPoint(area, transition.approach));
+    } finally {
+      setDoorOpen(false);
+      setCrossing(null);
+      busy.current = false;
+    }
+  }
+
+  if (failed) return <SpecializedVenueFallback locationName={osunHighCourt.name} venue={venue} />;
+
+  return (
+    <section
+      className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-4"}
+      aria-label={osunHighCourt.name}
+    >
+      <header>
+        <h2 className="font-bold">{osunHighCourt.name}</h2>
+        <span className="text-xs text-muted-foreground">{labels[area]}</span>
+      </header>
+      <div data-venue-viewport className="relative h-72 overflow-hidden rounded-lg sm:h-96">
+        <VenueSceneBoundary onError={markFailed}>
+          <WorldCanvas
+            frameloop="demand"
+            dpr={[1, 1.25]}
+            gl={{ antialias: false, powerPreference: "low-power" }}
+            onSceneError={markFailed}
+            fallback={<p role="note">The 3D courthouse could not load.</p>}
+            aria-label={labels[area]}
+          >
+            <color attach="background" args={["#dbded0"]} />
+            <hemisphereLight args={["#fff6e0", "#8d8a77", 1.72]} />
+            <directionalLight position={[6, 16, 9]} intensity={2.05} color="#fff0d5" />
+            <OsunHighCourtCamera area={area} player={walker.position} />
+            <OsunHighCourtScene
+              area={area}
+              doorOpen={doorOpen}
+              onDoor={() => void cross("entrance")}
+              onStairs={() => void cross("stairs")}
+              onWalk={(point) => void walkTo(point)}
+              onVisit={visit}
+            />
+            {character && (
+              <WorldCharacter
+                position={walker.position}
+                facing={walker.facing}
+                animation={walker.walking ? "walk" : "idle"}
+                name={character.name}
+                gender={character.gender}
+                appearance={appearance}
+                equipment={outfit}
+              />
+            )}
+          </WorldCanvas>
+        </VenueSceneBoundary>
+      </div>
+      <div data-venue-controls>
+        <nav className="venue-waypoints" aria-label="Court passages">
+          {area !== "upper" && (
+            <Button
+              size="sm"
+              className="rounded-full"
+              disabled={crossing !== null}
+              onClick={() => void cross("entrance")}
+            >
+              {area === "courtyard" ? "Enter courthouse" : "Return to forecourt"}
+            </Button>
+          )}
+          {area !== "courtyard" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={crossing !== null}
+              onClick={() => void cross("stairs")}
+            >
+              {area === "upper" ? "Down to public registry" : "Up to first floor"}
+            </Button>
+          )}
+        </nav>
+        <nav className="venue-waypoints" aria-label="Public destinations">
+          {courtFixtures[area]
+            .filter((fixture) => fixture.approach)
+            .map(({ id, label }) => (
+              <Button
+                key={id}
+                size="sm"
+                variant="ghost"
+                className="rounded-full"
+                disabled={crossing !== null}
+                onClick={() => visit(id)}
+              >
+                {label}
+              </Button>
+            ))}
+          {atRegistry && onOpenActivities && (
+            <Button size="sm" variant="outline" className="rounded-full" onClick={onOpenActivities}>
+              Open court activities
+            </Button>
+          )}
+        </nav>
+        <p role="status" className={status ? "text-xs text-muted-foreground" : "sr-only"}>
+          {status}
+        </p>
+      </div>
+    </section>
+  );
+}
