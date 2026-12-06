@@ -1,353 +1,470 @@
-import { useMemo } from "react";
-import { useGLTF } from "@react-three/drei";
-import * as THREE from "three";
+import type { ThreeEvent } from "@react-three/fiber";
+import { CanvasLabel } from "./CanvasLabel";
+import { WorldCars } from "./WorldScene";
+import {
+  primeRideSpaces,
+  PRIMERIDE_FORECOURT_DEPTH,
+  PRIMERIDE_UPPER_Y,
+} from "@/game/primeride-layout";
 import type { ShowroomLayout } from "@/game/showroom-navigation";
+import type { WalkPoint } from "@/game/grid-walk-path";
 
 type Point = [number, number, number];
-export type ApexInfo = (text: string) => void;
+const navy = "#202c46";
+const charcoal = "#353f50";
+const concrete = "#e1e2df";
+const brass = "#bd9b65";
+const steel = "#929caa";
+const walnut = "#947459";
+const floor = "#495462";
+const glass = "#abcdda";
 
-const NAVY = "#16225c";
-const NAVY_WALL = "#28345e";
-const SLAB = "#4a5263";
-const BRASS = "#f2b21c";
-const LEATHER = "#2b3a63";
-const DESK = "#8b6b4a";
-const STEEL = "#8e97a6";
+function tap(action: () => void) {
+  return (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    if (event.delta <= 5) action();
+  };
+}
 
-/** A coloured box. Pieces with `text` tell the visitor what they are when tapped. */
+function walkOn(walk: (point: WalkPoint) => void) {
+  return (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    if (event.delta <= 5) walk([event.point.x, event.point.z]);
+  };
+}
+
 function Solid({
   at,
   size,
   color,
-  rough = 0.7,
-  text,
-  info,
+  transparent,
 }: {
   at: Point;
   size: Point;
   color: string;
-  rough?: number;
-  text?: string;
-  info?: ApexInfo | undefined;
+  transparent?: boolean;
 }) {
-  const handler =
-    text && info
-      ? (event: { stopPropagation: () => void; delta: number }) => {
-          event.stopPropagation();
-          if (event.delta <= 5) info(text);
-        }
-      : undefined;
   return (
-    <mesh position={at} castShadow receiveShadow {...(handler ? { onClick: handler } : {})}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} roughness={rough} />
-    </mesh>
-  );
-}
-
-function GlassPane({ at, size }: { at: Point; size: Point }) {
-  return (
-    <mesh position={at}>
+    <mesh position={at} castShadow={!transparent} receiveShadow>
       <boxGeometry args={size} />
       <meshStandardMaterial
-        color="#b6d7df"
-        transparent
-        opacity={0.22}
-        roughness={0.18}
-        depthWrite={false}
+        color={color}
+        roughness={transparent ? 0.19 : 0.69}
+        transparent={Boolean(transparent)}
+        opacity={transparent ? 0.24 : 1}
+        depthWrite={!transparent}
       />
     </mesh>
   );
 }
 
-/** Sign aspect: the canvas below is 2400 × 300 px, so the plane is 8:1. */
-const SIGN_ASPECT = 8;
-
-/** Navy fascia sign with the PrimeRide name, large brass rules and a sub-line. */
-export function ApexSign({ layout }: { layout: ShowroomLayout }) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 2400;
-    canvas.height = 300;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = NAVY;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = BRASS;
-      ctx.fillRect(0, 0, canvas.width, 14);
-      ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#f4f6fb";
-      ctx.font = "bold 170px Inter, Arial, sans-serif";
-      ctx.letterSpacing = "18px";
-      ctx.fillText("PRIMERIDE", canvas.width / 2, canvas.height / 2 - 28);
-      ctx.fillStyle = BRASS;
-      ctx.font = "600 52px Inter, Arial, sans-serif";
-      ctx.letterSpacing = "14px";
-      ctx.fillText("CAR DEALERSHIP", canvas.width / 2, canvas.height - 66);
-    }
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-    return map;
-  }, []);
-  const front = layout.depth / 2;
-  const width = layout.width - 4;
+function Glazing({ width, height, panes }: { width: number; height: number; panes: number }) {
   return (
-    <mesh position={[0, 7.4, front + 0.14]}>
-      <planeGeometry args={[width, width / SIGN_ASPECT]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
-    </mesh>
+    <>
+      <Solid at={[0, height / 2, 0]} size={[width, height, 0.06]} color={glass} transparent />
+      {Array.from({ length: panes + 1 }, (_, i) => (
+        <Solid
+          key={i}
+          at={[(i / panes - 0.5) * width, height / 2, 0]}
+          size={[0.13, height, 0.17]}
+          color={navy}
+        />
+      ))}
+      <Solid at={[0, height / 2, 0]} size={[width, 0.14, 0.18]} color={navy} />
+    </>
   );
 }
 
-/**
- * Front of the first floor, seen above the ground-floor glass: a deep navy band with a glass
- * strip, a concrete edge slab and navy mullions, as on the reference facade.
- */
-export function ApexUpperFacade({ layout }: { layout: ShowroomLayout }) {
-  const front = layout.depth / 2;
+function CommercialTruck({ at }: { at: Point }) {
   return (
-    <group name="apex-upper-facade">
-      <GlassPane at={[0, 6.1, front + 0.05]} size={[layout.width - 1.6, 2.9, 0.06]} />
-      <Solid at={[0, 4.15, front + 0.12]} size={[layout.width + 0.2, 0.3, 0.3]} color={NAVY} />
-      {[-1, 0, 1].map((side) => (
+    <group position={at}>
+      <Solid at={[0, 0.48, 0]} size={[2.2, 0.35, 6.2]} color={charcoal} />
+      <Solid at={[0, 1.7, -0.9]} size={[2.3, 2.3, 4.3]} color={concrete} />
+      <Solid at={[0, 1.15, 2.12]} size={[2.16, 1.28, 1.8]} color={steel} />
+      <Solid at={[0, 1.49, 3.03]} size={[1.8, 0.52, 0.08]} color={navy} />
+      {[-1, 1].flatMap((side) =>
+        [-1.6, 1.94].map((z) => (
+          <mesh key={`${side}:${z}`} position={[side * 1.09, 0.39, z]} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.39, 0.39, 0.28, 12]} />
+            <meshStandardMaterial color={charcoal} />
+          </mesh>
+        )),
+      )}
+    </group>
+  );
+}
+
+export function ApexFlagship({
+  layout,
+  onEnter,
+  onWalk,
+}: {
+  layout: ShowroomLayout;
+  onEnter?: (() => void) | undefined;
+  onWalk: (point: WalkPoint) => void;
+}) {
+  const { front, side, parking, frontPlanters } = primeRideSpaces(layout);
+  const portalWidth = layout.entranceWidth + 3.1;
+  const roof = 8.2;
+  return (
+    <group name="primeride-flagship">
+      <Solid
+        at={[3.5, -0.23, 3]}
+        size={[layout.width + 17, 0.24, layout.depth + 22]}
+        color={charcoal}
+      />
+      <group onClick={walkOn(onWalk)}>
+        <Solid
+          at={[0, -0.09, front + PRIMERIDE_FORECOURT_DEPTH / 2]}
+          size={[layout.width, 0.18, PRIMERIDE_FORECOURT_DEPTH]}
+          color={floor}
+        />
+        <Solid at={[0, 0.01, front + 1.45]} size={[layout.width, 0.045, 2.9]} color={concrete} />
+        <Solid at={[0, 0.008, front + 6.7]} size={[4, 0.04, 8.6]} color={concrete} />
+      </group>
+      <Solid at={[0, 0, 0]} size={[layout.width, 0.2, layout.depth]} color={floor} />
+      <Solid
+        at={[0, roof, 0]}
+        size={[layout.width + 0.72, 0.58, layout.depth + 0.75]}
+        color={concrete}
+      />
+      <Solid at={[0, roof / 2, -front]} size={[layout.width, roof, 0.28]} color={navy} />
+      {[-1, 1].map((sign) => {
+        const width = side - portalWidth / 2;
+        return (
+          <group key={sign}>
+            <group position={[sign * (side - width / 2), 0.2, front]}>
+              <Glazing width={width} height={7.7} panes={5} />
+            </group>
+            <group position={[sign * side, 0.2, front - 4]} rotation-y={(sign * Math.PI) / 2}>
+              <Glazing width={8} height={7.7} panes={3} />
+            </group>
+            <Solid
+              at={[sign * side, roof / 2, -4]}
+              size={[0.28, roof, layout.depth - 8]}
+              color={navy}
+            />
+            <Solid at={[sign * side, roof / 2, front]} size={[0.42, roof, 0.44]} color={concrete} />
+            <Solid
+              at={[sign * (portalWidth / 2 - 0.3), 3.6, front + 0.39]}
+              size={[0.63, 7.2, 0.86]}
+              color={navy}
+            />
+            <Solid
+              at={[sign * (portalWidth / 2 - 0.65), 2.05, front + 0.46]}
+              size={[0.09, 4.1, 0.15]}
+              color={brass}
+            />
+          </group>
+        );
+      })}
+      <Solid at={[0, 5.51, front + 0.32]} size={[portalWidth, 3.39, 0.72]} color={navy} />
+      <CanvasLabel
+        text="PRIMERIDE"
+        position={[0, 5.3, front + 0.7]}
+        fontSize={1.15}
+        color={brass}
+      />
+      <Solid at={[0, 3.58, front + 1]} size={[portalWidth - 0.65, 0.19, 1.95]} color={brass} />
+      <group position={[0, 0.07, front + 0.35]} {...(onEnter ? { onClick: tap(onEnter) } : {})}>
+        <Glazing width={portalWidth - 1.4} height={3.4} panes={2} />
+        <Solid at={[0, -0.035, 0.48]} size={[portalWidth - 1, 0.07, 1.38]} color={concrete} />
+      </group>
+      {[-1, 1].flatMap((sign) =>
+        [-1, 1].map((row) => (
+          <Solid
+            key={`${sign}:${row}`}
+            at={[side - 6 + sign * 1.35, roof + 0.61, -front + 6 + row * 1.15]}
+            size={[2.2, 0.65, 1.8]}
+            color={steel}
+          />
+        )),
+      )}
+      {frontPlanters.map(({ x, z, width, depth }) => (
+        <group key={x} position={[x, 0, z]}>
+          <Solid at={[0, 0.15, 0]} size={[width, 0.3, depth]} color={concrete} />
+          <Solid at={[0, 0.32, 0]} size={[width - 0.17, 0.08, depth - 0.15]} color="#586f43" />
+          {[-0.38, -0.22, 0, 0.22, 0.38].map((factor) => (
+            <mesh key={factor} position={[factor * width, 0.58, 0]} scale={[0.64, 0.56, 0.56]}>
+              <dodecahedronGeometry args={[1, 0]} />
+              <meshStandardMaterial color="#627d55" />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {parking.flatMap(({ x, z, depth }) =>
+        [-1, 1].map((sign) => (
+          <Solid
+            key={`${x}:${sign}`}
+            at={[x + sign * 1.7, 0.018, z]}
+            size={[0.07, 0.025, depth + 0.6]}
+            color={concrete}
+          />
+        )),
+      )}
+      <WorldCars
+        positions={parking
+          .filter(({ occupied }) => occupied)
+          .map(({ x, z }) => [x, z, Math.PI / 2])}
+        size={5}
+      />
+      <WorldCars
+        positions={layout.bays.slice(0, 4).map(({ x, z }) => [x, z, Math.PI / 2])}
+        size={5}
+        colorOffset={2}
+      />
+      <Solid at={[side + 3.65, -0.04, -1]} size={[6.6, 0.14, layout.depth - 2]} color="#6e7780" />
+      <CommercialTruck at={[side + 3.6, 0, 4]} />
+      <CommercialTruck at={[side + 3.6, 0, -6]} />
+      <group position={[side + 0.2, 1.62, -front + 4.3]} rotation-y={Math.PI / 2}>
+        <Solid at={[0, 0, 0]} size={[4, 3.22, 0.14]} color={steel} />
+        <CanvasLabel text="DELIVERIES" position={[0, 2, 0.09]} fontSize={0.42} color={concrete} />
+      </group>
+    </group>
+  );
+}
+
+function Desk({ at, width = 2.6 }: { at: Point; width?: number }) {
+  return (
+    <group position={at}>
+      <Solid at={[0, 0.49, 0]} size={[width, 0.15, 1.05]} color={walnut} />
+      {[-1, 1].map((side) => (
         <Solid
           key={side}
-          at={[side * ((layout.width - 1.6) / 2), 6.1, front + 0.1]}
-          size={[0.14, 2.9, 0.12]}
-          color={NAVY}
+          at={[side * (width / 2 - 0.12), 0.22, 0]}
+          size={[0.14, 0.48, 0.92]}
+          color={navy}
         />
       ))}
+      <Solid at={[0, 0.82, -0.16]} size={[0.65, 0.44, 0.12]} color={charcoal} />
+      <Solid at={[0, 0.3, -0.9]} size={[0.48, 0.59, 0.52]} color={steel} />
     </group>
   );
 }
 
-/** Rooftop air-conditioning units and a skylight monitor, as on the reference roof. */
-export function ApexRooftop({
+export function ApexGroundRooms({
   layout,
-  info,
+  onPoint,
 }: {
   layout: ShowroomLayout;
-  info?: ApexInfo | undefined;
+  onPoint?: ((id: string) => void) | undefined;
 }) {
-  const roof = 8.2;
-  const units: Point[] = [
-    [-layout.width / 4, roof, -layout.depth / 4],
-    [-layout.width / 4 + 2.4, roof, -layout.depth / 4],
-    [-layout.width / 4 + 4.8, roof, -layout.depth / 4],
-    [layout.width / 4, roof, -layout.depth / 4],
-  ];
+  const { salesPods, service, front, side } = primeRideSpaces(layout);
   return (
-    <group name="apex-rooftop">
-      {units.map((at, index) => (
-        <Solid
-          key={index}
-          at={[at[0], at[1] + 0.45, at[2]]}
-          size={[2, 0.9, 1.6]}
-          color={STEEL}
-          rough={0.5}
-          text="Rooftop air-conditioning units keep the showroom cool"
-          info={info}
-        />
+    <group name="primeride-ground-rooms">
+      {salesPods.map(({ x, z, width, depth }) => (
+        <group
+          key={z}
+          position={[x, 0, z]}
+          {...(onPoint ? { onClick: tap(() => onPoint("sales")) } : {})}
+        >
+          <Solid at={[0, 0.015, 0]} size={[width, 0.06, depth]} color={steel} />
+          <group position={[0, 0, depth / 2]}>
+            <Glazing width={width} height={2.8} panes={3} />
+          </group>
+          <group position={[-width / 2, 0, 0]} rotation-y={Math.PI / 2}>
+            <Glazing width={depth} height={2.8} panes={2} />
+          </group>
+          <Solid at={[0, 1.4, -depth / 2]} size={[width, 2.8, 0.15]} color={navy} />
+          <Desk at={[0.2, 0.25, -0.15]} />
+        </group>
       ))}
-      <Solid
-        at={[0, roof + 0.05, layout.depth / 4]}
-        size={[layout.width * 0.4, 0.1, layout.depth * 0.2]}
-        color="#c7ccd4"
-        rough={0.4}
-      />
+      <group
+        position={[service.x, 0, service.z]}
+        {...(onPoint ? { onClick: tap(() => onPoint("service")) } : {})}
+      >
+        <Solid at={[0, 0.026, 0]} size={[service.width, 0.08, service.depth]} color={steel} />
+        {[-2.04, 2.04].map((x) => (
+          <group key={x} position={[x, 0, 0]}>
+            <Solid at={[0, 1.62, -service.depth / 2]} size={[3.65, 3.24, 0.16]} color={charcoal} />
+            {Array.from({ length: 12 }, (_, i) => (
+              <Solid
+                key={i}
+                at={[0, 0.19 + i * 0.25, -service.depth / 2 + 0.1]}
+                size={[3.52, 0.04, 0.055]}
+                color={steel}
+              />
+            ))}
+            {[-1, 1].map((sign) => (
+              <Solid
+                key={sign}
+                at={[sign * 1.55, 0.08, 0]}
+                size={[0.08, 0.025, 5.5]}
+                color={brass}
+              />
+            ))}
+          </group>
+        ))}
+        <WorldCars
+          positions={[
+            [-2.04, 0, Math.PI / 2],
+            [2.04, 0, Math.PI / 2],
+          ]}
+          size={5}
+        />
+      </group>
+      <Solid at={[0, 3.95, -front + 0.13]} size={[layout.width, 0.15, 0.2]} color={navy} />
+      <Solid at={[-side + 0.12, 3.95, 0]} size={[0.2, 0.15, layout.depth]} color={navy} />
     </group>
   );
 }
 
-/**
- * First-floor finance and VIP level over the front 14 metres of the showroom, next to the
- * entrance: finance offices on the left, a VIP lounge with a glass balustrade overlooking
- * the atrium, and a parts bay on the right. It sits above head height, so it does not block
- * the walking route. Tapping a piece tells the visitor what it is.
- */
+function Sofa({ at, width }: { at: Point; width: number }) {
+  return (
+    <group position={at}>
+      <Solid at={[0, 0.27, 0]} size={[width, 0.52, 1.18]} color="#687786" />
+      <Solid at={[0, 0.62, -0.47]} size={[width, 0.62, 0.28]} color="#45556b" />
+      {[-1, 1].map((sign) => (
+        <Solid
+          key={sign}
+          at={[sign * (width / 2 - 0.12), 0.46, 0]}
+          size={[0.24, 0.4, 1.18]}
+          color="#45556b"
+        />
+      ))}
+    </group>
+  );
+}
+
 export function ApexMezzanine({
   layout,
-  info,
+  onWalk,
+  onRoom,
+  onStairs,
 }: {
   layout: ShowroomLayout;
-  info?: ApexInfo | undefined;
+  onWalk: (point: WalkPoint) => void;
+  onRoom: (id: string) => void;
+  onStairs: () => void;
 }) {
-  const front = layout.depth / 2;
-  const inner = front - 14;
-  const halfWidth = layout.width / 2;
-  const span = layout.width;
-  const midZ = (inner + front) / 2;
-  const officeSplit = front - 7;
+  const { front, side, galleryEdge, corridorWall, staircase, upperStops } = primeRideSpaces(layout);
+  const height = PRIMERIDE_UPPER_Y;
+  const railingStart = staircase.x + staircase.width / 2;
+  const [finance, lounge, parts] = upperStops;
+  const roomDepth = corridorWall + front;
   return (
-    <group name="apex-mezzanine">
-      {/* Glass-floored gallery: the cars in the bays under it must stay visible from the camera. */}
-      <mesh position={[0, 4.05, midZ]}>
-        <boxGeometry args={[span, 0.1, front - inner]} />
-        <meshStandardMaterial
-          color="#9fc9d6"
-          transparent
-          opacity={0.22}
-          roughness={0.15}
-          depthWrite={false}
-        />
-      </mesh>
-      <Solid at={[0, 3.98, inner]} size={[span, 0.14, 0.12]} color={SLAB} />
-      <GlassPane at={[0, 4.95, inner]} size={[span, 1.7, 0.05]} />
-      <Solid at={[0, 5.8, inner]} size={[span, 0.06, 0.08]} color={BRASS} />
-
-      <Solid at={[-2.5, 6.05, midZ]} size={[0.15, 3.9, front - inner]} color={NAVY_WALL} />
-      <Solid at={[-5.25, 6.05, officeSplit]} size={[5.5, 3.9, 0.15]} color={NAVY_WALL} />
-
-      <Solid
-        at={[-5.5, 4.5, front - 11]}
-        size={[2, 0.08, 0.9]}
-        color={DESK}
-        text="Finance office: loan and insurance consultations"
-        info={info}
-      />
-      <Solid
-        at={[-5.5, 4.2, front - 10.3]}
-        size={[0.5, 0.5, 0.5]}
-        color={LEATHER}
-        text="Finance office: loan and insurance consultations"
-        info={info}
-      />
-      <Solid
-        at={[-5.5, 4.5, front - 4]}
-        size={[2, 0.08, 0.9]}
-        color={DESK}
-        text="Finance office: loan and insurance consultations"
-        info={info}
-      />
-      <Solid
-        at={[-5.5, 4.2, front - 3.3]}
-        size={[0.5, 0.5, 0.5]}
-        color={LEATHER}
-        text="Finance office: loan and insurance consultations"
-        info={info}
-      />
-
-      <Solid
-        at={[1.5, 4.3, inner + 2.5]}
-        size={[2.6, 0.5, 0.9]}
-        color={LEATHER}
-        text="VIP lounge: private viewing for premium buyers"
-        info={info}
-      />
-      <Solid
-        at={[1.5, 4.8, inner + 2.1]}
-        size={[2.6, 0.6, 0.25]}
-        color={LEATHER}
-        text="VIP lounge: private viewing for premium buyers"
-        info={info}
-      />
-      <Solid
-        at={[1.5, 4.25, inner + 4]}
-        size={[1.2, 0.36, 0.6]}
-        color={DESK}
-        text="VIP lounge: private viewing for premium buyers"
-        info={info}
-      />
-
-      <Solid
-        at={[halfWidth - 0.7, 5.6, midZ]}
-        size={[0.5, 2.6, front - inner - 1]}
-        color="#2a3142"
-        text="Parts bay: genuine parts and accessories"
-        info={info}
-      />
-      {[4.6, 5.3, 6.0].map((y) => (
+    <group name="primeride-first-floor">
+      <group position={[0, height, 0]}>
+        <group onClick={walkOn(onWalk)}>
+          <Solid
+            at={[0, -0.115, (galleryEdge - front) / 2]}
+            size={[layout.width, 0.23, galleryEdge + front]}
+            color={floor}
+          />
+          <Solid
+            at={[0, 0.009, galleryEdge - 2.3]}
+            size={[layout.width - 0.12, 0.018, 4.54]}
+            color="#687381"
+          />
+        </group>
+        <Solid at={[0, 1.4, -front]} size={[layout.width, 2.8, 0.18]} color={navy} />
         <Solid
-          key={y}
-          at={[halfWidth - 0.7, y, midZ]}
-          size={[0.56, 0.05, front - inner - 1]}
-          color={BRASS}
-          rough={0.4}
-          text="Parts bay: genuine parts and accessories"
-          info={info}
+          at={[-side, 0.45, (galleryEdge - front) / 2]}
+          size={[0.15, 0.9, galleryEdge + front]}
+          color={navy}
         />
-      ))}
+        {[-1, 1].map((sign) => (
+          <Solid
+            key={sign}
+            at={[(sign * side) / 3, 1.25, (corridorWall - front) / 2]}
+            size={[0.16, 2.5, roomDepth]}
+            color={navy}
+          />
+        ))}
+        <group position={[(side + railingStart) / 2, 0, galleryEdge]}>
+          <Glazing width={side - railingStart} height={1.13} panes={10} />
+          <Solid at={[0, 1.13, 0]} size={[side - railingStart, 0.07, 0.12]} color={brass} />
+        </group>
+        {upperStops.map(({ id, label, x }, index) => {
+          const left = index === 0 ? -side : index === 1 ? -side / 3 : side / 3;
+          const right = index === 0 ? -side / 3 : index === 1 ? side / 3 : side;
+          const door = 2.3;
+          return (
+            <group key={id}>
+              {[
+                { start: left, end: x - door / 2 },
+                { start: x + door / 2, end: right },
+              ].map(({ start, end }) => (
+                <group key={start} position={[(start + end) / 2, 0, corridorWall]}>
+                  <Glazing width={end - start} height={2.45} panes={2} />
+                </group>
+              ))}
+              <group onClick={tap(() => onRoom(id))}>
+                <Solid at={[x, 2.33, corridorWall]} size={[door, 0.36, 0.24]} color={navy} />
+                <CanvasLabel
+                  text={label.toUpperCase()}
+                  position={[x, 2.34, corridorWall + 0.13]}
+                  fontSize={0.3}
+                  color={concrete}
+                />
+              </group>
+            </group>
+          );
+        })}
+        {finance && (
+          <group
+            position={[finance.x, 0, finance.furnishingsZ]}
+            onClick={tap(() => onRoom(finance.id))}
+          >
+            <Desk at={[-4, 0.25, -1]} />
+            <Desk at={[-0.85, 0.25, -1]} />
+            <Solid at={[3.45, 0.76, 0]} size={[3.7, 0.12, 1.6]} color={walnut} />
+            {[-1.1, 0, 1.1].flatMap((offset) =>
+              [-1.2, 1.2].map((z) => (
+                <Solid
+                  key={`${offset}:${z}`}
+                  at={[offset + 3.45, 0.39, z]}
+                  size={[0.48, 0.78, 0.49]}
+                  color={charcoal}
+                />
+              )),
+            )}
+          </group>
+        )}
+        {lounge && (
+          <group
+            position={[lounge.x, 0, lounge.furnishingsZ]}
+            onClick={tap(() => onRoom(lounge.id))}
+          >
+            <Solid at={[0, 0.017, -0.4]} size={[7.8, 0.034, 4.8]} color="#6e6c72" />
+            <Sofa at={[0, 0, -2.4]} width={5.3} />
+            <group position={[3, 0, -0.3]} rotation-y={-Math.PI / 2}>
+              <Sofa at={[0, 0, 0]} width={2.5} />
+            </group>
+            <group position={[-3, 0, -0.3]} rotation-y={Math.PI / 2}>
+              <Sofa at={[0, 0, 0]} width={2.5} />
+            </group>
+            <Solid at={[0, 0.37, -0.45]} size={[2.35, 0.19, 1.28]} color={walnut} />
+          </group>
+        )}
+        {parts && (
+          <group position={[parts.x, 0, parts.furnishingsZ]} onClick={tap(() => onRoom(parts.id))}>
+            <Desk at={[0, 0.26, 1.2]} width={4.8} />
+            {[-2.55, 2.55].map((x) => (
+              <group key={x} position={[x, 0, -2.22]}>
+                {[0.36, 1.1, 1.84].map((y) => (
+                  <group key={y}>
+                    <Solid at={[0, y, 0]} size={[4.7, 0.13, 0.79]} color={navy} />
+                    {[-1.56, 0, 1.56].map((box) => (
+                      <Solid
+                        key={box}
+                        at={[box, y + 0.33, 0]}
+                        size={[1.17, 0.51, 0.63]}
+                        color={box === 0 ? steel : "#ad9070"}
+                      />
+                    ))}
+                  </group>
+                ))}
+              </group>
+            ))}
+          </group>
+        )}
+      </group>
+      <ApexStairs layout={layout} onStairs={onStairs} />
     </group>
   );
 }
 
-/**
- * Rear service bay: a roller-shuttered workshop on the back wall with twin-post lifts, a tool
- * chest and a diagnostics station. The props sit beyond the last display bay and beside the
- * reception, so they do not overlap the walking route.
- */
-export function ApexServiceBay({
-  layout,
-  info,
-}: {
-  layout: ShowroomLayout;
-  info?: ApexInfo | undefined;
-}) {
-  const back = -layout.depth / 2;
-  return (
-    <group name="apex-service-bay">
-      <Solid
-        at={[-4.5, 1.6, back + 0.15]}
-        size={[3.6, 3.2, 0.12]}
-        color="#5b6474"
-        rough={0.5}
-        text="Service bay: roller door opens for handovers"
-        info={info}
-      />
-      {[-6, -3].map((x) => (
-        <Solid
-          key={x}
-          at={[x, 0.35, back + 3]}
-          size={[0.5, 0.7, 4.2]}
-          color="#3a414d"
-          text="Twin-post lift: inspection and handover"
-          info={info}
-        />
-      ))}
-      <Solid
-        at={[-7.2, 0.6, back + 2]}
-        size={[0.8, 1.2, 1.6]}
-        color="#b8322a"
-        text="Tool chest: servicing tools for every model"
-        info={info}
-      />
-      <Solid
-        at={[-1.5, 0.9, back + 3]}
-        size={[0.9, 1.8, 0.6]}
-        color="#2a3142"
-        text="Diagnostics station: scan a car before handover"
-        info={info}
-      />
-    </group>
-  );
-}
-
-/** Footprint the flagship model was generated for (scripts/generate-apex-flagship.mjs). */
-const MODEL_WIDTH = 26;
-const MODEL_DEPTH = 41;
-
-/** Modelled Apex Motors building, scaled to the showroom footprint. */
-export function ApexFlagshipModel({ layout }: { layout: ShowroomLayout }) {
-  const gltf = useGLTF("/models/showrooms/apex-flagship.gltf");
-  const scene = useMemo(() => gltf.scene.clone(), [gltf.scene]);
-  return (
-    <group
-      name="apex-flagship-model"
-      scale={[layout.width / MODEL_WIDTH, 1, layout.depth / MODEL_DEPTH]}
-    >
-      <primitive object={scene} />
-    </group>
-  );
-}
-
-/**
- * Staircase from the ground floor up to the first-floor mezzanine. It stands on the left wall,
- * clear of the display bays, and rises from the back of the room to the mezzanine's inner edge.
- * Tapping it takes the visitor up to the first floor.
- */
 export function ApexStairs({
   layout,
   onStairs,
@@ -355,49 +472,41 @@ export function ApexStairs({
   layout: ShowroomLayout;
   onStairs?: (() => void) | undefined;
 }) {
-  const front = layout.depth / 2;
-  const inner = front - 14;
-  const halfWidth = layout.width / 2;
-  const x = -halfWidth + 1;
-  const steps = 16;
-  const rise = 4.1 / steps;
-  const runStart = -2;
-  const run = inner - runStart;
-  const tread = run / steps;
-  const tap = onStairs
-    ? {
-        onClick: (event: { stopPropagation: () => void; delta: number }) => {
-          event.stopPropagation();
-          if (event.delta <= 5) onStairs();
-        },
-      }
-    : {};
+  const { staircase, stairHead } = primeRideSpaces(layout);
+  const risers = 22;
+  const tread = staircase.depth / risers;
+  const slopeLength = Math.hypot(staircase.depth, PRIMERIDE_UPPER_Y);
   return (
-    <group name="apex-stairs" {...tap}>
-      {Array.from({ length: steps }, (_, index) => {
-        const top = (index + 1) * rise;
-        const z = runStart + (index + 0.5) * tread;
+    <group name="primeride-stairs" {...(onStairs ? { onClick: tap(onStairs) } : {})}>
+      {Array.from({ length: risers }, (_, i) => {
+        const top = PRIMERIDE_UPPER_Y * (1 - i / risers);
         return (
-          <mesh key={index} position={[x, top / 2, z]} castShadow receiveShadow>
-            <boxGeometry args={[1.6, top, tread]} />
-            <meshStandardMaterial color={index % 2 ? "#8e97a6" : "#a4acb9"} roughness={0.6} />
-          </mesh>
+          <Solid
+            key={i}
+            at={[staircase.x, top / 2, stairHead[1] + (i + 0.5) * tread]}
+            size={[staircase.width, top, tread]}
+            color={i % 2 ? steel : concrete}
+          />
         );
       })}
-      <mesh position={[x + 0.85, 2.6, runStart + run / 2]} castShadow>
-        <boxGeometry args={[0.08, 0.08, run + 0.3]} />
-        <meshStandardMaterial color={BRASS} roughness={0.4} />
-      </mesh>
-      {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
-        const z = runStart + fraction * run;
-        const deck = Math.min(4.1, Math.max(0, (z - runStart) * (4.1 / run)));
-        return (
-          <mesh key={fraction} position={[x + 0.85, deck + 0.5, z]} castShadow>
-            <boxGeometry args={[0.07, 1, 0.07]} />
-            <meshStandardMaterial color={BRASS} roughness={0.4} />
-          </mesh>
-        );
-      })}
+      {[-1, 1].map((side) => (
+        <group key={side} position={[staircase.x + side * staircase.width * 0.48, 0, staircase.z]}>
+          <group
+            position={[0, PRIMERIDE_UPPER_Y / 2 + 0.92, 0]}
+            rotation-x={Math.atan2(PRIMERIDE_UPPER_Y, staircase.depth)}
+          >
+            <Solid at={[0, 0, 0]} size={[0.075, 0.075, slopeLength]} color={brass} />
+          </group>
+          {[-0.46, -0.24, 0, 0.24, 0.46].map((fraction) => (
+            <Solid
+              key={fraction}
+              at={[0, PRIMERIDE_UPPER_Y * (0.5 - fraction) + 0.46, fraction * staircase.depth]}
+              size={[0.06, 0.92, 0.06]}
+              color={navy}
+            />
+          ))}
+        </group>
+      ))}
     </group>
   );
 }

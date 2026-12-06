@@ -9,7 +9,6 @@ type Product = { id: string; url: string };
 type Limits = readonly [number, number, number];
 const LOAD_MARGIN = 2;
 const ownership = createShowroomOwnership();
-export const SHOWROOM_LOAD_RADIUS = { standard: 14, performance: 9 } as const;
 
 function Model({
   product,

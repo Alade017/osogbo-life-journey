@@ -1,4 +1,30 @@
+import { osunMallLocation } from "@/lib/osun-mall-location";
+import { MALL_LEVELS, mallStops } from "@/game/osun-mall-complex";
+import { artCraftGallery, galleryExhibits } from "@/game/art-craft-gallery";
+import { uniosunCampus, campusStops } from "@/game/uniosun-campus";
+import { civicHq, hqStops, municipalServices } from "@/game/oke-baale-hq";
+import { showroomDestinations } from "@/data/showroom-destinations";
+import { ELECTRONICS_WORLD_SLUG, showroomStops } from "@/game/electronics-world";
+import { ATAOJA_STATION_LANDMARK, ATAOJA_STATION_NAME, ataojaStops } from "@/game/ataoja-station";
+import { SALON_TAILOR_SLUG, SALON_TAILOR_NAME, salonTailorStops } from "@/game/salon-tailor";
+import { BEAUTY_SPA_ID, BEAUTY_SPA_NAME } from "@/game/beauty-spa";
+import {
+  HARDWARE_DEPOT_NAME,
+  HARDWARE_DEPOT_SLUG,
+  hardwareDepot,
+  hardwareDepotStops,
+} from "@/game/hardware-depot";
+import { ELECTRONICS_DEPOT_NAME, ELECTRONICS_DEPOT_SLUG } from "@/game/electronics-depot";
+import { DRINKS_DEPOT_SLUG, drinksDepot } from "@/game/drinks-depot";
+import { FABRIC_MILL_SLUG } from "@/game/fabric-mill";
 import { hospital, hospitalRoomNotes, hospitalRooms } from "@/game/specialist-hospital";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
+import { RIVERSIDE_FOOD_COURT_SLUG, riversideCounters } from "@/game/riverside-food-court";
+import {
+  COMMUNITY_EVENT_CENTRE_SLUG,
+  centre,
+  centrePerformanceSeats,
+} from "@/game/community-event-centre";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { RESIDENTIAL_COMPOUND, compoundFeatures } from "@/game/residential-compound";
@@ -63,6 +89,202 @@ function fixture(
 }
 
 const venues: Readonly<Record<string, LocationVenueDesign>> = {
+  [artCraftGallery.slug]: {
+    name: artCraftGallery.name,
+    description: artCraftGallery.description,
+    floorColor: "#bd986e",
+    wallColor: "#e6d2ae",
+    accentColor: "#29415e",
+    fixtures: galleryExhibits.exhibition.map(({ id, title, note, point }) =>
+      fixture(id, title, note, "display", ...point),
+    ),
+  },
+  [civicHq.slug]: {
+    name: civicHq.name,
+    description:
+      "A municipal compound with a civic registry, service counters, and a first-floor council chamber.",
+    floorColor: "#cb9371",
+    wallColor: "#e7cfaa",
+    accentColor: "#306350",
+    fixtures: hqStops.registry.map(({ id, label, point }) =>
+      fixture(
+        id,
+        label,
+        municipalServices[id]?.instruction ?? label,
+        id === "archive" ? "shelf" : "counter",
+        ...point,
+      ),
+    ),
+  },
+  [ELECTRONICS_WORLD_SLUG]: {
+    name: showroomDestinations[ELECTRONICS_WORLD_SLUG].name,
+    description: showroomDestinations[ELECTRONICS_WORLD_SLUG].description,
+    floorColor: "#c9ced3",
+    wallColor: "#e7ebef",
+    accentColor: "#233753",
+    fixtures: showroomStops.showroom.map(({ id, label, detail, point: [x, z] }) =>
+      fixture(id, label, detail, id === "checkout" ? "counter" : "display", x, z),
+    ),
+  },
+  [ATAOJA_STATION_LANDMARK]: {
+    name: ATAOJA_STATION_NAME,
+    description:
+      "A precinct with covered patrol bays, a public charge office and a staff investigations wing.",
+    floorColor: "#adb9c3",
+    wallColor: "#cfd5d5",
+    accentColor: "#20304e",
+    fixtures: ataojaStops.intake.map(({ id, label, detail, point: [x, z] }) =>
+      fixture(id, label, detail, "display", x, z),
+    ),
+  },
+  [SALON_TAILOR_SLUG]: {
+    name: SALON_TAILOR_NAME,
+    description:
+      "A shared reception, window-side salon and open tailoring workshop with a timber fitting area.",
+    floorColor: "#b8b4ac",
+    wallColor: "#ddd5c6",
+    accentColor: "#30363e",
+    fixtures: salonTailorStops.studio.map(({ id, label, detail, point: [x, z] }) =>
+      fixture(id, label, detail, "display", x, z),
+    ),
+  },
+  [BEAUTY_SPA_ID]: {
+    name: BEAUTY_SPA_NAME,
+    description: "A walk-in salon with a garden entrance and private treatment rooms.",
+    floorColor: "#dbd3c2",
+    wallColor: "#ded3c0",
+    accentColor: "#738578",
+    fixtures: [
+      fixture(
+        "reception",
+        "Reception",
+        "Choose a hairstyle or explore the rooms.",
+        "counter",
+        -5.5,
+        -3.7,
+      ),
+      fixture(
+        "styling",
+        "Hair styling",
+        "Mirrors, styling chairs and shampoo stations.",
+        "seat",
+        -6.8,
+        -9.9,
+      ),
+      fixture(
+        "spa",
+        "Private spa",
+        "Treatment rooms, cedar sauna and restroom.",
+        "display",
+        6.5,
+        -13,
+      ),
+    ],
+  },
+  [HARDWARE_DEPOT_SLUG]: {
+    name: HARDWARE_DEPOT_NAME,
+    description: "Household goods, hardware and a covered timber and plumbing pickup yard.",
+    floorColor: "#c5c3b8",
+    wallColor: "#dcdad0",
+    accentColor: "#b4945c",
+    fixtures: [
+      fixture(
+        "orders",
+        hardwareDepotStops.showroom[0]!.label,
+        hardwareDepotStops.showroom[0]!.detail,
+        "counter",
+        hardwareDepot.checkout.x,
+        hardwareDepot.checkout.z,
+      ),
+    ],
+  },
+  [ELECTRONICS_DEPOT_SLUG]: {
+    name: ELECTRONICS_DEPOT_NAME,
+    description: "Wholesale warehouse for appliances, solar equipment and dispatch.",
+    floorColor: "#b9b9ae",
+    wallColor: "#aaa99f",
+    accentColor: "#46617a",
+    fixtures: [
+      fixture("orders", "Trade counter", "Browse current supplier stock.", "counter", -6.25, -2.6),
+      fixture(
+        "racks",
+        "Pallet racks",
+        "Packaged appliances and solar equipment.",
+        "shelf",
+        -10,
+        -8.7,
+      ),
+      fixture(
+        "staging",
+        "Bulk staging",
+        "Orders are staged for the covered loading dock.",
+        "display",
+        5.4,
+        -13.5,
+      ),
+    ],
+  },
+  [DRINKS_DEPOT_SLUG]: {
+    name: "Oja-Oba Drinks Depot",
+    description:
+      "Wholesale drinks and snacks with crate aisles, cold storage and covered dispatch.",
+    floorColor: "#c8c9c1",
+    wallColor: "#e4e1d6",
+    accentColor: "#283a4a",
+    fixtures: [
+      fixture(
+        "orders",
+        "Wholesale counter",
+        "Check current bulk stock for your stall.",
+        "counter",
+        drinksDepot.counter.x,
+        drinksDepot.counter.z,
+      ),
+      fixture(
+        "cold-room",
+        "Cold room",
+        "Glass-fronted refrigerators store chilled drinks.",
+        "shelf",
+        3.45,
+        -16,
+      ),
+      fixture(
+        "dispatch",
+        "Dispatch staging",
+        "Bulk orders are staged near the loading bay.",
+        "display",
+        11,
+        -11,
+      ),
+    ],
+  },
+  [FABRIC_MILL_SLUG]: {
+    name: "Oja-Oba Fabric Mill",
+    description:
+      "Wholesale Adire and Ankara showroom with a cutting floor and covered dispatch bay.",
+    floorColor: "#c7c4b8",
+    wallColor: "#e6dfd2",
+    accentColor: "#25486a",
+    fixtures: [
+      fixture("orders", "Trade counter", "Browse the mill’s bulk stock.", "counter", 0, -5),
+      fixture(
+        "folding",
+        "Cutting and folding",
+        "Cloth is measured and folded for orders.",
+        "table",
+        6.5,
+        -5,
+      ),
+      fixture(
+        "packing",
+        "Packing station",
+        "Packed fabric moves to the covered loading bay.",
+        "table",
+        7.5,
+        -13,
+      ),
+    ],
+  },
   residential: {
     scene: "residential",
     sceneSize: { width: RESIDENTIAL_COMPOUND.cameraWidth, depth: RESIDENTIAL_COMPOUND.cameraDepth },
@@ -155,40 +377,16 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
 
-  "student-district": {
+  [uniosunCampus.slug]: {
     scene: "campus",
-    name: "School campus",
-    description:
-      "A teaching campus with a shared courtyard, classroom, library and administration office.",
+    name: uniosunCampus.name,
+    description: uniosunCampus.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
-    fixtures: [
-      fixture(
-        "campus-classroom",
-        "Classroom",
-        "Inspect the teaching space, then browse available courses.",
-        "table",
-        -2.5,
-        0,
-      ),
-      fixture(
-        "campus-library",
-        "Campus library",
-        "Browse the campus study space.",
-        "shelf",
-        2.5,
-        0,
-      ),
-      fixture(
-        "campus-administration",
-        "Administration",
-        "Find the existing course and enrolment options.",
-        "counter",
-        0,
-        -2,
-      ),
-    ],
+    fixtures: campusStops.senateGround.map(({ id, name, detail, point }) =>
+      fixture(id, name, detail, "counter", ...point),
+    ),
   },
 
   "oja-oba": {
@@ -262,20 +460,19 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "civic-court": {
+  [osunHighCourt.slug]: {
     civicService: "civic",
     sceneBounds: { width: 14, depth: 11 },
-    name: "Civic service hall",
-    description:
-      "A public reception hall with clerk counters, waiting seats and a consultation office.",
+    name: osunHighCourt.name,
+    description: osunHighCourt.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
     fixtures: [
       fixture(
         "public-counter",
-        "Public counter",
-        "Clerk reception for the fictional town. Use the existing place activities for supported services.",
+        "Public registry",
+        "Visit the registry desk for in-game court activities and visitor information.",
         "counter",
         -3.2,
         -1.5,
@@ -319,10 +516,10 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     sceneBounds: { width: 14, depth: 11 },
     name: "Fire and Rescue Station",
     description:
-      "A neighbourhood fire and rescue station with reception, waiting seats, a report desk and a staff briefing office.",
+      "The state fire and rescue headquarters has a public reception, four appliance bays, a watchroom, and a training tower.",
     floorColor: WORLD_PALETTE.sidewalk,
     wallColor: WORLD_PALETTE.wall,
-    accentColor: WORLD_PALETTE.indigo,
+    accentColor: "#a9342c",
     fixtures: [
       fixture(
         "front-desk",
@@ -497,65 +694,15 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "osun-mall": {
-    retailInterior: true,
-    sceneBounds: { width: 16, depth: 14 },
-    name: "Osun Mall shopping gallery",
-    description:
-      "A shopping gallery opening into supermarket aisles, with a clear central walkway and checkout area. Display packs are scenery; the shop catalogue confirms actual offers.",
+  [osunMallLocation.slug]: {
+    name: "Osun Mall",
+    description: osunMallLocation.description,
     floorColor: WORLD_PALETTE.tileLight,
     wallColor: WORLD_PALETTE.wall,
     accentColor: WORLD_PALETTE.foliage,
-    fixtures: [
-      fixture(
-        "mall-display",
-        "Featured display",
-        "Inspect the gallery display. Products and prices are confirmed in the existing shop catalogue.",
-        "display",
-        -4.6,
-        0,
-      ),
-      fixture(
-        "mall-shelves",
-        "Shop shelves",
-        "Supermarket shelving with a clear aisle in front. Display packs do not represent stock quantities.",
-        "shelf",
-        4,
-        -4.5,
-      ),
-      fixture(
-        "mall-essentials",
-        "Essentials aisle",
-        "Everyday-goods display shelving. Browse the catalogue to check current availability.",
-        "shelf",
-        4,
-        -1.3,
-      ),
-      fixture(
-        "mall-gallery-shop",
-        "Gallery shop display",
-        "A separate shopfront display beside the public gallery. It does not create another purchasable shop.",
-        "display",
-        -4.6,
-        -4.5,
-      ),
-      fixture(
-        "mall-seats",
-        "Gallery seats",
-        "Seating beside the entrance, outside the central walkway.",
-        "seat",
-        -4.6,
-        4.5,
-      ),
-      fixture(
-        "mall-checkout",
-        "Checkout counter",
-        "Use Browse shop catalogue for real offers. Purchases and payment stay in the existing server-checked shop flow.",
-        "counter",
-        4,
-        3.3,
-      ),
-    ],
+    fixtures: mallStops.map(({ id, label, level, point: [x, z] }) =>
+      fixture(id, label, MALL_LEVELS[level].name, "display", x, z),
+    ),
   },
   stadium: {
     name: "Osogbo Township Stadium",
@@ -617,41 +764,39 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "riverside-food-court": {
-    foodInterior: "courtyard",
-    sceneSize: {
-      width: FOOD_VENUE_LAYOUTS.courtyard.width,
-      depth: FOOD_VENUE_LAYOUTS.courtyard.depth,
-    },
-    name: "Riverside food court",
-    description: "An open-sided dining room with vendor counters and shared tables.",
-    floorColor: "#c7b99c",
-    wallColor: "#e3d8c2",
-    accentColor: "#bd7b48",
+  [RIVERSIDE_FOOD_COURT_SLUG]: {
+    name: "Riverside Food Court",
+    description:
+      "A navy steel-and-glass pavilion with a waterfront promenade and communal dining hall.",
+    floorColor: "#b7b6ac",
+    wallColor: "#e6e4d9",
+    accentColor: "#25374e",
     fixtures: [
-      fixture(
-        "riverside-counter",
-        "Vendor counter",
-        "A food service counter.",
-        "counter",
-        -2.7,
-        -1.3,
+      ...riversideCounters.map(({ id, label, x, z }) =>
+        fixture(
+          id,
+          label,
+          "Walk up to the counter to see the court’s available meals.",
+          "counter",
+          x,
+          z,
+        ),
       ),
       fixture(
-        "riverside-tables",
-        "Shared tables",
-        "Tables in the centre of the food court.",
+        "communal",
+        "Communal tables",
+        "Shared tables and window booths in the dining hall.",
         "table",
-        0,
-        0.8,
+        -7.1,
+        -4.9,
       ),
       fixture(
-        "riverside-planter",
-        "Courtyard planter",
-        "A planted edge beside the open side.",
-        "planter",
-        2.8,
-        -0.6,
+        "terrace",
+        "Waterfront terrace",
+        "Shaded seating beside the boardwalk.",
+        "table",
+        5.3,
+        5.4,
       ),
     ],
   },
@@ -895,9 +1040,9 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
   "car-dealership": {
-    name: "PrimeRide showroom",
+    name: "PrimeRide",
     description:
-      "A fictional car dealership with standard and exotic vehicles. It is not a real business.",
+      "A vehicle showroom with sales desks, service bays, finance suites and a parts mezzanine.",
     floorColor: "#3a414d",
     wallColor: "#dce1e8",
     accentColor: "#f2b21c",
@@ -925,6 +1070,56 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         "screen",
         2.7,
         -1,
+      ),
+    ],
+  },
+  [COMMUNITY_EVENT_CENTRE_SLUG]: {
+    name: "Community Event Centre",
+    description:
+      "A glazed event centre with a performance room, banquet hall, and upstairs lounge terrace.",
+    floorColor: "#eee1cd",
+    wallColor: "#d9cabc",
+    accentColor: "#465795",
+    fixtures: [
+      fixture(
+        "check-in",
+        "Check-in desk",
+        "Find venue activities and services.",
+        "counter",
+        centre.desk.x,
+        centre.desk.z,
+      ),
+      fixture(
+        "seating",
+        "Performance seating",
+        "Seats face the violet-lit stage.",
+        "seat",
+        centrePerformanceSeats[0]!.x,
+        centrePerformanceSeats[0]!.z,
+      ),
+      fixture(
+        "stage-view",
+        "Stage viewing area",
+        "A public viewing area in front of the stage.",
+        "display",
+        centre.stage.x,
+        centre.stage.z,
+      ),
+      fixture(
+        "dance-floor",
+        "Banquet dance floor",
+        "Round tables surround the open dance floor.",
+        "display",
+        centre.danceFloor.x,
+        centre.danceFloor.z,
+      ),
+      fixture(
+        "terrace",
+        "Upper lounge and terrace",
+        "The foyer staircase leads to lounge seating and the glass-railed terrace.",
+        "display",
+        8.5,
+        1.5,
       ),
     ],
   },

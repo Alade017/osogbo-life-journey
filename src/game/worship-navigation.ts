@@ -11,12 +11,18 @@ export function worshipNavigation(layout: WorshipLayout) {
   const halfW = layout.hall.width / 2;
   const halfD = layout.hall.depth / 2;
   const obstacles = [
+    ...(layout.walkObstacles ?? []),
     ...layout.columns.map(([x, z]) => ({ x, z, radius: COLUMN_RADIUS })),
     ...layout.congregation.map(([x, z]) => ({ x, z, radius: CONGREGANT_RADIUS })),
     ...(layout.faith === "church"
       ? layout.rows.flatMap((row) => row.xs.map((x) => ({ x, z: row.z, width: 3.6, depth: 0.7 })))
       : []),
-    { x: layout.focal.x, z: layout.focal.z + 0.25, width: layout.faith === "church" ? 3.4 : 2.6, depth: 1.1 },
+    {
+      x: layout.focal.x,
+      z: layout.focal.z + 0.25,
+      width: layout.faith === "church" ? 3.4 : 2.6,
+      depth: 1.1,
+    },
   ];
   const canWalk = ([x, z]: WalkPoint) => {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
@@ -24,15 +30,15 @@ export function worshipNavigation(layout: WorshipLayout) {
     if (z >= halfD - PLAYER_CLEARANCE && Math.abs(x) > 1.1 - PLAYER_CLEARANCE) return false;
     return obstacles.every((obstacle) => {
       if ("radius" in obstacle) {
-        return Math.hypot(x - obstacle.x, z - obstacle.z) >
-          obstacle.radius + PLAYER_CLEARANCE;
+        return Math.hypot(x - obstacle.x, z - obstacle.z) > obstacle.radius + PLAYER_CLEARANCE;
       }
-      return Math.abs(x - obstacle.x) > obstacle.width / 2 + PLAYER_CLEARANCE ||
-        Math.abs(z - obstacle.z) > obstacle.depth / 2 + PLAYER_CLEARANCE;
+      return (
+        Math.abs(x - obstacle.x) > obstacle.width / 2 + PLAYER_CLEARANCE ||
+        Math.abs(z - obstacle.z) > obstacle.depth / 2 + PLAYER_CLEARANCE
+      );
     });
   };
-  const route = (from: WalkPoint, to: WalkPoint) =>
-    findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
   const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk);
   const prayerTarget = nearest(layout.prayerSpot);
   return { canWalk, route, nearest, prayerTarget };

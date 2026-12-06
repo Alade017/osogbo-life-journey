@@ -13,6 +13,9 @@ describe("notification targets", () => {
     expect(notificationAppFor("explore")).toBe("Map");
     expect(notificationAppFor("welcome")).toBe("Find homes");
     expect(notificationAppFor("level")).toBe("Profile");
+    expect(notificationAppFor("money_credit")).toBe("Bank");
+    expect(notificationAppFor("money_debit")).toBe("Bank");
+    expect(notificationAppFor("work_reminder")).toBe("Career Life");
   });
 
   it("keeps info-only and unknown kinds on the notifications page", () => {

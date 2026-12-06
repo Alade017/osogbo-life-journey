@@ -1,3 +1,5 @@
+import { CivicWorksSign } from "@/components/3d/CivicWorksSign";
+import { useCivicProject } from "@/hooks/use-civic-project";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
@@ -30,6 +32,7 @@ export function PulsePlayParkVenue({
   onOpenActivities?: (() => void) | undefined;
 }) {
   const { data: character } = useQuery(q.character());
+  const civicProject = useCivicProject(character?.id, pulsePlayPark.slug);
   const { data: equipment } = useQuery(q.equipment());
   const rawAppearance = character?.appearance;
   const appearance = useMemo(
@@ -104,6 +107,7 @@ export function PulsePlayParkVenue({
         <span className="text-xs text-muted-foreground">
           {inside ? "Pavilion" : "Park grounds"}
         </span>
+        {civicProject && <p className="text-xs">{civicProject.notice}</p>}
       </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed} fallback={<p>The 3D park could not load.</p>}>
@@ -120,6 +124,9 @@ export function PulsePlayParkVenue({
             <hemisphereLight args={["#fff5e2", "#7d8076", 1.85]} />
             <directionalLight position={[8, 16, 6]} intensity={2.1} color="#ffe9c8" />
             <PulsePlayParkCamera area={area} player={walker.position} />
+            {civicProject && area === "grounds" && (
+              <CivicWorksSign at={[-8.5, 0, 11.65]} text="PARK UPKEEP" />
+            )}
             <PulsePlayParkScene
               area={area}
               doorOpen={doorOpen}

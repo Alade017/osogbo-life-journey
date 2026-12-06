@@ -8,6 +8,7 @@ import { canPlayCard, SHAPES, WHOT_RANK, type Card, type Shape } from "@/lib/min
 import { fetchWhotView, sendWhotAction, whotMessage } from "@/lib/mini-games/whot-table-client";
 import { CardBack, CardFace, ShapeGlyph } from "@/components/game/mini-games/game-art";
 import { SHAPE_LABELS } from "@/components/game/mini-games/game-art-data";
+import { WhotShuffle } from "@/components/game/mini-games/WhotShuffle";
 import "@/components/game/mini-games/whot-table.css";
 
 const REFRESH_MS = 2_500;
@@ -37,9 +38,8 @@ type Props = {
 };
 
 /**
- * The Whot stake table. It is laid out as a card table: the opponent's fan across the top, the
- * piles in the felt centre, a turn banner, and the player's own hand fanned along the bottom.
- * Solo play has no table at all, so this layout is not shared with it.
+ * Multiplayer Whot uses the same felt, card sizing, turn hierarchy and phone-width rules as solo
+ * Whot. Its opponent state and actions remain server-backed, while the solo game remains local.
  */
 export function WhotTableView({
   tableId,
@@ -65,7 +65,22 @@ export function WhotTableView({
   // Narrowed to the started game; null while the table waits for its second player.
   const live = data && data.started ? data : null;
   const startRequested = useRef(false);
+  // The deal animation is derived from the data so the first render of a started game already shows it.
+  const [dealShown, setDealShown] = useState(false);
+  const isLive = live !== null;
+  const shuffling = isLive && !dealShown;
   const [choosing, setChoosing] = useState<Card | null>(null);
+  const [overlayRoot, setOverlayRoot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setOverlayRoot(document.querySelector<HTMLElement>(".phone-screen") ?? document.body);
+  }, []);
+
+  useEffect(() => {
+    if (!isLive || dealShown) return;
+    const timer = window.setTimeout(() => setDealShown(true), 1400);
+    return () => window.clearTimeout(timer);
+  }, [isLive, dealShown]);
 
   // Either seated player may trigger the start; the server starts the game once, so repeats are safe.
   const startNeeded = seated && table.status === "playing" && data !== null && live === null;
@@ -112,6 +127,13 @@ export function WhotTableView({
     );
   }
 
+  if (live && shuffling) {
+    return (
+      <section className="wt-table" aria-label="Whot">
+        <WhotShuffle message="Shuffling and dealing your cards…" />
+      </section>
+    );
+  }
   const finished = table.status === "finished" || table.status === "cancelled";
   const won = table.status === "finished" && table.winner_character_id === characterId;
   const payout = table.pot - Math.floor((table.pot * table.fee_percent) / 100);
@@ -166,13 +188,39 @@ export function WhotTableView({
         <span className="wt-pill is-pot">Pot {formatNaira(table.pot)}</span>
         <span className="wt-pill">{table.fee_percent}% fee</span>
       </header>
+      <details className="mg-rules mg-rules-whot wt-rules">
+        <summary>
+          <span>How to play Whot</span>
+          <span className="mg-rules-hint">Game rules</span>
+        </summary>
+        <ul>
+          <li>
+            Match the active shape or the top card number. Draw only when you have no playable card.
+          </li>
+          <li>A Whot card lets you choose the next shape; it cannot defend a running penalty.</li>
+          <li>
+            1 (Hold On) keeps your turn, 8 (Skip) skips the next player, and 14 (General Market)
+            makes every opponent draw one while you play again.
+          </li>
+          <li>
+            2 (Pick Two) and 5 (Pick Three) start penalties. Only the same number can defend;
+            penalties do not stack.
+          </li>
+          <li>
+            If you cannot defend, draw the full penalty and lose your turn. Empty your hand with a
+            legal card to win.
+          </li>
+        </ul>
+      </details>
 
       {live && (
         <div className="wt-seat wt-seat-opponent" aria-label="Opponent">
           <span className="wt-seat-name">Opponent</span>
           <div className="wt-fan">
             {Array.from({ length: Math.min(FAN_LIMIT, live.opponent_count) }, (_, index) => (
-              <CardBack key={index} size="sm" />
+              <span className="wt-opponent-card" key={index}>
+                <CardBack size="sm" />
+              </span>
             ))}
           </div>
           <small>{live.opponent_count} cards</small>
@@ -181,7 +229,20 @@ export function WhotTableView({
 
       <div className="wt-felt">
         <div className="wt-pile">
-          <CardBack />
+          <button
+            type="button"
+            className={"wt-draw-deck " + (myTurn && playable.length === 0 ? "is-needed" : "")}
+            onClick={() => draw.mutate()}
+            disabled={!myTurn || playable.length > 0 || busy || !live}
+            aria-label={
+              myTurn && playable.length === 0
+                ? `Pick ${live?.pending_draw || 1} card${(live?.pending_draw || 1) > 1 ? "s" : ""} from the deck`
+                : `Draw pile, ${live?.stock_count ?? 0} cards remaining`
+            }
+          >
+            <CardBack />
+            {myTurn && playable.length === 0 && <span>Tap to draw</span>}
+          </button>
           <small>{live ? `${live.stock_count} to draw` : "—"}</small>
         </div>
         <div className="wt-centre">
@@ -198,7 +259,11 @@ export function WhotTableView({
           )}
         </div>
         <div className="wt-pile">
-          {live && <CardFace rank={live.top.rank} shape={live.top.shape} size="md" />}
+          {live && (
+            <span key={live.top.id} className="mg-deal">
+              <CardFace rank={live.top.rank} shape={live.top.shape} size="md" />
+            </span>
+          )}
           <small>{live ? `${live.discard_count} played` : ""}</small>
         </div>
       </div>
@@ -267,15 +332,10 @@ export function WhotTableView({
               </Button>
             </div>
           </div>,
-          document.body,
+          overlayRoot ?? document.body,
         )}
 
       <div className="wt-actions">
-        {myTurn && playable.length === 0 && live && (
-          <Button onClick={() => draw.mutate()} disabled={busy}>
-            {live.pending_draw > 0 ? `Draw ${live.pending_draw}` : "Draw a card"}
-          </Button>
-        )}
         {canClaim && (
           <Button onClick={onClaim} disabled={claimPending}>
             Claim the pot (opponent away 2+ minutes)

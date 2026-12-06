@@ -65,30 +65,19 @@ it("submits the selected food quantities to the server instead of awarding local
   );
 });
 
-it("requests a ride and displays the returned server ride history", async () => {
-  db.rows["town_service_prices"] = [{ service: "okada_ride", amount_minor: 300 }];
-  db.rpc.mockImplementation(async () => {
-    db.rows["okada_ride_requests"] = [
-      {
-        id: "ride-1",
-        destination: "Town market",
-        fare_minor: 300,
-        status: "assigned",
-        created_at: "2026-10-23T10:00:00Z",
-      },
-    ];
-    return { data: null, error: null };
-  });
+it("keeps Okada ride history available after pickup stops close", async () => {
+  db.rows["okada_ride_requests"] = [
+    {
+      id: "ride-1",
+      destination: "Town Market",
+      fare_minor: 300,
+      status: "assigned",
+      created_at: "2026-10-23T10:00:00Z",
+    },
+  ];
   renderWithQuery(<PhoneCommunityServices app="Okada Rides" />);
-  fireEvent.change(await screen.findByLabelText(/Destination/), {
-    target: { value: "Town market" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Request ride" }));
   expect(await screen.findByText("Driver assigned")).toBeInTheDocument();
-  expect(db.rpc).toHaveBeenCalledWith("request_okada_ride", {
-    p_destination: "Town market",
-    p_request_id: expect.any(String),
-  });
+  expect(screen.queryByRole("button", { name: "Request ride" })).not.toBeInTheDocument();
 });
 
 it("tells the player the ride is searching, and cancels a requested ride through the refund function", async () => {

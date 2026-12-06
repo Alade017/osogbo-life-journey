@@ -1,3 +1,4 @@
+import { uniosunCampus } from "@/game/uniosun-campus";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -38,7 +39,7 @@ export function EducationPage({ phoneMode = false }: { phoneMode?: boolean }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["phoneCoursePlans"] }),
     onError: (error: Error) => toast.error(error.message),
   });
-  const studentDistrict = locations.data?.find((location) => location.slug === "student-district");
+  const studentDistrict = locations.data?.find((location) => location.slug === uniosunCampus.slug);
   const hasVisited =
     visits.data?.some((visit) => visit.location_id === studentDistrict?.id) ?? false;
   const complete = useGameAction(rpc.completeEducationCourse, {
@@ -154,9 +155,9 @@ export function EducationPage({ phoneMode = false }: { phoneMode?: boolean }) {
             <p>
               {visits.isError
                 ? "Campus visits could not be checked."
-                : "Visit the Student District before completing a course. You can save courses now."}
+                : "Visit the UNIOSUN Main Campus before completing a course. You can save courses now."}
             </p>
-            <Link to="/location/$slug" params={{ slug: "student-district" }}>
+            <Link to="/location/$slug" params={{ slug: uniosunCampus.slug }}>
               Visit campus →
             </Link>
           </div>

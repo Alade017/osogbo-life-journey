@@ -1,3 +1,5 @@
+import { CivicWorksSign } from "@/components/3d/CivicWorksSign";
+import { useCivicProject } from "@/hooks/use-civic-project";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
@@ -31,6 +33,7 @@ const vendors = ["Alhaja Sade", "Baba Tayo", "Iya Bisi", "Aunty Morenike"];
 
 export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefined }) {
   const { data: character } = useQuery(q.character());
+  const civicProject = useCivicProject(character?.id, "oja-oba");
   const { data: equipment } = useQuery(q.equipment());
   const savedAppearance = character?.appearance;
   const appearance = useMemo(
@@ -128,6 +131,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             ? `${presence.visitors.length} other ${presence.visitors.length === 1 ? "player" : "players"} here`
             : "Live visitors unavailable"}
         </span>
+        {civicProject && <p className="text-xs">{civicProject.notice}</p>}
       </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
@@ -143,6 +147,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             <OjaObaCamera player={position} overview={overview} />
             <OjaObaMarketScene onWalk={walkOnFloor} onStall={visitStall} />
             <OjaObaShoppers />
+            {civicProject && <CivicWorksSign at={[3.9, 0, 22.8]} text="MARKET CLEAN-UP" />}
             {sectorKeys.map((sector, index) => {
               const [x, z] = ojaObaSectors[sector].approach;
               return (

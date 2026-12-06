@@ -82,6 +82,15 @@ describe("LudoEngine two dice", () => {
     expect(state.phase).toBe("WAITING_FOR_ROLL");
   });
 
+  it("allows both dice to move the same token in one turn", () => {
+    let state = rolled({ RED: [0, YARD_STEP, YARD_STEP, YARD_STEP] }, [2, 3]);
+    state = ok(moveToken(state, "alice", "RED", 0, 0)).game;
+    expect(state.pieces.RED[0]).toBe(2);
+    state = ok(moveToken(state, "alice", "RED", 0, 1)).game;
+    expect(state.pieces.RED[0]).toBe(5);
+    expect(state.turnIndex).toBe(1);
+  });
+
   it("rejects wrong players, bad dice and an already played die", () => {
     const start = createLudoGame(seats2);
     expect(rollDice(start, "alice", [9, 1])).toEqual({ ok: false, error: "INVALID_DICE" });
