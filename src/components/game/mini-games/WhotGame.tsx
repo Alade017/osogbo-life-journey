@@ -77,116 +77,128 @@ function WhotTable() {
 
   return (
     <section className="mg-game mg-whot" aria-label="Whot">
-      {shuffling ? <WhotShuffle /> : <>
-      <p className={`mg-status ${state.winner === 0 ? "is-win" : ""}`} role="status">
-        {status}
-      </p>
-      <div className="mg-whot-table">
-        <div className="mg-pile">
-          <button
-            type="button"
-            className={"mg-draw-deck-button " + (mustDraw ? "is-needed" : "")}
-            onClick={drawFromDeck}
-            disabled={!mustDraw || state.winner !== null}
-            aria-label={
-              mustDraw
-                ? `Pick ${drawCount} card${drawCount > 1 ? "s" : ""} from the deck`
-                : `Draw pile, ${state.stock.length} cards remaining`
-            }
-          >
-            <CardBack />
-            {mustDraw && <span className="mg-draw-hint">Tap to draw</span>}
-          </button>
-          <small>{state.stock.length} left</small>
-        </div>
-        <div className="mg-discard">
-          {top && (
-            <span key={top.id} className="mg-deal">
-              <CardFace rank={top.rank} shape={top.shape} size="lg" />
-            </span>
-          )}
-          <small className="mg-shape-now">
-            <ShapeGlyph shape={state.shape} size={14} /> {SHAPE_LABELS[state.shape]}
-          </small>
-        </div>
-      </div>
-      <div className="mg-opponent" aria-label={`Computer holds ${rival.length} cards`}>
-        {rival.slice(0, 8).map((card, index) => (
-          <span key={card.id} className="mg-opp-card" style={{ "--i": index } as CSSProperties}>
-            <CardBack size="sm" />
-          </span>
-        ))}
-        <small>Computer · {rival.length} cards</small>
-      </div>
-      {state.pendingDraw > 0 && <p className="mg-penalty">Penalty running: {state.pendingDraw}</p>}
-      <div className="mg-hand" role="group" aria-label="Your hand">
-        {hand.map((card, index) => {
-          const canPlay = playable.has(card.id);
-          return (
-            <button
-              key={card.id}
-              type="button"
-              className={`mg-hand-card ${canPlay ? "is-playable" : ""}`}
-              style={{ "--i": index } as CSSProperties}
-              disabled={!canPlay}
-              aria-label={
-                card.rank === 20
-                  ? "Whot card" + (canPlay ? "" : ", not playable")
-                  : `${card.rank} ${card.shape}${canPlay ? "" : ", not playable"}`
-              }
-              onClick={() => {
-                if (card.rank === 20) setPendingWhot(card.id);
-                else setState((current) => playWhot(current, card.id));
-              }}
-            >
-              <CardFace rank={card.rank} shape={card.shape} size="md" />
-            </button>
-          );
-        })}
-      </div>
-      {pendingWhot &&
-        createPortal(
-          <div className="mg-shape-overlay" onClick={() => setPendingWhot(null)}>
-            <div
-              className="mg-shape-pick"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Choose a shape"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <p>Choose the shape to call:</p>
-              <div className="mg-shape-options">
-                {SHAPES.map((shape: Shape) => (
-                  <button
-                    key={shape}
-                    type="button"
-                    onClick={() => {
-                      setState((current) => playWhot(current, pendingWhot, shape));
-                      setPendingWhot(null);
-                    }}
-                  >
-                    <ShapeGlyph shape={shape} size={26} />
-                    <span>{SHAPE_LABELS[shape]}</span>
-                  </button>
-                ))}
-              </div>
+      {shuffling ? (
+        <WhotShuffle />
+      ) : (
+        <>
+          <p className={`mg-status ${state.winner === 0 ? "is-win" : ""}`} role="status">
+            {status}
+          </p>
+          <div className="mg-whot-table">
+            <div className="mg-pile">
               <button
                 type="button"
-                className="mg-shape-cancel"
-                onClick={() => setPendingWhot(null)}
+                className={"mg-draw-deck-button " + (mustDraw ? "is-needed" : "")}
+                onClick={drawFromDeck}
+                disabled={!mustDraw || state.winner !== null}
+                aria-label={
+                  mustDraw
+                    ? `Pick ${drawCount} card${drawCount > 1 ? "s" : ""} from the deck`
+                    : `Draw pile, ${state.stock.length} cards remaining`
+                }
               >
-                Cancel
+                <CardBack />
+                {mustDraw && <span className="mg-draw-hint">Tap to draw</span>}
               </button>
+              <small>{state.stock.length} left</small>
             </div>
-          </div>,
-          overlayRoot ?? document.body,
-        )}
-      {state.winner !== null && <Button onClick={() => {
-        setState(newWhot(2));
-        setShuffling(true);
-        window.setTimeout(() => setShuffling(false), 1400);
-      }}>Play again</Button>}
-      </>}
+            <div className="mg-discard">
+              {top && (
+                <span key={top.id} className="mg-deal">
+                  <CardFace rank={top.rank} shape={top.shape} size="lg" />
+                </span>
+              )}
+              <small className="mg-shape-now">
+                <ShapeGlyph shape={state.shape} size={14} /> {SHAPE_LABELS[state.shape]}
+              </small>
+            </div>
+          </div>
+          <div className="mg-opponent" aria-label={`Computer holds ${rival.length} cards`}>
+            {rival.slice(0, 8).map((card, index) => (
+              <span key={card.id} className="mg-opp-card" style={{ "--i": index } as CSSProperties}>
+                <CardBack size="sm" />
+              </span>
+            ))}
+            <small>Computer · {rival.length} cards</small>
+          </div>
+          {state.pendingDraw > 0 && (
+            <p className="mg-penalty">Penalty running: {state.pendingDraw}</p>
+          )}
+          <div className="mg-hand" role="group" aria-label="Your hand">
+            {hand.map((card, index) => {
+              const canPlay = playable.has(card.id);
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  className={`mg-hand-card ${canPlay ? "is-playable" : ""}`}
+                  style={{ "--i": index } as CSSProperties}
+                  disabled={!canPlay}
+                  aria-label={
+                    card.rank === 20
+                      ? "Whot card" + (canPlay ? "" : ", not playable")
+                      : `${card.rank} ${card.shape}${canPlay ? "" : ", not playable"}`
+                  }
+                  onClick={() => {
+                    if (card.rank === 20) setPendingWhot(card.id);
+                    else setState((current) => playWhot(current, card.id));
+                  }}
+                >
+                  <CardFace rank={card.rank} shape={card.shape} size="md" />
+                </button>
+              );
+            })}
+          </div>
+          {pendingWhot &&
+            createPortal(
+              <div className="mg-shape-overlay" onClick={() => setPendingWhot(null)}>
+                <div
+                  className="mg-shape-pick"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Choose a shape"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <p>Choose the shape to call:</p>
+                  <div className="mg-shape-options">
+                    {SHAPES.map((shape: Shape) => (
+                      <button
+                        key={shape}
+                        type="button"
+                        onClick={() => {
+                          setState((current) => playWhot(current, pendingWhot, shape));
+                          setPendingWhot(null);
+                        }}
+                      >
+                        <ShapeGlyph shape={shape} size={26} />
+                        <span>{SHAPE_LABELS[shape]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="mg-shape-cancel"
+                    onClick={() => setPendingWhot(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>,
+              overlayRoot ?? document.body,
+            )}
+          {state.winner !== null && (
+            <Button
+              onClick={() => {
+                setState(newWhot(2));
+                setShuffling(true);
+                window.setTimeout(() => setShuffling(false), 1400);
+              }}
+            >
+              Play again
+            </Button>
+          )}
+        </>
+      )}
     </section>
   );
 }

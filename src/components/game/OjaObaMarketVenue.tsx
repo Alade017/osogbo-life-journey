@@ -110,8 +110,7 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
       request.current++;
       cancel();
       setCatalog(sector);
-    }
-    else void walkTo(ojaObaSectors[sector].approach, sector);
+    } else void walkTo(ojaObaSectors[sector].approach, sector);
   }
 
   const visibleVisitors = [...presence.visitors]

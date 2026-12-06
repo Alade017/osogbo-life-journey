@@ -46,9 +46,9 @@ export function FootballMatchGame({
 }) {
   const roomRef = useRef<RoomHandle | null>(null);
   const [state, setState] = useState<FootballState | null>(null);
-  const [connection, setConnection] = useState<
-    "idle" | "joining" | "connected" | "offline"
-  >("idle");
+  const [connection, setConnection] = useState<"idle" | "joining" | "connected" | "offline">(
+    "idle",
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -115,13 +115,7 @@ export function FootballMatchGame({
   const hasChosen = isShooter ? state?.shooterChosen : state?.keeperChosen;
   const opponent = state?.players.find((item) => item.playerId !== characterId);
   const choose = (lane: FootballLane) => {
-    if (
-      !roomRef.current ||
-      !state ||
-      hasChosen ||
-      sending ||
-      state.status !== "IN_PROGRESS"
-    ) {
+    if (!roomRef.current || !state || hasChosen || sending || state.status !== "IN_PROGRESS") {
       return;
     }
     setSending(true);
@@ -165,7 +159,9 @@ export function FootballMatchGame({
       )}
 
       {enabled && connection === "joining" && (
-        <p className="mt-3 text-sm" role="status">Finding an opponent…</p>
+        <p className="mt-3 text-sm" role="status">
+          Finding an opponent…
+        </p>
       )}
 
       {enabled && connection === "offline" && (
@@ -231,15 +227,12 @@ export function FootballMatchGame({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            {state.suddenDeath
-              ? "Sudden death"
-              : `Shot ${Math.floor(state.turn / 2) + 1} of 5`}{" "}
-            · {opponent?.connected ? "Opponent connected" : "Opponent reconnecting"}
+            {state.suddenDeath ? "Sudden death" : `Shot ${Math.floor(state.turn / 2) + 1} of 5`} ·{" "}
+            {opponent?.connected ? "Opponent connected" : "Opponent reconnecting"}
           </p>
           {state.lastPlay && (
             <p className="text-sm" role="status">
-              {state.lastPlay.outcome === "GOAL" ? "⚽ Goal!" : "🧤 Saved!"}
-              {" "}
+              {state.lastPlay.outcome === "GOAL" ? "⚽ Goal!" : "🧤 Saved!"}{" "}
               {state.players.find((item) => item.playerId === state.lastPlay?.shooterId)?.name ??
                 "Player"}{" "}
               shot {LANE_LABELS[state.lastPlay.shotLane].toLowerCase()}.

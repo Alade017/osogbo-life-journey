@@ -14,10 +14,10 @@ Repository migrations:
 
 The hosted database currently reports:
 
-| House | Hosted bedrooms | Repository target |
-|---|---:|---:|
-| Bungalow | 3 | 2 |
-| Duplex | 4 | 3 |
+| House    | Hosted bedrooms | Repository target |
+| -------- | --------------: | ----------------: |
+| Bungalow |               3 |                 2 |
+| Duplex   |               4 |                 3 |
 
 The changes update only the `house_types` catalogue rows; they do not directly update player-owned house rows, rent, deposits, inventory, or placements.
 
@@ -59,6 +59,7 @@ The initial concern that the rearrangement RPC necessarily leaves the live house
 The trigger matters: `_sync_legacy_home_item()` is `SECURITY DEFINER` and writes to `house_placements`, `player_items`, and `player_outfit`. An update to `home_items` from the rearrangement RPC therefore fires this trigger. Its current implementation upserts the corresponding active-house placement using the legacy row's item and slot, and synchronizes x/y; it does not map floor or rotation.
 
 A read-only production check found three active/overdue house rows:
+
 - One house had 7 authoritative placements and 7 placed `home_items` rows, but none matched the placements by item ID or slot.
 - One house had 7 authoritative placements and no placed `home_items` rows.
 - One house had no placements.
@@ -70,6 +71,7 @@ This means the current production data does not demonstrate a functioning one-to
 The original update matched legacy rows using only `i.user_id=p_player_id` and `i.slot_id=p.slot`. The hosted `home_items` table has a unique constraint on `(character_id,item_id)`, but no unique constraint on `(user_id,slot_id)`. A slot identifier alone is not a safe identity for a legacy item. The legacy mirror trigger also upserts `house_placements` on `(player_house_id,slot)`; updating an unrelated legacy row with the same slot can therefore replace the authoritative placement's item ID.
 
 **Implemented correction on this branch:** both copies of the rearrangement migration now constrain the legacy update by:
+
 - the player's unique `characters.user_id` row and matching `i.character_id`;
 - `i.user_id = p_player_id`;
 - `i.item_id = p.item_id`;
@@ -83,6 +85,7 @@ The update continues to mirror only x/y. The current legacy home API selects x/y
 ### Regression coverage added
 
 The rearrangement database test now:
+
 - creates a deliberately inconsistent, placed legacy decoy with the same slot ID but a different item ID (with the mirror trigger temporarily disabled only while seeding that invalid fixture);
 - removes the legacy row for another authoritative placement, when one exists;
 - runs rearrangement with the real legacy trigger enabled;

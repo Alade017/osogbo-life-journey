@@ -7,7 +7,10 @@ const SHOT_COUNT = 5;
 const GOALS_TO_PASS = 4;
 
 function createKeeperSequence(): ShotLane[] {
-  return Array.from({ length: SHOT_COUNT }, () => LANES[Math.floor(Math.random() * LANES.length)] ?? "centre");
+  return Array.from(
+    { length: SHOT_COUNT },
+    () => LANES[Math.floor(Math.random() * LANES.length)] ?? "centre",
+  );
 }
 
 export function FootballTrainingGame({
@@ -58,9 +61,13 @@ export function FootballTrainingGame({
       <div className="football-training-heading">
         <div>
           <h4>Penalty challenge</h4>
-          <p>Score at least {GOALS_TO_PASS} of {SHOT_COUNT} shots to finish the drill.</p>
+          <p>
+            Score at least {GOALS_TO_PASS} of {SHOT_COUNT} shots to finish the drill.
+          </p>
         </div>
-        <strong aria-label={`${goals} goals from ${shots} shots`}>{goals}/{SHOT_COUNT}</strong>
+        <strong aria-label={`${goals} goals from ${shots} shots`}>
+          {goals}/{SHOT_COUNT}
+        </strong>
       </div>
 
       <div className="football-training-score" aria-label="Penalty progress">
@@ -74,7 +81,9 @@ export function FootballTrainingGame({
       </div>
 
       {disabledReason ? (
-        <p className="football-training-status" role="status">{disabledReason}</p>
+        <p className="football-training-status" role="status">
+          {disabledReason}
+        </p>
       ) : finished ? (
         <p className="football-training-status" role="status">
           {passed
@@ -88,12 +97,7 @@ export function FootballTrainingGame({
           </p>
           <div className="football-training-lanes" aria-label="Choose shot direction">
             {LANES.map((lane) => (
-              <button
-                key={lane}
-                type="button"
-                disabled={saving}
-                onClick={() => shoot(lane)}
-              >
+              <button key={lane} type="button" disabled={saving} onClick={() => shoot(lane)}>
                 {lane === "left" ? "Left" : lane === "right" ? "Right" : "Centre"}
               </button>
             ))}

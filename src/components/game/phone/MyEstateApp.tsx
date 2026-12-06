@@ -165,7 +165,9 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
               <div className="my-estate-residence-copy">
                 <span>ACTIVE RESIDENCE</span>
                 <strong>
-                  {overviewLoading ? "Loading your home…" : homeQuery.data?.name ?? "No home selected"}
+                  {overviewLoading
+                    ? "Loading your home…"
+                    : (homeQuery.data?.name ?? "No home selected")}
                 </strong>
                 <small>
                   {homeQuery.data?.tenure === "owned"
@@ -175,11 +177,7 @@ export function MyEstateApp({ onOpenApp }: { onOpenApp: (app: string) => void })
                       : "Choose a property to call home"}
                 </small>
               </div>
-              <button
-                type="button"
-                aria-label="View my home"
-                onClick={() => setSection("My Home")}
-              >
+              <button type="button" aria-label="View my home" onClick={() => setSection("My Home")}>
                 <ArrowUpRight size={17} />
               </button>
             </article>

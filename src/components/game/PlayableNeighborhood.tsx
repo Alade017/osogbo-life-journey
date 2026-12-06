@@ -536,16 +536,25 @@ export function PlayableNeighborhood() {
         ? null
         : JSON.stringify(publicWornEquipment(equipmentQuery.data));
     // A confirmed interior owns the local avatar; a stale street presence must not render it.
-    return players.filter((candidate) =>
-      candidate.sessionId !== sessionId || !characterQuery.data?.inside_home_property_id,
-    ).map((candidate) => ({
-      ...candidate,
-      ...(candidate.sessionId === sessionId && localEquipment !== null
-        ? { equipment: localEquipment }
-        : {}),
-      ...(candidate.sessionId === sessionId && actionAnimation ? { actionAnimation } : {}),
-    }));
-  }, [actionAnimation, equipmentQuery.data, players, sessionId, characterQuery.data?.inside_home_property_id]);
+    return players
+      .filter(
+        (candidate) =>
+          candidate.sessionId !== sessionId || !characterQuery.data?.inside_home_property_id,
+      )
+      .map((candidate) => ({
+        ...candidate,
+        ...(candidate.sessionId === sessionId && localEquipment !== null
+          ? { equipment: localEquipment }
+          : {}),
+        ...(candidate.sessionId === sessionId && actionAnimation ? { actionAnimation } : {}),
+      }));
+  }, [
+    actionAnimation,
+    equipmentQuery.data,
+    players,
+    sessionId,
+    characterQuery.data?.inside_home_property_id,
+  ]);
   useEffect(() => setNpcPositionOverrides({}), [currentLocation?.id]);
   const locationIndexes = useMemo(() => {
     const slugById = new Map<string, string>();

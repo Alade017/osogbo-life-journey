@@ -1,4 +1,9 @@
-import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "./grid-walk-path";
+import {
+  findGridWalkPath,
+  nearestWalkPoint,
+  walkPathDistance,
+  type WalkPoint,
+} from "./grid-walk-path";
 import {
   RESIDENTIAL_COMPOUND,
   RESIDENTIAL_GARAGE,

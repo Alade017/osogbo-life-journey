@@ -83,8 +83,7 @@ export function stepWalker(walker: MallWalker, dt: number): MallWalker {
     const dwell = walker.dwellAt.get(next) ?? 0;
     next += 1;
     // Keep the full authored shopping pause once the waypoint is reached.
-    if (dwell > 0)
-      return { ...walker, pos, next, dwellLeft: dwell, moving: false, done: false };
+    if (dwell > 0) return { ...walker, pos, next, dwellLeft: dwell, moving: false, done: false };
   }
   return { ...walker, pos, next, dwellLeft: 0, moving: false, done: true };
 }
@@ -103,8 +102,7 @@ export function isSegmentWalkable(from: WalkPoint, to: WalkPoint): boolean {
 }
 
 export type MallMoveResult =
-  | { ok: true; allowance: number }
-  | { ok: false; reason: "blocked" | "speed" };
+  { ok: true; allowance: number } | { ok: false; reason: "blocked" | "speed" };
 
 /**
  * Checks one reported move. The allowance grows with time up to the burst limit and is spent

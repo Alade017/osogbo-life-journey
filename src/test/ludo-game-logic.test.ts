@@ -5,9 +5,18 @@ import type { LegalMove } from "@/lib/mini-games/ludo-engine";
 describe("Ludo seating", () => {
   it("gives the human the colour they picked, with computers in board order", () => {
     expect(seatsFor(3, "YELLOW").map((seat) => seat.colour)).toEqual(["YELLOW", "RED", "GREEN"]);
-    expect(seatsFor(4, "BLUE").map((seat) => seat.colour)).toEqual(["BLUE", "RED", "GREEN", "YELLOW"]);
+    expect(seatsFor(4, "BLUE").map((seat) => seat.colour)).toEqual([
+      "BLUE",
+      "RED",
+      "GREEN",
+      "YELLOW",
+    ]);
     expect(seatsFor(4, "BLUE")[0]?.playerId).toBe("you");
-    expect(seatsFor(4, "BLUE").slice(1).every((seat) => seat.playerId.startsWith("cpu-"))).toBe(true);
+    expect(
+      seatsFor(4, "BLUE")
+        .slice(1)
+        .every((seat) => seat.playerId.startsWith("cpu-")),
+    ).toBe(true);
   });
 
   it("keeps the two-player split: human on Red and Yellow", () => {
@@ -20,19 +29,16 @@ describe("Ludo seating", () => {
 
   it("pairs the human with the colour picked and its opposite arm for two players", () => {
     const greenSeats = seatsFor(2, "GREEN");
-    expect(greenSeats.filter((seat) => seat.playerId === "you").map((seat) => seat.colour)).toEqual([
-      "GREEN",
-      "BLUE",
-    ]);
-    expect(greenSeats.filter((seat) => seat.playerId !== "you").map((seat) => seat.colour)).toEqual([
-      "YELLOW",
-      "RED",
-    ]);
+    expect(greenSeats.filter((seat) => seat.playerId === "you").map((seat) => seat.colour)).toEqual(
+      ["GREEN", "BLUE"],
+    );
+    expect(greenSeats.filter((seat) => seat.playerId !== "you").map((seat) => seat.colour)).toEqual(
+      ["YELLOW", "RED"],
+    );
     const yellowSeats = seatsFor(2, "YELLOW");
-    expect(yellowSeats.filter((seat) => seat.playerId === "you").map((seat) => seat.colour)).toEqual([
-      "YELLOW",
-      "RED",
-    ]);
+    expect(
+      yellowSeats.filter((seat) => seat.playerId === "you").map((seat) => seat.colour),
+    ).toEqual(["YELLOW", "RED"]);
   });
 });
 

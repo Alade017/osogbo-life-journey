@@ -54,7 +54,12 @@ export function EastTransitTerminalVenue({
   const [status, setStatus] = useState("");
   const doorBusy = useRef(false);
   const request = useRef(0);
-  useEffect(() => () => { ++request.current; }, []);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
   const markFailed = useCallback(() => {
     // Let an in-flight doorway transaction perform its existing rollback.
     if (!doorBusy.current) ++request.current;
@@ -174,8 +179,13 @@ export function EastTransitTerminalVenue({
           {inside ? "Return to bus bays" : "Enter ticketing hall"}
         </Button>
         {!inside && (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={crossing || failed}
-            onClick={() => void walkTo(terminal.spawn)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(terminal.spawn)}
+          >
             Return to entrance
           </Button>
         )}

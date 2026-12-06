@@ -22,7 +22,10 @@ function seeded(seed: number) {
 }
 
 const card = (suit: Card["suit"], rank: number, id = `${suit}-${rank}`): Card => ({
-  id, suit, rank, faceUp: true,
+  id,
+  suit,
+  rank,
+  faceUp: true,
 });
 
 function emptySpider(): SpiderState {
@@ -50,27 +53,36 @@ describe("Spider Solitaire", () => {
     expect(cards).toHaveLength(104);
     expect(new Set(cards.map((item) => item.id)).size).toBe(104);
     expect(state.tableau.map((pile) => pile.length)).toEqual([6, 6, 6, 6, 5, 5, 5, 5, 5, 5]);
-    expect(state.tableau.every((pile) => pile.filter((item) => item.faceUp).length === 1)).toBe(true);
+    expect(state.tableau.every((pile) => pile.filter((item) => item.faceUp).length === 1)).toBe(
+      true,
+    );
     expect(state.stock).toHaveLength(50);
   });
 
   it("allows only face-up descending sequences", () => {
     expect(canMoveSpiderSequence([card("spades", 9), card("spades", 8)])).toBe(true);
     expect(canMoveSpiderSequence([card("spades", 9), card("spades", 7)])).toBe(false);
-    expect(canMoveSpiderSequence([card("spades", 9), { ...card("spades", 8), faceUp: false }])).toBe(false);
+    expect(
+      canMoveSpiderSequence([card("spades", 9), { ...card("spades", 8), faceUp: false }]),
+    ).toBe(false);
   });
 
   it("deals one card to each of ten non-empty columns", () => {
     const state = createSpider(seeded(8));
     const next = dealSpiderRow(state);
     expect(next.stock).toHaveLength(40);
-    expect(next.tableau.every((pile, index) => pile.length === state.tableau[index]!.length + 1)).toBe(true);
+    expect(
+      next.tableau.every((pile, index) => pile.length === state.tableau[index]!.length + 1),
+    ).toBe(true);
     expect(next.tableau.every((pile) => pile[pile.length - 1]?.faceUp)).toBe(true);
     expect(next.moves).toBe(1);
   });
 
   it("does not deal a row while any tableau column is empty", () => {
-    const state = { ...createSpider(seeded(5)), tableau: [[], ...createSpider(seeded(5)).tableau.slice(1)] };
+    const state = {
+      ...createSpider(seeded(5)),
+      tableau: [[], ...createSpider(seeded(5)).tableau.slice(1)],
+    };
     expect(dealSpiderRow(state)).toBe(state);
   });
 
@@ -97,7 +109,14 @@ describe("Spider Solitaire", () => {
       tableau: [
         [{ ...card("spades", 4, "hidden"), faceUp: false }, card("spades", 8), card("spades", 7)],
         [card("spades", 9)],
-        [], [], [], [], [], [], [], [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
       ],
     };
     const next = moveSpiderSequence(state, { column: 0, index: 1 }, 1);
@@ -108,7 +127,9 @@ describe("Spider Solitaire", () => {
   });
 
   it("removes a completed King-to-Ace run and detects all eight runs", () => {
-    const run = Array.from({ length: 13 }, (_, index) => card("spades", 13 - index, `run-${index}`));
+    const run = Array.from({ length: 13 }, (_, index) =>
+      card("spades", 13 - index, `run-${index}`),
+    );
     const state = {
       ...emptySpider(),
       completedRuns: 7,
@@ -141,7 +162,11 @@ describe("FreeCell Solitaire", () => {
   it("moves a card from a tableau column to an available free cell", () => {
     const ace = card("hearts", 1);
     const state = { ...emptyFreeCell(), tableau: [[ace], [], [], [], [], [], [], []] };
-    const next = moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "freecell", cell: 2 });
+    const next = moveFreeCellCard(
+      state,
+      { type: "tableau", column: 0 },
+      { type: "freecell", cell: 2 },
+    );
     expect(next.tableau[0]).toHaveLength(0);
     expect(next.freeCells[2]).toEqual(ace);
     expect(next.moves).toBe(1);
@@ -151,8 +176,16 @@ describe("FreeCell Solitaire", () => {
     const ace = card("hearts", 1);
     const two = card("hearts", 2);
     const state = { ...emptyFreeCell(), tableau: [[ace], [two], [], [], [], [], [], []] };
-    const first = moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "foundation", suit: "hearts" });
-    const second = moveFreeCellCard(first, { type: "tableau", column: 1 }, { type: "foundation", suit: "hearts" });
+    const first = moveFreeCellCard(
+      state,
+      { type: "tableau", column: 0 },
+      { type: "foundation", suit: "hearts" },
+    );
+    const second = moveFreeCellCard(
+      first,
+      { type: "tableau", column: 1 },
+      { type: "foundation", suit: "hearts" },
+    );
     expect(second.foundations.hearts).toEqual([ace, two]);
     expect(second.moves).toBe(2);
   });
@@ -165,8 +198,12 @@ describe("FreeCell Solitaire", () => {
       freeCells: [ace, null, null, null],
       tableau: [[seven], [card("spades", 5)], [], [], [], [], [], []],
     };
-    expect(moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "freecell", cell: 0 })).toBe(state);
-    expect(moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "tableau", column: 1 })).toBe(state);
+    expect(
+      moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "freecell", cell: 0 }),
+    ).toBe(state);
+    expect(
+      moveFreeCellCard(state, { type: "tableau", column: 0 }, { type: "tableau", column: 1 }),
+    ).toBe(state);
     expect(state.tableau[0]).toEqual([seven]);
   });
 

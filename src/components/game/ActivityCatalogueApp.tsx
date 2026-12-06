@@ -458,7 +458,11 @@ export function ActivityCatalogueApp() {
                 <span className="activity-duration">{sportsTraining.duration_minutes} min</span>
               </div>
               <div className="activity-meta">
-                <span>📍 {locations?.find((row) => row.id === sportsTraining.location_id)?.name ?? "Community Sports Ground"}</span>
+                <span>
+                  📍{" "}
+                  {locations?.find((row) => row.id === sportsTraining.location_id)?.name ??
+                    "Community Sports Ground"}
+                </span>
                 <span>⚡ {sportsTraining.energy_delta} energy</span>
               </div>
               <FootballTrainingGame
@@ -477,7 +481,10 @@ export function ActivityCatalogueApp() {
               <FootballMatchGame
                 locationId={sportsTraining.location_id ?? ""}
                 characterId={character?.id ?? null}
-                enabled={!!sportsTraining.location_id && character?.current_location_id === sportsTraining.location_id}
+                enabled={
+                  !!sportsTraining.location_id &&
+                  character?.current_location_id === sportsTraining.location_id
+                }
               />
             </article>
           )}

@@ -110,8 +110,11 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     setStatus("");
     openDoors(path);
     try {
-      if (!(await walker.walk(path.map((step) => hospitalPoint(step, area)))) ||
-          ticket.current !== request) return;
+      if (
+        !(await walker.walk(path.map((step) => hospitalPoint(step, area)))) ||
+        ticket.current !== request
+      )
+        return;
       const arrived = room ?? roomAt(point);
       setStatus(arrived ? `${arrived.label}. ${hospitalRoomNotes[arrived.use]}` : (label ?? ""));
     } finally {
@@ -247,24 +250,24 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           )}
           {area === "grounds" ? (
             <>
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={disabled}
-              onClick={() => void walkTo(hospital.spawn, undefined, "Hospital entrance")}
-            >
-              Return to entrance
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={disabled}
-              onClick={() => void walkTo(hospital.ambulanceStop, undefined, "Ambulance bay")}
-            >
-              Ambulance bay
-            </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full"
+                disabled={disabled}
+                onClick={() => void walkTo(hospital.spawn, undefined, "Hospital entrance")}
+              >
+                Return to entrance
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full"
+                disabled={disabled}
+                onClick={() => void walkTo(hospital.ambulanceStop, undefined, "Ambulance bay")}
+              >
+                Ambulance bay
+              </Button>
             </>
           ) : (
             <>

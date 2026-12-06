@@ -241,7 +241,6 @@
   }
 }
 
-
 /* Owned-home cards use the same live 3D building model as the town world. */
 .property-market-card .property-market-exterior {
   position: relative;
@@ -286,7 +285,6 @@
   max-width: 100%;
   white-space: normal;
 }
-
 
 /* My Estate embeds the assets content inside the phone's own scroll container. */
 .property-market-page--phone {

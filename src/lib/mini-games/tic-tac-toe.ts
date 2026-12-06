@@ -32,7 +32,8 @@ export function lineWinner(board: readonly Cell[]): Mark | null {
 
 /** Plays a cell. Returns the same state if the move is illegal. */
 export function playTicTacToe(state: TicTacToeState, index: number): TicTacToeState {
-  if (state.winner || !Number.isInteger(index) || index < 0 || index > 8 || state.board[index]) return state;
+  if (state.winner || !Number.isInteger(index) || index < 0 || index > 8 || state.board[index])
+    return state;
   const board = [...state.board];
   board[index] = state.turn;
   const won = lineWinner(board);

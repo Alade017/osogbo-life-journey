@@ -15,9 +15,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "OSUN LIFE — A Nigerian life simulation game" },
-      { name: "description", content: "Create your character and build a life in an Osogbo-inspired Nigerian world." },
+      {
+        name: "description",
+        content: "Create your character and build a life in an Osogbo-inspired Nigerian world.",
+      },
       { property: "og:title", content: "OSUN LIFE — A Nigerian life simulation game" },
-      { property: "og:description", content: "Start a new story or return to your saved life in OSUN LIFE." },
+      {
+        property: "og:description",
+        content: "Start a new story or return to your saved life in OSUN LIFE.",
+      },
       { name: "robots", content: "index, follow" },
     ],
   }),
@@ -61,7 +67,9 @@ function EntryPage() {
   const character = characterQuery.data;
   const walletQuery = useQuery({ ...q.wallet(), enabled: !!character, staleTime: 30_000 });
   const locationsQuery = useQuery({ ...q.locations(), staleTime: 300_000 });
-  const location = locationsQuery.data?.find((place) => place.id === character?.current_location_id);
+  const location = locationsQuery.data?.find(
+    (place) => place.id === character?.current_location_id,
+  );
   const focusLandmarkId = findLandmarkForSlug(location?.slug)?.id ?? null;
   const action = entryAction(sessionState, Boolean(character));
 
@@ -85,14 +93,23 @@ function EntryPage() {
         </Link>
         <nav className="entry-auth" aria-label="Account">
           {signedIn ? (
-            <button type="button" className="entry-link" disabled={signingOut} onClick={() => void signOut()}>
+            <button
+              type="button"
+              className="entry-link"
+              disabled={signingOut}
+              onClick={() => void signOut()}
+            >
               <LogOut aria-hidden="true" />
               {signingOut ? "Signing out…" : "Sign out"}
             </button>
           ) : (
             <>
-              <Link to="/login" className="entry-link">Log in</Link>
-              <Link to="/signup" className="entry-pill">Create account</Link>
+              <Link to="/login" className="entry-link">
+                Log in
+              </Link>
+              <Link to="/signup" className="entry-pill">
+                Create account
+              </Link>
             </>
           )}
         </nav>
@@ -100,18 +117,29 @@ function EntryPage() {
 
       <section className="entry-main" aria-labelledby="entry-title">
         <div className="entry-hero-copy">
-          <p className="entry-eyebrow"><Sparkles aria-hidden="true" /> A Nigerian life simulation</p>
+          <p className="entry-eyebrow">
+            <Sparkles aria-hidden="true" /> A Nigerian life simulation
+          </p>
           {character ? (
             <>
               <p className="entry-kicker">Welcome back to your story</p>
-              <h1 id="entry-title" className="entry-title">Good to see you, <span>{character.name}.</span></h1>
-              <p className="entry-description">Your neighbourhood is waiting. Pick up where you left off.</p>
+              <h1 id="entry-title" className="entry-title">
+                Good to see you, <span>{character.name}.</span>
+              </h1>
+              <p className="entry-description">
+                Your neighbourhood is waiting. Pick up where you left off.
+              </p>
             </>
           ) : (
             <>
               <p className="entry-kicker">Osogbo awaits</p>
-              <h1 id="entry-title" className="entry-title">Your next chapter starts <span>in Osun.</span></h1>
-              <p className="entry-description">Create your character, find work, make a home, and build your story in a living Nigerian world.</p>
+              <h1 id="entry-title" className="entry-title">
+                Your next chapter starts <span>in Osun.</span>
+              </h1>
+              <p className="entry-description">
+                Create your character, find work, make a home, and build your story in a living
+                Nigerian world.
+              </p>
             </>
           )}
 
@@ -122,17 +150,28 @@ function EntryPage() {
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
-            {!signedIn && <Link to="/login" className="entry-secondary-action">I already have an account</Link>}
+            {!signedIn && (
+              <Link to="/login" className="entry-secondary-action">
+                I already have an account
+              </Link>
+            )}
           </div>
 
           <div className="entry-trust-row">
-            <span><CheckCircle2 aria-hidden="true" /> Free to play</span>
-            <span><MapPin aria-hidden="true" /> Inspired by Osun State</span>
+            <span>
+              <CheckCircle2 aria-hidden="true" /> Free to play
+            </span>
+            <span>
+              <MapPin aria-hidden="true" /> Inspired by Osun State
+            </span>
           </div>
 
           {character && (
             <div className="entry-return-card">
-              <span>Level {character.level}{location ? ` · ${location.name}` : ""}</span>
+              <span>
+                Level {character.level}
+                {location ? ` · ${location.name}` : ""}
+              </span>
               <span className="entry-balance">
                 <WalletCards aria-hidden="true" />
                 {walletQuery.data ? formatNaira(walletQuery.data.balance) : "Loading balance"}
@@ -146,9 +185,15 @@ function EntryPage() {
             <EntryTownPreview
               focusLandmarkId={focusLandmarkId}
               focusLabel={location?.name ?? null}
-              activeSlugs={locationsQuery.data ? new Set(locationsQuery.data.map((place) => place.slug)) : null}
+              activeSlugs={
+                locationsQuery.data ? new Set(locationsQuery.data.map((place) => place.slug)) : null
+              }
             />
-            {location && <span className="entry-scene-tag"><MapPin aria-hidden="true" /> {location.name}</span>}
+            {location && (
+              <span className="entry-scene-tag">
+                <MapPin aria-hidden="true" /> {location.name}
+              </span>
+            )}
             <div className="entry-scene-caption">
               <span className="entry-live-dot" />
               <span>Explore the neighbourhood</span>

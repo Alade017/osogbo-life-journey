@@ -114,7 +114,7 @@ export function useCourierWalk(
     };
     frame = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(frame);
-  }, [key, speed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, speed]);
 
   return state;
 }

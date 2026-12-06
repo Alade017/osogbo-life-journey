@@ -171,8 +171,13 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
           {inside ? "Return to courtyard" : "Enter pharmacy"}
         </Button>
         {!inside && (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={crossing || failed}
-            onClick={() => void walkTo(PHARMACY.spawn, "At the entrance")}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(PHARMACY.spawn, "At the entrance")}
+          >
             Return to entrance
           </Button>
         )}

@@ -58,7 +58,13 @@ export function MarketStall({
               )}
               <WorldMaterial
                 tone="foliage"
-                color={style === 0 ? WORLD_PALETTE.rust : style === 1 ? WORLD_PALETTE.sign : WORLD_PALETTE.foliage}
+                color={
+                  style === 0
+                    ? WORLD_PALETTE.rust
+                    : style === 1
+                      ? WORLD_PALETTE.sign
+                      : WORLD_PALETTE.foliage
+                }
               />
             </mesh>
           ))}
@@ -80,7 +86,9 @@ export function MarketTradingHall({
 }) {
   return (
     <group name="market-trading-hall">
-      <group position={[0, 0, 3.5]}><MarketEntrance width={6} /></group>
+      <group position={[0, 0, 3.5]}>
+        <MarketEntrance width={6} />
+      </group>
       <mesh position={[0, -0.1, 0]} receiveShadow>
         <boxGeometry args={[11, 0.2, 8]} />
         <WorldMaterial tone="tileLight" color={WORLD_PALETTE.tileLight} />

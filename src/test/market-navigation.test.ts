@@ -28,7 +28,11 @@ describe("Oja-Oba market navigation", () => {
 
   it("does not fabricate an approach for fixtures outside the hall", () => {
     const outside: VenueFixture = {
-      id: "outside", label: "Outside", detail: "", kind: "counter", position: [20, 20],
+      id: "outside",
+      label: "Outside",
+      detail: "",
+      kind: "counter",
+      position: [20, 20],
     };
     expect(navigation.approach([0, 3], outside)).toBeNull();
   });

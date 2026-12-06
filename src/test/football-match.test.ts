@@ -116,9 +116,7 @@ describe("FootballMatch", () => {
   it("allows only an existing player to reconnect", () => {
     const match = setup();
     match.disconnect("bob");
-    expect(
-      match.view().players.find((player) => player.playerId === "bob")?.connected,
-    ).toBe(false);
+    expect(match.view().players.find((player) => player.playerId === "bob")?.connected).toBe(false);
     expect(match.choose("bob", "left")).toEqual({
       ok: false,
       error: "PLAYER_DISCONNECTED",

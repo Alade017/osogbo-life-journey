@@ -43,9 +43,15 @@
   }
 }
 @keyframes app-bottom-sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-bottom-sheet.app-bottom-sheet { animation: none; }
+  .app-bottom-sheet.app-bottom-sheet {
+    animation: none;
+  }
 }

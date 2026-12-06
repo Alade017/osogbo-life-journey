@@ -71,7 +71,7 @@ export function NestaApp({ onOpenApp }: { onOpenApp: (app: string) => void }) {
         </div>
       </header>
 
-      {(characterQuery.isPending || (home.isPending && character?.id)) ? (
+      {characterQuery.isPending || (home.isPending && character?.id) ? (
         <p className="nesta-note" role="status">
           Loading your home…
         </p>

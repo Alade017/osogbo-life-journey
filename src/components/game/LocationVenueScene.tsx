@@ -316,7 +316,15 @@ function BasicLocationVenueScene({
                         number,
                       ])
                     : getVenuePlayerSpawn(venueWidth, venueDepth, venue.fixtures),
-    [sceneKind, bankNavigation, environmentNav, foodNavigation, venueWidth, venueDepth, venue.fixtures],
+    [
+      sceneKind,
+      bankNavigation,
+      environmentNav,
+      foodNavigation,
+      venueWidth,
+      venueDepth,
+      venue.fixtures,
+    ],
   );
   const walker = useVenueMovement(slug, playerSpawn);
   const navigation = useMemo(
@@ -369,9 +377,12 @@ function BasicLocationVenueScene({
     setMovementMessage("Movement stopped.");
   }, [walker.cancel]);
 
-  useEffect(() => () => {
-    ++movementRequest.current;
-  }, []);
+  useEffect(
+    () => () => {
+      ++movementRequest.current;
+    },
+    [],
+  );
 
   const handleExit = useCallback(() => {
     if (!onExit) return;
@@ -392,13 +403,22 @@ function BasicLocationVenueScene({
       return;
     }
     setMovementMessage("Walking to the entrance…");
-    void walker.walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
+    void walker
+      .walk(path.map(([px, pz]) => [px, 0.06, pz] as [number, number, number]))
       .then((arrived) => {
         if (ticket !== movementRequest.current) return;
         if (arrived) onExit();
         else setMovementMessage("Departure cancelled.");
       });
-  }, [onExit, cancelVenueMovement, sceneStatus, walker.positionRef, walker.walk, navigation, playerSpawn]);
+  }, [
+    onExit,
+    cancelVenueMovement,
+    sceneStatus,
+    walker.positionRef,
+    walker.walk,
+    navigation,
+    playerSpawn,
+  ]);
 
   const [slowLoading, setSlowLoading] = useState(false);
   const [furnitureRegistry, setFurnitureRegistry] = useState<FurnitureRegistry>(() => new Map());
@@ -1025,7 +1045,10 @@ function BasicLocationVenueScene({
           {venue.bankInterior && onBankServices && (
             <button
               type="button"
-              onClick={() => { cancelVenueMovement(); onBankServices(); }}
+              onClick={() => {
+                cancelVenueMovement();
+                onBankServices();
+              }}
               className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               Access bank services
@@ -1034,7 +1057,10 @@ function BasicLocationVenueScene({
           {(venue.scene === "market" || venue.retailInterior) && onBrowseMarket && (
             <button
               type="button"
-              onClick={() => { cancelVenueMovement(); onBrowseMarket(); }}
+              onClick={() => {
+                cancelVenueMovement();
+                onBrowseMarket();
+              }}
               className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               {venue.retailInterior ? "Browse shop catalogue" : "Browse market offers"}
@@ -1109,7 +1135,7 @@ function BasicLocationVenueScene({
               ) : sceneKind === "transport" ? (
                 <a
                   href={transportMapHref(preferredMode)}
-                onClick={cancelVenueMovement}
+                  onClick={cancelVenueMovement}
                   className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   Choose destination and transport

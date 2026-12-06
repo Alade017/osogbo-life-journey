@@ -1,4 +1,5 @@
 # OSUN LIFE
+
 ## Revised Repository Audit and Technical Architecture Plan
 
 **Document status:** Proposed architecture and implementation specification  
@@ -48,6 +49,7 @@ Codex must inspect the existing repository before making implementation decision
 It must not assume that existing features, database objects, assets, routes, or deployment settings exist without evidence.
 
 Before implementation, inspect:
+
 - Repository structure and Git status.
 - Package manifests and lockfiles.
 - Existing instructions and architecture documentation.
@@ -74,6 +76,7 @@ Separate verified findings from assumptions and recommendations.
 ## 3.1 Repository and framework audit
 
 Record:
+
 - Repository and accessible workspace.
 - Current branch and commit.
 - Uncommitted changes.
@@ -91,6 +94,7 @@ Do not assume that the public website and game are already separate projects.
 ## 3.2 Homepage audit
 
 Inspect the actual homepage and document:
+
 - Current layout and visual hierarchy.
 - Header and navigation.
 - Hero section and game-world presentation.
@@ -109,6 +113,7 @@ Recommend changes based on evidence from the actual implementation.
 ## 3.3 Authentication audit
 
 Inspect:
+
 - Registration and login.
 - Password recovery.
 - Supabase Auth integration.
@@ -128,6 +133,7 @@ Do not assume that browser storage is shared between separate domains. Recommend
 ## 3.4 Phaser and gameplay audit
 
 Inspect:
+
 - Phaser initialization and destruction.
 - Scene management.
 - React–Phaser communication.
@@ -151,6 +157,7 @@ Identify duplicate state ownership, unnecessary coupling, scene lifecycle defect
 Determine whether actual networking exists or whether the current implementation is single-player only.
 
 Inspect:
+
 - Multiplayer client or SDK.
 - Server runtime and hosting.
 - Player identity and session validation.
@@ -169,6 +176,7 @@ If no multiplayer system exists, report that as a missing capability rather than
 ## 3.6 Social-system audit
 
 Inspect existing support for:
+
 - Nearby-player interactions.
 - Player profiles.
 - Text chat.
@@ -181,6 +189,7 @@ Inspect existing support for:
 - Shared activities.
 
 For each feature, record whether it is:
+
 - Implemented and verified.
 - Partially implemented.
 - Present only as UI.
@@ -190,6 +199,7 @@ For each feature, record whether it is:
 ## 3.7 World and travel audit
 
 Inspect:
+
 - Existing map data and assets.
 - World coordinates.
 - District or area identifiers.
@@ -208,6 +218,7 @@ Determine whether the game can support multiple connected locations without load
 ## 3.8 Economy and persistence audit
 
 Inspect:
+
 - Player profiles.
 - Character data.
 - Currency.
@@ -228,6 +239,7 @@ Do not claim a security vulnerability without evidence. Distinguish verified def
 ## 3.9 Deployment audit
 
 Inspect:
+
 - Website and game deployment arrangements.
 - Vercel projects and configuration.
 - Domain and routing configuration.
@@ -248,6 +260,7 @@ Identify deployment dependencies that must be resolved before implementation or 
 The homepage should establish the identity of OSUN LIFE immediately.
 
 Required elements:
+
 - Original brand identity.
 - Strong hero section featuring the game world.
 - Prominent Play Now and account-entry actions.
@@ -285,6 +298,7 @@ Authentication across separate domains must use a supported flow, correctly conf
 The game interface must prioritize the actual world.
 
 Required systems:
+
 - Playable city viewport.
 - Player movement.
 - Camera and collisions.
@@ -319,6 +333,7 @@ The first release may limit the number of players, districts, and social activit
 ## 5.2 Separate transient and persistent state
 
 **Transient multiplayer state** includes:
+
 - Current movement.
 - Current world position.
 - Facing direction.
@@ -330,6 +345,7 @@ The first release may limit the number of players, districts, and social activit
 This state belongs in the authoritative multiplayer runtime or appropriate real-time service.
 
 **Persistent player state** includes:
+
 - Account-linked profile.
 - Character appearance and identity.
 - Currency and validated transactions.
@@ -349,6 +365,7 @@ Do not send database writes for every rendered frame.
 The server or trusted backend must validate important operations.
 
 Do not trust the browser to determine:
+
 - Currency balances.
 - Rewards.
 - Job completion.
@@ -367,6 +384,7 @@ Implement suitable validation, idempotency, rate limits, and transaction consist
 Evaluate a dedicated authoritative multiplayer runtime or suitable real-time multiplayer service against the actual project requirements.
 
 The evaluation must consider:
+
 - Phaser integration.
 - React integration.
 - Authentication.
@@ -393,6 +411,7 @@ Recommend a specific architecture based on evidence, and document any remaining 
 ## 6.1 Nearby players
 
 Players must be able to:
+
 - See other connected players in the same supported area.
 - Approach and select another player.
 - View a public character profile.
@@ -405,6 +424,7 @@ Players must be able to:
 Implement chat in stages, beginning with area or nearby chat and private messaging where supported.
 
 Required behavior:
+
 - Correct sender and recipient identity.
 - Defined message channels.
 - Server-side authorization.
@@ -420,6 +440,7 @@ Do not make unrestricted global chat the only communication option.
 ## 6.3 Friends
 
 Implement:
+
 - Send, accept, reject, and cancel requests.
 - Prevent duplicate or conflicting requests.
 - Friends list.
@@ -430,6 +451,7 @@ Implement:
 ## 6.4 Safety and privacy
 
 Plan for:
+
 - Blocking.
 - Muting.
 - Reporting.
@@ -459,6 +481,7 @@ Do not use a literal real-world map as the gameplay map. Do not substitute a sta
 The world should consist of reusable tiles, sprites, collision data, interactive objects, buildings, entrances, and navigation rules.
 
 Define:
+
 - Districts.
 - Streets and junctions.
 - Walkable and blocked areas.
@@ -478,6 +501,7 @@ Use a consistent coordinate system for movement, collisions, transitions, and pe
 Represent the world as a collection of identifiable areas.
 
 Each area should have an appropriate definition for:
+
 - Stable area identifier.
 - Display name.
 - Map or scene reference.
@@ -493,6 +517,7 @@ Use existing conventions when appropriate. Do not create redundant data models w
 ## 7.3 Buildings and interiors
 
 Players must be able to:
+
 1. Approach an entrance.
 2. Receive interaction feedback.
 3. Enter the correct building.
@@ -514,6 +539,7 @@ Travel between locations is a core requirement.
 ## 8.1 Initial release
 
 The first playable release must include:
+
 - Walking within a neighborhood.
 - At least two distinct playable areas.
 - Entering and exiting at least one building.
@@ -527,6 +553,7 @@ The first playable release must include:
 ## 8.2 Expandable travel
 
 Design for future:
+
 - Additional districts.
 - Shops and workplaces.
 - Public areas.
@@ -539,6 +566,7 @@ Transport can be implemented progressively, but the world architecture must supp
 ## 8.3 Transition behavior
 
 A transition must:
+
 1. Validate the requested destination.
 2. Verify access and applicable travel rules.
 3. Remove or transfer the player from the old multiplayer area correctly.
@@ -559,6 +587,7 @@ The core progression loop is:
 Explore → Interact → Accept task → Complete task → Validate result → Receive reward → Purchase item → Upgrade or use item → Save progress.
 
 The initial playable release must include:
+
 - At least one functional job or task.
 - Server-validated currency rewards.
 - Basic inventory.
@@ -578,6 +607,7 @@ Avoid embedding all game rules in React components or Phaser scenes. Keep progre
 Inspect the existing schema before proposing changes.
 
 Evaluate the data needed for:
+
 - Player profiles.
 - Characters.
 - Saved locations.
@@ -650,6 +680,7 @@ Do not claim that a table, policy, or security issue exists until it has been ve
 Define a typed communication contract between React and Phaser.
 
 Prevent:
+
 - Duplicate Phaser instances.
 - Leaked event listeners.
 - Competing state authorities.
@@ -666,6 +697,7 @@ The intended product has two independently deployable frontend applications.
 ## Public website
 
 Responsibilities:
+
 - Landing page.
 - Product information.
 - Account entry.
@@ -675,6 +707,7 @@ Responsibilities:
 ## Game application
 
 Responsibilities:
+
 - Authentication/session validation.
 - Character creation.
 - Multiplayer world.
@@ -686,6 +719,7 @@ Responsibilities:
 ## Shared backend
 
 Responsibilities:
+
 - Authentication.
 - Persistent player data.
 - Authorized social operations.
@@ -695,6 +729,7 @@ Responsibilities:
 Inspect the existing domain and Vercel configuration before recommending changes.
 
 Document:
+
 - Project boundaries.
 - Build commands.
 - Routing and asset paths.
@@ -713,12 +748,14 @@ Do not change production DNS, authentication settings, or deployment configurati
 Support desktop and mobile browsers from the first playable release.
 
 ## Desktop
+
 - Keyboard movement.
 - Pointer-based interactions.
 - Readable HUD.
 - Appropriate camera and canvas scaling.
 
 ## Mobile
+
 - Touch movement controls.
 - Accessible interaction buttons.
 - Responsive HUD.
@@ -727,6 +764,7 @@ Support desktop and mobile browsers from the first playable release.
 - Controls that do not obstruct important gameplay.
 
 ## Shared requirements
+
 - Clean up scene and network resources.
 - Handle tab visibility changes.
 - Avoid unnecessary asset duplication.
@@ -743,41 +781,53 @@ Measure actual performance before claiming that targets are met. Establish and d
 # 14. REVISED IMPLEMENTATION MILESTONES
 
 ## Milestone 0 — Audit and design baseline
+
 Audit the repository, document existing systems, identify defects, and finalize the architecture decisions.
 
 ## Milestone 1 — Architecture and design system
+
 Establish the React–Phaser boundary, shared visual system, domain boundaries, world model, and multiplayer integration approach.
 
 ## Milestone 2 — Public homepage
+
 Redesign the complete homepage and verify its navigation, calls to action, responsiveness, and game-world presentation.
 
 ## Milestone 3 — Authentication and onboarding
+
 Implement the approved authentication flows, secure domain transitions, character creation, and returning-player flow.
 
 ## Milestone 4 — Multiplayer neighborhood
+
 Implement a playable area, real multiplayer sessions, movement synchronization, presence, disconnect cleanup, and reconnection.
 
 ## Milestone 5 — Travel and interiors
+
 Implement two distinct areas, building entry and exit, correct spawn points, and multiplayer-aware transitions.
 
 ## Milestone 6 — Social systems
+
 Implement nearby-player interactions, profiles, chat, and friend requests, followed by relevant safety and privacy controls.
 
 ## Milestone 7 — Gameplay progression
+
 Implement jobs, validated rewards, inventory, purchases, and one upgrade.
 
 ## Milestone 8 — Housing and expanded world
+
 Implement home access, furniture upgrades, permitted visits, and expandable district support.
 
 ## Milestone 9 — Quality and release readiness
+
 Verify security, multiplayer behavior, travel, persistence, desktop/mobile support, performance, and deployment readiness.
 
 ## Milestone 10 — Player businesses and investments (approved extension)
+
 Implement server-authoritative company ownership, bounded service pricing, elapsed-time earnings, share offers/dividends, and fixed-term investments. Reuse existing wallet transactions and request receipts. The scoped plan, permissions, tests and deployment boundaries are recorded in `docs/milestone10-businesses.md`. Milestone 9 remains open for its outstanding release gates; this extension does not certify release readiness.
 
 Adjust the sequence only where actual technical dependencies require it. Explain the reason for every adjustment.
 
 Each milestone must specify:
+
 - Objective.
 - Actual files or systems affected.
 - Dependencies.
@@ -795,6 +845,7 @@ Do not begin all milestones at once. Complete and verify one coherent milestone 
 The implementation is not complete until the relevant tests pass.
 
 ## Website and authentication
+
 - Homepage navigation and calls to action work.
 - Layout is usable on desktop and mobile.
 - Registration and login handle success and failure.
@@ -803,6 +854,7 @@ The implementation is not complete until the relevant tests pass.
 - Website-to-game redirects work correctly.
 
 ## Multiplayer
+
 - At least two independently authenticated clients join the same supported area.
 - Both clients see the other player.
 - Movement synchronizes with acceptable responsiveness.
@@ -810,6 +862,7 @@ The implementation is not complete until the relevant tests pass.
 - Reconnection restores a valid session and world state.
 
 ## Social
+
 - Players can interact with nearby players.
 - Chat authorization is enforced.
 - Friend requests persist and reject invalid operations.
@@ -817,6 +870,7 @@ The implementation is not complete until the relevant tests pass.
 - Private information and private homes respect access rules.
 
 ## Travel
+
 - Players can move between at least two distinct areas.
 - Players can enter and exit a building.
 - Return positions are correct.
@@ -824,6 +878,7 @@ The implementation is not complete until the relevant tests pass.
 - Failed transitions recover safely.
 
 ## Progression
+
 - Jobs have real completion conditions.
 - Rewards are validated by trusted server-side logic.
 - Duplicate reward claims are prevented.
@@ -831,6 +886,7 @@ The implementation is not complete until the relevant tests pass.
 - Inventory and upgrades persist across sessions.
 
 ## Platform quality
+
 - Phaser instances and event listeners are cleaned up correctly.
 - Desktop and mobile controls work.
 - Relevant error and loading states are tested.
@@ -863,6 +919,7 @@ The audit report must include:
 16. Test and acceptance checklist.
 
 For each important finding, include:
+
 - Severity: Critical, High, Medium, or Low.
 - Evidence.
 - Affected file or system.

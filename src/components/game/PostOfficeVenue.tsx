@@ -179,8 +179,13 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
           {inside ? "Return to forecourt" : "Enter post office"}
         </Button>
         {!inside && (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={crossing || failed}
-            onClick={() => void walkTo(POST_OFFICE.spawn, "At the entrance")}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(POST_OFFICE.spawn, "At the entrance")}
+          >
             Return to entrance
           </Button>
         )}

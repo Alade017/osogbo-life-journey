@@ -53,7 +53,12 @@ export function CommunitySportsGroundVenue({
     ++request.current;
     walker.cancel();
   }, [walker.cancel]);
-  useEffect(() => () => { ++request.current; }, []);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
   const markFailed = useCallback(() => {
     cancelActivity();
     setFailed(true);
@@ -123,8 +128,13 @@ export function CommunitySportsGroundVenue({
       <div data-venue-controls>
         {failed && <p role="alert">The 3D sports ground could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
-          <Button size="sm" variant="outline" className="rounded-full" disabled={failed}
-            onClick={() => void walkTo(SPORTS_GROUND.spawn, "At the entrance")}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={failed}
+            onClick={() => void walkTo(SPORTS_GROUND.spawn, "At the entrance")}
+          >
             Return to entrance
           </Button>
           {sportsDestinations.slice(0, 3).map(({ id, label }) => (
@@ -164,7 +174,15 @@ export function CommunitySportsGroundVenue({
             Compound overview
           </Button>
           {onOpenActivities && (
-            <Button size="sm" variant="ghost" className="rounded-full" onClick={() => { cancelActivity(); onOpenActivities(); }}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => {
+                cancelActivity();
+                onOpenActivities();
+              }}
+            >
               Training and events
             </Button>
           )}

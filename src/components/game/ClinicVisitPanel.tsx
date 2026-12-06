@@ -22,7 +22,12 @@ export function ClinicVisitPanel({
     queryKey: key,
     queryFn: () => clinicVisitCommand("status"),
     enabled: !!actor.data?.id,
-    refetchInterval: current => !current.state.error && current.state.data && ["waiting", "examination"].includes(current.state.data.status) ? 3000 : false,
+    refetchInterval: (current) =>
+      !current.state.error &&
+      current.state.data &&
+      ["waiting", "examination"].includes(current.state.data.status)
+        ? 3000
+        : false,
     refetchIntervalInBackground: false,
     retry: false,
   });

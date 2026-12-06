@@ -14,12 +14,8 @@ it("shows a destination name when Names is enabled without requiring hover", () 
     <MapPin3D position={[0, 0, 0]} label="General Hospital" category="health" />,
   );
   expect(screen.queryByText("General Hospital")).toBeNull();
-  rerender(
-    <MapPin3D position={[0, 0, 0]} label="General Hospital" category="health" showName />,
-  );
+  rerender(<MapPin3D position={[0, 0, 0]} label="General Hospital" category="health" showName />);
   expect(screen.getByText("General Hospital")).toBeVisible();
-  rerender(
-    <MapPin3D position={[0, 0, 0]} label="General Hospital" category="health" isSelected />,
-  );
+  rerender(<MapPin3D position={[0, 0, 0]} label="General Hospital" category="health" isSelected />);
   expect(screen.getByText("General Hospital")).toBeVisible();
 });

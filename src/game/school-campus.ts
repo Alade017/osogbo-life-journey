@@ -40,7 +40,14 @@ export function campusArea(id: CampusAreaId) {
 export const CAMPUS_BUILDINGS = [
   { id: "classroom" as const, x: -9, z: -5, width: 8, depth: 7, color: WORLD_PALETTE.accent },
   { id: "library" as const, x: 9, z: -5, width: 8, depth: 7, color: WORLD_PALETTE.foliage },
-  { id: "administration" as const, x: 0, z: -10, width: 6, depth: 5, color: WORLD_PALETTE.concrete },
+  {
+    id: "administration" as const,
+    x: 0,
+    z: -10,
+    width: 6,
+    depth: 5,
+    color: WORLD_PALETTE.concrete,
+  },
 ];
 
 export const CAMPUS_PATHS = [

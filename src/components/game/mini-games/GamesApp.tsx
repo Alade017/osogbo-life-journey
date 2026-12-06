@@ -261,7 +261,9 @@ function GameRules({ game }: { game: GameId }) {
         <span className="mg-rules-hint">Game rules</span>
       </summary>
       <ul>
-        {rules.map((rule) => <li key={rule}>{rule}</li>)}
+        {rules.map((rule) => (
+          <li key={rule}>{rule}</li>
+        ))}
       </ul>
     </details>
   );
@@ -312,20 +314,24 @@ export function GamesApp() {
           <span className="mg-section-count">04 GAMES</span>
         </div>
         <div className="mg-featured-grid">
-          {GAMES.filter(({ id }) => id === "whot" || id === "ludo" || id === "draughts" || id === "solitaire").map(
-            ({ id, name, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                className={`mg-featured-tile mg-featured-${id}`}
-                onClick={() => setActive(id)}
-              >
-                <span className="mg-featured-art"><Icon size={34} aria-hidden="true" /></span>
-                <strong>{name}</strong>
-                <span className="mg-featured-play">Play <ArrowRight size={13} /></span>
-              </button>
-            ),
-          )}
+          {GAMES.filter(
+            ({ id }) => id === "whot" || id === "ludo" || id === "draughts" || id === "solitaire",
+          ).map(({ id, name, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`mg-featured-tile mg-featured-${id}`}
+              onClick={() => setActive(id)}
+            >
+              <span className="mg-featured-art">
+                <Icon size={34} aria-hidden="true" />
+              </span>
+              <strong>{name}</strong>
+              <span className="mg-featured-play">
+                Play <ArrowRight size={13} />
+              </span>
+            </button>
+          ))}
         </div>
       </section>
       <section className="mg-all-games" aria-labelledby="mg-all-games-title">
@@ -338,15 +344,25 @@ export function GamesApp() {
         <ul className="mg-list">
           {GAMES.map(({ id, name, icon: Icon, blurb }) => (
             <li key={id}>
-              <button type="button" className={`mg-tile mg-tile-${id}`} onClick={() => setActive(id)}>
+              <button
+                type="button"
+                className={`mg-tile mg-tile-${id}`}
+                onClick={() => setActive(id)}
+              >
                 <span className="mg-tile-badge">
                   <Icon size={22} aria-hidden="true" />
                 </span>
                 <span>
                   <strong>{name}</strong>
-                  <small>{id === "stakes" ? "Play Whot or Tic-Tac-Toe against another player for stakes." : blurb}</small>
+                  <small>
+                    {id === "stakes"
+                      ? "Play Whot or Tic-Tac-Toe against another player for stakes."
+                      : blurb}
+                  </small>
                 </span>
-                <span className="mg-tile-action">Play <ArrowLeft size={13} /></span>
+                <span className="mg-tile-action">
+                  Play <ArrowLeft size={13} />
+                </span>
               </button>
             </li>
           ))}

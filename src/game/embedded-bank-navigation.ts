@@ -20,9 +20,13 @@ export function createEmbeddedBankNavigation(variant: BankInteriorVariant) {
   const spawn = navigation.nearest(rawSpawn) ?? rawSpawn;
   const targetFor = (fixture: VenueFixture): WalkPoint | null => {
     const action = fixture.kind === "seat" ? "seat" : "teller";
-    const preferred = fixture.id.includes("info") || fixture.id.includes("kiosk")
-      ? world.fixtures.find((item) => item.id === "ticket")
-      : world.fixtures.find((item) => item.action === action && item.id.startsWith(action === "seat" ? "seat-" : "teller-"));
+    const preferred =
+      fixture.id.includes("info") || fixture.id.includes("kiosk")
+        ? world.fixtures.find((item) => item.id === "ticket")
+        : world.fixtures.find(
+            (item) =>
+              item.action === action && item.id.startsWith(action === "seat" ? "seat-" : "teller-"),
+          );
     const target = preferred ?? world.fixtures.find((item) => item.action === action);
     if (!target) return null;
     const point = transform(target.point);

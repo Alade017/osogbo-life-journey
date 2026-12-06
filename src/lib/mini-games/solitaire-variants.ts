@@ -69,8 +69,11 @@ export function createSpider(random: () => number = Math.random): SpiderState {
 }
 
 export function canMoveSpiderSequence(cards: readonly Card[]): boolean {
-  return cards.length > 0 && cards.every((card, index) =>
-    card.faceUp && (index === 0 || cards[index - 1]?.rank === card.rank + 1),
+  return (
+    cards.length > 0 &&
+    cards.every(
+      (card, index) => card.faceUp && (index === 0 || cards[index - 1]?.rank === card.rank + 1),
+    )
   );
 }
 
@@ -95,7 +98,8 @@ function removeSpiderRuns(tableau: Card[][], initialRuns: number): number {
 }
 
 export function dealSpiderRow(state: SpiderState): SpiderState {
-  if (state.stock.length < SPIDER_COLUMNS || state.tableau.some((pile) => pile.length === 0)) return state;
+  if (state.stock.length < SPIDER_COLUMNS || state.tableau.some((pile) => pile.length === 0))
+    return state;
   const tableau = state.tableau.map((pile, index) => {
     const card = state.stock[index];
     return card ? [...pile, { ...card, faceUp: true }] : [...pile];
@@ -124,11 +128,13 @@ export function moveSpiderSequence(
     destinationColumn < 0 ||
     destinationColumn >= state.tableau.length ||
     source.column === destinationColumn
-  ) return state;
+  )
+    return state;
 
   const sourcePile = state.tableau[source.column];
   const targetPile = state.tableau[destinationColumn];
-  if (!sourcePile || !targetPile || source.index < 0 || source.index >= sourcePile.length) return state;
+  if (!sourcePile || !targetPile || source.index < 0 || source.index >= sourcePile.length)
+    return state;
   const moving = sourcePile.slice(source.index);
   if (!canMoveSpiderSequence(moving)) return state;
   const first = moving[0];
@@ -168,7 +174,10 @@ export type FreeCellState = {
 };
 
 const emptyFoundations = (): Record<Suit, Card[]> => ({
-  clubs: [], diamonds: [], hearts: [], spades: [],
+  clubs: [],
+  diamonds: [],
+  hearts: [],
+  spades: [],
 });
 
 export function createFreeCell(random: () => number = Math.random): FreeCellState {
@@ -196,10 +205,17 @@ export function moveFreeCellCard(
 ): FreeCellState {
   if (
     source.type === destination.type &&
-    ((source.type === "tableau" && destination.type === "tableau" && source.column === destination.column) ||
-      (source.type === "freecell" && destination.type === "freecell" && source.cell === destination.cell) ||
-      (source.type === "foundation" && destination.type === "foundation" && source.suit === destination.suit))
-  ) return state;
+    ((source.type === "tableau" &&
+      destination.type === "tableau" &&
+      source.column === destination.column) ||
+      (source.type === "freecell" &&
+        destination.type === "freecell" &&
+        source.cell === destination.cell) ||
+      (source.type === "foundation" &&
+        destination.type === "foundation" &&
+        source.suit === destination.suit))
+  )
+    return state;
 
   const tableau = state.tableau.map((pile) => [...pile]);
   const freeCells = [...state.freeCells];
@@ -212,14 +228,16 @@ export function moveFreeCellCard(
 
   let card: Card | undefined;
   if (source.type === "tableau") {
-    if (!Number.isInteger(source.column) || source.column < 0 || source.column >= tableau.length) return state;
+    if (!Number.isInteger(source.column) || source.column < 0 || source.column >= tableau.length)
+      return state;
     const pile = tableau[source.column];
     if (!pile) return state;
     card = pile[pile.length - 1];
     if (!card) return state;
     tableau[source.column] = pile.slice(0, -1);
   } else if (source.type === "freecell") {
-    if (!Number.isInteger(source.cell) || source.cell < 0 || source.cell >= freeCells.length) return state;
+    if (!Number.isInteger(source.cell) || source.cell < 0 || source.cell >= freeCells.length)
+      return state;
     card = freeCells[source.cell] ?? undefined;
     if (!card) return state;
     freeCells[source.cell] = null;
@@ -232,19 +250,31 @@ export function moveFreeCellCard(
 
   if (!card) return state;
   if (destination.type === "tableau") {
-    if (!Number.isInteger(destination.column) || destination.column < 0 || destination.column >= tableau.length) return state;
+    if (
+      !Number.isInteger(destination.column) ||
+      destination.column < 0 ||
+      destination.column >= tableau.length
+    )
+      return state;
     const pile = tableau[destination.column];
     if (!pile) return state;
     const top = pile[pile.length - 1];
     if (!canMoveFreeCellToTableau(card, top)) return state;
     tableau[destination.column] = [...pile, card];
   } else if (destination.type === "freecell") {
-    if (!Number.isInteger(destination.cell) || destination.cell < 0 || destination.cell >= freeCells.length || freeCells[destination.cell]) return state;
+    if (
+      !Number.isInteger(destination.cell) ||
+      destination.cell < 0 ||
+      destination.cell >= freeCells.length ||
+      freeCells[destination.cell]
+    )
+      return state;
     freeCells[destination.cell] = card;
   } else {
     const pile = foundations[destination.suit];
     const top = pile[pile.length - 1];
-    if (card.suit !== destination.suit || (top ? card.rank !== top.rank + 1 : card.rank !== 1)) return state;
+    if (card.suit !== destination.suit || (top ? card.rank !== top.rank + 1 : card.rank !== 1))
+      return state;
     foundations[destination.suit] = [...pile, card];
   }
 

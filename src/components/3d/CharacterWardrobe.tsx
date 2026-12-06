@@ -20,7 +20,7 @@ export function CharacterWardrobe({
   const cut = outfit?.topCut ?? "tee";
   const clothed = appearance.clothed !== false;
   const mesh = useMemo(
-    () => clothed ? createFittedClothing(body, [top, bottom, shoes], patterned, cut) : null,
+    () => (clothed ? createFittedClothing(body, [top, bottom, shoes], patterned, cut) : null),
     [body, top, bottom, shoes, patterned, cut, clothed],
   );
   useEffect(() => {

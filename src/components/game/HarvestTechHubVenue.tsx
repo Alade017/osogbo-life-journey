@@ -45,7 +45,12 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
     setSelected("");
     setMessage("Movement stopped.");
   }, [walker.cancel]);
-  useEffect(() => () => { ++request.current; }, []);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
   const onError = useCallback(() => {
     cancelActivity();
     setFailed(true);
@@ -142,7 +147,12 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
           </Link>
         )}
         {feature === "equipment" && <p>{station?.detail}</p>}
-        <button type="button" className="rounded-lg border border-edge px-3 py-2" disabled={failed} onClick={() => go(workplaceSpawn)}>
+        <button
+          type="button"
+          className="rounded-lg border border-edge px-3 py-2"
+          disabled={failed}
+          onClick={() => go(workplaceSpawn)}
+        >
           Return to entrance
         </button>
         <details>
