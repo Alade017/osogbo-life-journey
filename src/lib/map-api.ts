@@ -1,3 +1,10 @@
+import { isRetiredMallAction, osunMallLocation } from "@/lib/osun-mall-location";
+import { uniosunCampus } from "@/game/uniosun-campus";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
+import {
+  electronicsWorldLocation,
+  describeElectronicsWorldJob,
+} from "@/lib/electronics-world-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { parseMapSchedule, type MapSchedule } from "@/lib/map-schedule";
 import { supabase } from "@/integrations/supabase/client";
@@ -174,8 +181,40 @@ export async function requestMapLandmark(
     !Array.isArray(result.jobs)
   )
     throw new MapApiError("Invalid place details", "INVALID_RESPONSE");
+  const university = landmarkId === uniosunCampus.landmarkId;
+  const actions = result.actions.filter(
+    ({ id }) =>
+      !isRetiredMallAction(landmarkId, id) &&
+      (!university || !id.startsWith(`${uniosunCampus.landmarkId}-`)),
+  );
   return {
     ...result,
+    actions,
+    ...(landmarkId === osunMallLocation.slug && {
+      landmark: { ...result.landmark, description: osunMallLocation.description },
+    }),
+    ...(university && {
+      landmark: {
+        ...result.landmark,
+        name: uniosunCampus.name,
+        description: uniosunCampus.description,
+      },
+    }),
+    ...(landmarkId === osunHighCourt.slug && {
+      landmark: {
+        ...result.landmark,
+        name: osunHighCourt.name,
+        description: osunHighCourt.description,
+      },
+    }),
+    ...(landmarkId === electronicsWorldLocation.slug && {
+      landmark: {
+        ...result.landmark,
+        name: electronicsWorldLocation.name,
+        description: electronicsWorldLocation.description,
+      },
+      jobs: result.jobs.map(describeElectronicsWorldJob),
+    }),
     ...(landmarkId === veterinaryClinic.slug && {
       landmark: {
         ...result.landmark,
@@ -185,7 +224,7 @@ export async function requestMapLandmark(
     }),
     schedule: parseMapSchedule(
       result.schedule,
-      result.actions.map((a) => a.id),
+      actions.map((a) => a.id),
     ),
   };
 }

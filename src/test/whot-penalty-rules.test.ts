@@ -79,6 +79,41 @@ describe("whot penalties", () => {
     expect(after.pendingDraw).toBe(0);
   });
 
+  it("General Market makes every opponent draw one and lets the player continue", () => {
+    const state = game({
+      playerCount: 3,
+      hands: [
+        [card("market", "circle", 14), card("keep", "star", 7)],
+        [card("one", "cross", 3)],
+        [card("two", "square", 4)],
+      ],
+      stock: [card("stock-a", "star", 2), card("stock-b", "triangle", 3)],
+    });
+    const after = playWhot(state, "market", undefined, () => 0);
+    expect(after.hands[1]).toHaveLength(2);
+    expect(after.hands[2]).toHaveLength(2);
+    expect(after.stock).toHaveLength(0);
+    expect(after.turn).toBe(0);
+  });
+
+  it("Skip advances past exactly one player", () => {
+    const state = game({
+      playerCount: 3,
+      hands: [
+        [card("skip", "circle", 8), card("keep", "star", 7)],
+        [card("one", "cross", 3)],
+        [card("two", "square", 4)],
+      ],
+    });
+    expect(playWhot(state, "skip").turn).toBe(2);
+  });
+
+  it("does not let a player draw while a legal card is available", () => {
+    const playable = card("playable", "circle", 7);
+    const state = game({ hands: [[playable, card("other", "star", 4)], []] });
+    expect(drawWhot(state)).toBe(state);
+  });
+
   it("a player cannot finish the game on a 1 (Hold On) and must play on", () => {
     const lastOne = game({ hands: [[card("c1", "circle", 1)], [card("o", "cross", 11)]] });
     expect(playableCards(lastOne)).toEqual([]);

@@ -1,4 +1,10 @@
+import { osunMallLocation, retiredMallPlace, retiredMallShop } from "@/lib/osun-mall-location";
+import {
+  electronicsWorldLocation,
+  describeElectronicsWorldJob,
+} from "@/lib/electronics-world-location";
 import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
+import { uniosunCampus } from "@/game/uniosun-campus";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
@@ -11,6 +17,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { displayNameForLocation, normalizeCityLocation } from "@/lib/location-service";
 import { progressionFromExperience, XP_PER_LEVEL } from "@/lib/progression-service";
@@ -52,6 +59,31 @@ export type BankAccount = {
   branch_location_id: string;
   branch_name: string;
   opened_at: string;
+};
+
+export type BankAccountLookup = {
+  account_number: string;
+  bank_name: string;
+  holder_name: string;
+};
+
+export type BankTransferResult = {
+  ok: boolean;
+  duplicate: boolean;
+  amount: number;
+  fee: number;
+  bank: number;
+  to_account: string;
+  to_name: string;
+};
+
+export type BankComplaint = {
+  id: string;
+  subject: string;
+  details: string;
+  status: "open" | "resolved";
+  created_at: string;
+  branch_name: string;
 };
 
 export { XP_PER_LEVEL };
@@ -213,6 +245,12 @@ export const q = {
       queryKey: ["bankAccount"],
       queryFn: async () => parseBankAccount(unwrap(await supabase.rpc("my_bank_account"))),
     }),
+  bankComplaints: () =>
+    queryOptions({
+      queryKey: ["bankComplaints"],
+      queryFn: async () =>
+        unwrap(await supabase.rpc("my_bank_complaints")) as unknown as BankComplaint[],
+    }),
   propertyListings: () =>
     queryOptions({
       queryKey: ["propertyListings"],
@@ -235,7 +273,14 @@ export const q = {
       queryKey: ["jobs"],
       staleTime: 5 * 60_000,
       retry: false,
-      queryFn: async () => unwrap(await supabase.from("jobs").select("*").order("sort_order")),
+      queryFn: async () =>
+        unwrap(
+          await supabase
+            .from("jobs")
+            .select("*")
+            .neq("slug", "learning_assistant")
+            .order("sort_order"),
+        )?.map(describeElectronicsWorldJob) ?? null,
     }),
   activities: () =>
     queryOptions({
@@ -266,7 +311,13 @@ export const q = {
       queryKey: ["places"],
       staleTime: 5 * 60_000,
       queryFn: async () =>
-        unwrap(await supabase.from("game_places").select("*").order("sort_order")),
+        unwrap(
+          await supabase
+            .from("game_places")
+            .select("*")
+            .neq("slug", retiredMallPlace)
+            .order("sort_order"),
+        ),
     }),
   billboards: () =>
     queryOptions({
@@ -327,9 +378,20 @@ export const q = {
               .order("sort_order"),
           ) ?? []
         ).map((location) => {
+          if (location.slug === osunMallLocation.slug) return { ...location, ...osunMallLocation };
+          if (location.slug === osunHighCourt.slug) return { ...location, ...osunHighCourt };
+          if (location.slug === electronicsWorldLocation.slug)
+            return { ...location, ...electronicsWorldLocation };
           if (location.slug === veterinaryClinic.slug) return { ...location, ...veterinaryClinic };
           if (location.slug === OLAIYA_LOCATION.slug)
             return { ...location, name: OLAIYA_LOCATION.name };
+          if (location.slug === uniosunCampus.slug)
+            return {
+              ...location,
+              name: uniosunCampus.name,
+              tagline: uniosunCampus.description,
+              description: uniosunCampus.description,
+            };
           if (location.slug === pulsePlayPark.slug)
             return { ...location, name: pulsePlayPark.name };
           const name = displayNameForLocation(location);
@@ -405,13 +467,28 @@ export const q = {
             .not("slug", "in", RETIRED_LOCATION_SLUGS)
             .not("latitude", "is", null)
             .not("longitude", "is", null);
-        const displayNames = [pulsePlayPark, OLAIYA_LOCATION];
+        const displayNames = [
+          pulsePlayPark,
+          OLAIYA_LOCATION,
+          uniosunCampus,
+          osunHighCourt,
+          electronicsWorldLocation,
+        ];
         const matchingSlugs = displayNames
-          .filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()))
+          .filter(({ name, slug }) => {
+            const query = search.trim().toLowerCase();
+            return (
+              name.toLowerCase().includes(query) ||
+              (slug === uniosunCampus.slug &&
+                ("uniosun".includes(query) || "osogbo school of art".includes(query)))
+            );
+          })
           .map(({ slug }) => slug);
         const hiddenNames = `(${displayNames.map(({ slug }) => slug).join(",")})`;
         const [result, renamedResult] = await Promise.all([
           request()
+            .not("latitude", "is", null)
+            .not("longitude", "is", null)
             .not("slug", "in", hiddenNames)
             .ilike("name", `%${search}%`)
             .order("name")
@@ -442,7 +519,10 @@ export const q = {
     queryOptions({
       queryKey: ["shops"],
       staleTime: 60_000,
-      queryFn: async () => unwrap(await supabase.from("shops").select("*").eq("is_open", true)),
+      queryFn: async () =>
+        unwrap(
+          await supabase.from("shops").select("*").eq("is_open", true).neq("slug", retiredMallShop),
+        ),
     }),
   shopItems: () =>
     queryOptions({
@@ -452,8 +532,9 @@ export const q = {
         unwrap(
           await supabase
             .from("shop_items")
-            .select("*, item:inventory_items(*), shop:shops(*)")
-            .eq("is_available", true),
+            .select("*, item:inventory_items(*), shop:shops!inner(*)")
+            .eq("is_available", true)
+            .neq("shop.slug", retiredMallShop),
         ),
     }),
   equipment: () =>
@@ -697,6 +778,26 @@ export const rpc = {
     unwrap(await supabase.rpc("bank_deposit_cash", { p_amount: amount })),
   withdrawCash: async (amount: number) =>
     unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount })),
+  lookupBankAccount: async (accountNumber: string) =>
+    unwrap(
+      await supabase.rpc("bank_lookup_account", { p_account_number: accountNumber }),
+    ) as unknown as BankAccountLookup,
+  transferBankMoney: async (args: { accountNumber: string; amount: number; requestId: string }) =>
+    unwrap(
+      await supabase.rpc("bank_transfer_to_account", {
+        p_account_number: args.accountNumber,
+        p_amount: args.amount,
+        p_request_id: args.requestId,
+      }),
+    ) as unknown as BankTransferResult,
+  fileBankComplaint: async (args: { subject: string; details: string; requestId: string }) =>
+    unwrap(
+      await supabase.rpc("bank_file_complaint", {
+        p_subject: args.subject,
+        p_details: args.details,
+        p_request_id: args.requestId,
+      }),
+    ) as unknown as { ok: boolean; duplicate: boolean; id?: string },
   openBankAccount: async () => {
     const account = parseBankAccount(unwrap(await supabase.rpc("open_bank_account")));
     if (!account) throw new Error("The bank account was not returned after opening.");

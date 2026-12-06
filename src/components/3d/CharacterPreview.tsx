@@ -34,7 +34,9 @@ export function CharacterPreview({
   const polarAngle = (() => {
     const [cx, cy, cz] = head ? [0, 1.5, 1.05] : [0, 1.2, 3.9];
     const [tx, ty, tz] = head ? [0, 1.46, 0] : [0, 0.9, 0];
-    const dx = cx - tx, dy = cy - ty, dz = cz - tz;
+    const dx = cx - tx,
+      dy = cy - ty,
+      dz = cz - tz;
     return Math.acos(dy / Math.hypot(dx, dy, dz));
   })();
   const camera: {

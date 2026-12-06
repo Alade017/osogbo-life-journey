@@ -25,9 +25,7 @@ export const MALL_COMPLEX = {
 
 export const mallStops = [
   { id: "entrance", level: 0, label: "Mall entrance", point: [0, 10] },
-  { id: "pickup", level: 0, label: "InRide pickup", point: [0, 17.5] },
   { id: "directory", level: 1, label: "Information desk", point: [0, 7] },
-  { id: "supermarket", level: 1, label: "Supermarket", point: [-13, -0.5] },
   { id: "electronics", level: 1, label: "Electronics", point: [13, 1.5] },
   { id: "balcony", level: 2, label: "Atrium balcony", point: [0, 7] },
   { id: "food", level: 3, label: "Food court", point: [-12.5, 0] },
@@ -78,8 +76,6 @@ export const mallEntryPanels = [-1, 1].map((side) => ({
 }));
 
 export const mallShopFixtures = {
-  groceryDisplays: [-16.8, -14.4, -12, -9.9].map((x) => ({ x, z: -6, width: 1.15, depth: 5.5 })),
-  groceryCheckout: { x: -15.7, z: 3.1, width: 3.3, depth: 0.9 },
   electronics: [
     { x: 15.35, z: -4.8, width: 3.9, depth: 1.5 },
     { x: 15.4, z: 5.15, width: 3.65, depth: 2.25 },
@@ -125,12 +121,7 @@ const furniture = [
     ...mallPlanters,
     mallLoadingBay,
   ],
-  [
-    ...mallShopFixtures.groceryDisplays,
-    mallShopFixtures.groceryCheckout,
-    ...mallShopFixtures.electronics,
-    mallShopFixtures.directory,
-  ],
+  [...mallShopFixtures.electronics, mallShopFixtures.directory],
   mallShopFixtures.mezzanine,
   [
     ...mallShopFixtures.foodTables,

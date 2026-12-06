@@ -71,7 +71,7 @@ describe("fictional city world model", () => {
     }
   });
 
-  it.each(["adire-makers-yard", "eastside-produce-coop"])(
+  it.each(["adire-makers-yard", "eastside-produce-coop", "central-mosque"])(
     "omits retired destination %s from map landmarks and destination links",
     (slug) => {
       expect(
@@ -82,6 +82,14 @@ describe("fictional city world model", () => {
       expect(MAP_LANDMARK_LOCATION_SLUG).not.toHaveProperty(slug);
     },
   );
+
+  it("keeps Oja-Oba Mosque linked to its own destination", () => {
+    expect(townData.landmarks.find(({ id }) => id === "mosque-square")).toMatchObject({
+      label: "Oja-Oba Mosque",
+      locationSlug: "osogbo-central-mosque",
+    });
+    expect(MAP_LANDMARK_LOCATION_SLUG["mosque-square"]).toBe("osogbo-central-mosque");
+  });
 
   it("projects stable world coordinates into an isometric scene", () => {
     expect(cityWorldToIso({ x: 7, y: 5 })).toEqual({ x: 562, y: 298 });

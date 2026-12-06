@@ -17,6 +17,8 @@ import {
 } from "react";
 import { Line, useGLTF } from "@react-three/drei";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
+import type { NearbySceneActions } from "@/game/nearby-actions";
+import { NearbyActionPills } from "@/components/game/NearbyActionPills";
 import { fitFurniture } from "@/components/3d/VenueFurniture";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { BuildingOcclusion } from "@/components/3d/BuildingOcclusion";
@@ -538,6 +540,7 @@ export function R3FNeighborhoodSurface({
   onSelectFeature,
   onHoverZone,
   overview,
+  nearbyActions = null,
 }: {
   onGroundTap: (point: { x: number; y: number }) => void;
   groundTarget: { x: number; y: number } | null;
@@ -568,6 +571,8 @@ export function R3FNeighborhoodSurface({
   onHoverZone?: (zoneId: string | null) => void;
   /** Reuse the playable world's geometry for the map without a second world definition. */
   overview?: { camera: ReactNode; markers: ReactNode };
+  /** Action pills floating above the nearest interactable target, hidden while a panel is open. */
+  nearbyActions?: NearbySceneActions | null;
 }) {
   const renderQuality = useRenderQuality();
   const quality = WORLD_RENDER_QUALITY[renderQuality];
@@ -1001,6 +1006,23 @@ export function R3FNeighborhoodSurface({
                   </mesh>
                 );
               })}
+          {!overview && nearbyActions && nearbyActions.actions.length > 0 && (
+            <Html
+              portal={overlayHost}
+              center
+              position={[
+                point(nearbyActions.x, nearbyActions.y)[0],
+                nearbyActions.height,
+                point(nearbyActions.x, nearbyActions.y)[2],
+              ]}
+              distanceFactor={18}
+            >
+              <NearbyActionPills
+                actions={nearbyActions.actions}
+                onAction={nearbyActions.onAction}
+              />
+            </Html>
+          )}
           {!overview &&
             area.obstacles
               ?.filter((obstacle) => obstacle.kind === "landmark" && obstacle.label)

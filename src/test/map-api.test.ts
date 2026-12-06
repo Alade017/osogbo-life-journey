@@ -74,7 +74,15 @@ describe("map travel API", () => {
     expect(charges).toBe(1);
   });
 
-  it("does not load or start travel to Sunrise Health Post from a saved link", async () => {
+  it.each([
+    "sunrise-health-post",
+    "osogbo-school-of-art",
+    "town-market",
+    "central-mosque",
+    "shrine-garden-park",
+    "osun-festival-grounds",
+    "okada-stand",
+  ])("does not load or start travel to the retired %s from a saved link", async (retiredId) => {
     const startTravel = vi.fn();
     const getLandmark = vi.fn();
     const handlers = createMapApiHandlers({
@@ -83,7 +91,6 @@ describe("map travel API", () => {
       getLandmark,
       logAgeCheck: async () => {},
     });
-    const retiredId = "sunrise-health-post";
     const travel = await handlers.postTravel(request(idempotencyKey, retiredId));
     const detail = await handlers.getLandmark(
       new Request("http://localhost/api/map/landmarks"),

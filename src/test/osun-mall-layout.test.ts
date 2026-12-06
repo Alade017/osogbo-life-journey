@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  MALL_OBSTACLES,
   MALL_RESTRICTED_ZONES,
   canWalkInMall,
   findMallPath,
   restrictedZoneAt,
 } from "@/game/osun-mall-layout";
+import { canWalkInMallComplex, mallStops } from "@/game/osun-mall-complex";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 
 const ENTRANCE: [number, number] = [0, 5.5];
 
 describe("Osun Mall layout", () => {
-  it("has an obstacle for every mall fixture so the scene and walking stay in step", () => {
-    const fixtureIds = getLocationVenueDesign("osun-mall", "Osun Mall").fixtures.map((f) => f.id);
-    const obstacleIds = new Set(MALL_OBSTACLES.map((rect) => rect.id));
-    for (const id of fixtureIds) expect(obstacleIds.has(id), id).toBe(true);
+  it("registers the active mall's waypoints on walkable floors", () => {
+    const fixtures = getLocationVenueDesign("osun-mall", "Osun Mall").fixtures;
+    expect(fixtures.map(({ id }) => id)).toEqual(mallStops.map(({ id }) => id));
+    for (const stop of mallStops) {
+      expect(canWalkInMallComplex(stop.level, stop.point), stop.label).toBe(true);
+    }
   });
 
   it("lets visitors stand in the open hall, including the entrance", () => {

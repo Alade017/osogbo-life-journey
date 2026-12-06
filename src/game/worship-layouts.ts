@@ -1,3 +1,10 @@
+import {
+  CENTRAL_MOSQUE_SLUG,
+  centralMosque,
+  mosqueHallObstacles,
+  type MosqueRect,
+} from "./central-mosque";
+
 /**
  * The three worship interiors. Each place has its own hall: its own size, columns, prayer rows
  * and focal point. The visitor enters from the south wall (positive z) and faces north.
@@ -11,6 +18,7 @@ export type WorshipLayout = {
   focal: { kind: "mihrab" | "altar"; x: number; z: number };
   /** Rows of prayer mats (mosque) or pews (church): one entry per row at height z. */
   rows: readonly { z: number; xs: readonly number[] }[];
+  walkObstacles?: readonly MosqueRect[];
   columns: readonly (readonly [number, number])[];
   /** Where the visitor kneels to pray. */
   prayerSpot: readonly [number, number];
@@ -20,42 +28,36 @@ export type WorshipLayout = {
   congregation: readonly (readonly [number, number])[];
 };
 
-const MOSQUE_MAT_XS = [-4, -2, 0, 2, 4] as const;
+const CENTRAL_MAT_XS = [-8.4, -6.78, -5.16, -3.54, -0.75, 0.87, 2.49, 4.11];
 
 export const WORSHIP_LAYOUTS: readonly WorshipLayout[] = [
   {
-    slug: "osogbo-central-mosque",
+    slug: CENTRAL_MOSQUE_SLUG,
     faith: "mosque",
-    hall: { width: 16, depth: 14 },
+    hall: { width: centralMosque.width, depth: centralMosque.depth },
     palette: {
-      floor: "#d9c9a6",
-      wall: "#f3ead4",
-      carpet: "#2f6f4f",
-      accent: "#1f6f5c",
-      wood: "#8a5a32",
+      floor: "#c7ccd0",
+      wall: "#ecebe4",
+      carpet: "#344b66",
+      accent: "#253952",
+      wood: "#9a8262",
     },
-    focal: { kind: "mihrab", x: 0, z: -6.4 },
-    rows: [
-      { z: -3.5, xs: MOSQUE_MAT_XS },
-      { z: -1.5, xs: MOSQUE_MAT_XS },
-      { z: 0.5, xs: MOSQUE_MAT_XS },
-      { z: 2.5, xs: MOSQUE_MAT_XS },
-    ],
+    focal: { kind: "mihrab", x: -2.25, z: -7.9 },
+    rows: [-5, -3.2, -1.4, 0.4, 2.2, 4].map((z) => ({ z, xs: CENTRAL_MAT_XS })),
     columns: [
-      [-6.6, -4],
-      [-6.6, 0],
-      [-6.6, 4],
-      [6.6, -4],
-      [6.6, 0],
-      [6.6, 4],
+      [-10.7, -4.4],
+      [-10.7, 0.4],
+      [4.95, -4.4],
+      [4.95, 2.2],
     ],
-    prayerSpot: [0, 2.5],
-    spawn: [0, 6],
+    walkObstacles: mosqueHallObstacles,
+    prayerSpot: [-0.75, 2.2],
+    spawn: centralMosque.entrance.hall,
     congregation: [
-      [-2, 2.5],
-      [2, 2.5],
-      [-4, 0.5],
-      [4, 0.5],
+      [-3.54, 2.2],
+      [0.87, 2.2],
+      [-6.78, -1.4],
+      [2.49, -1.4],
     ],
   },
   {

@@ -2576,9 +2576,23 @@
 
 /* Businesses and Invest inside the phone: hero, rounded cards, soft disclaimer. */
 .phone-finance-shell {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 14px;
+  min-height: 0;
   padding: 14px;
+}
+
+/* The investment app scrolls inside its own panel, so the hero and tab bar stay put.
+   The phone body must not scroll as well, or the whole screen moves. */
+.phone-app-body:has(.business-finance-app) {
+  overflow-y: hidden;
+}
+
+.phone-finance-shell > .business-finance-app {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .phone-finance-hero {

@@ -1,3 +1,7 @@
+import { artCraftGallery } from "@/game/art-craft-gallery";
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
+import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
+import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID, beautySpaDestination } from "@/game/beauty-spa";
 import { transportPreference } from "@/lib/transport-park";
 import "@/components/map/map-compact.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -126,6 +130,38 @@ export function CityMapDashboard(
     staleTime: 60_000,
     enabled: !offline,
   });
+  const galleryHasMapTravel = availableLandmarks.data?.includes(artCraftGallery.slug);
+  const hasSalonDistrict = locations.data?.some(
+    (location) => location.slug === SALON_TAILOR_DISTRICT,
+  );
+  const hasNativeSalonDestination = locations.data?.some(
+    (location) => location.slug === SALON_TAILOR_SLUG,
+  );
+  const availablePlaceIds = useMemo(() => {
+    const ids = availableLandmarks.data ?? [];
+    const withGallery = galleryHasMapTravel ? ids : [...ids, artCraftGallery.slug];
+    return availableLandmarks.isSuccess &&
+      hasSalonDistrict &&
+      !hasNativeSalonDestination &&
+      !ids.includes(SALON_TAILOR_SLUG)
+      ? [...withGallery, SALON_TAILOR_SLUG]
+      : withGallery;
+  }, [
+    availableLandmarks.data,
+    availableLandmarks.isSuccess,
+    galleryHasMapTravel,
+    hasSalonDistrict,
+    hasNativeSalonDestination,
+  ]);
+  const canVisitBeautySpa =
+    !offline && Boolean(locations.data?.some(({ slug }) => slug === BEAUTY_SPA_DISTRICT));
+  const availableLandmarkIds = useMemo(
+    () =>
+      canVisitBeautySpa && !availablePlaceIds.includes(BEAUTY_SPA_ID)
+        ? [...availablePlaceIds, BEAUTY_SPA_ID]
+        : availablePlaceIds,
+    [availablePlaceIds, canVisitBeautySpa],
+  );
   const currentLocation = locations.data?.find(
     (row) => row.id === character.data?.current_location_id,
   );
@@ -148,6 +184,13 @@ export function CityMapDashboard(
     : null;
   const billboards = useQuery(q.billboards());
   const advertisements = useQuery(q.advertisements());
+  const stationArrival =
+    selectedDestination &&
+    character.data &&
+    selectedDestination.id === character.data.current_location_id &&
+    !character.data.inside_home_property_id
+      ? ataojaArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -283,7 +326,23 @@ export function CityMapDashboard(
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
-      if (!availableLandmarks.data?.includes(id)) return;
+      if (id === BEAUTY_SPA_ID) {
+        if (canVisitBeautySpa) void navigate(beautySpaDestination());
+        return;
+      }
+      if (id === artCraftGallery.slug && !galleryHasMapTravel) {
+        void navigate({ to: "/location/$slug", params: { slug: artCraftGallery.slug } });
+        return;
+      }
+      if (!availablePlaceIds.includes(id)) return;
+      if (id === SALON_TAILOR_SLUG && !availableLandmarks.data?.includes(id)) {
+        void navigate({
+          to: "/location/$slug",
+          params: { slug: SALON_TAILOR_DISTRICT },
+          search: { landmark: SALON_TAILOR_SLUG },
+        });
+        return;
+      }
 
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
 
@@ -294,7 +353,16 @@ export function CityMapDashboard(
         setPlaceActionResult(null);
       }
     },
-    [availableLandmarks.data, selectDestination, preferredTransport, selectPreferredMode],
+    [
+      availableLandmarks.data,
+      galleryHasMapTravel,
+      availablePlaceIds,
+      canVisitBeautySpa,
+      navigate,
+      selectDestination,
+      preferredTransport,
+      selectPreferredMode,
+    ],
   );
   useEffect(() => {
     if (!requestedWorkplace) {
@@ -343,12 +411,18 @@ export function CityMapDashboard(
   ]);
   const deepLinkedLandmark = useRef<string | null>(null);
   useEffect(() => {
-    if (!availableLandmarks.data) return;
     const params = new URLSearchParams(window.location.search);
     const landmarkId = params.get("landmark");
     if (!landmarkId || params.get("details") !== "1" || deepLinkedLandmark.current === landmarkId)
       return;
-    if (!availableLandmarks.data.includes(landmarkId)) return;
+    if (landmarkId === BEAUTY_SPA_ID) {
+      if (canVisitBeautySpa) {
+        deepLinkedLandmark.current = landmarkId;
+        onLandmark(landmarkId);
+      }
+      return;
+    }
+    if (!availableLandmarks.data?.includes(landmarkId)) return;
     deepLinkedLandmark.current = landmarkId;
     onLandmark(landmarkId);
     setDestinationTab("details");
@@ -360,7 +434,7 @@ export function CityMapDashboard(
       "",
       query ? "?" + query : window.location.pathname,
     );
-  }, [availableLandmarks.data, onLandmark, setDestinationTab]);
+  }, [availableLandmarks.data, canVisitBeautySpa, onLandmark, setDestinationTab]);
   const effectivePocketBalance = useMemo(() => {
     if (typeof wallet.data?.balance === "number") return wallet.data.balance;
     return 0;
@@ -439,7 +513,7 @@ export function CityMapDashboard(
                     }
                   : null
               }
-              availableLandmarkIds={availableLandmarks.data ?? []}
+              availableLandmarkIds={availableLandmarkIds}
               onSelectLandmark={onLandmark}
               searchTarget={searchTarget}
               billboardMarkers={billboardMarkers}
@@ -487,6 +561,16 @@ export function CityMapDashboard(
           }}
           onCancel={closeTravelSelector}
           onRetryArrival={() => void travelController.retryArrival()}
+          onEnterVenue={
+            stationArrival && selectedDestination
+              ? () =>
+                  void navigate({
+                    to: "/location/$slug",
+                    params: { slug: selectedDestination.slug },
+                    search: stationArrival,
+                  })
+              : undefined
+          }
           detailsProps={{
             description:
               selectedLandmark.category === "worship" && !selectedDestinationSlug

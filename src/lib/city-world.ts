@@ -1,3 +1,4 @@
+import { uniosunCampus } from "@/game/uniosun-campus";
 import town from "@/data/osogbo-town.json";
 import { OLAIYA_LOCATION, osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
@@ -293,7 +294,7 @@ export const WORLD_LOCATION_NODES: Record<
   "oke-fia": { districtId: "oke-fia", position: { x: 11, y: 3 }, entrance: { x: 10, y: 3 } },
   "old-garage": { districtId: "old-garage", position: { x: 2, y: 8 }, entrance: { x: 3, y: 8 } },
   "student-district": {
-    districtId: "ota-efun-testing-ground",
+    districtId: "oke-baale",
     position: { x: 5, y: 10 },
     entrance: { x: 5, y: 9 },
   },
