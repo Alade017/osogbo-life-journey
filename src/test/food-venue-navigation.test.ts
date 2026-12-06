@@ -3,11 +3,29 @@ import type { VenueFixture } from "@/lib/location-venue-designs";
 import { foodVenueNavigation } from "@/game/food-venue-navigation";
 
 const fixture = (id: string, kind: VenueFixture["kind"], x: number, z: number): VenueFixture => ({
-  id, label: id, detail: id, kind, position: [x, z],
+  id,
+  label: id,
+  detail: id,
+  kind,
+  position: [x, z],
 });
 const layouts = [
-  { variant: "buka" as const, fixtures: [fixture("counter", "counter", 0, -2.6), fixture("table", "table", 0, 1.2), fixture("wash", "display", -4.2, 0.5)] },
-  { variant: "courtyard" as const, fixtures: [fixture("counter", "counter", -2.7, -1.3), fixture("table", "table", 0, 0.8), fixture("planter", "planter", 2.8, -0.6)] },
+  {
+    variant: "buka" as const,
+    fixtures: [
+      fixture("counter", "counter", 0, -2.6),
+      fixture("table", "table", 0, 1.2),
+      fixture("wash", "display", -4.2, 0.5),
+    ],
+  },
+  {
+    variant: "courtyard" as const,
+    fixtures: [
+      fixture("counter", "counter", -2.7, -1.3),
+      fixture("table", "table", 0, 0.8),
+      fixture("planter", "planter", 2.8, -0.6),
+    ],
+  },
 ];
 describe("food venue navigation", () => {
   it("spawns in a walkable entrance area and routes to each fixture approach", () => {

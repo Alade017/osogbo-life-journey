@@ -32,19 +32,19 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameMobileNav } from "@/components/game/GameMobileNav";
 
-it.each([["Home", "/home"], ["Activities", "/activities"]])(
-  "%s keeps its full-page route and closes the phone",
-  (label, route) => {
-    const closePhone = vi.fn();
-    render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
-    const link = screen.getByRole("link", { name: label });
-    expect(link).toHaveAttribute("href", route);
+it.each([
+  ["Home", "/home"],
+  ["Activities", "/activities"],
+])("%s keeps its full-page route and closes the phone", (label, route) => {
+  const closePhone = vi.fn();
+  render(<GameMobileNav hidden={false} onNavigate={closePhone} />);
+  const link = screen.getByRole("link", { name: label });
+  expect(link).toHaveAttribute("href", route);
 
-    fireEvent.click(link);
+  fireEvent.click(link);
 
-    expect(closePhone).toHaveBeenCalledOnce();
-  },
-);
+  expect(closePhone).toHaveBeenCalledOnce();
+});
 
 it.each([["Map", "/map"]])(
   "%s links directly without issuing a separate phone-close navigation",

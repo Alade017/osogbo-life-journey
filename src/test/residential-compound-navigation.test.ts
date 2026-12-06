@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "@/game/residential-compound-navigation";
+import {
+  residentialCompoundNavigation,
+  RESIDENTIAL_COMPOUND_SPAWN,
+} from "@/game/residential-compound-navigation";
 import { compoundFeatures } from "@/game/residential-compound";
 
 describe("residential compound navigation", () => {

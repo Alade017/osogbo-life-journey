@@ -32,8 +32,14 @@ export function nearestWalkPoint(
   radius = 3,
   step: number = GRID_STEPS[1],
 ): WalkPoint | null {
-  if (!point.every(Number.isFinite) || !Number.isFinite(radius) || radius < 0 ||
-      !Number.isFinite(step) || step <= 0) return null;
+  if (
+    !point.every(Number.isFinite) ||
+    !Number.isFinite(radius) ||
+    radius < 0 ||
+    !Number.isFinite(step) ||
+    step <= 0
+  )
+    return null;
   if (canWalk(point)) return point;
   const limit = Math.min(256, Math.ceil(radius / step));
   let best: WalkPoint | null = null;
@@ -94,10 +100,11 @@ function searchGrid(
     const xs = [Math.floor(p[0] / step) * step, Math.ceil(p[0] / step) * step];
     const zs = [Math.floor(p[1] / step) * step, Math.ceil(p[1] / step) * step];
     const unique = new Map<string, WalkPoint>();
-    for (const x of xs) for (const z of zs) {
-      const candidate: WalkPoint = [x, z];
-      if (clear(p, candidate)) unique.set(key(candidate), candidate);
-    }
+    for (const x of xs)
+      for (const z of zs) {
+        const candidate: WalkPoint = [x, z];
+        if (clear(p, candidate)) unique.set(key(candidate), candidate);
+      }
     return [...unique.values()];
   };
   const starts = joins(from);
@@ -142,7 +149,12 @@ function searchGrid(
   let expanded = 0;
   let bestGoal: Node | null = null;
   let bestCost = Infinity;
-  const directions = [[step, 0], [-step, 0], [0, step], [0, -step]] as const;
+  const directions = [
+    [step, 0],
+    [-step, 0],
+    [0, step],
+    [0, -step],
+  ] as const;
   while (heap.length && expanded < maxNodes) {
     const node = pop();
     if (node.cost !== costs.get(key(node.point))) continue;
@@ -165,7 +177,8 @@ function searchGrid(
   if (!bestGoal) return null;
   const path: WalkPoint[] = [];
   for (let node: Node | null = bestGoal; node; node = node.parent) path.push(node.point);
-  return [from, ...path.reverse(), to].filter((point, i, points) =>
-    i === 0 || point[0] !== points[i - 1]![0] || point[1] !== points[i - 1]![1],
+  return [from, ...path.reverse(), to].filter(
+    (point, i, points) =>
+      i === 0 || point[0] !== points[i - 1]![0] || point[1] !== points[i - 1]![1],
   );
 }

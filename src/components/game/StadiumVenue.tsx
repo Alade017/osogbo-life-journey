@@ -122,8 +122,13 @@ export function StadiumVenue() {
       <div data-venue-controls>
         {failed && <p role="alert">The stadium scene could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Stadium destinations">
-          <Button size="sm" variant="outline" className="rounded-full" disabled={failed}
-            onClick={() => void walkTo(STADIUM.spawn, "At the entrance")}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={failed}
+            onClick={() => void walkTo(STADIUM.spawn, "At the entrance")}
+          >
             Return to entrance
           </Button>
           {stadiumStops.map(({ id, label }) => (

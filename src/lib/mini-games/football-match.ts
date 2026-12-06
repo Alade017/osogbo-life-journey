@@ -49,8 +49,7 @@ export type FootballMatchError =
   | "PLAYER_DISCONNECTED";
 
 export type FootballMatchResult =
-  | { ok: true; view: FootballMatchView }
-  | { ok: false; error: FootballMatchError };
+  { ok: true; view: FootballMatchView } | { ok: false; error: FootballMatchError };
 
 export class FootballMatch {
   private status: FootballMatchStatus = "WAITING";
@@ -68,8 +67,8 @@ export class FootballMatch {
     return {
       status: this.status,
       players: this.players.map((player) => ({ ...player })),
-      shooterId: this.status === "IN_PROGRESS" ? shooter?.playerId ?? null : null,
-      keeperId: this.status === "IN_PROGRESS" ? keeper?.playerId ?? null : null,
+      shooterId: this.status === "IN_PROGRESS" ? (shooter?.playerId ?? null) : null,
+      keeperId: this.status === "IN_PROGRESS" ? (keeper?.playerId ?? null) : null,
       turn: this.turn,
       regulationTurns: this.regulationTurns,
       goals: { ...this.goals },
@@ -127,8 +126,7 @@ export class FootballMatch {
 
   choose(playerId: string, lane: unknown): FootballMatchResult {
     if (this.status !== "IN_PROGRESS") return { ok: false, error: "ROOM_NOT_ACTIVE" };
-    if (!FOOTBALL_LANES.includes(lane as FootballLane))
-      return { ok: false, error: "INVALID_LANE" };
+    if (!FOOTBALL_LANES.includes(lane as FootballLane)) return { ok: false, error: "INVALID_LANE" };
     const shooter = this.players[this.turn % 2];
     const keeper = this.players[(this.turn + 1) % 2];
     if (playerId !== shooter?.playerId && playerId !== keeper?.playerId) {

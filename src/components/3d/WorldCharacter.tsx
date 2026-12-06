@@ -83,7 +83,11 @@ export function WorldCharacter({
   // The root glides toward `position` each frame, so a new spot is walked to rather than jumped to.
   const root = useRef<Group>(null);
   const goal = useRef<Vector3 | null>(null);
-  const goalPosition = goal.current ?? (goal.current = new Vector3(...(position.every(Number.isFinite) ? position : [0, 0, 0] as Vec3)));
+  const goalPosition =
+    goal.current ??
+    (goal.current = new Vector3(
+      ...(position.every(Number.isFinite) ? position : ([0, 0, 0] as Vec3)),
+    ));
   const [movementBuffers] = useState(() => ({
     current: [0, 0, 0] as Vec3,
     goal: [0, 0, 0] as Vec3,
@@ -101,7 +105,11 @@ export function WorldCharacter({
     previousGoal.current[2] !== z
   ) {
     const now = performance.now();
-    speed.current = measuredSpeed(previousGoal.current, validPosition, (now - updateAt.current) / 1000);
+    speed.current = measuredSpeed(
+      previousGoal.current,
+      validPosition,
+      (now - updateAt.current) / 1000,
+    );
     updateAt.current = now;
     previousGoal.current = [...validPosition];
   }

@@ -194,8 +194,13 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
         {failed && <p role="alert">The 3D cinema scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
           {area === "forecourt" && (
-            <Button size="sm" variant="outline" className="rounded-full" disabled={busy || failed}
-              onClick={() => void walkTo(CINEMA.spawn, "At the entrance")}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(CINEMA.spawn, "At the entrance")}
+            >
               Return to entrance
             </Button>
           )}

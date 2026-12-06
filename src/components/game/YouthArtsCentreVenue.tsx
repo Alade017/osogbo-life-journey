@@ -105,7 +105,8 @@ export function YouthArtsCentreVenue({
 
   async function cross(kind: "entrance" | "stairs") {
     const entrance = kind === "entrance";
-    if (crossing.current || failed || (entrance ? area === "studios" : area === "courtyard")) return;
+    if (crossing.current || failed || (entrance ? area === "studios" : area === "courtyard"))
+      return;
     const fromCourtyard = area === "courtyard";
     const fromStudios = area === "studios";
     const approach = entrance
@@ -202,10 +203,15 @@ export function YouthArtsCentreVenue({
         {failed && <p role="alert">The 3D arts centre scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
           {area === "courtyard" && (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={busy || failed}
-            onClick={() => void walkTo(ARTS_CENTRE.spawn, "At the entrance")}>
-            Return to entrance
-          </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(ARTS_CENTRE.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
           )}
           {area !== "studios" && (
             <Button
@@ -229,12 +235,18 @@ export function YouthArtsCentreVenue({
             </Button>
           )}
           {onOpenEvents && area === "courtyard" && (
-            <Button size="sm" variant="outline" className="rounded-full" disabled={busy} onClick={() => {
-              if (crossing.current) return;
-              ++request.current;
-              walker.cancel();
-              onOpenEvents();
-            }}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy}
+              onClick={() => {
+                if (crossing.current) return;
+                ++request.current;
+                walker.cancel();
+                onOpenEvents();
+              }}
+            >
               Courtyard events
             </Button>
           )}

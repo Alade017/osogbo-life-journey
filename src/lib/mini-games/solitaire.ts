@@ -17,8 +17,7 @@ export type SolitaireSource =
   | { type: "foundation"; suit: Suit }
   | { type: "tableau"; column: number; index: number };
 export type SolitaireDestination =
-  | { type: "foundation"; suit: Suit }
-  | { type: "tableau"; column: number };
+  { type: "foundation"; suit: Suit } | { type: "tableau"; column: number };
 
 const isRed = (suit: Suit) => suit === "diamonds" || suit === "hearts";
 const emptyFoundations = (): Foundation => ({ clubs: [], diamonds: [], hearts: [], spades: [] });
@@ -79,14 +78,17 @@ export function canMoveToFoundation(card: Card, pile: readonly Card[], suit: Sui
 }
 
 function isValidFaceUpSequence(cards: readonly Card[]): boolean {
-  return cards.length > 0 && cards.every((card, index) => {
-    if (!card.faceUp) return false;
-    if (index === 0) return true;
-    const previous = cards[index - 1];
-    return !!previous &&
-      previous.rank === card.rank + 1 &&
-      isRed(previous.suit) !== isRed(card.suit);
-  });
+  return (
+    cards.length > 0 &&
+    cards.every((card, index) => {
+      if (!card.faceUp) return false;
+      if (index === 0) return true;
+      const previous = cards[index - 1];
+      return (
+        !!previous && previous.rank === card.rank + 1 && isRed(previous.suit) !== isRed(card.suit)
+      );
+    })
+  );
 }
 
 function revealTop(tableau: Card[][], column: number): void {
@@ -100,7 +102,10 @@ export function drawSolitaireCard(state: SolitaireState): SolitaireState {
     if (state.waste.length === 0) return state;
     return {
       ...state,
-      stock: state.waste.slice().reverse().map((card) => ({ ...card, faceUp: false })),
+      stock: state.waste
+        .slice()
+        .reverse()
+        .map((card) => ({ ...card, faceUp: false })),
       waste: [],
       moves: state.moves + 1,
     };
@@ -121,7 +126,7 @@ export function moveSolitaireCard(
   destination: SolitaireDestination,
 ): SolitaireState {
   let moving: Card[] = [];
-  let tableau = state.tableau.map((pile) => [...pile]);
+  const tableau = state.tableau.map((pile) => [...pile]);
   let waste = [...state.waste];
   const foundations: Foundation = {
     clubs: [...state.foundations.clubs],
@@ -130,7 +135,12 @@ export function moveSolitaireCard(
     spades: [...state.foundations.spades],
   };
 
-  if (source.type === "foundation" && destination.type === "foundation" && source.suit === destination.suit) return state;
+  if (
+    source.type === "foundation" &&
+    destination.type === "foundation" &&
+    source.suit === destination.suit
+  )
+    return state;
 
   if (source.type === "waste") {
     const card = waste[waste.length - 1];
@@ -145,7 +155,8 @@ export function moveSolitaireCard(
     foundations[source.suit] = pile.slice(0, -1);
   } else {
     const pile = tableau[source.column];
-    if (!pile || !Number.isInteger(source.index) || source.index < 0 || source.index >= pile.length) return state;
+    if (!pile || !Number.isInteger(source.index) || source.index < 0 || source.index >= pile.length)
+      return state;
     moving = pile.slice(source.index);
     if (!isValidFaceUpSequence(moving)) return state;
     tableau[source.column] = pile.slice(0, source.index);
@@ -154,10 +165,19 @@ export function moveSolitaireCard(
   const card = moving[0];
   if (!card) return state;
   if (destination.type === "foundation") {
-    if (moving.length !== 1 || !canMoveToFoundation(card, foundations[destination.suit] ?? [], destination.suit)) return state;
+    if (
+      moving.length !== 1 ||
+      !canMoveToFoundation(card, foundations[destination.suit] ?? [], destination.suit)
+    )
+      return state;
     foundations[destination.suit] = [...(foundations[destination.suit] ?? []), card];
   } else {
-    if (!Number.isInteger(destination.column) || destination.column < 0 || destination.column >= tableau.length) return state;
+    if (
+      !Number.isInteger(destination.column) ||
+      destination.column < 0 ||
+      destination.column >= tableau.length
+    )
+      return state;
     if (source.type === "tableau" && source.column === destination.column) return state;
     const targetPile = tableau[destination.column] ?? [];
     const target = targetPile[targetPile.length - 1];
@@ -178,4 +198,3 @@ export function moveSolitaireCard(
 export function hasWonSolitaire(state: SolitaireState): boolean {
   return SUITS.every((suit) => state.foundations[suit].length === RANKS_PER_SUIT);
 }
-

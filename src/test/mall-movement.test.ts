@@ -51,7 +51,15 @@ describe("mall walkers", () => {
   });
 
   it("carries the walking budget across ordinary and duplicate waypoints", () => {
-    const walker = createWalker([0, 0], [[0, 0], [0.5, 0], [0.5, 2]], { speed: 1 });
+    const walker = createWalker(
+      [0, 0],
+      [
+        [0, 0],
+        [0.5, 0],
+        [0.5, 2],
+      ],
+      { speed: 1 },
+    );
     const next = stepWalker(walker, 1);
     expect(next.pos).toEqual([0.5, 0.5]);
     expect(next.next).toBe(2);
@@ -68,10 +76,18 @@ describe("mall walkers", () => {
   });
 
   it("preserves a full shopping pause even after crossing intermediate waypoints", () => {
-    const walker = createWalker([0, 0], [[0.25, 0], [0.5, 0], [2, 0]], {
-      speed: 1,
-      dwellAt: new Map([[1, 2]]),
-    });
+    const walker = createWalker(
+      [0, 0],
+      [
+        [0.25, 0],
+        [0.5, 0],
+        [2, 0],
+      ],
+      {
+        speed: 1,
+        dwellAt: new Map([[1, 2]]),
+      },
+    );
     const next = stepWalker(walker, 1);
     expect(next.pos).toEqual([0.5, 0]);
     expect(next.dwellLeft).toBe(2);

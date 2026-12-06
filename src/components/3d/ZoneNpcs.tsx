@@ -59,7 +59,14 @@ function ZoneNpcActor({
       {...(onHoverChange ? { onHoverChange } : {})}
     >
       <group name={`zone-npc-body-${npc.id}`} raycast={() => null}>
-        <NpcBody detail="zone" shirtColor={npc.shirtColor} accentColor={npc.accentColor} trouserColor={npc.trouserColor} rightArmRef={rightArmRef} headGroupRef={headGroupRef} />
+        <NpcBody
+          detail="zone"
+          shirtColor={npc.shirtColor}
+          accentColor={npc.accentColor}
+          trouserColor={npc.trouserColor}
+          rightArmRef={rightArmRef}
+          headGroupRef={headGroupRef}
+        />
       </group>
     </InteractableZone>
   );

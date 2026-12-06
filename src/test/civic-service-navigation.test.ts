@@ -8,8 +8,8 @@ describe("civic service navigation", () => {
     const navigation = civicServiceNavigation(fixtures);
     expect(navigation.canWalk(CIVIC_SERVICE_SPAWN)).toBe(true);
 
-    const publicFixtures = fixtures.filter((fixture) =>
-      !["consultation-desk", "records-cabinet", "briefing-table"].includes(fixture.id),
+    const publicFixtures = fixtures.filter(
+      (fixture) => !["consultation-desk", "records-cabinet", "briefing-table"].includes(fixture.id),
     );
     for (const fixture of publicFixtures) {
       const path = navigation.approach(CIVIC_SERVICE_SPAWN, fixture);
@@ -32,7 +32,15 @@ describe("civic service navigation", () => {
   it("blocks the rear/side walls, staff partition and fixture footprints", () => {
     const fixtures = getLocationVenueDesign("civic-court", "Civic service hall").fixtures;
     const navigation = civicServiceNavigation(fixtures);
-    for (const point of [[-6.8, 0], [0, -5.3], [0.8, -4], [3, -2.2], [-3.2, -1.5], [0, 5.1], [-6.1, 4.4]] as const)
+    for (const point of [
+      [-6.8, 0],
+      [0, -5.3],
+      [0.8, -4],
+      [3, -2.2],
+      [-3.2, -1.5],
+      [0, 5.1],
+      [-6.1, 4.4],
+    ] as const)
       expect(navigation.canWalk(point)).toBe(false);
     expect(navigation.route(CIVIC_SERVICE_SPAWN, [20, 20])).toBeNull();
   });

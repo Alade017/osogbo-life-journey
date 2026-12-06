@@ -100,5 +100,14 @@ export function useCampusWalkthrough(resetKey: string) {
       if (ticket === operation.current) setEntering(false);
     }
   };
-  return { ...movement, area, entering, message, walkTo, selectArea, cancelActivity, returnToEntrance };
+  return {
+    ...movement,
+    area,
+    entering,
+    message,
+    walkTo,
+    selectArea,
+    cancelActivity,
+    returnToEntrance,
+  };
 }

@@ -22,11 +22,19 @@ const MUTE_TAB_KEY = "osogbo-world-mute-tab-v1";
 let muteOnTabSwitch = true;
 export function readMuteOnTabSwitch(): boolean {
   if (typeof window === "undefined") return true;
-  try { return localStorage.getItem(MUTE_TAB_KEY) !== "false"; } catch { return true; }
+  try {
+    return localStorage.getItem(MUTE_TAB_KEY) !== "false";
+  } catch {
+    return true;
+  }
 }
 export function setMuteOnTabSwitch(enabled: boolean) {
   muteOnTabSwitch = enabled;
-  try { localStorage.setItem(MUTE_TAB_KEY, String(enabled)); } catch { /* Session preference only. */ }
+  try {
+    localStorage.setItem(MUTE_TAB_KEY, String(enabled));
+  } catch {
+    /* Session preference only. */
+  }
 }
 const DEFAULT_LEVELS: Required<AudioLevels> = {
   master: 0.75,

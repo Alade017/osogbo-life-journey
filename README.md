@@ -78,19 +78,19 @@ Requirements: Node.js and npm (the repo pins `npm@11`). A Supabase project is ne
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build |
-| `npm run preview` | Run the production build locally |
-| `npm test` | Run the Vitest suite once |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run typecheck` | TypeScript check with no emit |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier write |
-| `npm run db:check` | Check database migrations are in sync |
-| `npm run db:apply` | Apply database migrations |
-| `npm run verify:map:live` | Smoke-check the live map |
+| Command                   | What it does                          |
+| ------------------------- | ------------------------------------- |
+| `npm run dev`             | Start the development server          |
+| `npm run build`           | Production build                      |
+| `npm run preview`         | Run the production build locally      |
+| `npm test`                | Run the Vitest suite once             |
+| `npm run test:watch`      | Run tests in watch mode               |
+| `npm run typecheck`       | TypeScript check with no emit         |
+| `npm run lint`            | ESLint                                |
+| `npm run format`          | Prettier write                        |
+| `npm run db:check`        | Check database migrations are in sync |
+| `npm run db:apply`        | Apply database migrations             |
+| `npm run verify:map:live` | Smoke-check the live map              |
 
 Before merging, run `npm run typecheck`, `npm test` and `npm run build`.
 

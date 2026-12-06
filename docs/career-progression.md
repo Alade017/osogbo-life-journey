@@ -4,10 +4,10 @@ Career paths extend the existing Jobs, `character_jobs`, wallet, XP, skills, loc
 
 ## Tracks and pay
 
-| Workplace | Path | Level 1 | Level 2 | Level 3 |
-| --- | --- | --- | --- | --- |
-| Cedar Bank or Meridian Bank | Banking & Finance | Banking Assistant, ₦3,500 | Customer Service Officer, ₦5,000 | Branch Supervisor, ₦7,000 |
-| Osun Mall | Retail & Mall Operations | Sales Assistant, ₦3,000 | Senior Sales Associate, ₦4,500 | Store Supervisor, ₦6,500 |
+| Workplace                   | Path                     | Level 1                   | Level 2                          | Level 3                   |
+| --------------------------- | ------------------------ | ------------------------- | -------------------------------- | ------------------------- |
+| Cedar Bank or Meridian Bank | Banking & Finance        | Banking Assistant, ₦3,500 | Customer Service Officer, ₦5,000 | Branch Supervisor, ₦7,000 |
+| Osun Mall                   | Retail & Mall Operations | Sales Assistant, ₦3,000   | Senior Sales Associate, ₦4,500   | Store Supervisor, ₦6,500  |
 
 Rank 2 requires five completed shifts and level 1 in the job's reward skill. Rank 3 requires 15 completed shifts and skill level 3. Promotion requires a player request and cannot happen during an active shift. Banking awards +2 mood and retail +3 on paid completion, capped at 100. The reward updates character happiness and, when the separate Party Life migration is installed, calls its existing `apply_party_mood` function in the same transaction. The existing XP and skill-reward functions run once on paid completion. Cancelled shifts have no pay, mood, XP, or completed-shift credit.
 

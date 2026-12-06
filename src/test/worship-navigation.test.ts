@@ -22,6 +22,10 @@ describe("worship hall navigation", () => {
   it("does not route through church pews", () => {
     const layout = WORSHIP_LAYOUTS.find((item) => item.faith === "church")!;
     const navigation = worshipNavigation(layout);
-    expect(navigation.canWalk(layout.rows[0]!.xs.length ? [layout.rows[0]!.xs[0]!, layout.rows[0]!.z] : [0, 0])).toBe(false);
+    expect(
+      navigation.canWalk(
+        layout.rows[0]!.xs.length ? [layout.rows[0]!.xs[0]!, layout.rows[0]!.z] : [0, 0],
+      ),
+    ).toBe(false);
   });
 });

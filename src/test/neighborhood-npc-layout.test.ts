@@ -33,13 +33,15 @@ describe("NPC actor segment clearance", () => {
     for (const blocker of blockers) {
       const lengthSquared = next.x ** 2 + next.y ** 2;
       const t = Math.max(0, Math.min(1, (blocker.x * next.x + blocker.y * next.y) / lengthSquared));
-      expect(Math.hypot(blocker.x - t * next.x, blocker.y - t * next.y)).toBeGreaterThanOrEqual(0.5);
+      expect(Math.hypot(blocker.x - t * next.x, blocker.y - t * next.y)).toBeGreaterThanOrEqual(
+        0.5,
+      );
     }
   });
 
   it("returns no recovery point when the surrounding crowd blocks every direction", () => {
     const blockers = Array.from({ length: 8 }, (_, index) => {
-      const angle = index * Math.PI / 4;
+      const angle = (index * Math.PI) / 4;
       return { x: Math.cos(angle) * 0.6, y: Math.sin(angle) * 0.6 };
     });
     expect(neighborhoodNpcCrowdRecoveryPoint(current, blockers, [], bounds, 0.5)).toBeNull();
@@ -53,11 +55,17 @@ describe("NPC arrival lifecycle", () => {
     expect(neighborhoodNpcRouteStatus(current, destination, [current], 1)).toBe("blocked");
   });
   it("continues walking when an intermediate waypoint remains", () => {
-    expect(neighborhoodNpcRouteStatus(current, destination, [current, destination], 0)).toBe("walking");
+    expect(neighborhoodNpcRouteStatus(current, destination, [current, destination], 0)).toBe(
+      "walking",
+    );
   });
   it("reports arrival only within the destination tolerance after the route ends", () => {
-    expect(neighborhoodNpcRouteStatus({ x: 4.98, y: 0 }, destination, [destination], 1)).toBe("arrived");
-    expect(neighborhoodNpcRouteStatus({ x: 4.9, y: 0 }, destination, [destination], 1)).toBe("blocked");
+    expect(neighborhoodNpcRouteStatus({ x: 4.98, y: 0 }, destination, [destination], 1)).toBe(
+      "arrived",
+    );
+    expect(neighborhoodNpcRouteStatus({ x: 4.9, y: 0 }, destination, [destination], 1)).toBe(
+      "blocked",
+    );
   });
 });
 

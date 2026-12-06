@@ -98,8 +98,7 @@ export class NeighborhoodCheckpoints {
     const pending = finalPosition ? this.save(sessionId, finalPosition) : session.queue;
     this.sessions.delete(sessionId);
 
-    let tracked!: Promise<void>;
-    tracked = pending.finally(() => {
+    const tracked: Promise<void> = pending.finally(() => {
       this.releases.delete(tracked);
     });
     this.releases.add(tracked);

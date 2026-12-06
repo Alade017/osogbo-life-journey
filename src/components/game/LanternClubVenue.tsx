@@ -203,8 +203,13 @@ export function LanternClubVenue({
         {failed && <p role="alert">The 3D club scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
           {area === "forecourt" && (
-            <Button size="sm" variant="outline" className="rounded-full" disabled={busy || failed}
-              onClick={() => void walkTo(CLUB.spawn, "At the entrance")}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(CLUB.spawn, "At the entrance")}
+            >
               Return to entrance
             </Button>
           )}
@@ -243,12 +248,19 @@ export function LanternClubVenue({
           )}
           {area !== "forecourt" && hasPartyPage && (
             <Button asChild size="sm" variant="ghost" className="rounded-full">
-              <Link to="/party" search={{ tab: "events" }} onClick={(event) => {
-                if (locked.current) { event.preventDefault(); return; }
-                ++request.current;
-                walker.cancel();
-                setDancing(false);
-              }}>
+              <Link
+                to="/party"
+                search={{ tab: "events" }}
+                onClick={(event) => {
+                  if (locked.current) {
+                    event.preventDefault();
+                    return;
+                  }
+                  ++request.current;
+                  walker.cancel();
+                  setDancing(false);
+                }}
+              >
                 Club activities
               </Link>
             </Button>

@@ -1488,7 +1488,6 @@
   display: none;
 }
 
-
 /* Inbox and group rows must shrink to the handset's inner width instead of clipping actions. */
 .phone-ui-refresh .phone-app-body .phone-inbox-controls {
   display: flex;
@@ -1553,13 +1552,11 @@
   }
 }
 
-
 .phone-ui-refresh .phone-messenger {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
-
 
 /* Keep inbox actions and group-management controls inside narrow phone widths. */
 .phone-ui-refresh .phone-app-body .phone-inbox-controls {

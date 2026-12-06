@@ -74,7 +74,10 @@ describe("car travel needs an owned car", () => {
 
   it("car purchases are idempotent per request ID", () => {
     const migration = readFileSync(
-      resolve(__dirname, "../../supabase/migrations/20261206151125_buy_dealership_vehicle_idempotent.sql"),
+      resolve(
+        __dirname,
+        "../../supabase/migrations/20261206151125_buy_dealership_vehicle_idempotent.sql",
+      ),
       "utf8",
     );
     expect(migration).toMatch(/buy_dealership_vehicle\(p_model_id text, p_request_id uuid\)/);

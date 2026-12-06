@@ -20,9 +20,9 @@ it("keeps the entry walk successful when the character reaches the interior", as
   const place = vi.fn();
   const walk = vi.fn().mockResolvedValue(true);
 
-  await expect(
-    runHomeEntryWalk({ path, walk, cancel, place, fallback: doorway }),
-  ).resolves.toBe(true);
+  await expect(runHomeEntryWalk({ path, walk, cancel, place, fallback: doorway })).resolves.toBe(
+    true,
+  );
 
   expect(walk).toHaveBeenCalledWith(path);
   expect(cancel).not.toHaveBeenCalled();
@@ -56,9 +56,9 @@ it("restores the doorway position when movement is interrupted before timeout", 
   const place = vi.fn();
   const walk = vi.fn().mockResolvedValue(false);
 
-  await expect(
-    runHomeEntryWalk({ path, walk, cancel, place, fallback: doorway }),
-  ).resolves.toBe(false);
+  await expect(runHomeEntryWalk({ path, walk, cancel, place, fallback: doorway })).resolves.toBe(
+    false,
+  );
 
   expect(place).toHaveBeenCalledWith(doorway);
   expect(cancel).not.toHaveBeenCalled();

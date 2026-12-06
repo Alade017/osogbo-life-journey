@@ -59,6 +59,8 @@ describe("settings page", () => {
     expect(screen.queryByText("Life simulation")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send feedback" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Allow friend visits" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Settings categories" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Settings categories" }),
+    ).not.toBeInTheDocument();
   });
 });

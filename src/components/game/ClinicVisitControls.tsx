@@ -44,7 +44,13 @@ export function ClinicVisitControls({
           New visits are closed. Existing visits may finish; waiting visitors can cancel.
         </p>
       )}
-      <p role="status">{visit ? labels[visit.status] : error ? "Check-in is unavailable. You can still explore." : "Loading clinic visit…"}</p>
+      <p role="status">
+        {visit
+          ? labels[visit.status]
+          : error
+            ? "Check-in is unavailable. You can still explore."
+            : "Loading clinic visit…"}
+      </p>
       <p className="mt-1 text-sm text-muted-foreground">
         Fictional visit flow. No treatment, health change or payment is applied.
       </p>
@@ -65,7 +71,9 @@ export function ClinicVisitControls({
         </button>
       ) : null}
       {!error && visit && !["waiting", "examination"].includes(visit.status) && (
-        <button type="button" disabled={pending} onClick={onRefresh}>Refresh availability</button>
+        <button type="button" disabled={pending} onClick={onRefresh}>
+          Refresh availability
+        </button>
       )}
       {visit && ["discharged", "cancelled"].includes(visit.status) && onNewVisit && (
         <button

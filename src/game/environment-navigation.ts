@@ -1,5 +1,10 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "./grid-walk-path";
+import {
+  findGridWalkPath,
+  nearestWalkPoint,
+  walkPathDistance,
+  type WalkPoint,
+} from "./grid-walk-path";
 
 export const ENVIRONMENT_STAGE = { width: 9, depth: 7 } as const;
 const PLAYER_CLEARANCE = 0.3;
@@ -51,8 +56,7 @@ export function environmentNavigation(fixtures: readonly VenueFixture[]) {
         Math.abs(z - item.z) > item.depth / 2 + PLAYER_CLEARANCE,
     );
 
-  const route = (from: WalkPoint, to: WalkPoint) =>
-    findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
 
   const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk, 2.5);
 

@@ -178,7 +178,6 @@ describe("lookAtBodyTurn", () => {
   });
 });
 
-
 describe("invalid movement inputs", () => {
   it("holds the last valid position when a goal or frame is invalid", () => {
     expect(followStep([1, 0, 2], [NaN, 0, 2], 0.016, 2, 6)).toEqual([1, 0, 2]);

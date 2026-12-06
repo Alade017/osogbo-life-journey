@@ -9,5 +9,7 @@ const migration = readFileSync(
 it("stores new characters dressed and locks footwear and headwear to their defaults", () => {
   expect(migration).toContain("array['skin','hair','hairColor','outfit','bottoms']");
   expect(migration).toContain("jsonb_build_object('shoes',0,'headwear',0,'clothed',true)");
-  expect(migration).not.toContain("array['skin','hair','hairColor','outfit','bottoms','shoes','headwear']");
+  expect(migration).not.toContain(
+    "array['skin','hair','hairColor','outfit','bottoms','shoes','headwear']",
+  );
 });

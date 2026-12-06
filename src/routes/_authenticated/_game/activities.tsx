@@ -27,7 +27,11 @@ function ActivitiesPage() {
             <small>Find the sports ground and complete the football penalty drill.</small>
             <span className="activities-hub-card-action">Explore the map</span>
           </Link>
-          <Link to="/social" search={{ playerId: undefined }} className="activities-hub-discovery-card">
+          <Link
+            to="/social"
+            search={{ playerId: undefined }}
+            className="activities-hub-discovery-card"
+          >
             <span aria-hidden="true">👥</span>
             <strong>Meet neighbours</strong>
             <small>Talk with NPCs, build relationships and see players nearby.</small>

@@ -5,12 +5,33 @@
   .phone-dialog.phone-ui-refresh {
     width: clamp(18rem, 28vw, 25rem) !important;
     max-width: min(92vw, calc(100vw - 2rem)) !important;
-    height: min(85dvh, 52.5rem, calc(100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)) !important;
-    max-height: min(85dvh, calc(100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)) !important;
+    height: min(
+      85dvh,
+      52.5rem,
+      calc(
+        100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) -
+          env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem
+      )
+    ) !important;
+    max-height: min(
+      85dvh,
+      calc(
+        100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) -
+          env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem
+      )
+    ) !important;
     padding: 0 !important;
     border: 4px solid #707985 !important;
     border-radius: 43px !important;
-    background: linear-gradient(115deg, #343b45 0%, #a6adb6 8%, #515a66 18%, #242b34 48%, #929ba5 86%, #303741 100%) !important;
+    background: linear-gradient(
+      115deg,
+      #343b45 0%,
+      #a6adb6 8%,
+      #515a66 18%,
+      #242b34 48%,
+      #929ba5 86%,
+      #303741 100%
+    ) !important;
     box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.5) !important;
   }
 }
@@ -36,7 +57,10 @@
   --phone-frame-height: min(
     85dvh,
     52.5rem,
-    calc(100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)
+    calc(
+      100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom) - 2rem
+    )
   );
   --phone-frame-bottom: calc(var(--game-dock-space) + var(--game-keyboard-inset, 0px) + 8px);
 }
@@ -89,22 +113,24 @@
   --phone-frame-height: min(
     85dvh,
     52.5rem,
-    calc(100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)
+    calc(
+      100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom) - 2rem
+    )
   );
 }
 
 .phone-dialog-shell-solo > .phone-dialog.phone-ui-refresh {
-  inset: auto auto calc(
-    var(--game-keyboard-inset, 0px) +
-    env(safe-area-inset-bottom) +
-    (
-      100dvh -
-      var(--game-keyboard-inset, 0px) -
-      env(safe-area-inset-top) -
-      env(safe-area-inset-bottom) -
-      var(--phone-frame-height)
-    ) / 2
-  ) 50%;
+  inset: auto auto
+    calc(
+      var(--game-keyboard-inset, 0px) + env(safe-area-inset-bottom) +
+        (
+          100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) -
+            env(safe-area-inset-bottom) - var(--phone-frame-height)
+        ) /
+        2
+    )
+    50%;
   transform: translateX(-50%);
 }
 
@@ -204,7 +230,10 @@
     --phone-frame-height: min(
       85dvh,
       45rem,
-      calc(100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)
+      calc(
+        100dvh - var(--game-dock-space) - var(--game-keyboard-inset, 0px) -
+          env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem
+      )
     );
   }
 
@@ -212,13 +241,24 @@
     --phone-frame-height: min(
       85dvh,
       45rem,
-      calc(100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)
+      calc(
+        100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) -
+          env(safe-area-inset-bottom) - 2rem
+      )
     );
   }
 
   .phone-dialog-shell > .phone-dialog.phone-ui-refresh {
-    width: min(88vw, 26rem, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)) !important;
-    max-width: min(88vw, 26rem, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)) !important;
+    width: min(
+      88vw,
+      26rem,
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)
+    ) !important;
+    max-width: min(
+      88vw,
+      26rem,
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)
+    ) !important;
     height: var(--phone-frame-height) !important;
     border-radius: 38px !important;
   }
@@ -277,17 +317,7 @@
   transform: scale(0.96);
 }
 
-
-
-
-
 /* Chat cards */
-
-
-
-
-
-
 
 /* Group chats */
 .phone-ui-refresh .phone-group-panel {
@@ -638,8 +668,16 @@
     inset: auto !important;
     /* The desktop centring offset would push the handset off the left edge. */
     transform: none !important;
-    width: min(88vw, 26rem, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)) !important;
-    max-width: min(88vw, 26rem, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)) !important;
+    width: min(
+      88vw,
+      26rem,
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)
+    ) !important;
+    max-width: min(
+      88vw,
+      26rem,
+      calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1.5rem)
+    ) !important;
     height: var(--phone-frame-height) !important;
     max-height: var(--phone-frame-height) !important;
     margin: 0 !important;
@@ -669,7 +707,8 @@
 @media (max-width: 640px) {
   .phone-dialog-shell.phone-dialog-shell.phone-dialog-shell-solo {
     position: fixed !important;
-    inset: env(safe-area-inset-top) 0 calc(var(--game-keyboard-inset, 0px) + env(safe-area-inset-bottom)) 0 !important;
+    inset: env(safe-area-inset-top) 0
+      calc(var(--game-keyboard-inset, 0px) + env(safe-area-inset-bottom)) 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -696,7 +735,6 @@
   }
 }
 
-
 /* Galaxy S26 Ultra-inspired handset: flat Armor Aluminum rails, narrow glass bezel,
    centered punch-hole camera and a taller flagship screen proportion. */
 .phone-dialog-shell > .phone-dialog.phone-ui-refresh {
@@ -720,14 +758,16 @@
     --phone-frame-height: min(
       85dvh,
       45rem,
-      calc(100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem)
+      calc(
+        100dvh - var(--game-keyboard-inset, 0px) - env(safe-area-inset-top) -
+          env(safe-area-inset-bottom) - 2rem
+      )
     );
   }
   .phone-dialog-shell > .phone-dialog.phone-ui-refresh .phone-screen {
     border-radius: 32px !important;
   }
 }
-
 
 /* Fluid handset/app scale: viewport-relative sizing first, rem-based component rhythm. */
 .phone-ui-refresh,
@@ -802,34 +842,42 @@
   min-width: 0;
 }
 
-.phone-ui-refresh .phone-app-body :is(
-  .phone-card,
-  .phone-local-card,
-  .town-news-card,
-  .market-app-product,
-  .property-exchange-section,
-  .phone-group-card,
-  .phone-group-message,
-  .phone-group-friends
-),
-.phone-dialog .phone-app-body :is(
-  .phone-card,
-  .phone-local-card,
-  .town-news-card,
-  .market-app-product,
-  .property-exchange-section,
-  .phone-group-card,
-  .phone-group-message,
-  .phone-group-friends
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :is(
+    .phone-card,
+    .phone-local-card,
+    .town-news-card,
+    .market-app-product,
+    .property-exchange-section,
+    .phone-group-card,
+    .phone-group-message,
+    .phone-group-friends
+  ),
+.phone-dialog
+  .phone-app-body
+  :is(
+    .phone-card,
+    .phone-local-card,
+    .town-news-card,
+    .market-app-product,
+    .property-exchange-section,
+    .phone-group-card,
+    .phone-group-message,
+    .phone-group-friends
+  ) {
   border: 1px solid var(--phone-line);
   border-radius: var(--phone-radius-card);
   background: var(--phone-card);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--phone-ink) 5%, transparent);
 }
 
-.phone-ui-refresh .phone-app-body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
-.phone-dialog .phone-app-body :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+.phone-ui-refresh
+  .phone-app-body
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.phone-dialog
+  .phone-app-body
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--phone-line);
@@ -849,7 +897,10 @@
 .phone-dialog .phone-app-body button {
   min-height: 36px;
   border-radius: var(--phone-radius-control);
-  transition: transform 140ms ease, filter 140ms ease, background-color 140ms ease;
+  transition:
+    transform 140ms ease,
+    filter 140ms ease,
+    background-color 140ms ease;
 }
 
 .phone-ui-refresh .phone-app-body button:active,
@@ -865,8 +916,8 @@
 
 .phone-ui-refresh .phone-app-body :is([role="dialog"], [data-radix-dialog-content]),
 .phone-dialog .phone-app-body :is([role="dialog"], [data-radix-dialog-content]) {
-  max-width: min( calc(100vw - 32px), 26rem);
-  max-height: min( calc(100dvh - 32px), 42rem);
+  max-width: min(calc(100vw - 32px), 26rem);
+  max-height: min(calc(100dvh - 32px), 42rem);
   overflow: auto;
   border: 1px solid var(--phone-line);
   border-radius: 1.5rem;
@@ -909,15 +960,15 @@
   }
 }
 
-
 /* Radix portals render dialogs and menus beside the phone root, not inside it.
    Scope their visual treatment to the period when the in-game handset is open. */
-body:has(.phone-ui-refresh) :is(
-  [role="dialog"]:not(.phone-dialog):not(.phone-dialog-shell),
-  [role="alertdialog"],
-  [data-radix-dialog-content]:not(.phone-dialog-shell),
-  [data-radix-alert-dialog-content]:not(.phone-dialog-shell)
-) {
+body:has(.phone-ui-refresh)
+  :is(
+    [role="dialog"]:not(.phone-dialog):not(.phone-dialog-shell),
+    [role="alertdialog"],
+    [data-radix-dialog-content]:not(.phone-dialog-shell),
+    [data-radix-alert-dialog-content]:not(.phone-dialog-shell)
+  ) {
   box-sizing: border-box;
   max-width: min(calc(100vw - 28px), 27rem);
   max-height: min(calc(100dvh - 28px), 44rem);
@@ -929,14 +980,15 @@ body:has(.phone-ui-refresh) :is(
   box-shadow: 0 24px 64px color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
-body:has(.phone-ui-refresh) :is(
-  [role="menu"],
-  [role="listbox"],
-  [data-radix-menu-content],
-  [data-radix-select-content],
-  [data-radix-popover-content],
-  [data-radix-dropdown-menu-content]
-) {
+body:has(.phone-ui-refresh)
+  :is(
+    [role="menu"],
+    [role="listbox"],
+    [data-radix-menu-content],
+    [data-radix-select-content],
+    [data-radix-popover-content],
+    [data-radix-dropdown-menu-content]
+  ) {
   max-width: min(calc(100vw - 24px), 24rem);
   max-height: min(60dvh, 28rem);
   overflow: auto;
@@ -947,30 +999,27 @@ body:has(.phone-ui-refresh) :is(
   box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 18%, transparent);
 }
 
-body:has(.phone-ui-refresh) :is(
-  [role="dialog"],
-  [role="alertdialog"],
-  [role="menu"],
-  [role="listbox"]
-) :is(button, input, select, textarea):focus-visible {
+body:has(.phone-ui-refresh)
+  :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])
+  :is(button, input, select, textarea):focus-visible {
   outline: 2px solid var(--ring, var(--primary));
   outline-offset: 2px;
 }
 
 @media (max-width: 380px) {
-  body:has(.phone-ui-refresh) :is(
-    [role="dialog"]:not(.phone-dialog):not(.phone-dialog-shell),
-    [role="alertdialog"]:not(.phone-dialog-shell),
-    [data-radix-dialog-content]:not(.phone-dialog-shell),
-    [data-radix-alert-dialog-content]:not(.phone-dialog-shell)
-  ) {
+  body:has(.phone-ui-refresh)
+    :is(
+      [role="dialog"]:not(.phone-dialog):not(.phone-dialog-shell),
+      [role="alertdialog"]:not(.phone-dialog-shell),
+      [data-radix-dialog-content]:not(.phone-dialog-shell),
+      [data-radix-alert-dialog-content]:not(.phone-dialog-shell)
+    ) {
     width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
     padding-inline: 14px;
     border-radius: 1.25rem;
   }
 }
-
 
 /* App-level One UI pass: apply the same visual hierarchy to every phone app,
    including screens that do not use the Settings-style component classes. */
@@ -984,16 +1033,18 @@ body:has(.phone-ui-refresh) :is(
   scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-app,
-  .phone-sub-app,
-  .phone-party,
-  .support-app,
-  .phone-camera-app,
-  .property-exchange-app,
-  .phone-service-screen,
-  .phone-coming-soon-screen
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-app,
+    .phone-sub-app,
+    .phone-party,
+    .support-app,
+    .phone-camera-app,
+    .property-exchange-app,
+    .phone-service-screen,
+    .phone-coming-soon-screen
+  ) {
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
@@ -1002,36 +1053,41 @@ body:has(.phone-ui-refresh) :is(
   background: var(--brand-porcelain, var(--background));
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-app,
-  .phone-sub-app,
-  .phone-party,
-  .support-app,
-  .phone-camera-app,
-  .property-exchange-app,
-  .phone-service-screen,
-  .phone-coming-soon-screen
-) :where(h1, h2, h3, h4) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-app,
+    .phone-sub-app,
+    .phone-party,
+    .support-app,
+    .phone-camera-app,
+    .property-exchange-app,
+    .phone-service-screen,
+    .phone-coming-soon-screen
+  )
+  :where(h1, h2, h3, h4) {
   color: var(--foreground);
   letter-spacing: -0.025em;
   text-wrap: pretty;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-card,
-  .phone-service-card,
-  .city-services-card,
-  .phone-map-card,
-  .phone-party-hero,
-  .support-panel,
-  .support-feedback-card,
-  .support-faq,
-  .food-card,
-  .phone-record-row,
-  .property-exchange-section,
-  .market-app-stall,
-  .phone-card
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-card,
+    .phone-service-card,
+    .city-services-card,
+    .phone-map-card,
+    .phone-party-hero,
+    .support-panel,
+    .support-feedback-card,
+    .support-faq,
+    .food-card,
+    .phone-record-row,
+    .property-exchange-section,
+    .market-app-stall,
+    .phone-card
+  ) {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: clamp(0.85rem, 3vw, 1.15rem);
@@ -1039,33 +1095,37 @@ body:has(.phone-ui-refresh) :is(
   box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-card,
-  .phone-service-card,
-  .city-services-card,
-  .phone-map-card,
-  .support-panel,
-  .support-feedback-card,
-  .support-faq,
-  .food-card,
-  .phone-record-row,
-  .property-exchange-section,
-  .market-app-stall,
-  .phone-card
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-card,
+    .phone-service-card,
+    .city-services-card,
+    .phone-map-card,
+    .support-panel,
+    .support-feedback-card,
+    .support-faq,
+    .food-card,
+    .phone-record-row,
+    .property-exchange-section,
+    .market-app-stall,
+    .phone-card
+  ) {
   padding: 12px;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-app > header,
-  .phone-sub-header,
-  .support-header,
-  .phone-camera-heading,
-  .property-exchange-hero,
-  .city-services-hero,
-  .food-hero,
-  .calendar-hero
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-app > header,
+    .phone-sub-header,
+    .support-header,
+    .phone-camera-heading,
+    .property-exchange-hero,
+    .city-services-hero,
+    .food-hero,
+    .calendar-hero
+  ) {
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
   border-radius: 1.25rem;
@@ -1073,13 +1133,15 @@ body:has(.phone-ui-refresh) :is(
   box-shadow: 0 3px 12px color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-segmented-tabs,
-  .support-tabs,
-  .phone-map-filters,
-  .city-services-filters,
-  .phone-camera-modes
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-segmented-tabs,
+    .support-tabs,
+    .phone-map-filters,
+    .city-services-filters,
+    .phone-camera-modes
+  ) {
   display: flex;
   min-width: 0;
   gap: 5px;
@@ -1091,13 +1153,16 @@ body:has(.phone-ui-refresh) :is(
   scrollbar-width: none;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-segmented-tabs,
-  .support-tabs,
-  .phone-map-filters,
-  .city-services-filters,
-  .phone-camera-modes
-) > button {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-segmented-tabs,
+    .support-tabs,
+    .phone-map-filters,
+    .city-services-filters,
+    .phone-camera-modes
+  )
+  > button {
   flex: 0 0 auto;
   min-height: 36px;
   padding: 0 12px;
@@ -1109,34 +1174,35 @@ body:has(.phone-ui-refresh) :is(
   font-weight: 700;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-segmented-tabs,
-  .support-tabs,
-  .phone-map-filters,
-  .city-services-filters,
-  .phone-camera-modes
-) > button[aria-selected="true"],
-.phone-ui-refresh .phone-app-body :where(
-  .phone-segmented-tabs,
-  .support-tabs,
-  .phone-map-filters,
-  .city-services-filters,
-  .phone-camera-modes
-) > button[aria-pressed="true"],
-.phone-ui-refresh .phone-app-body :where(
-  .phone-segmented-tabs,
-  .support-tabs
-) > button.is-active {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-segmented-tabs,
+    .support-tabs,
+    .phone-map-filters,
+    .city-services-filters,
+    .phone-camera-modes
+  )
+  > button[aria-selected="true"],
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-segmented-tabs,
+    .support-tabs,
+    .phone-map-filters,
+    .city-services-filters,
+    .phone-camera-modes
+  )
+  > button[aria-pressed="true"],
+.phone-ui-refresh .phone-app-body :where(.phone-segmented-tabs, .support-tabs) > button.is-active {
   color: var(--primary);
   background: var(--card);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .support-field,
-  .phone-service-field,
-  .food-kitchen-field
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.support-field, .phone-service-field, .food-kitchen-field) {
   display: grid;
   min-width: 0;
   gap: 6px;
@@ -1145,11 +1211,9 @@ body:has(.phone-ui-refresh) :is(
   font-weight: 700;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  input:not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -1167,77 +1231,73 @@ body:has(.phone-ui-refresh) :is(
   resize: vertical;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-btn-primary,
-  .phone-service-action,
-  .food-checkout,
-  .food-add-button,
-  .support-submit,
-  .phone-map-open
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-btn-primary,
+    .phone-service-action,
+    .food-checkout,
+    .food-add-button,
+    .support-submit,
+    .phone-map-open
+  ) {
   min-height: var(--phone-control-size);
   padding-inline: var(--phone-space-md);
   border-radius: 999px;
   font-weight: 750;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  button,
-  a,
-  input,
-  select,
-  textarea,
-  [role="tab"],
-  [role="button"]
-):focus-visible {
+.phone-ui-refresh
+  .phone-app-body
+  :where(button, a, input, select, textarea, [role="tab"], [role="button"]):focus-visible {
   outline: 2px solid var(--ring, var(--primary));
   outline-offset: 3px;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-list,
-  .phone-record-list,
-  .support-faq-list,
-  .support-feedback-list,
-  .city-services-list
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-list,
+    .phone-record-list,
+    .support-faq-list,
+    .support-feedback-list,
+    .city-services-list
+  ) {
   min-width: 0;
   gap: 8px;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-card,
-  .city-services-card,
-  .phone-service-card,
-  .property-exchange-section,
-  .support-feedback-card
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-card,
+    .city-services-card,
+    .phone-service-card,
+    .property-exchange-section,
+    .support-feedback-card
+  ) {
   overflow-wrap: anywhere;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-local-card p,
-  .city-services-card p,
-  .phone-service-card p,
-  .property-exchange-section p,
-  .support-panel p
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-local-card p,
+    .city-services-card p,
+    .phone-service-card p,
+    .property-exchange-section p,
+    .support-panel p
+  ) {
   line-height: 1.5;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-preview-wrap,
-  .phone-camera-scene
-) {
+.phone-ui-refresh .phone-app-body :where(.phone-camera-preview-wrap, .phone-camera-scene) {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border) 75%, var(--foreground));
   border-radius: 1.35rem;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-controls,
-  .phone-camera-footer
-) {
+.phone-ui-refresh .phone-app-body :where(.phone-camera-controls, .phone-camera-footer) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1245,61 +1305,50 @@ body:has(.phone-ui-refresh) :is(
   flex-wrap: wrap;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-side-control,
-  .phone-camera-shutter,
-  .phone-camera-gallery-thumb
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.phone-camera-side-control, .phone-camera-shutter, .phone-camera-gallery-thumb) {
   flex: 0 0 auto;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-map-search,
-  .city-services-search,
-  .support-search
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.phone-map-search, .city-services-search, .support-search) {
   min-width: 0;
   width: 100%;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .market-app-hero,
-  .property-exchange-hero,
-  .city-services-hero,
-  .phone-party-hero,
-  .support-header
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .market-app-hero,
+    .property-exchange-hero,
+    .city-services-hero,
+    .phone-party-hero,
+    .support-header
+  ) {
   padding: 14px;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-sub-header,
-  .phone-app-toolbar
-) {
+.phone-ui-refresh .phone-app-body :where(.phone-sub-header, .phone-app-toolbar) {
   flex: 0 0 auto;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-empty-state,
-  .phone-service-state,
-  .city-services-state,
-  .phone-map-state,
-  .support-empty
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-empty-state,
+    .phone-service-state,
+    .city-services-state,
+    .phone-map-state,
+    .support-empty
+  ) {
   overflow-wrap: anywhere;
   border-radius: 1rem;
   line-height: 1.5;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .grid,
-  .flex,
-  ul,
-  ol,
-  form,
-  section,
-  article
-) {
+.phone-ui-refresh .phone-app-body :where(.grid, .flex, ul, ol, form, section, article) {
   min-width: 0;
 }
 
@@ -1308,31 +1357,28 @@ body:has(.phone-ui-refresh) :is(
 }
 
 @media (max-width: 380px) {
-  .phone-ui-refresh .phone-app-body :where(
-    .phone-local-app,
-    .phone-sub-app,
-    .phone-party,
-    .support-app,
-    .phone-camera-app,
-    .property-exchange-app,
-    .phone-service-screen,
-    .phone-coming-soon-screen
-  ) {
+  .phone-ui-refresh
+    .phone-app-body
+    :where(
+      .phone-local-app,
+      .phone-sub-app,
+      .phone-party,
+      .support-app,
+      .phone-camera-app,
+      .property-exchange-app,
+      .phone-service-screen,
+      .phone-coming-soon-screen
+    ) {
     padding: 10px;
   }
 
-  .phone-ui-refresh .phone-app-body :where(
-    .phone-local-list,
-    .city-services-list,
-    .phone-record-list
-  ) {
+  .phone-ui-refresh
+    .phone-app-body
+    :where(.phone-local-list, .city-services-list, .phone-record-list) {
     gap: 7px;
   }
 
-  .phone-ui-refresh .phone-app-body :where(
-    .phone-camera-controls,
-    .phone-camera-footer
-  ) {
+  .phone-ui-refresh .phone-app-body :where(.phone-camera-controls, .phone-camera-footer) {
     justify-content: center;
   }
 }
@@ -1343,7 +1389,6 @@ body:has(.phone-ui-refresh) :is(
     transition-duration: 0.01ms !important;
   }
 }
-
 
 /* Final responsive sizing pass: scale app controls and visual components with the
    handset viewport, while retaining rem-based minimums for touch accessibility. */
@@ -1364,52 +1409,60 @@ body:has(.phone-ui-refresh) :is(
   line-height: 1.45;
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-app,
-  .property-exchange-app,
-  .city-services-app,
-  .market-app,
-  .leaderboard-app,
-  .phone-messenger,
-  .phone-local-app,
-  .phone-sub-app,
-  .support-app
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-camera-app,
+    .property-exchange-app,
+    .city-services-app,
+    .market-app,
+    .leaderboard-app,
+    .phone-messenger,
+    .phone-local-app,
+    .phone-sub-app,
+    .support-app
+  ) {
   gap: var(--phone-row-gap);
   padding: var(--phone-inline-gutter);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-heading-icon,
-  .city-services-icon,
-  .market-app-hero-icon,
-  .property-exchange-mark,
-  .phone-local-icon,
-  .phone-service-icon
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-camera-heading-icon,
+    .city-services-icon,
+    .market-app-hero-icon,
+    .property-exchange-mark,
+    .phone-local-icon,
+    .phone-service-icon
+  ) {
   width: var(--phone-icon-size);
   height: var(--phone-icon-size);
   flex-basis: var(--phone-icon-size);
   border-radius: clamp(0.75rem, 3vw, 1rem);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-heading-icon svg,
-  .city-services-icon svg,
-  .property-exchange-mark svg,
-  .market-app-hero-icon svg
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-camera-heading-icon svg,
+    .city-services-icon svg,
+    .property-exchange-mark svg,
+    .market-app-hero-icon svg
+  ) {
   width: var(--phone-small-icon-size);
   height: var(--phone-small-icon-size);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-heading strong,
-  .city-services-hero strong,
-  .property-exchange-title-row h2,
-  .market-app-hero h2,
-  .leaderboard-app > header strong
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-camera-heading strong,
+    .city-services-hero strong,
+    .property-exchange-title-row h2,
+    .market-app-hero h2,
+    .leaderboard-app > header strong
+  ) {
   font-size: var(--phone-app-title);
   line-height: 1.15;
 }
@@ -1427,57 +1480,58 @@ body:has(.phone-ui-refresh) :is(
   border-radius: clamp(1rem, 4vw, 1.4rem);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-viewfinder-top,
-  .phone-camera-viewfinder-bottom
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.phone-camera-viewfinder-top, .phone-camera-viewfinder-bottom) {
   min-height: clamp(1.8rem, 5.5dvh, 2.2rem);
   padding-inline: var(--phone-card-padding);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .city-services-search input,
-  .market-app-tabs button,
-  .phone-message-switch button
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.city-services-search input, .market-app-tabs button, .phone-message-switch button) {
   min-height: var(--phone-control-size);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .city-services-card,
-  .property-exchange-section,
-  .market-app-stall,
-  .phone-group-card,
-  .leaderboard-ranks > li
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .city-services-card,
+    .property-exchange-section,
+    .market-app-stall,
+    .phone-group-card,
+    .leaderboard-ranks > li
+  ) {
   padding: var(--phone-card-padding);
   border-radius: clamp(0.8rem, 3vw, 1.15rem);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-chat-panel,
-  .phone-message-switch,
-  .market-app-section,
-  .phone-app-body .leaderboard-app
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-chat-panel,
+    .phone-message-switch,
+    .market-app-section,
+    .phone-app-body .leaderboard-app
+  ) {
   padding-inline: var(--phone-inline-gutter);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-controls,
-  .phone-camera-footer,
-  .city-services-filters,
-  .market-app-tabs,
-  .phone-message-switch
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(
+    .phone-camera-controls,
+    .phone-camera-footer,
+    .city-services-filters,
+    .market-app-tabs,
+    .phone-message-switch
+  ) {
   gap: var(--phone-row-gap);
 }
 
-.phone-ui-refresh .phone-app-body :where(
-  .phone-camera-side-control,
-  .phone-camera-shutter,
-  .phone-camera-gallery-thumb
-) {
+.phone-ui-refresh
+  .phone-app-body
+  :where(.phone-camera-side-control, .phone-camera-shutter, .phone-camera-gallery-thumb) {
   min-width: var(--phone-control-size);
   min-height: var(--phone-control-size);
 }
@@ -1508,7 +1562,6 @@ body:has(.phone-ui-refresh) :is(
   }
 }
 
-
 /* Mobile preview corrections: app content owns its scroll, never a clipped inner card. */
 .phone-ui-refresh .phone-app-body {
   min-width: 0;
@@ -1518,7 +1571,9 @@ body:has(.phone-ui-refresh) :is(
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
-.phone-ui-refresh .phone-app-body > :where(.support-app, .property-exchange-app, .city-services-app) {
+.phone-ui-refresh
+  .phone-app-body
+  > :where(.support-app, .property-exchange-app, .city-services-app) {
   min-width: 0;
   width: 100%;
   max-width: 100%;
@@ -1558,7 +1613,10 @@ body:has(.phone-ui-refresh) :is(
   max-width: 100%;
   box-sizing: border-box;
 }
-.phone-ui-refresh .phone-app-body .property-exchange-section :where(input, select, textarea, button) {
+.phone-ui-refresh
+  .phone-app-body
+  .property-exchange-section
+  :where(input, select, textarea, button) {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -1680,7 +1738,6 @@ body:has(.phone-ui-refresh) :is(
     font-size: 0.7rem;
   }
 }
-
 
 /* Support app: prevent the header and segmented navigation from shrinking into
    overlapping slivers when the FAQ list grows inside the scrollable phone body. */

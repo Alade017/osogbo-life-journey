@@ -3,8 +3,26 @@ import { WORLD_PALETTE } from "@/components/3d/world-theme";
 export type ClinicRect = { x: number; z: number; width: number; depth: number };
 export type ClinicRoom = ClinicRect & { id: string; name: string; doorX: number; color: string };
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
-  { id: "exam", name: "Examination", x: 0, z: 0, width: 6, depth: 6, doorX: 3, color: WORLD_PALETTE.tileBath },
-  { id: "staff", name: "Staff room", x: 6, z: 0, width: 6, depth: 6, doorX: 9, color: WORLD_PALETTE.timber },
+  {
+    id: "exam",
+    name: "Examination",
+    x: 0,
+    z: 0,
+    width: 6,
+    depth: 6,
+    doorX: 3,
+    color: WORLD_PALETTE.tileBath,
+  },
+  {
+    id: "staff",
+    name: "Staff room",
+    x: 6,
+    z: 0,
+    width: 6,
+    depth: 6,
+    doorX: 9,
+    color: WORLD_PALETTE.timber,
+  },
   {
     id: "restroom",
     name: "Restroom",

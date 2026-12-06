@@ -104,7 +104,6 @@
   }
 }
 
-
 /* Shared phone-width layout: solo and stake/multiplayer games use the same content frame. */
 .phone-app-body:has(.mg-app) {
   container-type: inline-size;
@@ -198,10 +197,18 @@
   box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.4);
 }
 
-.mg-featured-whot { background: linear-gradient(145deg, #7250a8, #3d286d); }
-.mg-featured-ludo { background: linear-gradient(145deg, #1b668a, #123d62); }
- .mg-featured-draughts { background: linear-gradient(145deg, #a34a32, #652b24); }
-.mg-featured-solitaire { background: linear-gradient(145deg, #1d7554, #10432f); }
+.mg-featured-whot {
+  background: linear-gradient(145deg, #7250a8, #3d286d);
+}
+.mg-featured-ludo {
+  background: linear-gradient(145deg, #1b668a, #123d62);
+}
+.mg-featured-draughts {
+  background: linear-gradient(145deg, #a34a32, #652b24);
+}
+.mg-featured-solitaire {
+  background: linear-gradient(145deg, #1d7554, #10432f);
+}
 
 .mg-featured-art {
   display: grid;
@@ -416,7 +423,6 @@
     justify-content: center;
   }
 }
-
 
 /* Ludo phone layout: keep the complete square board inside the phone viewport. */
 .phone-app-body:has(.mg-app) .mg-ludo {

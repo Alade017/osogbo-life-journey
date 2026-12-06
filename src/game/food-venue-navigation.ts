@@ -1,4 +1,9 @@
-import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
+import {
+  findGridWalkPath,
+  nearestWalkPoint,
+  walkPathDistance,
+  type WalkPoint,
+} from "@/game/grid-walk-path";
 import { FOOD_VENUE_LAYOUTS, type FoodVenueVariant } from "@/game/food-venue-layout";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 
@@ -7,11 +12,12 @@ const PLAYER_RADIUS = 0.32;
 const APPROACH_GAP = 0.62;
 
 function fixtureSolid(fixture: VenueFixture): Solid {
-  const footprint = fixture.kind === "counter"
-    ? { width: 5.8, depth: 1.15 }
-    : fixture.kind === "table"
-      ? { width: 3.2, depth: 2.5 }
-      : { width: 1.2, depth: 0.85 };
+  const footprint =
+    fixture.kind === "counter"
+      ? { width: 5.8, depth: 1.15 }
+      : fixture.kind === "table"
+        ? { width: 3.2, depth: 2.5 }
+        : { width: 1.2, depth: 0.85 };
   return { x: fixture.position[0], z: fixture.position[1], ...footprint };
 }
 
@@ -21,10 +27,16 @@ export function foodVenueNavigation(variant: FoodVenueVariant, fixtures: readonl
   const solids = fixtures.map(fixtureSolid);
   const canWalk = ([x, z]: WalkPoint) => {
     if (![x, z].every(Number.isFinite)) return false;
-    if (Math.abs(x) > width / 2 - PLAYER_RADIUS || z > depth / 2 - PLAYER_RADIUS || z < -depth / 2 + 0.55) return false;
-    return solids.every((solid) =>
-      Math.abs(x - solid.x) >= solid.width / 2 + PLAYER_RADIUS ||
-      Math.abs(z - solid.z) >= solid.depth / 2 + PLAYER_RADIUS
+    if (
+      Math.abs(x) > width / 2 - PLAYER_RADIUS ||
+      z > depth / 2 - PLAYER_RADIUS ||
+      z < -depth / 2 + 0.55
+    )
+      return false;
+    return solids.every(
+      (solid) =>
+        Math.abs(x - solid.x) >= solid.width / 2 + PLAYER_RADIUS ||
+        Math.abs(z - solid.z) >= solid.depth / 2 + PLAYER_RADIUS,
     );
   };
   const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
@@ -49,5 +61,11 @@ export function foodVenueNavigation(variant: FoodVenueVariant, fixtures: readonl
   };
   const spawnPoint: WalkPoint = [0, depth / 2 - 0.8];
   const spawn = nearest(spawnPoint) ?? spawnPoint;
-  return { spawn: [spawn[0], 0.06, spawn[1]] as [number, number, number], canWalk, route, nearest, approach };
+  return {
+    spawn: [spawn[0], 0.06, spawn[1]] as [number, number, number],
+    canWalk,
+    route,
+    nearest,
+    approach,
+  };
 }

@@ -33,11 +33,11 @@
     background: transparent;
   }
 
-  .game-hover-sidebar .game-side-logo>span {
+  .game-hover-sidebar .game-side-logo > span {
     flex-shrink: 0;
   }
 
-  .city-game.navigation-redesign .game-hover-sidebar .game-side-logo>span>span:last-child {
+  .city-game.navigation-redesign .game-hover-sidebar .game-side-logo > span > span:last-child {
     display: grid;
     color: var(--brand-cream);
     opacity: 0;
@@ -87,13 +87,15 @@
     height: 20px;
   }
 
-  .city-game.navigation-redesign .game-hover-sidebar .game-side-link>span {
+  .city-game.navigation-redesign .game-hover-sidebar .game-side-link > span {
     display: inline;
     opacity: 0;
     transition: opacity var(--duration-control) ease;
   }
 
-  .city-game.navigation-redesign .game-hover-sidebar:is(:hover, :focus-within) :is(.game-side-label, .game-side-link > span, .game-side-logo > span > span:last-child) {
+  .city-game.navigation-redesign
+    .game-hover-sidebar:is(:hover, :focus-within)
+    :is(.game-side-label, .game-side-link > span, .game-side-logo > span > span:last-child) {
     opacity: 1;
   }
 
@@ -136,7 +138,9 @@
     transition: opacity var(--duration-control) ease;
   }
 
-  .city-game.navigation-redesign .game-hover-sidebar:is(:hover, :focus-within) .phone-compact-label {
+  .city-game.navigation-redesign
+    .game-hover-sidebar:is(:hover, :focus-within)
+    .phone-compact-label {
     opacity: 1;
   }
 }
@@ -241,16 +245,19 @@
     grid-template-columns: 240px minmax(0, 1fr);
   }
 
-  .city-game.navigation-redesign .game-hover-sidebar :is(.game-side-label,
-    .game-side-link > span,
-    .game-side-logo > span > span:last-child,
-    .phone-compact-label) {
+  .city-game.navigation-redesign
+    .game-hover-sidebar
+    :is(
+      .game-side-label,
+      .game-side-link > span,
+      .game-side-logo > span > span:last-child,
+      .phone-compact-label
+    ) {
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .game-hover-sidebar,
   .game-hover-sidebar *,
   .game-curved-dock * {
@@ -306,14 +313,18 @@
   outline: none;
 }
 
-.city-game.navigation-redesign :is(.game-hover-sidebar, .game-curved-dock) :is(.game-side-link, .mobile-nav-link, .game-side-logo):focus-visible {
+.city-game.navigation-redesign
+  :is(.game-hover-sidebar, .game-curved-dock)
+  :is(.game-side-link, .mobile-nav-link, .game-side-logo):focus-visible {
   background: var(--color-primary-soft);
   color: var(--brand-royal-deep);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.city-game.navigation-redesign :is(.game-hover-sidebar, .game-curved-dock) :is(.game-side-phone, .mobile-nav-phone):focus-visible {
+.city-game.navigation-redesign
+  :is(.game-hover-sidebar, .game-curved-dock)
+  :is(.game-side-phone, .mobile-nav-phone):focus-visible {
   filter: brightness(1.12);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -471,7 +482,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .game-floating-nav *,
   .game-phone-fab-trigger {
     transition: none !important;
@@ -581,7 +591,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .city-game.navigation-redesign .game-floating-nav .mobile-nav-link,
   .city-game.navigation-redesign .game-floating-nav .mobile-nav-link svg {
     transition: none !important;

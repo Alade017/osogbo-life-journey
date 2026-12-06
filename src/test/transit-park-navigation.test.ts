@@ -18,9 +18,17 @@ describe("transit park pedestrian navigation", () => {
 
   it("keeps routes clear of minibuses, fixtures, shelter supports and room edges", () => {
     for (const point of [
-      [-2.3, -2.1], [2.3, -2.1], [-2.7, 0.8], [0, -1.5],
-      [2.7, 0.8], [-4.8, 1.15], [4.8, 1.15], [5.4, 0], [0, 3.9],
-    ] as const) expect(navigation.canWalk(point)).toBe(false);
+      [-2.3, -2.1],
+      [2.3, -2.1],
+      [-2.7, 0.8],
+      [0, -1.5],
+      [2.7, 0.8],
+      [-4.8, 1.15],
+      [4.8, 1.15],
+      [5.4, 0],
+      [0, 3.9],
+    ] as const)
+      expect(navigation.canWalk(point)).toBe(false);
     expect(navigation.route(TRANSIT_PARK_SPAWN, [20, 20])).toBeNull();
   });
 

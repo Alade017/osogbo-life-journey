@@ -98,7 +98,8 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
 
   async function changeArea(kind: "door" | "stairs") {
     if (
-      transition.current || failed ||
+      transition.current ||
+      failed ||
       (kind === "door" && area === "archives") ||
       (kind === "stairs" && area === "courtyard")
     )
@@ -204,8 +205,13 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
         {failed && <p role="alert">The 3D library scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
           {area === "courtyard" && (
-            <Button size="sm" variant="outline" className="rounded-full" disabled={busy || failed}
-              onClick={() => void walkTo(LIBRARY.spawn, "At the entrance")}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(LIBRARY.spawn, "At the entrance")}
+            >
               Return to entrance
             </Button>
           )}

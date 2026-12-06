@@ -67,8 +67,7 @@ function messageOf(error: unknown): string {
     if (typeof message === "string" && message) {
       if (message.includes("already at a table"))
         return "You are already seated at a table. Go back to it, or leave it, before joining another.";
-      if (message.includes("no longer open"))
-        return "That table has closed. Pick another one.";
+      if (message.includes("no longer open")) return "That table has closed. Pick another one.";
       if (message.includes("Not enough")) return "You do not have enough cash for that stake.";
       return message;
     }
@@ -225,7 +224,9 @@ function StakeLobby({
             <span className="mg-rules-hint">Game rules</span>
           </summary>
           <ul>
-            {STAKE_GAME_RULES[game].map((rule) => <li key={rule}>{rule}</li>)}
+            {STAKE_GAME_RULES[game].map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
           </ul>
         </details>
         <div className="mg-stake-fields">
@@ -326,10 +327,7 @@ function StakeLobby({
                   <Button
                     className="mg-stake-join-button"
                     disabled={
-                      isMine ||
-                      !!seatedElsewhere ||
-                      join.isPending ||
-                      !canAfford(table.stake)
+                      isMine || !!seatedElsewhere || join.isPending || !canAfford(table.stake)
                     }
                     onClick={() => join.mutate(table.id)}
                   >
@@ -517,7 +515,9 @@ function StakeTableView({
           <span className="mg-rules-hint">Game rules</span>
         </summary>
         <ul>
-          {STAKE_GAME_RULES.tictactoe.map((rule) => <li key={rule}>{rule}</li>)}
+          {STAKE_GAME_RULES.tictactoe.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
         </ul>
       </details>
       <div className="mg-ttt" role="grid" aria-label="Tic-Tac-Toe table board">

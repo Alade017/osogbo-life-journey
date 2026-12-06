@@ -200,11 +200,16 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
             {inside ? "Return to forecourt" : "Enter mini-mart"}
           </Button>
           {!inside && (
-          <Button size="sm" variant="outline" className="rounded-full" disabled={crossing || failed}
-            onClick={() => void walkTo(FUEL_AND_GO.spawn, "At the entrance")}>
-            Return to entrance
-          </Button>
-        )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={crossing || failed}
+              onClick={() => void walkTo(FUEL_AND_GO.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {inside && (
             <Button
               size="sm"
@@ -250,13 +255,16 @@ export function FuelAndGoVenue({ locationName }: { locationName: string }) {
         </nav>
         <span role="status">{status}</span>
       </div>
-      <Dialog open={catalogOpen} onOpenChange={(open) => {
-        if (!open) {
-          ++request.current;
-          walker.cancel();
-        }
-        setCatalogOpen(open);
-      }}>
+      <Dialog
+        open={catalogOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            ++request.current;
+            walker.cancel();
+          }
+          setCatalogOpen(open);
+        }}
+      >
         <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Fuel &amp; Go Mini-mart</DialogTitle>

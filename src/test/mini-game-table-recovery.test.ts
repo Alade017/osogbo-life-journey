@@ -97,7 +97,10 @@ describe("Stake table recovery", () => {
       ok: true,
       result: null,
     });
-    const created = await asUser(ownerUserId, "select public.mini_game_create_table(250) as result");
+    const created = await asUser(
+      ownerUserId,
+      "select public.mini_game_create_table(250) as result",
+    );
     expect(created.ok).toBe(true);
     const mine = await asUser(ownerUserId, "select public.mini_game_my_table() as result");
     expect(mine).toMatchObject({
@@ -107,9 +110,13 @@ describe("Stake table recovery", () => {
   });
 
   it("refunds an abandoned open table instead of blocking a new one", async () => {
-    expect((await asUser(ownerUserId, "select public.mini_game_create_table(250) as result")).ok).toBe(true);
+    expect(
+      (await asUser(ownerUserId, "select public.mini_game_create_table(250) as result")).ok,
+    ).toBe(true);
     expect(await balanceOf(ownerCharacterId)).toBe(9750);
-    await db.exec("update public.mini_game_seats set last_active_at = now() - interval '11 minutes'");
+    await db.exec(
+      "update public.mini_game_seats set last_active_at = now() - interval '11 minutes'",
+    );
     const next = await asUser(ownerUserId, "select public.mini_game_create_table(100) as result");
     expect(next.ok).toBe(true);
     expect(await balanceOf(ownerCharacterId)).toBe(9900);
@@ -120,17 +127,29 @@ describe("Stake table recovery", () => {
   });
 
   it("still blocks a player whose table is active", async () => {
-    expect((await asUser(ownerUserId, "select public.mini_game_create_table(250) as result")).ok).toBe(true);
+    expect(
+      (await asUser(ownerUserId, "select public.mini_game_create_table(250) as result")).ok,
+    ).toBe(true);
     const second = await asUser(ownerUserId, "select public.mini_game_create_table(100) as result");
     expect(second).toEqual({ ok: false, message: expect.stringContaining("already at a table") });
   });
 
   it("settles a playing table that everyone has left as a draw with both stakes refunded", async () => {
-    expect((await asUser(ownerUserId, "select public.mini_game_create_table(500) as result")).ok).toBe(true);
-    const tableId = (await db.query<{ id: string }>("select id from public.mini_game_tables")).rows[0]!.id;
-    expect((await asUser(friendUserId, "select public.mini_game_join_table($1) as result", [tableId])).ok).toBe(true);
-    await db.exec("update public.mini_game_seats set last_active_at = now() - interval '11 minutes'");
-    expect((await asUser(ownerUserId, "select public.mini_game_my_table() as result")).ok).toBe(true);
+    expect(
+      (await asUser(ownerUserId, "select public.mini_game_create_table(500) as result")).ok,
+    ).toBe(true);
+    const tableId = (await db.query<{ id: string }>("select id from public.mini_game_tables"))
+      .rows[0]!.id;
+    expect(
+      (await asUser(friendUserId, "select public.mini_game_join_table($1) as result", [tableId]))
+        .ok,
+    ).toBe(true);
+    await db.exec(
+      "update public.mini_game_seats set last_active_at = now() - interval '11 minutes'",
+    );
+    expect((await asUser(ownerUserId, "select public.mini_game_my_table() as result")).ok).toBe(
+      true,
+    );
     const { rows } = await db.query<{ status: string; result: string }>(
       "select status, result from public.mini_game_tables where id=$1",
       [tableId],

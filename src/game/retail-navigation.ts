@@ -1,5 +1,10 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, nearestWalkPoint, walkPathDistance, type WalkPoint } from "./grid-walk-path";
+import {
+  findGridWalkPath,
+  nearestWalkPoint,
+  walkPathDistance,
+  type WalkPoint,
+} from "./grid-walk-path";
 
 const HALF_WIDTH = 8;
 const HALF_DEPTH = 7;
@@ -45,8 +50,7 @@ export function retailNavigation(fixtures: readonly VenueFixture[]) {
         Math.abs(z - item.z) > item.depth / 2 + PLAYER_CLEARANCE,
     );
 
-  const route = (from: WalkPoint, to: WalkPoint) =>
-    findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
 
   const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk);
 

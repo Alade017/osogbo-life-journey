@@ -83,15 +83,22 @@ describe("ludo board geometry", () => {
 
   it("keeps home lanes out of the centre square, so the dice have room there", () => {
     const inCentre = ([row, col]: readonly [number, number]) =>
-      row >= CENTRE.low && row < CENTRE.low + CENTRE.size && col >= CENTRE.low && col < CENTRE.low + CENTRE.size;
+      row >= CENTRE.low &&
+      row < CENTRE.low + CENTRE.size &&
+      col >= CENTRE.low &&
+      col < CENTRE.low + CENTRE.size;
     COLOURS.forEach((_, arm) => {
       expect(homeLane(arm).some(inCentre)).toBe(false);
     });
   });
 
   it("puts finished pawns on a rail just outside their own colour's edge", () => {
-    const outside = { RED: (p: { x: number }) => p.x < 0, GREEN: (p: { y: number }) => p.y < 0,
-      YELLOW: (p: { x: number }) => p.x > BOARD_SIZE, BLUE: (p: { y: number }) => p.y > BOARD_SIZE };
+    const outside = {
+      RED: (p: { x: number }) => p.x < 0,
+      GREEN: (p: { y: number }) => p.y < 0,
+      YELLOW: (p: { x: number }) => p.x > BOARD_SIZE,
+      BLUE: (p: { y: number }) => p.y > BOARD_SIZE,
+    };
     COLOURS.forEach((colour) => {
       for (let token = 0; token < 4; token += 1) {
         const point = tokenPoint(colour, FINISH_STEP, token);
@@ -101,10 +108,12 @@ describe("ludo board geometry", () => {
     expect(tokenPoint("RED", FINISH_STEP, 0).x).toBeCloseTo(-1);
     expect(tokenPoint("RED", FINISH_STEP, 0).y).toBeCloseTo(6.15);
     // Four tokens get four separate slots on the rail.
-    const slots = new Set([0, 1, 2, 3].map((token) => {
-      const p = tokenPoint("GREEN", FINISH_STEP, token);
-      return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
-    }));
+    const slots = new Set(
+      [0, 1, 2, 3].map((token) => {
+        const p = tokenPoint("GREEN", FINISH_STEP, token);
+        return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
+      }),
+    );
     expect(slots.size).toBe(4);
   });
 

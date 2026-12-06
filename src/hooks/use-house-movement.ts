@@ -112,8 +112,12 @@ function useMovement(
   const walk = useCallback(
     (path: RoomPoint[], temporary = false) => {
       cancel(false);
-      if (!Number.isFinite(metresPerSecond) || metresPerSecond <= 0 ||
-          path.some((point) => !point.every(Number.isFinite))) return Promise.resolve(false);
+      if (
+        !Number.isFinite(metresPerSecond) ||
+        metresPerSecond <= 0 ||
+        path.some((point) => !point.every(Number.isFinite))
+      )
+        return Promise.resolve(false);
       if (path.length === 0) return Promise.resolve(true);
       const ticket = generation.current;
       const key = houseKey.current;
@@ -127,7 +131,10 @@ function useMovement(
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const tick = (now: number) => {
           if (ticket !== generation.current) return;
-          if (!Number.isFinite(now)) { cancel(false); return; }
+          if (!Number.isFinite(now)) {
+            cancel(false);
+            return;
+          }
           // A frame requested by an input event can carry a timestamp older than that event.
           const frameTime = Math.max(last, now);
           let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
@@ -144,7 +151,8 @@ function useMovement(
               return;
             }
             if (Math.hypot(dx, dz) > 0.001) {
-              const nextFacing = Math.abs(dx) > Math.abs(dz)
+              const nextFacing =
+                Math.abs(dx) > Math.abs(dz)
                   ? dx > 0
                     ? "east"
                     : "west"
@@ -177,8 +185,7 @@ function useMovement(
           if (segment === path.length) {
             setWalking(false);
             resolve.current = null;
-            if (persist && !temporary)
-              savePosition(key, resting.current, floorRef.current);
+            if (persist && !temporary) savePosition(key, resting.current, floorRef.current);
             done(true);
           } else frame.current = requestAnimationFrame(tick);
         };
