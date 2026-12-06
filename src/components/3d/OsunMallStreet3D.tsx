@@ -10,7 +10,7 @@ import { createWalker, stepWalker, type MallWalker } from "@/game/mall-movement"
 import {
   STREET_DOOR_FRONT,
   STREET_PEDESTRIANS,
-  STREET_RIDER_SPOT,
+  STREET_DRIVER_SPOT,
   findStreetPath,
 } from "@/game/osun-mall-street-layout";
 import { WorldCharacter } from "./WorldCharacter";
@@ -32,7 +32,7 @@ function isClick(event: ThreeEvent<MouseEvent>) {
   return event.delta <= 5;
 }
 
-/** The okada rider's look: an orange vest over dark trousers. */
+/** The InRide driver's look: an orange vest over dark trousers. */
 const RIDER_APPEARANCE: Appearance = {
   clothed: true,
   skin: 2,
@@ -47,10 +47,10 @@ const RIDER_APPEARANCE: Appearance = {
 const BIKE_OFFSET: WalkPoint = [2.6, -0.5];
 
 /**
- * The okada: the rider and the bike together. The rider walks to `target` when a ride is found,
+ * The InRide driver and the vehicle together. The driver walks to `target` when a driver is on the way,
  * and walks back to the stand when `target` clears. Clicking either opens the ride panel.
  */
-function OkadaRider({ onRider, target }: { onRider: () => void; target: WalkPoint | null }) {
+function InRideDriver({ onRider, target }: { onRider: () => void; target: WalkPoint | null }) {
   const group = useRef<Group>(null);
   const [pose, setPose] = useState({ moving: false, facing: "south" });
   const poseRef = useRef(pose);
@@ -71,7 +71,7 @@ function OkadaRider({ onRider, target }: { onRider: () => void; target: WalkPoin
     }
   };
   const rider = useRef<{ pos: WalkPoint; walker: MallWalker | null }>({
-    pos: [STREET_RIDER_SPOT[0], STREET_RIDER_SPOT[1]],
+    pos: [STREET_DRIVER_SPOT[0], STREET_DRIVER_SPOT[1]],
     walker: null,
   });
   const goal = useRef<string | null>(null);
@@ -79,7 +79,7 @@ function OkadaRider({ onRider, target }: { onRider: () => void; target: WalkPoin
     const key = target ? `${target[0]},${target[1]}` : "stand";
     if (goal.current === key) return;
     goal.current = key;
-    const to = target ?? STREET_RIDER_SPOT;
+    const to = target ?? STREET_DRIVER_SPOT;
     const path = findStreetPath(rider.current.pos, to);
     if (path) rider.current.walker = createWalker(rider.current.pos, path);
   }, [target]);
@@ -118,7 +118,7 @@ function OkadaRider({ onRider, target }: { onRider: () => void; target: WalkPoin
         ))}
       </group>
       <WorldCharacter
-        name="Okada rider"
+        name="InRide driver"
         gender="male"
         appearance={RIDER_APPEARANCE}
         facing={pose.facing}
@@ -188,7 +188,7 @@ function StreetPlayer({
   );
 }
 
-/** The street: road and pavement, the mall's front with its door, the okada and some pedestrians. */
+/** The street: road and pavement, the mall's front with its door, the InRide driver and some pedestrians. */
 export function OsunMallStreet3D({
   sim,
   playerAppearance,
@@ -237,7 +237,7 @@ export function OsunMallStreet3D({
       </mesh>
 
       <MallStreetArchitecture onEnterMall={onEnterMall} />
-      <OkadaRider onRider={onRider} target={riderTarget} />
+      <InRideDriver onRider={onRider} target={riderTarget} />
 
       {STREET_PEDESTRIANS.map((spot, index) => {
         const look = shopperLook(index + 40);
@@ -255,7 +255,12 @@ export function OsunMallStreet3D({
         );
       })}
 
-      <StreetPlayer sim={sim} appearance={playerAppearance} gender={playerGender} equipment={playerEquipment} />
+      <StreetPlayer
+        sim={sim}
+        appearance={playerAppearance}
+        gender={playerGender}
+        equipment={playerEquipment}
+      />
     </>
   );
 }

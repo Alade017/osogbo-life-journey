@@ -3,23 +3,42 @@ import {
   STREET_DOOR_FRONT,
   STREET_OBSTACLES,
   STREET_PEDESTRIANS,
-  STREET_RIDER_SPOT,
+  STREET_DRIVER_SPOT,
   canWalkOnStreet,
   findStreetPath,
-  nextRiderTarget,
+  nextDriverTarget,
 } from "@/game/osun-mall-street-layout";
 import {
-  OKADA_DESTINATIONS,
-  OKADA_HOME,
-  OKADA_RIDE_SECONDS,
-  OKADA_SEARCH_SECONDS,
-  rideProgress,
-} from "@/game/okada-destinations";
+  INRIDE_RIDE_SECONDS,
+  INRIDE_SEARCH_SECONDS,
+  inRideProgress,
+  isActiveInRideStatus,
+  minimumInRideOffer,
+  type InRideTrip,
+} from "@/game/inride";
+
+function trip(overrides: Partial<InRideTrip>): InRideTrip {
+  return {
+    id: "trip",
+    status: "searching",
+    pickupName: "Osun Mall",
+    destinationName: "Town market",
+    suggestedMinor: 1000,
+    offerMinor: 1000,
+    counterMinor: null,
+    agreedMinor: null,
+    createdAt: "2026-10-23T10:00:00Z",
+    agreedAt: null,
+    arrivedAt: null,
+    ridingAt: null,
+    ...overrides,
+  };
+}
 
 describe("street outside the Osun Mall", () => {
   it("lets visitors stand in front of the door, and at the rider's stand", () => {
     expect(canWalkOnStreet(STREET_DOOR_FRONT)).toBe(true);
-    expect(canWalkOnStreet(STREET_RIDER_SPOT)).toBe(true);
+    expect(canWalkOnStreet(STREET_DRIVER_SPOT)).toBe(true);
   });
 
   it("keeps everyone off the kiosks, the stand and the shelter", () => {
@@ -35,59 +54,60 @@ describe("street outside the Osun Mall", () => {
   });
 
   it("finds a route from the door to the rider's stand around the obstacles", () => {
-    const path = findStreetPath(STREET_DOOR_FRONT, STREET_RIDER_SPOT);
+    const path = findStreetPath(STREET_DOOR_FRONT, STREET_DRIVER_SPOT);
     expect(path).not.toBeNull();
-    expect(path?.at(-1)).toEqual(STREET_RIDER_SPOT);
+    expect(path?.at(-1)).toEqual(STREET_DRIVER_SPOT);
     for (const point of path ?? []) expect(canWalkOnStreet(point)).toBe(true);
   });
 });
 
-describe("okada rides", () => {
-  it("offers home and real places as destinations", () => {
-    expect(OKADA_DESTINATIONS[0]).toBe(OKADA_HOME);
-    expect(new Set(OKADA_DESTINATIONS).size).toBe(OKADA_DESTINATIONS.length);
+describe("InRide", () => {
+  it("accepts offers from 70% of the suggested fare", () => {
+    expect(minimumInRideOffer(1000)).toBe(700);
+    expect(minimumInRideOffer(999)).toBe(700);
   });
 
-  it("lets a searching ride be cancelled only during the first 20 seconds", () => {
-    const created = 1_000_000;
-    expect(rideProgress("requested", created, created + 5_000).canCancel).toBe(true);
-    expect(
-      rideProgress("requested", created, created + OKADA_SEARCH_SECONDS * 1000).canCancel,
-    ).toBe(false);
+  it("treats only trips still in progress as active", () => {
+    expect(isActiveInRideStatus("searching")).toBe(true);
+    expect(isActiveInRideStatus("driver_arrived")).toBe(true);
+    expect(isActiveInRideStatus("completed")).toBe(false);
+    expect(isActiveInRideStatus("cancelled")).toBe(false);
   });
 
-  it("shows the rider on the way, then arrival, and never offers cancel after the rider is found", () => {
-    expect(rideProgress("assigned", 0, 60_000)).toEqual({
-      label: "Your rider is on the way.",
-      canCancel: false,
-    });
-    expect(rideProgress("completed", 0, 999_999).label).toBe("You have arrived.");
-    expect(OKADA_RIDE_SECONDS).toBe(180);
+  it("moves the car from the rider's place to the destination and stops at arrival", () => {
+    const at = Date.parse("2026-10-23T10:00:00Z");
+    const approaching = trip({ status: "driver_en_route", agreedAt: "2026-10-23T10:00:00Z" });
+    expect(inRideProgress(approaching, at)).toBe(0);
+    expect(inRideProgress(approaching, at + 30_000)).toBeCloseTo(0.3);
+    const riding = trip({ status: "riding", ridingAt: "2026-10-23T10:00:00Z" });
+    expect(inRideProgress(riding, at + INRIDE_RIDE_SECONDS * 1000)).toBe(1);
+    expect(inRideProgress(trip({ status: "completed" }), at)).toBe(1);
+    expect(INRIDE_SEARCH_SECONDS).toBe(10);
   });
 });
 
-describe("nextRiderTarget", () => {
+describe("nextDriverTarget", () => {
   it("does nothing when no ride is assigned", () => {
-    expect(nextRiderTarget(null, [1, 1], false)).toBeNull();
+    expect(nextDriverTarget(null, [1, 1], false)).toBeNull();
   });
 
   it("keeps the old target while the visitor is still walking", () => {
-    expect(nextRiderTarget([0, 0], [3, 3], true)).toEqual([0, 0]);
+    expect(nextDriverTarget([0, 0], [3, 3], true)).toEqual([0, 0]);
   });
 
   it("moves the target to the visitor once they stop", () => {
-    expect(nextRiderTarget([0, 0], [3, 3], false)).toEqual([3, 3]);
+    expect(nextDriverTarget([0, 0], [3, 3], false)).toEqual([3, 3]);
   });
 
   it("ignores small moves so the rider does not restart its walk", () => {
-    expect(nextRiderTarget([0, 0], [0.1, 0.1], false)).toEqual([0, 0]);
+    expect(nextDriverTarget([0, 0], [0.1, 0.1], false)).toEqual([0, 0]);
   });
 });
 
-it("keeps the entrance and rider accessible around the new frontage railings", () => {
+it("keeps the entrance and driver accessible around the new frontage railings", () => {
   const from: [number, number] = [0, -3.4];
   expect(findStreetPath(from, [0, 1])).not.toBeNull();
-  expect(findStreetPath(from, STREET_RIDER_SPOT)).not.toBeNull();
+  expect(findStreetPath(from, STREET_DRIVER_SPOT)).not.toBeNull();
   expect(canWalkOnStreet([-4, -3.1])).toBe(false);
   expect(canWalkOnStreet([4, -3.1])).toBe(false);
 });

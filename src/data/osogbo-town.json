@@ -2279,11 +2279,11 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "okada-stand",
-      "label": "Okada Stand",
+      "id": "inride-stand",
+      "label": "InRide Stand",
       "category": "transport",
       "districtId": "isale-aro",
-      "locationSlug": "okada-stand",
+      "locationSlug": "inride-stand",
       "x": 660,
       "y": 806,
       "verify": false,

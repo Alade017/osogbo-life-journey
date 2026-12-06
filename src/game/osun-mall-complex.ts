@@ -25,7 +25,7 @@ export const MALL_COMPLEX = {
 
 export const mallStops = [
   { id: "entrance", level: 0, label: "Mall entrance", point: [0, 10] },
-  { id: "pickup", level: 0, label: "Okada pickup", point: [0, 17.5] },
+  { id: "pickup", level: 0, label: "InRide pickup", point: [0, 17.5] },
   { id: "directory", level: 1, label: "Information desk", point: [0, 7] },
   { id: "supermarket", level: 1, label: "Supermarket", point: [-13, -0.5] },
   { id: "electronics", level: 1, label: "Electronics", point: [13, 1.5] },

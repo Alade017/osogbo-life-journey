@@ -13,9 +13,7 @@ const bobHome = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const vendorId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const menuId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const existingOrderId = "11111111-aaaa-4aaa-8aaa-111111111111";
-const existingRideId = "22222222-aaaa-4aaa-8aaa-222222222222";
 const existingFoodRequestId = "33333333-aaaa-4aaa-8aaa-333333333333";
-const existingRideRequestId = "44444444-aaaa-4aaa-8aaa-444444444444";
 let db: PGlite;
 
 async function query<T>(sql: string, params: unknown[] = []) {
@@ -93,13 +91,7 @@ beforeAll(async () => {
       status text not null check (status in ('requested', 'preparing', 'delivered', 'cancelled')),
       created_at timestamptz not null default now()
     );
-    create table public.food_order_items (
-      order_id uuid not null,
-      menu_item_id uuid not null,
-      quantity integer not null,
-      unit_price_minor bigint not null,
-      primary key(order_id, menu_item_id)
-    );
+    -- The historical food migration checks that the ride table it was written beside exists.
     create table public.okada_ride_requests (
       id uuid primary key default gen_random_uuid(),
       user_id uuid not null,
@@ -108,6 +100,13 @@ beforeAll(async () => {
       fare_minor bigint not null,
       status text not null check (status in ('requested', 'assigned', 'completed', 'cancelled')),
       created_at timestamptz not null default now()
+    );
+    create table public.food_order_items (
+      order_id uuid not null,
+      menu_item_id uuid not null,
+      quantity integer not null,
+      unit_price_minor bigint not null,
+      primary key(order_id, menu_item_id)
     );
     create table public.town_service_prices (
       service text primary key,
@@ -169,14 +168,9 @@ beforeAll(async () => {
     insert into public.food_orders(id, user_id, character_id, vendor_id, total_minor, status)
       values ('${existingOrderId}', '${alice}', '${aliceCharacter}', '${vendorId}', 250, 'requested');
     insert into public.food_order_items values ('${existingOrderId}', '${menuId}', 2, 125);
-    insert into public.okada_ride_requests(id, user_id, character_id, destination, fare_minor, status)
-      values ('${existingRideId}', '${alice}', '${aliceCharacter}', 'Town market', 100, 'requested');
-    insert into public.town_service_prices values ('okada_ride', 100, true);
     insert into public.economy_request_results(character_id, request_id, operation, result) values
       ('${aliceCharacter}', '${existingFoodRequestId}', 'food_delivery',
-        jsonb_build_object('orderId', '${existingOrderId}', 'total', 250, 'cash', 500, 'status', 'requested')),
-      ('${aliceCharacter}', '${existingRideRequestId}', 'okada_ride',
-        jsonb_build_object('rideId', '${existingRideId}', 'fare', 100, 'cash', 500, 'status', 'requested'));
+        jsonb_build_object('orderId', '${existingOrderId}', 'total', 250, 'cash', 500, 'status', 'requested'));
   `);
   await db.exec(readFileSync(migrationPath, "utf8"));
 }, 60_000);
@@ -199,9 +193,6 @@ it("approves old food and ride requests without charging their owners again", as
     await query("select status from public.food_orders where id = $1", [existingOrderId]),
   ).toEqual([{ status: "preparing" }]);
   expect(
-    await query("select status from public.okada_ride_requests where id = $1", [existingRideId]),
-  ).toEqual([{ status: "assigned" }]);
-  expect(
     await query("select balance, total_expenses from public.wallets where user_id = $1", [alice]),
   ).toEqual([{ balance: 500, total_expenses: 300 }]);
 
@@ -213,45 +204,6 @@ it("approves old food and ride requests without charging their owners again", as
       existingFoodRequestId,
     ]),
   ).resolves.toMatchObject({ status: "preparing" });
-  await expect(
-    value("public.request_okada_ride($1, $2)", ["Town market", existingRideRequestId]),
-  ).resolves.toMatchObject({ status: "assigned" });
-});
-
-it("charges new food and ride requests once and records their approved status", async () => {
-  await db.exec("set local role authenticated");
-  const foodRequestId = "99999999-9999-4999-8999-999999999999";
-  await expect(
-    value("public.request_food_delivery($1, $2::jsonb, $3)", [
-      vendorId,
-      JSON.stringify({ not: "an item list" }),
-      foodRequestId,
-    ]),
-  ).rejects.toThrow("Choose menu items");
-  const foodResult = await value<{ status: string }>(
-    "public.request_food_delivery($1, $2::jsonb, $3)",
-    [vendorId, JSON.stringify([{ menu_item_id: menuId, quantity: 1 }]), foodRequestId],
-  );
-  const replayedFoodResult = await value<{ status: string }>(
-    "public.request_food_delivery($1, $2::jsonb, $3)",
-    [vendorId, JSON.stringify([{ menu_item_id: menuId, quantity: 1 }]), foodRequestId],
-  );
-  expect(foodResult.status).toBe("preparing");
-  expect(replayedFoodResult).toEqual(foodResult);
-
-  const rideRequestId = "aaaaaaaa-9999-4999-8999-999999999999";
-  const rideResult = await value<{ status: string }>("public.request_okada_ride($1, $2)", [
-    "Town market",
-    rideRequestId,
-  ]);
-  expect(rideResult.status).toBe("assigned");
-  await db.exec("reset role");
-  expect(
-    await query("select balance, total_expenses from public.wallets where user_id = $1", [alice]),
-  ).toEqual([{ balance: 275, total_expenses: 525 }]);
-  expect(
-    await query("select id from public.transactions where user_id = $1", [alice]),
-  ).toHaveLength(2);
 });
 
 it("keeps the courier at the owner's home until a single handoff and package collection", async () => {

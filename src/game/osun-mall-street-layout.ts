@@ -13,16 +13,16 @@ export const STREET_DOOR: WalkPoint = [0, -4.4];
 /** Where a visitor stands after coming out of the door. */
 export const STREET_DOOR_FRONT: WalkPoint = [0, -3.4];
 
-/** Where the okada rider waits, beside the stand. */
-export const STREET_RIDER_SPOT: WalkPoint = [-5.6, 4.4];
+/** Where the InRide driver waits, beside the stand. */
+export const STREET_DRIVER_SPOT: WalkPoint = [-5.6, 4.4];
 
 export type StreetRect = { id: string; minX: number; maxX: number; minZ: number; maxZ: number };
 
-/** Kiosks, the okada stand and the shelter. Nobody can walk through them. */
+/** Kiosks, the InRide stand and the shelter. Nobody can walk through them. */
 export const STREET_OBSTACLES: readonly StreetRect[] = [
   { id: "front-rail-left", minX: -8.4, maxX: -1.8, minZ: -3.15, maxZ: -3.05 },
   { id: "front-rail-right", minX: 1.8, maxX: 8.4, minZ: -3.15, maxZ: -3.05 },
-  { id: "okada-stand", minX: -6.8, maxX: -4.4, minZ: 2.4, maxZ: 3.6 },
+  { id: "inride-stand", minX: -6.8, maxX: -4.4, minZ: 2.4, maxZ: 3.6 },
   { id: "kiosk", minX: 3.6, maxX: 5.4, minZ: 1.2, maxZ: 2.2 },
   { id: "shelter", minX: -2.8, maxX: -1.2, minZ: 4.6, maxZ: 5.2 },
 ];
@@ -68,7 +68,7 @@ export function findStreetPath(from: WalkPoint, to: WalkPoint): WalkPoint[] | nu
  * Where an assigned rider should go. The rider follows the visitor, but only once the visitor has
  * stopped; small moves keep the previous target so the rider does not restart its walk each time.
  */
-export function nextRiderTarget(
+export function nextDriverTarget(
   previous: WalkPoint | null,
   visitor: WalkPoint,
   visitorMoving: boolean,

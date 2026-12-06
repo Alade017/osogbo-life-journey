@@ -8,7 +8,7 @@ import { loadGameUpdates, sortGameUpdates } from "@/lib/game-updates";
 import "./phone/phone-leaderboard.css";
 
 export type CommunityPhoneApp =
-  "Calendar" | "Food Delivery" | "Okada Rides" | "Contribution" | "Leaderboard" | "Town News";
+  "Calendar" | "Food Delivery" | "InRide" | "Contribution" | "Leaderboard" | "Town News";
 
 type TownRank = { rank: number; name: string; score: number };
 type TownPost = { id: string; category: string; title: string; body: string; created_at: string };
