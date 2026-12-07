@@ -1,5 +1,5 @@
-import { Canvas, type CanvasProps, type Camera } from "@react-three/fiber";
-import { ACESFilmicToneMapping } from "three";
+import { Canvas, useThree, type CanvasProps, type Camera } from "@react-three/fiber";
+import { ACESFilmicToneMapping, OrthographicCamera } from "three";
 import { createPortal } from "react-dom";
 import {
   Component,
@@ -33,6 +33,31 @@ class SceneBoundary extends Component<
   override render() {
     return this.state.failed ? null : this.props.children;
   }
+}
+
+/**
+ * react-three-fiber only sizes a camera when the canvas size changes. The persistent
+ * canvas swaps in a new camera per scene, so fit whichever camera is active to the
+ * current size. Without this, a reused canvas renders with the camera's placeholder
+ * aspect or frustum, which shows the scene small or mis-framed after navigation.
+ */
+function FitActiveCamera() {
+  const camera = useThree((state) => state.camera);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  useLayoutEffect(() => {
+    if (!width || !height) return;
+    if (camera instanceof OrthographicCamera) {
+      camera.left = width / -2;
+      camera.right = width / 2;
+      camera.top = height / 2;
+      camera.bottom = height / -2;
+    } else if ("aspect" in camera) {
+      camera.aspect = width / height;
+    }
+    camera.updateProjectionMatrix();
+  }, [camera, width, height]);
+  return null;
 }
 
 export default function PersistentWorldRenderer({ registry }: { registry: WorldSceneRegistry }) {
@@ -110,6 +135,7 @@ export default function PersistentWorldRenderer({ registry }: { registry: WorldS
         style={{ width: "100%", height: "100%" }}
         frameloop={active && !active.error ? (props.frameloop ?? "demand") : "never"}
       >
+        <FitActiveCamera />
         {active && !active.error && (
           <SceneBoundary key={resetKey} resetKey={resetKey} onError={onError}>
             {children}
