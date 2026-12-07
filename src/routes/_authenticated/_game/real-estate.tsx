@@ -226,7 +226,6 @@ export function RealEstatePage({ focusedPropertyId }: { focusedPropertyId?: stri
         <nav className="property-listings-nav" aria-label="Housing navigation">
           <HomeLink>My home</HomeLink>
           <Link to="/properties">My properties</Link>
-          <Link to="/map">Back to map</Link>
         </nav>
       </header>
 
