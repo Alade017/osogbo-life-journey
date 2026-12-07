@@ -111,6 +111,7 @@ import {
   type HouseRealtimeClient,
 } from "@/lib/house-state-sync";
 import { pageMeta } from "@/lib/seo";
+import { isElectricHomeItem, useDistrictPower } from "@/hooks/use-district-power";
 import "@/components/game/housing/house-screen.css";
 import "@/components/game/housing/house-light-switch.css";
 import "@/components/game/housing/house-floor-label.css";
@@ -381,6 +382,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const gameTime = useGameTime();
+  const districtPower = useDistrictPower();
+  const powerCutMessage = (itemId: string) =>
+    districtPower.outage && isElectricHomeItem(itemId)
+      ? `Power is out in ${districtPower.districtName ?? "your district"}. Electric appliances are off until ${districtPower.endsAt}.`
+      : null;
   const { data: character, isLoading: characterLoading } = useQuery(q.character());
   const equipmentQuery = useQuery({ ...q.equipment(), enabled: !!character });
   const { data: wallet } = useQuery(q.wallet());
@@ -1452,6 +1458,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setActivityError("Enter your home before using its accessories.");
       return false;
     }
+    const cut = powerCutMessage(placement.item_id);
+    if (cut) {
+      setActivityError(cut);
+      return false;
+    }
     if (gameTime.simulation.currentAction) {
       setActivityError("Finish or cancel your current activity first.");
       return false;
@@ -2192,9 +2203,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                     ? "Enter your home to use this accessory."
                     : !gameTime.ready
                       ? "Connecting your character…"
-                      : gameTime.busy
-                        ? "Finish your current activity first."
-                        : null
+                      : (powerCutMessage(selectedPlacement.item_id) ??
+                        (gameTime.busy ? "Finish your current activity first." : null))
             }
             pending={!!usingPlacementId || actionMutation.isPending}
             error={activityError || apiError}

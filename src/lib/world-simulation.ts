@@ -5,7 +5,6 @@ export const WORLD_CONFIG = {
   sunsetHour: 18,
   eventSeed: 1107,
   rainMoodPenalty: 2,
-  powerOutage: { enabled: true, everyDays: 6, startHour: 19, durationHours: 1 },
 } as const;
 
 export type Weather = "sunny" | "cloudy" | "rainy" | "heavy-rain";
@@ -70,12 +69,39 @@ export function adjustedTripMinutes(baseMinutes: number, mode: string, time: Gam
   );
 }
 
-export function isPowerOutageAt(time: GameTime) {
-  const { enabled, everyDays, startHour, durationHours } = WORLD_CONFIG.powerOutage;
-  return (
-    enabled &&
-    time.day % everyDays === 0 &&
-    time.hour >= startHour &&
-    time.hour < startHour + durationHours
-  );
+/**
+ * Power cuts rotate through the ten districts every day, one 30-minute cut at a time from
+ * 17:00 to 22:00. The slot is `(sortOrder - 1) * 7 + day * 3` modulo 10; 7 is coprime with 10,
+ * so each day every district gets a different slot. The database uses the same formula.
+ */
+export const POWER_OUTAGE = {
+  firstStartMinute: 17 * 60,
+  slotMinutes: 30,
+  slots: 10,
+  stride: 7,
+  dayDrift: 3,
+  /** Electric home items that stop working during a district's cut. */
+  electricItems: ["stove", "two-burner-cooker", "computer", "study-computer", "television"],
+} as const;
+
+export function districtOutageWindow(sortOrder: number, day: number) {
+  const { firstStartMinute, slotMinutes, slots, stride, dayDrift } = POWER_OUTAGE;
+  const slot = ((((sortOrder - 1) * stride + day * dayDrift) % slots) + slots) % slots;
+  const start = firstStartMinute + slot * slotMinutes;
+  return { start, end: start + slotMinutes };
+}
+
+export function districtPowerOutageAt(sortOrder: number, time: GameTime) {
+  const minute = time.hour * 60 + time.minute;
+  const { start, end } = districtOutageWindow(sortOrder, time.day);
+  return minute >= start && minute < end;
+}
+
+/** "6:30 PM" for a minute of the day, in Lagos time. */
+export function clockLabel(minuteOfDay: number) {
+  const hour24 = Math.floor(minuteOfDay / 60) % 24;
+  const minute = minuteOfDay % 60;
+  const period = hour24 < 12 ? "AM" : "PM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
 }

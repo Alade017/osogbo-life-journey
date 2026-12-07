@@ -3,7 +3,8 @@ import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { formatGameTime } from "@/lib/game-time";
-import { dayPhaseAt, isPowerOutageAt, weatherForDay } from "@/lib/world-simulation";
+import { dayPhaseAt, weatherForDay } from "@/lib/world-simulation";
+import { useDistrictPower } from "@/hooks/use-district-power";
 import { useGameAudioEvents } from "@/hooks/use-game-audio-events";
 import { useGameScreenAlerts } from "@/hooks/use-game-screen-alerts";
 
@@ -14,7 +15,8 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
   const time = world.data ?? INITIAL_GAME_TIME;
   const phase = dayPhaseAt(time);
   const weather = weatherForDay(time.day);
-  const outage = isPowerOutageAt(time);
+  const power = useDistrictPower();
+  const outage = power.outage;
 
   const conditions = (
     <>
@@ -60,7 +62,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       {immersive ? <div className="home-world-conditions">{conditions}</div> : conditions}
       {outage && (
         <span className="world-condition world-outage">
-          <Zap size={15} /> Home power outage · until 8 PM
+          <Zap size={15} /> {power.districtName} power out · until {power.endsAt}
         </span>
       )}
     </div>
