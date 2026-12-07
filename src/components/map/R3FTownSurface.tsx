@@ -235,11 +235,6 @@ export function R3FTownSurface(props: Props) {
             Names
           </button>
         </div>
-        <div className="town-atlas-frame" aria-hidden="true" />
-        <div className="town-atlas-compass" role="img" aria-label="North is up">
-          <span aria-hidden="true">N</span>
-          <span className="town-atlas-compass-rose" aria-hidden="true" />
-        </div>
         <Canvas
           orthographic
 
