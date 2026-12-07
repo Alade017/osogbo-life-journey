@@ -173,13 +173,12 @@ export function createBlueprintInterior(
   const height = 2.5;
   const wall = (source: HouseWallSegment, color: string = finish.plaster) => {
     const segment = source;
-    box(
-      walls,
-      segment.size,
-      segment.position,
-      houseTypeId === "single-room" && segment.id === "rear-left" ? finish.sage : color,
-      segment.id,
-    );
+    const wallColor =
+      houseTypeId === "single-room" && segment.id === "rear-left" ? finish.sage : color;
+    const main = box(walls, segment.size, segment.position, wallColor, segment.id);
+    // Own material, so this wall can fade on its own without touching meshes that share its colour.
+    main.material = new MeshStandardMaterial({ color: wallColor, roughness: 0.88 });
+    main.userData["occluder"] = true;
     const [x, y, z] = segment.position;
     const [w, h, d] = segment.size;
     box(walls, [w + 0.025, 0.045, d + 0.025], [x, y + h / 2, z], finish.trim);

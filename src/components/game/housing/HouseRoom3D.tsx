@@ -61,6 +61,7 @@ import { disposeStudioInterior } from "./studio-interior";
 import { BlueprintInterior, StudioRug } from "./StudioInterior";
 import { STUDIO_FINISH, isBlueprintHomeType } from "./house-blueprints";
 import { HOME_EDIT_POLAR_ANGLE, HOME_INTERIOR_POLAR_ANGLE } from "@/game/camera-presets";
+import { OcclusionFade } from "./OcclusionFade";
 
 type WaitingCourier = { delivery: FoodDelivery; index: number };
 
@@ -286,7 +287,12 @@ function OsogboRoomPrototype({
           wallsClosed ?? houseWallsDefaultClosed(houseTypeId),
         ).map((segment) => (
           <group key={segment.id}>
-            <mesh castShadow receiveShadow position={segment.position}>
+            <mesh
+              castShadow
+              receiveShadow
+              position={segment.position}
+              userData={{ occluder: true }}
+            >
               <boxGeometry args={segment.size} />
               <WorldMaterial tone="partition" />
             </mesh>
@@ -353,7 +359,12 @@ function OsogboRoomPrototype({
         )}
         {housePartitionSegmentsForFloor(houseTypeId, width, depth, activeFloor).map((segment) => (
           <group key={segment.id}>
-            <mesh castShadow receiveShadow position={segment.position}>
+            <mesh
+              castShadow
+              receiveShadow
+              position={segment.position}
+              userData={{ occluder: true }}
+            >
               <boxGeometry args={segment.size} />
               <WorldMaterial tone="partition" />
             </mesh>
@@ -2066,6 +2077,12 @@ export function HouseRoom3D({
   const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["single-room"]!;
   // Follow the same world position as the avatar, including its height on stairs.
   const followedActor = showCharacter && !editMode ? actorPosition : undefined;
+  // The camera looks at the avatar's waist when followed, and the wall fade keys off the same point.
+  const cameraFocus: [number, number, number] = followedActor
+    ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
+    : editMode
+      ? [0, 0.25, 0]
+      : [0, WORLD_SCALE.door * 0.58, depth * 0.06];
   const followWidth = Math.min(width, ROOM_SIZE["single-room"]![0]);
   const followDepth = Math.min(depth, ROOM_SIZE["single-room"]![1]);
   const bySlot = useMemo(() => new Map(placements.map((item) => [item.slot, item])), [placements]);
@@ -2470,6 +2487,7 @@ export function HouseRoom3D({
                   suppressClick={suppressClick}
                 />
               ))}
+            <OcclusionFade target={cameraFocus} />
             <WorldCamera
               width={followedActor ? followWidth : width}
               depth={followedActor ? followDepth : depth}
@@ -2478,13 +2496,7 @@ export function HouseRoom3D({
               orbitArc={Math.PI}
               verticalOrbit={!editMode}
               polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
-              target={
-                followedActor
-                  ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
-                  : editMode
-                    ? [0, 0.25, 0]
-                    : [0, WORLD_SCALE.door * 0.58, depth * 0.06]
-              }
+              target={cameraFocus}
               distanceScale={0.94}
               minZoom={0.82}
               maxZoom={1.18}
