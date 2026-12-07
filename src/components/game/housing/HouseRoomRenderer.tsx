@@ -92,6 +92,7 @@ export function HouseRoomRenderer({
       fallback={
         <WorldLoadingIndicator
           presentation="screen"
+          visual="house"
           title="Loading the house"
           detail="Preparing the room…"
         />

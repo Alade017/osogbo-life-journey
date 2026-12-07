@@ -3,17 +3,51 @@ import { createPortal } from "react-dom";
 import { LoadingSpinner } from "./LoadingSpinner";
 import "./world-loading.css";
 
+/** Full-page loaders: a bouncing ball by default, or a house being built for home loads. */
+export type LoadingVisual = "ball" | "house";
+
+function ScreenVisual({ visual }: { visual: LoadingVisual }) {
+  if (visual === "house") {
+    return (
+      <svg
+        className="world-loading-house"
+        viewBox="0 0 120 100"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <line className="world-loading-house-ground" x1="8" y1="92" x2="112" y2="92" />
+        <path
+          className="world-loading-house-walls"
+          pathLength={1}
+          d="M30 92 V50 M90 92 V50 M30 50 L60 24 L90 50"
+        />
+        <path className="world-loading-house-chimney" pathLength={1} d="M76 34 V18 H84 V40" />
+        <rect className="world-loading-house-door" x="52" y="66" width="16" height="26" rx="1" />
+        <circle className="world-loading-house-knob" cx="64" cy="80" r="1.4" />
+      </svg>
+    );
+  }
+  return (
+    <span className="world-loading-bounce" aria-hidden="true">
+      <span className="world-loading-ball" />
+      <span className="world-loading-ball-shadow" />
+    </span>
+  );
+}
+
 export function WorldLoadingIndicator({
   title,
   detail,
   progress,
   presentation = "inline",
+  visual = "ball",
   action,
 }: {
   title: string;
   detail?: string;
   progress?: number;
   presentation?: "inline" | "screen";
+  visual?: LoadingVisual;
   action?: ReactNode;
 }) {
   // Layout effect: the full-page screen mounts before the browser paints, so the
@@ -33,6 +67,7 @@ export function WorldLoadingIndicator({
       aria-live="polite"
     >
       {!isScreen && <LoadingSpinner className="world-loading-spinner" />}
+      {isScreen && <ScreenVisual visual={visual} />}
       <strong>{title}</strong>
       {showBar && (
         <div
