@@ -325,3 +325,60 @@
     margin-right: auto;
   }
 }
+
+/* Compact status pills: small on phones, scaling with the viewport on larger screens. */
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-status {
+  padding-block: clamp(5px, 1vw, 9px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+  min-height: clamp(36px, 4.5vw, 46px);
+  padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.2vw, 12px);
+  gap: clamp(6px, 0.9vw, 9px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy strong {
+  font-size: clamp(0.74rem, 1.6vw, 0.9rem);
+  line-height: 1.15;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy small {
+  font-size: clamp(0.62rem, 1.3vw, 0.74rem);
+  line-height: 1.15;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+  min-height: clamp(36px, 4.5vw, 46px);
+  max-width: clamp(112px, 18vw, 180px);
+  padding-inline: clamp(8px, 1.1vw, 12px);
+  font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-balance svg {
+  width: clamp(16px, 2vw, 20px);
+  height: clamp(16px, 2vw, 20px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+  width: clamp(36px, 4.2vw, 44px);
+  min-height: clamp(36px, 4.2vw, 44px);
+}
+
+@media (max-width: 640px) {
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+    min-height: 34px;
+    max-width: 118px;
+    border-radius: 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+    min-height: 34px;
+    border-radius: 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+    width: 34px;
+    min-height: 34px;
+    border-radius: 11px;
+  }
+}

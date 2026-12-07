@@ -15,6 +15,8 @@ import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
 import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
+import { CityEventPopup } from "@/components/game/CityEventPopup";
+import { PowerOutagePopup } from "@/components/game/PowerOutagePopup";
 import { Smartphone } from "lucide-react";
 import { useGameViewport } from "@/hooks/use-game-viewport";
 import { GameMobileNav } from "@/components/game/GameMobileNav";
@@ -349,6 +351,8 @@ function GameLayout() {
             <GameCameraShortcut />
             {character && <HomeDistrictPopup />}
             <DailyFinanceRecap />
+            <CityEventPopup />
+            <PowerOutagePopup />
 
             <div className={phoneOpen ? "gbb is-open" : "gbb"}>
               <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />
