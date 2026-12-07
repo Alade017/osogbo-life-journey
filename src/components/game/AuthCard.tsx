@@ -1,8 +1,7 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, Eye, EyeOff, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, ShieldCheck, Sparkles, Gamepad2, Users, Map } from "lucide-react";
 import { toast } from "sonner";
-import cityPhoto from "@/assets/osogbo-city.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,26 +145,19 @@ export function AuthCard({
         </Link>
       </header>
       <main className="auth-layout">
-        <aside className="auth-city-panel" aria-label="Life in Osogbo">
-          <img src={cityPhoto} alt="" aria-hidden="true" className="auth-city-photo" />
-          <div className="auth-city-shade" />
-          <p className="auth-city-location">
-            <MapPin size={15} aria-hidden="true" /> OSOGBO, NIGERIA
-          </p>
+        <aside className="auth-city-panel auth-game-panel" aria-label="OSUN LIFE game features">
+          <div className="auth-game-orbit" aria-hidden="true"><span>OS</span></div>
+          <p className="auth-city-location"><Sparkles size={15} aria-hidden="true" /> YOUR WORLD IS WAITING</p>
           <div className="auth-city-content">
-            <p className="auth-city-kicker">A life of your own</p>
-            <h1>
-              Your city.
-              <br /> Your next chapter.
-            </h1>
-            <p>
-              Find your place, build your career, and make the city your own. Your story starts
-              here.
-            </p>
-            <div className="auth-city-caption">
-              <span>Live. Build. Prosper.</span>
-              <ArrowUpRight size={24} aria-hidden="true" />
+            <p className="auth-city-kicker">A Nigerian life simulation</p>
+            <h1>More than a game.<br />A life you create.</h1>
+            <p>Build your character, find your path, meet other players and make a home in a living Osogbo-inspired world.</p>
+            <div className="auth-game-features">
+              <span><Gamepad2 size={17} /> Play your story</span>
+              <span><Users size={17} /> Meet the community</span>
+              <span><Map size={17} /> Explore Osogbo</span>
             </div>
+            <div className="auth-city-caption"><span>CREATE · EXPLORE · THRIVE</span></div>
           </div>
         </aside>
         <section className="auth-form-panel" aria-label="Player account">
