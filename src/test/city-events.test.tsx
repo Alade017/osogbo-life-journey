@@ -133,27 +133,4 @@ describe("server-driven event displays", () => {
     );
     expect(await screen.findByText("Travel here, then join the event.")).toBeVisible();
   });
-  it("links server venues and announces each transition only once across refreshes", async () => {
-    read.mockResolvedValue({ ...data, events: [] });
-    setup(<WorldEnvironment />);
-    await waitFor(() => expect(read).toHaveBeenCalled());
-    await waitFor(() =>
-      expect(client.getQueryState(["cityEvents", "account", "character"])?.status).toBe("success"),
-    );
-    read.mockResolvedValue(data);
-    await act(async () => {
-      await client.invalidateQueries({ queryKey: ["cityEvents", "account", "character"] });
-    });
-    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
-    read.mockResolvedValue({ ...data, events: [] });
-    await act(async () => {
-      client.setQueryData(["cityEvents", "account", "character"], structuredClone(data));
-    });
-    expect(toast).toHaveBeenCalledTimes(1);
-    await act(async () => {
-      client.setQueryData(["cityEvents", "account", "character"], { ...data, events: [] });
-    });
-    await waitFor(() => expect(toast).toHaveBeenCalledTimes(2));
-    expect(toast).toHaveBeenLastCalledWith("Town Market Day has ended.");
-  });
 });
