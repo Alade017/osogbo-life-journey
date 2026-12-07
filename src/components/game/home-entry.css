@@ -713,3 +713,109 @@
 @media(max-width:900px){.entry{padding:14px 18px 28px}.entry-top{margin-bottom:10px}.entry-main{min-height:0;grid-template-columns:minmax(0,1fr);gap:22px}.entry-hero-copy{max-width:700px;padding-block:12px}.entry-title{font-size:clamp(2.8rem,10vw,5rem)}.entry-hero-visual{min-height:320px}.entry-scene-frame{height:clamp(320px,72vw,500px);border-radius:24px}}
 @media(max-width:520px){.entry-auth{gap:10px}.entry-pill{min-height:42px;padding-inline:15px}.entry-title{font-size:clamp(2.55rem,11.5vw,3.7rem)}.entry-description{margin-top:14px;font-size:.94rem}.entry-hero-actions{gap:14px;margin-top:20px}.entry-cta{width:100%;min-height:54px}.entry-trust-row{gap:12px;margin-top:18px;font-size:.72rem}.entry-scene-frame{height:340px}.entry-eyebrow{font-size:.62rem}}
 @media(prefers-reduced-motion:reduce){.entry *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Immersive OSUN LIFE entry: inspired by the full-screen game-world presentation. */
+.entry{
+  position:relative;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:0;
+  min-height:100svh;
+  height:100svh;
+  overflow:hidden;
+  padding:clamp(14px,2.5vh,28px) clamp(14px,3vw,42px) max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#c9e6f5 0%,#dcecf0 46%,#e8eddb 100%);
+}
+.entry-brand-stage{
+  position:relative;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  width:100%;
+  min-height:100px;
+  text-align:center;
+  pointer-events:none;
+}
+.entry-brand-stage .entry-brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  pointer-events:auto;
+  text-decoration:none;
+}
+.entry-brand-stage .entry-brand .osun-life-logo,
+.entry-brand-stage .entry-brand img{width:clamp(42px,5vw,58px);height:auto}
+.entry-brand-name{font-size:clamp(1.3rem,3vw,2rem);font-weight:950;letter-spacing:.14em;color:#14213d}
+.entry-tagline{margin:0;color:#52647a;font-size:clamp(.88rem,1.7vw,1.12rem);font-weight:550;letter-spacing:.01em}
+.entry-world-hero{position:relative;isolation:isolate;min-height:0;width:min(100%,1500px);height:100%;margin:0 auto;overflow:hidden;border-radius:clamp(0px,1.4vw,22px)}
+.entry-world-backdrop,.entry-world-backdrop .entry-world,.entry-world-backdrop .entry-world-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.entry-world-backdrop .entry-world-stage{pointer-events:none}
+.entry-world-backdrop .entry-world-stage canvas{display:block;width:100%!important;height:100%!important}
+.entry-world-backdrop .entry-world-loading,.entry-world-backdrop .entry-world-unavailable{min-height:100%}
+.entry-world-vignette{position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,29,48,.02) 35%,rgba(13,29,48,.1) 58%,rgba(13,29,48,.48) 100%)}
+.entry-world-location{position:absolute;z-index:4;top:clamp(12px,2vw,24px);left:clamp(12px,2vw,24px);display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #ffffff8a;border-radius:999px;background:#ffffffdf;color:#1c2c45;font-size:.78rem;font-weight:800;box-shadow:0 8px 26px #13233b20;backdrop-filter:blur(14px)}
+.entry-world-location svg{width:16px;height:16px;color:#1754ae}
+.entry-player-panel{position:absolute;z-index:5;left:50%;bottom:clamp(16px,4vh,48px);transform:translateX(-50%);width:min(620px,calc(100% - 28px));padding:clamp(16px,2.6vw,28px);border:1px solid #ffffffd9;border-radius:clamp(22px,3vw,34px);background:rgba(255,255,255,.94);box-shadow:0 24px 70px rgba(17,33,57,.25);backdrop-filter:blur(24px)}
+.entry-player-identity{display:flex;align-items:center;gap:14px;min-height:74px;padding:10px 14px;border-radius:20px;background:#f1f3f8}
+.entry-player-avatar{display:grid;flex:0 0 54px;width:54px;height:54px;place-items:center;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#f1d38a,#d9e6f5);color:#173b72;font-size:1.35rem;font-weight:900;box-shadow:0 3px 12px #13233b20}
+.entry-player-details{display:grid;min-width:0;gap:4px}
+.entry-player-details strong{overflow:hidden;color:#17223b;font-size:1.02rem;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.entry-player-details>span{overflow:hidden;color:#69758a;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+.entry-player-wallet{display:flex;align-items:center;gap:6px;margin-left:auto;color:#174d91;font-size:.8rem;font-weight:850;white-space:nowrap}
+.entry-player-wallet svg{width:17px;height:17px}
+.entry-continue-button{display:flex;width:100%;min-height:62px;margin-top:17px;gap:12px;border:0;border-radius:18px;background:#16834f;color:white;font-size:1.05rem;font-weight:850;box-shadow:0 7px 0 #0d6039,0 15px 28px #0d603933}
+.entry-continue-button:hover{background:#117346}
+.entry-panel-footnote{margin:17px 0 0;color:#718094;font-size:.76rem;text-align:center}
+.entry-panel-welcome{text-align:center}
+.entry-panel-kicker{color:#16804e;font-size:.67rem;font-weight:900;letter-spacing:.16em}
+.entry-panel-welcome h1{max-width:470px;margin:9px auto 0;color:#17223b;font-size:clamp(1.45rem,4vw,2rem);font-weight:900;letter-spacing:-.045em;line-height:1.08}
+.entry-panel-welcome p{max-width:460px;margin:9px auto 0;color:#657187;font-size:.88rem;line-height:1.55}
+.entry-panel-login{display:block;margin-top:18px;color:#174fa8;font-size:.85rem;font-weight:800;text-align:center;text-decoration:none}
+.entry-footer{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:18px;min-height:48px;width:100%;color:#56647a;font-size:.75rem;font-weight:750}
+.entry-footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(9px,2vw,22px)}
+.entry-footer-links>span,.entry-footer-link{display:inline-flex;align-items:center;gap:6px}
+.entry-footer-links svg,.entry-footer-link svg{width:15px;height:15px;color:#16804e}
+.entry-footer-link{color:#56647a;text-decoration:none}
+.entry-footer-divider{width:1px;height:14px;background:#8290a055}
+.entry-signout-link{position:absolute;right:0;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#52647a;font:inherit;font-size:.74rem;cursor:pointer}
+.entry-signout-link svg{width:14px;height:14px}
+@media(min-width:1000px){
+ .entry{padding-inline:clamp(28px,5vw,80px)}
+ .entry-brand-stage{min-height:118px}
+ .entry-world-hero{border-radius:24px}
+ .entry-player-panel{bottom:34px}
+}
+@media(max-width:760px){
+ .entry{padding: max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr) auto}
+ .entry-brand-stage{min-height:112px;padding:8px 12px}
+ .entry-brand-stage .entry-brand .osun-life-logo,.entry-brand-stage .entry-brand img{width:38px}
+ .entry-brand-name{font-size:1.35rem}
+ .entry-tagline{font-size:.88rem}
+ .entry-world-hero{width:100%;border-radius:0}
+ .entry-player-panel{bottom:clamp(16px,4vh,36px);width:calc(100% - 30px);padding:14px;border-radius:26px}
+ .entry-player-identity{min-height:68px;gap:11px;padding:9px 11px;border-radius:18px}
+ .entry-player-avatar{flex-basis:48px;width:48px;height:48px}
+ .entry-player-details strong{font-size:.94rem}
+ .entry-player-details>span{font-size:.7rem}
+ .entry-player-wallet{font-size:.72rem}
+ .entry-continue-button{min-height:58px;margin-top:14px;border-radius:999px;font-size:1rem}
+ .entry-panel-footnote{margin-top:14px;font-size:.7rem}
+ .entry-panel-welcome h1{font-size:1.45rem}
+ .entry-panel-welcome p{font-size:.8rem}
+ .entry-footer{min-height:46px;padding:0 10px;font-size:.66rem}
+ .entry-footer-links{gap:8px 11px}
+ .entry-footer-divider{height:11px}
+ .entry-signout-link{right:10px;bottom:100%;padding:5px 0}
+}
+@media(max-width:380px){
+ .entry-brand-stage{min-height:96px}
+ .entry-player-panel{padding:11px}
+ .entry-player-wallet{max-width:86px;overflow:hidden;text-overflow:ellipsis}
+ .entry-footer{font-size:.61rem}
+ .entry-footer-links{gap:7px}
+}
