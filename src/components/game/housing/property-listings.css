@@ -547,3 +547,55 @@
 .property-listings-grid.real-estate-grid {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.property-listings-districts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.property-listings-districts legend {
+  padding: 0;
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.property-listings-districts p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+
+.property-listings-district-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.property-listings-district-options button {
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--ring);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.property-listings-district-options button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.property-listings-district-options button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
