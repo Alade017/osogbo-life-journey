@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ChevronRight, House, LoaderCircle, Sparkles, X } fr
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { getRecommendedHouses, HOUSING, type HousingPlayer } from "@/game/housing/eligibility";
+import { fetchHomeDistrictState, HOME_DISTRICT_QUERY_KEY } from "@/lib/home-districts";
 
 type HouseOption = {
   id: string;
@@ -134,6 +135,15 @@ export function HousingChooser({
     queryFn: () => api("/api/housing/eligible"),
     staleTime: 0,
   });
+  const districtQuery = useQuery({
+    queryKey: [HOME_DISTRICT_QUERY_KEY],
+    enabled: open,
+    queryFn: fetchHomeDistrictState,
+    staleTime: 60_000,
+  });
+  const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
+  // The district the new home goes in: the one picked here, else the player's chosen district.
+  const district = pickedDistrict ?? districtQuery.data?.chosenSlug ?? null;
   const [questionIndex, setQuestionIndex] = useState(QUESTIONS.length);
   const [answers, setAnswers] = useState<Answers>({});
   const [confirming, setConfirming] = useState<HouseOption | null>(null);
@@ -180,10 +190,14 @@ export function HousingChooser({
     try {
       const key = requestKeys.current.get(house.id) ?? crypto.randomUUID();
       requestKeys.current.set(house.id, key);
+      if (!district) {
+        setError("Choose the district you want to live in first.");
+        return;
+      }
       await api("/api/housing/rent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": key },
-        body: JSON.stringify({ house_type_id: house.id }),
+        body: JSON.stringify({ house_type_id: house.id, district_slug: district }),
       });
       requestKeys.current.delete(house.id);
       await Promise.all([
@@ -413,6 +427,33 @@ export function HousingChooser({
                 <Sparkles size={16} aria-hidden="true" /> Help me choose
               </Button>
             </div>
+            <fieldset className="mb-4 grid gap-2">
+              <legend className="mb-2 text-sm font-semibold">Where do you want to live?</legend>
+              {districtQuery.data?.districts.length ? (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {districtQuery.data.districts.map((item) => {
+                    const active = district === item.slug;
+                    return (
+                      <button
+                        key={item.slug}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={busy}
+                        className={
+                          "min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-semibold " +
+                          (active ? "border-primary bg-primary/10" : "border-border bg-background")
+                        }
+                        onClick={() => setPickedDistrict(item.slug)}
+                      >
+                        {item.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Loading districts…</p>
+              )}
+            </fieldset>
             {eligibleQuery.isLoading ? (
               <div className="flex justify-center py-10">
                 <LoaderCircle className="animate-spin" aria-label="Loading homes" />
@@ -477,7 +518,7 @@ export function HousingChooser({
                       {house.eligible ? (
                         <Button
                           className="mt-4 min-h-11 w-full"
-                          disabled={busy}
+                          disabled={busy || !district}
                           onClick={() => setConfirming(house)}
                         >
                           Rent this

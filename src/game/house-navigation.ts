@@ -102,7 +102,7 @@ export function packagePoint(
   index: number,
   width: number,
   depth: number,
-  houseTypeId = "shared-room",
+  houseTypeId = "single-room",
   inside = true,
 ): RoomPoint {
   return [
