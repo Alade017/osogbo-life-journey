@@ -359,3 +359,12 @@
     min-height: 44px;
   }
 }
+
+/* Flat, edge-to-edge atlas: the map is a live 3D scene, not a framed poster. */
+.town-atlas-frame,.town-atlas-compass{display:none!important}
+.town-atlas-surface{overflow:hidden;background:#dce7d8}
+.town-atlas-surface canvas{display:block;outline:0}
+.town-camera-tools{gap:8px}
+.town-camera-tools button{border:1px solid #ffffffa8;background:#fffffff0;color:#172b45;box-shadow:0 6px 20px #172b4520;backdrop-filter:blur(12px);font-weight:700}
+.town-camera-tools button:hover:not(:disabled){background:#174fa8;color:white}
+.town-camera-tools button:disabled{opacity:.48}
