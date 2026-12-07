@@ -8,6 +8,8 @@ const statusByCode: Record<string, number> = {
   GIG_UNAVAILABLE: 409,
   OWN_GIG: 409,
   OFFER_OUT_OF_RANGE: 400,
+  INSUFFICIENT_FUNDS: 402,
+  NO_WALLET: 404,
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -18,6 +20,8 @@ function response(body: unknown, status = 200) {
 
 function errorCode(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
+  // The database raises this lowercase message when a player has no wallet.
+  if (message.includes("Wallet not found")) return "NO_WALLET";
   const code = message.match(/\b[A-Z][A-Z0-9_]{2,}\b/)?.[0] ?? "INTERNAL_ERROR";
   return code in statusByCode ? code : "INTERNAL_ERROR";
 }
