@@ -20,14 +20,35 @@
 
 .property-listings-hero {
   display: grid;
-  gap: 0.45rem;
-  padding: 1.1rem;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(180deg, var(--card), var(--card));
+  box-shadow:
+    var(--elevation-card),
+    inset 0 1px 0 color-mix(in srgb, var(--background) 60%, transparent);
+}
+
+.property-listings-hero .map-sheet-eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
 }
 
 .property-listings-hero h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 5vw, 2.3rem);
-  line-height: 1.1;
+  font-size: clamp(1.7rem, 5.2vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .property-listings-hero > p:not(.map-sheet-eyebrow),
@@ -53,14 +74,22 @@
   gap: 0.75rem;
   margin-top: 0.35rem;
   padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
   border-radius: calc(var(--shape-card) * 0.7);
-  background: var(--accent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 14%, var(--card)),
+    var(--accent)
+  );
   font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .property-listings-balance strong {
-  font-size: 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .property-listings-nav {
@@ -70,17 +99,34 @@
   margin-top: 0.25rem;
 }
 
-.property-listings-nav a {
+.property-listings-nav a,
+.property-listings-nav button {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.85rem;
   border: 1px solid var(--ring);
   border-radius: 999px;
+  background: var(--background);
   color: var(--foreground);
+  font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.property-listings-nav a:hover,
+.property-listings-nav button:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--ring));
+  background: color-mix(in srgb, var(--primary) 8%, var(--background));
+}
+
+.property-listings-nav a:active {
+  transform: scale(0.97);
 }
 
 .property-listings-filter-panel {
@@ -160,8 +206,33 @@
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
   gap: 0.7rem;
-  padding: 0.85rem;
+  padding: 0.9rem;
   min-width: 0;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.property-listing-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--ring));
+  box-shadow:
+    var(--elevation-card),
+    0 10px 24px -14px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .property-listing-card,
+  .property-listings-nav a,
+  .property-listings-nav button {
+    transition: none;
+  }
+
+  .property-listing-card:hover,
+  .property-listings-nav a:active {
+    transform: none;
+  }
 }
 
 .property-listing-icon {
@@ -170,8 +241,13 @@
   height: 48px;
   place-items: center;
   border-radius: calc(var(--shape-card) * 0.65);
-  background: var(--accent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--primary) 22%, var(--card)),
+    var(--accent)
+  );
   color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .property-listing-copy {
@@ -224,6 +300,9 @@
 
 .property-listing-bottom strong {
   font-size: 1.08rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .property-listing-bottom span,
