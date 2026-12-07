@@ -2,7 +2,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { financeGroup, lagosDayStart, summarizeDay, type FinanceRow } from "@/lib/daily-finance";
+import {
+  financeGroup,
+  lagosDayStart,
+  previousLagosDay,
+  summarizeDay,
+  type FinanceRow,
+} from "@/lib/daily-finance";
 
 const { fetchToday } = vi.hoisted(() => ({ fetchToday: vi.fn() }));
 
@@ -18,7 +24,7 @@ vi.mock("@/lib/game", () => ({
 }));
 vi.mock("@/lib/daily-finance", async () => {
   const actual = await vi.importActual<typeof import("@/lib/daily-finance")>("@/lib/daily-finance");
-  return { ...actual, fetchTodayFinance: fetchToday };
+  return { ...actual, fetchFinanceForWindow: fetchToday };
 });
 
 import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
@@ -29,6 +35,12 @@ afterEach(() => {
 });
 
 describe("daily finance grouping", () => {
+  it("reports the Lagos day before the one in progress", () => {
+    const window = previousLagosDay(new Date("2026-12-07T10:30:00Z"));
+    expect(window.from.toISOString()).toBe("2026-12-05T23:00:00.000Z");
+    expect(window.to.toISOString()).toBe("2026-12-06T23:00:00.000Z");
+  });
+
   it("sorts transactions into the four recap groups and ignores bank transfers", () => {
     const rows: FinanceRow[] = [
       { kind: "income", category: "job", amount: 5000 },
@@ -68,10 +80,10 @@ describe("DailyFinanceRecap popup", () => {
         <DailyFinanceRecap />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText("Your money today")).toBeInTheDocument();
+    expect(await screen.findByText("Your money yesterday")).toBeInTheDocument();
     expect(await screen.findByText("Active income")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
-    await waitFor(() => expect(screen.queryByText("Your money today")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Your money yesterday")).toBeNull());
     view.unmount();
 
     const again = render(
@@ -79,7 +91,7 @@ describe("DailyFinanceRecap popup", () => {
         <DailyFinanceRecap />
       </QueryClientProvider>,
     );
-    expect(screen.queryByText("Your money today")).toBeNull();
+    expect(screen.queryByText("Your money yesterday")).toBeNull();
     again.unmount();
     client.clear();
     window.sessionStorage.clear();

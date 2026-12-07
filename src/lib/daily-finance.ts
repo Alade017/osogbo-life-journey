@@ -57,14 +57,26 @@ export function summarizeDay(rows: readonly FinanceRow[]): DailyFinanceSummary {
   return { totals, income, expenses, net: income - expenses };
 }
 
-/** Today's transactions in Lagos time, newest first. */
-export async function fetchTodayFinance(now: Date = new Date()): Promise<FinanceRow[]> {
+const DAY_MS = 24 * 60 * 60_000;
+
+/** The Lagos day before the one containing `now`, as a half-open window [from, to). */
+export function previousLagosDay(now: Date): { from: Date; to: Date } {
+  const to = lagosDayStart(now);
+  return { from: new Date(to.getTime() - DAY_MS), to };
+}
+
+/** Transactions from one Lagos day, newest first. */
+export async function fetchFinanceForWindow(window: {
+  from: Date;
+  to: Date;
+}): Promise<FinanceRow[]> {
   const { data, error } = await supabase
     .from("transactions")
     .select("kind, category, amount, created_at")
-    .gte("created_at", lagosDayStart(now).toISOString())
+    .gte("created_at", window.from.toISOString())
+    .lt("created_at", window.to.toISOString())
     .order("created_at", { ascending: false })
-    .limit(500);
+    .limit(1000);
   if (error) throw new Error(error.message);
   return (data ?? []) as FinanceRow[];
 }

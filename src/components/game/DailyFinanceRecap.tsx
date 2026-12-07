@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
-  fetchTodayFinance,
-  lagosDayStart,
+  fetchFinanceForWindow,
+  previousLagosDay,
   summarizeDay,
   type FinanceGroup,
 } from "@/lib/daily-finance";
@@ -30,31 +30,11 @@ function markShownThisEntry() {
   }
 }
 
-const ROWS: { group: FinanceGroup; label: string; sources: string; positive: boolean }[] = [
-  {
-    group: "active",
-    label: "Active income",
-    sources: "Daily shift wages, freelance gigs, side hustles",
-    positive: true,
-  },
-  {
-    group: "passive",
-    label: "Passive income",
-    sources: "Rental properties, dividends, business revenue",
-    positive: true,
-  },
-  {
-    group: "living",
-    label: "Living expenses",
-    sources: "Prorated rent, utilities, groceries and meals",
-    positive: false,
-  },
-  {
-    group: "lifestyle",
-    label: "Lifestyle & events",
-    sources: "Commuting, social outings, repairs, medical bills",
-    positive: false,
-  },
+const ROWS: { group: FinanceGroup; label: string; positive: boolean }[] = [
+  { group: "active", label: "Active income", positive: true },
+  { group: "passive", label: "Passive income", positive: true },
+  { group: "living", label: "Living expenses", positive: false },
+  { group: "lifestyle", label: "Lifestyle & events", positive: false },
 ];
 
 /** Counts a number up to its value once, skipped entirely for reduced motion. */
@@ -91,17 +71,19 @@ export function DailyFinanceRecap() {
       setOpen(true);
     }
   }, [checked]);
-  const today = useQuery({
-    queryKey: ["dailyFinance", lagosDayStart(new Date()).toISOString()],
-    queryFn: () => fetchTodayFinance(),
+  // The recap reports the Lagos day that has just finished, not the day in progress.
+  const window = previousLagosDay(new Date());
+  const day = useQuery({
+    queryKey: ["dailyFinance", window.from.toISOString()],
+    queryFn: () => fetchFinanceForWindow(window),
     enabled: open,
-    staleTime: 0,
+    staleTime: Infinity,
     retry: false,
   });
-  const summary = today.data ? summarizeDay(today.data) : null;
+  const summary = day.data ? summarizeDay(day.data) : null;
   const net = useCountUp(Math.abs(summary?.net ?? 0), summary !== null);
   const largest = summary ? Math.max(1, ...Object.values(summary.totals)) : 1;
-  const dateLabel = new Date().toLocaleDateString("en-NG", {
+  const dateLabel = new Date(window.from.getTime() + 12 * 60 * 60_000).toLocaleDateString("en-NG", {
     timeZone: "Africa/Lagos",
     weekday: "long",
     day: "numeric",
@@ -111,10 +93,10 @@ export function DailyFinanceRecap() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="daily-finance-dialog">
         <header className="daily-finance-hero">
-          <p className="daily-finance-kicker">Daily finance recap · {dateLabel}</p>
-          <DialogTitle>Your money today</DialogTitle>
+          <p className="daily-finance-kicker">Yesterday · {dateLabel}</p>
+          <DialogTitle>Your money yesterday</DialogTitle>
           <DialogDescription className="daily-finance-sub">
-            What came in and what went out since midnight, Lagos time.
+            Lagos time, midnight to midnight.
           </DialogDescription>
           {summary && (
             <p className="daily-finance-net" aria-live="polite">
@@ -122,20 +104,20 @@ export function DailyFinanceRecap() {
                 {summary.net >= 0 ? "+" : "−"}
                 {formatNaira(net)}
               </span>
-              <small>net today</small>
+              <small>net</small>
             </p>
           )}
         </header>
 
-        {today.isPending && (
+        {day.isPending && (
           <p role="status" className="daily-finance-status">
-            Counting today&apos;s money…
+            Counting yesterday&apos;s money…
           </p>
         )}
-        {today.isError && (
+        {day.isError && (
           <p role="alert" className="daily-finance-status">
             Recap unavailable.{" "}
-            <button type="button" onClick={() => void today.refetch()}>
+            <button type="button" onClick={() => void day.refetch()}>
               Try again
             </button>
           </p>
@@ -149,45 +131,35 @@ export function DailyFinanceRecap() {
                 <li
                   key={row.group}
                   className="daily-finance-row"
-                  style={{ animationDelay: `${120 + index * 110}ms` }}
+                  style={{ animationDelay: `${120 + index * 90}ms` }}
                 >
                   <div className="daily-finance-row-head">
-                    <strong>{row.label}</strong>
+                    <span>{row.label}</span>
                     <span className={row.positive ? "daily-finance-in" : "daily-finance-out"}>
                       {row.positive ? "+" : "−"}
                       {formatNaira(amount)}
                     </span>
                   </div>
-                  <p className="daily-finance-sources">{row.sources}</p>
                   <div className="daily-finance-bar" aria-hidden="true">
                     <span
                       className={row.positive ? "is-in" : "is-out"}
                       style={{
                         width: `${Math.round((amount / largest) * 100)}%`,
-                        animationDelay: `${260 + index * 110}ms`,
+                        animationDelay: `${220 + index * 90}ms`,
                       }}
                     />
                   </div>
-                  <small className="daily-finance-tag">
-                    {row.positive ? "Positive cash flow" : "Negative cash flow"}
-                  </small>
                 </li>
               );
             })}
           </ul>
         )}
 
-        <nav className="daily-finance-actions" aria-label="Money actions">
-          <Link to="/jobs" onClick={() => setOpen(false)}>
-            Find work
-          </Link>
-          <Link to="/wallet" onClick={() => setOpen(false)}>
-            Open wallet
-          </Link>
+        <div className="daily-finance-actions">
           <button type="button" className="daily-finance-primary" onClick={() => setOpen(false)}>
             Got it
           </button>
-        </nav>
+        </div>
       </DialogContent>
     </Dialog>
   );

@@ -1,7 +1,14 @@
 .daily-finance-dialog {
-  width: min(560px, calc(100% - 24px));
-  max-height: calc(100dvh - 32px);
+  width: min(400px, calc(100% - 32px));
+  max-height: min(62dvh, 420px);
   overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 24px 48px -26px rgb(15 23 42 / 45%);
+  animation: daily-finance-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
 
 .daily-finance-table {
@@ -57,9 +64,8 @@
 
 .daily-finance-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  justify-content: flex-end;
+  padding: 14px 18px 18px;
 }
 
 .daily-finance-actions a {
@@ -88,8 +94,8 @@
 
 .daily-finance-hero {
   display: grid;
-  gap: 4px;
-  padding: 22px 22px 18px;
+  gap: 2px;
+  padding: 16px 18px 14px;
   background: linear-gradient(135deg, #0e7490, #155e75 55%, #0b3b4d);
   color: #ffffff;
 }
@@ -124,7 +130,7 @@
 }
 
 .daily-finance-net > span {
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
@@ -142,17 +148,16 @@
 
 .daily-finance-rows {
   display: grid;
-  gap: 0;
   margin: 0;
-  padding: 6px 22px 0;
+  padding: 4px 18px 0;
   list-style: none;
 }
 
 .daily-finance-row {
-  padding: 14px 0;
+  padding: 10px 0;
   border-bottom: 1px solid #e5e7eb;
   opacity: 0;
-  animation: daily-finance-rise 420ms ease-out forwards;
+  animation: daily-finance-rise 360ms ease-out forwards;
 }
 
 .daily-finance-row-head {
@@ -178,7 +183,7 @@
 }
 
 .daily-finance-bar {
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: #f3f4f6;
