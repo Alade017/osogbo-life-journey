@@ -1,3 +1,4 @@
+import { bukaHall, bukaLocation, bukaPatio } from "@/game/buka-compound";
 import { WorldInstances, type WorldInstance } from "../3d/WorldScene";
 
 import { atlasMarkets } from "./atlas-parcels";
@@ -82,6 +83,57 @@ function OlaiyaClockTower() {
   );
 }
 
+function BukaLandmark() {
+  return (
+    <group scale={0.043} position={[-0.043, 0, 0.085]}>
+      <WorldInstances tone="concrete" color="#b8ad98" items={[box(0, 0.07, 1, 31, 0.14, 22)]} />
+      <WorldInstances
+        tone="timber"
+        color="#956b49"
+        items={bukaHall.map(({ x, z, width, depth }) => box(x, 1.75, z, width, 3.5, depth))}
+      />
+      <WorldInstances
+        tone="roofLight"
+        color="#e2d7c8"
+        items={bukaHall.map(({ x, z, width, depth }) =>
+          box(x, 3.6, z, width + 0.25, 0.23, depth + 0.25),
+        )}
+      />
+      <WorldInstances
+        tone="glass"
+        color="#616967"
+        items={[
+          box(-8.55, 1.65, 5.03, 6.9, 2.7, 0.1),
+          box(3.1, 1.65, 1.04, 9.8, 2.7, 0.1),
+          box(-4.5, 1.2, 5.08, 2.3, 2.35, 0.1),
+        ]}
+      />
+      <WorldInstances
+        tone="timber"
+        color="#bd905f"
+        items={Array.from({ length: 9 }, (_, i) => box(-8.1 + i * 0.87, 3.2, 6.5, 0.43, 0.16, 3.3))}
+      />
+      <WorldInstances
+        tone="clay"
+        color="#b49b78"
+        items={[
+          box(bukaPatio.x, 0.1, bukaPatio.z, bukaPatio.width, 0.2, bukaPatio.depth),
+          box(11.5, 1.2, -4.3, 5.25, 2.2, 0.45),
+        ]}
+      />
+      <WorldInstances
+        tone="cityLawn"
+        color="#728065"
+        items={[
+          box(-11.8, 0.38, 7, 4.8, 0.65, 1.6),
+          box(2.75, 0.38, 4.45, 4.5, 0.65, 1.6),
+          box(14.7, 0.38, 4, 0.65, 0.65, 3.5),
+        ]}
+      />
+    </group>
+  );
+}
+
 export function SignatureLandmark({
   id,
   position,
@@ -93,7 +145,9 @@ export function SignatureLandmark({
 }) {
   return (
     <group name={id} position={position} scale={cell}>
-      {id === "olaiya-central" ? (
+      {id === bukaLocation.id ? (
+        <BukaLandmark />
+      ) : id === "olaiya-central" ? (
         <OlaiyaClockTower />
       ) : id === "osogbo-township-stadium" ? (
         <SportsGround />

@@ -1933,6 +1933,67 @@ export type Database = {
           },
         ];
       };
+      home_districts: {
+        Row: {
+          location_id: string;
+          slug: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          location_id: string;
+          slug: string;
+          sort_order: number;
+        };
+        Update: {
+          location_id?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "home_districts_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: true;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      character_home_districts: {
+        Row: {
+          character_id: string;
+          chosen_at: string;
+          district_slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          chosen_at?: string;
+          district_slug: string;
+        };
+        Update: {
+          character_id?: string;
+          chosen_at?: string;
+          district_slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_home_districts_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_home_districts_district_slug_fkey";
+            columns: ["district_slug"];
+            isOneToOne: false;
+            referencedRelation: "home_districts";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       home_item_idempotency: {
         Row: {
           created_at: string;
@@ -7079,6 +7140,8 @@ export type Database = {
         Args: { p_message_id: string; p_user_id: string };
         Returns: Json;
       };
+      choose_home_district: { Args: { p_slug: string }; Returns: Json };
+      home_district_state: { Args: Record<PropertyKey, never>; Returns: Json };
       home_item_mutate: {
         Args: {
           p_action: string;
@@ -7138,6 +7201,7 @@ export type Database = {
       housing_relief_state: { Args: { p_kind?: string | null; p_user_id: string }; Returns: Json };
       housing_rent: {
         Args: {
+          p_district_slug?: string | null;
           p_house_type_id: string;
           p_idempotency_key: string;
           p_user_id: string;

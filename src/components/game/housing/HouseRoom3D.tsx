@@ -493,11 +493,6 @@ const STUDIO_FURNITURE_STYLE = {
   singleBed: false,
   workDesk: false,
 };
-const SHARED_FURNITURE_STYLE = {
-  colors: { ...FURNITURE_COLOURS, mediaWood: "#795736", blanket: "#6f7950" },
-  singleBed: true,
-  workDesk: false,
-};
 const PRIVATE_FURNITURE_STYLE = {
   colors: {
     ...FURNITURE_COLOURS,
@@ -2068,7 +2063,7 @@ export function HouseRoom3D({
     camera.lookAt(0, 0, 0);
     return camera;
   }, []);
-  const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["shared-room"]!;
+  const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["single-room"]!;
   // Follow the same world position as the avatar, including its height on stairs.
   const followedActor = showCharacter && !editMode ? actorPosition : undefined;
   const followWidth = Math.min(width, ROOM_SIZE["single-room"]![0]);
@@ -2229,14 +2224,12 @@ export function HouseRoom3D({
             value={
               houseTypeId === "studio-flat"
                 ? STUDIO_FURNITURE_STYLE
-                : houseTypeId === "shared-room"
-                  ? SHARED_FURNITURE_STYLE
-                  : houseTypeId === "single-room" ||
-                      houseTypeId === "mini-flat" ||
-                      houseTypeId === "bungalow" ||
-                      houseTypeId === "duplex"
-                    ? PRIVATE_FURNITURE_STYLE
-                    : DEFAULT_FURNITURE_STYLE
+                : houseTypeId === "single-room" ||
+                    houseTypeId === "mini-flat" ||
+                    houseTypeId === "bungalow" ||
+                    houseTypeId === "duplex"
+                  ? PRIVATE_FURNITURE_STYLE
+                  : DEFAULT_FURNITURE_STYLE
             }
           >
             <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />

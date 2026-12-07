@@ -3,7 +3,8 @@ import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import {
   adjustedTripMinutes,
   dayPhaseAt,
-  isPowerOutageAt,
+  districtOutageWindow,
+  districtPowerOutageAt,
   trafficAt,
   travelConditionAdjustment,
   weatherForDay,
@@ -37,9 +38,32 @@ describe("deterministic Osogbo world conditions", () => {
     expect(adjustedTripMinutes(10, "walking", { ...rush, day: 14, hour: 11 })).toBe(10);
   });
 
+  it("gives every district its own 30-minute cut each day with no overlaps", () => {
+    for (const day of [1, 2, 3, 9, 40]) {
+      const windows = Array.from({ length: 10 }, (_, index) =>
+        districtOutageWindow(index + 1, day),
+      );
+      const starts = new Set(windows.map((w) => w.start));
+      expect(starts.size).toBe(10);
+      const sorted = [...windows].sort((a, b) => a.start - b.start);
+      for (let i = 1; i < sorted.length; i++) {
+        expect(sorted[i]!.start).toBeGreaterThanOrEqual(sorted[i - 1]!.end);
+      }
+      expect(sorted[0]!.start).toBeGreaterThanOrEqual(17 * 60);
+      expect(sorted[9]!.end).toBeLessThanOrEqual(22 * 60);
+    }
+  });
+
   it("runs short power outages on a fixed in-game schedule", () => {
-    expect(isPowerOutageAt({ ...INITIAL_GAME_TIME, day: 6, hour: 19 })).toBe(true);
-    expect(isPowerOutageAt({ ...INITIAL_GAME_TIME, day: 6, hour: 20 })).toBe(false);
-    expect(isPowerOutageAt({ ...INITIAL_GAME_TIME, day: 7, hour: 19 })).toBe(false);
+    const window = districtOutageWindow(1, 5);
+    expect(window.end - window.start).toBe(30);
+    const inside = {
+      ...INITIAL_GAME_TIME,
+      day: 5,
+      hour: Math.floor(window.start / 60),
+      minute: window.start % 60,
+    };
+    expect(districtPowerOutageAt(1, inside)).toBe(true);
+    expect(districtPowerOutageAt(1, { ...inside, minute: 0, hour: 0 })).toBe(false);
   });
 });

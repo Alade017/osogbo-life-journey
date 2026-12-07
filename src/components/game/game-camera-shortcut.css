@@ -31,6 +31,11 @@
   outline: 3px solid #f5c451;
   outline-offset: 3px;
 }
+/* The house screen stacks its action buttons in this corner, so lift the camera above them. */
+body:has(.home-scene) .game-camera-shortcut {
+  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 146px);
+}
+
 .game-shell.phone-open .game-camera-shortcut {
   opacity: 0;
   pointer-events: none;

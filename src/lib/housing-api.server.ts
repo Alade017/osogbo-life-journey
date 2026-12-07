@@ -12,7 +12,12 @@ type HousingApiDependencies = {
   properties: (userId: string) => Promise<unknown>;
   eligible: (userId: string) => Promise<unknown>;
   choose: (userId: string, houseTypeId: string, key: string) => Promise<unknown>;
-  rent: (userId: string, houseTypeId: string, key: string) => Promise<unknown>;
+  rent: (
+    userId: string,
+    houseTypeId: string,
+    key: string,
+    districtSlug?: string | null,
+  ) => Promise<unknown>;
   rentProperty: (userId: string, propertyId: string, key: string) => Promise<unknown>;
   payRent: (userId: string, key: string) => Promise<unknown>;
   resolveOverdue: (
@@ -30,6 +35,7 @@ const statusByCode: Record<string, number> = {
   UNAUTHORIZED: 401,
   INVALID_REQUEST: 400,
   INVALID_IDEMPOTENCY_KEY: 400,
+  CHOOSE_DISTRICT: 400,
   NO_CHARACTER: 404,
   UNKNOWN_HOUSE: 404,
   UNKNOWN_PROPERTY: 404,
@@ -51,6 +57,7 @@ const statusByCode: Record<string, number> = {
 };
 
 const reasonByCode: Record<string, string> = {
+  CHOOSE_DISTRICT: "Choose the district you want to live in first.",
   INSUFFICIENT_FUNDS:
     "The deposit and first week’s rent are more than your available wallet balance.",
   INCOME_TOO_LOW: "This home needs more weekly income or additional income sources.",
@@ -64,6 +71,7 @@ const reasonByCode: Record<string, string> = {
 };
 
 /** Copy for an error code the server does not name. Never shows the raw code or “internal error”. */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FALLBACK_REASON = "That change could not be completed. Try again.";
 
 function errorCode(error: unknown) {
@@ -131,7 +139,14 @@ export function createHousingApiHandlers(deps: HousingApiDependencies) {
           if (!uuid(key)) throw new Error("INVALID_IDEMPOTENCY_KEY");
           return deps.rentProperty(userId, body["property_id"], key);
         }
-        return deps.rent(userId, body["house_type_id"] as string, key);
+        const district = body["district_slug"];
+        if (
+          district !== undefined &&
+          district !== null &&
+          (typeof district !== "string" || !SLUG.test(district))
+        )
+          throw new Error("INVALID_REQUEST");
+        return deps.rent(userId, body["house_type_id"] as string, key, district ?? null);
       }),
     postPayRent: (request: Request) =>
       withUser(request, async (userId) => {
@@ -206,11 +221,12 @@ async function productionHandlers() {
       if (error) throw new Error(error.message);
       return data;
     },
-    rent: async (userId, houseTypeId, key) => {
+    rent: async (userId, houseTypeId, key, districtSlug) => {
       const { data, error } = await supabaseAdmin.rpc("housing_rent", {
         p_user_id: userId,
         p_house_type_id: houseTypeId,
         p_idempotency_key: key,
+        p_district_slug: districtSlug ?? null,
       });
       if (error) throw new Error(error.message);
       if (data && typeof data === "object" && "ok" in data && data["ok"] === false) {

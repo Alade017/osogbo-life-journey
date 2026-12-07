@@ -1,3 +1,4 @@
+import { bukaLocation } from "@/game/buka-compound";
 import parcels from "@/data/osogbo-atlas-parcels.json";
 import town from "@/data/osogbo-town.json";
 import { districtContainsCell } from "@/lib/osogbo-districts";
@@ -50,6 +51,7 @@ export function estateHomes(): TownInfillHome[] {
 export const atlasMarkets = new Set(["oja-oba-market"]);
 const transit = new Set(["east-transit-terminal", "transit-park"]);
 export const hasSignatureLandmark = (id: string) =>
+  id === bukaLocation.id ||
   atlasMarkets.has(id) ||
   transit.has(id) ||
   id === "osogbo-township-stadium" ||

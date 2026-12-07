@@ -143,6 +143,7 @@ export function MapCanvas({
         <div className="town-map-renderer-status">
           <WorldLoadingIndicator
             presentation="screen"
+            visual="ball"
             title="Opening the map"
             detail="Loading the town…"
           />
