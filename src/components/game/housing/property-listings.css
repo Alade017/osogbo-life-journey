@@ -599,3 +599,21 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Smooth scrolling for the real estate page. Applies only while the page is mounted,
+   and is turned off for users who ask for reduced motion. */
+html:has(.property-listings-page),
+.property-listings-page {
+  scroll-behavior: smooth;
+}
+
+.property-listings-page {
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.property-listings-page),
+  .property-listings-page {
+    scroll-behavior: auto;
+  }
+}
