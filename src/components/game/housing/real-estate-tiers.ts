@@ -14,6 +14,9 @@ export type RentListing = {
   upfrontTotalMinor: number;
   slotCount: number;
   assetKey: string;
+  /** The district this home is in. */
+  districtSlug: string | null;
+  districtName: string | null;
   isCurrentHome: boolean;
   available: boolean;
 };
@@ -25,6 +28,8 @@ export type SaleListing = {
   house_type_id: string;
   purchase_price: number | null;
   level_required: number | null;
+  /** The district this home is in. */
+  district_slug?: string | null;
 };
 
 export type OwnedRow = {
