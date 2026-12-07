@@ -7,18 +7,20 @@ import {
   useNotificationsPopup,
 } from "@/components/game/notifications-popup-store";
 import type { PlayerState } from "@/lib/player-state";
-import { LivingCostsSummary } from "@/components/game/LivingCostsSummary";
+import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
 import "@/components/game/home-dashboard-view.css";
 
 export function HomeDashboard({
   player,
   location,
   unread,
+  showFinanceRecap = true,
   children,
 }: {
   player: PlayerState;
   location: string;
   unread: number;
+  showFinanceRecap?: boolean;
   children: ReactNode;
 }) {
   const notificationsPopup = useNotificationsPopup();
@@ -35,7 +37,7 @@ export function HomeDashboard({
           </div>
 
           <div className="hd-status-actions">
-            <LivingCostsSummary key={player.id} characterId={player.id} userId={player.profileId} />
+            {showFinanceRecap && <DailyFinanceRecap />}
             <button
               type="button"
               className="hd-icon-button"
