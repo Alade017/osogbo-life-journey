@@ -55,25 +55,33 @@ describe("daily finance grouping", () => {
   });
 });
 
-describe("DailyFinanceRecap", () => {
-  it("shows today's totals in the recap layout once opened", async () => {
+describe("DailyFinanceRecap popup", () => {
+  it("opens once when the player enters and stays closed for the rest of that visit", async () => {
+    window.sessionStorage.clear();
     fetchToday.mockResolvedValue([
       { kind: "income", category: "job", amount: 5000 },
       { kind: "expense", category: "food", amount: 1500 },
     ]);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-    render(
+    const view = render(
       <QueryClientProvider client={client}>
         <DailyFinanceRecap />
       </QueryClientProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Daily finance recap" }));
-    expect(
-      await screen.findByRole("columnheader", { name: "Cash flow impact" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Net today:").parentElement).toHaveTextContent("₦3,500");
-    expect(screen.getByRole("link", { name: "Open wallet" })).toHaveAttribute("href", "/wallet");
-    await waitFor(() => expect(fetchToday).toHaveBeenCalled());
+    expect(await screen.findByText("Your money today")).toBeInTheDocument();
+    expect(await screen.findByText("Active income")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    await waitFor(() => expect(screen.queryByText("Your money today")).toBeNull());
+    view.unmount();
+
+    const again = render(
+      <QueryClientProvider client={client}>
+        <DailyFinanceRecap />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByText("Your money today")).toBeNull();
+    again.unmount();
     client.clear();
+    window.sessionStorage.clear();
   });
 });

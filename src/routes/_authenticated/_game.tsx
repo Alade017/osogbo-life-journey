@@ -13,6 +13,7 @@ import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
+import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
 import { Smartphone } from "lucide-react";
 import { useGameViewport } from "@/hooks/use-game-viewport";
 import { GameMobileNav } from "@/components/game/GameMobileNav";
@@ -326,7 +327,6 @@ function GameLayout() {
                       player={player}
                       location={currentLocation?.name ?? "Osogbo"}
                       unread={unread}
-                      showFinanceRecap={pathname !== "/house"}
                     >
                       <Outlet />
                     </HomeDashboard>
@@ -346,6 +346,7 @@ function GameLayout() {
             )}
 
             <GameCameraShortcut />
+            <DailyFinanceRecap />
 
             <div className={phoneOpen ? "gbb is-open" : "gbb"}>
               <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />
