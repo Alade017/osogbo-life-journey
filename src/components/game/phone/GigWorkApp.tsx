@@ -36,6 +36,8 @@ const ERROR_TEXT: Record<string, string> = {
   GIG_UNAVAILABLE: "This job is no longer open.",
   OWN_GIG: "You can't apply for your own job.",
   INSUFFICIENT_FUNDS: "You don't have enough cash to pay for this job.",
+  NO_WALLET: "Your wallet could not be found. Reload the game and try again.",
+  INTERNAL_ERROR: "Gig Work hit a problem. Try again in a moment.",
 };
 
 /** Gig Work: post a paid job, pick an applicant, confirm the work is done, or apply to someone else's job. */
