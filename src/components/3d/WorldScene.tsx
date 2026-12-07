@@ -3,6 +3,7 @@ import { WORLD_RENDER_QUALITY } from "./render-quality";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { MeshBasicMaterial, type MeshStandardMaterial } from "three";
 import { applyFoliageSway, FOLIAGE_SWAY, foliageSwayAmplitude } from "./foliage-sway";
+import { PITCH_DISTANCE_BLEND, TwinCameraBlend, type CameraPose } from "./camera-transitions";
 import { useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import { CanvasLabel } from "@/components/3d/CanvasLabel";
@@ -173,35 +174,69 @@ export function WorldCamera({
   const [x, y, z] = target ?? [0, stage ? WORLD_SCALE.door * 0.65 : 0, 0];
   const framing = useRef<{ distance: number; polar: number; d: number } | null>(null);
   const offset = useMemo(() => new Vector3(), []);
+  // The blend follows the live framing: the effect below refreshes this on every change.
+  const livePose = useRef<() => CameraPose>(() => ({
+    position: new Vector3(),
+    target: new Vector3(),
+  }));
+  const blend = useRef<TwinCameraBlend | null>(null);
   useLayoutEffect(() => {
     const previous = framing.current;
     const orbit = controls.current;
     const d = (distance / Math.max(minZoom, Math.min(maxZoom, zoom))) * distanceScale;
-    if (!previous || previous.distance !== distance || previous.polar !== polar || !orbit) {
-      offset
-        .set(
-          Math.sin(azimuth) * Math.sin(polar),
-          Math.cos(polar),
-          Math.cos(azimuth) * Math.sin(polar),
-        )
-        .multiplyScalar(d);
-    } else {
-      // Follow by translating the existing orbit, preserving touch/wheel framing.
-      offset.copy(camera.position).sub(orbit.target);
-      if (previous.d !== d) offset.setLength(d);
+    const framingChanged =
+      !!previous && (previous.distance !== distance || previous.polar !== polar);
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const startBlend = framingChanged && !!orbit && !reducedMotion;
+    livePose.current = () => {
+      const target = new Vector3(x, y, z);
+      const position = new Vector3(
+        Math.sin(azimuth) * Math.sin(polar),
+        Math.cos(polar),
+        Math.cos(azimuth) * Math.sin(polar),
+      )
+        .multiplyScalar(d)
+        .add(target);
+      return { position, target };
+    };
+    if (startBlend && orbit) {
+      blend.current = new TwinCameraBlend(
+        { position: camera.position.clone(), target: orbit.target.clone() },
+        () => livePose.current(),
+        PITCH_DISTANCE_BLEND,
+      );
+      orbit.enabled = false;
     }
-    camera.position.copy(offset);
-    camera.position.x += x;
-    camera.position.y += y;
-    camera.position.z += z;
+    // While a blend runs it owns the camera; otherwise place it immediately as before.
+    if (!startBlend && !blend.current) {
+      if (!previous || previous.distance !== distance || previous.polar !== polar || !orbit) {
+        offset
+          .set(
+            Math.sin(azimuth) * Math.sin(polar),
+            Math.cos(polar),
+            Math.cos(azimuth) * Math.sin(polar),
+          )
+          .multiplyScalar(d);
+      } else {
+        // Follow by translating the existing orbit, preserving touch/wheel framing.
+        offset.copy(camera.position).sub(orbit.target);
+        if (previous.d !== d) offset.setLength(d);
+      }
+      camera.position.copy(offset);
+      camera.position.x += x;
+      camera.position.y += y;
+      camera.position.z += z;
+      camera.lookAt(x, y, z);
+      controls.current?.target.set(x, y, z);
+      controls.current?.update();
+    }
     framing.current = { distance, polar, d };
-    camera.lookAt(x, y, z);
     const perspective = camera as PerspectiveCamera;
     perspective.fov = WORLD_CAMERA.fov;
     perspective.far = Math.max(200, distance * 4);
     perspective.updateProjectionMatrix();
-    controls.current?.target.set(x, y, z);
-    controls.current?.update();
     invalidate();
   }, [
     camera,
@@ -218,6 +253,20 @@ export function WorldCamera({
     invalidate,
     offset,
   ]);
+  useFrame((_, dt) => {
+    const active = blend.current;
+    if (!active) return;
+    const pose = active.step(dt);
+    camera.position.copy(pose.position);
+    camera.lookAt(pose.target);
+    controls.current?.target.copy(pose.target);
+    controls.current?.update();
+    if (active.done) {
+      blend.current = null;
+      if (controls.current) controls.current.enabled = enabled;
+    }
+    invalidate();
+  });
   return (
     <OrbitControls
       ref={controls}
