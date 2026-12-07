@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, LogOut, MapPin, Sparkles, WalletCards } from "lucide-react";
+import { ArrowRight, CheckCircle2, LogOut, MapPin, ShieldCheck, WalletCards } from "lucide-react";
 import { EntryTownPreview } from "@/components/game/EntryTownPreview";
 import { findLandmarkForSlug } from "@/components/game/entry-town-preview";
 import { Logo } from "@/components/game/Logo";
@@ -85,122 +85,91 @@ function EntryPage() {
   }
 
   return (
-    <main className="entry">
-      <header className="entry-top">
+    <main className={`entry ${character ? "entry-has-character" : "entry-new-player"}`}>
+      <header className="entry-brand-stage">
         <Link to="/" aria-label="OSUN LIFE home" className="entry-brand">
-          <Logo small />
-          <span>OSUN LIFE</span>
+          <Logo />
+          <span className="entry-brand-name">OSUN LIFE</span>
         </Link>
-        <nav className="entry-auth" aria-label="Account">
-          {signedIn ? (
-            <button
-              type="button"
-              className="entry-link"
-              disabled={signingOut}
-              onClick={() => void signOut()}
-            >
-              <LogOut aria-hidden="true" />
-              {signingOut ? "Signing out…" : "Sign out"}
-            </button>
-          ) : (
-            <>
-              <Link to="/login" className="entry-link">
-                Log in
-              </Link>
-              <Link to="/signup" className="entry-pill">
-                Create account
-              </Link>
-            </>
-          )}
-        </nav>
+        <p className="entry-tagline">Live your Osogbo story.</p>
       </header>
 
-      <section className="entry-main" aria-labelledby="entry-title">
-        <div className="entry-hero-copy">
-          <p className="entry-eyebrow">
-            <Sparkles aria-hidden="true" /> A Nigerian life simulation
-          </p>
+      <section className="entry-world-hero" aria-label="Explore the OSUN LIFE world">
+        <div className="entry-world-backdrop">
+          <EntryTownPreview
+            focusLandmarkId={focusLandmarkId}
+            focusLabel={location?.name ?? null}
+            activeSlugs={
+              locationsQuery.data ? new Set(locationsQuery.data.map((place) => place.slug)) : null
+            }
+          />
+        </div>
+        <div className="entry-world-vignette" aria-hidden="true" />
+        {location && (
+          <span className="entry-world-location">
+            <MapPin aria-hidden="true" /> {location.name}
+          </span>
+        )}
+        <div className="entry-player-panel">
           {character ? (
             <>
-              <p className="entry-kicker">Welcome back to your story</p>
-              <h1 id="entry-title" className="entry-title">
-                Good to see you, <span>{character.name}.</span>
-              </h1>
-              <p className="entry-description">
-                Your neighbourhood is waiting. Pick up where you left off.
-              </p>
+              <div className="entry-player-identity">
+                <span className="entry-player-avatar" aria-hidden="true">
+                  {character.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="entry-player-details">
+                  <strong>{character.name}</strong>
+                  <span>
+                    Level {character.level}
+                    {location ? ` · ${location.name}` : " · Your Osogbo story"}
+                  </span>
+                </span>
+                <span className="entry-player-wallet">
+                  <WalletCards aria-hidden="true" />
+                  {walletQuery.data ? formatNaira(walletQuery.data.balance) : "…"}
+                </span>
+              </div>
+              <Button asChild size="lg" className="entry-cta entry-continue-button">
+                <Link to={action.to}>
+                  Continue your life <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <p className="entry-panel-footnote">Your story is saved. Pick up where you left off.</p>
             </>
           ) : (
             <>
-              <p className="entry-kicker">Osogbo awaits</p>
-              <h1 id="entry-title" className="entry-title">
-                Your next chapter starts <span>in Osun.</span>
-              </h1>
-              <p className="entry-description">
-                Create your character, find work, make a home, and build your story in a living
-                Nigerian world.
-              </p>
+              <div className="entry-panel-welcome">
+                <span className="entry-panel-kicker">YOUR NEXT CHAPTER STARTS HERE</span>
+                <h1>Build a life of your own in Osogbo.</h1>
+                <p>Create your character, find work, make a home and explore a living Nigerian world.</p>
+              </div>
+              <Button asChild size="lg" className="entry-cta entry-continue-button">
+                <Link to={action.to}>
+                  Start your story <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Link to="/login" className="entry-panel-login">I already have an account</Link>
             </>
           )}
-
-          <div className="entry-hero-actions">
-            <Button asChild size="lg" className="entry-cta">
-              <Link to={action.to}>
-                {action.kind === "continue" ? "Continue your life" : "Start your story"}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            {!signedIn && (
-              <Link to="/login" className="entry-secondary-action">
-                I already have an account
-              </Link>
-            )}
-          </div>
-
-          <div className="entry-trust-row">
-            <span>
-              <CheckCircle2 aria-hidden="true" /> Free to play
-            </span>
-            <span>
-              <MapPin aria-hidden="true" /> Inspired by Osun State
-            </span>
-          </div>
-
-          {character && (
-            <div className="entry-return-card">
-              <span>
-                Level {character.level}
-                {location ? ` · ${location.name}` : ""}
-              </span>
-              <span className="entry-balance">
-                <WalletCards aria-hidden="true" />
-                {walletQuery.data ? formatNaira(walletQuery.data.balance) : "Loading balance"}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="entry-hero-visual" aria-label="A preview of the game world">
-          <div className="entry-scene-frame">
-            <EntryTownPreview
-              focusLandmarkId={focusLandmarkId}
-              focusLabel={location?.name ?? null}
-              activeSlugs={
-                locationsQuery.data ? new Set(locationsQuery.data.map((place) => place.slug)) : null
-              }
-            />
-            {location && (
-              <span className="entry-scene-tag">
-                <MapPin aria-hidden="true" /> {location.name}
-              </span>
-            )}
-            <div className="entry-scene-caption">
-              <span className="entry-live-dot" />
-              <span>Explore the neighbourhood</span>
-            </div>
-          </div>
         </div>
       </section>
+
+      <footer className="entry-footer">
+        <div className="entry-footer-links">
+          <Link to="/login" className="entry-footer-link">
+            <ShieldCheck aria-hidden="true" /> Secure player account
+          </Link>
+          <span className="entry-footer-divider" aria-hidden="true" />
+          <span><CheckCircle2 aria-hidden="true" /> Free to play</span>
+          <span className="entry-footer-divider" aria-hidden="true" />
+          <span><MapPin aria-hidden="true" /> Inspired by Osun State</span>
+        </div>
+        {signedIn && (
+          <button type="button" className="entry-signout-link" disabled={signingOut} onClick={() => void signOut()}>
+            <LogOut aria-hidden="true" /> {signingOut ? "Signing out…" : "Log out"}
+          </button>
+        )}
+      </footer>
     </main>
   );
 }
