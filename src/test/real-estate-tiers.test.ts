@@ -28,6 +28,8 @@ const rent = (
   assetKey: houseTypeId,
   isCurrentHome: false,
   available: true,
+  districtSlug: null,
+  districtName: null,
   ...extra,
 });
 

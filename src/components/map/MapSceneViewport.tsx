@@ -34,6 +34,7 @@ export function MapSceneViewport({ children, label }: { children: ReactNode; lab
           fallback={
             <WorldLoadingIndicator
               presentation="screen"
+              visual="ball"
               title="Loading the map"
               detail="Preparing the 3D world…"
             />

@@ -26,3 +26,17 @@ it("keeps local loaders inline and bounds reported progress", () => {
   expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   expect(document.querySelector(".world-loading-overlay")).toBeNull();
 });
+
+it("shows a bouncing ball by default and a house for home loads", () => {
+  const ball = render(<WorldLoadingIndicator presentation="screen" title="Opening the map" />);
+  expect(ball.container.ownerDocument.querySelector(".world-loading-ball")).not.toBeNull();
+  expect(document.querySelector(".world-loading-house")).toBeNull();
+  ball.unmount();
+
+  const house = render(
+    <WorldLoadingIndicator presentation="screen" visual="house" title="Loading the house" />,
+  );
+  expect(document.querySelector(".world-loading-house")).not.toBeNull();
+  expect(document.querySelector(".world-loading-ball")).toBeNull();
+  house.unmount();
+});
