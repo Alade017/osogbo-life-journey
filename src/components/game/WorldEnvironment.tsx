@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Building2, CalendarDays, Zap } from "lucide-react";
+import { Building2, Zap } from "lucide-react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
-import { Link } from "@tanstack/react-router";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { formatGameTime } from "@/lib/game-time";
@@ -20,12 +19,6 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
   const phase = dayPhaseAt(time);
   const weather = weatherForDay(time.day);
   const eventQuery = useCityEvents();
-  const events = eventQuery.isError
-    ? []
-    : (eventQuery.data?.events.filter((e) => e.status === "active") ?? []);
-  const upcoming = eventQuery.isError
-    ? undefined
-    : eventQuery.data?.events.find((e) => e.status === "upcoming");
   const outage = isPowerOutageAt(time);
   const lastOutage = useRef<boolean | null>(null);
   const previousEvents = useRef<CityEventOccurrence[] | null>(null);
@@ -108,32 +101,6 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       {outage && (
         <span className="world-condition world-outage">
           <Zap size={15} /> Home power outage · until 8 PM
-        </span>
-      )}
-      {events.length ? (
-        <Link
-          className="world-event world-event-upcoming"
-          to="/location/$slug"
-          params={{ slug: events[0]!.locationSlug }}
-          title={`Travel to ${events[0]!.locationName}, then join the event.`}
-        >
-          <CalendarDays size={15} /> {events[0]!.title} · View event →
-        </Link>
-      ) : upcoming ? (
-        <Link
-          className="world-event world-event-upcoming"
-          to="/location/$slug"
-          params={{ slug: upcoming.locationSlug }}
-        >
-          <CalendarDays size={15} /> Next: {upcoming.title} · {upcoming.locationName}
-        </Link>
-      ) : (
-        <span role="status">
-          {eventQuery.isError
-            ? "City events unavailable"
-            : eventQuery.isPending
-              ? "Loading city events…"
-              : "No upcoming city events"}
         </span>
       )}
     </div>

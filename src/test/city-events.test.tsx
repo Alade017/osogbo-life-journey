@@ -136,15 +136,14 @@ describe("server-driven event displays", () => {
   it("links server venues and announces each transition only once across refreshes", async () => {
     read.mockResolvedValue({ ...data, events: [] });
     setup(<WorldEnvironment />);
-    await screen.findByText("No upcoming city events");
+    await waitFor(() => expect(read).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(client.getQueryState(["cityEvents", "account", "character"])?.status).toBe("success"),
+    );
     read.mockResolvedValue(data);
     await act(async () => {
       await client.invalidateQueries({ queryKey: ["cityEvents", "account", "character"] });
     });
-    expect(await screen.findByRole("link", { name: /Town Market Day/ })).toHaveAttribute(
-      "href",
-      "/location/town-market",
-    );
     await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
     read.mockResolvedValue({ ...data, events: [] });
     await act(async () => {
