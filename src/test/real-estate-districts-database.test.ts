@@ -65,7 +65,9 @@ describe("home districts database", () => {
       );
     }
     await db.exec(readFileSync("supabase/migrations/20261207042213_home_districts.sql", "utf8"));
-    await db.exec(readFileSync("supabase/migrations/20261207053113_real_estate_districts.sql", "utf8"));
+    await db.exec(
+      readFileSync("supabase/migrations/20261207053113_real_estate_districts.sql", "utf8"),
+    );
     await db.query("insert into auth.users(id) values($1)", [userId]);
   }, 180_000);
 
@@ -97,23 +99,34 @@ describe("home districts database", () => {
 
   it("lists every district copy with its district and marks the current home", async () => {
     await db.exec(`set test.user_id = '${userId}'`);
-    await query("select public.housing_rent($1, 'studio-flat', '6b1e0a61-0000-4000-8000-000000000011', 'riverside') as r", [userId]);
-    const rows = await query<{ l: { districtSlug: string; isCurrentHome: boolean; houseTypeId: string }[] }>(
-      "select public.housing_property_listings($1) as l",
+    await query(
+      "select public.housing_rent($1, 'studio-flat', '6b1e0a61-0000-4000-8000-000000000011', 'riverside') as r",
       [userId],
     );
+    const rows = await query<{
+      l: { districtSlug: string; isCurrentHome: boolean; houseTypeId: string }[];
+    }>("select public.housing_property_listings($1) as l", [userId]);
     expect(rows[0]?.l).toHaveLength(50);
     const current = rows[0]!.l.filter((listing) => listing.isCurrentHome);
     expect(current).toEqual([
-      expect.objectContaining({ districtSlug: "riverside", houseTypeId: "studio-flat", isCurrentHome: true }),
+      expect.objectContaining({
+        districtSlug: "riverside",
+        houseTypeId: "studio-flat",
+        isCurrentHome: true,
+      }),
     ]);
   });
 
   it("ends the tenancy when its legacy home record ends", async () => {
     await db.exec(`set test.user_id = '${userId}'`);
-    await query("select public.housing_rent($1, 'studio-flat', '6b1e0a61-0000-4000-8000-000000000012', 'oke-baale') as r", [userId]);
+    await query(
+      "select public.housing_rent($1, 'studio-flat', '6b1e0a61-0000-4000-8000-000000000012', 'oke-baale') as r",
+      [userId],
+    );
     await db.exec("reset role");
-    await db.query("update public.player_houses set status = 'ended' where player_id = $1", [userId]);
+    await db.query("update public.player_houses set status = 'ended' where player_id = $1", [
+      userId,
+    ]);
     const active = await query<{ n: string }>(
       "select count(*)::text as n from public.player_properties where is_active and housing_kind = 'home'",
     );
@@ -125,7 +138,10 @@ describe("home districts database", () => {
       "select id from public.game_properties where slug = 'housing-duplex-ogo-oluwa'",
     );
     await db.exec("reset role");
-    await db.query("select public._remember_home_district((select id from public.characters where user_id = $1), $2)", [userId, copy[0]!.id]);
+    await db.query(
+      "select public._remember_home_district((select id from public.characters where user_id = $1), $2)",
+      [userId, copy[0]!.id],
+    );
     const chosen = await query<{ district_slug: string }>(
       "select district_slug from public.character_home_districts",
     );
