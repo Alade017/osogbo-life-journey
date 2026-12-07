@@ -753,8 +753,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       )
     : placements;
   const [roomWidth, roomDepth] =
-    HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "shared-room"] ??
-    HOUSE_ROOM_SIZE["shared-room"]!;
+    HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "single-room"] ??
+    HOUSE_ROOM_SIZE["single-room"]!;
   const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
   const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18], {
     width: roomWidth,
@@ -777,7 +777,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [clockNow, setClockNow] = useState(Date.now());
   const floorPlacements = scenePlacements.filter((item) => (item.floor ?? 0) === activeFloor);
   const obstacles = roomObstacles(
-    serverState?.house?.house_type_id ?? "shared-room",
+    serverState?.house?.house_type_id ?? "single-room",
     roomWidth,
     roomDepth,
     placements.filter((item) => (item.floor ?? 0) === activeFloor),
@@ -1066,7 +1066,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       floor === activeFloor
         ? obstacles
         : roomObstacles(
-            houseTypeId ?? "shared-room",
+            houseTypeId ?? "single-room",
             roomWidth,
             roomDepth,
             placements.filter((item) => (item.floor ?? 0) === floor),
@@ -1518,7 +1518,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             index,
             roomWidth,
             roomDepth,
-            houseTypeId ?? "shared-room",
+            houseTypeId ?? "single-room",
             waiting[index]?.deliveryChoice === "inside",
           ),
           true,

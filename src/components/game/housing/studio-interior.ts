@@ -185,17 +185,6 @@ export function createBlueprintInterior(
     box(walls, [w + 0.025, 0.045, d + 0.025], [x, y + h / 2, z], finish.trim);
     if (y - h / 2 < 0.1) {
       box(walls, [w + 0.018, 0.09, d + 0.018], [x, 0.08, z], finish.trim);
-      if (houseTypeId === "shared-room") {
-        const claddingHeight = Math.min(0.64, h);
-        box(
-          walls,
-          [w + 0.012, claddingHeight, d + 0.012],
-          [x, claddingHeight / 2, z],
-          finish.sage,
-          "shared-room-wall-panelling",
-        );
-        box(walls, [w + 0.025, 0.035, d + 0.025], [x, claddingHeight, z], finish.trim);
-      }
     }
   };
   // Replace the left wall with real window openings; the remaining exterior keeps the common doorway.
