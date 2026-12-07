@@ -88,7 +88,7 @@ function EntryPage() {
     <main className={`entry ${character ? "entry-has-character" : "entry-new-player"}`}>
       <header className="entry-brand-stage">
         <Link to="/" aria-label="OSUN LIFE home" className="entry-brand">
-          <Logo />
+          <Logo small />
           <span className="entry-brand-name">OSUN LIFE</span>
         </Link>
         <p className="entry-tagline">Live your Osogbo story.</p>
