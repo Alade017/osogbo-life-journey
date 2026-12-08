@@ -5,7 +5,6 @@ import { residentialHomePresentation } from "@/game/residential-compound";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
-import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import {
@@ -55,17 +54,14 @@ import {
 } from "@/game/neighborhood-npc-layout";
 import {
   WorldCamera,
-  WorldCars,
   WorldHouse,
   WorldLighting,
   WorldMaterial,
   WorldPedestrianCrossings,
-  WorldPeople,
   WorldRoadMarkings,
   WorldRoads,
   WorldSidewalks,
   WorldStreetLights,
-  WorldStreetVendors,
   WorldTrees,
   type WorldTree,
   WorldInstances,
@@ -80,32 +76,24 @@ import {
   type AmbientPlan,
   type AmbientResident,
 } from "@/game/neighborhood-residents";
-import { StreetLife } from "@/components/3d/StreetLife";
 import type { ZoneNpcSpec } from "@/game/neighborhood-interactions";
 import { CHARACTER_MOTION } from "@/components/3d/character-config";
 import { ProceduralProp } from "@/components/3d/props/ProceduralProp";
 import {
-  busParts,
   compoundParts,
   palmTreeParts,
-  tukTukParts,
 } from "@/components/3d/props/procedural-props";
 import type { NeighborhoodArea, WorldPoint } from "@/game/neighborhood-model";
 import { dressingPartsFor } from "@/components/3d/props/dressing";
 import { NEIGHBORHOOD_CAMERA, WORLD_PALETTE, WORLD_SCALE } from "../3d/world-theme";
 import {
-  trafficCarPoint,
-  trafficCarRotation,
-  trafficCars,
   pedestrianCrossings,
   pedestrianCrossingStripes,
-  pedestrianSpots,
   roadMarkings,
   sidewalksAndCurbs,
   environmentBounds,
   streetLightSpots,
   treeVisualProfile,
-  vendorSpots,
   type DressingRect,
 } from "@/game/neighborhood-dressing";
 
@@ -184,10 +172,8 @@ function NeighborhoodNpcActor({
   onArrive: () => void;
 }) {
   const group = useRef<Group>(null);
-  const leftArm = useRef<Group>(null);
-  const rightArm = useRef<Group>(null);
-  const leftLeg = useRef<Group>(null);
-  const rightLeg = useRef<Group>(null);
+  const [walking, setWalking] = useState(false);
+  const walkingRef = useRef(false);
   const { invalidate } = useThree();
   const targetKey = `${target[0].toFixed(2)}:${target[2].toFixed(2)}`;
   const route = useRef<readonly NpcPoint[]>([]);
@@ -281,9 +267,13 @@ function NeighborhoodNpcActor({
     [actorPositions, actorRoutes, npc.id],
   );
 
-  useFrame((state, delta) => {
+  useFrame((_state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused || !Number.isFinite(delta) || delta <= 0) return;
+    if (!actor || !Number.isFinite(delta) || delta <= 0) return;
+    if (npc.isPaused) {
+      if (walkingRef.current) { walkingRef.current = false; setWalking(false); }
+      return;
+    }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
     const waypoint = route.current[waypointIndex.current];
@@ -294,7 +284,7 @@ function NeighborhoodNpcActor({
       route.current,
       waypointIndex.current,
     );
-    let walking = false;
+    let movedThisFrame = false;
     if (!waypoint) {
       if (status === "arrived") {
         actorRoutes.current.delete(npc.id);
@@ -341,7 +331,7 @@ function NeighborhoodNpcActor({
         actor.position.z = next.y;
         actor.rotation.y = Math.atan2(next.x - current.x, next.y - current.y);
         actorPositions.current.set(npc.id, next);
-        walking = true;
+        movedThisFrame = true;
         arrivedTarget.current = null;
       }
       const remaining = Math.hypot(waypoint.x - next.x, waypoint.y - next.y);
@@ -368,24 +358,22 @@ function NeighborhoodNpcActor({
         }
       }
     }
-    const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
-    const swing = walking ? Math.sin(phase) * 0.42 : 0;
-    const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
-    const socialMotion = npc.activityKind === "socializing" ? Math.sin(phase) * 0.1 : 0;
-    if (leftArm.current) leftArm.current.rotation.x = swing + workMotion + socialMotion;
-    if (rightArm.current) rightArm.current.rotation.x = -swing + workMotion;
-    if (leftLeg.current) leftLeg.current.rotation.x = -swing * 0.8;
-    if (rightLeg.current) rightLeg.current.rotation.x = swing * 0.8;
+    if (walkingRef.current !== movedThisFrame) {
+      walkingRef.current = movedThisFrame;
+      setWalking(movedThisFrame);
+    }
+    if (movedThisFrame || npc.isMoving) invalidate();
   });
 
   return (
     <group ref={group}>
-      <NpcBody
-        detail="resident"
-        leftArm={leftArm}
-        rightArm={rightArm}
-        leftLeg={leftLeg}
-        rightLeg={rightLeg}
+      <WorldCharacter
+        name={npc.name}
+        appearance={npc.appearance ?? { clothed: true }}
+        gender={npc.gender ?? "nonbinary"}
+        position={[0, 0, 0]}
+        animation={walking ? "walk" : npc.activityKind === "working" ? "interact" : "idle"}
+        poseUpdateInterval={1 / 15}
       />
       <mesh
         position={[0, 0.92, 0]}
@@ -661,14 +649,9 @@ export function R3FNeighborhoodSurface({
       crossingStripes: pedestrianCrossingStripes(crossings),
       // Lamps stay inside the district's own streets, so the view is not lined with poles.
       lights: streetLightSpots(area, area.environment ? environmentBounds(area) : bounds),
-      cars: trafficCars(area, bounds),
-      people: pedestrianSpots(area, bounds),
-      vendors: vendorSpots(area),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [area, bounds.left, bounds.top, bounds.width, bounds.height]);
-  // Cars after the parked bus and tuk-tuk. Memoised so re-renders do not restart their journeys.
-  const movingCars = useMemo(() => dressing.cars.slice(2), [dressing]);
   const street = useMemo(() => {
     const flat = (rects: readonly DressingRect[], y: number, height: number): WorldInstance[] =>
       rects.map((rect) => {
@@ -689,28 +672,10 @@ export function R3FNeighborhoodSurface({
       sidewalks: flat(dressing.sidewalks, 0.05, 0.1),
       curbs: flat(dressing.curbs, 0.09, 0.14),
       lights: onGround(dressing.lights),
-      people: onGround(dressing.people),
-      vendors: onGround(dressing.vendors),
     };
   }, [dressing, point, unit]);
   const streetSize = WORLD_SCALE.neighborhoodStreetCell;
   const lookRange = CHARACTER_MOTION.lookRange * WORLD_SCALE.character;
-  // The first two car spots of each area carry a bus and a tuk-tuk; the rest stay simple cars.
-  const busModel = useMemo(() => busParts({ length: 9, width: 2.5, height: 3 }), []);
-  const tukTukModel = useMemo(() => tukTukParts({ length: 2.4, width: 1.2 }), []);
-  const vehicles = useMemo(
-    () =>
-      dressing.cars.slice(0, 2).map((car, index) => {
-        const spot = trafficCarPoint(car);
-        return {
-          id: `vehicle-${index}`,
-          parts: index === 0 ? busModel : tukTukModel,
-          position: point(spot.x, spot.y),
-          rotation: trafficCarRotation(car),
-        };
-      }),
-    [dressing, point, busModel, tukTukModel],
-  );
   const scenePoints = useMemo(
     () =>
       players.map((player) => {
@@ -884,21 +849,6 @@ export function R3FNeighborhoodSurface({
           <WorldPedestrianCrossings items={street.crossings} />
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
           <WorldStreetLights positions={street.lights} size={streetSize} />
-          <StreetLife
-            cars={movingCars}
-            people={dressing.people}
-            toWorld={(x, z) => point(x, z)}
-            carSize={streetSize}
-          />
-          {vehicles.map((vehicle) => (
-            <ProceduralProp
-              key={vehicle.id}
-              parts={vehicle.parts}
-              position={[vehicle.position[0], 0, vehicle.position[2]]}
-              rotation={vehicle.rotation}
-            />
-          ))}
-          <WorldStreetVendors positions={street.vendors} size={streetSize} />
           {area.paths?.map((path) => {
             const p = point((path.from.x + path.to.x) / 2, (path.from.y + path.to.y) / 2);
             return (
