@@ -1,3 +1,6 @@
+import { compoundActionTargets, nearestCompoundAction } from "@/game/compound-nearby-actions";
+import { compoundPoint } from "@/game/residential-compound-placement";
+import { residentialHomePresentation } from "@/game/residential-compound";
 import {
   Suspense,
   lazy,
@@ -1206,7 +1209,33 @@ export function PlayableNeighborhood() {
       setActivePanel("business");
     }
   };
+  const compoundTargets = useMemo(
+    () => area.residentialCompound && district?.personalHome && homeTypeId
+      ? compoundActionTargets(area.residentialCompound, residentialHomePresentation(homeTypeId)?.sharedFacilities ?? false)
+      : [],
+    [area.residentialCompound, district?.personalHome, homeTypeId],
+  );
+  const compoundNearby = connectionState === "connected" && playerScenePoint
+    ? nearestCompoundAction(playerScenePoint, compoundTargets, GROUND_ARRIVE_DISTANCE * 2)
+    : null;
   const sceneNearbyActions: NearbySceneActions | null = (() => {
+    if (compoundNearby) {
+      return {
+        ...compoundNearby.point,
+        height: 2.4,
+        actions: [{ id: "primary", label: compoundNearby.label, disabled: enteringHome }],
+        onAction: () => {
+          if (compoundNearby.id === "home-entry") {
+            activateHome();
+          } else if (compoundNearby.id === "gate" && area.residentialCompound) {
+            const placement = area.residentialCompound;
+            tapGround(compoundPoint(placement, 0, 12));
+          } else {
+            toast.message(compoundNearby.detail);
+          }
+        },
+      };
+    }
     if (nearbyZoneMatch) {
       const { zone } = nearbyZoneMatch;
       return {
