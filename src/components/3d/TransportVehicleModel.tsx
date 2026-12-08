@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, type ReactNode } from "react";
 import { useAnimations, useGLTF } from "@react-three/drei";
-import { Box3, Vector3 } from "three";
+import { Box3, LoopOnce, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { VenueSceneBoundary } from "@/components/game/VenueSceneBoundary";
 import { DRACO_PATH } from "@/types/models";
@@ -65,7 +65,9 @@ function LoadedVehicle({
     const action = value < 0 ? left : right;
     const clip = asset.clips.get(value < 0 ? "steer_left" : "steer_right");
     if (!action || !clip || value === 0) return;
-    action.reset().play();
+    action.reset().setLoop(LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.play();
     action.paused = true;
     action.time = Math.abs(value) * clip.duration;
     mixer.update(0);
