@@ -61,25 +61,29 @@ it.each(["city-centre", "oja-oba"])("uses the same %s origin as the authoritativ
   ).toEqual({ x: PLAYER_WORLD_BOUNDS.maxX, y: PLAYER_WORLD_BOUNDS.maxY });
 });
 
-it("keeps the market distinct and preserves personal-home access only in Olaiya", () => {
-  const market = playableDistrictForLocation({
-    slug: "oja-oba",
-    map_x: 0,
-    map_y: 0,
-    is_active: true,
-  })!;
-  const city = playableDistrictForLocation({
-    slug: "city-centre",
-    map_x: 0,
-    map_y: 0,
-    is_active: true,
-  })!;
-  expect(market.area.slug).toBe("oja-oba");
-  expect(market.origin).not.toEqual(city.origin);
-  expect(market.personalHome).toBe(false);
-  expect(city.personalHome).toBe(true);
-  expect(market.area.obstacles?.filter((o) => o.kind === "kiosk")).toHaveLength(3);
+it("keeps districts distinct and resolves personal home by confirmed location identity", () => {
+  const market = { id: "market-location", slug: "oja-oba", map_x: 0, map_y: 0, is_active: true };
+  const city = { id: "city-location", slug: "city-centre", map_x: 0, map_y: 0, is_active: true };
+  const marketDistrict = playableDistrictForLocation(market, market.id)!;
+  const cityDistrict = playableDistrictForLocation(city, market.id)!;
+  expect(marketDistrict.area.slug).toBe("oja-oba");
+  expect(marketDistrict.origin).not.toEqual(cityDistrict.origin);
+  expect(marketDistrict.personalHome).toBe(true);
+  expect(cityDistrict.personalHome).toBe(false);
+  expect(marketDistrict.area.obstacles?.filter((o) => o.kind === "kiosk")).toHaveLength(3);
+  expect(playableDistrictForLocation(city)?.personalHome).toBe(false);
+  expect(playableDistrictForLocation(city, city.id)?.personalHome).toBe(true);
 });
+
+it.each(["city-centre", "oja-oba", "isale-aro", "ogo-oluwa", "oke-fia", "old-garage", "abere-ring-road", "ota-efun-testing-ground", "riverside", "oke-baale"])(
+  "allows home access in %s only at the matching confirmed location",
+  (slug) => {
+    const location = { id: slug + "-location", slug, map_x: 0, map_y: 0, is_active: true };
+    expect(playableDistrictForLocation(location, location.id)?.personalHome).toBe(true);
+    expect(playableDistrictForLocation(location, "other-location")?.personalHome).toBe(false);
+    expect(playableDistrictForLocation(location, null)?.personalHome).toBe(false);
+  },
+);
 
 it("connects market roads and reaches every market entrance inside authoritative bounds", () => {
   const { area, origin } = playableDistrictForLocation({
