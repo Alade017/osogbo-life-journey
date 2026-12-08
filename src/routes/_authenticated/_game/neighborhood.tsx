@@ -4,6 +4,6 @@ import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/_game/neighborhood")({
   head: () =>
-    pageMeta("Olaiya neighbourhood", "Walk the streets and compounds of the Olaiya neighbourhood."),
+    pageMeta("Neighbourhood", "Walk the streets and compounds of your current Osogbo district."),
   component: PlayableNeighborhood,
 });
