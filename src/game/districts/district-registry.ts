@@ -58,3 +58,17 @@ export function districtRegistration(slug: DistrictSlug): DistrictRegistration {
 export function registeredDistricts(): readonly DistrictRegistration[] {
   return DISTRICT_SLUGS.map(districtRegistration);
 }
+
+/** Resolve the district from a confirmed location slug, never from a UI-selected destination.
+ * Ambiguous map ownership is intentionally left unresolved.
+ */
+export function districtSlugForLocation(locationSlug: string): DistrictSlug | null {
+  const owners = new Set(
+    townData.landmarks
+      .filter((landmark) => landmark.locationSlug === locationSlug)
+      .map((landmark) => landmark.districtId),
+  );
+  if (owners.size !== 1) return null;
+  const mapId = [...owners][0];
+  return mapId === undefined ? null : districtSlugForMapId(mapId);
+}
