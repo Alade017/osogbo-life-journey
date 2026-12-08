@@ -93,6 +93,9 @@ export const WORLD_CAMERA = {
 /** Playable-neighbourhood zoom limits, isolated from shared interior camera framing. */
 // Camera distance is the base distance divided by zoom, so a higher zoom sits closer to the street.
 export const NEIGHBORHOOD_CAMERA = {
+  // Frame a walkable street segment, not the entire authoritative movement grid.
+  framingWidth: 24,
+  framingDepth: 20,
   defaultZoom: 1.8,
   minZoom: 1.1,
   maxZoom: 2.8,
