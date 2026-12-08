@@ -1,6 +1,7 @@
+import townData from "../data/osogbo-town.json";
 import { findCompoundPlot, compoundPoint, compoundSceneObstacles, type CompoundPlacement } from "./residential-compound-placement";
 import { NEIGHBORHOOD_METRES_PER_SCENE_UNIT } from "./neighborhood-geometry";
-import { cityEntranceForLocation, OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
+import { cityEntranceForLocation, cityEntranceForRecord, OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
 import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
 import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
@@ -360,10 +361,10 @@ const CITY_CENTRE_BASE: NeighborhoodArea = {
 };
 
 /** Both renderer and room consume this identical static layout. */
-function withResidentialCompound(area: NeighborhoodArea): NeighborhoodArea {
+function withResidentialCompound(area: NeighborhoodArea, origin: WorldPoint): NeighborhoodArea {
+  if (area.residentialCompound) return area;
   const home = area.objects.find((object) => object.kind === "home");
   if (!home) return area;
-  const origin = neighborhoodAreaOrigin(cityEntranceForLocation(area.slug));
   const units = 1 / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
   const placement = findCompoundPlot(area, neighborhoodSceneBounds(origin), home, units, units * 2, units);
   if (!placement) return area;
@@ -372,12 +373,12 @@ function withResidentialCompound(area: NeighborhoodArea): NeighborhoodArea {
   return {
     ...area,
     residentialCompound: placement,
-    objects: area.objects.map((object) => object === home ? { ...object, ...entrance } : object),
+    objects: area.objects.map((object) => object === home ? { ...object, ...entrance, walkIn: true } : object),
     obstacles: [...(area.obstacles ?? []), ...compoundSceneObstacles(placement)],
   };
 }
 
-export const CITY_CENTRE_AREA = withResidentialCompound(CITY_CENTRE_BASE);
+export const CITY_CENTRE_AREA = withResidentialCompound(CITY_CENTRE_BASE, neighborhoodAreaOrigin(cityEntranceForLocation(CITY_CENTRE_BASE.slug)));
 
 /** A second, data-backed street layout for the seeded Oja-Oba Market destination. */
 export const OJA_OBA_AREA: NeighborhoodArea = {
@@ -1098,11 +1099,15 @@ const locationAreaCache = new Map<string, NeighborhoodArea>();
  * any other place is generated from its own database name and category, so the client and the
  * multiplayer server derive the same layout from the same row.
  */
-export function neighborhoodAreaForLocation(location: {
+type NeighborhoodLocation = {
   slug: string;
   name?: string | null;
   map_category?: string | null;
-}): NeighborhoodArea {
+  map_x?: number;
+  map_y?: number;
+};
+
+function baseNeighborhoodAreaForLocation(location: NeighborhoodLocation): NeighborhoodArea {
   const fromTown = townAreaForSlug(location.slug);
   if (fromTown) return fromTown;
   const known = NEIGHBORHOOD_AREAS[location.slug];
@@ -1114,6 +1119,32 @@ export function neighborhoodAreaForLocation(location: {
   const area = generatedNeighborhoodArea(location.slug, location.name ?? location.slug, category);
   locationAreaCache.set(location.slug, area);
   return area;
+}
+
+// Only the district destinations, not individual shops or venues, receive residential plots.
+const residentialDistrictSlugs = new Set(townData.districts.map(({ id }) =>
+  id === "olaiya" ? "city-centre" : id,
+));
+const residentialAreaCache = new WeakMap<NeighborhoodArea, Map<string, NeighborhoodArea>>();
+
+export function neighborhoodAreaForLocation(location: NeighborhoodLocation): NeighborhoodArea {
+  const area = baseNeighborhoodAreaForLocation(location);
+  if (!residentialDistrictSlugs.has(location.slug) || area.residentialCompound) return area;
+  const entrance = typeof location.map_x === "number" && typeof location.map_y === "number"
+    ? cityEntranceForRecord({ slug: location.slug, map_x: location.map_x, map_y: location.map_y })
+    : cityEntranceForLocation(location.slug);
+  const origin = neighborhoodAreaOrigin(entrance);
+  const key = `${origin.x}:${origin.y}`;
+  let entries = residentialAreaCache.get(area);
+  if (!entries) {
+    entries = new Map();
+    residentialAreaCache.set(area, entries);
+  }
+  const cached = entries.get(key);
+  if (cached) return cached;
+  const result = withResidentialCompound(area, origin);
+  entries.set(key, result);
+  return result;
 }
 export function neighborhoodOrigin(entrance: WorldPoint, checkpoint: WorldPoint): WorldPoint {
   // Preserve old checkpoints outside the entrance block rather than snapping them.
