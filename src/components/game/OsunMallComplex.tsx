@@ -178,6 +178,7 @@ export function OsunMallComplex({
   }, [position, travel]);
 
   const current = arrived ? mallStopById[arrived] : null;
+  const counterPrices = mallFoodCounters.map((c) => places_.get(c.place)?.meal_price ?? null);
   const counter = current && mallFoodCounters.find((c) => c.stop === current.id);
   const counterPlace = counter ? places_.get(counter.place) : undefined;
   const cabinet = current && mallArcadeCabinets.find((c) => c.stop === current.id);
@@ -213,7 +214,7 @@ export function OsunMallComplex({
             />
             <MallShopkeepers level={level} />
             <MallCrowd level={level} />
-            <MallDiners />
+            {(level === 1 || exterior) && <MallDiners counterPrices={counterPrices} />}
             {locationId && character?.current_location_id === locationId && (
               <GroceryPopulationActor
                 kind="mall"

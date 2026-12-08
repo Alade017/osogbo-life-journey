@@ -488,16 +488,19 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
   onWalk: (point: WalkPoint) => void;
   onVisit: (id: MallStop) => void;
 }) {
+  // From above, the first floor slab would hide the ground floor, so it is only drawn when it is the
+  // floor being used or when the outside of the building is shown.
+  const upperVisible = level === 1 || exterior;
   return (
     <>
       <color attach="background" args={[exterior ? "#c6d6d0" : "#dcd3c0"]} />
       <hemisphereLight args={["#fff2d8", "#776258", 1.96]} />
       <directionalLight position={[-11, 27, 17]} intensity={1.4} color="#ffe9c3" />
       <Floor level={0} active={level === 0} onWalk={onWalk} />
-      <Floor level={1} active={level === 1} onWalk={onWalk} />
+      {upperVisible && <Floor level={1} active={level === 1} onWalk={onWalk} />}
       <Parking onVisit={onVisit} active={level === 0} />
       <GroundRetail />
-      <FirstFloor />
+      {upperVisible && <FirstFloor />}
       {mallEscalators.map((flight) => (
         <Escalator key={flight.from} flight={flight} />
       ))}
