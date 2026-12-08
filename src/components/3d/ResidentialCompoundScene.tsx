@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
+import type { Group } from "three";
 import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
@@ -176,25 +177,36 @@ export function ResidentialCompoundScene({
   onSelect,
   onWalk,
   ownedModelId = null,
+  embedded = false,
 }: {
   home: ReturnType<typeof residentialHomePresentation>;
-  selected: CompoundFeatureId;
+  selected: CompoundFeatureId | null;
+  /** Render on the district ground instead of a standalone display plinth. */
+  embedded?: boolean;
   onSelect: (id: CompoundFeatureId) => void;
   onWalk: (point: [number, number]) => void;
   /** The first car the player owns, parked in the garage. */
   ownedModelId?: string | null;
 }) {
+  const root = useRef<Group>(null);
   const layout = RESIDENTIAL_COMPOUND,
     features = compoundFeatures(home?.sharedFacilities ?? false);
   return (
-    <group name="residential-compound-courtyard">
-      <CompoundPlinth width={layout.width} depth={layout.depth} />
+    <group ref={root} name="residential-compound-courtyard">
+      {embedded ? (
+        <Block at={[0, 0.005, 0]} size={[layout.width, 0.01, layout.depth]} tone="compoundGround" />
+      ) : (
+        <CompoundPlinth width={layout.width} depth={layout.depth} />
+      )}
       <mesh
         position={[0, 0.012, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         onClick={(event) => {
           event.stopPropagation();
-          if (event.delta <= 5) onWalk([event.point.x, event.point.z]);
+          if (event.delta <= 5 && root.current) {
+            const local = root.current.worldToLocal(event.point.clone());
+            onWalk([local.x, local.z]);
+          }
         }}
       >
         <planeGeometry args={[layout.width, layout.depth]} />
