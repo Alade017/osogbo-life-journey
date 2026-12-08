@@ -5,23 +5,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { foodDeliveryService, type FoodDelivery } from "@/lib/food-delivery-service";
 import { formatNaira, q } from "@/lib/game";
 import { lagosDateKey, OSOGBO_CALENDAR } from "@/lib/osogbo-calendar";
-import { OKADA_DESTINATIONS, okadaDestinationLabel } from "@/game/okada-destinations";
+import { InRideApp } from "@/components/game/inride/InRideApp";
 import { PaletteSelect } from "@/components/ui/palette-select";
-import { Bike, MapPin, PackageCheck, ShoppingBasket, UtensilsCrossed } from "lucide-react";
+import { MapPin, PackageCheck, ShoppingBasket, UtensilsCrossed } from "lucide-react";
 import "./food-delivery-app.css";
 
-type ServiceApp = "Calendar" | "Food Delivery" | "Okada Rides" | "Contribution";
+type ServiceApp = "Calendar" | "Food Delivery" | "InRide" | "Contribution";
 type TownEvent = { id: string; title: string; venue: string; starts_at: string };
 type MenuItem = { id: string; name: string; price_minor: number; vendor_id: string };
 type Vendor = { id: string; name: string };
 type Fund = { id: string; title: string; goal_minor: number };
-type Ride = {
-  id: string;
-  destination: string;
-  fare_minor: number;
-  status: string;
-  created_at: string;
-};
 type Contribution = { id: string; fund_id: string; amount_minor: number };
 
 /** Visual tone for a ride status: active, finished, or stopped. */
@@ -45,8 +38,7 @@ type PhoneRowTable =
   | "community_contributions"
   | "player_event_reminders"
   | "town_events"
-  | "town_service_prices"
-  | "okada_ride_requests";
+  | "town_service_prices";
 
 function usePhoneRows<T>(
   table: PhoneRowTable,
@@ -513,157 +505,6 @@ function FoodApp() {
   );
 }
 
-function RidesApp() {
-  const client = useQueryClient();
-  const price = usePhoneRows<{ service: string; amount_minor: number }>(
-    "town_service_prices",
-    "service,amount_minor",
-  );
-  const rides = usePhoneRows<Ride>(
-    "okada_ride_requests",
-    "id,destination,fare_minor,status,created_at",
-    "created_at",
-  );
-  const walletQuery = useQuery(q.wallet());
-  const wallet = walletQuery.data;
-  const [destination, setDestination] = useState("");
-  const fare = price.data?.find((item) => item.service === "okada_ride")?.amount_minor;
-  const request = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc("request_okada_ride", {
-        p_destination: destination.trim(),
-        p_request_id: crypto.randomUUID(),
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      setDestination("");
-      void client.invalidateQueries({ queryKey: ["phoneService", "okada_ride_requests"] });
-      void client.invalidateQueries({ queryKey: q.wallet().queryKey });
-      void client.invalidateQueries({ queryKey: q.transactions().queryKey });
-      toast.success("Ride requested. Searching for a rider.");
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-  const cancel = useMutation({
-    mutationFn: async (rideId: string) => {
-      const { error } = await supabase.rpc("okada_ride_cancel", { p_ride: rideId });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ["phoneService", "okada_ride_requests"] });
-      void client.invalidateQueries({ queryKey: q.wallet().queryKey });
-      void client.invalidateQueries({ queryKey: q.transactions().queryKey });
-      toast.success("Ride cancelled. The fare has been refunded.");
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-  useEffect(() => {
-    // Riders are found and rides finish on the server; this keeps the list current while the app is open.
-    const refresh = () =>
-      void supabase
-        .rpc("okada_ride_sync")
-        .then(() =>
-          client.invalidateQueries({ queryKey: ["phoneService", "okada_ride_requests"] }),
-        );
-    refresh();
-    const timer = window.setInterval(refresh, 15000);
-    return () => window.clearInterval(timer);
-  }, [client]);
-  return (
-    <div className="okada-app">
-      <section className="okada-hero">
-        <span className="okada-hero-icon">
-          <Bike aria-hidden="true" />
-        </span>
-        <div>
-          <h2>Okada rides</h2>
-          <p>Quick motorbike trips around town</p>
-        </div>
-      </section>
-      <StateMessage
-        loading={price.isLoading}
-        error={price.isError}
-        empty={!fare}
-        retry={() => void price.refetch()}
-      />
-      {walletQuery.isError && (
-        <p role="alert" className="okada-notice">
-          Cash balance is unavailable. Try reopening this app.
-        </p>
-      )}
-      {!!fare && (
-        <section className="okada-request" aria-label="Request a ride">
-          <div className="okada-fare">
-            <span>Fare</span>
-            <strong>{formatNaira(fare)}</strong>
-          </div>
-          <label className="okada-field">
-            <span>
-              <MapPin aria-hidden="true" />
-              Destination
-            </span>
-            <select value={destination} onChange={(event) => setDestination(event.target.value)}>
-              <option value="">Choose a destination</option>
-              {OKADA_DESTINATIONS.map((place) => (
-                <option key={place} value={place}>
-                  {okadaDestinationLabel(place)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="okada-submit"
-            disabled={request.isPending || !destination || !wallet || fare > wallet.balance}
-            onClick={() => request.mutate()}
-          >
-            {request.isPending
-              ? "Requesting…"
-              : fare > (wallet?.balance ?? 0)
-                ? "Insufficient cash"
-                : "Request ride"}
-          </button>
-          {wallet && <p className="okada-balance">Cash balance {formatNaira(wallet.balance)}</p>}
-        </section>
-      )}
-      <section className="okada-history" aria-labelledby="okada-rides-heading">
-        <h3 id="okada-rides-heading">Your rides</h3>
-        <StateMessage
-          loading={rides.isLoading}
-          error={rides.isError}
-          empty={!rides.data?.length}
-          retry={() => void rides.refetch()}
-        />
-        {rides.data?.slice(0, 5).map((ride) => (
-          <article className="okada-ride" key={ride.id}>
-            <span className="okada-ride-icon">
-              <MapPin aria-hidden="true" />
-            </span>
-            <span className="okada-ride-copy">
-              <strong>{okadaDestinationLabel(ride.destination)}</strong>
-              <small>{new Date(ride.created_at).toLocaleDateString("en-NG")}</small>
-            </span>
-            <span className={`okada-status okada-status-${rideTone(ride.status)}`}>
-              {rideStatusLabel(ride.status)}
-            </span>
-            {ride.status === "requested" && (
-              <button
-                type="button"
-                className="okada-cancel"
-                disabled={cancel.isPending}
-                onClick={() => cancel.mutate(ride.id)}
-              >
-                Cancel
-              </button>
-            )}
-          </article>
-        ))}
-      </section>
-    </div>
-  );
-}
-
 function ContributionApp() {
   const client = useQueryClient();
   const funds = usePhoneRows<Fund>("community_funds", "id,title,goal_minor");
@@ -770,7 +611,7 @@ function ContributionApp() {
 export function PhoneCommunityServices({ app }: { app: ServiceApp }) {
   if (app === "Calendar") return <CalendarApp />;
   if (app === "Food Delivery") return <FoodApp />;
-  if (app === "Okada Rides") return <RidesApp />;
+  if (app === "InRide") return <InRideApp />;
   return <ContributionApp />;
 }
 

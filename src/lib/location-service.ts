@@ -1,5 +1,11 @@
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
+import { osunMallLocation } from "@/lib/osun-mall-location";
+import { uniosunCampus } from "@/game/uniosun-campus";
+import { electronicsWorldLocation } from "@/lib/electronics-world-location";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
+import { townNameForSlug } from "@/lib/town-names";
 import { pulsePlayPark } from "@/game/pulse-play-park";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
   Banknote,
@@ -297,6 +303,11 @@ export function getLocationOpeningHours(metadataValue: Json): string | null {
 
 export function getLocationNeighborhood(location: Pick<MetadataOwner, "metadata">): string | null {
   const metadata = metadataRecord(location.metadata);
+  const neighborhoodId = metadata?.["neighborhood_id"];
+  if (typeof neighborhoodId === "string") {
+    const townName = townNameForSlug(neighborhoodId);
+    if (townName) return townName;
+  }
   for (const key of ["neighborhood", "neighborhood_name", "district_name", "district"]) {
     const value = metadata?.[key];
     if (typeof value === "string" && value.trim()) return value.trim();
@@ -331,15 +342,36 @@ function getLocationMetadataDetails(value: Json) {
   };
 }
 
+/** Display name from the town layout, so a row's name cannot drift from the map. */
+export function displayNameForLocation(location: Pick<MapLocation, "slug" | "name">): string {
+  return townNameForSlug(location.slug) ?? location.name;
+}
+
 export function normalizeCityLocation(location: MapLocation): CityLocationData {
   const metadataDetails = getLocationMetadataDetails(location.metadata);
   return {
     ...location,
+    name: displayNameForLocation(location),
+    ...(location.slug === eleganceTechHub.slug && {
+      name: eleganceTechHub.name,
+      description: eleganceTechHub.description,
+      tagline: eleganceTechHub.tagline,
+    }),
+    ...(location.slug === osunHighCourt.slug && {
+      name: osunHighCourt.name,
+      description: osunHighCourt.description,
+    }),
     ...(location.slug === veterinaryClinic.slug && {
       name: veterinaryClinic.name,
       description: veterinaryClinic.description,
     }),
+    ...(location.slug === osunMallLocation.slug && osunMallLocation),
+    ...(location.slug === electronicsWorldLocation.slug && electronicsWorldLocation),
     ...(location.slug === OLAIYA_LOCATION.slug && { name: OLAIYA_LOCATION.name }),
+    ...(location.slug === uniosunCampus.slug && {
+      name: uniosunCampus.name,
+      description: uniosunCampus.description,
+    }),
     ...(location.slug === pulsePlayPark.slug && { name: pulsePlayPark.name }),
     category: getLocationCategory(location),
     availableActions: getLocationActions(location.metadata),

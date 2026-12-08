@@ -45,6 +45,11 @@ const legacyDistrictIds: Readonly<Record<string, string>> = {
   "aleku-wodo": "oke-baale",
 };
 
+/** Legacy quarter keys identify old district groupings, not new travel destinations. */
+export function isLegacyQuarterDestination(slug: string): boolean {
+  return slug.endsWith("-quarter") && Object.hasOwn(legacyDistrictIds, slug);
+}
+
 export function resolveOsogboDistrictId(
   districtId: string,
   landmarkId: string,

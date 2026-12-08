@@ -117,145 +117,147 @@ export function LudoBoard({
 
   return (
     <div className="lb-stage">
-    <div className="lb-board" data-players={playerCount}>
-      <div className="lb-grid" role="img" aria-label="Ludo board">
-        {Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => {
-          const row = Math.floor(index / BOARD_SIZE);
-          const col = index % BOARD_SIZE;
-          const key = cellKey(row, col);
-          const tile = LOOP_INDEX.get(key);
-          const homeColour = HOME_INDEX.get(key);
-          const inCentre =
-            row >= CENTRE.low &&
-            row < CENTRE.low + CENTRE.size &&
-            col >= CENTRE.low &&
-            col < CENTRE.low + CENTRE.size;
-          const startColour = tile !== undefined ? ARM_STARTS.get(tile) : undefined;
-          const star = tile !== undefined && isSafeTile(tile) && !startColour;
-          const isYardCell = !inCentre && tile === undefined && !homeColour;
-          if (isYardCell) return null;
-          const classes = ["lb-cell"];
-          if (homeColour) classes.push("is-home");
-          if (startColour) classes.push("is-start");
-          if (inCentre) classes.push("is-centre");
-          const style: CSSProperties = homeColour
-            ? { ...cellStyle(row, col), background: LUDO_COLOURS[homeColour] }
-            : startColour
-              ? { ...cellStyle(row, col), background: LUDO_COLOURS[startColour] }
-              : cellStyle(row, col);
+      <div className="lb-board" data-players={playerCount}>
+        <div className="lb-grid" role="img" aria-label="Ludo board">
+          {Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => {
+            const row = Math.floor(index / BOARD_SIZE);
+            const col = index % BOARD_SIZE;
+            const key = cellKey(row, col);
+            const tile = LOOP_INDEX.get(key);
+            const homeColour = HOME_INDEX.get(key);
+            const inCentre =
+              row >= CENTRE.low &&
+              row < CENTRE.low + CENTRE.size &&
+              col >= CENTRE.low &&
+              col < CENTRE.low + CENTRE.size;
+            const startColour = tile !== undefined ? ARM_STARTS.get(tile) : undefined;
+            const star = tile !== undefined && isSafeTile(tile) && !startColour;
+            const isYardCell = !inCentre && tile === undefined && !homeColour;
+            if (isYardCell) return null;
+            const classes = ["lb-cell"];
+            if (homeColour) classes.push("is-home");
+            if (startColour) classes.push("is-start");
+            if (inCentre) classes.push("is-centre");
+            const style: CSSProperties = homeColour
+              ? { ...cellStyle(row, col), background: LUDO_COLOURS[homeColour] }
+              : startColour
+                ? { ...cellStyle(row, col), background: LUDO_COLOURS[startColour] }
+                : cellStyle(row, col);
+            return (
+              <div key={key} className={classes.join(" ")} style={style}>
+                {star && (
+                  <svg viewBox="-1 -1 2 2" className="lb-mark" aria-hidden="true">
+                    <polygon
+                      points={starPoints()}
+                      fill="none"
+                      stroke="#1f2937"
+                      strokeWidth="0.14"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+                {startColour && (
+                  <svg viewBox="-1 -1 2 2" className="lb-mark" aria-hidden="true">
+                    <polygon points={chevron(row, col)} fill="#fff" />
+                  </svg>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {COLOURS.map((colour, arm) => {
+          const rect = yardRect(arm);
+          if ((pieces[colour]?.length ?? 0) === 0) return null;
+          const box = {
+            left: `${(rect.x / BOARD_SIZE) * 100}%`,
+            top: `${(rect.y / BOARD_SIZE) * 100}%`,
+            width: `${(rect.size / BOARD_SIZE) * 100}%`,
+            height: `${(rect.size / BOARD_SIZE) * 100}%`,
+          };
           return (
-            <div key={key} className={classes.join(" ")} style={style}>
-              {star && (
-                <svg viewBox="-1 -1 2 2" className="lb-mark" aria-hidden="true">
-                  <polygon
-                    points={starPoints()}
-                    fill="none"
-                    stroke="#1f2937"
-                    strokeWidth="0.14"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-              {startColour && (
-                <svg viewBox="-1 -1 2 2" className="lb-mark" aria-hidden="true">
-                  <polygon points={chevron(row, col)} fill="#fff" />
-                </svg>
-              )}
+            <div
+              key={`yard-${colour}`}
+              className="lb-yard"
+              style={{ ...box, background: LUDO_COLOURS[colour] }}
+            >
+              <div className="lb-yard-plate" />
+              {YARD_SLOTS.map((slot, index) => (
+                <span
+                  key={index}
+                  className="lb-socket"
+                  style={{
+                    left: `${((rect.size / 2 + slot.x) / rect.size) * 100}%`,
+                    top: `${((rect.size / 2 + slot.y) / rect.size) * 100}%`,
+                    background: LUDO_COLOURS[colour],
+                  }}
+                />
+              ))}
             </div>
           );
         })}
-      </div>
-      {COLOURS.map((colour, arm) => {
-        const rect = yardRect(arm);
-        if ((pieces[colour]?.length ?? 0) === 0) return null;
-        const box = {
-          left: `${(rect.x / BOARD_SIZE) * 100}%`,
-          top: `${(rect.y / BOARD_SIZE) * 100}%`,
-          width: `${(rect.size / BOARD_SIZE) * 100}%`,
-          height: `${(rect.size / BOARD_SIZE) * 100}%`,
-        };
-        return (
-          <div
-            key={`yard-${colour}`}
-            className="lb-yard"
-            style={{ ...box, background: LUDO_COLOURS[colour] }}
-          >
-            <div className="lb-yard-plate" />
-            {YARD_SLOTS.map((slot, index) => (
-              <span
-                key={index}
-                className="lb-socket"
-                style={{
-                  left: `${((rect.size / 2 + slot.x) / rect.size) * 100}%`,
-                  top: `${((rect.size / 2 + slot.y) / rect.size) * 100}%`,
-                  background: LUDO_COLOURS[colour],
-                }}
-              />
-            ))}
-          </div>
-        );
-      })}
-      <svg className="lb-centre" viewBox={`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`} aria-hidden="true">
-        <rect
-          x={CENTRE.low}
-          y={CENTRE.low}
-          width={CENTRE.size}
-          height={CENTRE.size}
-          fill="#fff"
-          stroke="#1f2937"
-          strokeWidth="0.06"
-        />
-        {COLOURS.map((colour, arm) => (
-          <polygon
-            key={colour}
-            points={centreTriangle(arm)}
-            fill={LUDO_COLOURS[colour]}
+        <svg className="lb-centre" viewBox={`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`} aria-hidden="true">
+          <rect
+            x={CENTRE.low}
+            y={CENTRE.low}
+            width={CENTRE.size}
+            height={CENTRE.size}
+            fill="#fff"
             stroke="#1f2937"
-            strokeWidth="0.04"
+            strokeWidth="0.06"
           />
-        ))}
-      </svg>
-      {[...tiles.values()].flatMap((group) =>
-        group.map((item, index) => {
-          const stacked = group.length > 1;
-          const offset = stacked
-            ? (STACK_OFFSETS[index % STACK_OFFSETS.length] ?? { x: 0, y: 0 })
-            : { x: 0, y: 0 };
-          const left = ((item.point.x + offset.x) / BOARD_SIZE) * 100;
-          const top = ((item.point.y + offset.y) / BOARD_SIZE) * 100;
-          const isPlayable = playable.has(`${item.colour}-${item.token}`);
-          const size = stacked ? 0.62 : 0.9;
-          return (
-            <div
-              key={`${item.colour}-${item.token}`}
-              className={`lb-piece ${isPlayable ? "is-playable" : ""}`}
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-                width: `${(size / BOARD_SIZE) * 100}%`,
-                zIndex: isPlayable ? 6 : 4 + index,
-              }}
-              role={isPlayable ? "button" : undefined}
-              tabIndex={isPlayable ? 0 : undefined}
-              aria-label={
-                isPlayable ? `Move ${item.colour.toLowerCase()} token ${item.token + 1}` : undefined
-              }
-              onClick={isPlayable ? () => onPick(item.colour, item.token) : undefined}
-              onKeyDown={
-                isPlayable
-                  ? (event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        onPick(item.colour, item.token);
+          {COLOURS.map((colour, arm) => (
+            <polygon
+              key={colour}
+              points={centreTriangle(arm)}
+              fill={LUDO_COLOURS[colour]}
+              stroke="#1f2937"
+              strokeWidth="0.04"
+            />
+          ))}
+        </svg>
+        {[...tiles.values()].flatMap((group) =>
+          group.map((item, index) => {
+            const stacked = group.length > 1;
+            const offset = stacked
+              ? (STACK_OFFSETS[index % STACK_OFFSETS.length] ?? { x: 0, y: 0 })
+              : { x: 0, y: 0 };
+            const left = ((item.point.x + offset.x) / BOARD_SIZE) * 100;
+            const top = ((item.point.y + offset.y) / BOARD_SIZE) * 100;
+            const isPlayable = playable.has(`${item.colour}-${item.token}`);
+            const size = stacked ? 0.62 : 0.9;
+            return (
+              <div
+                key={`${item.colour}-${item.token}`}
+                className={`lb-piece ${isPlayable ? "is-playable" : ""}`}
+                style={{
+                  left: `${left}%`,
+                  top: `${top}%`,
+                  width: `${(size / BOARD_SIZE) * 100}%`,
+                  zIndex: isPlayable ? 6 : 4 + index,
+                }}
+                role={isPlayable ? "button" : undefined}
+                tabIndex={isPlayable ? 0 : undefined}
+                aria-label={
+                  isPlayable
+                    ? `Move ${item.colour.toLowerCase()} token ${item.token + 1}`
+                    : undefined
+                }
+                onClick={isPlayable ? () => onPick(item.colour, item.token) : undefined}
+                onKeyDown={
+                  isPlayable
+                    ? (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onPick(item.colour, item.token);
+                        }
                       }
-                    }
-                  : undefined
-              }
-            ></div>
-          );
-        }),
-      )}
-    </div>
+                    : undefined
+                }
+              ></div>
+            );
+          }),
+        )}
+      </div>
       <LudoPawns3D pieces={scenePieces} />
       {children}
     </div>

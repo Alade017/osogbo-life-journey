@@ -33,6 +33,19 @@ vi.mock("@/components/game/phone/CameraApp", () => ({
 vi.mock("@/components/game/phone/CityServicesApp", () => ({
   default: () => <div>City Services content</div>,
 }));
+vi.mock("@/components/game/phone/MyEstateApp", () => ({
+  default: () => <div>My Estate content</div>,
+}));
+vi.mock("@/routes/_authenticated/_game/property", () => ({
+  PropertyPage: ({ focusedPropertyId }: { focusedPropertyId?: string }) => (
+    <div>Owned home: {focusedPropertyId}</div>
+  ),
+}));
+vi.mock("@/routes/_authenticated/_game/real-estate", () => ({
+  RealEstatePage: ({ focusedPropertyId }: { focusedPropertyId?: string }) => (
+    <div>Listing: {focusedPropertyId}</div>
+  ),
+}));
 vi.mock("@/components/game/phone/PropertyExchangeApp", () => ({
   default: () => <div>Property Exchange content</div>,
 }));
@@ -73,6 +86,20 @@ it("redirects external neighborhood and friend-home requests without opening a p
   }
 });
 
+it("opens the requested housing app with the property selected on the map", async () => {
+  render(<PhoneLauncher />);
+  for (const [app, property, content] of [
+    ["Find homes", "vacant-42", "Listing: vacant-42"],
+    ["Property", "owned-17", "Owned home: owned-17"],
+    ["Property", "owned-19", "Owned home: owned-19"],
+  ] as const) {
+    const search = "?" + new URLSearchParams({ property }).toString();
+    fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app, search } }));
+    expect(await screen.findByText(content)).toBeVisible();
+  }
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
 it("dismisses an open phone after programmatic navigation to a world page", async () => {
   const view = render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
@@ -105,7 +132,7 @@ it("groups launcher apps into pages of sixteen and includes optional Shortcuts",
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
 
   const pages = document.querySelectorAll(".phone-app-grid");
-  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 14]);
+  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 12]);
   expect(pages[0]?.querySelector('[aria-label="Open Shortcuts"]')).not.toBeNull();
   expect(screen.getAllByRole("button", { name: /Go to app page/ })).toHaveLength(pages.length);
   expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
@@ -154,7 +181,7 @@ it("repaginates and returns to the front when the launcher switches to compact m
         pages.querySelectorAll(".phone-app-grid"),
         (page) => page.querySelectorAll(".phone-app").length,
       ),
-    ).toEqual([9, 9, 9, 2]);
+    ).toEqual([9, 9, 9]);
     expect(pages.scrollLeft).toBe(0);
     expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
       "aria-current",
@@ -196,8 +223,8 @@ it("shows app search on the front page only and resets paging when the query cha
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   const search = screen.getByRole("searchbox", { name: "Search apps" });
-  fireEvent.change(search, { target: { value: "  EXCHANGE property " } });
-  expect(screen.getByRole("button", { name: "Open Property Exchange" })).toBeVisible();
+  fireEvent.change(search, { target: { value: "  MY estate " } });
+  expect(screen.getByRole("button", { name: "Open My Estate" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open Market" })).not.toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("1 app found");
 
@@ -270,15 +297,25 @@ it("publishes phone app and Back-to-apps changes to the URL owner", async () => 
   expect(selected).toHaveBeenLastCalledWith({ app: null });
 });
 
-it("opens the replacement City Services and Property Exchange apps from the launcher", async () => {
+it("opens the replacement City Services and My Estate apps from the launcher", async () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
   fireEvent.click(screen.getByRole("button", { name: "Open City Services" }));
   expect(await screen.findByText("City Services content")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Back to apps" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open Property Exchange" }));
-  expect(await screen.findByText("Property Exchange content")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Open My Estate" }));
+  expect(await screen.findByText("My Estate content")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Open Activities" })).toBeNull();
+});
+
+it("routes legacy Nesta, Property and Property Exchange requests into My Estate", async () => {
+  render(<PhoneLauncher />);
+  fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
+
+  for (const app of ["Nesta", "Property", "Property Exchange"]) {
+    fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app } }));
+    expect(await screen.findByText("My Estate content")).toBeVisible();
+  }
 });
 
 it("opens the Camera app from the launcher and from the global shortcut event", async () => {

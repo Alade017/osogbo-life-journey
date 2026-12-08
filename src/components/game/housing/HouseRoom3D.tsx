@@ -60,6 +60,8 @@ import { createHouseStairModel } from "./house-stair-model";
 import { disposeStudioInterior } from "./studio-interior";
 import { BlueprintInterior, StudioRug } from "./StudioInterior";
 import { STUDIO_FINISH, isBlueprintHomeType } from "./house-blueprints";
+import { HOME_EDIT_POLAR_ANGLE, HOME_INTERIOR_POLAR_ANGLE } from "@/game/camera-presets";
+import { OcclusionFade } from "./OcclusionFade";
 
 type WaitingCourier = { delivery: FoodDelivery; index: number };
 
@@ -285,7 +287,12 @@ function OsogboRoomPrototype({
           wallsClosed ?? houseWallsDefaultClosed(houseTypeId),
         ).map((segment) => (
           <group key={segment.id}>
-            <mesh castShadow receiveShadow position={segment.position}>
+            <mesh
+              castShadow
+              receiveShadow
+              position={segment.position}
+              userData={{ occluder: true }}
+            >
               <boxGeometry args={segment.size} />
               <WorldMaterial tone="partition" />
             </mesh>
@@ -352,7 +359,12 @@ function OsogboRoomPrototype({
         )}
         {housePartitionSegmentsForFloor(houseTypeId, width, depth, activeFloor).map((segment) => (
           <group key={segment.id}>
-            <mesh castShadow receiveShadow position={segment.position}>
+            <mesh
+              castShadow
+              receiveShadow
+              position={segment.position}
+              userData={{ occluder: true }}
+            >
               <boxGeometry args={segment.size} />
               <WorldMaterial tone="partition" />
             </mesh>
@@ -490,11 +502,6 @@ const DEFAULT_FURNITURE_STYLE = { colors: FURNITURE_COLOURS, singleBed: false, w
 const STUDIO_FURNITURE_STYLE = {
   colors: STUDIO_FURNITURE_COLOURS,
   singleBed: false,
-  workDesk: false,
-};
-const SHARED_FURNITURE_STYLE = {
-  colors: { ...FURNITURE_COLOURS, mediaWood: "#795736", blanket: "#6f7950" },
-  singleBed: true,
   workDesk: false,
 };
 const PRIVATE_FURNITURE_STYLE = {
@@ -2067,9 +2074,15 @@ export function HouseRoom3D({
     camera.lookAt(0, 0, 0);
     return camera;
   }, []);
-  const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["shared-room"]!;
+  const [width, depth] = ROOM_SIZE[houseTypeId] ?? ROOM_SIZE["single-room"]!;
   // Follow the same world position as the avatar, including its height on stairs.
   const followedActor = showCharacter && !editMode ? actorPosition : undefined;
+  // The camera looks at the avatar's waist when followed, and the wall fade keys off the same point.
+  const cameraFocus: [number, number, number] = followedActor
+    ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
+    : editMode
+      ? [0, 0.25, 0]
+      : [0, WORLD_SCALE.door * 0.58, depth * 0.06];
   const followWidth = Math.min(width, ROOM_SIZE["single-room"]![0]);
   const followDepth = Math.min(depth, ROOM_SIZE["single-room"]![1]);
   const bySlot = useMemo(() => new Map(placements.map((item) => [item.slot, item])), [placements]);
@@ -2228,14 +2241,12 @@ export function HouseRoom3D({
             value={
               houseTypeId === "studio-flat"
                 ? STUDIO_FURNITURE_STYLE
-                : houseTypeId === "shared-room"
-                  ? SHARED_FURNITURE_STYLE
-                  : houseTypeId === "single-room" ||
-                      houseTypeId === "mini-flat" ||
-                      houseTypeId === "bungalow" ||
-                      houseTypeId === "duplex"
-                    ? PRIVATE_FURNITURE_STYLE
-                    : DEFAULT_FURNITURE_STYLE
+                : houseTypeId === "single-room" ||
+                    houseTypeId === "mini-flat" ||
+                    houseTypeId === "bungalow" ||
+                    houseTypeId === "duplex"
+                  ? PRIVATE_FURNITURE_STYLE
+                  : DEFAULT_FURNITURE_STYLE
             }
           >
             <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />
@@ -2476,6 +2487,7 @@ export function HouseRoom3D({
                   suppressClick={suppressClick}
                 />
               ))}
+            <OcclusionFade target={cameraFocus} />
             <WorldCamera
               width={followedActor ? followWidth : width}
               depth={followedActor ? followDepth : depth}
@@ -2483,14 +2495,8 @@ export function HouseRoom3D({
               horizontalOrbit={!editMode}
               orbitArc={Math.PI}
               verticalOrbit={!editMode}
-              polarAngle={editMode ? Math.PI / 5 : Math.PI / 4}
-              target={
-                followedActor
-                  ? [followedActor[0], followedActor[1] + WORLD_SCALE.door * 0.58, followedActor[2]]
-                  : editMode
-                    ? [0, 0.25, 0]
-                    : [0, WORLD_SCALE.door * 0.58, depth * 0.06]
-              }
+              polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
+              target={cameraFocus}
               distanceScale={0.94}
               minZoom={0.82}
               maxZoom={1.18}

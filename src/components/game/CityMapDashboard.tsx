@@ -1,4 +1,8 @@
-import type { MapProperty } from "@/components/map/MapCanvas";
+import { bukaDestination, bukaLocation } from "@/game/buka-compound";
+import { artCraftGallery } from "@/game/art-craft-gallery";
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
+import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
+import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID, beautySpaDestination } from "@/game/beauty-spa";
 import { transportPreference } from "@/lib/transport-park";
 import "@/components/map/map-compact.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,11 +14,8 @@ import {
   MapCanvas,
   type MapBillboardMarker,
   type MapSearchTarget,
-  type MapEventChip,
 } from "@/components/map/MapCanvas";
 import type { NeighborhoodLandmarkSpec } from "@/data/neighborhoodLocations";
-import { mapHousingMarkers } from "@/components/map/map-housing-markers";
-import { DistrictSheet } from "@/components/map/DistrictSheet";
 import { useMapTravelController } from "@/components/map/use-map-travel-controller";
 import { MapTravelSelector } from "@/components/map/MapTravelSelector";
 import { MapBillboardCampaignDialog } from "@/components/game/CityBillboards";
@@ -27,7 +28,6 @@ import townData from "@/data/osogbo-town.json";
 import { q, rpc } from "@/lib/game";
 import { INITIAL_GAME_TIME, gameTimeFromCharacter } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
-import { supabase } from "@/integrations/supabase/client";
 import {
   requestMapPlaceAction,
   getPendingMapActionKey,
@@ -36,8 +36,8 @@ import {
 } from "@/lib/map-api";
 import type { PlaceActionResult } from "@/components/map/PlaceActionMenu";
 import { useCityEvents } from "@/hooks/use-city-events";
-import { cityEventsForDistrict } from "@/lib/city-event-service";
 import {
+  DISTRICT_BILLBOARD_ROTATION_MS,
   getBillboardLandmarkId,
   getCurrentMapBillboards,
   isCurrentAdvertisement,
@@ -94,7 +94,6 @@ function getQuickTravelLandmark(id: string) {
 export function CityMapDashboard(
   _props: { money?: number; mood?: string; nextRentDueAt?: string } = {},
 ) {
-  const [selectedDistrict, setSelectedDistrict] = useState<MapDistrict | null>(null);
   const [searchTarget, setSearchTarget] = useState<MapSearchTarget | null>(null);
   const [offline, setOffline] = useState(typeof navigator !== "undefined" && !navigator.onLine);
   const [actionError, setActionError] = useState("");
@@ -122,22 +121,6 @@ export function CityMapDashboard(
   const [workplaceNotice, setWorkplaceNotice] = useState("");
   const focusedBillboardId = useRef<string | null>(null);
   const character = useQuery(q.character());
-  const housingMarkers = useQuery({
-    queryKey: ["housingMapProperties", character.data?.id],
-    enabled: !!character.data?.id && !offline,
-    staleTime: 0,
-    refetchInterval: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.auth.getSession();
-      if (error || !data.session) throw new Error("Sign in again to load homes.");
-      const response = await fetch("/api/housing/map-properties", {
-        headers: { Authorization: `Bearer ${data.session.access_token}` },
-      });
-      if (!response.ok) throw new Error("Homes on the map could not be loaded.");
-      return mapHousingMarkers(await response.json());
-    },
-  });
-  const districtJobs = useQuery({ ...q.jobs(), enabled: !!selectedDistrict && !offline });
   const wallet = useQuery(q.wallet());
   const worldClock = useWorldClock();
   const cityEvents = useCityEvents();
@@ -148,30 +131,40 @@ export function CityMapDashboard(
     staleTime: 60_000,
     enabled: !offline,
   });
-  const districtDestinations = new Set(
-    townData.landmarks
-      .filter((place) => place.districtId === selectedDistrict?.id)
-      .map((place) => place.locationSlug),
+  const galleryHasMapTravel = availableLandmarks.data?.includes(artCraftGallery.slug);
+  const hasSalonDistrict = locations.data?.some(
+    (location) => location.slug === SALON_TAILOR_DISTRICT,
   );
-  const districtLocations = (locations.data ?? []).filter((location) =>
-    districtDestinations.has(location.slug),
+  const hasNativeSalonDestination = locations.data?.some(
+    (location) => location.slug === SALON_TAILOR_SLUG,
   );
-  const districtWorkspaces = districtLocations.flatMap((location) => {
-    const roles = (districtJobs.data ?? []).filter(
-      (job) => job.location_id === location.id && job.is_available,
-    );
-    return roles.length
-      ? [{ id: location.id, name: location.name, roles: roles.map((role) => role.name) }]
-      : [];
-  });
-  function openProperty(property: MapProperty) {
-    setSelectedDistrict(null);
-    window.dispatchEvent(
-      new CustomEvent("osogbo-open-phone-app", {
-        detail: { app: property.status === "vacant" ? "Find homes" : "Property" },
-      }),
-    );
-  }
+  const availablePlaceIds = useMemo(() => {
+    const ids = availableLandmarks.data ?? [];
+    const withGallery = galleryHasMapTravel ? ids : [...ids, artCraftGallery.slug];
+    return availableLandmarks.isSuccess &&
+      hasSalonDistrict &&
+      !hasNativeSalonDestination &&
+      !ids.includes(SALON_TAILOR_SLUG)
+      ? [...withGallery, SALON_TAILOR_SLUG]
+      : withGallery;
+  }, [
+    availableLandmarks.data,
+    availableLandmarks.isSuccess,
+    galleryHasMapTravel,
+    hasSalonDistrict,
+    hasNativeSalonDestination,
+  ]);
+  const canVisitBeautySpa =
+    !offline && Boolean(locations.data?.some(({ slug }) => slug === BEAUTY_SPA_DISTRICT));
+  const canVisitBuka =
+    !offline && Boolean(locations.data?.some(({ slug }) => slug === bukaLocation.district));
+  const availableLandmarkIds = useMemo(() => {
+    const local = [
+      ...(canVisitBeautySpa ? [BEAUTY_SPA_ID] : []),
+      ...(canVisitBuka ? [bukaLocation.id] : []),
+    ];
+    return [...new Set([...availablePlaceIds, ...local])];
+  }, [availablePlaceIds, canVisitBeautySpa, canVisitBuka]);
   const currentLocation = locations.data?.find(
     (row) => row.id === character.data?.current_location_id,
   );
@@ -194,6 +187,13 @@ export function CityMapDashboard(
     : null;
   const billboards = useQuery(q.billboards());
   const advertisements = useQuery(q.advertisements());
+  const stationArrival =
+    selectedDestination &&
+    character.data &&
+    selectedDestination.id === character.data.current_location_id &&
+    !character.data.inside_home_property_id
+      ? ataojaArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {
     const update = () => setOffline(!navigator.onLine);
@@ -205,7 +205,10 @@ export function CityMapDashboard(
     };
   }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => setBillboardNow(Date.now()), 10_000);
+    const timer = window.setInterval(
+      () => setBillboardNow(Date.now()),
+      DISTRICT_BILLBOARD_ROTATION_MS,
+    );
     return () => window.clearInterval(timer);
   }, []);
   const activeMapBillboards = useMemo(
@@ -220,12 +223,10 @@ export function CityMapDashboard(
     [advertisements.data, billboardNow, billboards.data, locations.data, playerAdvertisements.data],
   );
   const billboardMarkers: MapBillboardMarker[] = activeMapBillboards.map((entry) => ({
-    campaignId: entry.advertisement.id,
-    landmarkId: entry.landmarkId,
+    districtId: entry.districtId,
     advertiserName: entry.advertisement.advertiser_name,
     title: entry.advertisement.title,
     imageUrl: entry.advertisement.creative_image_url,
-    count: entry.count,
   }));
   useEffect(() => {
     if (
@@ -258,18 +259,6 @@ export function CityMapDashboard(
     advertisements.data,
     playerAdvertisements.data,
   ]);
-  const activeEvents = cityEvents.isError
-    ? []
-    : cityEventsForDistrict(cityEvents.data?.events ?? [], selectedDistrict?.id);
-  const eventChips: MapEventChip[] = (cityEvents.data?.events ?? [])
-    .filter((event) => event.status === "active")
-    .flatMap((event) => {
-      const landmark = townData.landmarks.find((place) => place.id === event.landmarkId);
-      return landmark
-        ? [{ id: event.landmarkId, label: event.title, x: landmark.grid.x, y: landmark.grid.z }]
-        : [];
-    })
-    .filter((event, index, events) => events.findIndex((item) => item.id === event.id) === index);
   const landmarkEvent = cityEvents.isError
     ? undefined
     : cityEvents.data?.events.find(
@@ -338,29 +327,50 @@ export function CityMapDashboard(
   const selectDestination = travelController.select;
   const selectPreferredMode = travelController.selectMode;
   const setDestinationTab = travelController.setTab;
-  const onDistrict = (id: string) => {
-    if (travelController.busy || travelController.arrivalConfirmed) return;
-    const district = districts.find((item) => item.id === id);
-    if (district) {
-      travelController.close();
-      setSelectedDistrict(district);
-    }
-  };
   const onLandmark = useCallback(
     (id: string) => {
-      if (!availableLandmarks.data?.includes(id)) return;
+      if (id === bukaLocation.id) {
+        if (canVisitBuka) void navigate(bukaDestination());
+        return;
+      }
+      if (id === BEAUTY_SPA_ID) {
+        if (canVisitBeautySpa) void navigate(beautySpaDestination());
+        return;
+      }
+      if (id === artCraftGallery.slug && !galleryHasMapTravel) {
+        void navigate({ to: "/location/$slug", params: { slug: artCraftGallery.slug } });
+        return;
+      }
+      if (!availablePlaceIds.includes(id)) return;
+      if (id === SALON_TAILOR_SLUG && !availableLandmarks.data?.includes(id)) {
+        void navigate({
+          to: "/location/$slug",
+          params: { slug: SALON_TAILOR_DISTRICT },
+          search: { landmark: SALON_TAILOR_SLUG },
+        });
+        return;
+      }
 
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
 
       if (found) {
-        setSelectedDistrict(null);
         selectDestination(found);
         if (preferredTransport) selectPreferredMode(preferredTransport);
         setActionError("");
         setPlaceActionResult(null);
       }
     },
-    [availableLandmarks.data, selectDestination, preferredTransport, selectPreferredMode],
+    [
+      availableLandmarks.data,
+      galleryHasMapTravel,
+      availablePlaceIds,
+      canVisitBeautySpa,
+      canVisitBuka,
+      navigate,
+      selectDestination,
+      preferredTransport,
+      selectPreferredMode,
+    ],
   );
   useEffect(() => {
     if (!requestedWorkplace) {
@@ -383,7 +393,6 @@ export function CityMapDashboard(
       : null;
     handledWorkplace.current = requestedWorkplace;
     setMapLevel("town");
-    setSelectedDistrict(null);
     if (!landmark) {
       closeTravelSelector();
       setWorkplaceNotice(
@@ -410,12 +419,18 @@ export function CityMapDashboard(
   ]);
   const deepLinkedLandmark = useRef<string | null>(null);
   useEffect(() => {
-    if (!availableLandmarks.data) return;
     const params = new URLSearchParams(window.location.search);
     const landmarkId = params.get("landmark");
     if (!landmarkId || params.get("details") !== "1" || deepLinkedLandmark.current === landmarkId)
       return;
-    if (!availableLandmarks.data.includes(landmarkId)) return;
+    if (landmarkId === BEAUTY_SPA_ID || landmarkId === bukaLocation.id) {
+      if (landmarkId === BEAUTY_SPA_ID ? canVisitBeautySpa : canVisitBuka) {
+        deepLinkedLandmark.current = landmarkId;
+        onLandmark(landmarkId);
+      }
+      return;
+    }
+    if (!availableLandmarks.data?.includes(landmarkId)) return;
     deepLinkedLandmark.current = landmarkId;
     onLandmark(landmarkId);
     setDestinationTab("details");
@@ -427,7 +442,7 @@ export function CityMapDashboard(
       "",
       query ? "?" + query : window.location.pathname,
     );
-  }, [availableLandmarks.data, onLandmark, setDestinationTab]);
+  }, [availableLandmarks.data, canVisitBeautySpa, canVisitBuka, onLandmark, setDestinationTab]);
   const effectivePocketBalance = useMemo(() => {
     if (typeof wallet.data?.balance === "number") return wallet.data.balance;
     return 0;
@@ -451,11 +466,6 @@ export function CityMapDashboard(
         <div role="status" className="map-offline-banner">
           <CloudOff size={16} />
           Offline. Showing your last saved map.
-        </div>
-      )}
-      {!offline && housingMarkers.isError && (
-        <div role="status" className="map-housing-message">
-          Homes could not be loaded. The town map is still available.
         </div>
       )}
       {!offline && availableLandmarks.isError && (
@@ -504,40 +514,17 @@ export function CityMapDashboard(
               playerLocation={
                 currentMapPlace
                   ? {
+                      landmarkId: currentMapPlace.id,
                       x: currentMapPlace.grid.x,
                       y: currentMapPlace.grid.z,
                       label: "You are here",
                     }
                   : null
               }
-              properties={housingMarkers.data ?? []}
-              eventChips={eventChips}
-              onSelectEvent={(landmarkId) => {
-                const event = (cityEvents.data?.events ?? []).find(
-                  (item) => item.status === "active" && item.landmarkId === landmarkId,
-                );
-                const found =
-                  landmarks.find((item) => item.id === landmarkId) ??
-                  getQuickTravelLandmark(landmarkId);
-                if (!event || !found) return;
-                setSelectedDistrict(null);
-                travelController.select(found, "details");
-                setActionError("");
-                setPlaceActionResult(null);
-              }}
-              availableLandmarkIds={availableLandmarks.data ?? []}
-              onSelectDistrict={onDistrict}
+              availableLandmarkIds={availableLandmarkIds}
               onSelectLandmark={onLandmark}
               searchTarget={searchTarget}
               billboardMarkers={billboardMarkers}
-              onSelectBillboard={(campaignId) => {
-                setSelectedBillboard(
-                  activeMapBillboards.find(
-                    ({ advertisement }) => advertisement.id === campaignId,
-                  ) ?? null,
-                );
-              }}
-              onSelectProperty={openProperty}
             />
           </div>
         </div>
@@ -552,38 +539,6 @@ export function CityMapDashboard(
         campaign={selectedBillboard}
         onClose={() => setSelectedBillboard(null)}
       />
-      {mapLevel === "town" && selectedDistrict && (
-        <DistrictSheet
-          district={selectedDistrict}
-          availablePlaces={availableLandmarks.data ?? []}
-          homes={(housingMarkers.data ?? []).filter(
-            (home) => home.districtId === selectedDistrict.id,
-          )}
-          homesStatus={
-            housingMarkers.isError
-              ? "Housing listings unavailable."
-              : housingMarkers.isLoading
-                ? "Loading housing listings…"
-                : "No listed properties here."
-          }
-          workspaces={districtWorkspaces}
-          jobsStatus={
-            districtJobs.isError || locations.isError
-              ? "Workplace listings unavailable."
-              : districtJobs.isLoading || locations.isLoading
-                ? "Loading workplaces…"
-                : "No workplaces with listed roles here."
-          }
-          onProperty={openProperty}
-          event={
-            activeEvents[0]
-              ? { label: activeEvents[0].title, endsAt: activeEvents[0].endsAt }
-              : null
-          }
-          onClose={() => setSelectedDistrict(null)}
-          onLandmark={onLandmark}
-        />
-      )}
       {mapLevel === "town" && selectedLandmark && (
         <MapTravelSelector
           open
@@ -614,9 +569,19 @@ export function CityMapDashboard(
           }}
           onCancel={closeTravelSelector}
           onRetryArrival={() => void travelController.retryArrival()}
+          onEnterVenue={
+            stationArrival && selectedDestination
+              ? () =>
+                  void navigate({
+                    to: "/location/$slug",
+                    params: { slug: selectedDestination.slug },
+                    search: stationArrival,
+                  })
+              : undefined
+          }
           detailsProps={{
             description:
-              selectedLandmark.category === "worship"
+              selectedLandmark.category === "worship" && !selectedDestinationSlug
                 ? "This map marker is informational and is not an in-game destination."
                 : `${selectedLandmark.category[0]!.toUpperCase()}${selectedLandmark.category.slice(1)} destination in ${selectedLandmark.district.name}.`,
             locationName: selectedLandmark.district.name,

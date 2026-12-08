@@ -47,20 +47,6 @@ export function studioBlueprint(width: number, depth: number) {
   };
 }
 
-/** Shared bedroom shell: the room's kitchen and washing facilities are not private rooms. */
-export function sharedRoomBlueprint(width: number, depth: number) {
-  return {
-    whole: { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 },
-    bathroom: null,
-    bathroomDoor: null,
-    sleep: null,
-    entranceX: width * 0.22,
-    windows: [0],
-    windowWidth: depth * 0.42,
-    interiorDoors: [] as BlueprintDoor[],
-  };
-}
-
 /** A private bedroom with household facilities shared outside the room. */
 export function privateRoomBlueprint(width: number, depth: number) {
   return {
@@ -89,7 +75,6 @@ export function miniFlatBlueprint(width: number, depth: number) {
 
 export const HOUSE_BLUEPRINTS = {
   "studio-flat": studioBlueprint,
-  "shared-room": sharedRoomBlueprint,
   "single-room": privateRoomBlueprint,
   "mini-flat": miniFlatBlueprint,
   bungalow: bungalowBlueprint,

@@ -26,10 +26,7 @@ export function InventoryOverlay({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogOverlay className="inventory-dialog-overlay" />
-        <DialogPrimitive.Content
-          className="inventory-dialog-shell"
-          aria-describedby={undefined}
-        >
+        <DialogPrimitive.Content className="inventory-dialog-shell" aria-describedby={undefined}>
           <DialogTitle className="sr-only">Player inventory</DialogTitle>
           <DialogClose className="inventory-dialog-cancel" aria-label="Cancel and close inventory">
             <span>Cancel</span>

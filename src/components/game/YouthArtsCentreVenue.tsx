@@ -65,7 +65,10 @@ export function YouthArtsCentreVenue({
   const crossing = useRef(false);
   const request = useRef(0);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
   const sceneArea = descending ? "gallery" : area;
 
   useEffect(() => {
@@ -87,13 +90,14 @@ export function YouthArtsCentreVenue({
   }
 
   async function walkTo(point: WalkPoint, label?: string) {
-    if (crossing.current) return;
+    if (crossing.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const path = pathTo(point);
     if (!path) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setWide(false);
     setStatus("");
     if ((await walker.walk(path)) && request.current === ticket && label) setStatus(label);
@@ -101,7 +105,8 @@ export function YouthArtsCentreVenue({
 
   async function cross(kind: "entrance" | "stairs") {
     const entrance = kind === "entrance";
-    if (crossing.current || (entrance ? area === "studios" : area === "courtyard")) return;
+    if (crossing.current || failed || (entrance ? area === "studios" : area === "courtyard"))
+      return;
     const fromCourtyard = area === "courtyard";
     const fromStudios = area === "studios";
     const approach = entrance
@@ -111,6 +116,8 @@ export function YouthArtsCentreVenue({
       : fromStudios
         ? ARTS_CENTRE.upperLanding
         : ARTS_CENTRE.stairFoot;
+    const ticket = ++request.current;
+    walker.cancel();
     const path = pathTo(approach);
     if (!path) {
       setStatus("The passage is blocked.");
@@ -125,7 +132,6 @@ export function YouthArtsCentreVenue({
         ? "gallery"
         : "studios";
     crossing.current = true;
-    const ticket = ++request.current;
     setBusy(true);
     setWide(false);
     setStatus("");
@@ -196,6 +202,17 @@ export function YouthArtsCentreVenue({
       <div data-venue-controls>
         {failed && <p role="alert">The 3D arts centre scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          {area === "courtyard" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(ARTS_CENTRE.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {area !== "studios" && (
             <Button
               size="sm"
@@ -218,7 +235,18 @@ export function YouthArtsCentreVenue({
             </Button>
           )}
           {onOpenEvents && area === "courtyard" && (
-            <Button size="sm" variant="outline" className="rounded-full" onClick={onOpenEvents}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy}
+              onClick={() => {
+                if (crossing.current) return;
+                ++request.current;
+                walker.cancel();
+                onOpenEvents();
+              }}
+            >
               Courtyard events
             </Button>
           )}

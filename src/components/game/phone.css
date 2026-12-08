@@ -23,7 +23,8 @@
   border: 2px solid color-mix(in srgb, var(--brand-cream) 20%, transparent);
 
   z-index: var(--game-dialog-layer) !important;
-}.phone-app-view {
+}
+.phone-app-view {
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -224,7 +225,8 @@
 
 .theme-warm {
   background: var(--accent);
-}.phone-screen {
+}
+.phone-screen {
   display: flex;
   width: 100%;
   height: 100%;
@@ -628,9 +630,6 @@
   min-width: 0;
 }
 
-
-
-
 .phone-app-recovery > div {
   display: flex;
   flex-wrap: wrap;
@@ -797,13 +796,6 @@
   font-size: 0.82rem;
 }
 
-
-
-
-
-
-
-
 .phone-app-toolbar button {
   min-width: 54px;
   min-height: 42px;
@@ -820,7 +812,8 @@
 .phone-app-view > :not(.phone-app-toolbar) {
   min-height: 0;
   flex: 1;
-}.phone-app-view .phone-finance-app,
+}
+.phone-app-view .phone-finance-app,
 .phone-app-view .phone-finance-card,
 .phone-app-view .billboard-ad-app {
   color: #0a0a0a;
@@ -862,7 +855,8 @@
 .phone-home-bar-button:active .phone-home-indicator {
   background: var(--brand-cream, #fff);
   transform: scaleY(1.3);
-}.phone-new-message-button,
+}
+.phone-new-message-button,
 .phone-icon-button {
   display: grid;
   width: 44px;
@@ -873,7 +867,8 @@
   border-radius: 50%;
   color: var(--success);
   background: var(--card);
-}.message-reply-quote {
+}
+.message-reply-quote {
   display: grid;
   gap: 0.125rem;
   margin-block: 0 0.4rem;
@@ -950,7 +945,8 @@
   color: var(--muted-foreground);
   text-overflow: ellipsis;
   white-space: nowrap;
-}.message-format-toolbar {
+}
+.message-format-toolbar {
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -1129,7 +1125,8 @@
   background: transparent;
   font-size: 11px;
   font-weight: 800;
-}.phone-search-submit {
+}
+.phone-search-submit {
   display: grid;
   width: 34px;
   height: 34px;
@@ -1139,7 +1136,8 @@
   border-radius: 50%;
   color: var(--success);
   background: transparent;
-}@media (max-width: 480px) {
+}
+@media (max-width: 480px) {
   .phone-thread-header {
     min-height: 58px;
   }
@@ -1230,7 +1228,8 @@
   .phone-app-icon {
     transition: none;
   }
-}.phone-app-view .phone-finance-app,
+}
+.phone-app-view .phone-finance-app,
 .phone-app-view .billboard-ad-app {
   background: var(--background);
 }
@@ -1787,7 +1786,8 @@
 
 .phone-app-body .game-settings-page input {
   min-width: 0;
-}.message-action-dialog {
+}
+.message-action-dialog {
   z-index: calc(var(--game-dialog-layer, 100) + 10);
   width: min(92vw, 360px);
   border-radius: 24px;
@@ -1812,7 +1812,8 @@
 .message-action-menu svg {
   width: 18px;
   height: 18px;
-}.voice-note-player {
+}
+.voice-note-player {
   display: grid;
   width: min(280px, 67vw);
   min-width: 0;
@@ -1897,7 +1898,8 @@
   background: transparent;
   font-size: 11px;
   font-weight: 800;
-}.chat-avatar-button {
+}
+.chat-avatar-button {
   flex: none;
   display: grid;
   place-items: center;
@@ -1908,7 +1910,8 @@
 
 .chat-avatar-button > span {
   border-radius: 50%;
-}.chat-media-dialog,
+}
+.chat-media-dialog,
 .chat-profile-card {
   width: min(92vw, 420px);
   max-height: 86dvh;
@@ -2223,38 +2226,7 @@
 
 /* Support app */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Okada rides: hero, fare card, destination field, and ride history. */
+/* InRide: the app is styled with Tailwind utilities in src/components/game/inride. */
 
 /* Party: hero, mood card, segmented tabs, and phone-style panels inside the app. */
 .phone-party {
@@ -2576,9 +2548,23 @@
 
 /* Businesses and Invest inside the phone: hero, rounded cards, soft disclaimer. */
 .phone-finance-shell {
-  display: grid;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: 14px;
+  min-height: 0;
   padding: 14px;
+}
+
+/* The investment app scrolls inside its own panel, so the hero and tab bar stay put.
+   The phone body must not scroll as well, or the whole screen moves. */
+.phone-app-body:has(.business-finance-app) {
+  overflow-y: hidden;
+}
+
+.phone-finance-shell > .business-finance-app {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .phone-finance-hero {
@@ -3453,59 +3439,347 @@
   width: 1rem;
 }
 
-
 /* Town News: feed cards, likes, comments and composer. */
-.town-news { display: grid; gap: 0.9rem; }
-.town-news-hero { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem; border-radius: 1rem; color: var(--primary-foreground); background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--brand-ink, #16225c))); box-shadow: var(--elevation-card); }
-.town-news-hero strong { display: block; font-size: 1.05rem; }
-.town-news-hero small { font-size: 0.75rem; opacity: 0.85; }
-.town-news-hero-icon { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.8rem; background: color-mix(in srgb, #fff 18%, transparent); }
-.town-news-hero-icon svg { width: 1.2rem; height: 1.2rem; }
-.town-news-section { display: grid; gap: 0.6rem; }
-.town-news-heading { margin: 0; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
-.town-news-state { margin: 0; padding: 0.8rem; border: 1px dashed var(--border); border-radius: 0.8rem; font-size: 0.8rem; color: var(--muted-foreground); }
-.town-news-retry { padding: 0; border: 0; background: none; color: var(--primary); font-weight: 700; text-decoration: underline; }
-.town-news-updates { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.town-news-update { display: grid; gap: 0.2rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 0.9rem; background: var(--card); }
-.town-news-update strong { font-size: 0.9rem; }
-.town-news-update time { font-size: 0.7rem; color: var(--muted-foreground); }
-.town-news-update span:not(.town-news-tag) { font-size: 0.8rem; color: var(--muted-foreground); }
-.town-news-tag { justify-self: start; padding: 0.15rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); font-size: 0.65rem; font-weight: 800; }
-.town-news-feed { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-.town-news-card { display: grid; gap: 0.45rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); color: var(--card-foreground); box-shadow: var(--elevation-card); animation: town-news-rise 360ms ease-out both; }
-.town-news-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.7rem; color: var(--muted-foreground); }
-.town-news-chip { padding: 0.18rem 0.55rem; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); font-size: 0.65rem; font-weight: 800; }
-.town-news-chip-market { background: color-mix(in srgb, #d97706 16%, transparent); color: #b45309; }
-.town-news-chip-sports { background: color-mix(in srgb, #16a34a 16%, transparent); color: #15803d; }
-.town-news-chip-general { background: color-mix(in srgb, var(--muted-foreground) 14%, transparent); color: var(--muted-foreground); }
-.town-news-title { margin: 0; font-size: 1rem; font-weight: 800; line-height: 1.25; text-wrap: balance; }
-.town-news-body { margin: 0; font-size: 0.85rem; line-height: 1.5; }
-.town-news-actions { display: flex; gap: 0.5rem; padding-top: 0.25rem; }
-.town-news-like { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 38px; padding: 0.35rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease; }
-.town-news-like:active { transform: scale(0.96); }
-.town-news-like:disabled { opacity: 0.55; cursor: not-allowed; }
-.town-news-like[aria-pressed="true"] { border-color: color-mix(in srgb, #e11d48 40%, transparent); background: color-mix(in srgb, #e11d48 10%, var(--card)); color: #e11d48; }
-.town-news-heart { width: 1rem; height: 1rem; }
-.town-news-like[aria-pressed="true"] .town-news-heart { animation: town-news-heart-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-.town-news-comments { display: grid; gap: 0.35rem; margin: 0.2rem 0 0; padding: 0; list-style: none; }
-.town-news-comments li { justify-self: start; max-width: 90%; padding: 0.45rem 0.7rem; border-radius: 0.9rem 0.9rem 0.9rem 0.25rem; background: var(--muted); font-size: 0.8rem; line-height: 1.4; animation: town-news-rise 240ms ease-out both; }
-.town-news-comment-form { display: flex; align-items: center; gap: 0.4rem; }
-.town-news-comment-form input { flex: 1; min-width: 0; min-height: 38px; padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font-size: 0.8rem; }
-.town-news-send { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
-.town-news-send:disabled { opacity: 0.5; cursor: not-allowed; }
-.town-news-send svg { width: 1rem; height: 1rem; }
-.town-news-compose-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; border: 1px dashed color-mix(in srgb, var(--primary) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--primary) 8%, transparent); color: var(--primary); font-size: 0.85rem; font-weight: 800; cursor: pointer; }
-.town-news-compose-toggle svg { width: 1rem; height: 1rem; }
-.town-news-composer { display: grid; gap: 0.6rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
-.town-news-composer label { display: grid; gap: 0.3rem; font-size: 0.75rem; font-weight: 700; color: var(--muted-foreground); }
-.town-news-composer :is(input, textarea) { padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--background); color: var(--foreground); font-size: 0.85rem; }
-.town-news-submit { min-height: 42px; border: 0; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-weight: 800; cursor: pointer; }
-.town-news-submit:disabled { opacity: 0.6; }
-@keyframes town-news-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes town-news-heart-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 70% { transform: scale(0.92); } 100% { transform: scale(1); } }
+.town-news {
+  display: grid;
+  gap: 0.9rem;
+}
+.town-news-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 1rem;
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 60%, var(--brand-ink, #16225c))
+  );
+  box-shadow: var(--elevation-card);
+}
+.town-news-hero strong {
+  display: block;
+  font-size: 1.05rem;
+}
+.town-news-hero small {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.town-news-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, #fff 18%, transparent);
+}
+.town-news-hero-icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.town-news-section {
+  display: grid;
+  gap: 0.6rem;
+}
+.town-news-heading {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.town-news-state {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.8rem;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.town-news-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.town-news-updates {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.town-news-update {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+.town-news-update strong {
+  font-size: 0.9rem;
+}
+.town-news-update time {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.town-news-update span:not(.town-news-tag) {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.town-news-tag {
+  justify-self: start;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.town-news-feed {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.town-news-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--elevation-card);
+  animation: town-news-rise 360ms ease-out both;
+}
+.town-news-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.town-news-chip {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.town-news-chip-market {
+  background: color-mix(in srgb, #d97706 16%, transparent);
+  color: #b45309;
+}
+.town-news-chip-sports {
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+  color: #15803d;
+}
+.town-news-chip-general {
+  background: color-mix(in srgb, var(--muted-foreground) 14%, transparent);
+  color: var(--muted-foreground);
+}
+.town-news-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.town-news-body {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.town-news-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+.town-news-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+.town-news-like:active {
+  transform: scale(0.96);
+}
+.town-news-like:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.town-news-like[aria-pressed="true"] {
+  border-color: color-mix(in srgb, #e11d48 40%, transparent);
+  background: color-mix(in srgb, #e11d48 10%, var(--card));
+  color: #e11d48;
+}
+.town-news-heart {
+  width: 1rem;
+  height: 1rem;
+}
+.town-news-like[aria-pressed="true"] .town-news-heart {
+  animation: town-news-heart-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.town-news-comments {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.town-news-comments li {
+  justify-self: start;
+  max-width: 90%;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+  background: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  animation: town-news-rise 240ms ease-out both;
+}
+.town-news-comment-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.town-news-comment-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.8rem;
+}
+.town-news-send {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+.town-news-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.town-news-send svg {
+  width: 1rem;
+  height: 1rem;
+}
+.town-news-compose-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border: 1px dashed color-mix(in srgb, var(--primary) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.town-news-compose-toggle svg {
+  width: 1rem;
+  height: 1rem;
+}
+.town-news-composer {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.town-news-composer label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.town-news-composer :is(input, textarea) {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.85rem;
+}
+.town-news-submit {
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 800;
+  cursor: pointer;
+}
+.town-news-submit:disabled {
+  opacity: 0.6;
+}
+@keyframes town-news-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes town-news-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .town-news-card, .town-news-comments li, .town-news-like[aria-pressed="true"] .town-news-heart { animation: none; }
-  .town-news-like { transition: none; }
+  .town-news-card,
+  .town-news-comments li,
+  .town-news-like[aria-pressed="true"] .town-news-heart {
+    animation: none;
+  }
+  .town-news-like {
+    transition: none;
+  }
 }
 
 /* Support: an iOS-style grouped settings screen. Large title, a segmented control, grouped
@@ -3566,7 +3840,10 @@
   color: var(--muted-foreground);
   font-size: 0.8rem;
   font-weight: 600;
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .support-tab.is-active {
@@ -3816,190 +4093,8 @@
   font-weight: 500;
 }
 
-/* Okada rides in the phone: an iOS-style grouped screen with a large title, a fare card, hairline ride rows
+/* InRide in the phone: an iOS-style grouped screen with a large title, a fare card, hairline ride rows
    and status pills. Markup and behaviour are unchanged. */
-.okada-app {
-  display: grid;
-  gap: 14px;
-  padding: 16px 16px 24px;
-}
-.okada-hero {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-.okada-hero h2 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.okada-hero p {
-  margin: 3px 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-}
-.okada-hero-icon,
-.okada-ride-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--primary-foreground);
-  background: var(--primary);
-}
-.okada-ride-icon {
-  width: 38px;
-  height: 38px;
-  background: var(--muted);
-  color: var(--primary);
-}
-.okada-hero-icon svg,
-.okada-ride-icon svg {
-  width: 20px;
-  height: 20px;
-}
-.okada-request,
-.okada-history {
-  display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 0 0 0.5px var(--border);
-}
-.okada-history h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-}
-.okada-fare {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 0.5px solid var(--border);
-}
-.okada-fare span {
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.okada-fare strong {
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-}
-.okada-field {
-  display: grid;
-  gap: 6px;
-}
-.okada-field > span {
-  color: var(--foreground);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-.okada-field input {
-  min-height: 42px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--muted);
-  color: var(--foreground);
-  font-size: 0.92rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-.okada-submit {
-  min-height: 46px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-size: 0.92rem;
-  font-weight: 700;
-  width: 100%;
-}
-.okada-submit:disabled {
-  opacity: 0.45;
-}
-.okada-balance {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-  text-align: center;
-}
-.okada-notice {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
-  color: var(--destructive);
-  font-size: 0.8rem;
-}
-.okada-ride {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 0;
-  border-top: 0.5px solid var(--border);
-}
-.okada-ride:first-of-type {
-  border-top: 0;
-}
-.okada-ride-copy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.okada-ride-copy strong {
-  overflow-wrap: anywhere;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.okada-ride-copy small {
-  color: var(--muted-foreground);
-  font-size: 0.72rem;
-}
-.okada-status {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-  font-size: 0.68rem;
-  font-weight: 700;
-}
-.okada-status-active {
-  background: color-mix(in srgb, #d97706 16%, var(--card));
-  color: #b45309;
-}
-.okada-status-done {
-  background: color-mix(in srgb, var(--success) 16%, var(--card));
-  color: var(--success);
-}
-.okada-status-stopped {
-  background: color-mix(in srgb, var(--destructive) 12%, var(--card));
-  color: var(--destructive);
-}
-.okada-cancel {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
-  color: var(--destructive);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-.okada-cancel:disabled {
-  opacity: 0.45;
-}
 
 /* Missions and notifications in the phone: an iOS-style grouped list. Hairline cards, status pills and
    pill buttons. Markup and behaviour are unchanged. */
@@ -4395,7 +4490,6 @@
   color: var(--muted-foreground);
 }
 
-
 /* One vertical scroll owner per phone app: the screen body. */
 .phone-app-body,
 .phone-app-body :where(.phone-local-app, .phone-sub-content) {
@@ -4404,7 +4498,6 @@
 .phone-app-body :where(img, video, canvas, input, select, textarea) {
   max-width: 100%;
 }
-
 
 /* OSOGBO LIFE launcher refresh: a location-inspired wallpaper and a balanced app grid. */
 .phone-screen-home .phone-launcher-home {
@@ -4425,7 +4518,40 @@
   left: 0;
   height: clamp(3.8rem, 14%, 6.5rem);
   background: linear-gradient(180deg, transparent, rgb(30 64 175 / 5%)), #244d83;
-  clip-path: polygon(0 70%, 7% 70%, 7% 46%, 12% 46%, 12% 70%, 19% 70%, 19% 27%, 25% 27%, 25% 70%, 32% 70%, 32% 52%, 38% 52%, 38% 70%, 45% 70%, 45% 39%, 52% 39%, 52% 70%, 59% 70%, 59% 18%, 65% 18%, 65% 70%, 73% 70%, 73% 48%, 79% 48%, 79% 70%, 86% 70%, 86% 34%, 92% 34%, 92% 70%, 100% 70%, 100% 100%, 0 100%);
+  clip-path: polygon(
+    0 70%,
+    7% 70%,
+    7% 46%,
+    12% 46%,
+    12% 70%,
+    19% 70%,
+    19% 27%,
+    25% 27%,
+    25% 70%,
+    32% 70%,
+    32% 52%,
+    38% 52%,
+    38% 70%,
+    45% 70%,
+    45% 39%,
+    52% 39%,
+    52% 70%,
+    59% 70%,
+    59% 18%,
+    65% 18%,
+    65% 70%,
+    73% 70%,
+    73% 48%,
+    79% 48%,
+    79% 70%,
+    86% 70%,
+    86% 34%,
+    92% 34%,
+    92% 70%,
+    100% 70%,
+    100% 100%,
+    0 100%
+  );
   opacity: 0.09;
   content: "";
   pointer-events: none;
@@ -4492,7 +4618,6 @@
   .phone-screen-home .phone-app {
     font-size: 9px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4500,7 +4625,6 @@
     transition: none;
   }
 }
-
 
 .phone-screen-home .phone-page-dots {
   gap: 0;
@@ -4529,7 +4653,6 @@
   }
 }
 
-
 /* High-contrast primary actions on Jobs and Career opportunity cards. */
 .phone-app-body .phone-job-action--primary {
   min-height: 48px;
@@ -4540,7 +4663,9 @@
   border-radius: 15px !important;
   background: linear-gradient(135deg, #6840b5 0%, #4b278e 100%) !important;
   color: #fff !important;
-  box-shadow: 0 4px 0 rgb(55 29 105 / 18%), 0 8px 18px rgb(76 42 145 / 16%);
+  box-shadow:
+    0 4px 0 rgb(55 29 105 / 18%),
+    0 8px 18px rgb(76 42 145 / 16%);
   font-size: 0.94rem;
   font-weight: 750;
   letter-spacing: 0.005em;
@@ -4572,7 +4697,6 @@
   white-space: normal;
   text-align: center;
 }
-
 
 /* Full-page Activities hub shares the catalogue's card system with the phone app. */
 .activities-hub-page {
@@ -4648,7 +4772,6 @@
   }
 }
 
-
 /* Activities hub: links into existing world, NPC social and party systems. */
 .activities-hub-discovery {
   display: grid;
@@ -4681,7 +4804,9 @@
   color: var(--foreground);
   background: var(--card);
   text-decoration: none;
-  transition: border-color 140ms ease, transform 140ms ease;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease;
 }
 .activities-hub-discovery-card:hover {
   border-color: var(--primary);

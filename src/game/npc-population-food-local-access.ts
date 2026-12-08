@@ -3,16 +3,23 @@ import { foodVenueNavigation } from "./food-venue-navigation";
 import { BUKA_VENUE_DESIGN } from "@/lib/location-venue-designs";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import type { PopulationFoodFacility } from "./npc-population-food";
-import type { PopulationFoodCatalogueRow, PopulationFoodShopAccess } from "./npc-population-food-catalogue";
+import type {
+  PopulationFoodCatalogueRow,
+  PopulationFoodShopAccess,
+} from "./npc-population-food-catalogue";
 import type { WalkPoint } from "./grid-walk-path";
 
 export type FoodAccessLeg = Readonly<{
   kind: "walk" | "door";
   route: readonly WalkPoint[];
   target: WalkPoint;
+  /** Floor of a multi-level venue; omitted for single-floor venues. */
+  level?: number;
 }>;
 const reached = (a: WalkPoint, b: WalkPoint) =>
-  a.every(Number.isFinite) && b.every(Number.isFinite) && Math.hypot(a[0] - b[0], a[1] - b[1]) <= 0.15;
+  a.every(Number.isFinite) &&
+  b.every(Number.isFinite) &&
+  Math.hypot(a[0] - b[0], a[1] - b[1]) <= 0.15;
 
 /** Match the exact existing shop slug. A district-wide food query is not
  * a storefront binding; an unregistered zone must remain unavailable.
@@ -24,9 +31,13 @@ export function explicitFoodShopAccess(
   rows: readonly PopulationFoodCatalogueRow[],
 ): PopulationFoodShopAccess | null {
   if (!locationId || !shopSlug?.trim()) return null;
-  const shopIds = [...new Set(rows.filter((row) =>
-    row.shop?.location_id === locationId && row.shop.slug === shopSlug,
-  ).map((row) => row.shop!.id))];
+  const shopIds = [
+    ...new Set(
+      rows
+        .filter((row) => row.shop?.location_id === locationId && row.shop.slug === shopSlug)
+        .map((row) => row.shop!.id),
+    ),
+  ];
   return shopIds.length === 1 ? { facility, locationId, shopIds } : null;
 }
 
@@ -35,14 +46,25 @@ export function bukaPopulationAccess(
   locationId: string,
   rows: readonly PopulationFoodCatalogueRow[],
 ) {
-  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) => item.id === facility.zoneId &&
-    item.landmarkId === facility.id && item.foodOnly && item.venueInterior === "buka");
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) =>
+      item.id === facility.zoneId &&
+      item.landmarkId === facility.id &&
+      item.foodOnly &&
+      item.venueInterior === "buka",
+  );
   if (!zone) return null;
   const navigation = foodVenueNavigation("buka", BUKA_VENUE_DESIGN.fixtures);
   const entry: WalkPoint = [navigation.spawn[0], navigation.spawn[2]];
-  const dining = BUKA_VENUE_DESIGN.fixtures.filter((item) => item.kind === "table" || item.kind === "seat");
+  const dining = BUKA_VENUE_DESIGN.fixtures.filter(
+    (item) => item.kind === "table" || item.kind === "seat",
+  );
   return {
-    zoneId: zone.id, exteriorAccess: zone.accessPoint, entry, navigation, dining,
+    zoneId: zone.id,
+    exteriorAccess: zone.accessPoint,
+    entry,
+    navigation,
+    dining,
     shopAccess: explicitFoodShopAccess(facility, locationId, zone.shopSlug, rows),
   };
 }
@@ -83,8 +105,12 @@ export function fuelMartPopulationShopAccess(
   locationId: string,
   rows: readonly PopulationFoodCatalogueRow[],
 ): PopulationFoodShopAccess | null {
-  if (facility.destination.kind !== "venue" || facility.destination.locationSlug !== "fuel-and-go" ||
-      !facility.purposes.includes("ready-to-eat")) return null;
+  if (
+    facility.destination.kind !== "venue" ||
+    facility.destination.locationSlug !== "fuel-and-go" ||
+    !facility.purposes.includes("ready-to-eat")
+  )
+    return null;
   return explicitFoodShopAccess(facility, locationId, FUEL_AND_GO.shopSlug, rows);
 }
 

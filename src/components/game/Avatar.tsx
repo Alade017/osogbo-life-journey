@@ -1,4 +1,8 @@
-import { resolveEquippedHeadwear, resolveWornOutfit, type WearableEquipment } from "@/game/wearable-outfits";
+import {
+  resolveEquippedHeadwear,
+  resolveWornOutfit,
+  type WearableEquipment,
+} from "@/game/wearable-outfits";
 import type { ReactNode } from "react";
 import {
   BODY_BUILDS,

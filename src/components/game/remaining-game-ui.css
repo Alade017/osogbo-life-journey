@@ -515,35 +515,12 @@
   max-width: none;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Messages header: one flowing column. The subtitle, then the search bar and new-message
    button on one row, then the filters, then the chat list, which takes the remaining height. */
-
-
-
-
-
 
 .phone-ui-refresh .phone-app-body .phone-new-message-button {
   flex: none;
 }
-
-
-
 
 /* Palette accents for the other apps: royal primary actions and eyebrows, ink headings. */
 .phone-ui-refresh .phone-app-body .phone-btn-primary {
@@ -615,8 +592,6 @@
 /* Messages header, matching the New message screen: a bold title with the new-message button
    on its right, then a full-width search bar. The subtitle is removed. */
 
-
-
 .phone-ui-refresh .phone-app-body .phone-new-message-button {
   width: 40px;
   height: 40px;
@@ -658,12 +633,17 @@
   border-radius: var(--screen-panel-radius);
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.game-panel, .profile-glance-card) :is(h2, h3, h4) {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.game-panel, .profile-glance-card)
+  :is(h2, h3, h4) {
   line-height: 1.25;
   overflow-wrap: break-word;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(button, a, input, select, textarea):focus-visible {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   box-shadow: var(--screen-focus-ring);
@@ -682,13 +662,18 @@
   min-width: 0;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page) {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page) {
   min-width: 0;
   max-width: 100%;
   gap: var(--screen-section-gap);
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page) > * {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page)
+  > * {
   min-width: 0;
   max-width: 100%;
 }
@@ -711,7 +696,9 @@
     font-size: clamp(1.5rem, 6vw, 2rem);
   }
 
-  .city-game.dashboard-ui-refresh .game-screen-restyle :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page) {
+  .city-game.dashboard-ui-refresh
+    .game-screen-restyle
+    :is(.game-settings-page, .wallet-page, .inventory-page, .profile-page) {
     gap: var(--screen-section-gap);
   }
 
@@ -750,11 +737,17 @@
   min-width: 0;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.wallet-balance-grid, .wallet-lifetime-grid) > .game-panel {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.wallet-balance-grid, .wallet-lifetime-grid)
+  > .game-panel {
   min-width: 0;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.wallet-balance-grid, .wallet-lifetime-grid) .font-display {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.wallet-balance-grid, .wallet-lifetime-grid)
+  .font-display {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -784,7 +777,10 @@
   min-width: 0;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.profile-hero, .profile-columns, .profile-glance) > * {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.profile-hero, .profile-columns, .profile-glance)
+  > * {
   min-width: 0;
 }
 
@@ -854,7 +850,10 @@
   cursor: pointer;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle .wallet-transaction-details > summary:focus-visible {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  .wallet-transaction-details
+  > summary:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
   border-radius: 3px;
@@ -892,7 +891,10 @@
   outline-offset: 2px;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle .wallet-history-disclosure[open] .wallet-lifetime-grid {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  .wallet-history-disclosure[open]
+  .wallet-lifetime-grid {
   margin-top: var(--screen-section-gap);
 }
 
@@ -916,13 +918,17 @@
   color: var(--brand-ink);
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle :is(.wallet-action-primary, .wallet-action-secondary):disabled {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  :is(.wallet-action-primary, .wallet-action-secondary):disabled {
   opacity: 0.55;
   box-shadow: none;
 }
 
 @media (max-width: 420px) {
-  .city-game.dashboard-ui-refresh .game-screen-restyle :is(.wallet-action-primary, .wallet-action-secondary) {
+  .city-game.dashboard-ui-refresh
+    .game-screen-restyle
+    :is(.wallet-action-primary, .wallet-action-secondary) {
     flex: 1 1 100%;
   }
 }
@@ -931,7 +937,9 @@
    No change to mission order, claim eligibility or reward amounts. */
 .mission-progress-page .mission-progress-card {
   min-width: 0;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .mission-progress-page .mission-progress-card.is-near-goal {
@@ -1027,17 +1035,27 @@
 }
 
 /* UI-14: Retain current balance grouping without adding additional cards. */
-.city-game.dashboard-ui-refresh .game-screen-restyle .wallet-page .wallet-balance-grid > .game-panel {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  .wallet-page
+  .wallet-balance-grid
+  > .game-panel {
   min-width: 0;
 }
 
-.city-game.dashboard-ui-refresh .game-screen-restyle .wallet-page .wallet-balance-grid > .game-panel p {
+.city-game.dashboard-ui-refresh
+  .game-screen-restyle
+  .wallet-page
+  .wallet-balance-grid
+  > .game-panel
+  p {
   overflow-wrap: anywhere;
 }
 
 /* UI-15: Distinguish core phone apps without changing launcher pages or order. */
 .phone-ui-refresh .phone-app .phone-app-icon.phone-app-important {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-foreground) 32%, transparent),
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--primary-foreground) 32%, transparent),
     0 3px 10px color-mix(in srgb, var(--brand-ink) 12%, transparent);
 }
 

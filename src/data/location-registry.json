@@ -6,10 +6,7 @@
       "category": "commercial",
       "canvas_x": 0.72,
       "canvas_y": 0.16,
-      "neighbor_slugs": [
-        "community-police",
-        "meridian-bank"
-      ],
+      "neighbor_slugs": ["community-police", "meridian-bank"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -25,14 +22,11 @@
     },
     {
       "slug": "civic-court",
-      "name": "Civic Court",
+      "name": "Osun High Court",
       "category": "government",
       "canvas_x": 0.4,
       "canvas_y": 0.16,
-      "neighbor_slugs": [
-        "town-market",
-        "community-police"
-      ],
+      "neighbor_slugs": ["town-market", "community-police"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -42,10 +36,7 @@
       "category": "health",
       "canvas_x": 0.28,
       "canvas_y": 0.72,
-      "neighbor_slugs": [
-        "lantern-club",
-        "transit-park"
-      ],
+      "neighbor_slugs": ["lantern-club", "transit-park"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -55,10 +46,7 @@
       "category": "government",
       "canvas_x": 0.52,
       "canvas_y": 0.16,
-      "neighbor_slugs": [
-        "civic-court",
-        "cedar-bank"
-      ],
+      "neighbor_slugs": ["civic-court", "cedar-bank"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -68,10 +56,7 @@
       "category": "transport",
       "canvas_x": 0.9,
       "canvas_y": 0.25,
-      "neighbor_slugs": [
-        "riverside-food-court",
-        "harvest-tech-hub"
-      ],
+      "neighbor_slugs": ["riverside-food-court", "harvest-tech-hub"],
       "is_active": true,
       "source": "20261105090000_expand_east_map_destinations.sql"
     },
@@ -97,7 +82,7 @@
     },
     {
       "slug": "harvest-tech-hub",
-      "name": "Harvest Tech Hub",
+      "name": "Elegance Tech Hub",
       "category": "recreation",
       "canvas_x": 0.63,
       "canvas_y": 0.33,
@@ -121,10 +106,7 @@
       "category": "recreation",
       "canvas_x": 0.68,
       "canvas_y": 0.72,
-      "neighbor_slugs": [
-        "community-clinic",
-        "sports-ground"
-      ],
+      "neighbor_slugs": ["community-clinic", "sports-ground"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -134,10 +116,7 @@
       "category": "commercial",
       "canvas_x": 0.88,
       "canvas_y": 0.6,
-      "neighbor_slugs": [
-        "cedar-bank",
-        "sports-ground"
-      ],
+      "neighbor_slugs": ["cedar-bank", "sports-ground"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -147,11 +126,7 @@
       "category": "recreation",
       "canvas_x": 0.98,
       "canvas_y": 0.94,
-      "neighbor_slugs": [
-        "old-town-library",
-        "rural-outskirts",
-        "airport-terminal"
-      ],
+      "neighbor_slugs": ["old-town-library", "rural-outskirts", "airport-terminal"],
       "is_active": true,
       "source": "20261105090000_expand_east_map_destinations.sql"
     },
@@ -171,10 +146,7 @@
       "category": "commercial",
       "canvas_x": 0.78,
       "canvas_y": 0.42,
-      "neighbor_slugs": [
-        "cedar-bank",
-        "lantern-club"
-      ],
+      "neighbor_slugs": ["cedar-bank", "lantern-club"],
       "is_active": true,
       "source": "202610170013_osun_mall_wholesale_and_careers.sql"
     },
@@ -204,10 +176,7 @@
       "category": "recreation",
       "canvas_x": 0.56,
       "canvas_y": 0.84,
-      "neighbor_slugs": [
-        "meridian-bank",
-        "lantern-club"
-      ],
+      "neighbor_slugs": ["meridian-bank", "lantern-club"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -217,10 +186,7 @@
       "category": "commercial",
       "canvas_x": 0.18,
       "canvas_y": 0.16,
-      "neighbor_slugs": [
-        "civic-court",
-        "transit-park"
-      ],
+      "neighbor_slugs": ["civic-court", "transit-park"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -230,10 +196,7 @@
       "category": "transport",
       "canvas_x": 0.14,
       "canvas_y": 0.84,
-      "neighbor_slugs": [
-        "town-market",
-        "community-clinic"
-      ],
+      "neighbor_slugs": ["town-market", "community-clinic"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },

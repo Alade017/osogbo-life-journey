@@ -99,9 +99,7 @@ async function readFootballPlayer(accessToken: string, locationId: string): Prom
 
   const metadataName = user.user_metadata?.full_name ?? user.user_metadata?.name;
   const name =
-    typeof metadataName === "string" && metadataName.trim()
-      ? metadataName.trim()
-      : character.name;
+    typeof metadataName === "string" && metadataName.trim() ? metadataName.trim() : character.name;
   return { characterId: character.id, name: name.slice(0, 24) };
 }
 

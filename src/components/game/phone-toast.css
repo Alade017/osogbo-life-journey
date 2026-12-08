@@ -1,0 +1,36 @@
+/* Route global Sonner messages into the open handset while a phone dialog is active. */
+body:has(.phone-dialog-shell[data-state="open"]) .toaster:not(.phone-toast-surface) {
+  display: none !important;
+}
+
+.phone-screen {
+  position: relative;
+}
+
+.phone-screen > .phone-toast-surface {
+  position: absolute !important;
+  inset: 42px 10px auto !important;
+  z-index: 80 !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  pointer-events: none;
+}
+
+.phone-screen > .phone-toast-surface [data-sonner-toast] {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.phone-screen > .phone-toast-surface [data-sonner-toast] [data-title],
+.phone-screen > .phone-toast-surface [data-sonner-toast] [data-description] {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .phone-screen > .phone-toast-surface {
+    inset-inline: 7px !important;
+  }
+}

@@ -23,11 +23,20 @@ vi.mock("@tanstack/react-query", async (original) => ({
 }));
 vi.mock("@/components/3d/WorldCharacter", () => ({
   WorldCharacter: ({ name, equipment }: { name?: string; equipment?: unknown[] }) => (
-    <div data-testid="saved-player-character" data-name={name ?? ""} data-equipment-count={equipment?.length ?? 0} />
+    <div
+      data-testid="saved-player-character"
+      data-name={name ?? ""}
+      data-equipment-count={equipment?.length ?? 0}
+    />
   ),
 }));
 vi.mock("@react-three/fiber", async (original) => ({
   ...(await original<typeof import("@react-three/fiber")>()),
+  // The mocked canvas has no renderer store, so the camera hook gets an empty, unsized state.
+  useThree: (selector?: (store: unknown) => unknown) => {
+    const store = { camera: undefined, size: { width: 0, height: 0 } };
+    return selector ? selector(store) : store;
+  },
   Canvas: ({ children, camera }: { children: ReactNode; camera: unknown }) => {
     useEffect(() => {
       state.mounts++;
@@ -62,6 +71,8 @@ vi.mock("@/hooks/use-campus-walkthrough", () => ({
     message: "Ready",
     selectArea: vi.fn(),
     walkTo: state.walkTo,
+    cancelActivity: vi.fn(),
+    returnToEntrance: vi.fn(),
   }),
 }));
 vi.mock("@/hooks/use-clinic-walkthrough", () => ({
@@ -74,13 +85,15 @@ vi.mock("@/hooks/use-clinic-walkthrough", () => ({
     walkTo: state.walkTo,
   }),
 }));
-vi.mock("@/hooks/use-house-movement", () => ({
-  useHouseMovement: () => ({
+vi.mock("@/hooks/use-house-movement", () => {
+  const useMovement = () => ({
     positionRef: { current: [0, 0.06, 0] },
     walk: () => Promise.resolve(true),
     cancel: () => {},
-  }),
-}));
+    cancelActivity: () => {},
+  });
+  return { useHouseMovement: useMovement, useVenueMovement: useMovement };
+});
 vi.mock("@/components/3d/ResidentialCompoundScene", () => ({
   ResidentialCompoundScene: () => {
     if (state.broken === "compound") throw new Error("Compound failed");

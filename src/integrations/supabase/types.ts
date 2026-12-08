@@ -1933,6 +1933,67 @@ export type Database = {
           },
         ];
       };
+      home_districts: {
+        Row: {
+          location_id: string;
+          slug: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          location_id: string;
+          slug: string;
+          sort_order: number;
+        };
+        Update: {
+          location_id?: string;
+          slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "home_districts_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: true;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      character_home_districts: {
+        Row: {
+          character_id: string;
+          chosen_at: string;
+          district_slug: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          chosen_at?: string;
+          district_slug: string;
+        };
+        Update: {
+          character_id?: string;
+          chosen_at?: string;
+          district_slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_home_districts_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: true;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_home_districts_district_slug_fkey";
+            columns: ["district_slug"];
+            isOneToOne: false;
+            referencedRelation: "home_districts";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       home_item_idempotency: {
         Row: {
           created_at: string;
@@ -2461,6 +2522,75 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      character_vehicles: {
+        Row: {
+          character_id: string;
+          id: string;
+          model_id: string;
+          price_paid: number;
+          purchased_at: string;
+          user_id: string;
+        };
+        Insert: {
+          character_id: string;
+          id?: string;
+          model_id: string;
+          price_paid: number;
+          purchased_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          character_id?: string;
+          id?: string;
+          model_id?: string;
+          price_paid?: number;
+          purchased_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_vehicles_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "character_vehicles_model_id_fkey";
+            columns: ["model_id"];
+            isOneToOne: false;
+            referencedRelation: "dealership_vehicles";
+            referencedColumns: ["model_id"];
+          },
+        ];
+      };
+      dealership_vehicles: {
+        Row: {
+          category: string;
+          is_active: boolean;
+          model_id: string;
+          name: string;
+          price: number;
+          sort_order: number;
+        };
+        Insert: {
+          category: string;
+          is_active?: boolean;
+          model_id: string;
+          name: string;
+          price: number;
+          sort_order?: number;
+        };
+        Update: {
+          category?: string;
+          is_active?: boolean;
+          model_id?: string;
+          name?: string;
+          price?: number;
+          sort_order?: number;
+        };
+        Relationships: [];
       };
       location_visits: {
         Row: {
@@ -3392,53 +3522,90 @@ export type Database = {
         };
         Relationships: [];
       };
-      okada_ride_requests: {
+      inride_trips: {
         Row: {
-          assigned_at: string | null;
-          character_id: string;
-          completed_at: string | null;
-          created_at: string;
-          destination: string;
-          fare_minor: number;
           id: string;
-          status: string;
           user_id: string;
+          character_id: string;
+          request_id: string;
+          pickup_location_id: string;
+          destination_location_id: string;
+          suggested_fare_minor: number;
+          offer_minor: number;
+          counter_minor: number | null;
+          agreed_fare_minor: number | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          responded_at: string | null;
+          agreed_at: string | null;
+          arrived_at: string | null;
+          riding_at: string | null;
+          completed_at: string | null;
+          cancelled_at: string | null;
         };
         Insert: {
-          assigned_at?: string | null;
-          character_id: string;
-          completed_at?: string | null;
-          created_at?: string;
-          destination: string;
-          fare_minor: number;
           id?: string;
-          status: string;
           user_id: string;
+          character_id: string;
+          request_id: string;
+          pickup_location_id: string;
+          destination_location_id: string;
+          suggested_fare_minor: number;
+          offer_minor: number;
+          counter_minor?: number | null;
+          agreed_fare_minor?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          responded_at?: string | null;
+          agreed_at?: string | null;
+          arrived_at?: string | null;
+          riding_at?: string | null;
+          completed_at?: string | null;
+          cancelled_at?: string | null;
         };
         Update: {
-          assigned_at?: string | null;
-          character_id?: string;
-          completed_at?: string | null;
-          created_at?: string;
-          destination?: string;
-          fare_minor?: number;
           id?: string;
-          status?: string;
           user_id?: string;
+          character_id?: string;
+          request_id?: string;
+          pickup_location_id?: string;
+          destination_location_id?: string;
+          suggested_fare_minor?: number;
+          offer_minor?: number;
+          counter_minor?: number | null;
+          agreed_fare_minor?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          responded_at?: string | null;
+          agreed_at?: string | null;
+          arrived_at?: string | null;
+          riding_at?: string | null;
+          completed_at?: string | null;
+          cancelled_at?: string | null;
         };
         Relationships: [
           {
-            foreignKeyName: "okada_ride_requests_character_id_fkey";
+            foreignKeyName: "inride_trips_character_id_fkey";
             columns: ["character_id"];
             isOneToOne: false;
             referencedRelation: "characters";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "okada_ride_requests_user_id_fkey";
-            columns: ["user_id"];
+            foreignKeyName: "inride_trips_destination_location_id_fkey";
+            columns: ["destination_location_id"];
             isOneToOne: false;
-            referencedRelation: "profiles";
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inride_trips_pickup_location_id_fkey";
+            columns: ["pickup_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
             referencedColumns: ["id"];
           },
         ];
@@ -6415,6 +6582,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      inride_cancel: { Args: { p_trip: string }; Returns: Json };
+      inride_request: {
+        Args: { p_destination_slug: string; p_offer_minor: number; p_request_id: string };
+        Returns: Json;
+      };
+      inride_respond: { Args: { p_accept: boolean; p_trip: string }; Returns: Json };
+      inride_sync: { Args: never; Returns: undefined };
       _acquire_game_property_original: {
         Args: { p_property_id: string; p_tenure: string };
         Returns: Json;
@@ -6655,6 +6829,27 @@ export type Database = {
         Args: { p_company_id: string };
         Returns: Json;
       };
+      change_company_staff: {
+        Args: { p_company_id: string; p_delta: number };
+        Returns: Json;
+      };
+      settle_my_companies: { Args: never; Returns: Json };
+      visit_player_company: {
+        Args: { p_company_id: string; p_request_id: string; p_service_id: string };
+        Returns: Json;
+      };
+      restock_player_company: {
+        Args: { p_company_id: string; p_request_id: string; p_service_id: string; p_units: number };
+        Returns: Json;
+      };
+      set_company_auto_restock: {
+        Args: { p_company_id: string; p_enabled: boolean };
+        Returns: Json;
+      };
+      withdraw_company_takings: {
+        Args: { p_company_id: string; p_request_id: string };
+        Returns: Json;
+      };
       claim_stall_income: { Args: { p_request_id: string }; Returns: Json };
       clear_social_profile_cover_as_user: {
         Args: { p_character_id: string; p_user_id: string };
@@ -6744,6 +6939,16 @@ export type Database = {
       delete_player_status: { Args: { p_status_id: string }; Returns: Json };
       bank_deposit_cash: { Args: { p_amount: number }; Returns: Json };
       bank_withdraw_cash: { Args: { p_amount: number }; Returns: Json };
+      bank_lookup_account: { Args: { p_account_number: string }; Returns: Json };
+      bank_transfer_to_account: {
+        Args: { p_account_number: string; p_amount: number; p_request_id: string };
+        Returns: Json;
+      };
+      bank_file_complaint: {
+        Args: { p_subject: string; p_details: string; p_request_id: string };
+        Returns: Json;
+      };
+      my_bank_complaints: { Args: never; Returns: Json };
       deposit_cash: { Args: { p_amount: number }; Returns: Json };
       discard_inventory_item: {
         Args: { p_inventory_id: string; p_quantity?: number };
@@ -6935,6 +7140,8 @@ export type Database = {
         Args: { p_message_id: string; p_user_id: string };
         Returns: Json;
       };
+      choose_home_district: { Args: { p_slug: string }; Returns: Json };
+      home_district_state: { Args: Record<PropertyKey, never>; Returns: Json };
       home_item_mutate: {
         Args: {
           p_action: string;
@@ -6994,6 +7201,7 @@ export type Database = {
       housing_relief_state: { Args: { p_kind?: string | null; p_user_id: string }; Returns: Json };
       housing_rent: {
         Args: {
+          p_district_slug?: string | null;
           p_house_type_id: string;
           p_idempotency_key: string;
           p_user_id: string;
@@ -7075,8 +7283,6 @@ export type Database = {
       mini_game_join_table: { Args: { p_table: string }; Returns: string };
       mini_game_leave_table: { Args: { p_table: string }; Returns: undefined };
       mini_game_play_move: { Args: { p_cell: number; p_table: string }; Returns: Json };
-      okada_ride_cancel: { Args: { p_ride: string }; Returns: Json };
-      okada_ride_sync: { Args: never; Returns: undefined };
       open_bank_account: { Args: never; Returns: Json };
       offer_player_company_shares: {
         Args: { p_company_id: string; p_shares: number };
@@ -7247,10 +7453,6 @@ export type Database = {
         Args: { p_items: Json; p_request_id: string; p_vendor_id: string };
         Returns: Json;
       };
-      request_okada_ride: {
-        Args: { p_destination: string; p_request_id: string };
-        Returns: Json;
-      };
       resolve_property_overdue: {
         Args: { p_kind?: string | null; p_option: string; p_request_id: string; p_user_id: string };
         Returns: Json;
@@ -7390,6 +7592,10 @@ export type Database = {
           p_world_x: number;
           p_world_y: number;
         };
+        Returns: Json;
+      };
+      buy_dealership_vehicle: {
+        Args: { p_model_id: string; p_request_id: string };
         Returns: Json;
       };
       travel_to_location: {

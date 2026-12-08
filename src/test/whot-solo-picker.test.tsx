@@ -28,11 +28,15 @@ vi.mock("@/lib/mini-games/whot", async (importOriginal) => {
 describe("solo Whot shape picker", () => {
   afterEach(() => cleanup());
 
-  it("shows the hand straight away with no start gate", () => {
+  it("shows a shuffle animation before dealing the hand", () => {
     vi.useFakeTimers();
     render(<WhotGame />);
     expect(screen.queryByRole("button", { name: "Start the game" })).toBeNull();
+    expect(
+      screen.getByRole("status", { name: "Shuffling and dealing cards…" }),
+    ).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1500));
+    expect(screen.queryByRole("status", { name: "Shuffling and dealing cards…" })).toBeNull();
     expect(screen.getByRole("group", { name: "Your hand" })).toBeInTheDocument();
     vi.useRealTimers();
   });

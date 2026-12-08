@@ -66,7 +66,11 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   const transition = useRef(false);
   const request = useRef(0);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+    setSeated(null);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -87,14 +91,15 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
   }
 
   async function walkTo(pos: WalkPoint, label?: string, seat?: CinemaRow) {
-    if (transition.current) return;
+    if (transition.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
+    setSeated(null);
     const route = routeTo(pos);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
-    setSeated(null);
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && request.current === ticket) {
@@ -105,9 +110,10 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
 
   async function cross(kind: CinemaDoor) {
     const door = cinemaDoors[kind];
-    if (transition.current || (area !== door.outside && area !== door.inside)) return;
+    if (transition.current || failed || (area !== door.outside && area !== door.inside)) return;
     const direction = area === door.outside ? 0 : 1;
     const approach = door.approaches[direction];
+    walker.cancel();
     const route = routeTo(approach);
     if (!route) {
       setStatus("The doorway is blocked.");
@@ -187,6 +193,17 @@ export function CinemaStarVenue({ locationName }: { locationName: string }) {
       <div data-venue-controls>
         {failed && <p role="alert">The 3D cinema scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          {area === "forecourt" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(CINEMA.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {primaryActions[area].map(({ label, door }, index) => (
             <Button
               key={door}

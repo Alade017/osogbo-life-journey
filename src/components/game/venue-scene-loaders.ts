@@ -2,8 +2,38 @@ import { createPreloadableLoader } from "@/lib/preloadable-loader";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 
 const loaders = {
+  bukaCompound: createPreloadableLoader(() =>
+    import("./BukaCompoundVenue").then((m) => ({ default: m.BukaCompoundVenue })),
+  ),
+  artCraftGallery: createPreloadableLoader(() =>
+    import("./ArtCraftGalleryVenue").then((m) => ({ default: m.ArtCraftGalleryVenue })),
+  ),
+  uniosunCampus: createPreloadableLoader(() =>
+    import("./UniosunCampusVenue").then((m) => ({ default: m.UniosunCampusVenue })),
+  ),
+  civicHq: createPreloadableLoader(() =>
+    import("./OkeBaaleHqVenue").then((m) => ({ default: m.OkeBaaleHqVenue })),
+  ),
+  eleganceTechHub: createPreloadableLoader(() =>
+    import("./EleganceTechHubVenue").then((m) => ({ default: m.EleganceTechHubVenue })),
+  ),
+  electronicsWorld: createPreloadableLoader(() =>
+    import("./ElectronicsWorldVenue").then((m) => ({ default: m.ElectronicsWorldVenue })),
+  ),
+  ataojaStation: createPreloadableLoader(() =>
+    import("./AtaojaStationVenue").then((m) => ({ default: m.AtaojaStationVenue })),
+  ),
+  salonTailor: createPreloadableLoader(() =>
+    import("./SalonTailorVenue").then((m) => ({ default: m.SalonTailorVenue })),
+  ),
   civic: createPreloadableLoader(() =>
     import("@/components/3d/CivicServiceScene").then((m) => ({ default: m.CivicServiceScene })),
+  ),
+  fireRescueHq: createPreloadableLoader(() =>
+    import("./FireRescueHqVenue").then((m) => ({ default: m.FireRescueHqVenue })),
+  ),
+  osunHighCourt: createPreloadableLoader(() =>
+    import("./OsunHighCourtVenue").then((m) => ({ default: m.OsunHighCourtVenue })),
   ),
   bank: createPreloadableLoader(() =>
     import("@/components/3d/BankInteriorScene").then((m) => ({ default: m.BankInteriorScene })),
@@ -26,17 +56,35 @@ const loaders = {
   retail: createPreloadableLoader(() =>
     import("@/components/3d/RetailInteriorScene").then((m) => ({ default: m.RetailInteriorScene })),
   ),
+  riversideFoodCourt: createPreloadableLoader(() =>
+    import("./RiversideFoodCourtVenue").then((m) => ({ default: m.RiversideFoodCourtVenue })),
+  ),
   food: createPreloadableLoader(() =>
     import("@/components/3d/BukaInteriorScene").then((m) => ({ default: m.BukaInteriorScene })),
   ),
   market: createPreloadableLoader(() =>
     import("@/components/3d/MarketTradingScene").then((m) => ({ default: m.MarketTradingHall })),
   ),
+  communityEventCentre: createPreloadableLoader(() =>
+    import("./CommunityEventCentreVenue").then((m) => ({ default: m.CommunityEventCentreVenue })),
+  ),
   artsCentre: createPreloadableLoader(() =>
     import("./YouthArtsCentreVenue").then((m) => ({ default: m.YouthArtsCentreVenue })),
   ),
   ojaObaMarket: createPreloadableLoader(() =>
     import("./OjaObaMarketVenue").then((m) => ({ default: m.OjaObaMarketVenue })),
+  ),
+  hardwareDepot: createPreloadableLoader(() =>
+    import("./HardwareDepotVenue").then((m) => ({ default: m.HardwareDepotVenue })),
+  ),
+  electronicsDepot: createPreloadableLoader(() =>
+    import("./ElectronicsDepotVenue").then((m) => ({ default: m.ElectronicsDepotVenue })),
+  ),
+  drinksDepot: createPreloadableLoader(() =>
+    import("./DrinksDepotVenue").then((m) => ({ default: m.DrinksDepotVenue })),
+  ),
+  fabricMill: createPreloadableLoader(() =>
+    import("./FabricMillVenue").then((m) => ({ default: m.FabricMillVenue })),
   ),
   fishMarket: createPreloadableLoader(() =>
     import("./FishMarketVenue").then((m) => ({ default: m.FishMarketVenue })),
@@ -76,6 +124,9 @@ const loaders = {
   ),
   specialistHospital: createPreloadableLoader(() =>
     import("./SpecialistHospitalVenue").then((m) => ({ default: m.SpecialistHospitalVenue })),
+  ),
+  beautySpa: createPreloadableLoader(() =>
+    import("./BeautySpaVenue").then((m) => ({ default: m.BeautySpaVenue })),
   ),
   clinic: createPreloadableLoader(() =>
     import("./ClinicVenue").then((m) => ({ default: m.ClinicVenue })),

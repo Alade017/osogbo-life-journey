@@ -5,8 +5,9 @@ import {
   Landmark,
   ArrowDownLeft,
   ArrowUpRight,
-  Wallet,
   History,
+  Send,
+  MessageSquareWarning,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -15,6 +16,8 @@ import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { amountError } from "@/lib/economy-service";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
+import { PhoneBankTransferPanel } from "@/components/game/phone/PhoneBankTransferPanel";
+import { PhoneBankComplaintsPanel } from "@/components/game/phone/PhoneBankComplaintsPanel";
 
 type NetworkConnection = EventTarget & {
   effectiveType?: string;
@@ -34,7 +37,9 @@ function readNetworkStatus() {
 }
 
 export function PhoneBankApp() {
-  const [tab, setTab] = useState<"overview" | "deposit" | "withdraw" | "history">("overview");
+  const [tab, setTab] = useState<
+    "overview" | "deposit" | "withdraw" | "transfer" | "complaints" | "history"
+  >("overview");
   const [amount, setAmount] = useState("");
   const [network, setNetwork] = useState(readNetworkStatus);
   const [transferNeedsRefresh, setTransferNeedsRefresh] = useState(false);
@@ -143,7 +148,6 @@ export function PhoneBankApp() {
   const handleWithdraw = () => {
     if (
       !network.online ||
-      !bankAvailable ||
       !bankAccount ||
       deposit.isPending ||
       withdraw.isPending ||
@@ -196,7 +200,8 @@ export function PhoneBankApp() {
         )}
         {!bankStatusLoading && !bankAvailable && (
           <p className="text-sm font-semibold text-muted-foreground" role="status">
-            You need to be at a bank or ATM to transfer funds. Account history remains available.{" "}
+            Deposits and complaints need a bank branch or ATM visit. Withdrawals, transfers and
+            history work from your phone.{" "}
             <Link to="/map" className="text-primary underline">
               Find a bank on the map
             </Link>
@@ -309,6 +314,25 @@ export function PhoneBankApp() {
           >
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             <span>Withdraw</span>
+          </button>
+          <button
+            type="button"
+            className={tab === "transfer" ? "is-active" : ""}
+            onClick={() => {
+              setAmount("");
+              setTab("transfer");
+            }}
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>Transfer</span>
+          </button>
+          <button
+            type="button"
+            className={tab === "complaints" ? "is-active" : ""}
+            onClick={() => setTab("complaints")}
+          >
+            <MessageSquareWarning className="h-4 w-4" aria-hidden="true" />
+            <span>Complaints</span>
           </button>
           <button
             type="button"
@@ -556,7 +580,6 @@ export function PhoneBankApp() {
                   numAmount <= 0 ||
                   numAmount > bankBalance ||
                   !network.online ||
-                  !bankAvailable ||
                   !bankAccount ||
                   bankStatusLoading ||
                   transferPending ||
@@ -571,6 +594,18 @@ export function PhoneBankApp() {
               </button>
             </div>
           </div>
+        ) : tab === "transfer" ? (
+          <PhoneBankTransferPanel
+            bankBalance={bankBalance}
+            online={network.online}
+            hasAccount={Boolean(bankAccount)}
+          />
+        ) : tab === "complaints" ? (
+          <PhoneBankComplaintsPanel
+            online={network.online}
+            hasAccount={Boolean(bankAccount)}
+            atBranch={currentLocation?.type === "bank"}
+          />
         ) : (
           <div className="space-y-3 p-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">

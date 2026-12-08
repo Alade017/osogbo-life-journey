@@ -2,6 +2,7 @@ import town from "@/data/osogbo-town.json";
 import { populationFoodFacilities, selectPopulationFoodFacility } from "./npc-population-food";
 import type { PopulationIdentity } from "./npc-population";
 import { populationSeed } from "./npc-population";
+import { UNIOSUN_CAMPUS_POPULATION_PLACE } from "./npc-population-campus";
 import type { NpcDecision } from "./npc-population-needs";
 import type { GroundRect } from "./neighborhood-geometry";
 import {
@@ -17,14 +18,13 @@ export type PopulationDestination = Readonly<{
   kind: "district" | "venue";
 }>;
 type Landmark = (typeof town.landmarks)[number];
+type PopulationPlaceCandidate = Pick<Landmark, "id" | "districtId"> & { locationSlug: string };
 
 function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Landmark): boolean {
   if (!landmark.locationSlug || !landmark.grid) return false;
   switch (decision.place) {
     case "market":
       return landmark.category === "market";
-    case "campus":
-      return landmark.id === "osogbo-school-of-art";
     case "park":
       return (
         landmark.id === "neighborhood-play-park" ||
@@ -66,8 +66,14 @@ export function resolvePopulationDestination(
   if (decision.activity === "eat") {
     const facilities = populationFoodFacilities(isActive);
     const local = facilities.filter((item) => item.destination.districtId === npc.homeDistrictId);
-    const facility = selectPopulationFoodFacility(npc, local, "dine", () => true) ??
-      selectPopulationFoodFacility(npc, local, "ready-to-eat", (item) => item.destination.kind === "venue") ??
+    const facility =
+      selectPopulationFoodFacility(npc, local, "dine", () => true) ??
+      selectPopulationFoodFacility(
+        npc,
+        local,
+        "ready-to-eat",
+        (item) => item.destination.kind === "venue",
+      ) ??
       selectPopulationFoodFacility(npc, facilities, "dine", () => true);
     if (facility) return facility.destination;
   }
@@ -79,12 +85,16 @@ export function resolvePopulationDestination(
       landmarkId: null,
     };
   }
-  const candidates = town.landmarks.filter(
-    (landmark) =>
-      eligible(npc, decision, landmark) &&
-      !!landmark.locationSlug &&
-      isActive(landmark.locationSlug),
-  );
+  const campus = UNIOSUN_CAMPUS_POPULATION_PLACE;
+  const candidates: readonly PopulationPlaceCandidate[] = [
+    ...(town.landmarks.filter(
+      (landmark) =>
+        eligible(npc, decision, landmark) &&
+        !!landmark.locationSlug &&
+        isActive(landmark.locationSlug),
+    ) as readonly PopulationPlaceCandidate[]),
+    ...(decision.place === "campus" && isActive(campus.locationSlug) ? [campus] : []),
+  ];
   // Prefer a matching facility in the home district, otherwise use a stable citywide choice.
   const local = candidates.filter((landmark) => landmark.districtId === npc.homeDistrictId);
   const pool = local.length ? local : candidates;

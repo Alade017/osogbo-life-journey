@@ -3,7 +3,6 @@ import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readFileSync, readdirSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import townData from "@/data/osogbo-town.json";
 
 const uid = "11111111-1111-4111-8111-111111111111";
 const session = "22222222-2222-4222-8222-222222222222";
@@ -200,8 +199,6 @@ describe("shared HUD database acceptance", () => {
   });
 
   it("applies JSON-defined map actions once and keeps their wallet, mood, and time effects server-side", async () => {
-    const market = townData.landmarks.find((landmark) => landmark.id === "town-market")!;
-    const action = market.actions.find(({ id }) => id === "browse-market")!;
     const location = await db.query<{ id: string }>(
       "select id from public.locations where slug='town-market'",
     );
@@ -237,10 +234,10 @@ describe("shared HUD database acceptance", () => {
         };
       }>("select public.perform_map_place_action($1,$2,$3,$4,$5::jsonb) as result", [
         uid,
-        market.id,
-        action.id,
+        "town-market",
+        "browse-market",
         requestId,
-        JSON.stringify(action),
+        JSON.stringify({ time_cost_minutes: 0, mood_effect: 0 }),
       ]);
     const first = await call();
     const afterFirst = await db.query<{ balance: number }>(

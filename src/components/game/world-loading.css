@@ -1,4 +1,4 @@
-/* Full-page loading screen (maps, neighbourhood, houses). */
+/* Full-page loading screen (maps, neighbourhood, houses). White background. */
 .world-loading-overlay {
   position: fixed;
   z-index: calc(var(--game-dialog-layer, 140) + 10);
@@ -9,49 +9,187 @@
   place-items: center;
   box-sizing: border-box;
   padding: 1.5rem;
-  background-color: #0b0d10;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse at center, rgba(40, 60, 70, 0.35), rgba(11, 13, 16, 0.95) 70%);
-  background-size: 48px 48px, 48px 48px, auto;
+  background: #ffffff;
+  color: #111827;
   pointer-events: auto;
 }
 
 .world-loading-overlay .world-loading-indicator.is-screen {
-  width: min(100%, 36rem);
+  width: min(100%, 22rem);
   display: grid;
+  justify-items: center;
   gap: 0.9rem;
-  color: #f2f4f5;
+  color: #111827;
+  text-align: center;
   animation: world-loading-appear 180ms ease-out both;
 }
 
 .world-loading-indicator.is-screen > strong {
-  font-size: clamp(1.6rem, 4.5vw, 2.5rem);
-  font-weight: 300;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.world-loading-indicator.is-screen > strong::first-letter {
-  font-weight: 800;
+  font-size: clamp(1.1rem, 3.6vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .world-loading-indicator.is-screen .world-loading-bar {
-  height: 0.5rem;
+  width: min(100%, 18rem);
+  height: 0.4rem;
   border-radius: 999px;
-  background: #c9cdd1;
+  background: #e5e7eb;
   box-shadow: none;
 }
 
 .world-loading-indicator.is-screen .world-loading-bar > span {
-  background: #3ee0ea;
-  box-shadow: 0 0 14px rgba(62, 224, 234, 0.6);
+  background: #0e7490;
 }
 
 .world-loading-indicator.is-screen .world-loading-detail {
-  font-size: 0.85rem;
-  color: rgba(242, 244, 245, 0.6);
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+/* Bouncing ball (maps and default loads). */
+.world-loading-bounce {
+  position: relative;
+  display: block;
+  width: 5rem;
+  height: 5.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.world-loading-ball {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-left: -1.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #67e8f9, #0e7490 70%);
+  box-shadow: inset -4px -6px 10px rgba(8, 47, 73, 0.25);
+  transform-origin: 50% 100%;
+  animation: world-loading-bounce 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.world-loading-ball-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 3rem;
+  height: 0.6rem;
+  margin-left: -1.5rem;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.16);
+  animation: world-loading-shadow 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes world-loading-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  8% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-2.6rem) scale(0.96, 1.04);
+  }
+  92% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes world-loading-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+
+/* House being built, with the door opening and closing (house loads). */
+.world-loading-house {
+  width: 9rem;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: #0e7490;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.world-loading-house-ground {
+  stroke: #d1d5db;
+  stroke-width: 2;
+}
+
+.world-loading-house-walls,
+.world-loading-house-chimney {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: world-loading-draw 2.4s ease-in-out infinite;
+}
+
+.world-loading-house-chimney {
+  animation-delay: 0.3s;
+}
+
+.world-loading-house-door {
+  fill: #0e7490;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: world-loading-door 2.4s ease-in-out infinite;
+}
+
+.world-loading-house-knob {
+  fill: #ffffff;
+  stroke: none;
+  opacity: 0;
+  animation: world-loading-fade 2.4s ease-in-out infinite;
+}
+
+@keyframes world-loading-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
+}
+
+@keyframes world-loading-door {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+  60%,
+  85% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes world-loading-fade {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
 }
 
 /* Inline loaders: radial spinner from the "Loading." design. */
@@ -159,34 +297,55 @@
 @media (prefers-reduced-motion: reduce) {
   .world-loading-indicator.is-screen,
   .loading-spinner > i,
-  .world-loading-bar.is-indeterminate > span {
+  .world-loading-bar.is-indeterminate > span,
+  .world-loading-ball,
+  .world-loading-ball-shadow,
+  .world-loading-house-walls,
+  .world-loading-house-chimney,
+  .world-loading-house-door,
+  .world-loading-house-knob {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
+  }
+
+  .world-loading-house-walls,
+  .world-loading-house-chimney {
+    stroke-dashoffset: 0;
   }
 }
 
 .reduce-motion .world-loading-indicator.is-screen,
 .reduce-motion .loading-spinner > i,
-.reduce-motion .world-loading-bar.is-indeterminate > span {
+.reduce-motion .world-loading-bar.is-indeterminate > span,
+.reduce-motion .world-loading-ball,
+.reduce-motion .world-loading-ball-shadow,
+.reduce-motion .world-loading-house-walls,
+.reduce-motion .world-loading-house-chimney,
+.reduce-motion .world-loading-house-door,
+.reduce-motion .world-loading-house-knob {
   animation: none;
 }
 
+.reduce-motion .world-loading-house-walls,
+.reduce-motion .world-loading-house-chimney {
+  stroke-dashoffset: 0;
+}
 
 .world-loading-retry {
   justify-self: center;
   min-height: 44px;
   margin-top: 0.35rem;
   padding: 0.65rem 1.2rem;
-  border: 1px solid rgba(62, 224, 234, 0.55);
+  border: 1px solid #0e7490;
   border-radius: 999px;
-  background: rgba(62, 224, 234, 0.12);
-  color: #f2f4f5;
+  background: #ecfeff;
+  color: #0e7490;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .world-loading-retry:focus-visible {
-  outline: 2px solid #3ee0ea;
+  outline: 2px solid #0e7490;
   outline-offset: 3px;
 }

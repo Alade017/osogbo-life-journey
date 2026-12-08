@@ -32,7 +32,12 @@ export function MapSceneViewport({ children, label }: { children: ReactNode; lab
       <MapSceneBoundary key={attempt} retry={() => setAttempt((value) => value + 1)}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator presentation="screen" title="Loading the map" detail="Preparing the 3D world…" />
+            <WorldLoadingIndicator
+              presentation="screen"
+              visual="ball"
+              title="Loading the map"
+              detail="Preparing the 3D world…"
+            />
           }
         >
           <Canvas

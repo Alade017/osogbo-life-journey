@@ -81,7 +81,7 @@ describe("movement cadence", () => {
   it("matches distance across frame rates and character heights", () => {
     const speed = CHARACTER_MOTION.walkReferenceSpeed;
     expect(walkingCadence(speed / 60, 1 / 60, 1)).toBeCloseTo(1);
-    expect(walkingCadence(speed * 2 / 30, 1 / 30, 2)).toBeCloseTo(1);
+    expect(walkingCadence((speed * 2) / 30, 1 / 30, 2)).toBeCloseTo(1);
     expect(walkingCadence(speed / 120, 1 / 60, 1)).toBeCloseTo(0.5);
   });
   it("rejects invalid travel and caps catch-up cadence", () => {
@@ -93,27 +93,35 @@ describe("movement cadence", () => {
   });
 });
 
-it.each(["male", "female"] as const)("keeps %s clothing vertices finite throughout dancing", (variant) => {
-  const rig = createHumanoid({ variant, skinColor: "#754c32", hairColor: null });
-  const garment = createFittedClothing(rig.meshes[0]!, ["#eeeeee", "#333333", "#111111"], false);
-  const points = garment.geometry.getAttribute("position");
-  for (const t of [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]) {
-    const pose = poseFor("Dance", t);
-    for (const bone of rig.bones) bone.rotation.set(...(pose.bones[bone.name as keyof typeof pose.bones] ?? [0, 0, 0]));
-    rig.root.position.y = ROOT_REST_Y + (pose.rootY ?? 0);
-    rig.root.updateMatrixWorld(true);
-    garment.skeleton.update();
-    for (let i = 0; i < points.count; i += 17) {
-      const p = garment.applyBoneTransform(i, new Vector3().fromBufferAttribute(points, i));
-      expect([p.x, p.y, p.z].every(Number.isFinite)).toBe(true);
+it.each(["male", "female"] as const)(
+  "keeps %s clothing vertices finite throughout dancing",
+  (variant) => {
+    const rig = createHumanoid({ variant, skinColor: "#754c32", hairColor: null });
+    const garment = createFittedClothing(rig.meshes[0]!, ["#eeeeee", "#333333", "#111111"], false);
+    const points = garment.geometry.getAttribute("position");
+    for (const t of [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]) {
+      const pose = poseFor("Dance", t);
+      for (const bone of rig.bones)
+        bone.rotation.set(...(pose.bones[bone.name as keyof typeof pose.bones] ?? [0, 0, 0]));
+      rig.root.position.y = ROOT_REST_Y + (pose.rootY ?? 0);
+      rig.root.updateMatrixWorld(true);
+      garment.skeleton.update();
+      for (let i = 0; i < points.count; i += 17) {
+        const p = garment.applyBoneTransform(i, new Vector3().fromBufferAttribute(points, i));
+        expect([p.x, p.y, p.z].every(Number.isFinite)).toBe(true);
+      }
     }
-  }
-});
+  },
+);
 
 describe("meal animation loops", () => {
-  it.each([["Eat", 3.6], ["Drink", 4.2]] as const)("keeps %s continuous and stationary", (motion, period) => {
+  it.each([
+    ["Eat", 3.6],
+    ["Drink", 4.2],
+  ] as const)("keeps %s continuous and stationary", (motion, period) => {
     expect(poseFor(motion, period)).toEqual(poseFor(motion, 0));
-    const start = poseFor(motion, 0), raised = poseFor(motion, period * 0.32);
+    const start = poseFor(motion, 0),
+      raised = poseFor(motion, period * 0.32);
     expect(raised.rootY ?? 0).toBe(0);
     expect(raised.bones[BONE.rForearm]![0]).toBeLessThan(start.bones[BONE.rForearm]![0]);
     expect(raised.bones[BONE.lThigh]).toBeUndefined();

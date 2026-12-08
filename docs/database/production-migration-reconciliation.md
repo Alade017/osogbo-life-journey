@@ -84,15 +84,15 @@ The hosted-only ledger entries must be preserved. Recover original SQL from vers
 
 The previous hosted probes reported:
 
-| Area | Observed production state | Required follow-up |
-|---|---|---|
-| House bedroom configuration | Bungalow has 3 bedrooms; duplex has 4 | Compare current game design and migration effects before changing data |
-| House rearrangement | `house_rearrange_owned_items(uuid,uuid,jsonb,jsonb)` absent | Review function dependencies, ownership checks, validation, and atomicity |
-| Barber/POS services | `neighborhood_personal_services` absent | Inspect complete migration, RLS, grants, and receipt dependencies |
-| Adire crafting | `adire_recipes` absent; related catalogue/shop data absent | Inspect full schema, material consumption, job lifecycle, and catalogue seeds |
-| Mini-game recovery | `_mini_game_sweep_mine(uuid)` absent; `mini_game_tables` exists | Review recovery/settlement idempotency and concurrency |
-| Wearable outfits | Expected catalogue/shop entries absent | Confirm catalogue schema and seed idempotency |
-| Ludo matches | `matches` and `ludo_matches` absent; `profiles` exists | Rewrite migration around existing profile schema and current RLS |
+| Area                        | Observed production state                                       | Required follow-up                                                            |
+| --------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| House bedroom configuration | Bungalow has 3 bedrooms; duplex has 4                           | Compare current game design and migration effects before changing data        |
+| House rearrangement         | `house_rearrange_owned_items(uuid,uuid,jsonb,jsonb)` absent     | Review function dependencies, ownership checks, validation, and atomicity     |
+| Barber/POS services         | `neighborhood_personal_services` absent                         | Inspect complete migration, RLS, grants, and receipt dependencies             |
+| Adire crafting              | `adire_recipes` absent; related catalogue/shop data absent      | Inspect full schema, material consumption, job lifecycle, and catalogue seeds |
+| Mini-game recovery          | `_mini_game_sweep_mine(uuid)` absent; `mini_game_tables` exists | Review recovery/settlement idempotency and concurrency                        |
+| Wearable outfits            | Expected catalogue/shop entries absent                          | Confirm catalogue schema and seed idempotency                                 |
+| Ludo matches                | `matches` and `ludo_matches` absent; `profiles` exists          | Rewrite migration around existing profile schema and current RLS              |
 
 These findings are scoped to the probes performed; they are not a complete audit of every table, function, trigger, policy, grant, or application dependency.
 

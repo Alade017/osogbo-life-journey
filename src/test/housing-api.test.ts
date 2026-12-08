@@ -4,6 +4,7 @@ import { createHousingApiHandlers } from "@/lib/housing-api.server";
 
 function setup() {
   const calls = {
+    rent: vi.fn(async () => ({ ok: true })),
     properties: vi.fn(async () => []),
     rentProperty: vi.fn(async () => ({ status: "current" })),
     payRent: vi.fn(async () => ({ status: "current" })),
@@ -16,7 +17,7 @@ function setup() {
       properties: calls.properties,
       eligible: async () => ({}),
       choose: async () => ({}),
-      rent: async () => ({}),
+      rent: calls.rent,
       rentProperty: calls.rentProperty,
       payRent: calls.payRent,
       resolveOverdue: calls.resolveOverdue,
@@ -126,5 +127,46 @@ describe("unified housing API handlers", () => {
     );
     expect(unknown.status).toBe(400);
     expect(calls.resolveOverdue).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the chosen district with a house rent", async () => {
+    const { handlers, calls } = setup();
+    const response = await handlers.postRent(
+      new Request("https://game.test/api/housing/rent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+        body: JSON.stringify({ house_type_id: "studio-flat", district_slug: "oke-fia" }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(calls.rent).toHaveBeenCalledWith("player-1", "studio-flat", requestId, "oke-fia");
+  });
+
+  it("rejects a district name that is not a slug", async () => {
+    const { handlers, calls } = setup();
+    const response = await handlers.postRent(
+      new Request("https://game.test/api/housing/rent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+        body: JSON.stringify({ house_type_id: "studio-flat", district_slug: "Oke Fia; drop" }),
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(calls.rent).not.toHaveBeenCalled();
+  });
+
+  it("explains that a district must be chosen before renting", async () => {
+    const { handlers, calls } = setup();
+    calls.rent.mockRejectedValueOnce(new Error("CHOOSE_DISTRICT"));
+    const response = await handlers.postRent(
+      new Request("https://game.test/api/housing/rent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+        body: JSON.stringify({ house_type_id: "studio-flat" }),
+      }),
+    );
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error.reason).toBe("Choose the district you want to live in first.");
   });
 });

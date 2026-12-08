@@ -37,11 +37,17 @@ export function BackpackModel({
       {[-1, 1].map((side) => (
         <group key={side}>
           {/* Shoulder straps curve over the shoulder toward the bag base. */}
-          <mesh position={[side * h * 0.112, h * 0.665, h * 0.005]} rotation={[0.18, 0, side * 0.16]}>
+          <mesh
+            position={[side * h * 0.112, h * 0.665, h * 0.005]}
+            rotation={[0.18, 0, side * 0.16]}
+          >
             <boxGeometry args={[h * 0.043, h * 0.23, h * 0.027]} />
             <WorldMaterial color={trimColor} />
           </mesh>
-          <mesh position={[side * h * 0.132, h * 0.535, -h * 0.065]} rotation={[-0.52, 0, side * 0.12]}>
+          <mesh
+            position={[side * h * 0.132, h * 0.535, -h * 0.065]}
+            rotation={[-0.52, 0, side * 0.12]}
+          >
             <boxGeometry args={[h * 0.037, h * 0.16, h * 0.024]} />
             <WorldMaterial color={trimColor} />
           </mesh>

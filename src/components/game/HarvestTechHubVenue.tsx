@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
@@ -14,7 +14,7 @@ import { WorkplaceScene } from "@/components/3d/WorkplaceScene";
 import { WORKPLACE_LAYOUT } from "@/game/workplace-layout";
 import { workplaceNavigation, workplaceSpawn } from "@/game/workplace-navigation";
 import type { WalkPoint } from "@/game/grid-walk-path";
-import { useHouseMovement } from "@/hooks/use-house-movement";
+import { useVenueMovement } from "@/hooks/use-house-movement";
 import type { LocationVenueDesign, VenueFixture } from "@/lib/location-venue-designs";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -31,14 +31,30 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
         : parseSavedAppearance(raw),
     [raw],
   );
-  const walker = useHouseMovement(venue.name, [workplaceSpawn[0], 0.06, workplaceSpawn[1]]);
+  const walker = useVenueMovement(venue.name, [workplaceSpawn[0], 0.06, workplaceSpawn[1]]);
   const navigation = useMemo(() => workplaceNavigation(venue.fixtures), [venue.fixtures]);
   const [station, setStation] = useState<VenueFixture | null>(null);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("Tap the floor to walk or choose a station.");
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
-  const onError = useCallback(() => setFailed(true), []);
+  const cancelActivity = useCallback(() => {
+    ++request.current;
+    walker.cancel();
+    setStation(null);
+    setSelected("");
+    setMessage("Movement stopped.");
+  }, [walker.cancel]);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
+  const onError = useCallback(() => {
+    cancelActivity();
+    setFailed(true);
+  }, [cancelActivity]);
   function go(target: WalkPoint | VenueFixture) {
     const ticket = ++request.current;
     walker.cancel();
@@ -121,16 +137,24 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
         )}
         <p role="status">{message}</p>
         {job && (
-          <Link to="/jobs" className={linkStyle}>
+          <Link to="/jobs" onClick={cancelActivity} className={linkStyle}>
             Jobs &amp; shifts
           </Link>
         )}
         {course && (
-          <Link to="/education" className={linkStyle}>
+          <Link to="/education" onClick={cancelActivity} className={linkStyle}>
             Courses
           </Link>
         )}
         {feature === "equipment" && <p>{station?.detail}</p>}
+        <button
+          type="button"
+          className="rounded-lg border border-edge px-3 py-2"
+          disabled={failed}
+          onClick={() => go(workplaceSpawn)}
+        >
+          Return to entrance
+        </button>
         <details>
           <summary>Choose a station</summary>
           <div className="flex flex-wrap gap-2">

@@ -5,7 +5,7 @@ import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { createPopulationRuntime, advancePopulationRuntime } from "@/game/npc-population-runtime";
 describe("population access and planning mode", () => {
   it("only discovers road frontage for active authored locations", () => {
-    const rows = [{ id: "market", slug: "town-market", is_active: true, map_x: 20, map_y: 20 }];
+    const rows = [{ id: "market", slug: "fish-market", is_active: true, map_x: 20, map_y: 20 }];
     const access = populationRoadAccess(rows);
     expect(access).toHaveLength(1);
     expect(access[0]!.roadCells.length).toBeGreaterThan(0);

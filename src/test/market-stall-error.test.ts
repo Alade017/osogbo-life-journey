@@ -15,9 +15,9 @@ describe("market stall error messages", () => {
     expect(marketStallErrorMessage(new Error("Rent a current stall before saving"))).toBe(
       "Your Oja-Oba stall lease is not current. Rent the first week or pay overdue rent before opening it.",
     );
-    expect(
-      marketStallErrorMessage(new Error("The stall lease is not current")),
-    ).toContain("before opening it");
+    expect(marketStallErrorMessage(new Error("The stall lease is not current"))).toContain(
+      "before opening it",
+    );
   });
 
   it("finds the code inside a longer server message", () => {

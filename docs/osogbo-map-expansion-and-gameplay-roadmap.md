@@ -59,12 +59,14 @@ The map validator and integrity tests now check authored dimensions, tile symbol
 ### Phase B — selected geography and map coverage
 
 Build the next game areas as connected, original, data-authored map modules inspired by Osogbo's character (never traced from real map geometry):
+
 1. Strengthen the traditional core around Oja-Oba, palace / civic surroundings and Isale-Osun / Olu-Ode connections.
 2. Add selected Station Road, Old Garage and Okefia links as the next connected urban section.
 3. Add selected Olaiya, Jaleyemi and Alekunwodo links.
 4. Add one outer residential slice such as Oke-Bale or Dada Estate only after its entry/exit and road connectivity are tested.
 
 For every area:
+
 - Define road segments, intersections, sidewalks, pedestrian crossings, district bounds and landmarks in the map data; derive their rendered geometry and movement routes from that data.
 - Preserve the existing district and location IDs; new clickable destinations require a real existing backend destination or separately approved backend work.
 - Validate connected roads, building footprints, spawn/exit reachability, pedestrian routes and camera bounds.
@@ -119,7 +121,6 @@ A phase is not complete merely because the map renders.
 
 No database migration, SQL execution, economy change, production server rollout, merge to main or deployment is included in this roadmap. Keep all implementation on the staging feature branch until review and acceptance.
 
-
 ## Transport gameplay review — boarding is not yet server-backed
 
 The current town renderer has interactive traffic vehicles, bus-stop shelters and visual waiting-passenger meshes. The waiting passengers are generated from bus-stop positions in `MovingPedestrians3D`; they are presentation-only and their click callback opens the shared Transit Park travel selector. They do not represent persistent passenger records, stop-specific queues, reserved seats or a boarded state. Moving traffic is also client-rendered ambient traffic, not a transport vehicle entity with a server-owned trip lifecycle.
@@ -138,7 +139,6 @@ A safe boarding phase requires an existing or separately approved server-authori
 
 Until that contract is confirmed, the supported interaction remains opening the existing travel selector. No database schema, migration, fare logic or multiplayer authority is changed by this review.
 
-
 ## Colyseus transport capability audit
 
 Reviewed the active staging-branch room implementation and browser join service:
@@ -149,7 +149,6 @@ Reviewed the active staging-branch room implementation and browser join service:
 - `src/lib/game.ts` documents and implements the existing rule that durable game-state changes go through server-validated RPCs. The town transit selector and map-place actions remain separate existing flows; they do not establish a vehicle occupancy contract.
 
 **Conclusion:** the existing neighborhood room is a sound authenticated movement authority, but it is not currently a transport-trip authority. A client-side boarding animation or extra room message alone would not be sufficient: the server needs trusted route/vehicle definitions, stop proximity checks, capacity serialization, idempotency, fare integration and a clear durable-versus-transient trip lifecycle. Do not add this to the room until the data source and authoritative action contract are designed and separately approved. Keep current vehicle and passenger interactions as travel-selector entry points for now.
-
 
 ## Existing travel and fare contract audit
 

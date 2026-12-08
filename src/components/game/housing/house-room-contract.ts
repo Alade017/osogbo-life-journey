@@ -65,7 +65,6 @@ export type HouseRoomRendererProps = {
 };
 
 export const HOUSE_ROOM_SIZE: Record<string, readonly [number, number]> = {
-  "shared-room": [5.9, 4.8],
   "single-room": [6.8, 5.3],
   "studio-flat": [8.6, 6.4],
   "mini-flat": [9.9, 7.5],
@@ -530,7 +529,7 @@ export const HOUSE_ROOM_LABEL: Record<HouseRoomId, string> = {
   [HOUSE_ROOM_ID.ensuite]: "Master ensuite",
   [HOUSE_ROOM_ID.dining]: "Dining room",
   [HOUSE_ROOM_ID.hallway]: "Hallway",
-  [HOUSE_ROOM_ID.gym]: "Gym / shared room",
+  [HOUSE_ROOM_ID.gym]: "Gym",
   [HOUSE_ROOM_ID.study]: "Home office",
   [HOUSE_ROOM_ID.family]: "Family room",
   [HOUSE_ROOM_ID.landing]: "Landing",

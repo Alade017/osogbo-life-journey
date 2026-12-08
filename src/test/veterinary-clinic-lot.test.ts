@@ -21,10 +21,22 @@ describe("Osun Veterinary Clinic layout", () => {
   });
 
   it("crosses the actual door openings between the front and rear of the clinic", () => {
+    // Routes are simplified to straight segments, so check where each segment crosses the
+    // door's wall line rather than requiring a waypoint on it.
     for (const door of clinicRoomDoors.slice(1)) {
       const route = vetClinicRoute([door.x, 0], door.arrival);
       expect(route?.at(-1)).toEqual(door.arrival);
-      expect(route?.some(([x, z]) => Math.abs(x - door.x) < 0.6 && z === door.z)).toBe(true);
+      const crossesInOpening = (route ?? []).some((a, i, pts) => {
+        const b = pts[i + 1];
+        if (!b) return false;
+        const [ax, az] = a;
+        const [bx, bz] = b;
+        if ((az - door.z) * (bz - door.z) > 0 || az === bz) return false;
+        const t = (door.z - az) / (bz - az);
+        const x = ax + (bx - ax) * t;
+        return Math.abs(x - door.x) < door.width / 2;
+      });
+      expect(crossesInOpening, door.id).toBe(true);
     }
     expect(isVetClinicWalkable([0, 7])).toBe(true);
     expect(isVetClinicWalkable([4, 7])).toBe(false);

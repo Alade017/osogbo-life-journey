@@ -12,10 +12,13 @@ describe("mall looks", () => {
 
   it("uses the complete supported hair and skin palettes for both genders", () => {
     for (const gender of ["female", "male"] as const) {
-      const looks = Array.from({ length: 84 }, (_, seed) => shopperLook(seed))
-        .filter(look => look.gender === gender);
-      expect(new Set(looks.map(look => look.appearance.hair)).size).toBe(HAIR_STYLES_BY_GENDER[gender]!.length);
-      expect(new Set(looks.map(look => look.appearance.skin)).size).toBe(SKIN_TONES.length);
+      const looks = Array.from({ length: 84 }, (_, seed) => shopperLook(seed)).filter(
+        (look) => look.gender === gender,
+      );
+      expect(new Set(looks.map((look) => look.appearance.hair)).size).toBe(
+        HAIR_STYLES_BY_GENDER[gender]!.length,
+      );
+      expect(new Set(looks.map((look) => look.appearance.skin)).size).toBe(SKIN_TONES.length);
     }
   });
 

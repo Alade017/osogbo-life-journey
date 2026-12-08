@@ -40,6 +40,13 @@ export function getAvailableTravelModes(metadata: Json): TravelMode[] {
   return TRAVEL_MODES.filter((mode) => configured.includes(mode));
 }
 
+export const CAR_OWNERSHIP_HINT = "Buy a car at PrimeRide to travel by car.";
+
+/** Car travel needs at least one owned car; every other mode stays open to everyone. */
+export function allowedTravelModes(modes: readonly TravelMode[], ownsCar: boolean): TravelMode[] {
+  return ownsCar ? [...modes] : modes.filter((mode) => mode !== "car");
+}
+
 /** Deterministic simulation rules mirrored and validated by the travel RPC. */
 export function estimateTrip(
   mode: TravelMode,
@@ -61,6 +68,7 @@ export function validateTripRequest({
   availableModes,
   balance,
   fare,
+  ownsCar = false,
 }: {
   destinationId: string | null;
   currentLocationId: string | null;
@@ -68,11 +76,13 @@ export function validateTripRequest({
   availableModes: readonly TravelMode[];
   balance: number;
   fare: number;
+  ownsCar?: boolean;
 }): string | null {
   if (!destinationId) return "Choose a valid destination.";
   if (destinationId === currentLocationId) return "You are already at this destination.";
   if (!availableModes.includes(mode))
     return `${TRAVEL_MODE_DETAILS[mode].label} is unavailable here.`;
+  if (mode === "car" && !ownsCar) return CAR_OWNERSHIP_HINT;
   if (balance < fare)
     return `You need ₦${(fare - balance).toLocaleString("en-NG")} more for this trip.`;
   return null;

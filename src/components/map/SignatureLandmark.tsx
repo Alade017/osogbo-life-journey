@@ -1,3 +1,4 @@
+import { bukaHall, bukaLocation, bukaPatio } from "@/game/buka-compound";
 import { WorldInstances, type WorldInstance } from "../3d/WorldScene";
 
 import { atlasMarkets } from "./atlas-parcels";
@@ -32,6 +33,107 @@ function SportsGround() {
     </>
   );
 }
+/** A map-scale clock tower gives the junction a distinct silhouette at overview zoom. */
+function OlaiyaClockTower() {
+  return (
+    <>
+      <WorldInstances
+        tone="timber"
+        color="#59462f"
+        items={[
+          box(0, 0.08, 0, 0.9, 0.16, 0.9),
+          box(0, 0.74, 0, 0.55, 0.08, 0.55),
+          box(0, 1.1, 0, 0.66, 0.1, 0.66),
+          box(0, 1.61, 0, 0.7, 0.1, 0.7),
+        ]}
+      />
+      <WorldInstances
+        tone="linen"
+        color="#d1b285"
+        items={[
+          box(0, 0.19, 0, 0.72, 0.14, 0.72),
+          box(0, 0.54, 0, 0.47, 0.61, 0.47),
+          box(0, 0.92, 0, 0.4, 0.37, 0.4),
+          box(0, 1.37, 0, 0.55, 0.47, 0.55),
+        ]}
+      />
+      <mesh position={[0, 1.77, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[0.5, 0.3, 4]} />
+        <meshStandardMaterial color="#55473d" />
+      </mesh>
+      {[0, 1, 2, 3].map((side) => (
+        <group key={side} rotation={[0, (side * Math.PI) / 2, 0]}>
+          <mesh position={[0, 1.37, 0.277]}>
+            <circleGeometry args={[0.178, 28]} />
+            <meshStandardMaterial color="#4e3826" />
+          </mesh>
+          <mesh position={[0, 1.37, 0.28]}>
+            <circleGeometry args={[0.145, 28]} />
+            <meshStandardMaterial color="#f4e5b8" />
+          </mesh>
+          <WorldInstances
+            tone="timber"
+            color="#4b3926"
+            castShadow={false}
+            items={[box(0, 1.42, 0.283, 0.02, 0.1, 0.01), box(0.04, 1.37, 0.283, 0.08, 0.02, 0.01)]}
+          />
+        </group>
+      ))}
+    </>
+  );
+}
+
+function BukaLandmark() {
+  return (
+    <group scale={0.043} position={[-0.043, 0, 0.085]}>
+      <WorldInstances tone="concrete" color="#b8ad98" items={[box(0, 0.07, 1, 31, 0.14, 22)]} />
+      <WorldInstances
+        tone="timber"
+        color="#956b49"
+        items={bukaHall.map(({ x, z, width, depth }) => box(x, 1.75, z, width, 3.5, depth))}
+      />
+      <WorldInstances
+        tone="roofLight"
+        color="#e2d7c8"
+        items={bukaHall.map(({ x, z, width, depth }) =>
+          box(x, 3.6, z, width + 0.25, 0.23, depth + 0.25),
+        )}
+      />
+      <WorldInstances
+        tone="glass"
+        color="#616967"
+        items={[
+          box(-8.55, 1.65, 5.03, 6.9, 2.7, 0.1),
+          box(3.1, 1.65, 1.04, 9.8, 2.7, 0.1),
+          box(-4.5, 1.2, 5.08, 2.3, 2.35, 0.1),
+        ]}
+      />
+      <WorldInstances
+        tone="timber"
+        color="#bd905f"
+        items={Array.from({ length: 9 }, (_, i) => box(-8.1 + i * 0.87, 3.2, 6.5, 0.43, 0.16, 3.3))}
+      />
+      <WorldInstances
+        tone="clay"
+        color="#b49b78"
+        items={[
+          box(bukaPatio.x, 0.1, bukaPatio.z, bukaPatio.width, 0.2, bukaPatio.depth),
+          box(11.5, 1.2, -4.3, 5.25, 2.2, 0.45),
+        ]}
+      />
+      <WorldInstances
+        tone="cityLawn"
+        color="#728065"
+        items={[
+          box(-11.8, 0.38, 7, 4.8, 0.65, 1.6),
+          box(2.75, 0.38, 4.45, 4.5, 0.65, 1.6),
+          box(14.7, 0.38, 4, 0.65, 0.65, 3.5),
+        ]}
+      />
+    </group>
+  );
+}
+
 export function SignatureLandmark({
   id,
   position,
@@ -43,7 +145,11 @@ export function SignatureLandmark({
 }) {
   return (
     <group name={id} position={position} scale={cell}>
-      {id === "osogbo-township-stadium" ? (
+      {id === bukaLocation.id ? (
+        <BukaLandmark />
+      ) : id === "olaiya-central" ? (
+        <OlaiyaClockTower />
+      ) : id === "osogbo-township-stadium" ? (
         <SportsGround />
       ) : id === "osun-mall" ? (
         <>

@@ -31,10 +31,16 @@ beforeAll(async () => {
   await actor(one);
   await command("check_in");
   // Fixture roster: the production migration derives assignments from existing NPC configuration.
-  await db.query("insert into npc_definitions(id,name,role,work_location_id,routine) values($1,$2,$3,$4,$5::jsonb)", [
-    "npc-clinic-sade", "Sade Akinola", "Clinic care officer", clinic,
-    JSON.stringify([{ start: 8, end: 18, place: "work", activity: "helping visitors" }]),
-  ]);
+  await db.query(
+    "insert into npc_definitions(id,name,role,work_location_id,routine) values($1,$2,$3,$4,$5::jsonb)",
+    [
+      "npc-clinic-sade",
+      "Sade Akinola",
+      "Clinic care officer",
+      clinic,
+      JSON.stringify([{ start: 8, end: 18, place: "work", activity: "helping visitors" }]),
+    ],
+  );
   await db.exec(readFileSync("drizzle/migrations/0101_clinic_staff_assignment.sql", "utf8"));
 }, 60000);
 afterAll(async () => {

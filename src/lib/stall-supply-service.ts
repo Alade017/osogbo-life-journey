@@ -3,10 +3,10 @@ import { GAME_RPC_TIMEOUT_MS, withTimeout } from "@/lib/request-timeout";
 
 export const BULK_MINIMUM = 30;
 export const BULK_MAXIMUM = 500;
-export const INDIVIDUAL_MAXIMUM = 99;
 export const DELIVERY_FEE_RATE = 0.05;
 
-export type SupplyMode = "individual" | "bulk";
+/** Depots sell in bulk only. */
+export type SupplyMode = "bulk";
 
 export interface SupplierGood {
   itemId: string;
@@ -36,6 +36,7 @@ export interface MarketStockItem {
   name: string;
   quantity: number;
   stackable: boolean;
+  referenceBuyPrice: number;
 }
 
 export interface InTransitOrder {
@@ -106,9 +107,12 @@ const ERROR_COPY: Readonly<Record<string, string>> = {
   TRAVEL_TO_SUPPLIER_FIRST: "Travel to this supplier before buying from it.",
   SUPPLY_STOCK_UNAVAILABLE: "Not enough of this item is left with the supplier.",
   BULK_QUANTITY_OUT_OF_RANGE: "Bulk orders are 30 to 500 pieces.",
+  BULK_ONLY: "Depots sell in bulk only. Order 30 to 500 pieces.",
   INVALID_QUANTITY: "Choose a valid quantity.",
-  ITEM_ONE_AT_A_TIME: "This item can only be bought one at a time.",
-  QUANTITY_OVER_STACK: "That quantity is more than one stack of this item.",
+  ITEM_NOT_FOR_YOUR_STALL:
+    "Only goods for your stall category, or goods you ordered from a depot, can go on your stall.",
+  USE_MARKET_STOCK:
+    "Put on stall takes goods from your market stock. Order them from a depot first.",
   INSUFFICIENT_FUNDS: "You do not have enough cash for this order.",
   INVENTORY_STACK_FULL: "Your inventory cannot hold any more of this item.",
   RENT_A_CURRENT_STALL: "Rent a current stall before doing this.",
@@ -162,17 +166,26 @@ export async function getMyMarketStock(): Promise<MarketStock> {
 export async function buyStallSupply(input: {
   supplierId: string;
   itemId: string;
-  mode: SupplyMode;
   quantity: number;
   requestId?: string;
 }): Promise<SupplyReceipt> {
   return (await callRpc("buy_stall_supply", {
     p_supplier_id: input.supplierId,
     p_item_id: input.itemId,
-    p_mode: input.mode,
+    p_mode: "bulk",
     p_quantity: input.quantity,
     p_request_id: input.requestId ?? crypto.randomUUID(),
   })) as SupplyReceipt;
+}
+
+// Goods the Manage stock tab should offer: the stall category's depot goods plus anything the player has bought.
+export type StallStockScope = { category: string | null; itemIds: string[] };
+export async function getMyStallStockScope(): Promise<StallStockScope> {
+  const raw = (await callRpc("my_stall_stock_scope", {})) as {
+    category: string | null;
+    itemIds: string[];
+  };
+  return { category: raw.category ?? null, itemIds: raw.itemIds ?? [] };
 }
 
 export async function getMyStallOverview(): Promise<StallOverview> {
@@ -208,9 +221,9 @@ export async function withdrawStallTakings(input: { amountMinor: number; request
   });
 }
 
-/** Total in naira for a bulk or individual order, with the 5% delivery fee on bulk orders. */
-export function supplyTotal(mode: SupplyMode, unitPrice: number, quantity: number) {
+/** Total in naira for a bulk order, with the 5% delivery fee. */
+export function supplyTotal(unitPrice: number, quantity: number) {
   const goods = unitPrice * quantity;
-  const fee = mode === "bulk" ? Math.ceil(goods * DELIVERY_FEE_RATE) : 0;
+  const fee = Math.ceil(goods * DELIVERY_FEE_RATE);
   return { goods, fee, total: goods + fee };
 }

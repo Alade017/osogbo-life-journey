@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
 import {
@@ -48,19 +48,34 @@ export function CommunitySportsGroundVenue({
   const [overview, setOverview] = useState(true);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
-  const markFailed = useCallback(() => setFailed(true), []);
   const request = useRef(0);
+  const cancelActivity = useCallback(() => {
+    ++request.current;
+    walker.cancel();
+  }, [walker.cancel]);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
+  const markFailed = useCallback(() => {
+    cancelActivity();
+    setFailed(true);
+  }, [cancelActivity]);
   const [x, , z] = walker.position;
   const inGym = insideSportsGym([x, z]);
 
   async function walkTo(point: WalkPoint, label?: string) {
+    if (failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [currentX, , currentZ] = walker.positionRef.current;
     const route = sportsGroundRoute([currentX, currentZ], point);
     if (!route) {
       setStatus("Choose a clear spot or use a facility entrance.");
       return;
     }
-    const ticket = ++request.current;
     setOverview(false);
     setStatus("");
     if ((await walker.walk(route.map(worldPoint))) && request.current === ticket && label)
@@ -113,6 +128,15 @@ export function CommunitySportsGroundVenue({
       <div data-venue-controls>
         {failed && <p role="alert">The 3D sports ground could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={failed}
+            onClick={() => void walkTo(SPORTS_GROUND.spawn, "At the entrance")}
+          >
+            Return to entrance
+          </Button>
           {sportsDestinations.slice(0, 3).map(({ id, label }) => (
             <Button
               key={id}
@@ -150,7 +174,15 @@ export function CommunitySportsGroundVenue({
             Compound overview
           </Button>
           {onOpenActivities && (
-            <Button size="sm" variant="ghost" className="rounded-full" onClick={onOpenActivities}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => {
+                cancelActivity();
+                onOpenActivities();
+              }}
+            >
               Training and events
             </Button>
           )}

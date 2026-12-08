@@ -57,19 +57,21 @@ export function StadiumVenue() {
 
   const walkTo = useCallback(
     async (point: WalkPoint, label?: string) => {
+      if (failed) return;
+      const request = ++attempt.current;
+      cancel();
       const [x, , z] = positionRef.current;
       const route = stadiumRoute([x, z], point);
       if (!route) {
         setStatus("Choose an open path or a stair aisle.");
         return;
       }
-      const request = ++attempt.current;
       setOverview(false);
       setStatus(label ? `Heading to ${label.toLowerCase()}…` : "");
       const arrived = await walk(route);
       if (request === attempt.current) setStatus(arrived && label ? label : "");
     },
-    [positionRef, walk],
+    [positionRef, walk, cancel, failed],
   );
 
   const onWalk = useCallback((point: WalkPoint) => void walkTo(point), [walkTo]);
@@ -120,6 +122,15 @@ export function StadiumVenue() {
       <div data-venue-controls>
         {failed && <p role="alert">The stadium scene could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Stadium destinations">
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={failed}
+            onClick={() => void walkTo(STADIUM.spawn, "At the entrance")}
+          >
+            Return to entrance
+          </Button>
           {stadiumStops.map(({ id, label }) => (
             <Button
               key={id}

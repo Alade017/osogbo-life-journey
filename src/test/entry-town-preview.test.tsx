@@ -11,13 +11,14 @@ describe("town preview data", () => {
     // Map-only points have no location slug and are not playable, so the preview leaves them out.
     const playable = town.landmarks.filter((place) => place.locationSlug !== null);
     expect(previewLandmarks(null)).toHaveLength(playable.length);
-    const onlyMarket = previewLandmarks(new Set(["town-market"]));
-    expect(onlyMarket.map((place) => place.slug)).toEqual(["town-market"]);
+    const onlyMarket = previewLandmarks(new Set(["oja-oba"]));
+    expect(onlyMarket.map((place) => place.slug)).toEqual(["oja-oba"]);
     expect(previewLandmarks(new Set())).toEqual([]);
   });
 
   it("finds a landmark from its location slug", () => {
-    expect(findLandmarkForSlug("town-market")?.id).toBe("town-market");
+    expect(findLandmarkForSlug("oja-oba")?.id).toBe("oja-oba-market");
+    expect(findLandmarkForSlug("town-market")).toBeNull();
     expect(findLandmarkForSlug("no-such-place")).toBeNull();
     expect(findLandmarkForSlug(null)).toBeNull();
   });
@@ -25,7 +26,7 @@ describe("town preview data", () => {
 
 describe("EntryTownPreview", () => {
   it("names the last stop in its caption", () => {
-    render(<EntryTownPreview focusLandmarkId="town-market" focusLabel="Oja-Oba Market" />);
+    render(<EntryTownPreview focusLandmarkId="oja-oba-market" focusLabel="Oja-Oba Market" />);
     expect(screen.getByText("Your last stop: Oja-Oba Market.")).toBeInTheDocument();
   });
 

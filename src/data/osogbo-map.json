@@ -1134,97 +1134,6 @@
               "verify": true
             }
           ]
-        },
-        {
-          "id": "osogbo-school-of-art",
-          "label": "Osogbo School of Art",
-          "category": "school",
-          "x": 475,
-          "y": 560,
-          "isoCell": {
-            "col": 4.55,
-            "row": 5.82
-          },
-          "source": "Wikipedia: Osogbo School of Art",
-          "verify": true,
-          "actions": [
-            {
-              "id": "osogbo-school-of-art-view-exhibition",
-              "label": "View exhibition",
-              "description": "Spend time at osogbo school of art in a fictional game activity.",
-              "time_cost_minutes": 10,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "osogbo-school-of-art-join-a-workshop",
-              "label": "Join a workshop",
-              "description": "Spend time at osogbo school of art in a fictional game activity.",
-              "time_cost_minutes": 20,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "osogbo-school-of-art-practice-art",
-              "label": "Practice art",
-              "description": "Spend time at osogbo school of art in a fictional game activity.",
-              "time_cost_minutes": 30,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 2,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "osogbo-school-of-art-meet-artists",
-              "label": "Meet artists",
-              "description": "Spend time at osogbo school of art in a fictional game activity.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 0,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 0,
-                "end": 24
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            }
-          ]
         }
       ],
       "height": 0,
@@ -1272,23 +1181,6 @@
           "facade_slot": "front",
           "verify": true,
           "short_name": "Local government office"
-        },
-        {
-          "id": "building-osogbo-school-of-art",
-          "landmark_id": "osogbo-school-of-art",
-          "name": "Osogbo School of Art",
-          "category": "school",
-          "position": {
-            "col": 4.55,
-            "row": 5.82
-          },
-          "footprint": {
-            "width": 1.25,
-            "depth": 0.95
-          },
-          "facade_slot": "front",
-          "verify": true,
-          "short_name": "School of art"
         }
       ],
       "props": [

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
 import {
@@ -53,10 +53,24 @@ export function EastTransitTerminalVenue({
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
   const doorBusy = useRef(false);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const request = useRef(0);
+  useEffect(
+    () => () => {
+      ++request.current;
+    },
+    [],
+  );
+  const markFailed = useCallback(() => {
+    // Let an in-flight doorway transaction perform its existing rollback.
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   async function walkTo(destination: WalkPoint, stop?: TerminalStop) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = terminalRoute(area, [x, z], destination);
     if (!route) {
@@ -64,14 +78,16 @@ export function EastTransitTerminalVenue({
       return;
     }
     setStatus("");
-    if ((await walker.walk(route.map(worldPoint))) && stop) {
+    if ((await walker.walk(route.map(worldPoint))) && ticket === request.current && stop) {
       setStatus(stop.label);
       if (stop.id === terminalStations.porter.id) onOpenActivities?.();
     }
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const outside = area === "forecourt";
     const approach = outside ? terminal.outsideDoor : terminal.insideDoor;
     const destination = outside ? terminal.insideDoor : terminal.outsideDoor;
@@ -85,17 +101,21 @@ export function EastTransitTerminalVenue({
     setCrossing(true);
     setStatus("");
     try {
-      if (!(await walker.walk(route.map(worldPoint)))) return;
+      if (!(await walker.walk(route.map(worldPoint))) || ticket !== request.current) return;
       setDoorOpen(true);
-      if (await walker.walk([worldPoint(destination)])) {
+      const arrived = await walker.walk([worldPoint(destination)]);
+      if (ticket !== request.current) return;
+      if (arrived) {
         setArea(outside ? "hall" : "forecourt");
       } else {
         walker.place(worldPoint(approach));
       }
     } finally {
-      doorBusy.current = false;
-      setDoorOpen(false);
-      setCrossing(false);
+      if (ticket === request.current) {
+        doorBusy.current = false;
+        setDoorOpen(false);
+        setCrossing(false);
+      }
     }
   }
 
@@ -158,6 +178,17 @@ export function EastTransitTerminalVenue({
         >
           {inside ? "Return to bus bays" : "Enter ticketing hall"}
         </Button>
+        {!inside && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(terminal.spawn)}
+          >
+            Return to entrance
+          </Button>
+        )}
         <nav
           className="venue-waypoints"
           aria-label={inside ? "Hall destinations" : "Forecourt destinations"}

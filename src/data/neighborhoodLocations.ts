@@ -269,7 +269,7 @@ export const NEIGHBORHOOD_LANDMARKS: readonly NeighborhoodLandmarkSpec[] = [
     badgeLabel: "Shops & POS",
     accentColor: "#1E9A5F",
     description:
-      "Walk-in single-story commercial row along Right Outer Strip: Dele Cutz Barber, FastCash POS kiosk, and Iya Adire Accessories.",
+      "Walk-in single-story commercial row along Right Outer Strip: Beauty Salon & Spa, FastCash POS kiosk, and Iya Adire Accessories.",
     scenePoint: { x: 945, y: 460 },
     dropOffPoint: { x: 945, y: 300 },
     kekeFare: 180,
@@ -284,8 +284,8 @@ export const NEIGHBORHOOD_LANDMARKS: readonly NeighborhoodLandmarkSpec[] = [
       },
       {
         id: "barber-fade",
-        label: "Dele Cutz Barber Salon",
-        detail: "Walk inside for a skin fade & hot towel (+38 Hygiene).",
+        label: "Beauty Salon & Spa",
+        detail: "Walk in to choose a hairstyle or explore the spa.",
         kind: "shop",
       },
       {
@@ -349,7 +349,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
     name: "Civic Services",
     directionLabel: "North · 5 min ride",
     compassPosition: "north",
-    summary: "Civic court, community safety desk & public administration.",
+    summary: "Osun High Court, community safety desk & public administration.",
   },
   {
     id: "old-garage",

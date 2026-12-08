@@ -1,11 +1,14 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { HARDWARE_DEPOT_LOCATION, HARDWARE_DEPOT_SLUG } from "@/game/hardware-depot";
 import { Route } from "@/routes/_authenticated/_game/location.$slug";
 import { peekPendingDepartureFromHome, takeDepartureFromHome } from "@/lib/home-departure";
 
 const state = vi.hoisted(() => ({
   slug: "osun-mall",
+  landmark: undefined as string | undefined,
+  currentLocationId: "origin",
   type: "commercial",
   balance: 1000,
   preload: vi.fn(),
@@ -20,6 +23,7 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: { component: React.ComponentType }) => ({
     options,
     useParams: () => ({ slug: state.slug }),
+    useSearch: () => ({ landmark: state.landmark }),
   }),
   useNavigate: () => state.navigate,
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
@@ -31,7 +35,7 @@ vi.mock("@/lib/home-departure-query", () => ({ hasConfirmedHomeDeparture: state.
 vi.mock("@/hooks/use-world-clock", () => ({ useWorldClock: () => ({ data: undefined }) }));
 vi.mock("@/lib/seo", () => ({ pageMeta: vi.fn() }));
 vi.mock("@/components/game/LocationVenueScene", () => ({
-  LocationVenueScene: () => <div>Venue interior</div>,
+  LocationVenueScene: ({ slug }: { slug: string }) => <div data-testid="venue-scene">{slug}</div>,
 }));
 vi.mock("@/components/game/LocationActivities", () => ({ LocationActivities: () => null }));
 vi.mock("@/components/game/CityEventParticipation", () => ({ CityEventParticipation: () => null }));
@@ -82,6 +86,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
   state.slug = "osun-mall";
+  state.landmark = undefined;
+  state.currentLocationId = "origin";
   state.type = "commercial";
   state.balance = 1000;
   state.preload.mockReset().mockResolvedValue(true);
@@ -100,13 +106,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function show() {
+function show(savedSlug = state.slug) {
   client.setQueryData(
     ["locations"],
     [
       {
         id: "destination",
-        slug: state.slug,
+        slug: savedSlug,
         name: "Test destination",
         type: state.type,
         level_required: 1,
@@ -118,7 +124,7 @@ function show() {
   );
   client.setQueryData(["character"], {
     id: "player",
-    current_location_id: "origin",
+    current_location_id: state.currentLocationId,
     level: 5,
   });
   client.setQueryData(["wallet"], { balance: state.balance });
@@ -145,6 +151,39 @@ async function finishTravelTimer() {
     await vi.advanceTimersByTimeAsync(5000);
   });
 }
+
+it("blocks an old link even when the retired destination remains in the local cache", () => {
+  state.slug = "central-mosque";
+  show();
+  expect(screen.queryByRole("button", { name: "Choose destination" })).toBeNull();
+  expect(screen.queryByText("Venue interior")).toBeNull();
+  expect(state.preload).not.toHaveBeenCalled();
+  expect(state.travel).not.toHaveBeenCalled();
+});
+
+it("opens Beauty Salon & Spa only after arrival at the backing Olaiya location", () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-barber";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("olaiya-barber");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("retains the spa destination when departure starts inside the home", async () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-barber";
+  state.homeCheck.mockResolvedValue(true);
+  show();
+  selectDestination();
+  await confirmTravel();
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/house" });
+  expect(peekPendingDepartureFromHome()).toEqual({
+    locationId: "destination",
+    mode: "danfo",
+    landmark: "olaiya-barber",
+  });
+});
 
 it("does not preload while browsing a destination", () => {
   show();
@@ -234,7 +273,7 @@ it("preserves travel when venue preloading fails", async () => {
 it("opens the clinic as the destination world only after the saved arrival is confirmed", async () => {
   state.slug = "community-clinic";
   show();
-  expect(screen.queryByText("Venue interior")).not.toBeInTheDocument();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
   await act(async () => {
     client.setQueryData(["character"], {
       id: "player",
@@ -243,7 +282,7 @@ it("opens the clinic as the destination world only after the saved arrival is co
     });
     await vi.advanceTimersByTimeAsync(1);
   });
-  expect(screen.getByText("Venue interior").closest(".destination-scene")).not.toBeNull();
+  expect(screen.getByTestId("venue-scene").closest(".destination-scene")).not.toBeNull();
   expect(screen.queryByText(/^Walk /)).not.toBeInTheDocument();
   expect(screen.queryByText("arrived")).not.toBeInTheDocument();
 });
@@ -260,5 +299,107 @@ it("opens confirmed district streets without asking the player to walk there aga
     await vi.advanceTimersByTimeAsync(1);
   });
   expect(state.navigate).toHaveBeenCalledWith({ to: "/neighborhood", replace: true });
+  expect(state.travel).not.toHaveBeenCalled();
+});
+
+it("opens Ataoja only after arrival at the shared district with the station selected", () => {
+  state.slug = "government-area";
+  state.landmark = "ataoja-police-station";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("ataoja-police-station");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("keeps the default district arrival when no station was selected", () => {
+  state.slug = "government-area";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/neighborhood", replace: true });
+});
+
+it("does not show the scene before the server confirms station arrival", () => {
+  state.slug = "government-area";
+  state.landmark = "ataoja-police-station";
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Choose destination" })).toBeEnabled();
+});
+
+it("opens the studio once the saved Oja-Oba district arrival is confirmed", () => {
+  state.slug = "oja-oba";
+  state.landmark = "hair-salon-tailor";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("hair-salon-tailor");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("keeps district travel required before opening the studio", () => {
+  state.slug = "oja-oba";
+  state.landmark = "hair-salon-tailor";
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Choose destination" })).toBeEnabled();
+});
+
+it("preserves the studio selection for trips that depart from home", async () => {
+  state.slug = "oja-oba";
+  state.landmark = "hair-salon-tailor";
+  state.homeCheck.mockResolvedValue(true);
+  show();
+  selectDestination();
+  await confirmTravel();
+  expect(peekPendingDepartureFromHome()).toMatchObject({
+    locationId: "destination",
+    landmark: "hair-salon-tailor",
+  });
+  expect(state.travel).not.toHaveBeenCalled();
+});
+
+it("opens the hardware depot only after arrival at its saved supplier location", () => {
+  state.slug = HARDWARE_DEPOT_SLUG;
+  state.currentLocationId = "destination";
+  show(HARDWARE_DEPOT_LOCATION);
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent(HARDWARE_DEPOT_SLUG);
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("preserves the hardware depot destination when travelling from home", async () => {
+  state.slug = HARDWARE_DEPOT_SLUG;
+  state.homeCheck.mockResolvedValue(true);
+  show(HARDWARE_DEPOT_LOCATION);
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  selectDestination();
+  await confirmTravel();
+  expect(peekPendingDepartureFromHome()).toMatchObject({
+    locationId: "destination",
+    venueSlug: HARDWARE_DEPOT_SLUG,
+  });
+  expect(state.travel).not.toHaveBeenCalled();
+});
+
+it("opens the Buka compound only after confirmed arrival in City Centre", () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-buka";
+  state.currentLocationId = "destination";
+  show();
+  expect(screen.getByTestId("venue-scene")).toHaveTextContent("olaiya-buka");
+  expect(state.navigate).not.toHaveBeenCalled();
+});
+
+it("preserves the Buka pin when travel starts at home", async () => {
+  state.slug = "city-centre";
+  state.landmark = "olaiya-buka";
+  state.homeCheck.mockResolvedValue(true);
+  show();
+  expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
+  selectDestination();
+  await confirmTravel();
+  expect(peekPendingDepartureFromHome()).toMatchObject({
+    locationId: "destination",
+    landmark: "olaiya-buka",
+  });
   expect(state.travel).not.toHaveBeenCalled();
 });

@@ -170,6 +170,8 @@
   cursor: not-allowed;
 }
 
+/* Scene action pill: the primary blue pill for the nearest interaction. It slides up when
+   the player approaches and fades out when they walk away. Colours come from theme tokens. */
 .neighborhood-interaction {
   position: absolute;
   z-index: 3;
@@ -180,18 +182,46 @@
   align-items: center;
   gap: 0.5rem;
   transform: translateX(-50%);
-  border: 1.5px solid rgba(242, 178, 28, 0.72);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 22%, transparent);
   border-radius: var(--shape-pill);
-  padding: 0.5rem 0.95rem;
-  background: rgba(22, 34, 92, 0.94);
-  backdrop-filter: blur(12px);
-  color: #faf7f0;
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-size: 0.84rem;
   font-weight: 750;
   white-space: nowrap;
   box-shadow:
-    0 10px 24px rgba(22, 34, 92, 0.34),
-    0 0 0 2px rgba(242, 178, 28, 0.22);
+    0 10px 24px -12px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent);
+  cursor: pointer;
+  animation: scene-pill-in 150ms ease-out both;
+}
+
+.neighborhood-interaction:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.neighborhood-interaction:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 3px;
+}
+
+@keyframes scene-pill-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neighborhood-interaction {
+    animation: none;
+  }
 }
 
 .neighborhood-interaction kbd {
@@ -970,11 +1000,10 @@ body:has(.neighborhood-page) {
   font-weight: 700;
 }
 
-
-
-
 @media (pointer: fine) {
-  .neighborhood-controls-row .player-movement-controls { display: none; }
+  .neighborhood-controls-row .player-movement-controls {
+    display: none;
+  }
 }
 
 /* Market scene pills: stacked above the primary interaction pill. */
@@ -1008,6 +1037,67 @@ body:has(.neighborhood-page) {
   outline-offset: 2px;
 }
 
+/* Floating action pills above the nearest interactable target. Positioned by SceneHtml. */
+.scene-action-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.scene-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--shape-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  background: color-mix(in srgb, var(--card, #ffffff) 94%, transparent);
+  color: var(--card-foreground, #1a1a1a);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.scene-action-pill--primary {
+  padding: 0 14px;
+  border-color: color-mix(in srgb, var(--primary-foreground) 22%, transparent);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow:
+    0 10px 24px -12px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 24%, transparent);
+}
+
+.scene-action-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.scene-action-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.scene-action-pill kbd {
+  font:
+    700 11px ui-monospace,
+    monospace;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 5px;
+  opacity: 0.8;
+}
+
+@media (pointer: coarse) {
+  .scene-action-pill kbd {
+    display: none;
+  }
+}
+
 /* Conversation-only sheet: retain modal focus management and keep large service dialogs unchanged. */
 .neighborhood-npc-dialog {
   width: min(calc(100% - 24px), 360px);
@@ -1018,19 +1108,57 @@ body:has(.neighborhood-page) {
   gap: 10px;
   border-radius: 18px;
 }
-.neighborhood-npc-dialog > h2 { padding-right: 30px; font-size: 1rem; }
-.neighborhood-npc-conversation { display: grid; gap: 8px; }
-.neighborhood-npc-status { font-size: .78rem; color: var(--muted-foreground); }
-.neighborhood-npc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.neighborhood-npc-actions button {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; max-width: 100%; padding: 7px 12px;
-  border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--foreground); font-size: .8rem;
+.neighborhood-npc-dialog > h2 {
+  padding-right: 30px;
+  font-size: 1rem;
 }
-.neighborhood-npc-actions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.neighborhood-npc-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.neighborhood-npc-reply { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.neighborhood-npc-conversation {
+  display: grid;
+  gap: 8px;
+}
+.neighborhood-npc-status {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+.neighborhood-npc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.neighborhood-npc-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.8rem;
+}
+.neighborhood-npc-actions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.neighborhood-npc-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.neighborhood-npc-reply {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 640px) {
-  .neighborhood-npc-dialog { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); translate: none; }
+  .neighborhood-npc-dialog {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    translate: none;
+  }
 }

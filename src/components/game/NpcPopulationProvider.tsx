@@ -27,7 +27,8 @@ export function NpcPopulationProvider({
   children: ReactNode;
 }) {
   const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
-  const foodCatalogue = catalogue.isSuccess && !catalogue.isFetching ? catalogue.data : undefined;
+  const foodCatalogue =
+    catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(

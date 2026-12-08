@@ -86,7 +86,7 @@ export function bungalowBlueprint(width: number, depth: number) {
     { id: "bathroom" as const, label: "Common bathroom", ...bathroom },
     { id: "bedroom" as const, label: "Master bedroom", ...master, exclude: ensuite },
     { id: "bedroom-2" as const, label: "Bedroom 2", ...bedroom2 },
-    { id: "gym" as const, label: "Gym / shared room", ...gym },
+    { id: "gym" as const, label: "Gym", ...gym },
     { id: "ensuite" as const, label: "Master ensuite", ...ensuite },
     { id: "hallway" as const, label: "Hallway", ...bounds(x0, x1, hall, row) },
   ];

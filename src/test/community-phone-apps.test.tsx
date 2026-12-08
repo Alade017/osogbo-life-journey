@@ -18,6 +18,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     from: (table: string) => {
       const query = {
         select: () => query,
+        eq: () => query,
         order: () => query,
         limit: () => query,
         maybeSingle: async () => ({ data: db.rows[table]?.[0] ?? null, error: null }),
@@ -65,50 +66,74 @@ it("submits the selected food quantities to the server instead of awarding local
   );
 });
 
-it("requests a ride and displays the returned server ride history", async () => {
-  db.rows["town_service_prices"] = [{ service: "okada_ride", amount_minor: 300 }];
-  db.rpc.mockImplementation(async () => {
-    db.rows["okada_ride_requests"] = [
-      {
-        id: "ride-1",
-        destination: "Town Market",
-        fare_minor: 300,
-        status: "assigned",
-        created_at: "2026-10-23T10:00:00Z",
-      },
-    ];
-    return { data: null, error: null };
+function inRideTrip(overrides: Record<string, unknown>) {
+  return {
+    id: "trip-1",
+    status: "searching",
+    suggested_fare_minor: 1000,
+    offer_minor: 1000,
+    counter_minor: null,
+    agreed_fare_minor: null,
+    created_at: "2026-10-23T10:00:00Z",
+    agreed_at: null,
+    arrived_at: null,
+    riding_at: null,
+    pickup: { name: "Osun Mall" },
+    destination: { name: "Town market" },
+    ...overrides,
+  };
+}
+
+it("sends an InRide offer at the suggested fare to the server", async () => {
+  db.rows["town_service_prices"] = [{ service: "inride_fare", amount_minor: 1000, active: true }];
+  db.rows["locations"] = [{ slug: "town-market", name: "Town market" }];
+  renderWithQuery(<PhoneCommunityServices app="InRide" />);
+  await screen.findByRole("option", { name: "Town market" });
+  fireEvent.change(screen.getByLabelText("Where to?"), {
+    target: { value: "town-market" },
   });
-  renderWithQuery(<PhoneCommunityServices app="Okada Rides" />);
-  fireEvent.change(await screen.findByLabelText(/Destination/), {
-    target: { value: "Town Market" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Request ride" }));
-  expect(await screen.findByText("Driver assigned")).toBeInTheDocument();
-  expect(db.rpc).toHaveBeenCalledWith("request_okada_ride", {
-    p_destination: "Town Market",
-    p_request_id: expect.any(String),
-  });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
+  await waitFor(() =>
+    expect(db.rpc).toHaveBeenCalledWith("inride_request", {
+      p_destination_slug: "town-market",
+      p_offer_minor: 1000,
+      p_request_id: expect.any(String),
+    }),
+  );
 });
 
-it("tells the player the ride is searching, and cancels a requested ride through the refund function", async () => {
-  db.rows["town_service_prices"] = [{ service: "okada_ride", amount_minor: 300 }];
-  db.rows["okada_ride_requests"] = [
-    {
-      id: "ride-2",
-      destination: "Station",
-      fare_minor: 300,
-      status: "requested",
-      created_at: "2026-10-23T10:00:00Z",
-    },
-  ];
-  db.rpc.mockImplementation(async () => ({ data: null, error: null }));
-  renderWithQuery(<PhoneCommunityServices app="Okada Rides" />);
-  expect(await screen.findByText("Searching for a rider")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+it("lets the rider accept or decline a driver's counter-offer", async () => {
+  db.rows["town_service_prices"] = [{ service: "inride_fare", amount_minor: 1000, active: true }];
+  db.rows["inride_trips"] = [inRideTrip({ status: "counter_offer", counter_minor: 1100 })];
+  renderWithQuery(<PhoneCommunityServices app="InRide" />);
+  expect(await screen.findByText(/A driver counter-offers/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /^Accept/ }));
   await waitFor(() =>
-    expect(db.rpc).toHaveBeenCalledWith("okada_ride_cancel", { p_ride: "ride-2" }),
+    expect(db.rpc).toHaveBeenCalledWith("inride_respond", { p_trip: "trip-1", p_accept: true }),
   );
+});
+
+it("tells the rider the driver is outside, and cancels a trip before the driver arrives", async () => {
+  db.rows["town_service_prices"] = [{ service: "inride_fare", amount_minor: 1000, active: true }];
+  db.rows["inride_trips"] = [
+    inRideTrip({ id: "trip-2", status: "driver_arrived", agreed_fare_minor: 1000 }),
+  ];
+  renderWithQuery(<PhoneCommunityServices app="InRide" />);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Your driver is outside Osun Mall. Head out to get in.",
+  );
+  expect(screen.queryByRole("button", { name: "Cancel ride" })).not.toBeInTheDocument();
+});
+
+it("cancels a driver who is still on the way through the server", async () => {
+  db.rows["town_service_prices"] = [{ service: "inride_fare", amount_minor: 1000, active: true }];
+  db.rows["inride_trips"] = [
+    inRideTrip({ id: "trip-3", status: "driver_en_route", agreed_fare_minor: 1000 }),
+  ];
+  renderWithQuery(<PhoneCommunityServices app="InRide" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Cancel ride" }));
+  await waitFor(() => expect(db.rpc).toHaveBeenCalledWith("inride_cancel", { p_trip: "trip-3" }));
 });
 
 it("shows the approved food vendor, order items, and delivery status", async () => {

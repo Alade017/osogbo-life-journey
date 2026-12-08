@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MALL_PROPS, reactionFor, canChatWithShopper, shopperReaction } from "@/game/mall-reactions";
+import {
+  MALL_PROPS,
+  reactionFor,
+  canChatWithShopper,
+  shopperReaction,
+} from "@/game/mall-reactions";
 
 import { createWalker } from "@/game/mall-movement";
 

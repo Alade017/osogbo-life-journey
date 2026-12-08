@@ -41,11 +41,14 @@ export function DevelopmentFrameSampler() {
   useEffect(() => {
     return () => {
       const data = [...samples.current].sort((a, b) => a - b);
-      const percentile = (p: number) => data.length
-        ? data[Math.min(data.length - 1, Math.ceil(data.length * p) - 1)]
-        : null;
-      console.table({ renderedCallbacks: data.length, p50IntervalMs: percentile(0.5),
-        p95IntervalMs: percentile(0.95), ...lastCounters.current });
+      const percentile = (p: number) =>
+        data.length ? data[Math.min(data.length - 1, Math.ceil(data.length * p) - 1)] : null;
+      console.table({
+        renderedCallbacks: data.length,
+        p50IntervalMs: percentile(0.5),
+        p95IntervalMs: percentile(0.95),
+        ...lastCounters.current,
+      });
     };
   }, []);
   return null;

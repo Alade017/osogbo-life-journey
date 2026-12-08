@@ -39,7 +39,11 @@ describe("landmark building variants", () => {
   });
 
   it("assigns distinct rooflines, frontages and residential window details", () => {
-    expect(getDistrictArchitecture("residential")).toMatchObject({ roof: "pitched", frontage: "veranda", windowGrilles: true });
+    expect(getDistrictArchitecture("residential")).toMatchObject({
+      roof: "pitched",
+      frontage: "veranda",
+      windowGrilles: true,
+    });
     expect(getDistrictArchitecture("market")).toMatchObject({ roof: "flat", frontage: "awning" });
     expect(getDistrictArchitecture("bank")).toMatchObject({ roof: "parapet", frontage: "portico" });
     expect(getDistrictArchitecture("health")).toMatchObject({ frontage: "recessed" });

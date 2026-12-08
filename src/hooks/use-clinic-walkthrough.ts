@@ -7,7 +7,12 @@ export function useClinicWalkthrough(resetKey: string) {
   const [message, setMessage] = useState("Tap the floor or choose a room to walk.");
   const position: ClinicPoint = [movement.position[0] + 12, movement.position[2] + 9];
   const operation = useRef(0);
-  useEffect(() => { operation.current++; return () => { operation.current++; }; }, [resetKey]);
+  useEffect(() => {
+    operation.current++;
+    return () => {
+      operation.current++;
+    };
+  }, [resetKey]);
   const walkTo = (target: ClinicPoint) => {
     const ticket = ++operation.current;
     movement.cancel();

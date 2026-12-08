@@ -1,0 +1,289 @@
+.daily-finance-dialog {
+  width: min(400px, calc(100% - 32px));
+  max-height: min(62dvh, 420px);
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 24px 48px -26px rgb(15 23 42 / 45%);
+  animation: daily-finance-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.daily-finance-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.daily-finance-table th,
+.daily-finance-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.daily-finance-table thead th {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.daily-finance-table tbody th {
+  font-weight: 700;
+}
+
+.daily-finance-table td:last-child {
+  white-space: nowrap;
+}
+
+.daily-finance-table td:last-child small {
+  display: block;
+  color: var(--muted-foreground);
+}
+
+.daily-finance-in {
+  color: #059669;
+  font-weight: 800;
+}
+
+.daily-finance-out {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+.daily-finance-net {
+  margin: 12px 0 0;
+  font-size: 1rem;
+}
+
+.daily-finance-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 18px 18px;
+}
+
+.daily-finance-actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--ring);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-weight: 700;
+  text-decoration: none;
+}
+.daily-finance-dialog {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 30px 60px -28px rgb(15 23 42 / 45%);
+  animation: daily-finance-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.daily-finance-hero {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(135deg, #0e7490, #155e75 55%, #0b3b4d);
+  color: #ffffff;
+}
+
+.daily-finance-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.daily-finance-hero h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.daily-finance-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgb(255 255 255 / 80%);
+}
+
+.daily-finance-net {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.daily-finance-net > span {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.daily-finance-net small {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.daily-finance-status {
+  margin: 16px 22px;
+  color: #6b7280;
+}
+
+.daily-finance-rows {
+  display: grid;
+  margin: 0;
+  padding: 4px 18px 0;
+  list-style: none;
+}
+
+.daily-finance-row {
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+  opacity: 0;
+  animation: daily-finance-rise 360ms ease-out forwards;
+}
+
+.daily-finance-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-finance-row-head strong {
+  font-size: 0.95rem;
+}
+
+.daily-finance-row-head > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.daily-finance-sources {
+  margin: 4px 0 8px;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.daily-finance-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f3f4f6;
+}
+
+.daily-finance-bar > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  animation: daily-finance-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.daily-finance-bar > span.is-in {
+  background: linear-gradient(90deg, #34d399, #059669);
+}
+
+.daily-finance-bar > span.is-out {
+  background: linear-gradient(90deg, #fca5a5, #dc2626);
+}
+
+.daily-finance-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.daily-finance-in {
+  color: #059669;
+}
+
+.daily-finance-out {
+  color: #dc2626;
+}
+
+.daily-finance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px 22px 22px;
+}
+
+.daily-finance-actions a,
+.daily-finance-actions button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.daily-finance-actions .daily-finance-primary {
+  margin-left: auto;
+  border-color: #0e7490;
+  background: #0e7490;
+  color: #ffffff;
+}
+
+@keyframes daily-finance-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes daily-finance-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes daily-finance-grow {
+  from {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-finance-dialog,
+  .daily-finance-row,
+  .daily-finance-bar > span {
+    animation: none;
+    opacity: 1;
+  }
+}

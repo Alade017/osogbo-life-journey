@@ -1,4 +1,4 @@
-import { isRetiredLocation, RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
+import { isRetiredLandmark, RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
 
 type MapApiCode =
   | "UNAUTHORIZED"
@@ -77,7 +77,7 @@ export function createMapApiHandlers(dependencies: MapApiDependencies) {
         body && typeof body === "object" && "destination_landmark_id" in body
           ? body.destination_landmark_id
           : undefined;
-      if (!validId(landmarkId) || isRetiredLocation(landmarkId)) {
+      if (!validId(landmarkId) || isRetiredLandmark(landmarkId)) {
         return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
       }
       const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
@@ -103,7 +103,7 @@ export function createMapApiHandlers(dependencies: MapApiDependencies) {
     async getLandmark(request: Request, landmarkId: string) {
       const userId = await getUserId(request);
       if (!userId) return response({ error: { code: "UNAUTHORIZED" } }, 401);
-      if (!validId(landmarkId) || isRetiredLocation(landmarkId)) {
+      if (!validId(landmarkId) || isRetiredLandmark(landmarkId)) {
         return response({ error: { code: "UNKNOWN_LANDMARK" } }, 404);
       }
       try {
@@ -195,7 +195,12 @@ export async function handleMapLandmarksRequest(request: Request) {
   const activeIds = new Set((activeLocations ?? []).map((location) => location.id));
   return response({
     landmarkIds: (data ?? [])
-      .filter((landmark) => !!landmark.location_id && activeIds.has(landmark.location_id))
+      .filter(
+        (landmark) =>
+          !isRetiredLandmark(landmark.id) &&
+          !!landmark.location_id &&
+          activeIds.has(landmark.location_id),
+      )
       .map((landmark) => landmark.id),
   });
 }

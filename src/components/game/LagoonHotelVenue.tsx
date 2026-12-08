@@ -57,7 +57,11 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const locked = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+    setLiftPicker(false);
+  }, [walker.cancel]);
   const sceneArea = transitionArea ?? area;
   const label =
     area === "forecourt"
@@ -84,24 +88,29 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   async function walkTo(point: WalkPoint, name?: string) {
-    if (locked.current) return;
+    if (locked.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
+    setLiftPicker(false);
     const route = routeTo(point);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && request.current === ticket && name) setStatus(name);
   }
 
   function openLiftPicker() {
-    if (!locked.current && area !== "forecourt") setLiftPicker((value) => !value);
+    if (locked.current || failed || area === "forecourt") return;
+    ++request.current;
+    walker.cancel();
+    setLiftPicker((value) => !value);
   }
 
   async function move(kind: "entrance" | "stairs" | "lift", target: HotelArea) {
-    if (locked.current || target === area) return;
+    if (locked.current || failed || target === area) return;
     if (kind !== "entrance" && (area === "forecourt" || target === "forecourt")) return;
     const downstairs = typeof area === "number" && typeof target === "number" && target < area;
     const approach =
@@ -114,6 +123,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
           : downstairs
             ? upperStairApproach
             : HOTEL.stairs;
+    walker.cancel();
     const route = routeTo(approach);
     if (!route) {
       setStatus("The passage is blocked.");
@@ -234,6 +244,17 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
       <div data-venue-controls>
         {failed && <p role="alert">The 3D hotel scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          {area === "forecourt" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(HOTEL.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {(area === "forecourt" || area === 0) && (
             <Button
               size="sm"

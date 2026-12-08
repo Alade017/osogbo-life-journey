@@ -42,7 +42,11 @@ beforeEach(() => {
     name: "Home",
   });
   network.travel.mockReset().mockResolvedValue({});
-  network.refresh.mockReset().mockResolvedValue({ current_location_id: "destination" });
+  network.refresh.mockReset().mockResolvedValue({
+    id: "character",
+    current_location_id: "destination",
+    inside_home_property_id: null,
+  });
   network.navigate.mockReset().mockResolvedValue(undefined);
   const pending = takeDepartureFromHome();
   if (pending) clearPendingDepartureFromHome(pending);
@@ -261,11 +265,30 @@ it("retries a missing destination route without charging for travel again", asyn
   });
 });
 it("does not open the selected scene before the server confirms arrival", async () => {
-  network.refresh.mockResolvedValueOnce({ current_location_id: "origin" });
+  network.refresh.mockResolvedValueOnce({
+    id: "character",
+    current_location_id: "origin",
+    inside_home_property_id: null,
+  });
   const { result } = setup();
   await act(async () => {
     await result.current.confirm("destination", "walking");
   });
   expect(network.navigate).not.toHaveBeenCalled();
   expect(result.current.state.phase).toBe("sync-error");
+});
+
+it("does not open a destination confirmed for a different character", async () => {
+  network.refresh.mockResolvedValueOnce({
+    id: "other-character",
+    current_location_id: "destination",
+    inside_home_property_id: null,
+  });
+  const { result } = setup();
+  await act(async () => {
+    await result.current.confirm("destination", "walking");
+  });
+  expect(network.navigate).not.toHaveBeenCalled();
+  expect(result.current.state.phase).toBe("sync-error");
+  expect(network.travel).toHaveBeenCalledOnce();
 });

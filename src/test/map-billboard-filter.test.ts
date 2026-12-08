@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCurrentMapBillboards } from "@/lib/map-billboard-map";
+import { DISTRICT_BILLBOARD_ROTATION_MS, getCurrentMapBillboards } from "@/lib/map-billboard-map";
 import type { Advertisement, GameBillboard, Location } from "@/lib/game";
 
 const location = { id: "location-cedar", slug: "cedar-bank" } as Location;
@@ -33,7 +33,7 @@ function ad(id: string, overrides: Partial<Advertisement> = {}): Advertisement {
 }
 
 describe("map billboard campaign filtering", () => {
-  it("shows one active campaign per mapped place and counts additional active campaigns", () => {
+  it("shows one active campaign per district and counts additional active campaigns", () => {
     const entries = getCurrentMapBillboards(
       [board],
       [ad("active-1"), ad("active-2"), ad("expired", { ends_at: "2026-01-02T00:00:00.000Z" })],
@@ -46,6 +46,23 @@ describe("map billboard campaign filtering", () => {
     expect(entries[0]?.landmarkId).toBe("cedar-bank");
     expect(entries[0]?.count).toBe(2);
     expect(["active-1", "active-2"]).toContain(entries[0]?.advertisement.id);
+  });
+
+  it("rotates campaigns from separate locations on the same district display", () => {
+    const mall = { id: "location-mall", slug: "osun-mall" };
+    const mallBoard = { ...board, id: "billboard-2", location_id: mall.id };
+    const ads = [ad("active-1"), ad("active-2", { billboard_id: mallBoard.id })];
+    const now = Date.parse("2026-06-01T00:00:00.000Z");
+    const frame = (time: number) =>
+      getCurrentMapBillboards([board, mallBoard], ads, [], [location, mall], time);
+    const first = frame(now);
+    const next = frame(now + DISTRICT_BILLBOARD_ROTATION_MS);
+
+    expect(first).toHaveLength(1);
+    expect(next).toHaveLength(1);
+    expect(next[0]?.districtId).toBe(first[0]?.districtId);
+    expect(next[0]?.count).toBe(2);
+    expect([first[0]?.landmarkId, next[0]?.landmarkId].sort()).toEqual(["cedar-bank", "osun-mall"]);
   });
 
   it("hides campaigns outside their active window and on inactive billboards", () => {

@@ -2,11 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { PerspectiveCamera } from "three";
 import { useQuery } from "@tanstack/react-query";
 import { FuelAndGoScene, FuelAndGoCamera } from "@/components/3d/FuelAndGoScene";
-import { FuelMartPopulationActor } from "@/components/3d/FuelMartPopulationActor";
-import { useNpcPopulation } from "./NpcPopulationProvider";
-import { populationFoodFacilities } from "@/game/npc-population-food";
-import { fuelMartPopulationShopAccess } from "@/game/npc-population-food-local-access";
-import { initializeFuelMartPopulation } from "@/game/npc-population-fuel-mart";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
@@ -32,6 +27,11 @@ import { q } from "@/lib/game";
 import { useVenueMovement } from "@/hooks/use-house-movement";
 import { Button } from "@/components/ui/button";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
+import { FuelMartPopulationActor } from "@/components/3d/FuelMartPopulationActor";
+import { useNpcPopulation } from "./NpcPopulationProvider";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { fuelMartPopulationShopAccess } from "@/game/npc-population-food-local-access";
+import { initializeFuelMartPopulation } from "@/game/npc-population-fuel-mart";
 
 const MiniMartCatalog = lazy(() =>
   import("@/routes/_authenticated/_game/market").then((module) => ({ default: module.MarketPage })),
@@ -40,7 +40,13 @@ const checkout = martFixtures.find((item) => item.id === "checkout")!;
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.025, z];
 
-export function FuelAndGoVenue({ locationName, locationId }: { locationName: string; locationId?: string | undefined }) {
+export function FuelAndGoVenue({
+  locationName,
+  locationId,
+}: {
+  locationName: string;
+  locationId?: string | undefined;
+}) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const rawAppearance = character?.appearance;
@@ -62,33 +68,64 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
   const [failed, setFailed] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [status, setStatus] = useState("");
-  const request = useRef(0);
-  const doorBusy = useRef(false);
   const [npcDoorOpen, setNpcDoorOpen] = useState(false);
   const population = useNpcPopulation();
-  const active = population?.isActive;
+  const activePopulation = population?.isActive;
   const catalogue = population?.foodCatalogue;
-  const access = useMemo(() => {
-    if (!active || !locationId || !catalogue) return null;
-    const matches = populationFoodFacilities(active).filter((item) => item.destination.locationSlug === "fuel-and-go");
-    return matches.length === 1 ? fuelMartPopulationShopAccess(matches[0]!, locationId, catalogue) : null;
-  }, [active, locationId, catalogue]);
-  const npc = population?.runtime?.agents.find((item) => item.fuelMartVisit &&
-    item.location?.endpoint.destination.locationSlug === "fuel-and-go");
-  const dispatch = population?.dispatch;
-  const roads = population?.roadAccess;
+  const npcAccess = useMemo(() => {
+    if (!activePopulation || !locationId || !catalogue) return null;
+    const matches = populationFoodFacilities(activePopulation).filter(
+      (item) => item.destination.locationSlug === "fuel-and-go",
+    );
+    return matches.length === 1
+      ? fuelMartPopulationShopAccess(matches[0]!, locationId, catalogue)
+      : null;
+  }, [activePopulation, locationId, catalogue]);
+  const npc = population?.runtime?.agents.find(
+    (item) =>
+      item.fuelMartVisit && item.location?.endpoint.destination.locationSlug === "fuel-and-go",
+  );
+  const populationDispatch = population?.dispatch;
+  const roadAccess = population?.roadAccess;
+  const request = useRef(0);
+  const doorBusy = useRef(false);
+  const markReady = useCallback(() => setReady(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
+
   useEffect(() => {
-    if (!ready || failed || !access || !active || !dispatch || !roads || npc) return;
+    if (
+      !ready ||
+      failed ||
+      !npcAccess ||
+      !activePopulation ||
+      !populationDispatch ||
+      !roadAccess ||
+      npc
+    )
+      return;
     const attempt = () => {
-      const [x,,z] = walker.positionRef.current;
-      dispatch((current) => initializeFuelMartPopulation(current, access, roads, active, [x,z]));
+      const [x, , z] = walker.positionRef.current;
+      populationDispatch((current) =>
+        initializeFuelMartPopulation(current, npcAccess, roadAccess, activePopulation, [x, z]),
+      );
     };
     attempt();
-    const timer = window.setInterval(attempt,1000);
+    const timer = window.setInterval(attempt, 1000);
     return () => window.clearInterval(timer);
-  }, [ready, failed, access, active, dispatch, roads, npc, walker.positionRef]);
-  const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  }, [
+    ready,
+    failed,
+    npcAccess,
+    activePopulation,
+    populationDispatch,
+    roadAccess,
+    npc,
+    walker.positionRef,
+  ]);
 
   useEffect(() => {
     if (!ready) return;
@@ -104,14 +141,15 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
   );
 
   async function walkTo(destination: WalkPoint, label: string | undefined, onArrival?: () => void) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed || catalogOpen) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = fuelRoute([x, z], destination, inside);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     const arrived = await walker.walk(route.map(worldPoint));
@@ -122,7 +160,9 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
   }
 
   async function crossDoor() {
-    if (doorBusy.current || npcDoorOpen) return;
+    if (doorBusy.current || failed || catalogOpen || npcDoorOpen) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? FUEL_AND_GO.shop : FUEL_AND_GO.porch;
     const route = fuelRoute([x, z], approach, inside);
@@ -131,7 +171,6 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setEstablishing(false);
     setStatus("");
@@ -192,10 +231,16 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
               onVisit={visit}
               onPump={visitPump}
             />
-            {npc && ready && !failed && (
-              <FuelMartPopulationActor key={npc.identity.id + ":" + npc.fuelMartVisit?.decisionMinute}
-                agent={npc} access={access} playerPosition={walker.positionRef}
-                playerInside={inside} playerCrossing={crossing} onDoor={setNpcDoorOpen} />
+            {npc && ready && !failed && npcAccess && (
+              <FuelMartPopulationActor
+                key={npc.identity.id + ":" + npc.fuelMartVisit?.decisionMinute}
+                agent={npc}
+                access={npcAccess}
+                playerPosition={walker.positionRef}
+                playerInside={inside}
+                playerCrossing={crossing}
+                onDoor={setNpcDoorOpen}
+              />
             )}
             {character && (
               <WorldCharacter
@@ -221,11 +266,22 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
           <Button
             size="sm"
             className="rounded-full"
-            disabled={crossing || failed || npcDoorOpen}
+            disabled={crossing || failed}
             onClick={() => void crossDoor()}
           >
             {inside ? "Return to forecourt" : "Enter mini-mart"}
           </Button>
+          {!inside && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={crossing || failed}
+              onClick={() => void walkTo(FUEL_AND_GO.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {inside && (
             <Button
               size="sm"
@@ -271,7 +327,16 @@ export function FuelAndGoVenue({ locationName, locationId }: { locationName: str
         </nav>
         <span role="status">{status}</span>
       </div>
-      <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
+      <Dialog
+        open={catalogOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            ++request.current;
+            walker.cancel();
+          }
+          setCatalogOpen(open);
+        }}
+      >
         <DialogContent className="max-h-[82dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Fuel &amp; Go Mini-mart</DialogTitle>

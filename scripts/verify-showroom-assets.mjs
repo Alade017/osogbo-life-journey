@@ -4,8 +4,12 @@ import { getShowroomModels } from "../src/data/showroom-models.ts";
 import { showroomDestinations } from "../src/data/showroom-destinations.ts";
 
 function validateGlb(bytes) {
-  if (bytes.length < 20 || bytes.readUInt32LE(0) !== 0x46546c67 ||
-      bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length) {
+  if (
+    bytes.length < 20 ||
+    bytes.readUInt32LE(0) !== 0x46546c67 ||
+    bytes.readUInt32LE(4) !== 2 ||
+    bytes.readUInt32LE(8) !== bytes.length
+  ) {
     throw new Error("Invalid GLB 2.0 header or file length");
   }
   let offset = 12;
@@ -31,11 +35,17 @@ function validateGlb(bytes) {
     offset = end;
   }
   if (document?.asset?.version !== "2.0") throw new Error("Missing glTF 2.0 metadata");
-  if (!document.meshes?.some(mesh => mesh.primitives?.length)) throw new Error("No mesh primitives");
-  if (!document.scenes?.length || !document.nodes?.length) throw new Error("Missing scene or nodes");
+  if (!document.meshes?.some((mesh) => mesh.primitives?.length))
+    throw new Error("No mesh primitives");
+  if (!document.scenes?.length || !document.nodes?.length)
+    throw new Error("Missing scene or nodes");
   for (const buffer of document.buffers ?? []) {
     if (buffer.uri !== undefined) throw new Error("Buffer must be embedded");
-    if (!Number.isSafeInteger(buffer.byteLength) || buffer.byteLength <= 0 || buffer.byteLength > binaryLength) {
+    if (
+      !Number.isSafeInteger(buffer.byteLength) ||
+      buffer.byteLength <= 0 ||
+      buffer.byteLength > binaryLength
+    ) {
       throw new Error("Invalid embedded buffer size");
     }
   }
@@ -43,13 +53,23 @@ function validateGlb(bytes) {
   for (const view of document.bufferViews ?? []) {
     const start = view.byteOffset ?? 0;
     const buffer = document.buffers[view.buffer];
-    if (!buffer || !Number.isSafeInteger(start) || start < 0 ||
-        !Number.isSafeInteger(view.byteLength) || view.byteLength <= 0 ||
-        start + view.byteLength > buffer.byteLength) throw new Error("Invalid buffer view");
+    if (
+      !buffer ||
+      !Number.isSafeInteger(start) ||
+      start < 0 ||
+      !Number.isSafeInteger(view.byteLength) ||
+      view.byteLength <= 0 ||
+      start + view.byteLength > buffer.byteLength
+    )
+      throw new Error("Invalid buffer view");
   }
   for (const image of document.images ?? []) {
-    if (image.uri !== undefined || !Number.isSafeInteger(image.bufferView) ||
-        !document.bufferViews?.[image.bufferView]) throw new Error("Image must use an embedded buffer view");
+    if (
+      image.uri !== undefined ||
+      !Number.isSafeInteger(image.bufferView) ||
+      !document.bufferViews?.[image.bufferView]
+    )
+      throw new Error("Image must use an embedded buffer view");
   }
 }
 
@@ -61,7 +81,8 @@ for (const [slug, destination] of Object.entries(showroomDestinations)) {
   for (const model of getShowroomModels(slug)) {
     total++;
     try {
-      if (!/^\/models\/showrooms\/[a-z0-9-]+\.glb$/.test(model.url)) throw new Error("Unexpected model path");
+      if (!/^\/models\/showrooms\/[a-z0-9-]+\.glb$/.test(model.url))
+        throw new Error("Unexpected model path");
       if (seen.has(model.url)) throw new Error("Duplicate model URL");
       seen.add(model.url);
       const path = fileURLToPath(new URL("../public" + model.url, import.meta.url));
@@ -70,10 +91,14 @@ for (const [slug, destination] of Object.entries(showroomDestinations)) {
       console.log("  OK " + model.id + " (" + bytes.length + " bytes)");
     } catch (error) {
       failures++;
-      console.error("  FAIL " + model.id + ": " + (error.code === "ENOENT" ? "missing GLB" : error.message));
+      console.error(
+        "  FAIL " + model.id + ": " + (error.code === "ENOENT" ? "missing GLB" : error.message),
+      );
     }
   }
 }
 console.log("\n" + (total - failures) + "/" + total + " assets passed basic structural checks.");
-console.log("Visual quality, licensing, full glTF conformance and runtime performance require separate review.");
+console.log(
+  "Visual quality, licensing, full glTF conformance and runtime performance require separate review.",
+);
 if (failures) process.exitCode = 1;

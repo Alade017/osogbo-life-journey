@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatNaira, q } from "@/lib/game";
 import { loadOwnedHouses } from "@/lib/property-assets";
+import { fetchHomeDistrictState, HOME_DISTRICT_QUERY_KEY } from "@/lib/home-districts";
 import { housingRequest } from "@/lib/housing-request";
 import { pageMeta } from "@/lib/seo";
 import { HomeLink } from "@/components/game/HomeLink";
@@ -37,7 +38,7 @@ const STATUS_LABEL = {
   available: "Available",
 } as const;
 
-export function RealEstatePage() {
+export function RealEstatePage({ focusedPropertyId }: { focusedPropertyId?: string } = {}) {
   const queryClient = useQueryClient();
   const characterQuery = useQuery(q.character());
   const walletQuery = useQuery(q.wallet());
@@ -62,14 +63,32 @@ export function RealEstatePage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("game_properties")
-        .select("id,name,description,house_type_id,purchase_price,level_required")
+        .select("id,name,description,house_type_id,purchase_price,level_required,metadata")
         .eq("is_active", true)
         .not("purchase_price", "is", null)
         .not("house_type_id", "is", null);
       if (error) throw error;
-      return (data ?? []) as SaleListing[];
+      return (data ?? []).map((row) => {
+        const metadata = row.metadata as { home_district?: unknown } | null;
+        return {
+          id: row.id,
+          name: row.name,
+          description: row.description,
+          house_type_id: row.house_type_id,
+          purchase_price: row.purchase_price,
+          level_required: row.level_required,
+          district_slug:
+            typeof metadata?.home_district === "string" ? metadata.home_district : null,
+        } as SaleListing;
+      });
     },
   });
+  const districtQuery = useQuery({
+    queryKey: [HOME_DISTRICT_QUERY_KEY],
+    queryFn: fetchHomeDistrictState,
+    staleTime: 60_000,
+  });
+  const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
   const ownedQuery = useQuery({
     queryKey: ["ownedHouses", character?.id],
     enabled: !!character?.id,
@@ -89,9 +108,32 @@ export function RealEstatePage() {
     [ownedQuery.data],
   );
   const rentListings = useMemo(() => rentQuery.data ?? [], [rentQuery.data]);
+  const [showAll, setShowAll] = useState(false);
+  const focus = showAll ? undefined : focusedPropertyId;
+  // The district whose homes are shown: the one picked here, else the district of a home
+  // selected on the map, else the player's own district.
+  const focusedDistrict = focus
+    ? (rentListings.find((listing) => listing.propertyId === focus)?.districtSlug ??
+      saleQuery.data?.find((listing) => listing.id === focus)?.district_slug ??
+      null)
+    : null;
+  const district = pickedDistrict ?? focusedDistrict ?? districtQuery.data?.chosenSlug ?? null;
+  const districtName =
+    districtQuery.data?.districts.find((item) => item.slug === district)?.name ?? null;
   const tiers = useMemo(
-    () => buildTiers(rentListings, saleQuery.data ?? []),
-    [rentListings, saleQuery.data],
+    () =>
+      district === null
+        ? []
+        : buildTiers(
+            rentListings.filter(
+              (listing) =>
+                listing.districtSlug === district && (!focus || listing.propertyId === focus),
+            ),
+            (saleQuery.data ?? []).filter(
+              (listing) => listing.district_slug === district && (!focus || listing.id === focus),
+            ),
+          ),
+    [rentListings, saleQuery.data, focus, district],
   );
   const context: Context = {
     balance: walletQuery.isPending || walletQuery.isError ? null : Number(wallet?.balance ?? 0),
@@ -128,6 +170,7 @@ export function RealEstatePage() {
       requestKeys.current.delete(tier.houseTypeId);
       setActionError("");
       setPending(null);
+      setPickedDistrict(null);
       await Promise.all(
         [
           ["housingProperties"],
@@ -139,6 +182,7 @@ export function RealEstatePage() {
           ["authoritativeHouseState"],
           ["housingMapProperties"],
           ["transactions"],
+          [HOME_DISTRICT_QUERY_KEY],
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
       await Promise.all([
@@ -185,6 +229,20 @@ export function RealEstatePage() {
         </nav>
       </header>
 
+      {focus && (
+        <p className="property-listings-empty">
+          Showing the home selected on the map.{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setPending(null);
+              setShowAll(true);
+            }}
+          >
+            Show all homes
+          </button>
+        </p>
+      )}
       {loadError && (
         <p className="property-listings-error" role="alert">
           {loadError.message}
@@ -194,8 +252,37 @@ export function RealEstatePage() {
         <p className="property-listings-empty">Loading homes…</p>
       )}
       {!loadError && !rentQuery.isPending && !saleQuery.isPending && tiers.length === 0 && (
-        <p className="property-listings-empty">No homes are available right now.</p>
+        <p className="property-listings-empty">
+          {focus ? "The selected home is no longer listed." : "No homes are available right now."}
+        </p>
       )}
+
+      <fieldset className="property-listings-districts">
+        <legend>Where do you want to live?</legend>
+        {districtQuery.data?.districts.length ? (
+          <div className="property-listings-district-options">
+            {districtQuery.data.districts.map((item) => (
+              <button
+                key={item.slug}
+                type="button"
+                aria-pressed={district === item.slug}
+                disabled={commit.isPending}
+                onClick={() => {
+                  setPending(null);
+                  setPickedDistrict(item.slug);
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>Loading districts…</p>
+        )}
+        {district === null && districtQuery.isSuccess && (
+          <p role="status">Choose a district to see the homes there.</p>
+        )}
+      </fieldset>
 
       <div className="property-listings-grid real-estate-grid">
         {tiers.map((tier) => {
@@ -259,6 +346,7 @@ export function RealEstatePage() {
                 <Dialog.Title>
                   {pending.kind === "buy" ? "Buy" : "Rent"} {pending.tier.label}
                 </Dialog.Title>
+                {districtName && <p>In {districtName}.</p>}
                 <p>
                   {pending.kind === "buy"
                     ? `You pay ${formatNaira(pending.choice.costMinor)} to own this home.`

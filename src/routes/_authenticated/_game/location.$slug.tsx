@@ -1,5 +1,26 @@
+import { bukaLocation } from "@/game/buka-compound";
+import { eleganceTechHub } from "@/game/elegance-tech-hub";
+import { isRetiredLocation } from "@/lib/retired-locations";
+import { artCraftGallery } from "@/game/art-craft-gallery";
+import { ELECTRONICS_WORLD_SLUG } from "@/game/electronics-world";
+import {
+  ATAOJA_STATION_LANDMARK,
+  ATAOJA_STATION_NAME,
+  ataojaArrivalSearch,
+} from "@/game/ataoja-station";
+import { SALON_TAILOR_DISTRICT, SALON_TAILOR_NAME, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
+import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID, BEAUTY_SPA_NAME } from "@/game/beauty-spa";
+import {
+  HARDWARE_DEPOT_LOCATION,
+  HARDWARE_DEPOT_NAME,
+  HARDWARE_DEPOT_SLUG,
+} from "@/game/hardware-depot";
+import { ELECTRONICS_DEPOT_SLUG, ELECTRONICS_DEPOT_TAGLINE } from "@/game/electronics-depot";
 import { pulsePlayPark } from "@/game/pulse-play-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
+import { osunHighCourt } from "@/lib/osun-high-court-location";
+import { RIVERSIDE_FOOD_COURT_SLUG } from "@/game/riverside-food-court";
+import { COMMUNITY_EVENT_CENTRE_SLUG } from "@/game/community-event-centre";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
@@ -22,12 +43,16 @@ import { getDrivingRoute, hasValidCoordinates } from "@/lib/route-service";
 import { checkJobEligibility } from "@/lib/job-board-service";
 import { parseJobActivityRequirements } from "@/lib/job-activity-model";
 import {
+  allowedTravelModes,
+  CAR_OWNERSHIP_HINT,
   estimateTrip,
   getAvailableTravelModes,
   travelAnimationDurationMs,
   validateTripRequest,
 } from "@/lib/transport-service";
 import { useWorldClock } from "@/hooks/use-world-clock";
+import { useOwnsCar } from "@/hooks/use-owns-car";
+import { PrimeRideSalesPanel } from "@/components/game/PrimeRideSalesPanel";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
@@ -47,6 +72,13 @@ import { canPreloadVenueInBrowser } from "@/lib/venue-preload-policy";
 
 export const Route = createFileRoute("/_authenticated/_game/location/$slug")({
   head: () => pageMeta("District", "Visit a district of Osogbo."),
+  validateSearch: (search): { landmark?: string } =>
+    search["landmark"] === ATAOJA_STATION_LANDMARK ||
+    search["landmark"] === SALON_TAILOR_SLUG ||
+    search["landmark"] === BEAUTY_SPA_ID ||
+    search["landmark"] === bukaLocation.id
+      ? { landmark: search["landmark"] }
+      : {},
   component: LocationPage,
 });
 
@@ -56,14 +88,28 @@ function LocationPage() {
   const gameTime = worldTime ?? INITIAL_GAME_TIME;
   const weather = weatherForDay(gameTime.day);
   const { slug } = Route.useParams();
+  const { landmark } = Route.useSearch();
+  const isBukaVisit = slug === bukaLocation.district && landmark === bukaLocation.id;
+  const isSpaVisit = slug === BEAUTY_SPA_DISTRICT && landmark === BEAUTY_SPA_ID;
+  const stationSearch = ataojaArrivalSearch(slug, landmark);
+  const isStation = Boolean(stationSearch);
+  const isSalonDistrictVisit = slug === SALON_TAILOR_DISTRICT && landmark === SALON_TAILOR_SLUG;
+  const sceneSlug = isBukaVisit
+    ? bukaLocation.id
+    : isSpaVisit
+      ? BEAUTY_SPA_ID
+      : isSalonDistrictVisit
+        ? SALON_TAILOR_SLUG
+        : (stationSearch?.landmark ?? slug);
   const [travelState, dispatchTravel] = useReducer(travelReducer, initialTravelState);
   const travelStartTimer = useRef<number | null>(null);
   const travelPreflight = useRef<object | null>(null);
   const queryClient = useQueryClient();
-  const { data: locations, isLoading } = useQuery(q.locations());
+  const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
   const { data: character } = useQuery(q.character());
+  const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: wallet } = useQuery(q.wallet());
-  const { data: places } = useQuery(q.places());
+  const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
   const { data: jobs } = useQuery(q.jobs());
   const { data: myJobs } = useQuery(q.myJobs());
   const { data: courses } = useQuery(q.educationCourses());
@@ -76,15 +122,37 @@ function LocationPage() {
     ...q.playerSkills(),
     enabled: !!character && hasSkillRequirements,
   });
-  const savedLocation = locations?.find((l) => l.slug === slug);
-  const loc = useMemo(
-    () =>
-      savedLocation && slug === specialistHospital.slug
-        ? { ...savedLocation, name: specialistHospital.name }
-        : savedLocation,
-    [savedLocation, slug],
+  const hardwareDepot = slug === HARDWARE_DEPOT_SLUG;
+  const savedLocation = isRetiredLocation(slug)
+    ? undefined
+    : locations?.find((l) => l.slug === (hardwareDepot ? HARDWARE_DEPOT_LOCATION : slug));
+  const loc = useMemo(() => {
+    if (!savedLocation) return undefined;
+    if (hardwareDepot)
+      return {
+        ...savedLocation,
+        name: HARDWARE_DEPOT_NAME,
+        tagline: "Household goods, tools and building materials",
+      };
+    if (slug === specialistHospital.slug)
+      return { ...savedLocation, name: specialistHospital.name };
+    if (slug === ELECTRONICS_DEPOT_SLUG)
+      return { ...savedLocation, tagline: ELECTRONICS_DEPOT_TAGLINE };
+    return savedLocation;
+  }, [hardwareDepot, savedLocation, slug]);
+  const venueName = isBukaVisit
+    ? bukaLocation.name
+    : isSpaVisit
+      ? BEAUTY_SPA_NAME
+      : isStation
+        ? ATAOJA_STATION_NAME
+        : sceneSlug === SALON_TAILOR_SLUG
+          ? SALON_TAILOR_NAME
+          : (loc?.name ?? "");
+  const availableModes = useMemo(
+    () => (loc ? allowedTravelModes(getAvailableTravelModes(loc.metadata), ownsCar) : []),
+    [loc, ownsCar],
   );
-  const availableModes = useMemo(() => (loc ? getAvailableTravelModes(loc.metadata) : []), [loc]);
   const origin = locations?.find((location) => location.id === character?.current_location_id);
   const savedPlayerCoordinates =
     character &&
@@ -137,12 +205,21 @@ function LocationPage() {
   const conditions = travelConditionAdjustment(travelState.mode, gameTime, weather);
   const travelMessage = [routeMessage, conditions.explanation].filter(Boolean).join(" ") || null;
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
-  const destinationFrame = useDestinationSceneFrame(isHere);
+  const localGalleryVisit = locationsReady && !loc && slug === artCraftGallery.slug;
+  const destinationFrame = useDestinationSceneFrame(isHere || localGalleryVisit);
   const servicesPanel = useRef<HTMLDetailsElement>(null);
+  const mealSection = useRef<HTMLDivElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
   const hasSceneActivities =
-    slug === "sports-ground" || slug === EAST_TRANSIT_TERMINAL_SLUG || slug === pulsePlayPark.slug;
+    isStation ||
+    sceneSlug === SALON_TAILOR_SLUG ||
+    slug === "sports-ground" ||
+    slug === EAST_TRANSIT_TERMINAL_SLUG ||
+    slug === pulsePlayPark.slug ||
+    slug === osunHighCourt.slug ||
+    slug === COMMUNITY_EVENT_CENTRE_SLUG ||
+    slug === ELECTRONICS_WORLD_SLUG;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
   const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
@@ -165,11 +242,20 @@ function LocationPage() {
         );
       }
       const destinationName =
-        loc && slug === specialistHospital.slug
-          ? loc.name
-          : slug === veterinaryClinic.slug
-            ? veterinaryClinic.name
-            : r.location;
+        isBukaVisit || isSpaVisit || sceneSlug === SALON_TAILOR_SLUG
+          ? venueName
+          : isStation
+            ? ATAOJA_STATION_NAME
+            : slug === osunHighCourt.slug
+              ? osunHighCourt.name
+              : loc &&
+                  (slug === specialistHospital.slug ||
+                    slug === ELECTRONICS_WORLD_SLUG ||
+                    slug === eleganceTechHub.slug)
+                ? loc.name
+                : slug === veterinaryClinic.slug
+                  ? veterinaryClinic.name
+                  : r.location;
       toast.success(
         r.first_visit
           ? `Arrived in ${destinationName} · ${r.mode} · −${formatNaira(r.fare)} · +10 XP`
@@ -213,7 +299,7 @@ function LocationPage() {
       type: "select_destination",
       originId: character?.current_location_id ?? null,
       destinationId: loc.id,
-      destinationName: loc.name,
+      destinationName: venueName,
       fare: estimate.fare,
       estimatedMinutes: adjustedTripMinutes(estimate.minutes, mode, gameTime),
       mode,
@@ -226,13 +312,32 @@ function LocationPage() {
     isHere,
     loc,
     travelState.status,
+    venueName,
   ]);
 
   useEffect(() => {
-    if (!isHere || !loc) return;
+    if (
+      !isHere ||
+      !loc ||
+      hardwareDepot ||
+      isBukaVisit ||
+      isSpaVisit ||
+      isStation ||
+      isSalonDistrictVisit
+    )
+      return;
     const target = destinationSceneRoute(loc);
     if (target) void navigate({ ...target, replace: true });
-  }, [isHere, loc, navigate]);
+  }, [
+    hardwareDepot,
+    isHere,
+    isBukaVisit,
+    isSpaVisit,
+    isStation,
+    isSalonDistrictVisit,
+    loc,
+    navigate,
+  ]);
 
   function selectDestination() {
     travelPreflight.current = null;
@@ -244,7 +349,7 @@ function LocationPage() {
       type: "select_destination",
       originId: character?.current_location_id ?? null,
       destinationId: loc.id,
-      destinationName: loc.name,
+      destinationName: venueName,
       fare: estimate.fare,
       estimatedMinutes: adjustedTripMinutes(estimate.minutes, mode, gameTime),
       mode,
@@ -267,6 +372,7 @@ function LocationPage() {
       availableModes,
       balance: Number(wallet?.balance ?? 0),
       fare: travelState.fare ?? 0,
+      ownsCar,
     });
     if (validationError) {
       toast.error(validationError);
@@ -286,7 +392,15 @@ function LocationPage() {
     if (travelPreflight.current !== check) return;
     travelPreflight.current = null;
     if (departing) {
-      const departure = requestDepartureFromHome({ locationId: loc.id, mode: travelState.mode });
+      const departure = requestDepartureFromHome({
+        locationId: loc.id,
+        mode: travelState.mode,
+        ...stationSearch,
+        ...(isSalonDistrictVisit && { landmark: SALON_TAILOR_SLUG }),
+        ...(isSpaVisit && { landmark: BEAUTY_SPA_ID }),
+        ...(isBukaVisit && { landmark: bukaLocation.id }),
+        ...(hardwareDepot && { venueSlug: HARDWARE_DEPOT_SLUG }),
+      });
       void navigate({ to: "/house" }).catch(() => clearPendingDepartureFromHome(departure));
       return;
     }
@@ -299,8 +413,8 @@ function LocationPage() {
       travelAnimationDurationMs(travelState.estimatedMinutes ?? 1),
     );
     if (loc.type !== "bank" && meetsLevelRequirement && canPreloadVenueInBrowser()) {
-      const venue = getLocationVenueDesign(loc.slug, loc.name);
-      void preloadVenueModule(loc.slug, venue, loc.id);
+      const venue = getLocationVenueDesign(sceneSlug, venueName);
+      void preloadVenueModule(sceneSlug, venue, loc.id);
     }
   }
 
@@ -323,9 +437,30 @@ function LocationPage() {
   }
 
   if (isLoading || !character) return <LoadingState />;
+  if (localGalleryVisit) {
+    return (
+      <div ref={destinationFrame} className="destination-scene">
+        <h1 className="sr-only">{artCraftGallery.name}</h1>
+        <LocationVenueScene
+          slug={artCraftGallery.slug}
+          locationName={artCraftGallery.name}
+          immersive
+          localGalleryVisit
+        />
+      </div>
+    );
+  }
   if (!loc) return <EmptyState title="District not found" body="That place isn't on the map." />;
 
-  if (isHere && destinationSceneRoute(loc))
+  if (
+    isHere &&
+    !isSpaVisit &&
+    !isBukaVisit &&
+    !hardwareDepot &&
+    !isStation &&
+    !isSalonDistrictVisit &&
+    destinationSceneRoute(loc)
+  )
     return <LoadingState title="Opening your destination" />;
 
   const jobOptions = localJobs
@@ -348,6 +483,7 @@ function LocationPage() {
       );
       return { job, eligibility };
     });
+  const destinationName = venueName;
   const hasBankService = localPlaces.some((place) => ["bank", "atm"].includes(place.category));
   const hasShops = localPlaces.some((place) =>
     ["market", "supermarket", "food-market", "electronics", "phone-store", "clothing"].includes(
@@ -355,23 +491,51 @@ function LocationPage() {
     ),
   );
 
+  const mealButtons = localPlaces
+    .filter((place) => place.meal_price !== null)
+    .map((place) => {
+      const price = place.meal_price ?? 0;
+      return (
+        <Button
+          key={place.id}
+          variant="plain"
+          disabled={eat.isPending || (wallet?.balance ?? 0) < price}
+          onClick={() => eat.mutate(place.id)}
+        >
+          <Utensils />
+          {eat.isPending
+            ? "Ordering…"
+            : (wallet?.balance ?? 0) < price
+              ? `Need ${formatNaira(price)}`
+              : `Eat at ${place.name} · ${formatNaira(price)}`}
+        </Button>
+      );
+    });
+
   return (
     <div
       ref={destinationFrame}
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
-      <h1 className="sr-only">{loc.name}</h1>
+      <h1 className="sr-only">{destinationName}</h1>
       {isHere ? (
         <LocationVenueScene
-          key={loc.id}
-          slug={loc.slug}
-          locationName={loc.name}
+          key={`${loc.id}:${sceneSlug}`}
+          slug={sceneSlug}
+          locationName={destinationName}
           locationId={loc.id}
           immersive
           {...(hasSceneActivities && {
             onOpenActivities: () => {
               if (servicesPanel.current) servicesPanel.current.open = true;
-              sceneActivities.current?.focus();
+              if (slug === ELECTRONICS_WORLD_SLUG) servicesPanel.current?.focus();
+              else sceneActivities.current?.focus();
+            },
+          })}
+          {...(slug === RIVERSIDE_FOOD_COURT_SLUG && {
+            onOpenFoodMenu: () => {
+              if (servicesPanel.current) servicesPanel.current.open = true;
+              mealSection.current?.focus();
             },
           })}
           {...(slug === "youth-arts-centre" && {
@@ -384,8 +548,10 @@ function LocationPage() {
       ) : (
         <section className="game-panel flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="text-lg font-bold">{loc.name}</p>
-            <p className="text-sm text-muted-foreground">{loc.tagline}</p>
+            <p className="text-lg font-bold">{destinationName}</p>
+            <p className="text-sm text-muted-foreground">
+              {isSpaVisit || isBukaVisit ? "Olaiya Junction" : loc.tagline}
+            </p>
           </div>
           {!meetsLevelRequirement ? (
             <p className="travel-state-error" role="status">
@@ -405,6 +571,14 @@ function LocationPage() {
               Choose destination
             </Button>
           )}
+          {meetsLevelRequirement &&
+            !ownsCar &&
+            !!loc &&
+            getAvailableTravelModes(loc.metadata).includes("car") && (
+              <p className="text-sm text-muted-foreground" role="status">
+                {CAR_OWNERSHIP_HINT}
+              </p>
+            )}
         </section>
       )}
 
@@ -431,12 +605,20 @@ function LocationPage() {
 
       <details
         ref={servicesPanel}
+        tabIndex={slug === ELECTRONICS_WORLD_SLUG ? -1 : undefined}
         name={isHere ? "destination-panels" : undefined}
-        className={isHere ? "destination-services" : "space-y-4"}
+        className={
+          isHere
+            ? slug === "car-dealership"
+              ? "destination-services destination-services--tall"
+              : "destination-services"
+            : "space-y-4"
+        }
         open={!isHere}
       >
         <summary>Activities & services</summary>
         <div className="destination-services-body">
+          {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
           {isHere && (
             <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
               {hasBankService && (
@@ -458,26 +640,29 @@ function LocationPage() {
                   </Link>
                 </Button>
               )}
-              {localPlaces
-                .filter((place) => place.meal_price !== null)
-                .map((place) => {
-                  const price = place.meal_price ?? 0;
-                  return (
-                    <Button
-                      key={place.id}
-                      variant="plain"
-                      disabled={eat.isPending || (wallet?.balance ?? 0) < price}
-                      onClick={() => eat.mutate(place.id)}
-                    >
-                      <Utensils />
-                      {eat.isPending
-                        ? "Ordering…"
-                        : (wallet?.balance ?? 0) < price
-                          ? `Need ${formatNaira(price)}`
-                          : `Eat at ${place.name} · ${formatNaira(price)}`}
-                    </Button>
-                  );
-                })}
+              {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
+                <div
+                  ref={mealSection}
+                  tabIndex={-1}
+                  role="group"
+                  aria-label="Food and drinks"
+                  className="flex flex-wrap gap-2"
+                >
+                  {mealButtons.length ? (
+                    mealButtons
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {placesPending
+                        ? "Loading the menu…"
+                        : placesFailed
+                          ? "The menu could not be loaded."
+                          : "No meals are currently listed for this venue."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                mealButtons
+              )}
               {jobOptions.map(({ job, eligibility }) => (
                 <Button
                   key={job.id}
@@ -497,7 +682,7 @@ function LocationPage() {
 
           {loc.type !== "bank" &&
             (hasSceneActivities && isHere ? (
-              <div ref={sceneActivities} tabIndex={-1} aria-label={`${loc.name} activities`}>
+              <div ref={sceneActivities} tabIndex={-1} aria-label={`${destinationName} activities`}>
                 <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
               </div>
             ) : (

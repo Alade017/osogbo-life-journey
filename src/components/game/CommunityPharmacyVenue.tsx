@@ -42,7 +42,11 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    if (!doorBusy.current) ++request.current;
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -58,14 +62,15 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   );
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = pharmacyRoute([x, z], destination, inside);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     const arrived = await walker.walk(route.map(worldPoint));
@@ -73,7 +78,9 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? PHARMACY.lobby : PHARMACY.porch;
     const route = pharmacyRoute([x, z], approach, inside);
@@ -82,7 +89,6 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setEstablishing(false);
     setStatus("");
@@ -164,6 +170,17 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
         >
           {inside ? "Return to courtyard" : "Enter pharmacy"}
         </Button>
+        {!inside && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(PHARMACY.spawn, "At the entrance")}
+          >
+            Return to entrance
+          </Button>
+        )}
         {inside && (
           <nav aria-label="Shop floor" className="venue-waypoints">
             {pharmacyFixtures.map((fixture) => (

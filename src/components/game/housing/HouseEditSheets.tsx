@@ -42,7 +42,11 @@ export function HouseEditSheets({
   };
 
   return (
-    <section className="house-edit-sheet house-edit-panel app-bottom-sheet" role="dialog" aria-label="Item">
+    <section
+      className="house-edit-sheet house-edit-panel app-bottom-sheet"
+      role="dialog"
+      aria-label="Item"
+    >
       <span className="house-sheet-handle" aria-hidden="true" />
       <header className="house-sheet-header">
         <div>

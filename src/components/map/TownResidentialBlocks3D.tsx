@@ -110,9 +110,9 @@ export function TownResidentialBlocks3D({
       <WorldInstances items={parts.blocks.compound.walls} tone="linen" />
       <WorldInstances items={parts.blocks.compound.roofs} tone="rust" />
       <WorldInstances items={parts.blocks.terrace.walls} tone="clay" />
-      <WorldInstances items={parts.blocks.terrace.roofs} tone="indigo" />
+      <WorldInstances items={parts.blocks.terrace.roofs} tone="rust" color="#775347" />
       <WorldInstances items={parts.blocks.apartment.walls} tone="concrete" />
-      <WorldInstances items={parts.blocks.apartment.roofs} tone="roofLight" />
+      <WorldInstances items={parts.blocks.apartment.roofs} tone="timber" color="#7c7256" />
       <WorldInstances items={parts.doors} tone="door" castShadow={false} />
       <WorldInstances items={parts.windows} tone="glass" castShadow={false} />
       <WorldInstances items={parts.tanks} tone="metal" />

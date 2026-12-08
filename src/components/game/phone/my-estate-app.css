@@ -1,0 +1,851 @@
+.my-estate-app {
+  --estate-ink: #142b49;
+  --estate-blue: #1757a6;
+  --estate-blue-soft: #eaf2fc;
+  --estate-gold: #c79b52;
+  --estate-muted: #718096;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-width: 0;
+  padding: 0.9rem;
+  color: var(--estate-ink);
+  background: #f7f9fc;
+}
+
+.my-estate-header,
+.my-estate-brand,
+.my-estate-tabs,
+.my-estate-tab,
+.my-estate-overview-card {
+  display: flex;
+  align-items: center;
+}
+
+.my-estate-header {
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.15rem 0.05rem 0.2rem;
+}
+
+.my-estate-brand {
+  gap: 0.7rem;
+  min-width: 0;
+}
+.my-estate-brand-icon,
+.my-estate-overview-icon,
+.my-estate-summary-icon,
+.my-estate-residence-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+.my-estate-brand-icon {
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 1px solid #d9e5f4;
+  border-radius: 0.95rem;
+  color: var(--estate-blue);
+  background: linear-gradient(145deg, #fff, #eaf2fc);
+  box-shadow: 0 5px 16px rgb(28 65 111 / 8%);
+}
+.my-estate-kicker,
+.my-estate-overline {
+  display: block;
+  margin: 0 0 0.12rem;
+  color: #8a9bb0;
+  font-size: 0.57rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.my-estate-brand h2 {
+  margin: 0;
+  color: var(--estate-ink);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.my-estate-market-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  flex: 0 0 auto;
+  min-height: 2.25rem;
+  border: 1px solid #d8e4f2;
+  border-radius: 999px;
+  padding: 0.45rem 0.72rem;
+  color: var(--estate-blue);
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(27 61 102 / 5%);
+  font-size: 0.68rem;
+  font-weight: 750;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.my-estate-market-link:active,
+.my-estate-overview-card:active {
+  transform: scale(0.985);
+}
+
+.my-estate-tabs {
+  gap: 0.38rem;
+  overflow-x: auto;
+  margin-inline: -0.1rem;
+  padding: 0.2rem 0.1rem 0.45rem;
+  scrollbar-width: none;
+}
+.my-estate-tabs::-webkit-scrollbar {
+  display: none;
+}
+.my-estate-tab {
+  justify-content: center;
+  gap: 0.38rem;
+  flex: 0 0 auto;
+  min-height: 2.45rem;
+  border: 1px solid #e2e9f2;
+  border-radius: 0.8rem;
+  padding: 0.48rem 0.75rem;
+  color: #718198;
+  background: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+.my-estate-tab[aria-current="page"] {
+  border-color: var(--estate-ink);
+  color: #fff;
+  background: var(--estate-ink);
+  box-shadow: 0 5px 12px rgb(20 43 73 / 15%);
+}
+.my-estate-content {
+  min-width: 0;
+}
+.my-estate-overview {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.my-estate-welcome {
+  position: relative;
+  display: flex;
+  min-height: 9.6rem;
+  overflow: hidden;
+  align-items: center;
+  border: 1px solid #24476f;
+  border-radius: 1.15rem;
+  padding: 1.05rem;
+  color: #fff;
+  background: linear-gradient(120deg, #102a4b 0%, #174c86 62%, #2469a8 100%);
+  box-shadow: 0 12px 26px rgb(18 53 91 / 17%);
+}
+.my-estate-welcome::after {
+  position: absolute;
+  right: -2.4rem;
+  bottom: -4.8rem;
+  width: 12rem;
+  height: 12rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  content: "";
+}
+.my-estate-welcome-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 76%;
+}
+.my-estate-welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #e9c98e;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+.my-estate-welcome h3 {
+  max-width: 13rem;
+  margin: 0.5rem 0 0.3rem;
+  color: #fff;
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+.my-estate-welcome p {
+  max-width: 14rem;
+  margin: 0;
+  color: #d5e3f2;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+.my-estate-welcome-copy button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  padding: 0.43rem 0.7rem;
+  color: #fff;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.65rem;
+  font-weight: 750;
+}
+.my-estate-welcome-art {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.45rem;
+  display: grid;
+  width: 6.1rem;
+  height: 7.1rem;
+  place-items: center;
+  color: rgb(255 255 255 / 25%);
+  transform: rotate(-7deg);
+}
+.my-estate-art-orbit {
+  position: absolute;
+  border: 1px solid rgb(233 201 142 / 45%);
+  border-radius: 50%;
+}
+.my-estate-art-orbit--one {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+.my-estate-art-orbit--two {
+  width: 4rem;
+  height: 4rem;
+  border-style: dashed;
+}
+
+.my-estate-block-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.05rem;
+}
+.my-estate-block-heading h3 {
+  margin: 0;
+  color: var(--estate-ink);
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.my-estate-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border: 1px solid #d9eee4;
+  border-radius: 999px;
+  padding: 0.25rem 0.48rem;
+  color: #31815b;
+  background: #f0faf5;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.my-estate-live-badge span {
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 50%;
+  background: #39a875;
+  box-shadow: 0 0 0 3px rgb(57 168 117 / 12%);
+}
+
+.my-estate-residence-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  border: 1px solid #dce6f1;
+  border-radius: 1rem;
+  padding: 0.78rem;
+  background: linear-gradient(115deg, #fff 0%, #f2f7fd 100%);
+  box-shadow: 0 5px 16px rgb(30 62 100 / 5%);
+}
+.my-estate-residence-icon {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 0.85rem;
+  color: var(--estate-blue);
+  background: var(--estate-blue-soft);
+}
+.my-estate-residence-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.12rem;
+}
+.my-estate-residence-copy > span {
+  color: #8b9bb0;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.my-estate-residence-copy strong {
+  overflow-wrap: anywhere;
+  color: var(--estate-ink);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.my-estate-residence-copy small {
+  color: var(--estate-muted);
+  font-size: 0.65rem;
+}
+.my-estate-residence-card > button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #dbe5f0;
+  border-radius: 50%;
+  color: var(--estate-blue);
+  background: #fff;
+}
+
+.my-estate-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.my-estate-summary-card {
+  display: grid;
+  min-width: 0;
+  gap: 0.28rem;
+  border: 1px solid #e1e8f0;
+  border-radius: 0.95rem;
+  padding: 0.72rem;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(28 56 91 / 4%);
+}
+.my-estate-summary-icon {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.1rem;
+  border-radius: 0.68rem;
+  color: var(--estate-blue);
+  background: #edf4fc;
+}
+.my-estate-summary-label {
+  color: var(--estate-muted);
+  font-size: 0.64rem;
+  line-height: 1.3;
+}
+.my-estate-summary-card strong {
+  color: var(--estate-ink);
+  font-size: 1.18rem;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+.my-estate-overview-error {
+  margin: 0;
+  border: 1px solid #f3d4d4;
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  color: #a43e3e;
+  background: #fff7f7;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+.my-estate-action-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.my-estate-overview-card {
+  width: 100%;
+  gap: 0.7rem;
+  border: 1px solid #e1e8f0;
+  border-radius: 0.9rem;
+  padding: 0.72rem;
+  text-align: left;
+  color: var(--estate-blue);
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(28 56 91 / 4%);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+.my-estate-overview-card:hover {
+  border-color: #b8cce3;
+}
+.my-estate-overview-icon {
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: 0.8rem;
+  color: var(--estate-blue);
+  background: #edf4fc;
+}
+.my-estate-action-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.15rem;
+}
+.my-estate-overview-card strong {
+  color: var(--estate-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.my-estate-overview-card small {
+  color: var(--estate-muted);
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 380px) {
+  .my-estate-app {
+    padding: 0.68rem;
+    gap: 0.8rem;
+  }
+  .my-estate-tab {
+    padding-inline: 0.58rem;
+    font-size: 0.66rem;
+  }
+  .my-estate-welcome {
+    min-height: 9.2rem;
+    padding: 0.85rem;
+  }
+  .my-estate-welcome-copy {
+    max-width: 82%;
+  }
+  .my-estate-welcome-art {
+    right: -0.55rem;
+    opacity: 0.75;
+  }
+  .my-estate-summary-card {
+    padding: 0.62rem;
+  }
+}
+
+/* Premium treatment for the embedded My Home, My Assets and Exchange views. */
+.my-estate-app .nesta-app {
+  gap: 0.85rem;
+  padding: 0.1rem 0 0.35rem;
+  color: var(--estate-ink);
+}
+.my-estate-app .nesta-hero {
+  gap: 0.7rem;
+}
+.my-estate-app .nesta-mark {
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 1px solid #d9e5f4;
+  border-radius: 0.9rem;
+  color: var(--estate-blue);
+  background: #eaf2fc;
+}
+.my-estate-app .nesta-hero h2 {
+  color: var(--estate-ink);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+.my-estate-app .nesta-hero p,
+.my-estate-app .nesta-muted,
+.my-estate-app .nesta-note {
+  color: var(--estate-muted);
+  font-size: 0.7rem;
+}
+.my-estate-app .nesta-card {
+  gap: 0.75rem;
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  padding: 0.9rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(28 56 91 / 5%);
+}
+.my-estate-app .nesta-card h3 {
+  color: var(--estate-ink);
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+.my-estate-app .nesta-facts {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e7edf4;
+  border-radius: 0.8rem;
+  background: #f8fafd;
+}
+.my-estate-app .nesta-facts div {
+  padding: 0.62rem 0.7rem;
+  font-size: 0.7rem;
+}
+.my-estate-app .nesta-facts div + div {
+  border-top: 1px solid #e7edf4;
+}
+.my-estate-app .nesta-facts dt {
+  color: #8291a5;
+}
+.my-estate-app .nesta-facts dd {
+  color: var(--estate-ink);
+  font-weight: 800;
+}
+.my-estate-app .nesta-button {
+  min-height: 2.7rem;
+  border: 1px solid var(--estate-blue);
+  border-radius: 0.8rem;
+  color: #fff;
+  background: linear-gradient(110deg, #174b86, #2169b1);
+  box-shadow: 0 5px 12px rgb(23 87 166 / 15%);
+  font-size: 0.75rem;
+}
+.my-estate-app .nesta-button:disabled {
+  border-color: #d9e2ec;
+  color: #65758a;
+  background: #e8edf3;
+  box-shadow: none;
+}
+.my-estate-app .nesta-links {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  color: var(--estate-blue);
+  font-size: 0.7rem;
+}
+.my-estate-app .nesta-links button {
+  border: 1px solid #dce7f3;
+  border-radius: 999px;
+  padding: 0.48rem 0.68rem;
+  color: var(--estate-blue);
+  background: #f6f9fd;
+  font-weight: 750;
+}
+
+.my-estate-app .property-market-page--phone {
+  color: var(--estate-ink);
+}
+.my-estate-app .property-market-page--phone .property-market-district {
+  margin-block: 1.05rem;
+}
+.my-estate-app .property-market-page--phone .property-market-district h2 {
+  margin-bottom: 0.65rem;
+  color: var(--estate-ink);
+  font-size: 0.96rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+.my-estate-app .property-market-page--phone .property-market-card {
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(28 56 91 / 5%);
+}
+.my-estate-app .property-market-page--phone .property-market-card-body {
+  padding: 0.9rem;
+  gap: 0.6rem;
+}
+.my-estate-app .property-market-page--phone .property-market-card-body h3 {
+  color: var(--estate-ink);
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+.my-estate-app .property-market-page--phone .property-market-card-body > p {
+  color: var(--estate-muted);
+  font-size: 0.7rem;
+}
+.my-estate-app .property-market-page--phone .property-market-message {
+  border: 1px solid #dfe8f2;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--estate-ink);
+  font-size: 0.75rem;
+}
+.my-estate-app .property-market-page--phone .map-primary-button {
+  min-height: 2.55rem;
+  border-radius: 0.78rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.my-estate-app .property-exchange-app {
+  gap: 0.85rem;
+  padding: 0;
+  background: transparent;
+}
+.my-estate-app .property-exchange-hero {
+  border-radius: 1.1rem;
+  box-shadow: 0 10px 22px rgb(15 48 99 / 13%);
+}
+.my-estate-app .property-exchange-title-row h2 {
+  font-size: 1.12rem;
+  font-weight: 850;
+}
+.my-estate-app .property-exchange-section {
+  border-color: #dfe8f2;
+  border-radius: 1rem;
+  padding: 0.82rem;
+  box-shadow: 0 5px 15px rgb(28 56 91 / 5%);
+}
+.my-estate-app .property-exchange-section-heading h3 {
+  color: var(--estate-ink);
+  font-size: 0.83rem;
+}
+.my-estate-app .property-exchange-section-heading p {
+  color: var(--estate-muted);
+  font-size: 0.66rem;
+}
+
+/* Keep the embedded phone layouts aligned with the My Estate content gutter. */
+.phone-app-body .my-estate-app .property-market-page--phone {
+  padding: 0;
+}
+
+/* Make every section reachable without relying on a hidden horizontal scrollbar. */
+@media (max-width: 420px) {
+  .my-estate-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.42rem;
+    overflow: visible;
+  }
+
+  .my-estate-tab {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 0.45rem;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .my-estate-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .my-estate-market-link {
+    min-height: 2.1rem;
+    padding-inline: 0.6rem;
+    font-size: 0.64rem;
+  }
+}
+
+/* The section provides the card surface; avoid a second card inside it. */
+.my-estate-app .property-exchange-section > .property-sale-panel {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Responsive layout is measured against the embedded phone app, not the browser viewport.
+   The handset can be rendered as a compact dialog inside a much wider desktop viewport. */
+.my-estate-app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  container-type: inline-size;
+  container-name: my-estate;
+  flex: 0 0 auto;
+  align-self: stretch;
+}
+.my-estate-app :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+.phone-app-body .my-estate-app {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: visible;
+  color: #142b49;
+  background: #f7f9fc;
+}
+.phone-app-body .my-estate-app .my-estate-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 0.65rem;
+}
+.phone-app-body .my-estate-app .my-estate-brand {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+}
+.phone-app-body .my-estate-app .my-estate-brand h2 {
+  color: #142b49;
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+.phone-app-body .my-estate-app .my-estate-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.phone-app-body .my-estate-app .my-estate-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: max-content;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.phone-app-body .my-estate-app .my-estate-welcome {
+  position: relative;
+  display: flex;
+  min-height: 9.4rem;
+  flex: 0 0 auto;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #24476f;
+  border-radius: 1.1rem;
+  padding: 1rem;
+  color: #fff;
+  background: linear-gradient(120deg, #102a4b 0%, #174c86 62%, #2469a8 100%);
+  box-shadow: 0 10px 24px rgb(18 53 91 / 16%);
+}
+.phone-app-body .my-estate-app .my-estate-welcome h3 {
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1.12;
+}
+.phone-app-body .my-estate-app .my-estate-welcome p {
+  color: #d5e3f2;
+  line-height: 1.45;
+}
+.phone-app-body .my-estate-app .my-estate-welcome-art {
+  position: absolute;
+  display: grid;
+  right: 0.6rem;
+  bottom: 0.35rem;
+  width: 5.5rem;
+  height: 6.5rem;
+  place-items: center;
+  color: rgb(255 255 255 / 24%);
+  pointer-events: none;
+}
+.phone-app-body .my-estate-app .my-estate-residence-card {
+  display: grid;
+  grid-template-columns: 2.65rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  min-width: 0;
+  gap: 0.65rem;
+  border: 1px solid #dce6f1;
+  border-radius: 1rem;
+  padding: 0.78rem;
+  background: linear-gradient(115deg, #fff 0%, #f2f7fd 100%);
+}
+.phone-app-body .my-estate-app .my-estate-residence-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.18rem;
+  line-height: 1.3;
+}
+.phone-app-body .my-estate-app .my-estate-residence-copy > span,
+.phone-app-body .my-estate-app .my-estate-residence-copy strong,
+.phone-app-body .my-estate-app .my-estate-residence-copy small {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phone-app-body .my-estate-app .my-estate-residence-copy strong {
+  color: #142b49;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.phone-app-body .my-estate-app .my-estate-residence-copy small {
+  color: #718096;
+  font-size: 0.68rem;
+}
+.phone-app-body .my-estate-app .my-estate-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: 0.55rem;
+}
+.phone-app-body .my-estate-app .my-estate-summary-card {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+  padding: 0.72rem;
+  border: 1px solid #e1e8f0;
+  border-radius: 0.95rem;
+  background: #fff;
+}
+.phone-app-body .my-estate-app .my-estate-summary-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.phone-app-body .my-estate-app .my-estate-summary-card strong {
+  color: #142b49;
+  font-size: 1.2rem;
+}
+@container my-estate (max-width: 420px) {
+  .phone-app-body .my-estate-app .my-estate-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    gap: 0.42rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-tab {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: 0.45rem 0.35rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .phone-app-body .my-estate-app .my-estate-tab svg {
+    flex: 0 0 auto;
+  }
+  .phone-app-body .my-estate-app .my-estate-header {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .phone-app-body .my-estate-app .my-estate-market-link {
+    min-height: 2.2rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-welcome {
+    min-height: 8.8rem;
+    padding: 0.85rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-welcome-copy {
+    max-width: 82%;
+  }
+  .phone-app-body .my-estate-app .my-estate-welcome-art {
+    right: -0.6rem;
+    opacity: 0.7;
+  }
+  .phone-app-body .my-estate-app .my-estate-residence-card {
+    grid-template-columns: 2.35rem minmax(0, 1fr) 1.85rem;
+    gap: 0.5rem;
+    padding: 0.68rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-residence-icon {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+}
+@container my-estate (max-width: 320px) {
+  .phone-app-body .my-estate-app {
+    padding: 0.62rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-tab {
+    gap: 0.25rem;
+    font-size: 0.64rem;
+  }
+  .phone-app-body .my-estate-app .my-estate-summary-card {
+    padding: 0.58rem;
+  }
+}

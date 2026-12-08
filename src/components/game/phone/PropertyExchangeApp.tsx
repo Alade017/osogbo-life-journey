@@ -23,9 +23,7 @@ export function PropertyExchangeApp() {
         </div>
         <div className="property-exchange-promise">
           <BadgeCheck size={16} />
-          <span>
-            Secure in-game transactions with server-verified ownership and pricing
-          </span>
+          <span>Secure in-game transactions with server-verified ownership and pricing</span>
         </div>
       </header>
 

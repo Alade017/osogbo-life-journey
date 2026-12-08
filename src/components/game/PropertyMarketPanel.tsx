@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatNaira } from "@/lib/game";
@@ -19,9 +19,16 @@ export function PropertyMarketPanel() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [pricing, setPricing] = useState<string | null>(null);
   const [askingNaira, setAskingNaira] = useState("");
+  const buyRequestIds = useRef(new Map<string, string>());
 
-  const market = useQuery({ queryKey: ["property-market"], queryFn: fetchPropertyMarket });
-  const quotes = useQuery({ queryKey: ["property-sale-quotes"], queryFn: fetchPropertySaleQuotes });
+  const market = useQuery({
+    queryKey: ["property-market"],
+    queryFn: fetchPropertyMarket,
+  });
+  const quotes = useQuery({
+    queryKey: ["property-sale-quotes"],
+    queryFn: fetchPropertySaleQuotes,
+  });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["property-market"] });
@@ -51,8 +58,16 @@ export function PropertyMarketPanel() {
   });
 
   const buy = useMutation({
-    mutationFn: (listing: PropertyMarketListing) => buyPropertyListing(listing.listingId),
-    onSuccess: (result) => {
+    mutationFn: (listing: PropertyMarketListing) => {
+      const requestId = buyRequestIds.current.get(listing.listingId) ?? crypto.randomUUID();
+      buyRequestIds.current.set(listing.listingId, requestId);
+      return buyPropertyListing(
+        listing.listingId,
+        requestId as Parameters<typeof buyPropertyListing>[1],
+      );
+    },
+    onSuccess: (result, listing) => {
+      buyRequestIds.current.delete(listing.listingId);
       toast.success(`${result.propertyName} is yours.`);
       setConfirming(null);
       refresh();
@@ -67,12 +82,47 @@ export function PropertyMarketPanel() {
   const unlisted = listable.filter(
     (quote) => !mine.some((listing) => listing.playerPropertyId === quote.playerPropertyId),
   );
+  const emptyMarket =
+    !market.isPending &&
+    !quotes.isPending &&
+    !market.isError &&
+    !quotes.isError &&
+    forSale.length === 0 &&
+    mine.length === 0 &&
+    unlisted.length === 0;
 
   return (
     <section className="property-sale-panel" aria-labelledby="property-market-heading">
       <h2 id="property-market-heading">Homes for sale</h2>
 
-      {forSale.length > 0 && (
+      {market.isPending ? (
+        <p className="property-sale-note" role="status">
+          Loading listings…
+        </p>
+      ) : null}
+      {market.isError ? (
+        <div className="property-sale-note" role="alert">
+          <p>Could not load the property market.</p>
+          <button type="button" onClick={() => void market.refetch()}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+      {quotes.isPending ? (
+        <p className="property-sale-note" role="status">
+          Loading your properties…
+        </p>
+      ) : null}
+      {quotes.isError ? (
+        <div className="property-sale-note" role="alert">
+          <p>Could not load your properties for listing.</p>
+          <button type="button" onClick={() => void quotes.refetch()}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+
+      {!market.isError && forSale.length > 0 && (
         <ul>
           {forSale.map((listing) => {
             const isConfirming = confirming === listing.listingId;
@@ -111,7 +161,7 @@ export function PropertyMarketPanel() {
         </ul>
       )}
 
-      {mine.length > 0 && (
+      {!market.isError && mine.length > 0 && (
         <>
           <h3>Your listings</h3>
           <ul>
@@ -133,7 +183,7 @@ export function PropertyMarketPanel() {
         </>
       )}
 
-      {unlisted.length > 0 && (
+      {!quotes.isError && unlisted.length > 0 && (
         <>
           <h3>List one of your homes</h3>
           <ul>
@@ -188,9 +238,9 @@ export function PropertyMarketPanel() {
         </>
       )}
 
-      {forSale.length === 0 && mine.length === 0 && unlisted.length === 0 && (
+      {emptyMarket ? (
         <p className="property-sale-note">No homes are listed for sale right now.</p>
-      )}
+      ) : null}
     </section>
   );
 }

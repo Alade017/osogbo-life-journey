@@ -25,7 +25,7 @@ describe("population movement", () => {
     } as const;
     const destination = resolvePopulationDestination(npc, decision, () => true);
     expect(destination?.locationSlug).toBe("student-district");
-    expect(town.landmarks.some((l) => l.id === destination?.landmarkId)).toBe(true);
+    expect(destination?.landmarkId).toBe("uniosun-main-campus");
     expect(resolvePopulationDestination(npc, decision, () => true)).toEqual(destination);
     expect(resolvePopulationDestination(npc, decision, () => false)).toBeNull();
   });

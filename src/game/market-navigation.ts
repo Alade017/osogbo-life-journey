@@ -1,5 +1,5 @@
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { findGridWalkPath, type WalkPoint } from "@/game/grid-walk-path";
+import { findGridWalkPath, walkPathDistance, type WalkPoint } from "@/game/grid-walk-path";
 
 const PLAYER_RADIUS = 0.28;
 const APPROACH_GAP = 0.5;
@@ -32,8 +32,7 @@ export function marketNavigation(fixtures: readonly VenueFixture[]) {
         Math.abs(x - item.x) > item.width / 2 + PLAYER_RADIUS ||
         Math.abs(z - item.z) > item.depth / 2 + PLAYER_RADIUS,
     );
-  const route = (from: WalkPoint, to: WalkPoint) =>
-    findGridWalkPath(from, to, canWalk);
+  const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
   function approach(from: WalkPoint, fixture: VenueFixture) {
     const footprint = MARKET_FIXTURE_FOOTPRINTS[fixture.kind];
     const [x, z] = fixture.position;
@@ -48,7 +47,7 @@ export function marketNavigation(fixtures: readonly VenueFixture[]) {
     for (const target of candidates) {
       if (!canWalk(target)) continue;
       const path = route(from, target);
-      if (path && (!best || path.length < best.length)) best = path;
+      if (path && (!best || walkPathDistance(path) < walkPathDistance(best))) best = path;
     }
     return best;
   }

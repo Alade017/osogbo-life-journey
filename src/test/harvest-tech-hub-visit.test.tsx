@@ -10,7 +10,10 @@ const movement = vi.hoisted(() => ({
   positionRef: { current: [0, 0.06, 5.25] },
   position: [0, 0.06, 5.25],
 }));
-vi.mock("@/hooks/use-house-movement", () => ({ useHouseMovement: () => movement }));
+vi.mock("@/hooks/use-house-movement", () => ({
+  useHouseMovement: () => movement,
+  useVenueMovement: () => movement,
+}));
 vi.mock("@/components/3d/WorldCanvas", () => ({ WorldCanvas: () => null }));
 vi.mock("@/lib/game", () => ({ q: { character: () => ({}), equipment: () => ({}) } }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({}) }));

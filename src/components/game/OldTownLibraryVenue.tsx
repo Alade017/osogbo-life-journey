@@ -58,7 +58,10 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
   const transition = useRef(false);
   const action = useRef(0);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
   const sceneArea = descending ? "reading hall" : area;
 
   useEffect(() => {
@@ -80,13 +83,14 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
   }
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (transition.current) return;
+    if (transition.current || failed) return;
+    const ticket = ++action.current;
+    walker.cancel();
     const route = routeTo(destination);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++action.current;
     setWide(false);
     setStatus("");
     if ((await walker.walk(route)) && ticket === action.current && label) setStatus(label);
@@ -95,6 +99,7 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
   async function changeArea(kind: "door" | "stairs") {
     if (
       transition.current ||
+      failed ||
       (kind === "door" && area === "archives") ||
       (kind === "stairs" && area === "courtyard")
     )
@@ -109,6 +114,8 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
       : downstairs
         ? LIBRARY.upperLanding
         : LIBRARY.stairFoot;
+    const ticket = ++action.current;
+    walker.cancel();
     const route = routeTo(approach);
     if (!route) {
       setStatus("The passage is blocked.");
@@ -122,7 +129,6 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
         ? "reading hall"
         : "archives";
     transition.current = true;
-    const ticket = ++action.current;
     setBusy(true);
     setWide(false);
     setStatus("");
@@ -198,6 +204,17 @@ export function OldTownLibraryVenue({ locationName }: { locationName: string }) 
       <div data-venue-controls>
         {failed && <p role="alert">The 3D library scene could not load.</p>}
         <div className="flex! flex-wrap gap-2! pt-0!">
+          {area === "courtyard" && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full"
+              disabled={busy || failed}
+              onClick={() => void walkTo(LIBRARY.spawn, "At the entrance")}
+            >
+              Return to entrance
+            </Button>
+          )}
           {area !== "archives" && (
             <Button
               size="sm"

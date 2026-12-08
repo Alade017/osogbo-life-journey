@@ -45,7 +45,7 @@ vi.mock("@/lib/canonical-home", () => ({
 vi.mock("@/lib/home-rent-service", () => ({ payHomeRent }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-describe("Nesta", () => {
+describe("My Home", () => {
   beforeEach(() => {
     payHomeRent.mockClear();
     mutate.mockClear();
@@ -67,6 +67,21 @@ describe("Nesta", () => {
     expect(button.disabled).toBe(true);
   });
 
+  it("shows an owned home without presenting rent payment", () => {
+    state.home = {
+      ...state.home,
+      tenure: "owned",
+      name: "Oke-Fia Villa",
+      weeklyRentMinor: 0,
+      status: null,
+    };
+    render(<NestaApp onOpenApp={vi.fn()} />);
+    expect(screen.getByText("Oke-Fia Villa")).toBeTruthy();
+    expect(screen.getByText("Owned")).toBeTruthy();
+    expect(screen.getByText("You own this home. No weekly rent is due.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pay rent" })).toBeNull();
+  });
+
   it("lets the player pay overdue rent and opens the property app", () => {
     state.home = { ...state.home, status: "overdue" };
     const onOpenApp = vi.fn();
@@ -74,7 +89,7 @@ describe("Nesta", () => {
     expect(screen.getByText("Overdue")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pay rent" }));
     expect(mutate).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Manage home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Manage assets" }));
     expect(onOpenApp).toHaveBeenCalledWith("Property");
   });
 });

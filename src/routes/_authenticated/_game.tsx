@@ -13,6 +13,10 @@ import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
+import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
+import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
+import { CityEventPopup } from "@/components/game/CityEventPopup";
+import { PowerOutagePopup } from "@/components/game/PowerOutagePopup";
 import { Smartphone } from "lucide-react";
 import { useGameViewport } from "@/hooks/use-game-viewport";
 import { GameMobileNav } from "@/components/game/GameMobileNav";
@@ -20,10 +24,10 @@ import { handleGamePageLinkClick } from "@/components/game/phone-navigation";
 import { HousingChooser } from "@/components/game/housing/HousingChooser";
 import { HousingRepossessionNotice } from "@/components/game/housing/HousingRepossessionNotice";
 import { GameTimeProvider } from "@/components/game/GameTimeProvider";
-import { NpcPopulationProvider } from "@/components/game/NpcPopulationProvider";
 import { OutsideTransition } from "@/components/game/OutsideTransition";
 import { WorldEnvironment } from "@/components/game/WorldEnvironment";
 import { LoginStreakProvider } from "@/components/game/LoginStreakProvider";
+import { NpcPopulationProvider } from "@/components/game/NpcPopulationProvider";
 import { gameTimeFromCharacter } from "@/lib/game-time";
 import { supabase } from "@/integrations/supabase/client";
 import { playerStateFromRows } from "@/lib/player-state";
@@ -347,6 +351,10 @@ function GameLayout() {
               )}
 
               <GameCameraShortcut />
+              {character && <HomeDistrictPopup />}
+              <DailyFinanceRecap />
+              <CityEventPopup />
+              <PowerOutagePopup />
 
               <div className={phoneOpen ? "gbb is-open" : "gbb"}>
                 <GameMobileNav hidden={phoneOpen} onNavigate={() => setPhoneOpen(false)} />

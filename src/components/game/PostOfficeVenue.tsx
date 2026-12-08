@@ -46,7 +46,10 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
   const request = useRef(0);
   const doorBusy = useRef(false);
   const markReady = useCallback(() => setReady(true), []);
-  const markFailed = useCallback(() => setFailed(true), []);
+  const markFailed = useCallback(() => {
+    walker.cancel();
+    setFailed(true);
+  }, [walker.cancel]);
 
   useEffect(() => {
     if (!ready) return;
@@ -62,14 +65,15 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
   );
 
   async function walkTo(destination: WalkPoint, label?: string) {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const route = postalRoute([x, z], destination, inside);
     if (!route) {
       setStatus("Choose a clear spot.");
       return;
     }
-    const ticket = ++request.current;
     setEstablishing(false);
     setStatus("");
     const arrived = await walker.walk(route.map(worldPoint));
@@ -77,7 +81,9 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
   }
 
   async function crossDoor() {
-    if (doorBusy.current) return;
+    if (doorBusy.current || failed) return;
+    const ticket = ++request.current;
+    walker.cancel();
     const [x, , z] = walker.positionRef.current;
     const approach = inside ? POST_OFFICE.lobby : POST_OFFICE.porch;
     const route = postalRoute([x, z], approach, inside);
@@ -86,7 +92,6 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
       return;
     }
     doorBusy.current = true;
-    const ticket = ++request.current;
     setCrossing(true);
     setEstablishing(false);
     setStatus("");
@@ -173,6 +178,17 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
         >
           {inside ? "Return to forecourt" : "Enter post office"}
         </Button>
+        {!inside && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void walkTo(POST_OFFICE.spawn, "At the entrance")}
+          >
+            Return to entrance
+          </Button>
+        )}
         <nav
           key={inside ? "lobby" : "courtyard"}
           aria-label={inside ? "Postal hall destinations" : "Forecourt destinations"}

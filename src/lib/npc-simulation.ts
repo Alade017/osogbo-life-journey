@@ -162,19 +162,29 @@ export function npcActivityAt(
 ): NpcActivity {
   const matchesTime = (entry: NpcDefinition["routine"][number]) =>
     time.hour >= entry.start && time.hour < entry.end;
-  const routine = npc.routine.find((entry) => entry.weekdays?.includes(time.weekday) && matchesTime(entry))
-    ?? npc.routine.find((entry) => !entry.weekdays && matchesTime(entry));
+  const routine =
+    npc.routine.find((entry) => entry.weekdays?.includes(time.weekday) && matchesTime(entry)) ??
+    npc.routine.find((entry) => !entry.weekdays && matchesTime(entry));
   const kind = routine?.destination ?? "home";
   const weatherFallback = (weather === "rainy" || weather === "heavy-rain") && kind === "park";
-  const requested = kind === "work" ? npc.workSlug : kind === "market" ? "oja-oba"
-    : kind === "park" ? "cultural-district" : npc.homeSlug;
+  const requested =
+    kind === "work"
+      ? npc.workSlug
+      : kind === "market"
+        ? "oja-oba"
+        : kind === "park"
+          ? "cultural-district"
+          : npc.homeSlug;
   const missing = !weatherFallback && !locationBySlug(requested);
   const destinationSlug = weatherFallback || missing ? npc.homeSlug : requested;
   return {
     destinationSlug,
     destination: weatherFallback || missing ? "home" : kind,
-    label: weatherFallback ? "staying indoors during the rain"
-      : missing ? "resting at home" : routine?.activity ?? "taking a quiet break",
+    label: weatherFallback
+      ? "staying indoors during the rain"
+      : missing
+        ? "resting at home"
+        : (routine?.activity ?? "taking a quiet break"),
     available: !!locationBySlug(destinationSlug) && time.hour >= 7 && time.hour < 22,
   };
 }
@@ -305,7 +315,14 @@ export function socialActionsFor(value: Relationship, available: boolean): Socia
 /** Use persisted identity and schedule when available; the catalog supplies presentation metadata. */
 export function npcFromSavedDefinition(
   base: NpcDefinition,
-  saved: { name: string; role: string; personality: string; home_location_id: string | null; work_location_id: string | null; routine: unknown },
+  saved: {
+    name: string;
+    role: string;
+    personality: string;
+    home_location_id: string | null;
+    work_location_id: string | null;
+    routine: unknown;
+  },
   slugForId: (id: string) => string | undefined,
 ): NpcDefinition {
   const routine: NpcDefinition["routine"] = [];
@@ -313,18 +330,50 @@ export function npcFromSavedDefinition(
     for (const entry of saved.routine) {
       if (!entry || typeof entry !== "object") continue;
       const { start, end, place, activity, weekdays } = entry;
-      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > 24 || start >= end ||
-          !["work", "home", "market", "park"].includes(place) || typeof activity !== "string") continue;
-      if (weekdays !== undefined && (!Array.isArray(weekdays) || weekdays.length === 0 || !weekdays.every((day: unknown) => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6))) continue;
-      routine.push({ start, end, destination: place, activity, ...(weekdays === undefined ? {} : { weekdays }) });
+      if (
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 0 ||
+        end > 24 ||
+        start >= end ||
+        !["work", "home", "market", "park"].includes(place) ||
+        typeof activity !== "string"
+      )
+        continue;
+      if (
+        weekdays !== undefined &&
+        (!Array.isArray(weekdays) ||
+          weekdays.length === 0 ||
+          !weekdays.every(
+            (day: unknown) =>
+              typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6,
+          ))
+      )
+        continue;
+      routine.push({
+        start,
+        end,
+        destination: place,
+        activity,
+        ...(weekdays === undefined ? {} : { weekdays }),
+      });
     }
   }
-  const traits: readonly string[] = ["warm", "reserved", "ambitious", "playful", "thoughtful", "creative"];
+  const traits: readonly string[] = [
+    "warm",
+    "reserved",
+    "ambitious",
+    "playful",
+    "thoughtful",
+    "creative",
+  ];
   return {
     ...base,
     name: saved.name,
     role: saved.role,
-    personality: traits.includes(saved.personality) ? saved.personality as NpcTrait : base.personality,
+    personality: traits.includes(saved.personality)
+      ? (saved.personality as NpcTrait)
+      : base.personality,
     homeSlug: (saved.home_location_id && slugForId(saved.home_location_id)) || "",
     workSlug: (saved.work_location_id && slugForId(saved.work_location_id)) || "",
     routine,

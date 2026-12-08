@@ -50,6 +50,50 @@ describe("mall walkers", () => {
     expect(walker.pos).toEqual([0.5, 0]);
   });
 
+  it("carries the walking budget across ordinary and duplicate waypoints", () => {
+    const walker = createWalker(
+      [0, 0],
+      [
+        [0, 0],
+        [0.5, 0],
+        [0.5, 2],
+      ],
+      { speed: 1 },
+    );
+    const next = stepWalker(walker, 1);
+    expect(next.pos).toEqual([0.5, 0.5]);
+    expect(next.next).toBe(2);
+    expect(next.moving).toBe(true);
+  });
+
+  it("ignores invalid frame durations without moving or changing dwell time", () => {
+    const walker = createWalker([0, 0], [[1, 0]]);
+    const dwelling = { ...walker, dwellLeft: 2 };
+    for (const dt of [-1, 0, NaN, Infinity]) {
+      expect(stepWalker(walker, dt)).toBe(walker);
+      expect(stepWalker(dwelling, dt)).toBe(dwelling);
+    }
+  });
+
+  it("preserves a full shopping pause even after crossing intermediate waypoints", () => {
+    const walker = createWalker(
+      [0, 0],
+      [
+        [0.25, 0],
+        [0.5, 0],
+        [2, 0],
+      ],
+      {
+        speed: 1,
+        dwellAt: new Map([[1, 2]]),
+      },
+    );
+    const next = stepWalker(walker, 1);
+    expect(next.pos).toEqual([0.5, 0]);
+    expect(next.dwellLeft).toBe(2);
+    expect(next.moving).toBe(false);
+  });
+
   it("does not mutate the walker it was given", () => {
     const walker = createWalker([0, 0], [[10, 0]]);
     stepWalker(walker, 1);

@@ -78,10 +78,22 @@ export function TransitParkScene({
           <WorldMaterial tone="roadMarking" />
         </mesh>
       ))}
-      <group position={[-2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("danfo"); }}>
+      <group
+        position={[-2.3, 0, -2.1]}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (event.delta <= 5) onSelectMode?.("danfo");
+        }}
+      >
         <Minibus color={WORLD_PALETTE.jerrycan} />
       </group>
-      <group position={[2.3, 0, -2.1]} onClick={event => { event.stopPropagation(); if (event.delta <= 5) onSelectMode?.("danfo"); }}>
+      <group
+        position={[2.3, 0, -2.1]}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (event.delta <= 5) onSelectMode?.("danfo");
+        }}
+      >
         <Minibus color={WORLD_PALETTE.linen} />
       </group>
       {[-4.8, 4.8].map((x) => (

@@ -1,6 +1,16 @@
 import town from "@/data/osogbo-town.json";
 import { isPlayableLocationRecord } from "./playable-district";
 import type { RouteCell } from "./town-route";
+import { UNIOSUN_CAMPUS_POPULATION_PLACE } from "./npc-population-campus";
+
+type RoadPlace = {
+  id: string;
+  locationSlug: string | null;
+  districtId: string;
+  grid?: { x: number; z: number } | null;
+  category: string;
+  neighborhoodAnchor?: boolean;
+};
 
 export type PopulationRoadAccess = Readonly<{
   landmarkId: string;
@@ -21,7 +31,8 @@ export function populationRoadAccess(
     locations.filter(isPlayableLocationRecord).map((location) => location.slug),
   );
   const rows = town.grid.rows;
-  return town.landmarks.flatMap((landmark) => {
+  const places: readonly RoadPlace[] = [...town.landmarks, UNIOSUN_CAMPUS_POPULATION_PLACE];
+  return places.flatMap((landmark) => {
     if (
       !landmark.locationSlug ||
       !active.has(landmark.locationSlug) ||

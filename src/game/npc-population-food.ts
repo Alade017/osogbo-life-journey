@@ -30,20 +30,32 @@ export function populationFoodFacilities(
     const design = getLocationVenueDesign(slug, slug);
     const kind = resolveVenueScene(slug, design, slug);
     const purposes: PopulationFoodPurpose[] = [];
-    if (kind === "food" && design.foodInterior &&
-        design.fixtures.some((fixture) => fixture.kind === "table" || fixture.kind === "seat")) {
+    if (
+      (kind === "food" || kind === "riversideFoodCourt") &&
+      design.fixtures.some((fixture) => fixture.kind === "table" || fixture.kind === "seat")
+    ) {
       purposes.push("dine", "ready-to-eat");
     } else if (kind === "fuelStation") {
       purposes.push("ready-to-eat", "groceries");
-    } else if (["mall", "retail", "market", "fishMarket", "ojaObaMarket"].includes(kind) ||
-        landmark.category === "market") {
+    } else if (
+      ["mall", "retail", "market", "fishMarket", "ojaObaMarket"].includes(kind) ||
+      landmark.category === "market"
+    ) {
       purposes.push("groceries", "ready-to-eat");
     }
     if (!purposes.length) continue;
     result.push({
-      id: landmark.id, label: design.name,
-      destination: { kind: "venue", districtId: landmark.districtId, locationSlug: slug, landmarkId: landmark.id },
-      zoneId: null, purposes, requiresCatalogue: true,
+      id: landmark.id,
+      label: design.name,
+      destination: {
+        kind: "venue",
+        districtId: landmark.districtId,
+        locationSlug: slug,
+        landmarkId: landmark.id,
+      },
+      zoneId: null,
+      purposes,
+      requiresCatalogue: true,
     });
   }
   for (const zone of zones) {
@@ -51,8 +63,14 @@ export function populationFoodFacilities(
     const landmark = town.landmarks.find((item) => item.id === zone.landmarkId);
     if (!landmark?.grid || (landmark.locationSlug && !isActive(landmark.locationSlug))) continue;
     result.push({
-      id: landmark.id, label: zone.title,
-      destination: { kind: "district", districtId: landmark.districtId, locationSlug: null, landmarkId: null },
+      id: landmark.id,
+      label: zone.title,
+      destination: {
+        kind: "district",
+        districtId: landmark.districtId,
+        locationSlug: null,
+        landmarkId: null,
+      },
       zoneId: zone.id,
       purposes: zone.venueInterior ? ["dine", "ready-to-eat"] : ["ready-to-eat", "groceries"],
       requiresCatalogue: true,
@@ -71,8 +89,12 @@ export function selectPopulationFoodFacility(
   available: (facility: PopulationFoodFacility) => boolean,
 ): PopulationFoodFacility | null {
   if (npc.source !== "generated" || !npc.homeDistrictId) return null;
-  const candidates = facilities.filter((facility) => facility.purposes.includes(purpose) && available(facility));
-  const local = candidates.filter((facility) => facility.destination.districtId === npc.homeDistrictId);
+  const candidates = facilities.filter(
+    (facility) => facility.purposes.includes(purpose) && available(facility),
+  );
+  const local = candidates.filter(
+    (facility) => facility.destination.districtId === npc.homeDistrictId,
+  );
   const pool = (local.length ? local : candidates).sort((a, b) => a.id.localeCompare(b.id));
   return pool[populationSeed(npc.id + ":food:" + purpose) % pool.length] ?? null;
 }

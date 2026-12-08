@@ -1,9 +1,10 @@
+import { bukaLocation } from "@/game/buka-compound";
+import { BEAUTY_SPA_ZONE, beautySpaDestination } from "@/game/beauty-spa";
 import { AdireCraftingPanel } from "./AdireCraftingPanel";
 import { NeighborhoodPersonalService } from "./NeighborhoodPersonalService";
 import { LocationVenueScene } from "./LocationVenueScene";
 import { useMapTravelController } from "@/components/map/use-map-travel-controller";
 import { neighborhoodTripEstimate } from "@/game/neighborhood-transit";
-import { BUKA_VENUE_DESIGN } from "@/lib/location-venue-designs";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -273,6 +274,20 @@ export function NeighborhoodZoneModal({
               </div>
             </div>
 
+            {zone.id === BEAUTY_SPA_ZONE && (
+              <button
+                className="neighborhood-service-card"
+                type="button"
+                disabled={serviceBusy}
+                onClick={() => {
+                  onOpenChange(false);
+                  void navigate(beautySpaDestination());
+                }}
+              >
+                Enter Beauty Salon &amp; Spa
+              </button>
+            )}
+
             <div className="neighborhood-zone-tabs" role="group" aria-label="Local services">
               <button
                 type="button"
@@ -308,9 +323,11 @@ export function NeighborhoodZoneModal({
               zone.venueInterior === "buka" &&
               (currentLocationSlug ? (
                 <LocationVenueScene
-                  slug={currentLocationSlug}
+                  slug={bukaLocation.id}
                   locationName={zone.title}
-                  design={BUKA_VENUE_DESIGN}
+                  bukaFromNeighborhood
+                  onOpenFoodMenu={() => setSubTab("market")}
+                  onExit={() => handleClose(false)}
                   {...(zone.shopSlug !== undefined ? { shopSlug: zone.shopSlug } : {})}
                 />
               ) : (

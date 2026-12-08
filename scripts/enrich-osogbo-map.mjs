@@ -44,16 +44,6 @@ const placeSeed = [
     true,
   ],
   [
-    "oke-baale",
-    "osogbo-school-of-art",
-    "Osogbo School of Art",
-    "school",
-    475,
-    560,
-    "Wikipedia: Osogbo School of Art",
-    true,
-  ],
-  [
     "ogo-oluwa",
     "osogbo-township-stadium",
     "Osogbo Township Stadium",

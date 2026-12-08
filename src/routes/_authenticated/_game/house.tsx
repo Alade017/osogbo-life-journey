@@ -1,3 +1,7 @@
+import { bukaLocation } from "@/game/buka-compound";
+import { BEAUTY_SPA_ID, BEAUTY_SPA_DISTRICT } from "@/game/beauty-spa";
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
+import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
 import { useHouseMovement } from "@/hooks/use-house-movement";
 import {
   findRoomPath,
@@ -32,6 +36,7 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   House,
@@ -106,6 +111,7 @@ import {
   type HouseRealtimeClient,
 } from "@/lib/house-state-sync";
 import { pageMeta } from "@/lib/seo";
+import { isElectricHomeItem, useDistrictPower } from "@/hooks/use-district-power";
 import "@/components/game/housing/house-screen.css";
 import "@/components/game/housing/house-light-switch.css";
 import "@/components/game/housing/house-floor-label.css";
@@ -376,6 +382,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const gameTime = useGameTime();
+  const districtPower = useDistrictPower();
+  const powerCutMessage = (itemId: string) =>
+    districtPower.outage && isElectricHomeItem(itemId)
+      ? `Power is out in ${districtPower.districtName ?? "your district"}. Electric appliances are off until ${districtPower.endsAt}.`
+      : null;
   const { data: character, isLoading: characterLoading } = useQuery(q.character());
   const equipmentQuery = useQuery({ ...q.equipment(), enabled: !!character });
   const { data: wallet } = useQuery(q.wallet());
@@ -748,8 +759,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       )
     : placements;
   const [roomWidth, roomDepth] =
-    HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "shared-room"] ??
-    HOUSE_ROOM_SIZE["shared-room"]!;
+    HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "single-room"] ??
+    HOUSE_ROOM_SIZE["single-room"]!;
   const stairs = houseStairs(serverState?.house?.house_type_id ?? "", roomWidth, roomDepth);
   const movement = useHouseMovement(serverState?.house?.id ?? "none", [0, 0.06, roomDepth * 0.18], {
     width: roomWidth,
@@ -772,7 +783,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [clockNow, setClockNow] = useState(Date.now());
   const floorPlacements = scenePlacements.filter((item) => (item.floor ?? 0) === activeFloor);
   const obstacles = roomObstacles(
-    serverState?.house?.house_type_id ?? "shared-room",
+    serverState?.house?.house_type_id ?? "single-room",
     roomWidth,
     roomDepth,
     placements.filter((item) => (item.floor ?? 0) === activeFloor),
@@ -1020,7 +1031,24 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         const destination = locations?.find((location) => location.id === departure.locationId);
         if (saved?.current_location_id !== departure.locationId || !destination?.slug)
           throw new Error("Destination is not ready.");
-        await navigate({ to: "/location/$slug", params: { slug: destination.slug } });
+        const salonVisit =
+          destination.slug === SALON_TAILOR_DISTRICT && departure.landmark === SALON_TAILOR_SLUG;
+        const spaVisit =
+          destination.slug === BEAUTY_SPA_DISTRICT && departure.landmark === BEAUTY_SPA_ID;
+        const bukaVisit =
+          destination.slug === bukaLocation.district && departure.landmark === bukaLocation.id;
+        const search = bukaVisit
+          ? { landmark: bukaLocation.id }
+          : spaVisit
+            ? { landmark: BEAUTY_SPA_ID }
+            : salonVisit
+              ? { landmark: SALON_TAILOR_SLUG }
+              : ataojaArrivalSearch(destination.slug, departure.landmark);
+        await navigate({
+          to: "/location/$slug",
+          params: { slug: departure.venueSlug ?? destination.slug },
+          ...(search && { search }),
+        });
         endTransition();
       } catch {
         endTransition();
@@ -1044,7 +1072,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       floor === activeFloor
         ? obstacles
         : roomObstacles(
-            houseTypeId ?? "shared-room",
+            houseTypeId ?? "single-room",
             roomWidth,
             roomDepth,
             placements.filter((item) => (item.floor ?? 0) === floor),
@@ -1430,6 +1458,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setActivityError("Enter your home before using its accessories.");
       return false;
     }
+    const cut = powerCutMessage(placement.item_id);
+    if (cut) {
+      setActivityError(cut);
+      return false;
+    }
     if (gameTime.simulation.currentAction) {
       setActivityError("Finish or cancel your current activity first.");
       return false;
@@ -1496,7 +1529,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             index,
             roomWidth,
             roomDepth,
-            houseTypeId ?? "shared-room",
+            houseTypeId ?? "single-room",
             waiting[index]?.deliveryChoice === "inside",
           ),
           true,
@@ -2143,50 +2176,57 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onClose={() => setDrawerOpen(false)}
         />
       )}
-      {!editing && !taskBusy && selectedPlacement?.item_id === "character-wardrobe" && (
-        <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
-          <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
-        </div>
-      )}
-      {!editing && !taskBusy && selectedPlacement && selectedPlacement.item_id !== "character-wardrobe" && (
-        <HomeFurniturePanel
-          key={selectedPlacement.id}
-          placement={selectedPlacement}
-          roomLabel={selectedRoomLabel}
-          disabledReason={
-            isOffline
-              ? "Reconnect to use this accessory."
-              : houseOverdue
-                ? "Pay overdue rent before changing or using this home."
-                : !isInsideHome
-                  ? "Enter your home to use this accessory."
-                  : !gameTime.ready
-                    ? "Connecting your character…"
-                    : gameTime.busy
-                      ? "Finish your current activity first."
-                      : null
-          }
-          pending={!!usingPlacementId || actionMutation.isPending}
-          error={activityError || apiError}
-          onClose={() => setSelectedPlacement(null)}
-          onUse={(action) => interactWithPlacement(selectedPlacement, action)}
-          onMove={() => startMove(selectedPlacement, true)}
-          onStore={async () => {
-            if (
-              isOffline ||
-              actionMutation.isPending ||
-              taskBusy ||
-              houseOverdue ||
-              !isInsideHome ||
-              !gameTime.ready ||
-              gameTime.busy ||
-              interactionLock.current
-            )
-              return;
-            await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
-          }}
-        />
-      )}
+      {!editing &&
+        !taskBusy &&
+        selectedPlacement?.item_id === "character-wardrobe" &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="app-bottom-sheet pi-look-sheet" role="dialog" aria-label="Wardrobe">
+            <CharacterCustomizeSheet onClose={() => setSelectedPlacement(null)} />
+          </div>,
+          document.body,
+        )}
+      {!editing &&
+        !taskBusy &&
+        selectedPlacement &&
+        selectedPlacement.item_id !== "character-wardrobe" && (
+          <HomeFurniturePanel
+            key={selectedPlacement.id}
+            placement={selectedPlacement}
+            roomLabel={selectedRoomLabel}
+            disabledReason={
+              isOffline
+                ? "Reconnect to use this accessory."
+                : houseOverdue
+                  ? "Pay overdue rent before changing or using this home."
+                  : !isInsideHome
+                    ? "Enter your home to use this accessory."
+                    : !gameTime.ready
+                      ? "Connecting your character…"
+                      : (powerCutMessage(selectedPlacement.item_id) ??
+                        (gameTime.busy ? "Finish your current activity first." : null))
+            }
+            pending={!!usingPlacementId || actionMutation.isPending}
+            error={activityError || apiError}
+            onClose={() => setSelectedPlacement(null)}
+            onUse={(action) => interactWithPlacement(selectedPlacement, action)}
+            onMove={() => startMove(selectedPlacement, true)}
+            onStore={async () => {
+              if (
+                isOffline ||
+                actionMutation.isPending ||
+                taskBusy ||
+                houseOverdue ||
+                !isInsideHome ||
+                !gameTime.ready ||
+                gameTime.busy ||
+                interactionLock.current
+              )
+                return;
+              await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
+            }}
+          />
+        )}
 
       {editing && (
         <HouseCatalogue

@@ -4,16 +4,16 @@ Status: architecture proposal only. This document is the Phase 7 approval gate. 
 
 ## Decisions and verified baseline
 
-| Decision | Approved value |
-| --- | --- |
-| Stall model | Replace free-save access; all usable player stalls require an active rental |
-| Weekly rent | ₦2,000, first week paid when renting |
-| Purchase price / deposit | None; rent only |
-| Active rentals | One active rental per character, using the existing housing rule |
-| Stall category choices | Existing five `GOODS_CATEGORIES` |
-| Listings per stall | 20 distinct items |
-| Owner-set price range | 1× to 5× the server-derived NPC buy-price reference |
-| Seller fee | None; the seller receives the full listed amount |
+| Decision                  | Approved value                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Stall model               | Replace free-save access; all usable player stalls require an active rental                                       |
+| Weekly rent               | ₦2,000, first week paid when renting                                                                              |
+| Purchase price / deposit  | None; rent only                                                                                                   |
+| Active rentals            | One active rental per character, using the existing housing rule                                                  |
+| Stall category choices    | Existing five `GOODS_CATEGORIES`                                                                                  |
+| Listings per stall        | 20 distinct items                                                                                                 |
+| Owner-set price range     | 1× to 5× the server-derived NPC buy-price reference                                                               |
+| Seller fee                | None; the seller receives the full listed amount                                                                  |
 | Rent viability assumption | Six weekly sales at about ₦500 listed price and ₦250 contribution per unit, plus the full ₦700 passive-income cap |
 
 The current Market app saves a free `player_stalls` row with a name, free-text `goods` value, and open flag. That row is the stall profile, not a property lease. Phase 4.3 separately accrues ₦10 per eligible server hour, capped at ₦100 per Africa/Lagos earning day; at most ₦700 across the current and previous six earning dates is claimable. Phase 5.2 exposes open stalls through `get_public_player_stalls`. The current discovery projection and owner reads must remain private and bounded.

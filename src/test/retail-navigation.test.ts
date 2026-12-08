@@ -3,12 +3,36 @@ import type { VenueFixture } from "@/lib/location-venue-designs";
 import { retailNavigation } from "@/game/retail-navigation";
 
 const fixtures: VenueFixture[] = [
-  { id: "mall-display", label: "Featured display", detail: "", kind: "display", position: [-4.6, 0] },
+  {
+    id: "mall-display",
+    label: "Featured display",
+    detail: "",
+    kind: "display",
+    position: [-4.6, 0],
+  },
   { id: "mall-shelves", label: "Shop shelves", detail: "", kind: "shelf", position: [4, -4.5] },
-  { id: "mall-essentials", label: "Essentials aisle", detail: "", kind: "shelf", position: [4, -1.3] },
-  { id: "mall-gallery-shop", label: "Gallery shop display", detail: "", kind: "display", position: [-4.6, -4.5] },
+  {
+    id: "mall-essentials",
+    label: "Essentials aisle",
+    detail: "",
+    kind: "shelf",
+    position: [4, -1.3],
+  },
+  {
+    id: "mall-gallery-shop",
+    label: "Gallery shop display",
+    detail: "",
+    kind: "display",
+    position: [-4.6, -4.5],
+  },
   { id: "mall-seats", label: "Gallery seats", detail: "", kind: "seat", position: [-4.6, 4.5] },
-  { id: "mall-checkout", label: "Checkout counter", detail: "", kind: "counter", position: [4, 3.3] },
+  {
+    id: "mall-checkout",
+    label: "Checkout counter",
+    detail: "",
+    kind: "counter",
+    position: [4, 3.3],
+  },
 ];
 
 describe("retail gallery navigation", () => {

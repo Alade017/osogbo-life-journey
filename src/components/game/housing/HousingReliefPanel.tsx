@@ -82,7 +82,6 @@ function HousingReliefPanelView({
         queryClient.invalidateQueries({ queryKey: ["publicPlayerStalls"] }),
         queryClient.invalidateQueries({ queryKey: q.wallet().queryKey }),
         queryClient.invalidateQueries({ queryKey: ["transactions"] }),
-        queryClient.invalidateQueries({ queryKey: ["stallIncome"] }),
       ]);
       toast.success(
         variables.kind === "loan"

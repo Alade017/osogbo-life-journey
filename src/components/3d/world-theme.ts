@@ -50,6 +50,11 @@ export const WORLD_PALETTE = {
   glass: "#9bc8d8",
   windowFrame: "#e7dfce",
   door: "#70401f",
+  // The owner's garage and courtyard, after the reference: olive ground, tiled paving, dark slim frames.
+  compoundGround: "#6f7f4e",
+  paving: "#c9b89b",
+  garageFrame: "#3b3f44",
+  glassPanel: "#bfe3e6",
 
   // Street details
   roadMarking: "#eee6d5",
