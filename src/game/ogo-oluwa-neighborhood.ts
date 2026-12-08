@@ -16,7 +16,7 @@ const frontage: Readonly<Record<string, { x: number; y: number; width: number; h
 };
 const commercial: NeighborhoodObstacle[] = landmarks.flatMap((landmark) => {
   const footprint = frontage[landmark.id];
-  return footprint ? [{ id: landmark.id, label: landmark.label, kind: "shop", ...footprint }] : [];
+  return footprint ? [{ id: landmark.id, label: landmark.label, kind: "shop", architectureVariant: landmark.buildingType, ...footprint }] : [];
 });
 
 export const OGO_OLUWA_AREA: NeighborhoodArea = {
