@@ -1,4 +1,6 @@
-import { OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
+import { findCompoundPlot, compoundPoint, compoundSceneObstacles, type CompoundPlacement } from "./residential-compound-placement";
+import { NEIGHBORHOOD_METRES_PER_SCENE_UNIT } from "./neighborhood-geometry";
+import { cityEntranceForLocation, OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
 import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
 import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
@@ -96,6 +98,7 @@ export type NeighborhoodArea = {
     drivewayCutouts?: readonly { roadId: string; side: number; start: number; end: number }[];
   };
   slug: string;
+  residentialCompound?: CompoundPlacement;
   dressing?: readonly NeighborhoodDressing[];
   name: string;
   objects: readonly NeighborhoodObject[];
@@ -287,7 +290,7 @@ export const OLAIYA_SPOTS: Readonly<
   ]),
 );
 
-export const CITY_CENTRE_AREA: NeighborhoodArea = {
+const CITY_CENTRE_BASE: NeighborhoodArea = {
   slug: "city-centre",
   name: "Olaiya",
   objects: [
@@ -355,6 +358,26 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     height: 1200,
   },
 };
+
+/** Both renderer and room consume this identical static layout. */
+function withResidentialCompound(area: NeighborhoodArea): NeighborhoodArea {
+  const home = area.objects.find((object) => object.kind === "home");
+  if (!home) return area;
+  const origin = neighborhoodAreaOrigin(cityEntranceForLocation(area.slug));
+  const units = 1 / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
+  const placement = findCompoundPlot(area, neighborhoodSceneBounds(origin), home, units, units * 2, units);
+  if (!placement) return area;
+  // Home entry is the existing interaction target, moved to the actual doorstep.
+  const entrance = compoundPoint(placement, 0, -2.2);
+  return {
+    ...area,
+    residentialCompound: placement,
+    objects: area.objects.map((object) => object === home ? { ...object, ...entrance } : object),
+    obstacles: [...(area.obstacles ?? []), ...compoundSceneObstacles(placement)],
+  };
+}
+
+export const CITY_CENTRE_AREA = withResidentialCompound(CITY_CENTRE_BASE);
 
 /** A second, data-backed street layout for the seeded Oja-Oba Market destination. */
 export const OJA_OBA_AREA: NeighborhoodArea = {
