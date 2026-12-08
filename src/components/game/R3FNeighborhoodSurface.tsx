@@ -24,6 +24,7 @@ import type { NearbySceneActions } from "@/game/nearby-actions";
 import { NearbyActionPills } from "@/components/game/NearbyActionPills";
 import { fitFurniture } from "@/components/3d/VenueFurniture";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { npcVisualProfile } from "@/game/npc-visual-profile";
 import { BuildingOcclusion } from "@/components/3d/BuildingOcclusion";
 import { WaypointBeacon } from "./WaypointBeacon";
 import { WorldStreetFurniture } from "@/components/3d/WorldStreetFurniture";
@@ -174,6 +175,7 @@ function NeighborhoodNpcActor({
   const group = useRef<Group>(null);
   const [walking, setWalking] = useState(false);
   const walkingRef = useRef(false);
+  const visual = useMemo(() => npcVisualProfile(npc.id), [npc.id]);
   const { invalidate } = useThree();
   const targetKey = `${target[0].toFixed(2)}:${target[2].toFixed(2)}`;
   const route = useRef<readonly NpcPoint[]>([]);
@@ -369,8 +371,8 @@ function NeighborhoodNpcActor({
     <group ref={group}>
       <WorldCharacter
         name={npc.name}
-        appearance={npc.appearance ?? { clothed: true }}
-        gender={npc.gender ?? "nonbinary"}
+        appearance={visual.appearance}
+        gender={visual.gender}
         position={[0, 0, 0]}
         animation={walking ? "walk" : npc.activityKind === "working" ? "interact" : "idle"}
         poseUpdateInterval={1 / 15}
