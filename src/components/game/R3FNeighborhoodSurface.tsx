@@ -1,6 +1,7 @@
 import { ResidentialCompoundScene } from "@/components/3d/ResidentialCompoundScene";
 import { compoundPoint } from "@/game/residential-compound-placement";
-import { residentialHomePresentation, COMPOUND_FEATURES } from "@/game/residential-compound";
+import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "@/game/residential-compound-navigation";
+import { residentialHomePresentation } from "@/game/residential-compound";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
@@ -529,6 +530,8 @@ function NeighborhoodEnvironment({
 export function R3FNeighborhoodSurface({
   players,
   selfSessionId,
+  homeTypeId,
+  compoundOwnedModelId = null,
   district,
   npcs,
   interactionTargets,
@@ -566,6 +569,7 @@ export function R3FNeighborhoodSurface({
   onNpcArrive: (npcId: string, x: number, y: number) => void;
   selfSessionId: string;
   homeTypeId: string | null;
+  compoundOwnedModelId?: string | null;
   district: NonNullable<ReturnType<typeof playableDistrictForLocation>>;
   zoom: number;
   onZoomChange: (zoom: number) => void;
@@ -961,6 +965,7 @@ export function R3FNeighborhoodSurface({
                 embedded
                 home={residentialHomePresentation(homeTypeId)}
                 selected={null}
+                ownedModelId={compoundOwnedModelId}
                 onWalk={([x, z]) => {
                   if (!overview && area.residentialCompound) {
                     onGroundTap(compoundPoint(area.residentialCompound, x, z));
@@ -975,8 +980,9 @@ export function R3FNeighborhoodSurface({
                     }
                     return;
                   }
-                  const feature = COMPOUND_FEATURES.find((entry) => entry.id === id);
-                  if (feature) onGroundTap(compoundPoint(area.residentialCompound, feature.x, feature.z));
+                  const route = residentialCompoundNavigation().approach(RESIDENTIAL_COMPOUND_SPAWN, id);
+                  const approach = route?.[route.length - 1];
+                  if (approach) onGroundTap(compoundPoint(area.residentialCompound, approach[0], approach[1]));
                 }}
               />
             </group>
