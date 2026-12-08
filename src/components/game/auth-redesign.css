@@ -340,3 +340,33 @@
     font-size: 25px;
   }
 }
+
+
+/* OSUN LIFE premium game-auth refresh */
+.auth-screen{min-height:100svh;background:radial-gradient(ellipse at 12% 8%,#e7edff 0,transparent 36%),#f5f3ec;color:#17223b}
+.auth-screen .auth-header{max-width:1240px;margin-inline:auto}
+.auth-screen .auth-layout{max-width:1160px;grid-template-columns:minmax(0,1.02fr) minmax(380px,.88fr);gap:clamp(28px,5vw,76px);align-items:center}
+.auth-screen .auth-city-panel.auth-game-panel{position:relative;isolation:isolate;overflow:hidden;min-height:610px;padding:clamp(30px,5vw,64px);border:1px solid #344d86;border-radius:30px;background:radial-gradient(circle at 78% 18%,#315ca8 0,transparent 34%),linear-gradient(145deg,#111d43 0%,#172c59 58%,#0c3c43 100%);box-shadow:0 32px 80px -44px #101d43}
+.auth-game-panel:before,.auth-game-panel:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;width:420px;height:420px;right:-170px;top:-150px}
+.auth-game-panel:after{width:300px;height:300px;right:-110px;top:-90px}
+.auth-game-orbit{display:grid;place-items:center;width:76px;height:76px;border:1px solid #ffffff70;border-radius:24px;background:linear-gradient(145deg,#f4c95d,#e7a82e);color:#142653;font-weight:950;font-size:1.4rem;box-shadow:0 14px 35px #050d2c55}
+.auth-game-panel .auth-city-location{display:flex;align-items:center;gap:9px;margin:48px 0 0;color:#d6e2ff;font-size:.72rem;font-weight:800;letter-spacing:.16em}
+.auth-game-panel .auth-city-content{position:relative;margin-top:30px}
+.auth-game-panel .auth-city-kicker{color:#f4c95d;font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:.72rem}
+.auth-game-panel .auth-city-content h1{max-width:560px;color:#fff;font-size:clamp(2.7rem,5vw,4.5rem);line-height:.99;letter-spacing:-.065em}
+.auth-game-panel .auth-city-content>p:not(.auth-city-kicker){max-width:430px;margin-top:22px;color:#d3def2;font-size:1rem;line-height:1.75}
+.auth-game-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:38px}
+.auth-game-features span{display:flex;flex-direction:column;gap:12px;min-height:100px;padding:15px;border:1px solid #ffffff22;border-radius:16px;background:#ffffff0c;color:#f4f6ff;font-size:.74rem;font-weight:700}
+.auth-game-features svg{color:#f4c95d}
+.auth-game-panel .auth-city-caption{margin-top:35px;color:#c2d1ed;font-size:.68rem;font-weight:800;letter-spacing:.2em}
+.auth-screen .auth-form-panel{max-width:480px;width:100%;margin-inline:auto}
+.auth-screen .auth-form-card{padding:clamp(24px,4vw,42px);border:1px solid #e2e5eb;border-radius:26px;background:#fff;box-shadow:0 24px 70px -48px #14264c55}
+.auth-screen .auth-form-eyebrow{color:#2854a2}
+.auth-screen .auth-switch{border-radius:14px;background:#eef1f7}
+.auth-screen .auth-switch-thumb{border-radius:11px}
+.auth-screen .auth-form-title{font-size:clamp(1.9rem,4vw,2.35rem);letter-spacing:-.045em;color:#17223b}
+.auth-screen .auth-form-card input{min-height:54px;border-radius:13px;background:#fbfcff}
+.auth-screen .auth-form-card .auth-submit-button{min-height:54px;border-radius:13px;background:#174fa8}
+.auth-screen .auth-account-note{border-color:#e1e5ed;text-align:center}
+@media(max-width:760px){.auth-screen .auth-layout{grid-template-columns:minmax(0,1fr);max-width:520px;gap:18px}.auth-screen .auth-city-panel.auth-game-panel{min-height:0;padding:24px;border-radius:22px}.auth-game-orbit{width:54px;height:54px;border-radius:17px;font-size:1rem}.auth-game-panel .auth-city-location{margin-top:22px}.auth-game-panel .auth-city-content{margin-top:14px}.auth-game-panel .auth-city-content h1{font-size:clamp(2rem,9vw,3rem)}.auth-game-panel .auth-city-content>p:not(.auth-city-kicker){margin-top:10px;font-size:.85rem}.auth-game-features{margin-top:18px;gap:7px}.auth-game-features span{min-height:74px;padding:10px;font-size:.65rem}.auth-game-panel .auth-city-caption{display:none}.auth-screen .auth-form-panel{padding-top:8px}.auth-screen .auth-form-eyebrow{display:flex}}
+@media(max-width:370px){.auth-game-features{grid-template-columns:1fr}.auth-game-features span{min-height:0;flex-direction:row;align-items:center}}
