@@ -3,7 +3,7 @@ import type { WalkPoint } from "./grid-walk-path";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
 
 /** Shoppers wandering each floor while the mall is open. */
-export const MALL_CROWD_COUNT: Readonly<Record<MallLevel, number>> = { 0: 3, 1: 4, 2: 2, 3: 5 };
+export const MALL_CROWD_COUNT: Readonly<Record<MallLevel, number>> = { 0: 10 };
 
 /** Small deterministic generator so each shopper's wandering is repeatable. */
 export function seededRandom(seed: number): () => number {
@@ -19,7 +19,7 @@ export function randomMallSpot(level: MallLevel, random: () => number): WalkPoin
   const halfWidth = MALL_COMPLEX.width / 2 - 1;
   for (let attempt = 0; attempt < 200; attempt++) {
     const x = (random() * 2 - 1) * halfWidth;
-    const z = -11 + random() * 28;
+    const z = -31 + random() * 42;
     if (canWalkInMallComplex(level, [x, z])) return [x, z];
   }
   return null;

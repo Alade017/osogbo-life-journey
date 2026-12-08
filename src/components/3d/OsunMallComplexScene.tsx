@@ -4,22 +4,15 @@ import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
 import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
+  MALL_BACK_SHIFT_Z,
   MALL_COMPLEX,
-  MALL_ESCALATOR_WIDTH,
   MALL_LEVELS,
   MALL_PARKED_CARS,
-  mallDeckFront,
   mallEntryPanels,
-  mallEscalators,
   mallLoadingBay,
-  mallParkingColumns,
   mallPlanters,
   mallShopFixtures,
-  mallStops,
-  mallUnderCoverCars,
-  type MallEscalator,
   type MallFootprint,
-  type MallLevel,
   type MallStop,
 } from "@/game/osun-mall-complex";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -29,11 +22,9 @@ type Point = [number, number, number];
 const cream = "#d9c8ad";
 const travertine = "#c0a483";
 const bronze = "#79614b";
-const stone = "#8e9189";
 const glass = "#93bac5";
 const rail = "#4b5759";
 const dark = "#342c43";
-const levels = [0, 1, 2, 3] as const;
 
 function Box({
   at,
@@ -77,104 +68,43 @@ function outline(path: Path, x: number, z: number, width: number, depth: number,
   path.closePath();
 }
 
-const floorShapes = levels.map((level) => {
-  const shape = new Shape();
-  const { width, depth, wingInnerEdge, wingFront } = MALL_COMPLEX;
-  const edge = width / 2;
-  const front = mallDeckFront(level);
-  if (level === 0) {
-    outline(shape, 0, 0, width, depth);
-  } else {
-    shape.moveTo(-edge, depth / 2);
-    for (const [x, z] of [
-      [edge, -depth / 2],
-      [edge, wingFront],
-      [wingInnerEdge, wingFront],
-      [wingInnerEdge, front],
-      [-wingInnerEdge, front],
-      [-wingInnerEdge, wingFront],
-      [-edge, wingFront],
-    ] as const) {
-      shape.lineTo(x, -z);
-    }
-    shape.closePath();
-  }
-  const holes: MallFootprint[] = mallEscalators
-    .filter((flight) => flight.to === level)
-    .map((flight) => ({
-      x: flight.x,
-      z: (flight.lowerZ + flight.upperZ) / 2,
-      width: MALL_ESCALATOR_WIDTH + 0.17,
-      depth: Math.abs(flight.lowerZ - flight.upperZ) + 0.04,
-    }));
-  if (level >= 2)
-    holes.push({ x: 0, z: 0, width: MALL_COMPLEX.atriumWidth, depth: MALL_COMPLEX.atriumDepth });
-  for (const { x, z, width, depth } of holes) {
-    const hole = new Path();
-    outline(hole, x, z, width, depth, true);
-    shape.holes.push(hole);
-  }
-  return shape;
-});
+const floorShape = new Shape();
+outline(floorShape, 0, MALL_COMPLEX.centerZ, MALL_COMPLEX.width, MALL_COMPLEX.depth);
 const floorOptions = { depth: 0.28, bevelEnabled: false };
-const levelColors = ["#95928a", "#d6c9b3", "#d3bb9c", "#ddceb6"] as const;
+const floorColor = "#95928a";
 const pavingLines: WorldInstance[] = Array.from({ length: 24 }, (_, i) => ({
   position: [(i - 11.5) * 1.5, 0.009, 15.55],
   scale: [0.026, 0.018, 6.9],
 }));
 
-function Floor({
-  level,
-  active,
-  onWalk,
-}: {
-  level: MallLevel;
-  active: boolean;
-  onWalk: (point: WalkPoint) => void;
-}) {
-  const y = MALL_LEVELS[level].y;
+function Floor({ active, onWalk }: { active: boolean; onWalk: (point: WalkPoint) => void }) {
   const walk = active
     ? (event: ThreeEvent<MouseEvent>) => pick(event, () => onWalk([event.point.x, event.point.z]))
     : undefined;
   return (
     <>
-      <mesh position={[0, y - 0.28, 0]} rotation-x={-Math.PI / 2} {...(walk && { onClick: walk })}>
-        <extrudeGeometry args={[floorShapes[level]!, floorOptions]} />
-        <meshStandardMaterial color={levelColors[level]} roughness={0.91} />
+      <mesh position={[0, -0.28, 0]} rotation-x={-Math.PI / 2} {...(walk && { onClick: walk })}>
+        <extrudeGeometry args={[floorShape, floorOptions]} />
+        <meshStandardMaterial color={floorColor} roughness={0.91} />
       </mesh>
-      {level === 0 && (
-        <mesh position={[0, -0.15, 15.5]} {...(walk && { onClick: walk })}>
-          <boxGeometry args={[MALL_COMPLEX.width, 0.3, 7.03]} />
-          <meshStandardMaterial color="#b5afa4" roughness={0.91} />
-        </mesh>
-      )}
+      <mesh position={[0, -0.15, 15.5]} {...(walk && { onClick: walk })}>
+        <boxGeometry args={[MALL_COMPLEX.width, 0.3, 7.03]} />
+        <meshStandardMaterial color="#b5afa4" roughness={0.91} />
+      </mesh>
     </>
   );
 }
 
-const postPositions: WorldInstance[] = mallParkingColumns.map(({ x, z, width, depth }) => ({
-  position: [x, 2.1, z],
-  scale: [width, 4.2, depth],
-}));
-const columnGuards: WorldInstance[] = mallParkingColumns
-  .filter(({ z }) => z > 0)
-  .flatMap(({ x, z }) =>
-    [0.14, 0.38, 0.62].map((y): WorldInstance => ({
-      position: [x, y, z],
-      scale: [0.53, 0.11, 0.53],
-    })),
-  );
 const parkingCars = MALL_PARKED_CARS.map(({ x, z }): Point => [x, z, Math.PI / 2]);
-const coveredCars = mallUnderCoverCars.map(({ x, z }): Point => [x, z, Math.PI / 2]);
 const trees = mallPlanters.map(({ x, z }) => ({
   position: [x, z] as [number, number],
   height: 2.35,
   canopyScale: 1.4,
 }));
-const bayStripes: WorldInstance[] = [
-  ...[-17, -13, -9, 9, 13, 17].map((x): Point => [x, 0.024, 15.1]),
-  ...[-17.6, -14.4, -11.2, -8].map((x): Point => [x, 0.024, 8.2]),
-].map((position) => ({ position, scale: [0.085, 0.017, 4.95] }));
+const bayStripes: WorldInstance[] = [-17, -13, -9, 9, 13, 17].map((x) => ({
+  position: [x, 0.024, 15.1],
+  scale: [0.085, 0.017, 4.95],
+}));
 
 function LoadingBay() {
   const { x, z, width, depth } = mallLoadingBay;
@@ -209,13 +139,10 @@ function LoadingBay() {
 function Parking({ onVisit, active }: { onVisit: (id: MallStop) => void; active: boolean }) {
   return (
     <>
-      <WorldInstances items={postPositions} tone="wall" color={stone} castShadow={false} />
-      <WorldInstances items={columnGuards} tone="wall" color="#ba861d" castShadow={false} />
       <WorldInstances items={pavingLines} tone="wall" color="#9f9c94" castShadow={false} />
       <WorldInstances items={bayStripes} tone="wall" color="#e6d8bb" castShadow={false} />
       <WorldTrees positions={trees} />
       <WorldCars positions={parkingCars} size={4.6} colorOffset={1} />
-      <WorldCars positions={coveredCars} size={4.15} colorOffset={5} />
       <LoadingBay />
       {mallPlanters.map(({ x, z, width, depth }) => (
         <group key={x + "," + z}>
@@ -266,216 +193,52 @@ function Glazing({ x, y, z, width }: { x: number; y: number; z: number; width: n
   );
 }
 
-function RoofWing({ x }: { x: number }) {
-  const width = MALL_COMPLEX.width / 2 - MALL_COMPLEX.wingInnerEdge;
-  const z = (MALL_COMPLEX.wingFront - MALL_COMPLEX.depth / 2) / 2;
-  const depth = MALL_COMPLEX.wingFront + MALL_COMPLEX.depth / 2;
-  return (
-    <group position={[x, 17.02, z]}>
-      <Box at={[0, 0, 0]} size={[width, 0.36, depth]} color="#9b9c92" />
-      {[-1, 1].map((side) => (
-        <group key={side}>
-          <Box
-            at={[(side * width) / 2, 0.21, 0]}
-            size={[0.39, 0.56, depth + 0.24]}
-            color={travertine}
-          />
-          <Box
-            at={[0, 0.21, (side * depth) / 2]}
-            size={[width + 0.39, 0.56, 0.39]}
-            color={travertine}
-          />
-        </group>
-      ))}
-      {[-8, -5].map((offset) => (
-        <group key={offset}>
-          <Box at={[0, 0.46, offset]} size={[5.8, 0.54, 1.6]} color={cream} />
-          <Box at={[0, 0.75, offset]} size={[5.45, 0.08, 1.25]} color="#537048" />
-        </group>
-      ))}
-      {[3.6, 6].map((offset) => (
-        <group key={offset}>
-          <Box at={[0.9, 0.51, offset]} size={[1.75, 0.67, 1.6]} color="#c5c6bc" />
-          <Box at={[0.9, 0.86, offset]} size={[1.31, 0.049, 1.14]} color="#5c6768" />
-        </group>
-      ))}
-    </group>
-  );
-}
-
 function Exterior() {
-  const { width, depth, wingInnerEdge, wingFront } = MALL_COMPLEX;
-  const wingWidth = width / 2 - wingInnerEdge;
-  const wingCenter = wingInnerEdge + wingWidth / 2;
+  const { width, depth, centerZ, frontEdge, backEdge } = MALL_COMPLEX;
+  const roofTop = 6.4;
   return (
     <>
-      {levels.slice(1).map((level) => {
-        const y = MALL_LEVELS[level].y;
-        const centerFront = mallDeckFront(level);
-        return (
-          <group key={level}>
-            <Glazing x={0} y={y} z={centerFront} width={wingInnerEdge * 2} />
-            <Box
-              at={[0, y + 3.89, centerFront]}
-              size={[wingInnerEdge * 2, 0.45, 0.37]}
-              color={cream}
-            />
-            {[-1, 1].map((side) => (
-              <group key={side}>
-                <Glazing x={side * wingCenter} y={y} z={wingFront} width={wingWidth} />
-                <Box
-                  at={[side * wingCenter, y + 3.92, wingFront]}
-                  size={[wingWidth + 0.36, 0.56, 0.65]}
-                  color={travertine}
-                />
-                <Box
-                  at={[(side * width) / 2, y + 3.92, (wingFront - depth / 2) / 2]}
-                  size={[0.6, 0.56, wingFront + depth / 2]}
-                  color={travertine}
-                />
-                <group position={[(side * width) / 2, 0, 6.65]} rotation-y={(side * Math.PI) / 2}>
-                  <Glazing x={0} y={y} z={0} width={13.7} />
-                </group>
-                <Box
-                  at={[(side * width) / 2, y + 1.82, -6.04]}
-                  size={[0.38, 3.66, 11.9]}
-                  color={cream}
-                />
-                <group
-                  position={[side * wingInnerEdge, 0, (centerFront + wingFront) / 2]}
-                  rotation-y={(-side * Math.PI) / 2}
-                >
-                  <Glazing x={0} y={y} z={0} width={wingFront - centerFront} />
-                </group>
-                <Box
-                  at={[side * wingInnerEdge, y + 1.8, wingFront]}
-                  size={[0.64, 3.65, 0.66]}
-                  color={stone}
-                />
-              </group>
-            ))}
-          </group>
-        );
-      })}
-      <Box at={[0, 9.6, 11.42]} size={[7.56, 3.19, 0.82]} color={travertine} />
-      <Box at={[0, 9.78, 11.87]} size={[6.95, 1.86, 0.09]} color="#62503d" />
-      <CanvasLabel text="OSUN MALL" position={[0, 9.8, 11.93]} fontSize={1.58} color="#f6d9a1" />
-      <Box at={[0, 16.89, -8.9]} size={[wingInnerEdge * 2, 0.45, 6.2]} color={stone} />
+      <Glazing x={-10} y={0} z={frontEdge} width={16} />
+      <Glazing x={10} y={0} z={frontEdge} width={16} />
+      <Box at={[0, 5.35, frontEdge]} size={[width, 2.1, 0.4]} color={cream} />
+      <Box at={[0, 3.2, backEdge]} size={[width, roofTop, 0.4]} color={cream} />
       {[-1, 1].map((side) => (
-        <RoofWing key={side} x={side * wingCenter} />
+        <Box
+          key={side}
+          at={[side * (width / 2), 3.2, centerZ]}
+          size={[0.4, roofTop, depth]}
+          color={travertine}
+        />
       ))}
-      <Box at={[0, 17.25, 0.3]} size={[13.4, 0.33, 12.1]} color={cream} />
-      <Box at={[0, 17.48, 0.3]} size={[11.96, 0.16, 10.85]} color="#769caf" />
-      {[-4.7, -2.35, 0, 2.35, 4.7].map((x) => (
-        <Box key={x} at={[x, 17.59, 0.3]} size={[0.11, 0.08, 10.86]} color="#e0d8c7" />
-      ))}
-      {[-3.3, 0.3, 3.9].map((z) => (
-        <Box key={z} at={[0, 17.6, z]} size={[12, 0.08, 0.11]} color="#e0d8c7" />
-      ))}
-    </>
-  );
-}
-
-const balustrades = [
-  { x: 0, z: -5.35, width: 11.2, depth: 0.12 },
-  { x: 0, z: 5.35, width: 11.2, depth: 0.12 },
-  { x: -5.56, z: 0, width: 0.12, depth: 10.75 },
-  { x: 5.56, z: 0, width: 0.12, depth: 10.75 },
-];
-
-function InteriorShell({ level }: { level: MallLevel }) {
-  const y = MALL_LEVELS[level].y;
-  return (
-    <>
-      <Box at={[0, y + 1.62, -11.9]} size={[37, 3.24, 0.2]} color={cream} />
-      <Box at={[-18.4, y + 1.1, 0]} size={[0.2, 2.2, 23.7]} color={travertine} />
-      <Box at={[18.4, y + 0.47, 0]} size={[0.2, 0.94, 23.7]} color={travertine} />
-      {level >= 2 &&
-        balustrades.map(({ x, z, width, depth }) => (
-          <group key={x + "," + z}>
-            <Box at={[x, y + 0.62, z]} size={[width, 1.24, depth]} color={glass} opacity={0.46} />
-            <Box at={[x, y + 1.24, z]} size={[width, 0.065, depth]} color={rail} />
-          </group>
-        ))}
-      {level === 2 && (
-        <CanvasLabel text="FIRST FLOOR MEZZANINE" position={[0, y + 0.84, 5.43]} fontSize={1.65} />
-      )}
-    </>
-  );
-}
-
-function Escalator({
-  flight,
-  level,
-  transitionLevel,
-  onRide,
-}: {
-  flight: MallEscalator;
-  level: MallLevel;
-  transitionLevel: MallLevel | null;
-  onRide: (flight: MallEscalator) => void;
-}) {
-  const { x, lowerZ, upperZ, from, to } = flight;
-  const lowerY = MALL_LEVELS[from].y,
-    upperY = MALL_LEVELS[to].y;
-  const rise = upperY - lowerY,
-    run = Math.abs(upperZ - lowerZ);
-  const middleZ = (upperZ + lowerZ) / 2;
-  const middleY = (lowerY + upperY) / 2;
-  const angle = Math.atan2(rise, lowerZ - upperZ);
-  const direction = Math.sign(lowerZ - upperZ);
-  const steps: WorldInstance[] = Array.from({ length: 30 }, (_, i) => {
-    const t = (i + 0.5) / 30;
-    return {
-      position: [x, lowerY + rise * t - 0.06, lowerZ + (upperZ - lowerZ) * t],
-      scale: [1.81, 0.14, run / 30 + 0.025],
-    };
-  });
-  const active = level === from || level === to;
-  const stop = level === to ? upperZ : lowerZ;
-  const landingY = level === to ? upperY : lowerY;
-  const running = active && transitionLevel === (level === from ? to : from);
-  return (
-    <>
-      <WorldInstances
-        items={steps}
-        tone="wall"
-        color="#595e60"
-        castShadow={false}
-        animate={
-          running
-            ? (step, index, elapsed) => {
-                const shift = (elapsed * (level === from ? 0.18 : -0.18)) % 1;
-                const t = ((index + 0.5) / 30 + shift + 1) % 1;
-                step.position.set(x, lowerY + rise * t - 0.06, lowerZ + (upperZ - lowerZ) * t);
-              }
-            : undefined
-        }
+      <Box at={[0, 5.35, frontEdge + 0.25]} size={[7.56, 1.6, 0.3]} color={travertine} />
+      <Box at={[0, 5.35, frontEdge + 0.42]} size={[6.95, 1.2, 0.05]} color="#62503d" />
+      <CanvasLabel
+        text="OSUN MALL"
+        position={[0, 5.35, frontEdge + 0.47]}
+        fontSize={1.2}
+        color="#f6d9a1"
       />
-      {[-1, 1].map((side) => (
-        <group key={side} position={[x + side * 0.98, middleY, middleZ]} rotation-x={angle}>
-          <Box
-            at={[0, 0.35, 0]}
-            size={[0.09, 0.99, Math.hypot(rise, run)]}
-            color={glass}
-            opacity={0.54}
-          />
-          <Box at={[0, 0.87, 0]} size={[0.13, 0.105, Math.hypot(rise, run) + 0.47]} color={rail} />
-        </group>
+      <Box
+        at={[0, roofTop - 0.18, centerZ]}
+        size={[width + 0.6, 0.36, depth + 0.6]}
+        color="#9b9c92"
+      />
+      <Box at={[0, roofTop + 0.2, frontEdge + 0.2]} size={[width + 0.7, 0.4, 0.2]} color={cream} />
+      <Box at={[0, roofTop + 0.2, centerZ - 1]} size={[16, 0.24, 26]} color="#769caf" />
+      {[-6, -3, 0, 3, 6].map((x) => (
+        <Box key={x} at={[x, roofTop + 0.42, centerZ - 1]} size={[0.1, 0.1, 26]} color="#e0d8c7" />
       ))}
-      {active && (
-        <group onClick={(event) => pick(event, () => onRide(flight))}>
-          <mesh position={[x, middleY + 0.25, middleZ]} rotation-x={angle}>
-            <boxGeometry args={[2.15, 1.25, Math.hypot(rise, run)]} />
-            <meshBasicMaterial visible={false} />
-          </mesh>
-          <Box
-            at={[x, landingY + 0.05, stop + (level === to ? -1 : 1) * direction * 0.37]}
-            size={[2.11, 0.095, 0.68]}
-            color="#ad8761"
-          />
-        </group>
-      )}
+    </>
+  );
+}
+
+function InteriorShell() {
+  const { width, depth, centerZ, backEdge } = MALL_COMPLEX;
+  return (
+    <>
+      <Box at={[0, 1.62, backEdge + 0.1]} size={[width, 3.24, 0.2]} color={cream} />
+      <Box at={[-18.4, 1.1, centerZ]} size={[0.2, 2.2, depth]} color={travertine} />
+      <Box at={[18.4, 0.47, centerZ]} size={[0.2, 0.94, depth]} color={travertine} />
     </>
   );
 }
@@ -587,7 +350,7 @@ function DisplayMonitor({
 }
 
 function RetailFloor() {
-  const y = MALL_LEVELS[1].y;
+  const y = MALL_LEVELS[0].y;
   const [backCounter, carStage, sideCounter, laptopIsland, displayCase] =
     mallShopFixtures.electronics;
   return (
@@ -796,93 +559,36 @@ function ArcadeLounge({ y }: { y: number }) {
   );
 }
 
-function TopFloor() {
-  const y = MALL_LEVELS[3].y;
+function BackSections() {
   return (
-    <>
-      <FoodCourt y={y} />
-      <FashionShop y={y} />
-      <ArcadeLounge y={y} />
-    </>
+    <group position={[0, 0, MALL_BACK_SHIFT_Z]}>
+      <FoodCourt y={MALL_LEVELS[0].y} />
+      <FashionShop y={MALL_LEVELS[0].y} />
+      <ArcadeLounge y={MALL_LEVELS[0].y} />
+    </group>
   );
 }
 
 export const OsunMallComplexScene = memo(function OsunMallComplexScene({
-  level,
   exterior,
-  transitionLevel,
   onWalk,
   onVisit,
-  onRide,
 }: {
-  level: MallLevel;
   exterior: boolean;
-  transitionLevel: MallLevel | null;
   onWalk: (point: WalkPoint) => void;
   onVisit: (id: MallStop) => void;
-  onRide: (flight: MallEscalator) => void;
 }) {
-  const shown = exterior ? 3 : Math.max(level, transitionLevel ?? level);
   return (
     <>
       <color attach="background" args={[exterior ? "#c6d6d0" : "#dcd3c0"]} />
       <hemisphereLight args={["#fff2d8", "#776258", 1.96]} />
       <directionalLight position={[-11, 27, 17]} intensity={1.4} color="#ffe9c3" />
-      {levels
-        .filter((entry) => entry <= shown)
-        .map((entry) => (
-          <Floor
-            key={entry}
-            active={level === entry && transitionLevel === null}
-            level={entry}
-            onWalk={onWalk}
-          />
-        ))}
-      <Parking onVisit={onVisit} active={level === 0 && transitionLevel === null} />
-      {shown >= 1 && <RetailFloor />}
-      {shown >= 2 &&
-        mallShopFixtures.mezzanine.map(({ x, z, width, depth }) => (
-          <group key={x} position={[x, MALL_LEVELS[2].y, z]}>
-            <Box at={[0, 0.28, 0]} size={[width, 0.5, depth - 0.12]} color="#5e5b4e" />
-            <Box at={[0, 0.58, 0]} size={[width, 0.17, depth - 0.12]} color="#9c8062" />
-            <Box at={[0, 0.86, -depth / 2 + 0.1]} size={[width, 0.66, 0.2]} color="#9c8062" />
-            {[-1, 1].map((side) => (
-              <Box
-                key={side}
-                at={[side * 1.36, 0.72, -0.22]}
-                size={[0.43, 0.3, 0.32]}
-                color="#c2ad83"
-              />
-            ))}
-          </group>
-        ))}
-      {shown >= 3 && <TopFloor />}
-      {levels
-        .filter((entry) => entry > 0 && entry <= shown)
-        .map((entry) => (
-          <InteriorShell key={entry} level={entry} />
-        ))}
-      {mallEscalators
-        .filter((flight) => flight.from <= shown)
-        .map((flight) => (
-          <Escalator
-            key={flight.from}
-            flight={flight}
-            level={level}
-            transitionLevel={transitionLevel}
-            onRide={onRide}
-          />
-        ))}
+      <Floor active onWalk={onWalk} />
+      <Parking onVisit={onVisit} active />
+      <RetailFloor />
+      <BackSections />
+      {!exterior && <InteriorShell />}
       {exterior && <Exterior />}
-      {/* Store labels are part of the geometry; this carries the active floor's directory entry. */}
-      {level === 1 && (
-        <CanvasLabel
-          text={mallStops[2].label.toUpperCase()}
-          position={[0, 6.05, 5.54]}
-          fontSize={0.67}
-          color={bronze}
-        />
-      )}
     </>
   );
 });
@@ -900,11 +606,11 @@ export function OsunMallComplexCamera({
   const started = useRef(false);
   useFrame(({ camera, size, invalidate }, delta) => {
     const ratio = Math.max(0.35, size.width / size.height);
-    const zoom = (exterior ? 1.87 : 1.06) * Math.max(1, (exterior ? 0.97 : 0.71) / ratio);
+    const zoom = (exterior ? 2.1 : 1.06) * Math.max(1, (exterior ? 0.97 : 0.71) / ratio);
     target.current.set(
       player[0] * (exterior ? 0.23 : 0.52),
       exterior ? 7.3 : player[1] + 1.2,
-      exterior ? 3.2 : player[2] * 0.53,
+      exterior ? -4 : player[2] * 0.53,
     );
     const ease =
       !started.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches

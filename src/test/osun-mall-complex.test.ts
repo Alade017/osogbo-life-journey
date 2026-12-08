@@ -3,61 +3,59 @@ import {
   MALL_COMPLEX,
   MALL_LEVELS,
   canWalkInMallComplex,
-  mallEscalators,
-  mallEscalatorLanding,
+  mallBackZone,
+  mallShopFixtures,
   mallStops,
   routeInMallComplex,
-  type MallLevel,
 } from "@/game/osun-mall-complex";
 
-describe("Osun Mall atrium layout", () => {
-  it("connects the forecourt to the entrance and first escalator", () => {
-    const entryFlight = mallEscalators[0];
-    const landing = mallEscalatorLanding(entryFlight, 0);
-    expect(routeInMallComplex(0, MALL_COMPLEX.spawn, landing)?.at(-1)).toEqual(landing);
-    for (const stop of mallStops.filter((stop) => stop.level === 0)) {
-      expect(routeInMallComplex(0, MALL_COMPLEX.spawn, stop.point)?.at(-1)).toEqual(stop.point);
+describe("Osun Mall single ground floor", () => {
+  it("is one level, 37 m wide and 46 m deep, fronted by the forecourt", () => {
+    expect(MALL_LEVELS).toHaveLength(1);
+    expect(MALL_LEVELS[0].y).toBe(0);
+    expect(MALL_COMPLEX.width).toBe(37);
+    expect(MALL_COMPLEX.depth).toBe(46);
+    expect(MALL_COMPLEX.frontEdge - MALL_COMPLEX.backEdge).toBe(MALL_COMPLEX.depth);
+    expect(MALL_COMPLEX.centerZ).toBe((MALL_COMPLEX.frontEdge + MALL_COMPLEX.backEdge) / 2);
+  });
+
+  it("connects the forecourt to every section and the entrance", () => {
+    for (const stop of mallStops) {
+      expect(routeInMallComplex(0, MALL_COMPLEX.spawn, stop.point)?.at(-1), stop.label).toEqual(
+        stop.point,
+      );
+      expect(routeInMallComplex(0, stop.point, [0, 10])?.at(-1), stop.label).toEqual([0, 10]);
     }
+  });
+
+  it("keeps the entrance glass closed except at the doorway", () => {
     expect(canWalkInMallComplex(0, [3.5, 11.7])).toBe(false);
     expect(canWalkInMallComplex(0, [0, 11.7])).toBe(true);
-    expect(routeInMallComplex(0, MALL_COMPLEX.spawn, [-12.8, 10.9])?.at(-1)).toEqual([-12.8, 10.9]);
-    expect(canWalkInMallComplex(0, [14.3, 1.5])).toBe(false);
   });
 
-  it("allows walking both ways between landings and each destination on the same floor", () => {
-    for (const flight of mallEscalators) {
-      for (const level of [flight.from, flight.to] as MallLevel[]) {
-        const landing = mallEscalatorLanding(flight, level);
-        for (const stop of mallStops.filter((entry) => entry.level === level)) {
-          expect(routeInMallComplex(level, landing, stop.point)?.at(-1), stop.label).toEqual(
-            stop.point,
-          );
-          expect(routeInMallComplex(level, stop.point, landing)?.at(-1), stop.label).toEqual(
-            landing,
-          );
-        }
-        for (const next of mallEscalators.filter(
-          (entry) => entry.from === level || entry.to === level,
-        )) {
-          const nextLanding = mallEscalatorLanding(next, level);
-          expect(routeInMallComplex(level, landing, nextLanding)?.at(-1)).toEqual(nextLanding);
-        }
-      }
-      expect(MALL_LEVELS[flight.to].y).toBeGreaterThan(MALL_LEVELS[flight.from].y);
+  it("places the food court, fashion and arcade at the back of the floor", () => {
+    const back = mallBackZone(mallShopFixtures.foodCounter);
+    expect(back.z).toBeLessThan(-20);
+    expect(back.z - back.depth / 2).toBeGreaterThan(MALL_COMPLEX.backEdge);
+    for (const stop of mallStops.filter((entry) =>
+      ["food", "fashion", "arcade"].includes(entry.id),
+    )) {
+      expect(stop.point[1], stop.label).toBeLessThan(-8);
     }
   });
 
-  it("keeps walkers out of upper-floor openings, stairs and display fixtures", () => {
-    expect(mallStops.map((stop) => stop.id)).not.toContain("pickup");
-    expect(mallStops.map((stop) => stop.id)).not.toContain("supermarket");
-    expect(canWalkInMallComplex(1, [-14.4, -6])).toBe(true);
-    expect(canWalkInMallComplex(1, [0, 0])).toBe(true);
-    expect(canWalkInMallComplex(2, [0, 0])).toBe(false);
-    expect(routeInMallComplex(3, [13, 3], [0, 0])).toBeNull();
-    expect(canWalkInMallComplex(1, [-7.7, 2])).toBe(false);
-    expect(canWalkInMallComplex(1, [15.4, 5.15])).toBe(false);
-    expect(canWalkInMallComplex(3, [0, 10])).toBe(false);
-    expect(canWalkInMallComplex(3, [12, 11])).toBe(true);
-    expect(canWalkInMallComplex(3, [15.55, 2.3])).toBe(false);
+  it("keeps the retail counters and the walkway between them clear", () => {
+    expect(canWalkInMallComplex(0, [15.4, 5.15])).toBe(false);
+    expect(canWalkInMallComplex(0, [0, 0])).toBe(true);
+    expect(canWalkInMallComplex(0, [-7.7, 2])).toBe(true);
+    expect(canWalkInMallComplex(0, [0, MALL_COMPLEX.backEdge])).toBe(false);
+    expect(canWalkInMallComplex(0, [MALL_COMPLEX.width, 0])).toBe(false);
+  });
+
+  it("does not expose any upper floors or escalators", () => {
+    const ids = mallStops.map((stop) => stop.id);
+    expect(ids).not.toContain("balcony");
+    expect(ids).not.toContain("pickup");
+    expect(ids).not.toContain("supermarket");
   });
 });

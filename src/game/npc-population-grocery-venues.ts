@@ -1,11 +1,5 @@
 import { isDiningItem } from "@/lib/food-venue";
-import {
-  canWalkInMallComplex,
-  mallEscalatorBetween,
-  mallEscalatorLanding,
-  mallStopById,
-  routeInMallComplex,
-} from "./osun-mall-complex";
+import { canWalkInMallComplex, mallStopById, routeInMallComplex } from "./osun-mall-complex";
 import { FISH_MARKET, fishMarketFixtures, fishMarketRoute } from "./fish-market-lot";
 import { explicitFoodShopAccess, type FoodAccessLeg } from "./npc-population-food-local-access";
 import type { PopulationFoodFacility } from "./npc-population-food";
@@ -44,40 +38,26 @@ export function fishMarketGroceryAccess(
   ];
   return slugs.length === 1 ? explicitFoodShopAccess(facility, locationId, slugs[0], rows) : null;
 }
-/** Entrance-to-stop trip on the current complex: parking level, escalator, retail floor and back. */
+/** Grocery stop on the ground floor, the spot where the purchase is recorded. */
 export const MALL_GROCERY_STOP: WalkPoint = nearestWalkPoint(
   [-9, -3],
-  (point) => canWalkInMallComplex(1, point),
+  (point) => canWalkInMallComplex(0, point),
   6,
 ) ?? [-9, -3];
 /** Index of the leg that ends at the grocery stop, where the purchase is recorded. */
-export const MALL_GROCERY_CHECKOUT_LEG = 2;
+export const MALL_GROCERY_CHECKOUT_LEG = 0;
 
+/** Entrance to the grocery stop and back on the single ground floor. */
 export function mallGroceryLegs(): readonly FoodAccessLeg[] | null {
-  const up = mallEscalatorBetween(0, 1);
-  if (!up) return null;
   const entrance = mallStopById.entrance.point as WalkPoint;
-  const lower = mallEscalatorLanding(up, 0) as WalkPoint;
-  const upper = mallEscalatorLanding(up, 1) as WalkPoint;
   const stop = MALL_GROCERY_STOP;
-  const routes = [
-    routeInMallComplex(0, entrance, lower),
-    [upper],
-    routeInMallComplex(1, upper, stop),
-    routeInMallComplex(1, stop, upper),
-    [lower],
-    routeInMallComplex(0, lower, entrance),
+  const there = routeInMallComplex(0, entrance, stop);
+  const back = routeInMallComplex(0, stop, entrance);
+  if (!there?.length || !back?.length) return null;
+  return [
+    { kind: "walk", route: there, target: stop },
+    { kind: "walk", route: back, target: entrance },
   ];
-  if (routes.some((route) => !route?.length)) return null;
-  const legs: Array<{ kind: "walk"; route: WalkPoint[]; target: WalkPoint; level: number }> = [
-    { kind: "walk", route: routes[0]!, target: lower, level: 0 },
-    { kind: "walk", route: routes[1]!, target: upper, level: 1 },
-    { kind: "walk", route: routes[2]!, target: stop, level: 1 },
-    { kind: "walk", route: routes[3]!, target: upper, level: 1 },
-    { kind: "walk", route: routes[4]!, target: lower, level: 0 },
-    { kind: "walk", route: routes[5]!, target: entrance, level: 0 },
-  ];
-  return legs;
 }
 export function fishGroceryLegs(counter: "fresh" | "smoked"): readonly FoodAccessLeg[] | null {
   const fixture = fishMarketFixtures.find((item) => item.id === counter);

@@ -22,7 +22,6 @@ export function GroceryPopulationActor({
   blockers,
   inside = true,
   doorAvailable = true,
-  floor = 0,
 }: {
   kind: GroceryVenueKind;
   locationId: string;
@@ -30,8 +29,6 @@ export function GroceryPopulationActor({
   blockers?: () => readonly WalkPoint[];
   inside?: boolean;
   doorAvailable?: boolean;
-  /** Floor the venue is currently showing; multi-level legs are drawn only on that floor. */
-  floor?: number;
 }) {
   const population = useNpcPopulation(),
     clock = useOptionalGameTime();
@@ -72,7 +69,7 @@ export function GroceryPopulationActor({
   const visit = agent?.groceryVisit;
   useEffect(() => {
     invalidate();
-  }, [invalidate, visit, ready, doorAvailable, inside, floor]);
+  }, [invalidate, visit, ready, doorAvailable, inside]);
   useFrame((frame, delta) => {
     const node = group.current,
       leg = visit && legs?.[visit.leg],
@@ -109,7 +106,7 @@ export function GroceryPopulationActor({
       node.position.x = x;
       node.position.z = z;
       if (d > 0.001) node.rotation.y = Math.atan2(dx, dz);
-      node.visible = kind === "mall" ? (leg.level ?? 0) === floor : inside ? z < 6 : z >= 6;
+      node.visible = kind === "mall" || (inside ? z < 6 : z >= 6);
       if (d <= step + 0.001) {
         pending.current = key;
         dispatch?.((s) =>

@@ -5,13 +5,12 @@ import { mallGroceryLegs, fishGroceryLegs } from "@/game/npc-population-grocery-
 import { MALL_ENTRANCE, MALL_TILL_QUEUE } from "@/game/osun-mall-layout";
 import { FISH_MARKET, fishMarketFixtures } from "@/game/fish-market-lot";
 describe("grocery venue access", () => {
-  it("uses the current mall stop on the retail floor and returns through the escalator", () => {
+  it("walks from the entrance to the grocery stop on the ground floor and back", () => {
     const legs = mallGroceryLegs()!;
+    expect(legs).toHaveLength(2);
     expect(legs[MALL_GROCERY_CHECKOUT_LEG]?.target).toEqual(MALL_GROCERY_STOP);
-    expect(legs[MALL_GROCERY_CHECKOUT_LEG]?.level).toBe(1);
     expect(legs.at(-1)?.target).toEqual(mallStopById.entrance.point);
-    expect(legs.some((leg) => leg.level === 1) && legs.some((leg) => leg.level === 0)).toBe(true);
-    expect(canWalkInMallComplex(1, MALL_GROCERY_STOP)).toBe(true);
+    expect(canWalkInMallComplex(0, MALL_GROCERY_STOP)).toBe(true);
   });
   it("requires actual fish counter and weighing routes with both door crossings", () => {
     for (const counter of ["fresh", "smoked"] as const) {

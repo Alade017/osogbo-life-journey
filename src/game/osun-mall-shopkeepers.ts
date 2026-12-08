@@ -4,12 +4,12 @@ import { populationSeed, type PopulationIdentity } from "./npc-population";
 
 /** One staff member per shop, standing at the counter and staying there while the mall is open. */
 export const MALL_SHOPKEEPERS = [
-  { id: "food-court-1", level: 3, shop: "Food court", at: [-16.2, -7.7], facing: 0 },
-  { id: "food-court-2", level: 3, shop: "Food court", at: [-13.8, -7.7], facing: 0 },
-  { id: "food-court-3", level: 3, shop: "Food court", at: [-11.4, -7.7], facing: 0 },
-  { id: "fashion", level: 3, shop: "Fashion", at: [12.5, -7.2], facing: 0 },
-  { id: "arcade", level: 3, shop: "Arcade", at: [15.55, 1.4], facing: 0 },
-  { id: "electronics", level: 1, shop: "Electronics", at: [13.4, 1.5], facing: Math.PI / 2 },
+  { id: "food-court-1", level: 0, shop: "Food court", at: [-16.2, -23.7], facing: 0 },
+  { id: "food-court-2", level: 0, shop: "Food court", at: [-13.8, -23.7], facing: 0 },
+  { id: "food-court-3", level: 0, shop: "Food court", at: [-11.4, -23.7], facing: 0 },
+  { id: "fashion", level: 0, shop: "Fashion", at: [12.5, -23.2], facing: 0 },
+  { id: "arcade", level: 0, shop: "Arcade", at: [14.1, -6.2], facing: 0 },
+  { id: "electronics", level: 0, shop: "Electronics", at: [13.4, 1.5], facing: Math.PI / 2 },
 ] as const satisfies ReadonlyArray<{
   id: string;
   level: MallLevel;
