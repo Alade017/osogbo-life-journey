@@ -52,6 +52,7 @@ export function isPlayableLocationRecord(value: unknown): value is PlayableLocat
 export function playableDistrictForLocation(
   location:
     | {
+        id?: string;
         slug: string;
         name?: string | null;
         map_category?: string | null;
@@ -60,6 +61,7 @@ export function playableDistrictForLocation(
         is_active: boolean;
       }
     | undefined,
+  homeLocationId?: string | null,
 ) {
   if (
     !location ||
@@ -71,6 +73,6 @@ export function playableDistrictForLocation(
   return {
     area: neighborhoodAreaForLocation(location),
     origin: neighborhoodAreaOrigin(cityEntranceForRecord(location)),
-    personalHome: location.slug === "city-centre",
+    personalHome: !!location.id && location.id === homeLocationId,
   };
 }
