@@ -104,7 +104,7 @@ export function buildAmbientPlan(area: NeighborhoodArea, sceneBounds?: GroundRec
   return { bounds, stops: stopsFor(area, bounds), occupied: occupiedFor(area) };
 }
 
-function pickStop(plan: AmbientPlan, seed: string, n: number): NpcPoint {
+function pickStop(plan: AmbientPlan, seed: string, n: number): NpcPoint | null {
   const stop = plan.stops[Math.floor(unit(seed, n) * plan.stops.length) % plan.stops.length];
   return stop ?? null;
 }
