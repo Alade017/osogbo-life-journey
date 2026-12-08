@@ -343,12 +343,6 @@ const KEY_DIRECTIONS: Readonly<Record<string, MovementDirection>> = {
   KeyD: "east",
 };
 
-const ResidentialCompoundVenue = lazy(() =>
-  import("./ResidentialCompoundVenue").then((module) => ({
-    default: module.ResidentialCompoundVenue,
-  })),
-);
-
 function homeTypeFromRecord(value: unknown) {
   if (!isRecord(value) || typeof value["houseTypeId"] !== "string") return null;
   return value["houseTypeId"];
@@ -449,7 +443,6 @@ export function PlayableNeighborhood() {
   const directionsRef = useRef(directions);
   directionsRef.current = directions;
   const lastIntentRef = useRef("0:0");
-  const [compoundOpen, setCompoundOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<InteractionPanel | null>(null);
   const [selectedBuildingName, setSelectedBuildingName] = useState<string | null>(null);
   const [selectedShopSlug, setSelectedShopSlug] = useState<string | null | undefined>(undefined);
@@ -468,7 +461,7 @@ export function PlayableNeighborhood() {
   const [hasWalked, setHasWalked] = useState(false);
   const autoWalkRouteRef = useRef<{ route: WorldPoint[]; index: number } | null>(null);
   const zoneModalOpen = zoneState.activeZoneId !== null || zoneState.activeNpcId !== null;
-  const anyModalOpen = activePanel !== null || zoneModalOpen || compoundOpen;
+  const anyModalOpen = activePanel !== null || zoneModalOpen;
 
   const player = players.find((candidate) => candidate.sessionId === sessionId);
   const playerRef = useRef(player);
@@ -813,14 +806,15 @@ export function PlayableNeighborhood() {
     setHomeBound(startPathfindingTo({ x: homeObject.x, y: homeObject.y }));
   }, [nearHome, homeObject, district?.personalHome, enterHomeNow, startPathfindingTo]);
   const enteringHome = enterHome.isPending;
-  const openCompound = () => {
-    autoWalkRouteRef.current = null;
-    groundTargetRef.current = null;
-    setGroundTarget(null);
-    setDirections(new Set());
+  // Keep the network-owned actor in the current district, rather than opening a second canvas.
+  const walkToCompound = () => {
+    if (connectionState !== "connected" || !district?.personalHome || !homeObject) return;
     setPendingTargetId(null);
+    dispatchZone(setPendingZoneId(null));
     setHomeBound(false);
-    setCompoundOpen(true);
+    if (startPathfindingTo({ x: homeObject.x, y: homeObject.y })) {
+      toast.message("Walking to your home entrance");
+    }
   };
   useEffect(() => {
     if (connectionState !== "connected" || !homeBound || nearbyObject?.kind !== "home") return;
@@ -835,7 +829,6 @@ export function PlayableNeighborhood() {
     lastIntentRef.current = "0:0";
     setZoom(NEIGHBORHOOD_CAMERA.defaultZoom);
     setActivePanel(null);
-    setCompoundOpen(false);
     setSelectedBuildingName(null);
     setSelectedShopSlug(undefined);
     setBusinessView("actions");
@@ -860,7 +853,6 @@ export function PlayableNeighborhood() {
     dispatchZone(setPendingZoneId(null));
     dispatchZone(closeZoneInteraction());
     setActivePanel(null);
-    setCompoundOpen(false);
   }, [connectionState, currentLocation?.id]);
 
   /** Career shifts ask the server to walk the character to work from this neighbourhood. */
@@ -1964,42 +1956,6 @@ export function PlayableNeighborhood() {
                 npcTip={zoneState.lastNpcTip}
                 onNpcTipSelect={handleNpcTipSelect}
               />
-              <Dialog
-                open={compoundOpen}
-                onOpenChange={(open) => {
-                  if (open) openCompound();
-                  else setCompoundOpen(false);
-                }}
-              >
-                <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-5xl">
-                  <DialogTitle className="sr-only">Residential compound</DialogTitle>
-                  <DialogDescription className="sr-only">
-                    Explore the courtyard, facilities and private home entrances.
-                  </DialogDescription>
-                  <Suspense
-                    fallback={
-                      <WorldLoadingIndicator
-                        title="Opening the compound"
-                        detail="Preparing the courtyard…"
-                      />
-                    }
-                  >
-                    <ResidentialCompoundVenue
-                      key={homeTypeId ?? "default"}
-                      homeTypeId={homeTypeId}
-                      enteringHome={enteringHome || homeBound}
-                      {...(district?.personalHome && homeTypeId && !homeQuery.isError
-                        ? {
-                            onEnterHome: () => {
-                              setCompoundOpen(false);
-                              enterHome.mutate();
-                            },
-                          }
-                        : {})}
-                    />
-                  </Suspense>
-                </DialogContent>
-              </Dialog>
               <div className="neighborhood-controls-row">
                 {requestedWorkplace === currentLocation?.slug &&
                   connectionState === "connected" &&
@@ -2033,14 +1989,14 @@ export function PlayableNeighborhood() {
                     onFollowChange={(enabled) => scene?.setFollow(enabled)}
                   />
                 )}
-                {district?.personalHome && (
+                {district?.personalHome && homeObject && connectionState === "connected" && (
                   <button
                     type="button"
                     className="neighborhood-go-home"
                     disabled={enteringHome || homeBound}
-                    onClick={openCompound}
+                    onClick={walkToCompound}
                   >
-                    Explore compound
+                    Walk to home entrance
                   </button>
                 )}
                 {homeTypeId && (
