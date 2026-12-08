@@ -3,6 +3,30 @@ import { Client } from "@colyseus/sdk";
 import { supabase } from "@/integrations/supabase/client";
 import { EQUIPMENT_REFRESH_EVENT } from "@/lib/equipment-service";
 
+/** A credential-free health probe distinguishes transport/origin failures from room rejection. */
+async function neighborhoodConnectionFailure(endpoint: string, cause: unknown): Promise<Error> {
+  const url = new URL(endpoint);
+  url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+  url.pathname = "/healthz";
+  url.search = "";
+  url.hash = "";
+  try {
+    const response = await fetch(url, {
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) {
+      return new Error(`Multiplayer health check returned HTTP ${response.status}. Check server deployment and permitted website origins.`);
+    }
+  } catch {
+    return new Error("Cannot reach the multiplayer health endpoint from this website. Check the secure server URL, server availability and preview-domain origin permissions.");
+  }
+  // Retain the room error if the health endpoint is accessible; never log credentials.
+  const message = cause instanceof Error ? cause.message : "Room join failed.";
+  return new Error(`Multiplayer server reachable; room join failed: ${message}`);
+}
+
 export type NeighborhoodRoom = Awaited<ReturnType<typeof joinNeighborhood>>;
 
 export async function joinNeighborhood(locationId: string) {
@@ -17,6 +41,7 @@ export async function joinNeighborhood(locationId: string) {
   );
   const startIndex = Math.floor(Math.random() * endpoints.length);
   let lastError: unknown;
+  let lastEndpoint: string | undefined;
 
   for (let offset = 0; offset < endpoints.length; offset += 1) {
     const endpoint = endpoints[(startIndex + offset) % endpoints.length];
@@ -31,9 +56,11 @@ export async function joinNeighborhood(locationId: string) {
       return room;
     } catch (error) {
       lastError = error;
+      lastEndpoint = endpoint;
     }
   }
 
+  if (lastEndpoint) throw await neighborhoodConnectionFailure(lastEndpoint, lastError);
   throw lastError ?? new Error("No multiplayer server endpoint is configured.");
 }
 
