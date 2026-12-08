@@ -1,6 +1,7 @@
 import townData from "@/data/osogbo-town.json";
 import { DISTRICT_SLUGS, type DistrictLayout, type DistrictSlug } from "./district-layout";
 import { OLAIYA_JUNCTION } from "./olaiya-junction";
+import { okeFiaDistrictLayout, ojaObaDistrictLayout } from "./market-and-roundabout-layouts";
 
 type TownDistrict = (typeof townData.districts)[number];
 
@@ -21,6 +22,8 @@ const MAP_ID_ALIASES: Partial<Record<DistrictSlug, string>> = {
 
 const authoredLayouts: Partial<Record<DistrictSlug, () => DistrictLayout>> = {
   "olaiya-junction": () => OLAIYA_JUNCTION,
+  "oke-fia": okeFiaDistrictLayout,
+  "oja-oba": ojaObaDistrictLayout,
 };
 
 export function districtMapId(slug: DistrictSlug): string {
