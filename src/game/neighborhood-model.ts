@@ -61,6 +61,8 @@ export type NeighborhoodObstacle = {
     | "sign"
     | "landmark";
   label?: string;
+  /** Existing shared architecture variant for authored building frontages. */
+  architectureVariant?: string;
   /** When true, rendered by modular zone components instead of generic WorldHouse/WorldStreetFurniture. */
   visualManaged?: boolean;
   x: number;
