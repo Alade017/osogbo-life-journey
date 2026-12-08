@@ -1,7 +1,7 @@
-import { NpcBody } from "@/components/3d/NpcBody";
-import { useEffect, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import type { Group } from "three";
+import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { npcVisualProfile } from "@/game/npc-visual-profile";
+import { useEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
 import type { ZoneNpcSpec } from "@/game/neighborhood-interactions";
 import { InteractableZone } from "./InteractableZone";
 
@@ -22,26 +22,10 @@ function ZoneNpcActor({
   onSelect: (id: string) => void;
   onHoverChange?: (id: string | null) => void;
 }) {
-  const rightArmRef = useRef<Group>(null);
-  const headGroupRef = useRef<Group>(null);
-  const { invalidate } = useThree();
-
-  const active = isInRange || isTargeted;
-  useEffect(() => {
-    invalidate();
-  }, [invalidate, active]);
-
-  useFrame((state) => {
-    const t = active ? state.clock.elapsedTime : 0;
-    const arm = rightArmRef.current;
-    const head = headGroupRef.current;
-    if (arm) {
-      arm.rotation.x = isInRange ? -0.45 + Math.sin(t * 5) * 0.28 : Math.sin(t * 2) * 0.08;
-    }
-    if (head) {
-      head.rotation.y = Math.sin(t * 1.4 + npc.position.x * 0.01) * 0.22;
-    }
-  });
+  const visual = useMemo(
+    () => npcVisualProfile(npc.id, { shirtColor: npc.shirtColor, trouserColor: npc.trouserColor }),
+    [npc.id, npc.shirtColor, npc.trouserColor],
+  );
 
   const shortName = npc.name.split("·")[0]?.trim() ?? npc.name;
 
@@ -59,13 +43,13 @@ function ZoneNpcActor({
       {...(onHoverChange ? { onHoverChange } : {})}
     >
       <group name={`zone-npc-body-${npc.id}`} raycast={() => null}>
-        <NpcBody
-          detail="zone"
-          shirtColor={npc.shirtColor}
-          accentColor={npc.accentColor}
-          trouserColor={npc.trouserColor}
-          rightArmRef={rightArmRef}
-          headGroupRef={headGroupRef}
+        <WorldCharacter
+          name={npc.name}
+          appearance={visual.appearance}
+          gender={visual.gender}
+          position={[0, 0, 0]}
+          animation={isInRange ? "interact" : "idle"}
+          poseUpdateInterval={1 / 15}
         />
       </group>
     </InteractableZone>
