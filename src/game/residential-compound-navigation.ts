@@ -16,11 +16,11 @@ const HALF_DEPTH = RESIDENTIAL_COMPOUND.depth / 2;
 const CLEARANCE = 0.32;
 const APPROACH_GAP = 0.55;
 
-type Obstacle = { x: number; z: number; width: number; depth: number };
+export type CompoundObstacle = { x: number; z: number; width: number; depth: number };
 
 // Footprints follow the authored courtyard meshes in ResidentialCompoundScene.
 // Decorative walls are represented as solid obstacles; the front gate remains open.
-const OBSTACLES: readonly Obstacle[] = [
+export const RESIDENTIAL_COMPOUND_OBSTACLES: readonly CompoundObstacle[] = [
   { x: 0, z: -9.8, width: 20, depth: 0.3 },
   { x: -9.8, z: 0, width: 0.3, depth: 20 },
   { x: 9.8, z: 0, width: 0.3, depth: 20 },
@@ -57,7 +57,7 @@ export function residentialCompoundNavigation() {
     x < HALF_WIDTH - CLEARANCE &&
     z > -HALF_DEPTH + CLEARANCE &&
     z < HALF_DEPTH + CLEARANCE &&
-    OBSTACLES.every(
+    RESIDENTIAL_COMPOUND_OBSTACLES.every(
       (obstacle) =>
         Math.abs(x - obstacle.x) > obstacle.width / 2 + CLEARANCE ||
         Math.abs(z - obstacle.z) > obstacle.depth / 2 + CLEARANCE,
