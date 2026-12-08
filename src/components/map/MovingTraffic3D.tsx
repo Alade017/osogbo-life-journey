@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import type { Group } from "three";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 import { WorldMaterial } from "@/components/3d/WorldScene";
+import type { TransportVehicleKind } from "@/game/transport-vehicle-assets";
 import {
   isValidTownMobilityLoop,
   measureTownMobilityLoop,
@@ -18,7 +19,7 @@ export interface MovingTraffic3DProps {
   onSelectTransit: () => void;
 }
 
-type VehicleType = "danfo" | "keke" | "okada" | "taxi";
+type VehicleType = TransportVehicleKind;
 
 interface VehicleConfig {
   id: string;
@@ -35,7 +36,7 @@ interface VehicleConfig {
 /**
  * Animated and Interactive 3D Traffic System.
  * Simulates living Nigerian transit in Osogbo:
- * - Yellow Danfo commuter buses with classic black stripes
+ * - Korope commuter minibuses
  * - Commercial Keke Napep tricycles
  * - Agile Okada motorcycles
  * - Interactive click/hover dialogs and horn feedback.
@@ -67,12 +68,11 @@ export const MovingTraffic3D: FC<MovingTraffic3DProps> = ({
     }, duration);
   };
 
-  const vehicleTypes: VehicleType[] = ["danfo", "keke", "okada", "taxi"];
+  const vehicleTypes: VehicleType[] = ["korope", "keke", "okada"];
   const vehicleColors: Record<VehicleType, string> = {
-    danfo: "#eab308",
+    korope: "#eab308",
     keke: "#16a34a",
     okada: "#dc2626",
-    taxi: "#2563eb",
   };
   const validPaths = paths.filter(isValidTownMobilityLoop);
   const vehicles: VehicleConfig[] = validPaths.flatMap((path) => {
@@ -251,13 +251,11 @@ function TrafficVehicle({
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     const vehicleLabel =
-      config.type === "danfo"
-        ? "Danfo"
+      config.type === "korope"
+        ? "Korope"
         : config.type === "keke"
           ? "Keke"
-          : config.type === "okada"
-            ? "Okada"
-            : "Taxi";
+          : "Okada";
     onInteract(`${vehicleLabel}: Opening the Transit Park travel options.`);
     onSelectTransit();
   };
@@ -276,14 +274,14 @@ function TrafficVehicle({
       }}
     >
       {/* Vehicle 3D Geometry */}
-      {config.type === "danfo" && (
+      {config.type === "korope" && (
         <group scale={isHovered ? 1.15 : 1.0}>
           {/* Yellow Minibus Body */}
           <mesh position={[0, 0.38, 0]} castShadow>
             <boxGeometry args={[0.72, 0.58, 1.45]} />
             <meshStandardMaterial color="#eab308" roughness={0.3} metalness={0.2} />
           </mesh>
-          {/* Black Iconic Danfo Stripes */}
+          {/* Minibus side stripes */}
           {[-1, 1].map((side) => (
             <mesh key={`stripe-${side}`} position={[side * 0.365, 0.34, 0]}>
               <boxGeometry args={[0.01, 0.09, 1.4]} />
@@ -361,63 +359,6 @@ function TrafficVehicle({
             <mesh key={`okw-${wz}`} position={[0, 0.1, wz]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.1, 0.1, 0.05, 12]} />
               <meshStandardMaterial color="#1e293b" />
-            </mesh>
-          ))}
-        </group>
-      )}
-
-      {config.type === "taxi" && (
-        <group scale={isHovered ? 1.15 : 1.0}>
-          {/* Compact four-door town taxi */}
-          <mesh position={[0, 0.29, 0]} castShadow>
-            <boxGeometry args={[0.64, 0.38, 1.18]} />
-            <meshStandardMaterial color={config.color} roughness={0.38} metalness={0.12} />
-          </mesh>
-          {/* Raised passenger cabin */}
-          <mesh position={[0, 0.55, -0.06]} castShadow>
-            <boxGeometry args={[0.54, 0.3, 0.66]} />
-            <meshStandardMaterial color={config.color} roughness={0.42} />
-          </mesh>
-          {/* Front and rear glass */}
-          <mesh position={[0, 0.56, 0.28]}>
-            <boxGeometry args={[0.48, 0.2, 0.025]} />
-            <meshStandardMaterial color="#647f8c" roughness={0.18} metalness={0.12} />
-          </mesh>
-          <mesh position={[0, 0.56, -0.4]}>
-            <boxGeometry args={[0.48, 0.2, 0.025]} />
-            <meshStandardMaterial color="#647f8c" roughness={0.18} metalness={0.12} />
-          </mesh>
-          {/* Side windows */}
-          {[-1, 1].map((side) => (
-            <mesh key={`taxi-window-${side}`} position={[side * 0.276, 0.56, -0.06]}>
-              <boxGeometry args={[0.018, 0.19, 0.55]} />
-              <meshStandardMaterial color="#647f8c" roughness={0.18} metalness={0.12} />
-            </mesh>
-          ))}
-          {/* Small roof taxi marker */}
-          <mesh position={[0, 0.72, -0.06]} castShadow>
-            <boxGeometry args={[0.22, 0.08, 0.16]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.55} />
-          </mesh>
-          {/* Four wheels */}
-          {[-0.31, 0.31].map((wx) =>
-            [-0.38, 0.38].map((wz) => (
-              <mesh
-                key={`taxi-wheel-${wx}-${wz}`}
-                position={[wx, 0.12, wz]}
-                rotation={[0, 0, Math.PI / 2]}
-                castShadow
-              >
-                <cylinderGeometry args={[0.105, 0.105, 0.07, 12]} />
-                <meshStandardMaterial color="#1e293b" roughness={0.82} />
-              </mesh>
-            )),
-          )}
-          {/* Front lamps */}
-          {[-0.22, 0.22].map((x) => (
-            <mesh key={`taxi-lamp-${x}`} position={[x, 0.3, 0.598]}>
-              <boxGeometry args={[0.1, 0.055, 0.018]} />
-              <meshBasicMaterial color="#fef08a" />
             </mesh>
           ))}
         </group>
