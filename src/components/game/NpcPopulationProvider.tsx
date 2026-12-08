@@ -36,7 +36,7 @@ export function NpcPopulationProvider({
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
     );
     return {
-      planningOnly: true,
+      planningOnly: false,
       isActive: (slug) => active.has(slug),
       environmentAt: (time) =>
         populationEnvironmentFromSnapshots(time, {
