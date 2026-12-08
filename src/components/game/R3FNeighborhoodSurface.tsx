@@ -1,3 +1,6 @@
+import { ResidentialCompoundScene } from "@/components/3d/ResidentialCompoundScene";
+import { compoundPoint } from "@/game/residential-compound-placement";
+import { residentialHomePresentation, COMPOUND_FEATURES } from "@/game/residential-compound";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
@@ -948,6 +951,36 @@ export function R3FNeighborhoodSurface({
             />
           )}
 
+          {area.residentialCompound && (
+            <group
+              position={point(area.residentialCompound.center.x, area.residentialCompound.center.y)}
+              rotation={[0, area.residentialCompound.halfTurn ? Math.PI : 0, 0]}
+              scale={area.residentialCompound.metresToScene * unit}
+            >
+              <ResidentialCompoundScene
+                embedded
+                home={residentialHomePresentation(homeTypeId)}
+                selected={null}
+                onWalk={([x, z]) => {
+                  if (!overview && area.residentialCompound) {
+                    onGroundTap(compoundPoint(area.residentialCompound, x, z));
+                  }
+                }}
+                onSelect={(id) => {
+                  if (overview || !area.residentialCompound) return;
+                  if (id === "home-entry") {
+                    const home = area.objects.find((object) => object.kind === "home");
+                    if (home && interactionTargets.some((target) => target.id === home.id)) {
+                      onSelectTarget(home.id);
+                    }
+                    return;
+                  }
+                  const feature = COMPOUND_FEATURES.find((entry) => entry.id === id);
+                  if (feature) onGroundTap(compoundPoint(area.residentialCompound, feature.x, feature.z));
+                }}
+              />
+            </group>
+          )}
           {area.environment && (
             <Suspense fallback={null}>
               <NeighborhoodEnvironment
