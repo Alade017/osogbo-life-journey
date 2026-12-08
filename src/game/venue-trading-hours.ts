@@ -1,0 +1,34 @@
+/**
+ * Opening windows for player venues, in game hours. Essential places (food, the mall and fuel)
+ * stay open late for players and residents; markets close early; everything else closes at 8 PM.
+ */
+export type TradingWindow = Readonly<{ openHour: number; closeHour: number }>;
+
+const LATE: TradingWindow = { openHour: 7, closeHour: 22 };
+const MARKET: TradingWindow = { openHour: 7, closeHour: 19 };
+const STANDARD: TradingWindow = { openHour: 7, closeHour: 20 };
+
+const WINDOWS: Readonly<Record<string, TradingWindow>> = {
+  "osun-mall": LATE,
+  "riverside-food-court": LATE,
+  "olaiya-buka": LATE,
+  "fuel-and-go": LATE,
+  "fish-market": MARKET,
+  "oja-oba": MARKET,
+};
+
+export function venueTradingWindow(slug: string): TradingWindow {
+  return WINDOWS[slug] ?? STANDARD;
+}
+
+export function venueIsOpen(slug: string, hour: number): boolean {
+  const window = venueTradingWindow(slug);
+  return hour >= window.openHour && hour < window.closeHour;
+}
+
+/** Slugs that are closed at this game hour, for the NPC simulation's environment. */
+export function closedVenueSlugs(slugs: Iterable<string>, hour: number): Set<string> {
+  const closed = new Set<string>();
+  for (const slug of slugs) if (!venueIsOpen(slug, hour)) closed.add(slug);
+  return closed;
+}

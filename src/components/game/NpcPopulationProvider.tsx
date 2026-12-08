@@ -7,6 +7,7 @@ import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-popu
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
+import { closedVenueSlugs } from "@/game/venue-trading-hours";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
@@ -39,7 +40,7 @@ export function NpcPopulationProvider({
       isActive: (slug) => active.has(slug),
       environmentAt: (time) =>
         populationEnvironmentFromSnapshots(time, {
-          closedLocationSlugs: new Set<string>(),
+          closedLocationSlugs: closedVenueSlugs(active, time.hour),
           unsafeDistrictIds: new Set<string>(),
         }),
     };

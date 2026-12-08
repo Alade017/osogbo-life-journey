@@ -99,6 +99,7 @@ import {
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { venueIsOpen, venueTradingWindow } from "@/game/venue-trading-hours";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
 import {
   getFurnitureKey,
@@ -1227,7 +1228,25 @@ function BasicLocationVenueScene({
   );
 }
 
-export function LocationVenueScene(props: {
+/** Closed venues never mount their scene: the player cannot walk in outside opening hours. */
+export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
+  const gameTime = useOptionalGameTime();
+  const hour = gameTime?.simulation.gameTime.hour ?? 12;
+  if (!venueIsOpen(props.slug, hour)) {
+    const window = venueTradingWindow(props.slug);
+    return (
+      <section className="destination-venue-root" aria-label={props.locationName}>
+        <h2 className="font-bold">{props.locationName}</h2>
+        <p role="status">
+          Closed right now. Opens at {window.openHour}:00 and closes at {window.closeHour}:00.
+        </p>
+      </section>
+    );
+  }
+  return <OpenLocationVenueScene {...props} />;
+}
+
+function OpenLocationVenueScene(props: {
   slug: string;
   locationName: string;
   immersive?: boolean;
@@ -1572,6 +1591,7 @@ export function LocationVenueScene(props: {
             venue={venue}
             immersive={props.immersive ?? false}
             onOpenFoodMenu={props.onOpenFoodMenu}
+            locationId={props.locationId}
           />
         </Suspense>
       </VenueSceneBoundary>

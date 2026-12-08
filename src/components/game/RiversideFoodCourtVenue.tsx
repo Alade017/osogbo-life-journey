@@ -1,4 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
+import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { riversideHallNavigation } from "@/game/riverside-food-court";
 import { useQuery } from "@tanstack/react-query";
 import { RiversideCamera, RiversideFoodCourtScene } from "@/components/3d/RiversideFoodCourtScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
@@ -28,11 +33,44 @@ export function RiversideFoodCourtVenue({
   venue,
   immersive,
   onOpenFoodMenu,
+  locationId,
 }: {
   venue: LocationVenueDesign;
   immersive: boolean;
   onOpenFoodMenu?: (() => void) | undefined;
+  locationId?: string | undefined;
 }) {
+  const population = useNpcPopulation();
+  const dining = useMemo(() => {
+    if (!population || !locationId || !immersive) return null;
+    const navigation = riversideHallNavigation();
+    const facilities = populationFoodFacilities(population.isActive).filter(
+      (item) =>
+        !item.zoneId &&
+        item.destination.locationSlug === RIVERSIDE_FOOD_COURT_SLUG &&
+        item.purposes.includes("dine"),
+    );
+    const facility = facilities.length === 1 ? facilities[0] : undefined;
+    if (!facility) return null;
+    const initialPortal = foodPopulationPortal(
+      facility,
+      population.roadAccess,
+      [navigation.spawn[0], navigation.spawn[2]],
+      navigation.canWalk,
+    );
+    if (!initialPortal) return null;
+    return {
+      slug: RIVERSIDE_FOOD_COURT_SLUG,
+      initialPortal,
+      foodAccess: population.foodCatalogue
+        ? foodVenueShopAccess(facility, locationId, population.foodCatalogue)
+        : null,
+      fixtures: venue.fixtures,
+      entry: [navigation.spawn[0], navigation.spawn[2]] as WalkPoint,
+      navigation,
+    };
+  }, [population, locationId, immersive, venue.fixtures]);
+
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const savedAppearance = character?.appearance;
@@ -137,6 +175,14 @@ export function RiversideFoodCourtVenue({
               onWalk={(point) => void walkTo(point)}
               onVisit={visit}
             />
+            {dining && (
+              <PopulationVenueActors
+                {...dining}
+                kind="food"
+                playerPosition={walker.positionRef}
+                reservedFixture=""
+              />
+            )}
             {character && (
               <WorldCharacter
                 position={walker.position}
