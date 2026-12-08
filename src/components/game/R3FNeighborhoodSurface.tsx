@@ -723,7 +723,10 @@ export function R3FNeighborhoodSurface({
     [district.origin, players, point],
   );
   const npcPoints = useMemo(() => npcs.map((npc) => point(npc.x, npc.y)), [npcs, point]);
-  const ambientPlan = useMemo(() => buildAmbientPlan(area), [area]);
+  const ambientPlan = useMemo(
+    () => buildAmbientPlan(area, { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }),
+    [area, bounds.left, bounds.top, bounds.width, bounds.height],
+  );
   const ambientRoster = useMemo(
     () => ambientResidentRoster(area, ambientPlan),
     [area, ambientPlan],
