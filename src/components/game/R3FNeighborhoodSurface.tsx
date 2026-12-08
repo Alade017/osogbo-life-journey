@@ -487,9 +487,6 @@ function AmbientResidentActor({
   );
 }
 
-/** Subtle distance fog matching the sky color so the outer perimeter blends smoothly into the horizon. */
-const SKY_FOG_NEAR_SCALE = 0.42;
-const SKY_FOG_FAR_SCALE = 1.05;
 /** Whether an obstacle sits inside a real model's footprint, so its procedural stand-in is skipped. */
 
 function insideEnvironment(
@@ -764,8 +761,12 @@ export function R3FNeighborhoodSurface({
   }, [area, point, unit]);
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
-  const target: [number, number, number] =
-    follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
+  const entrance = toScene(district.origin, district.origin);
+  const focus = area.residentialCompound && district.personalHome
+    ? area.residentialCompound.center
+    : entrance;
+  const cameraFocus = follow && selfPoint ? selfPoint : focus;
+  const target = point(cameraFocus.x, cameraFocus.y);
   const occlusionSubject = selfPoint
     ? ([
         point(selfPoint.x, selfPoint.y)[0],
@@ -845,8 +846,8 @@ export function R3FNeighborhoodSurface({
             overview.camera
           ) : (
             <WorldCamera
-              width={bounds.width * unit}
-              depth={bounds.height * unit}
+              width={Math.min(bounds.width * unit, NEIGHBORHOOD_CAMERA.framingWidth)}
+              depth={Math.min(bounds.height * unit, NEIGHBORHOOD_CAMERA.framingDepth)}
               target={target}
               zoom={zoom}
               minZoom={NEIGHBORHOOD_CAMERA.minZoom}
@@ -867,16 +868,6 @@ export function R3FNeighborhoodSurface({
             </EffectComposer>
           )}
           <color attach="background" args={[WORLD_PALETTE.sky]} />
-          {!overview && (
-            <fog
-              attach="fog"
-              args={[
-                WORLD_PALETTE.sky,
-                Math.max(bounds.width, bounds.height) * unit * SKY_FOG_NEAR_SCALE,
-                Math.max(bounds.width, bounds.height) * unit * SKY_FOG_FAR_SCALE,
-              ]}
-            />
-          )}
           <mesh position={[0, -0.24, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
             <planeGeometry args={[bounds.width * unit * 2.6, bounds.height * unit * 2.6]} />
             <meshBasicMaterial color={WORLD_PALETTE.sky} />
