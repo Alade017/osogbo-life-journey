@@ -1,190 +1,237 @@
+/* OSUN LIFE landing page — palette-led, accessible and responsive. */
 .entry {
-  --entry-royal: var(--brand-royal, #014baa);
-  --entry-deep: var(--brand-royal-deep, #013d8a);
+  --entry-paper: var(--brand-porcelain, #f5f2ea);
+  --entry-card: var(--brand-cream, #f8f3f0);
+  --entry-blue: var(--brand-royal, #014baa);
+  --entry-blue-deep: var(--brand-royal-deep, #013d8a);
   --entry-ink: var(--brand-ink, #14213d);
   --entry-muted: var(--brand-slate, #5b6475);
-  --entry-porcelain: var(--brand-porcelain, #f5f2ea);
-  --entry-mist: var(--brand-mist, #d9dee6);
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  overflow: hidden;
-  padding: max(12px, env(safe-area-inset-top)) clamp(14px, 4vw, 56px)
-    max(10px, env(safe-area-inset-bottom));
+  --entry-line: var(--brand-mist, #d9dee6);
+  --entry-gold: var(--color-warm-gold, #e7d9b4);
+  --entry-green: var(--success, #2e7d5b);
+  min-height: 100svh;
+  overflow-x: clip;
   color: var(--entry-ink);
   background:
-    radial-gradient(ellipse at 88% 8%, rgb(1 75 170 / 7%), transparent 34rem),
-    var(--entry-porcelain);
+    radial-gradient(ellipse at 88% 3%, rgb(1 75 170 / 7%), transparent 34rem),
+    var(--entry-paper);
 }
-.entry a {
+.entry a,
+.entry button {
   -webkit-tap-highlight-color: transparent;
 }
-.entry-top {
-  width: min(100%, 1440px);
-  min-height: 54px;
-  flex: 0 0 54px;
+.entry :is(a, button):focus-visible {
+  outline: 3px solid var(--entry-blue);
+  outline-offset: 4px;
+}
+.entry-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 24px;
+  width: min(100% - 48px, 1320px);
+  min-height: 88px;
   margin: 0 auto;
+  border-bottom: 1px solid color-mix(in srgb, var(--entry-line) 75%, transparent);
+}
+.entry-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 .entry-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-width: max-content;
+  gap: 10px;
   color: var(--entry-ink);
+  font-size: .94rem;
+  font-weight: 900;
+  letter-spacing: .12em;
   text-decoration: none;
-  font-size: 0.86rem;
-  font-weight: 850;
-  letter-spacing: 0.11em;
+  white-space: nowrap;
 }
 .entry-brand .osun-life-logo-small {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
 }
-.entry-auth {
-  display: inline-flex;
+.entry-brand-caption {
+  padding-left: 14px;
+  border-left: 1px solid var(--entry-line);
+  color: var(--entry-muted);
+  font-size: .63rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.entry-nav {
+  display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: clamp(12px, 2vw, 28px);
 }
-.entry-link {
+.entry-nav > a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 9px;
+  min-height: 44px;
+  color: var(--entry-muted);
+  font-size: .84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+.entry-nav > a:hover {
+  color: var(--entry-blue);
+}
+.entry-nav .entry-nav-login {
+  color: var(--entry-ink);
+}
+.entry-nav .entry-nav-create {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--entry-blue);
+  box-shadow: 0 7px 18px rgb(1 75 170 / 16%);
+}
+.entry-nav .entry-nav-create:hover {
+  color: #fff;
+  background: var(--entry-blue-deep);
+}
+.entry-nav-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 999px;
   color: var(--entry-muted);
   background: transparent;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: .82rem;
   font-weight: 700;
-  text-decoration: none;
   cursor: pointer;
 }
-.entry-link svg {
-  width: 15px;
-  height: 15px;
+.entry-nav-logout svg {
+  width: 16px;
+  height: 16px;
 }
-.entry-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 0 17px;
-  border: 1px solid var(--entry-royal);
-  border-radius: 999px;
-  color: #fff;
-  background: var(--entry-royal);
-  font-size: 0.82rem;
-  font-weight: 750;
-  text-decoration: none;
-}
-.entry-main {
-  width: min(100%, 1320px);
-  min-height: 0;
-  flex: 1 1 auto;
+.entry-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
   align-items: center;
-  gap: clamp(22px, 4vw, 64px);
+  gap: clamp(34px, 5.5vw, 82px);
+  width: min(100% - 48px, 1320px);
   margin: 0 auto;
-  padding-block: clamp(12px, 2.5vh, 28px);
+  padding: clamp(44px, 7vw, 92px) 0 clamp(52px, 7vw, 92px);
 }
 .entry-hero-copy {
   min-width: 0;
+  max-width: 570px;
 }
 .entry-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 clamp(14px, 2.4vh, 25px);
-  padding: 8px 12px;
-  border: 1px solid rgb(1 75 170 / 14%);
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--entry-blue) 16%, var(--entry-line));
   border-radius: 999px;
-  color: var(--entry-royal);
-  background: rgb(255 255 255 / 65%);
-  font-size: 0.68rem;
+  color: var(--entry-blue);
+  background: #fff;
+  font-size: .66rem;
   font-weight: 850;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: .105em;
 }
 .entry-eyebrow svg {
   width: 15px;
   height: 15px;
 }
 .entry-kicker {
-  margin: 0 0 8px;
+  margin: 27px 0 10px;
   color: var(--entry-muted);
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .13em;
 }
 .entry-title {
-  max-width: 11ch;
   margin: 0;
   color: var(--entry-ink);
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 5.4vw, 5.8rem);
+  font-size: clamp(3.1rem, 5.5vw, 5.65rem);
   font-weight: 850;
-  letter-spacing: -0.065em;
-  line-height: 0.96;
+  letter-spacing: -.075em;
+  line-height: .99;
 }
 .entry-title span {
-  color: var(--entry-royal);
+  color: var(--entry-blue);
 }
 .entry-description {
-  max-width: 34rem;
-  margin: clamp(14px, 2.2vh, 23px) 0 0;
+  max-width: 470px;
+  margin: 22px 0 0;
   color: var(--entry-muted);
-  font-size: clamp(0.92rem, 1.2vw, 1.08rem);
-  line-height: 1.6;
+  font-size: clamp(.98rem, 1.35vw, 1.1rem);
+  line-height: 1.75;
 }
 .entry-hero-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
-  margin-top: clamp(18px, 3vh, 30px);
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 29px;
 }
-.entry-cta {
+.entry-primary-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 52px;
-  padding-inline: 23px;
-  border: 1px solid var(--entry-royal);
+  min-width: 218px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid var(--entry-blue);
   border-radius: 999px;
   color: #fff;
-  background: var(--entry-royal);
-  box-shadow: 0 9px 20px rgb(1 75 170 / 18%);
-  font-weight: 750;
+  background: var(--entry-blue);
+  box-shadow: 0 10px 22px rgb(1 75 170 / 18%);
+  font-size: .94rem;
+  font-weight: 800;
+  transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
-.entry-cta svg {
+.entry-primary-action:hover {
+  background: var(--entry-blue-deep);
+  box-shadow: 0 13px 26px rgb(1 75 170 / 23%);
+  transform: translateY(-1px);
+}
+.entry-primary-action svg {
   width: 18px;
   height: 18px;
 }
 .entry-secondary-action {
-  color: var(--entry-royal);
-  font-size: 0.85rem;
-  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--entry-blue);
+  font-size: .86rem;
+  font-weight: 800;
   text-decoration: none;
+}
+.entry-secondary-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .entry-trust-row {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-top: clamp(17px, 2.8vh, 27px);
+  gap: 11px 18px;
+  margin-top: 27px;
   color: var(--entry-muted);
-  font-size: 0.76rem;
-  font-weight: 650;
+  font-size: .75rem;
+  font-weight: 700;
 }
 .entry-trust-row span {
   display: inline-flex;
@@ -192,329 +239,153 @@
   gap: 7px;
 }
 .entry-trust-row svg {
-  width: 15px;
-  height: 15px;
-  color: var(--entry-royal);
+  width: 16px;
+  height: 16px;
+  color: var(--entry-green);
 }
 .entry-return-card {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
-  color: var(--entry-ink);
-  font-size: 0.84rem;
-  font-weight: 750;
+  max-width: 490px;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--entry-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--elevation-rest, 0 2px 4px rgb(20 33 61 / 8%));
 }
-.entry-balance {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  color: var(--entry-deep);
-  background: #e7effb;
-  font-size: 0.78rem;
-  font-weight: 800;
+.entry-player-avatar {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: var(--entry-blue-deep);
+  background: var(--entry-gold);
+  font-size: 1.2rem;
+  font-weight: 900;
 }
-.entry-balance svg {
-  width: 15px;
-  height: 15px;
-}
-.entry-hero-visual {
-  position: relative;
+.entry-player-details {
+  display: grid;
+  flex: 1 1 auto;
   min-width: 0;
-  min-height: 0;
+  gap: 4px;
 }
-.entry-scene-frame {
-  position: relative;
-  width: 100%;
-  height: min(68vh, 620px);
-  min-height: 260px;
+.entry-player-details strong {
   overflow: hidden;
-  border: 7px solid rgb(255 255 255 / 90%);
-  border-radius: 25px;
-  background: #dce7f4;
-  box-shadow: 0 22px 58px rgb(20 33 61 / 15%);
-}
-.entry-world,
-.entry-world-stage {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-}
-.entry-world-stage {
-  position: relative;
-  overflow: hidden;
-  pointer-events: none;
-}
-.entry-world-stage > * {
-  width: 100%;
-  height: 100%;
-}
-.entry-world-status {
-  position: absolute;
-  inset: auto 12px 12px;
-  z-index: 3;
-  margin: 0;
-  padding: 7px 10px;
-  border-radius: 999px;
   color: var(--entry-ink);
-  background: rgb(255 255 255 / 88%);
-  font-size: 0.72rem;
-  font-weight: 750;
-}
-.entry-world figcaption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.entry-scene-tag {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 28px);
-  padding: 8px 11px;
-  border-radius: 999px;
-  color: var(--entry-ink);
-  background: rgb(255 255 255 / 91%);
-  font-size: 0.73rem;
-  font-weight: 750;
-  overflow: hidden;
+  font-size: .88rem;
+  font-weight: 850;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.entry-scene-tag svg {
-  width: 14px;
-  height: 14px;
-  color: var(--entry-royal);
+.entry-player-details > span {
+  overflow: hidden;
+  color: var(--entry-muted);
+  font-size: .74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.entry-scene-caption {
+.entry-player-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--entry-blue-deep);
+  font-size: .76rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.entry-player-wallet svg {
+  width: 16px;
+  height: 16px;
+}
+.entry-scene-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--entry-line) 80%, #fff);
+  border-radius: 26px;
+  background: var(--entry-card);
+  box-shadow: 0 24px 70px -38px rgb(20 33 61 / 28%);
+}
+.entry-scene-topline {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
+  z-index: 4;
+  top: 16px;
+  right: 16px;
+  left: 16px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: 12px;
-  color: #fff;
-  background: rgb(20 33 61 / 76%);
-  backdrop-filter: blur(10px);
-  font-size: 0.76rem;
-  font-weight: 750;
+  justify-content: space-between;
+  gap: 10px;
   pointer-events: none;
 }
-.entry-live-dot {
-  width: 8px;
-  height: 8px;
+.entry-scene-status,
+.entry-scene-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  max-width: 58%;
+  overflow: hidden;
+  padding: 0 11px;
+  border: 1px solid rgb(255 255 255 / 76%);
+  border-radius: 999px;
+  color: var(--entry-ink);
+  background: rgb(255 255 255 / 90%);
+  box-shadow: 0 5px 18px rgb(20 33 61 / 10%);
+  backdrop-filter: blur(12px);
+  font-size: .67rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-scene-status > span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
   border-radius: 50%;
-  background: #8fd4ad;
-  box-shadow: 0 0 0 4px rgb(143 212 173 / 16%);
+  background: var(--entry-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--entry-green) 15%, transparent);
 }
-@media (max-width: 760px) {
-  .entry {
-    padding-inline: 14px;
-  }
-  .entry-top {
-    min-height: 48px;
-    flex-basis: 48px;
-  }
-  .entry-brand {
-    gap: 7px;
-    font-size: 0.78rem;
-  }
-  .entry-brand .osun-life-logo-small {
-    width: 31px;
-    height: 31px;
-  }
-  .entry-auth {
-    gap: 4px;
-  }
-  .entry-link {
-    min-height: 38px;
-    padding-inline: 7px;
-    font-size: 0.8rem;
-  }
-  .entry-pill {
-    min-height: 39px;
-    padding-inline: 13px;
-    font-size: 0.76rem;
-  }
-  .entry-main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-content: stretch;
-    gap: clamp(12px, 2vh, 20px);
-    padding-block: 12px 4px;
-  }
-  .entry-hero-copy {
-    align-self: center;
-  }
-  .entry-eyebrow {
-    margin-bottom: 11px;
-    padding: 7px 10px;
-    font-size: 0.62rem;
-  }
-  .entry-kicker {
-    margin-bottom: 5px;
-    font-size: 0.82rem;
-  }
-  .entry-title {
-    max-width: 12ch;
-    font-size: clamp(2.45rem, 10.5vw, 4.1rem);
-    line-height: 0.94;
-  }
-  .entry-description {
-    max-width: 35rem;
-    margin-top: 10px;
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-  .entry-hero-actions {
-    gap: 11px;
-    margin-top: 14px;
-  }
-  .entry-cta {
-    width: 100%;
-    min-height: 48px;
-  }
-  .entry-hero-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .entry-secondary-action {
-    font-size: 0.8rem;
-  }
-  .entry-trust-row {
-    gap: 12px;
-    margin-top: 12px;
-    font-size: 0.7rem;
-  }
-  .entry-return-card {
-    margin-top: 10px;
-    font-size: 0.76rem;
-  }
-  .entry-scene-frame {
-    height: 100%;
-    min-height: 0;
-    max-height: 100%;
-    border-width: 5px;
-    border-radius: 19px;
-  }
+.entry-scene-location svg {
+  width: 14px;
+  height: 14px;
+  color: var(--entry-blue);
 }
-@media (max-width: 380px) {
-  .entry {
-    padding-inline: 11px;
-  }
-  .entry-title {
-    font-size: clamp(2.2rem, 10.2vw, 2.75rem);
-  }
-  .entry-description {
-    font-size: 0.81rem;
-  }
-  .entry-trust-row {
-    font-size: 0.66rem;
-  }
-  .entry-pill {
-    padding-inline: 10px;
-  }
-}
-@media (max-height: 700px) {
-  .entry-main {
-    gap: 10px;
-    padding-block: 7px 2px;
-  }
-  .entry-eyebrow {
-    margin-bottom: 7px;
-  }
-  .entry-title {
-    font-size: clamp(2.2rem, 8.8vw, 3.3rem);
-  }
-  .entry-description {
-    margin-top: 8px;
-    font-size: 0.8rem;
-  }
-  .entry-hero-actions {
-    margin-top: 10px;
-  }
-  .entry-trust-row {
-    margin-top: 9px;
-  }
-}
-@media (min-width: 761px) and (max-height: 650px) {
-  .entry-title {
-    font-size: clamp(2.3rem, 5vw, 4rem);
-  }
-  .entry-scene-frame {
-    height: 62vh;
-    min-height: 230px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .entry *,
-  .entry *::before,
-  .entry *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
-/* The landing-page scene is a visual preview, not the interactive map screen. */
-.entry-world-stage .map-hud,
-.entry-world-stage .map-topbar,
-.entry-world-stage .map-controls,
-.entry-world-stage .map-ticker,
-.entry-world-stage .map-player-dock,
-.entry-world-stage .town-map-zoom-controls,
-.entry-world-stage .map-offline-banner,
-.entry-world-stage .map-housing-message {
-  display: none !important;
-}
-
-/* Keep the landing preview sized as a real scene, including on mobile browsers. */
-.entry-hero-visual {
-  align-self: stretch;
-  height: 100%;
-}
-
-.entry-scene-frame {
+.entry-scene-viewport {
+  position: relative;
+  height: clamp(380px, 48vw, 590px);
   min-height: 320px;
+  overflow: hidden;
+  background: #dce7f4;
 }
-
 .entry-world,
 .entry-world-stage {
-  display: block;
   position: relative;
+  display: block;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
+  margin: 0;
 }
-
-.entry-world-stage > div:first-child {
-  width: 100%;
-  height: 100%;
+.entry-world-stage {
+  overflow: hidden;
+  pointer-events: none;
 }
-
+.entry-world-stage > div:first-child,
 .entry-world-stage canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
 }
-
-/* The shared map's camera toolbar is useful in-game, but not in this preview. */
 .entry-world-stage .town-camera-tools,
 .entry-world-stage .map-hud,
 .entry-world-stage .map-topbar,
@@ -526,7 +397,6 @@
 .entry-world-stage .map-housing-message {
   display: none !important;
 }
-
 .entry-world-loading,
 .entry-world-unavailable {
   position: absolute;
@@ -537,12 +407,13 @@
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
+  padding: 24px;
   color: var(--entry-ink);
   background:
-    radial-gradient(ellipse at 78% 18%, rgb(255 255 255 / 72%), transparent 34%),
-    linear-gradient(180deg, #c9dff0 0%, #e6edf0 58%, #b8cdb5 58%, #91b18c 100%);
+    radial-gradient(ellipse at 78% 18%, rgb(255 255 255 / 75%), transparent 34%),
+    linear-gradient(180deg, #d9e6f0 0%, #e9edf0 58%, #d5dfca 58%, #b5c7a7 100%);
+  text-align: center;
 }
-
 .entry-world-loading-sun {
   position: absolute;
   top: 13%;
@@ -550,10 +421,9 @@
   width: clamp(36px, 7vw, 68px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #f4dca1;
-  box-shadow: 0 0 44px rgb(244 220 161 / 55%);
+  background: var(--entry-gold);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--entry-gold) 55%, transparent);
 }
-
 .entry-world-loading-hill {
   position: absolute;
   right: -8%;
@@ -562,260 +432,414 @@
   height: 35%;
   border-radius: 50% 50% 0 0 / 24% 24% 0 0;
 }
-
 .entry-world-loading-hill-back {
   bottom: 19%;
-  background: #789a83;
-  transform: rotate(-5deg);
+  background: #aebfa7;
 }
-
 .entry-world-loading-hill-front {
-  background: #547c67;
-  transform: rotate(4deg) scale(1.08);
+  background: #829b83;
 }
-
 .entry-world-loading-label {
   position: absolute;
   z-index: 1;
   bottom: 14px;
   left: 14px;
   padding: 8px 12px;
-  border: 1px solid rgb(255 255 255 / 45%);
   border-radius: 999px;
   color: var(--entry-ink);
-  background: rgb(255 255 255 / 82%);
-  font-size: 0.75rem;
+  background: #fff;
+  font-size: .75rem;
   font-weight: 750;
-  backdrop-filter: blur(8px);
 }
-
-.entry-world-unavailable {
-  padding: 24px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 20%, rgb(255 255 255 / 75%), transparent 45%),
-    linear-gradient(180deg, #c9dff0 0%, #e6edf0 58%, #b8cdb5 58%, #91b18c 100%);
-}
-
-.entry-world-unavailable > * {
-  position: relative;
-  z-index: 1;
-  max-width: 28rem;
-}
-
 .entry-world-unavailable-mark {
   display: grid;
   width: 58px;
   height: 58px;
   place-items: center;
-  border: 3px solid rgb(255 255 255 / 85%);
+  border: 2px solid #fff;
   border-radius: 18px;
   color: #fff;
-  background: var(--entry-royal);
-  font-size: 0.78rem;
+  background: var(--entry-blue);
+  font-size: .78rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: .08em;
 }
-
 .entry-world-unavailable strong {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 3vw, 2rem);
 }
-
 .entry-world-unavailable > span:last-child {
-  color: #34435a;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  max-width: 28rem;
+  color: var(--entry-muted);
+  font-size: .86rem;
+  line-height: 1.55;
 }
-
-@media (max-width: 760px) {
-  .entry-main {
-    grid-template-rows: auto minmax(220px, 1fr);
-  }
-
-  .entry-hero-visual {
-    min-height: 220px;
-  }
-
-  .entry-scene-frame {
-    width: 100%;
-    height: 100%;
-    min-height: 220px;
-  }
+.entry-scene-caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 13px 18px;
+  background: #fff;
 }
-
-@media (max-width: 380px) {
-  .entry-main {
-    grid-template-rows: auto minmax(190px, 1fr);
-  }
-
-  .entry-hero-visual,
-  .entry-scene-frame {
-    min-height: 190px;
-  }
+.entry-scene-caption-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--entry-blue);
+  background: #e3e9f6;
 }
-
-@media (max-height: 760px) and (max-width: 760px) {
-  .entry-main {
-    gap: 8px;
-    padding-block: 6px 2px;
+.entry-scene-caption-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.entry-scene-caption > span:last-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.entry-scene-caption strong {
+  color: var(--entry-ink);
+  font-size: .86rem;
+  font-weight: 850;
+}
+.entry-scene-caption small {
+  color: var(--entry-muted);
+  font-size: .73rem;
+  line-height: 1.4;
+}
+.entry-features {
+  width: min(100% - 48px, 1320px);
+  margin: 0 auto;
+  padding: 8px 0 clamp(54px, 7vw, 90px);
+}
+.entry-section-heading {
+  max-width: 650px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+.entry-section-kicker {
+  color: var(--entry-blue);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.entry-section-heading h2 {
+  margin: 10px 0 0;
+  color: var(--entry-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 850;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+.entry-section-heading p {
+  margin: 11px 0 0;
+  color: var(--entry-muted);
+  font-size: .94rem;
+  line-height: 1.6;
+}
+.entry-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.entry-feature-card {
+  min-width: 0;
+  padding: 22px 20px;
+  border: 1px solid var(--entry-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--elevation-rest, 0 2px 4px rgb(20 33 61 / 8%));
+}
+.entry-feature-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--entry-blue);
+  background: #e3e9f6;
+}
+.entry-feature-icon svg {
+  width: 21px;
+  height: 21px;
+}
+.entry-feature-card h3 {
+  margin: 17px 0 0;
+  color: var(--entry-ink);
+  font-size: .95rem;
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+.entry-feature-card p {
+  margin: 8px 0 0;
+  color: var(--entry-muted);
+  font-size: .82rem;
+  line-height: 1.65;
+}
+.entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 76px;
+  padding: 12px max(24px, calc((100% - 1320px) / 2));
+  border-top: 1px solid var(--entry-line);
+  color: var(--entry-muted);
+  font-size: .76rem;
+}
+.entry-footer-brand,
+.entry-footer-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--entry-ink);
+  font-weight: 850;
+  text-decoration: none;
+}
+.entry-footer-brand .osun-life-logo-small {
+  width: 28px;
+  height: 28px;
+}
+.entry-footer-account {
+  color: var(--entry-blue);
+}
+.entry-footer-account svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 1050px) {
+  .entry-hero {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: 28px;
   }
-
-  .entry-eyebrow {
-    margin-bottom: 6px;
-  }
-
   .entry-title {
-    font-size: clamp(2rem, 8.8vw, 3rem);
+    font-size: clamp(2.8rem, 5.2vw, 4.7rem);
   }
-
+  .entry-feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .entry-header {
+    width: calc(100% - 32px);
+    min-height: 72px;
+    gap: 12px;
+  }
+  .entry-brand-lockup {
+    gap: 0;
+  }
+  .entry-brand {
+    gap: 8px;
+    font-size: .82rem;
+  }
+  .entry-brand .osun-life-logo-small {
+    width: 36px;
+    height: 36px;
+  }
+  .entry-brand-caption,
+  .entry-nav > a[href="#the-world"],
+  .entry-nav > a[href="#how-to-play"] {
+    display: none;
+  }
+  .entry-nav {
+    gap: 13px;
+  }
+  .entry-nav .entry-nav-login {
+    min-height: 42px;
+    font-size: .8rem;
+  }
+  .entry-nav .entry-nav-create {
+    min-height: 42px;
+    padding-inline: 15px;
+    font-size: .76rem;
+  }
+  .entry-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    width: calc(100% - 32px);
+    padding: 42px 0 48px;
+  }
+  .entry-hero-copy {
+    max-width: 620px;
+  }
+  .entry-kicker {
+    margin-top: 20px;
+    font-size: .7rem;
+  }
+  .entry-title {
+    font-size: clamp(2.85rem, 10.7vw, 4.5rem);
+  }
   .entry-description {
-    margin-top: 7px;
-    font-size: 0.78rem;
+    max-width: 540px;
+    margin-top: 15px;
+    font-size: .94rem;
+    line-height: 1.65;
   }
-
   .entry-hero-actions {
-    margin-top: 9px;
+    gap: 12px;
+    margin-top: 20px;
   }
-
+  .entry-primary-action {
+    width: 100%;
+    min-height: 54px;
+  }
+  .entry-secondary-action {
+    min-height: 42px;
+  }
   .entry-trust-row {
-    margin-top: 8px;
+    gap: 10px 15px;
+    margin-top: 18px;
+    font-size: .7rem;
+  }
+  .entry-return-card {
+    margin-top: 18px;
+    padding: 10px;
+  }
+  .entry-player-avatar {
+    flex-basis: 43px;
+    width: 43px;
+    height: 43px;
+  }
+  .entry-player-details strong {
+    font-size: .8rem;
+  }
+  .entry-player-details > span {
+    font-size: .68rem;
+  }
+  .entry-player-wallet {
+    font-size: .7rem;
+  }
+  .entry-scene-card {
+    border-radius: 20px;
+  }
+  .entry-scene-viewport {
+    height: clamp(270px, 76vw, 420px);
+    min-height: 250px;
+  }
+  .entry-scene-topline {
+    top: 11px;
+    right: 11px;
+    left: 11px;
+  }
+  .entry-scene-status,
+  .entry-scene-location {
+    min-height: 31px;
+    padding-inline: 9px;
+    font-size: .6rem;
+  }
+  .entry-scene-caption {
+    min-height: 70px;
+    padding: 11px 13px;
+  }
+  .entry-features {
+    width: calc(100% - 32px);
+    padding-bottom: 52px;
+  }
+  .entry-section-heading {
+    margin-bottom: 22px;
+    text-align: left;
+  }
+  .entry-section-heading h2 {
+    font-size: clamp(1.7rem, 7vw, 2.25rem);
+  }
+  .entry-section-heading p {
+    font-size: .86rem;
+  }
+  .entry-feature-grid {
+    gap: 10px;
+  }
+  .entry-feature-card {
+    padding: 17px 15px;
+    border-radius: 15px;
+  }
+  .entry-feature-card h3 {
+    margin-top: 13px;
+    font-size: .86rem;
+  }
+  .entry-feature-card p {
+    font-size: .75rem;
+  }
+  .entry-footer {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: 68px;
+    padding: 12px 16px;
+    font-size: .68rem;
   }
 }
-
-
-/* OSUN LIFE landing page — premium game-world layout */
-.entry{min-height:100svh;padding:clamp(18px,3vw,34px) clamp(18px,4vw,64px) 42px;background:radial-gradient(ellipse at 85% 8%,#e7edff 0,transparent 32%),#f5f3ec;color:#17223b}
-.entry-top{max-width:1320px;min-height:74px;margin:0 auto 28px}
-.entry-brand{gap:12px;color:#17223b;font-weight:950;letter-spacing:.1em}
-.entry-auth{gap:18px}
-.entry-pill{min-height:46px;padding:0 22px;border-radius:999px;background:#174fa8;box-shadow:0 10px 25px -16px #174fa8}
-.entry-main{max-width:1320px;min-height:min(760px,calc(100svh - 145px));margin:0 auto;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(30px,5vw,76px);align-items:center}
-.entry-hero-copy{max-width:570px;padding-block:20px}
-.entry-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #d9e0ee;border-radius:999px;background:#fff;color:#2854a2;font-size:.72rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
-.entry-kicker{margin-top:28px;color:#64718a;font-size:.9rem;font-weight:750}
-.entry-title{max-width:650px;margin-top:12px;color:#17223b;font-size:clamp(3.1rem,6.2vw,6rem);line-height:.96;letter-spacing:-.075em}
-.entry-title span{color:#1754ae}
-.entry-description{max-width:480px;margin-top:22px;color:#5d687c;font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.75}
-.entry-hero-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:30px}
-.entry-cta{min-height:58px;padding-inline:28px;border-radius:999px;background:#174fa8;box-shadow:0 18px 35px -22px #174fa8}
-.entry-secondary-action{color:#174fa8;font-weight:800}
-.entry-trust-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;color:#637087;font-size:.8rem;font-weight:700}
-.entry-trust-row span{display:flex;align-items:center;gap:7px}
-.entry-trust-row svg{color:#1b65b7}
-.entry-hero-visual{min-width:0;min-height:520px}
-.entry-scene-frame{position:relative;width:100%;height:clamp(430px,58vw,680px);overflow:hidden;border:1px solid #d8dfeb;border-radius:30px;background:#dce6df;box-shadow:0 35px 90px -48px #15294e80}
-.entry-scene-frame:before{content:"";position:absolute;z-index:4;inset:0;border:8px solid #ffffff50;border-radius:inherit;pointer-events:none}
-.entry-scene-caption,.entry-scene-tag{z-index:5;border:1px solid #ffffff80;border-radius:999px;background:#fffdf2e8;color:#17223b;box-shadow:0 8px 25px #17223b20;backdrop-filter:blur(12px)}
-.entry-scene-caption{left:20px;bottom:20px;padding:11px 16px;font-size:.78rem;font-weight:800}
-.entry-scene-tag{top:20px;left:20px;padding:10px 14px}
-.entry-return-card{margin-top:22px;border:1px solid #dce2ec;border-radius:18px;background:#fff;padding:16px;color:#24324e}
-@media(max-width:900px){.entry{padding:14px 18px 28px}.entry-top{margin-bottom:10px}.entry-main{min-height:0;grid-template-columns:minmax(0,1fr);gap:22px}.entry-hero-copy{max-width:700px;padding-block:12px}.entry-title{font-size:clamp(2.8rem,10vw,5rem)}.entry-hero-visual{min-height:320px}.entry-scene-frame{height:clamp(320px,72vw,500px);border-radius:24px}}
-@media(max-width:520px){.entry-auth{gap:10px}.entry-pill{min-height:42px;padding-inline:15px}.entry-title{font-size:clamp(2.55rem,11.5vw,3.7rem)}.entry-description{margin-top:14px;font-size:.94rem}.entry-hero-actions{gap:14px;margin-top:20px}.entry-cta{width:100%;min-height:54px}.entry-trust-row{gap:12px;margin-top:18px;font-size:.72rem}.entry-scene-frame{height:340px}.entry-eyebrow{font-size:.62rem}}
-@media(prefers-reduced-motion:reduce){.entry *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-
-/* Immersive OSUN LIFE entry: inspired by the full-screen game-world presentation. */
-.entry{
-  position:relative;
-  display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;
-  gap:0;
-  min-height:100svh;
-  height:100svh;
-  overflow:hidden;
-  padding:clamp(14px,2.5vh,28px) clamp(14px,3vw,42px) max(12px,env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,#c9e6f5 0%,#dcecf0 46%,#e8eddb 100%);
+@media (max-width: 390px) {
+  .entry-header,
+  .entry-hero,
+  .entry-features {
+    width: calc(100% - 26px);
+  }
+  .entry-brand {
+    font-size: .76rem;
+    letter-spacing: .09em;
+  }
+  .entry-nav {
+    gap: 9px;
+  }
+  .entry-nav .entry-nav-create {
+    padding-inline: 12px;
+    font-size: .71rem;
+  }
+  .entry-eyebrow {
+    font-size: .59rem;
+    letter-spacing: .08em;
+  }
+  .entry-title {
+    font-size: clamp(2.55rem, 11.4vw, 3.25rem);
+  }
+  .entry-description {
+    font-size: .88rem;
+  }
+  .entry-trust-row {
+    font-size: .65rem;
+  }
+  .entry-player-wallet {
+    max-width: 85px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-feature-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+  }
+  .entry-feature-icon {
+    grid-row: span 2;
+  }
+  .entry-feature-card h3 {
+    margin: 0;
+  }
+  .entry-feature-card p {
+    margin-top: 4px;
+  }
+  .entry-footer {
+    gap: 8px;
+  }
+  .entry-footer > span {
+    order: 3;
+    width: 100%;
+  }
 }
-.entry-brand-stage{
-  position:relative;
-  z-index:5;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  width:100%;
-  min-height:100px;
-  text-align:center;
-  pointer-events:none;
-}
-.entry-brand-stage .entry-brand{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  pointer-events:auto;
-  text-decoration:none;
-}
-.entry-brand-stage .entry-brand .osun-life-logo,
-.entry-brand-stage .entry-brand img{width:clamp(42px,5vw,58px);height:auto}
-.entry-brand-name{font-size:clamp(1.3rem,3vw,2rem);font-weight:950;letter-spacing:.14em;color:#14213d}
-.entry-tagline{margin:0;color:#52647a;font-size:clamp(.88rem,1.7vw,1.12rem);font-weight:550;letter-spacing:.01em}
-.entry-world-hero{position:relative;isolation:isolate;min-height:0;width:min(100%,1500px);height:100%;margin:0 auto;overflow:hidden;border-radius:clamp(0px,1.4vw,22px)}
-.entry-world-backdrop,.entry-world-backdrop .entry-world,.entry-world-backdrop .entry-world-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0}
-.entry-world-backdrop .entry-world-stage{pointer-events:none}
-.entry-world-backdrop .entry-world-stage canvas{display:block;width:100%!important;height:100%!important}
-.entry-world-backdrop .entry-world-loading,.entry-world-backdrop .entry-world-unavailable{min-height:100%}
-.entry-world-vignette{position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,29,48,.02) 35%,rgba(13,29,48,.1) 58%,rgba(13,29,48,.48) 100%)}
-.entry-world-location{position:absolute;z-index:4;top:clamp(12px,2vw,24px);left:clamp(12px,2vw,24px);display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #ffffff8a;border-radius:999px;background:#ffffffdf;color:#1c2c45;font-size:.78rem;font-weight:800;box-shadow:0 8px 26px #13233b20;backdrop-filter:blur(14px)}
-.entry-world-location svg{width:16px;height:16px;color:#1754ae}
-.entry-player-panel{position:absolute;z-index:5;left:50%;bottom:clamp(16px,4vh,48px);transform:translateX(-50%);width:min(620px,calc(100% - 28px));padding:clamp(16px,2.6vw,28px);border:1px solid #ffffffd9;border-radius:clamp(22px,3vw,34px);background:rgba(255,255,255,.94);box-shadow:0 24px 70px rgba(17,33,57,.25);backdrop-filter:blur(24px)}
-.entry-player-identity{display:flex;align-items:center;gap:14px;min-height:74px;padding:10px 14px;border-radius:20px;background:#f1f3f8}
-.entry-player-avatar{display:grid;flex:0 0 54px;width:54px;height:54px;place-items:center;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#f1d38a,#d9e6f5);color:#173b72;font-size:1.35rem;font-weight:900;box-shadow:0 3px 12px #13233b20}
-.entry-player-details{display:grid;min-width:0;gap:4px}
-.entry-player-details strong{overflow:hidden;color:#17223b;font-size:1.02rem;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
-.entry-player-details>span{overflow:hidden;color:#69758a;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
-.entry-player-wallet{display:flex;align-items:center;gap:6px;margin-left:auto;color:#174d91;font-size:.8rem;font-weight:850;white-space:nowrap}
-.entry-player-wallet svg{width:17px;height:17px}
-.entry-continue-button{display:flex;width:100%;min-height:62px;margin-top:17px;gap:12px;border:0;border-radius:18px;background:#16834f;color:white;font-size:1.05rem;font-weight:850;box-shadow:0 7px 0 #0d6039,0 15px 28px #0d603933}
-.entry-continue-button:hover{background:#117346}
-.entry-panel-footnote{margin:17px 0 0;color:#718094;font-size:.76rem;text-align:center}
-.entry-panel-welcome{text-align:center}
-.entry-panel-kicker{color:#16804e;font-size:.67rem;font-weight:900;letter-spacing:.16em}
-.entry-panel-welcome h1{max-width:470px;margin:9px auto 0;color:#17223b;font-size:clamp(1.45rem,4vw,2rem);font-weight:900;letter-spacing:-.045em;line-height:1.08}
-.entry-panel-welcome p{max-width:460px;margin:9px auto 0;color:#657187;font-size:.88rem;line-height:1.55}
-.entry-panel-login{display:block;margin-top:18px;color:#174fa8;font-size:.85rem;font-weight:800;text-align:center;text-decoration:none}
-.entry-footer{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:18px;min-height:48px;width:100%;color:#56647a;font-size:.75rem;font-weight:750}
-.entry-footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(9px,2vw,22px)}
-.entry-footer-links>span,.entry-footer-link{display:inline-flex;align-items:center;gap:6px}
-.entry-footer-links svg,.entry-footer-link svg{width:15px;height:15px;color:#16804e}
-.entry-footer-link{color:#56647a;text-decoration:none}
-.entry-footer-divider{width:1px;height:14px;background:#8290a055}
-.entry-signout-link{position:absolute;right:0;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#52647a;font:inherit;font-size:.74rem;cursor:pointer}
-.entry-signout-link svg{width:14px;height:14px}
-@media(min-width:1000px){
- .entry{padding-inline:clamp(28px,5vw,80px)}
- .entry-brand-stage{min-height:118px}
- .entry-world-hero{border-radius:24px}
- .entry-player-panel{bottom:34px}
-}
-@media(max-width:760px){
- .entry{padding: max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr) auto}
- .entry-brand-stage{min-height:112px;padding:8px 12px}
- .entry-brand-stage .entry-brand .osun-life-logo,.entry-brand-stage .entry-brand img{width:38px}
- .entry-brand-name{font-size:1.35rem}
- .entry-tagline{font-size:.88rem}
- .entry-world-hero{width:100%;border-radius:0}
- .entry-player-panel{bottom:clamp(16px,4vh,36px);width:calc(100% - 30px);padding:14px;border-radius:26px}
- .entry-player-identity{min-height:68px;gap:11px;padding:9px 11px;border-radius:18px}
- .entry-player-avatar{flex-basis:48px;width:48px;height:48px}
- .entry-player-details strong{font-size:.94rem}
- .entry-player-details>span{font-size:.7rem}
- .entry-player-wallet{font-size:.72rem}
- .entry-continue-button{min-height:58px;margin-top:14px;border-radius:999px;font-size:1rem}
- .entry-panel-footnote{margin-top:14px;font-size:.7rem}
- .entry-panel-welcome h1{font-size:1.45rem}
- .entry-panel-welcome p{font-size:.8rem}
- .entry-footer{min-height:46px;padding:0 10px;font-size:.66rem}
- .entry-footer-links{gap:8px 11px}
- .entry-footer-divider{height:11px}
- .entry-signout-link{right:10px;bottom:100%;padding:5px 0}
-}
-@media(max-width:380px){
- .entry-brand-stage{min-height:96px}
- .entry-player-panel{padding:11px}
- .entry-player-wallet{max-width:86px;overflow:hidden;text-overflow:ellipsis}
- .entry-footer{font-size:.61rem}
- .entry-footer-links{gap:7px}
+@media (prefers-reduced-motion: reduce) {
+  .entry *,
+  .entry *::before,
+  .entry *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
