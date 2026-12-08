@@ -1063,6 +1063,21 @@ export function PlayableNeighborhood() {
       connectionState === "wrong-area" ||
       (connectionState === "connected" && scene !== null);
     if (settled) {
+      if (connectionState === "connected" && area.residentialCompound &&
+          district?.personalHome && playerRef.current &&
+          characterQuery.data?.inside_home_property_id === null && homeObject &&
+          !anyModalOpen) {
+        // The room restores the authoritative checkpoint. Walk to the actual doorstep
+        // without inventing a new spawn or overwriting the saved world position.
+        const position = toScene(playerRef.current, district.origin);
+        if (Math.hypot(position.x - homeObject.x, position.y - homeObject.y) > GROUND_ARRIVE_DISTANCE) {
+          setPendingTargetId(null);
+          setHomeBound(false);
+          if (startPathfindingTo({ x: homeObject.x, y: homeObject.y })) {
+            toast.message("Walking to your compound doorstep");
+          }
+        }
+      }
       endTransition();
       leavingStepsRef.current = { data: false, scene: false };
     }
@@ -1073,6 +1088,12 @@ export function PlayableNeighborhood() {
     npcQuery.isFetched,
     placesQuery.isFetched,
     scene,
+    area.residentialCompound,
+    district,
+    characterQuery.data?.inside_home_property_id,
+    homeObject,
+    anyModalOpen,
+    startPathfindingTo,
   ]);
 
   // If the player leaves this page mid-transition, never leave the veil behind.
