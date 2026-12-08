@@ -37,3 +37,6 @@ export function neighborhoodObstacleFootprint(object: {
     height: object.height,
   };
 }
+
+/** Existing neighbourhood presentation scale, shared for physical model placement. */
+export const NEIGHBORHOOD_METRES_PER_SCENE_UNIT = (1.7 / 68) * 1.5;
