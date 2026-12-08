@@ -399,12 +399,34 @@ export function PlayableNeighborhood() {
   const currentLocation = locationsQuery.data?.find(
     (location) => location.id === characterQuery.data?.current_location_id,
   );
-  const district = useMemo(() => playableDistrictForLocation(currentLocation), [currentLocation]);
-  const area = district?.area ?? neighborhoodAreaForSlug("city-centre");
   const homeQuery = useQuery({
     ...canonicalHomeOptions(characterQuery.data?.id),
-    enabled: !!characterQuery.data?.id && currentLocation?.slug === "city-centre",
+    enabled: !!characterQuery.data?.id,
   });
+  const homePropertyId = isRecord(homeQuery.data) && typeof homeQuery.data["propertyId"] === "string"
+    ? homeQuery.data["propertyId"]
+    : null;
+  // The canonical home response identifies the listing, not its location.
+  // Resolve that exact listing using the existing read-only property contract.
+  const homeLocationQuery = useQuery({
+    queryKey: ["canonicalHomeLocation", homePropertyId],
+    enabled: !!homePropertyId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("game_properties")
+        .select("location_id")
+        .eq("id", homePropertyId!)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.location_id ?? null;
+    },
+  });
+  const homeLocationId = homeLocationQuery.data ?? null;
+  const district = useMemo(
+    () => playableDistrictForLocation(currentLocation, homeLocationId),
+    [currentLocation, homeLocationId],
+  );
+  const area = district?.area ?? neighborhoodAreaForSlug("city-centre");
   const homeTypeId = district?.personalHome ? homeTypeFromRecord(homeQuery.data) : null;
   const compoundVehicles = useQuery({
     queryKey: [OWNED_VEHICLES_QUERY_KEY, characterQuery.data?.id],
@@ -784,7 +806,7 @@ export function PlayableNeighborhood() {
     onMutate: () => beginTransition("entering", "Heading to your door", 3),
     mutationFn: async () => {
       if (!district?.personalHome || !homeTypeId)
-        throw new Error("Your home entrance is available in Olaiya.");
+        throw new Error("Your home entrance is not available at this location.");
       const { data, error } = await supabase.rpc("enter_player_home");
       if (error) throw new Error(error.message);
       if (!isRecord(data) || typeof data["locationId"] !== "string")
@@ -1456,7 +1478,7 @@ export function PlayableNeighborhood() {
     connection: connectionState,
     connectionError,
     hasDistrict: district !== null,
-    homeLoading: !!district?.personalHome && homeQuery.isLoading,
+    homeLoading: homeQuery.isLoading || (!!homePropertyId && homeLocationQuery.isLoading),
     sceneReady,
   });
   if (characterQuery.isLoading || locationsQuery.isLoading)
@@ -1733,7 +1755,7 @@ export function PlayableNeighborhood() {
                   {enterHome.error.message}
                 </p>
               )}
-              {district.personalHome && homeQuery.isError && (
+              {(homeQuery.isError || homeLocationQuery.isError) && (
                 <p className="neighborhood-error" role="alert">
                   Your home information could not be loaded. Movement is available, but home entry
                   is temporarily disabled.
