@@ -28,6 +28,7 @@ export interface DistrictRect {
 
 export interface DistrictRoad {
   id: string;
+  name?: string;
   axis: "horizontal" | "vertical";
   /** Centre line: z for horizontal roads, x for vertical roads. */
   offsetM: number;
@@ -135,6 +136,7 @@ export function fillLots(
   stride = 34,
   lotW = 22,
   lotD = 16,
+  commercialRadius = 90,
 ): DistrictLot[] {
   const lots: DistrictLot[] = [];
   const blockers = blockersFor(sizeM, roads, places, doors);
@@ -148,7 +150,7 @@ export function fillLots(
       if (blockers.some((b) => overlaps(lot, b.rect, b.pad))) continue;
       if (lots.some((other) => overlaps(lot, other, 4))) continue;
       // Corner blocks sit within 90 m of the junction and off the road axes.
-      const nearJunction = Math.abs(x) <= 90 && Math.abs(z) <= 90;
+      const nearJunction = Math.abs(x) <= commercialRadius && Math.abs(z) <= commercialRadius;
       lots.push({
         ...lot,
         archetype:
@@ -239,6 +241,7 @@ export function fillYards(
   places: readonly DistrictPlace[],
   doors: readonly DistrictDoor[],
   lots: readonly DistrictLot[],
+  stride = 34,
 ): DistrictYard[] {
   const yards: DistrictYard[] = [];
   const blockers: Blocker[] = [
@@ -252,7 +255,6 @@ export function fillYards(
     roads.every((road) => !overlaps(rect, roadRect(road, sizeM), tight ? 0.5 : 3)) &&
     yards.every((other) => !overlaps(rect, other, 3));
   const span = sizeM / 2 - 12;
-  const stride = 34;
   for (let z = -span; z <= span; z += stride) {
     for (let x = -span; x <= span; x += stride) {
       if (!yardSlot(x, z, span, stride)) continue;
