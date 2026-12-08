@@ -46,6 +46,7 @@ import "./commute-banner.css";
 import { joinNeighborhood, type NeighborhoodRoom } from "@/lib/multiplayer-service";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { supabase } from "@/integrations/supabase/client";
+import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-service";
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
 import { useGameTime } from "@/components/game/GameTimeProvider";
 import type { NetworkPlayerSnapshot } from "@/game/multiplayer-state";
@@ -405,6 +406,11 @@ export function PlayableNeighborhood() {
     enabled: !!characterQuery.data?.id && currentLocation?.slug === "city-centre",
   });
   const homeTypeId = district?.personalHome ? homeTypeFromRecord(homeQuery.data) : null;
+  const compoundVehicles = useQuery({
+    queryKey: [OWNED_VEHICLES_QUERY_KEY, characterQuery.data?.id],
+    enabled: !!characterQuery.data?.id && !!homeTypeId && !!area.residentialCompound,
+    queryFn: () => ownedVehicleModelIds(characterQuery.data!.id),
+  });
   const npcQuery = useQuery({ ...q.npcs(), enabled: !!currentLocation?.id });
   const npcRelationships = useQuery({ ...q.npcRelationships(), enabled: !!currentLocation?.id });
   const placesQuery = useQuery({ ...q.places(), enabled: !!currentLocation?.id });
@@ -1539,6 +1545,7 @@ export function PlayableNeighborhood() {
                     npcs={activeNpcs}
                     selfSessionId={sessionId ?? ""}
                     homeTypeId={homeTypeId}
+                    compoundOwnedModelId={homeTypeId ? compoundVehicles.data?.[0] ?? null : null}
                     zoom={zoom}
                     onZoomChange={setZoom}
                     groundTarget={groundTarget}
