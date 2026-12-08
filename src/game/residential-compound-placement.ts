@@ -65,3 +65,45 @@ export function compoundSceneObstacles(placement: CompoundPlacement): Neighborho
     height: obstacle.depth * placement.metresToScene,
   }));
 }
+
+/** Find a clear plot beside a horizontal street, with its gate facing that street.
+ * Candidates are ranked by proximity to the existing home interaction point.
+ * The road gap and sampling interval are supplied by the layout owner.
+ */
+export function findCompoundPlot(
+  area: NeighborhoodArea,
+  bounds: GroundRect,
+  anchor: WorldPoint,
+  metresToScene: number,
+  roadGap: number,
+  sampleStep: number,
+): CompoundPlacement | null {
+  if (![anchor.x, anchor.y, metresToScene, roadGap, sampleStep, bounds.left, bounds.top,
+    bounds.width, bounds.height].every(Number.isFinite) ||
+    metresToScene <= 0 || roadGap < 0 || sampleStep <= 0 ||
+    bounds.width <= 0 || bounds.height <= 0 || bounds.width / sampleStep > 10000) return null;
+  const halfW = RESIDENTIAL_BOUNDS.width * metresToScene / 2;
+  const halfD = RESIDENTIAL_BOUNDS.depth * metresToScene / 2;
+  let best: CompoundPlacement | null = null;
+  let bestDistance = Infinity;
+  for (const road of area.roads ?? []) {
+    if (road.axis !== "horizontal") continue;
+    const start = Math.max(bounds.left + halfW, road.start ?? bounds.left);
+    const end = Math.min(bounds.left + bounds.width - halfW, road.end ?? bounds.left + bounds.width);
+    for (let x = start; x <= end; x += sampleStep) {
+      for (const halfTurn of [false, true]) {
+        const direction = halfTurn ? 1 : -1;
+        const candidate: CompoundPlacement = {
+          center: { x, y: road.offset + direction * (road.width / 2 + roadGap + halfD) },
+          metresToScene,
+          halfTurn,
+        };
+        const distance = Math.hypot(x - anchor.x, candidate.center.y - anchor.y);
+        if (distance >= bestDistance || !isCompoundPlotClear(area, bounds, candidate)) continue;
+        best = candidate;
+        bestDistance = distance;
+      }
+    }
+  }
+  return best;
+}
