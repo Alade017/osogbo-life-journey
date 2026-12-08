@@ -3,7 +3,7 @@ import type { WalkPoint } from "./grid-walk-path";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
 
 /** Shoppers wandering each floor while the mall is open. */
-export const MALL_CROWD_COUNT: Readonly<Record<MallLevel, number>> = { 0: 10 };
+export const MALL_CROWD_COUNT: Readonly<Record<MallLevel, number>> = { 0: 6, 1: 6 };
 
 /** Small deterministic generator so each shopper's wandering is repeatable. */
 export function seededRandom(seed: number): () => number {

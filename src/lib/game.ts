@@ -767,6 +767,22 @@ export const rpc = {
       hunger_restored: number;
       happiness_gained: number;
     },
+  mallLeisureActivity: async (args: {
+    activity: "cinema_ticket" | "arcade_play";
+    requestId: string;
+  }) =>
+    unwrap(
+      await supabase.rpc("mall_leisure_activity", {
+        p_activity: args.activity,
+        p_request_id: args.requestId,
+      }),
+    ) as unknown as {
+      activity: string;
+      cost: number;
+      happiness_gained: number;
+      minutes: number;
+      cash: number;
+    },
   useInventoryItem: async (inventoryId: string) =>
     unwrap(await supabase.rpc("use_inventory_item", { p_inventory_id: inventoryId })),
   discardInventoryItem: async (inventoryId: string, quantity = 1) =>

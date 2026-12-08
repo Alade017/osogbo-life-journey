@@ -4,15 +4,23 @@ import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
 import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
-  MALL_BACK_SHIFT_Z,
   MALL_COMPLEX,
+  MALL_ESCALATOR_WIDTH,
   MALL_LEVELS,
   MALL_PARKED_CARS,
+  mallArcadeCabinets,
+  mallCinemaSeats,
+  mallDiningSeats,
   mallEntryPanels,
+  mallEscalators,
+  mallFoodCounters,
+  mallFoodTables,
   mallLoadingBay,
   mallPlanters,
   mallShopFixtures,
+  type MallEscalator,
   type MallFootprint,
+  type MallLevel,
   type MallStop,
 } from "@/game/osun-mall-complex";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -25,6 +33,7 @@ const bronze = "#79614b";
 const glass = "#93bac5";
 const rail = "#4b5759";
 const dark = "#342c43";
+const levelFloors = ["#95928a", "#d6c9b3"] as const;
 
 function Box({
   at,
@@ -56,55 +65,303 @@ function pick(event: ThreeEvent<MouseEvent>, action: () => void) {
   if (event.delta < 6) action();
 }
 
-function outline(path: Path, x: number, z: number, width: number, depth: number, hole = false) {
+function outline(path: Path, x: number, z: number, width: number, depth: number) {
   const left = x - width / 2,
     right = x + width / 2;
   const low = -z - depth / 2,
     high = -z + depth / 2;
   path.moveTo(left, low);
-  path.lineTo(hole ? left : right, hole ? high : low);
+  path.lineTo(right, low);
   path.lineTo(right, high);
-  path.lineTo(hole ? right : left, hole ? low : high);
+  path.lineTo(left, high);
   path.closePath();
 }
 
-const floorShape = new Shape();
-outline(floorShape, 0, MALL_COMPLEX.centerZ, MALL_COMPLEX.width, MALL_COMPLEX.depth);
+/** Escalator opening cut out of a storey's floor slab. */
+function escalatorHole(level: MallLevel) {
+  const hole = new Path();
+  for (const flight of mallEscalators.filter((item) => item.to === level)) {
+    const x = flight.x,
+      z = (flight.lowerZ + flight.upperZ) / 2,
+      w = MALL_ESCALATOR_WIDTH + 0.17,
+      d = Math.abs(flight.lowerZ - flight.upperZ) + 0.04;
+    outline(hole, x, z, w, d);
+  }
+  return hole;
+}
+
 const floorOptions = { depth: 0.28, bevelEnabled: false };
-const floorColor = "#95928a";
+const floorShapes = MALL_LEVELS.map((_, index) => {
+  const level = index as MallLevel;
+  const shape = new Shape();
+  outline(shape, 0, MALL_COMPLEX.centerZ, MALL_COMPLEX.width, MALL_COMPLEX.depth);
+  if (level > 0) shape.holes.push(escalatorHole(level));
+  return shape;
+});
 const pavingLines: WorldInstance[] = Array.from({ length: 24 }, (_, i) => ({
   position: [(i - 11.5) * 1.5, 0.009, 15.55],
   scale: [0.026, 0.018, 6.9],
 }));
 
-function Floor({ active, onWalk }: { active: boolean; onWalk: (point: WalkPoint) => void }) {
+function Floor({
+  level,
+  active,
+  onWalk,
+}: {
+  level: MallLevel;
+  active: boolean;
+  onWalk: (point: WalkPoint) => void;
+}) {
+  const y = MALL_LEVELS[level].y;
   const walk = active
     ? (event: ThreeEvent<MouseEvent>) => pick(event, () => onWalk([event.point.x, event.point.z]))
     : undefined;
   return (
     <>
-      <mesh position={[0, -0.28, 0]} rotation-x={-Math.PI / 2} {...(walk && { onClick: walk })}>
-        <extrudeGeometry args={[floorShape, floorOptions]} />
-        <meshStandardMaterial color={floorColor} roughness={0.91} />
+      <mesh position={[0, y - 0.28, 0]} rotation-x={-Math.PI / 2} {...(walk && { onClick: walk })}>
+        <extrudeGeometry args={[floorShapes[level]!, floorOptions]} />
+        <meshStandardMaterial color={levelFloors[level]} roughness={0.91} />
       </mesh>
-      <mesh position={[0, -0.15, 15.5]} {...(walk && { onClick: walk })}>
-        <boxGeometry args={[MALL_COMPLEX.width, 0.3, 7.03]} />
-        <meshStandardMaterial color="#b5afa4" roughness={0.91} />
-      </mesh>
+      {level === 0 && (
+        <mesh position={[0, -0.15, 15.5]} {...(walk && { onClick: walk })}>
+          <boxGeometry args={[MALL_COMPLEX.width, 0.3, 7.03]} />
+          <meshStandardMaterial color="#b5afa4" roughness={0.91} />
+        </mesh>
+      )}
     </>
   );
 }
 
+const pavingStripes: WorldInstance[] = [-17, -13, -9, 9, 13, 17].map((x) => ({
+  position: [x, 0.024, 15.1],
+  scale: [0.085, 0.017, 4.95],
+}));
 const parkingCars = MALL_PARKED_CARS.map(({ x, z }): Point => [x, z, Math.PI / 2]);
 const trees = mallPlanters.map(({ x, z }) => ({
   position: [x, z] as [number, number],
   height: 2.35,
   canopyScale: 1.4,
 }));
-const bayStripes: WorldInstance[] = [-17, -13, -9, 9, 13, 17].map((x) => ({
-  position: [x, 0.024, 15.1],
-  scale: [0.085, 0.017, 4.95],
-}));
+
+function Counter({
+  x,
+  z,
+  width,
+  depth,
+  y,
+  color = bronze,
+}: MallFootprint & { y: number; color?: string }) {
+  return (
+    <>
+      <Box at={[x, y + 0.48, z]} size={[width, 0.96, depth]} color={color} />
+      <Box at={[x, y + 0.99, z]} size={[width + 0.1, 0.11, depth + 0.1]} color={cream} />
+    </>
+  );
+}
+
+function Sign({
+  label,
+  x,
+  z,
+  y,
+  color = bronze,
+  width = 4.6,
+}: {
+  label: string;
+  x: number;
+  z: number;
+  y: number;
+  color?: string;
+  width?: number;
+}) {
+  return (
+    <>
+      <Box at={[x, y + 2.38, z]} size={[width, 0.6, 0.12]} color={color} />
+      <CanvasLabel text={label} position={[x, y + 2.38, z + 0.07]} fontSize={0.9} />
+    </>
+  );
+}
+
+function Monitor({ at, screen }: { at: Point; screen: string }) {
+  return (
+    <group position={at}>
+      <Box at={[0, 0.055, 0]} size={[0.3, 0.09, 0.34]} color="#464847" />
+      <Box at={[0, 0.49, -0.07]} size={[0.6, 0.36, 0.09]} color="#303b42" />
+      <Box at={[0, 0.49, -0.012]} size={[0.55, 0.32, 0.027]} color={screen} />
+    </group>
+  );
+}
+
+/** Ground floor: information desk, electronics, supermarket, pharmacy, fashion and restrooms. */
+function GroundRetail() {
+  const {
+    electronics,
+    directory,
+    supermarketGondolas,
+    supermarketCheckout,
+    pharmacyCounter,
+    pharmacyShelf,
+    fashionDisplay,
+    restrooms,
+  } = mallShopFixtures;
+  return (
+    <>
+      <Counter {...directory} y={0} color={cream} />
+      <Sign label="INFORMATION" x={0} z={5.5} y={0} width={2.6} />
+      {electronics.map((fixture, index) => (
+        <Counter key={index} {...fixture} y={0} color={dark} />
+      ))}
+      {[
+        [14.1, -4.8],
+        [15.55, -4.8],
+        [16.8, -4.8],
+        [17.3, -1.45],
+        [17.3, 0.05],
+        [12, -1.85],
+      ].map(([x, z]) => (
+        <Monitor key={x + "," + z} at={[x!, 1.04, z!]} screen="#56798c" />
+      ))}
+      <Sign label="ELECTRONICS" x={14.85} z={-4.29} y={0} />
+      <Box at={[16.4, 1.23, 9.75]} size={[2.6, 0.36, 1.31]} color={glass} opacity={0.43} />
+      {/* Supermarket: anchor store at the back left */}
+      {supermarketGondolas.map(({ x, z, width, depth }) => (
+        <group key={x} position={[x, 0, z]}>
+          <Box at={[0, 0.9, 0]} size={[width, 1.8, depth]} color="#6a6f5b" />
+          {[0.4, 0.9, 1.4].map((y) => (
+            <Box key={y} at={[0, y, 0]} size={[width * 0.9, 0.06, depth * 0.95]} color="#c7b89b" />
+          ))}
+        </group>
+      ))}
+      <Counter {...supermarketCheckout} y={0} />
+      <Sign label="SUPERMARKET" x={-11.5} z={-30.2} y={0} width={6} />
+      {/* Pharmacy */}
+      <Counter {...pharmacyCounter} y={0} color="#e8f0f0" />
+      <Box
+        at={[pharmacyShelf.x, 1.0, pharmacyShelf.z]}
+        size={[pharmacyShelf.width, 2, pharmacyShelf.depth]}
+        color="#dfe9ea"
+      />
+      <Sign label="PHARMACY" x={-13} z={-6.1} y={0} color="#2f7a73" width={5} />
+      {/* Fashion boutiques */}
+      <Box
+        at={[fashionDisplay.x, 0.9, fashionDisplay.z]}
+        size={[fashionDisplay.width, 1.8, fashionDisplay.depth]}
+        color="#a27b62"
+      />
+      <Sign label="FASHION" x={-13} z={4.6} y={0} color={dark} width={4} />
+      {/* Restrooms */}
+      <Box
+        at={[restrooms.x, 1.1, restrooms.z]}
+        size={[restrooms.width, 2.2, restrooms.depth]}
+        color="#c9d4d2"
+      />
+      <Sign
+        label="RESTROOMS"
+        x={restrooms.x}
+        z={restrooms.z + restrooms.depth / 2 + 0.1}
+        y={0}
+        color="#4f6b68"
+        width={3.6}
+      />
+    </>
+  );
+}
+
+/** First floor: food court with seats, cinema lobby and auditorium, arcade and kiosks. */
+function FirstFloor() {
+  const y = MALL_LEVELS[1].y;
+  const { kiosks, cinemaCounter } = mallShopFixtures;
+  return (
+    <group position={[0, y, 0]}>
+      {/* Food court counters with menu boards */}
+      {mallFoodCounters.map(({ x, z }, index) => {
+        const colours = ["#b46446", "#668856", "#e5bf6c", "#6b96a7", "#d9d4bc", "#c07a5a"];
+        return (
+          <group key={x}>
+            <Counter x={x} z={z} width={2.2} depth={1.4} y={0} color={colours[index]!} />
+            <Box at={[x, 1.9, z - 0.62]} size={[1.9, 1.1, 0.08]} color="#f2e6d2" />
+          </group>
+        );
+      })}
+      <Sign label="FOOD COURT" x={-7.5} z={-30.2} y={0} width={7} color="#8b5a2b" />
+      {/* Food court tables and chairs */}
+      {mallFoodTables.map(({ x, z }) => (
+        <group key={x + "," + z}>
+          <Box at={[x, 0.75, z]} size={[1.2, 0.08, 1.2]} color={cream} />
+          <Box at={[x, 0.36, z]} size={[0.15, 0.7, 0.15]} color={bronze} />
+        </group>
+      ))}
+      {mallDiningSeats.map((seat) => (
+        <Box
+          key={seat.id}
+          at={[seat.point[0], 0.3, seat.point[1]]}
+          size={[0.5, 0.6, 0.5]}
+          color="#7d6a52"
+        />
+      ))}
+      {/* Cinema: box office and auditorium */}
+      <Counter {...cinemaCounter} y={0} color={dark} />
+      <Sign label="CINEMA" x={6} z={-19.5} y={0} color="#2b2f55" width={4} />
+      <Box at={[12, 2.6, -33.6]} size={[15, 3, 0.2]} color="#1f2430" />
+      <CanvasLabel text="SCREEN" position={[12, 2.6, -33.4]} fontSize={0.8} color="#ffffff" />
+      {mallCinemaSeats.map((seat) => (
+        <Box
+          key={seat.id}
+          at={[seat.point[0], 0.3, seat.point[1]]}
+          size={[0.6, 0.6, 0.6]}
+          color="#5a2f3e"
+        />
+      ))}
+      {/* Arcade cabinets */}
+      {mallArcadeCabinets.map(({ x, z, label }) => (
+        <group key={label} position={[x, 0, z]}>
+          <Box at={[0, 0.9, 0]} size={[1.2, 1.8, 1.0]} color={dark} />
+          <Box at={[0, 1.4, 0.52]} size={[1.0, 0.6, 0.05]} color="#8fd0e0" />
+          <Box at={[0, 1.9, 0]} size={[1.2, 0.2, 1.0]} color="#ba666c" />
+        </group>
+      ))}
+      <Sign label="FAMILY ARCADE" x={11.5} z={-6.4} y={0} color="#6a3f8a" width={6} />
+      {/* Service kiosks */}
+      {kiosks.map(({ x, z, width, depth }) => (
+        <Box key={x} at={[x, 0.9, z]} size={[width, 1.8, depth]} color="#cfc4a8" />
+      ))}
+    </group>
+  );
+}
+
+function Escalator({ flight }: { flight: MallEscalator }) {
+  const { x, lowerZ, upperZ, from, to } = flight;
+  const lowerY = MALL_LEVELS[from].y,
+    upperY = MALL_LEVELS[to].y;
+  const rise = upperY - lowerY,
+    run = Math.abs(upperZ - lowerZ);
+  const middleZ = (upperZ + lowerZ) / 2;
+  const middleY = (lowerY + upperY) / 2;
+  const angle = Math.atan2(rise, lowerZ - upperZ);
+  const steps: WorldInstance[] = Array.from({ length: 30 }, (_, i) => {
+    const t = (i + 0.5) / 30;
+    return {
+      position: [x, lowerY + rise * t - 0.06, lowerZ + (upperZ - lowerZ) * t],
+      scale: [1.81, 0.14, run / 30 + 0.025],
+    };
+  });
+  return (
+    <>
+      <WorldInstances items={steps} tone="wall" color="#595e60" castShadow={false} />
+      {[-1, 1].map((side) => (
+        <group key={side} position={[x + side * 0.98, middleY, middleZ]} rotation-x={angle}>
+          <Box
+            at={[0, 0.35, 0]}
+            size={[0.09, 0.99, Math.hypot(rise, run)]}
+            color={glass}
+            opacity={0.54}
+          />
+          <Box at={[0, 0.87, 0]} size={[0.13, 0.105, Math.hypot(rise, run) + 0.47]} color={rail} />
+        </group>
+      ))}
+    </>
+  );
+}
 
 function LoadingBay() {
   const { x, z, width, depth } = mallLoadingBay;
@@ -113,25 +370,6 @@ function LoadingBay() {
       <Box at={[0, 0.014, 0]} size={[width, 0.02, depth]} color="#55595b" />
       <Box at={[0, 1.61, -depth / 2 + 0.2]} size={[width, 3.22, 0.35]} color="#454b4b" />
       <CanvasLabel text="DELIVERIES" position={[0, 2.78, -depth / 2 + 0.4]} fontSize={1.05} />
-      <Box at={[0.6, 0.63, 0.3]} size={[1.98, 0.43, 4.8]} color="#373f41" />
-      <Box at={[0.6, 1.69, -0.42]} size={[2.13, 1.92, 3.42]} color="#d9d7cd" />
-      <Box at={[0.6, 1.25, 2.02]} size={[1.92, 1.31, 1.53]} color="#efe9da" />
-      <Box at={[0.6, 1.63, 2.8]} size={[1.65, 0.48, 0.035]} color="#344d57" />
-      {[-0.38, 1.58].flatMap((wheelX) =>
-        [-1.03, 2.12].map((wheelZ) => (
-          <mesh
-            key={wheelX + "," + wheelZ}
-            position={[wheelX, 0.48, wheelZ]}
-            rotation-z={Math.PI / 2}
-          >
-            <cylinderGeometry args={[0.43, 0.43, 0.21, 12]} />
-            <meshStandardMaterial color="#22282a" />
-          </mesh>
-        )),
-      )}
-      {[-1.8, -1.1].map((crateX) => (
-        <Box key={crateX} at={[crateX, 0.38, -2.8]} size={[0.6, 0.76, 0.65]} color="#a58458" />
-      ))}
     </group>
   );
 }
@@ -140,7 +378,7 @@ function Parking({ onVisit, active }: { onVisit: (id: MallStop) => void; active:
   return (
     <>
       <WorldInstances items={pavingLines} tone="wall" color="#9f9c94" castShadow={false} />
-      <WorldInstances items={bayStripes} tone="wall" color="#e6d8bb" castShadow={false} />
+      <WorldInstances items={pavingStripes} tone="wall" color="#e6d8bb" castShadow={false} />
       <WorldTrees positions={trees} />
       <WorldCars positions={parkingCars} size={4.6} colorOffset={1} />
       <LoadingBay />
@@ -174,60 +412,56 @@ function Parking({ onVisit, active }: { onVisit: (id: MallStop) => void; active:
 }
 
 function Glazing({ x, y, z, width }: { x: number; y: number; z: number; width: number }) {
-  const panes = Math.max(2, Math.round(width / 1.65));
   return (
     <group position={[x, y, z]}>
       <Box at={[0, 1.84, 0]} size={[width, 3.66, 0.11]} color="#83a5af" opacity={0.24} />
       <Box at={[0, 0.15, 0]} size={[width + 0.065, 0.3, 0.24]} color="#c8c1b2" />
       <Box at={[0, 3.67, 0.035]} size={[width + 0.065, 0.17, 0.24]} color="#6b7472" />
-      <WorldInstances
-        items={Array.from({ length: panes + 1 }, (_, index) => ({
-          position: [(index / panes - 0.5) * width, 1.83, 0.055],
-          scale: [0.065, 3.62, 0.12],
-        }))}
-        tone="wall"
-        color="#686e67"
-        castShadow={false}
-      />
     </group>
   );
 }
 
 function Exterior() {
   const { width, depth, centerZ, frontEdge, backEdge } = MALL_COMPLEX;
-  const roofTop = 6.4;
+  const roofTop = 8.6;
   return (
     <>
       <Glazing x={-10} y={0} z={frontEdge} width={16} />
       <Glazing x={10} y={0} z={frontEdge} width={16} />
-      <Box at={[0, 5.35, frontEdge]} size={[width, 2.1, 0.4]} color={cream} />
+      <Glazing x={-10} y={4.35} z={frontEdge} width={16} />
+      <Glazing x={10} y={4.35} z={frontEdge} width={16} />
+      <Box at={[0, 5.2, frontEdge]} size={[width, 0.5, 0.4]} color={cream} />
+      <Box at={[0, 8.0, frontEdge]} size={[width, 1.2, 0.4]} color={cream} />
       <Box at={[0, 3.2, backEdge]} size={[width, roofTop, 0.4]} color={cream} />
       {[-1, 1].map((side) => (
         <Box
           key={side}
-          at={[side * (width / 2), 3.2, centerZ]}
+          at={[side * (width / 2), 4.3, centerZ]}
           size={[0.4, roofTop, depth]}
           color={travertine}
         />
       ))}
-      <Box at={[0, 5.35, frontEdge + 0.25]} size={[7.56, 1.6, 0.3]} color={travertine} />
-      <Box at={[0, 5.35, frontEdge + 0.42]} size={[6.95, 1.2, 0.05]} color="#62503d" />
+      <Box at={[0, 5.9, frontEdge + 0.25]} size={[7.56, 1.4, 0.3]} color={travertine} />
+      <Box at={[0, 5.9, frontEdge + 0.42]} size={[6.95, 1.1, 0.05]} color="#62503d" />
       <CanvasLabel
         text="OSUN MALL"
-        position={[0, 5.35, frontEdge + 0.47]}
+        position={[0, 5.9, frontEdge + 0.47]}
         fontSize={1.2}
         color="#f6d9a1"
       />
+      <Box at={[12, 8.9, frontEdge + 0.25]} size={[7, 1.2, 0.3]} color={dark} />
+      <CanvasLabel
+        text="CINEMA"
+        position={[12, 8.9, frontEdge + 0.42]}
+        fontSize={1.1}
+        color="#f2e6d2"
+      />
       <Box
-        at={[0, roofTop - 0.18, centerZ]}
+        at={[0, roofTop + 0.18, centerZ]}
         size={[width + 0.6, 0.36, depth + 0.6]}
         color="#9b9c92"
       />
-      <Box at={[0, roofTop + 0.2, frontEdge + 0.2]} size={[width + 0.7, 0.4, 0.2]} color={cream} />
-      <Box at={[0, roofTop + 0.2, centerZ - 1]} size={[16, 0.24, 26]} color="#769caf" />
-      {[-6, -3, 0, 3, 6].map((x) => (
-        <Box key={x} at={[x, roofTop + 0.42, centerZ - 1]} size={[0.1, 0.1, 26]} color="#e0d8c7" />
-      ))}
+      <Box at={[0, roofTop + 0.4, centerZ - 1]} size={[16, 0.24, 26]} color="#769caf" />
     </>
   );
 }
@@ -236,344 +470,20 @@ function InteriorShell() {
   const { width, depth, centerZ, backEdge } = MALL_COMPLEX;
   return (
     <>
-      <Box at={[0, 1.62, backEdge + 0.1]} size={[width, 3.24, 0.2]} color={cream} />
-      <Box at={[-18.4, 1.1, centerZ]} size={[0.2, 2.2, depth]} color={travertine} />
-      <Box at={[18.4, 0.47, centerZ]} size={[0.2, 0.94, depth]} color={travertine} />
+      <Box at={[0, 4.1, backEdge + 0.1]} size={[width, 8.2, 0.2]} color={cream} />
+      <Box at={[-18.4, 4.1, centerZ]} size={[0.2, 8.2, depth]} color={travertine} />
+      <Box at={[18.4, 4.1, centerZ]} size={[0.2, 8.2, depth]} color={travertine} />
     </>
-  );
-}
-
-function Counter({
-  fixture,
-  y,
-  kind = "wood",
-}: {
-  fixture: MallFootprint;
-  y: number;
-  kind?: "wood" | "dark";
-}) {
-  return (
-    <>
-      <Box
-        at={[fixture.x, y + 0.48, fixture.z]}
-        size={[fixture.width, 0.96, fixture.depth]}
-        color={kind === "wood" ? bronze : rail}
-      />
-      <Box
-        at={[fixture.x, y + 0.99, fixture.z]}
-        size={[fixture.width + 0.1, 0.11, fixture.depth + 0.1]}
-        color={cream}
-      />
-    </>
-  );
-}
-
-function MallSign({
-  label,
-  x,
-  z,
-  y,
-  color = bronze,
-}: {
-  label: string;
-  x: number;
-  z: number;
-  y: number;
-  color?: string;
-}) {
-  return (
-    <>
-      <Box at={[x, y + 2.38, z]} size={[5.5, 0.63, 0.12]} color={color} />
-      <CanvasLabel text={label} position={[x, y + 2.38, z + 0.07]} fontSize={1.11} />
-    </>
-  );
-}
-
-const stockColors = ["#b46446", "#668856", "#e5bf6c", "#6b96a7", "#d9d4bc"];
-
-function FloorFinish({
-  x,
-  y,
-  z,
-  width,
-  depth,
-  color,
-}: MallFootprint & { y: number; color: string }) {
-  const grout = "#a99d89";
-  const tile = 1.4;
-  const across = Math.floor(width / tile);
-  const down = Math.floor(depth / tile);
-  return (
-    <group position={[x, y, z]}>
-      <Box at={[0, 0.014, 0]} size={[width, 0.025, depth]} color={color} />
-      <WorldInstances
-        items={[
-          ...Array.from({ length: across }, (_, i): WorldInstance => ({
-            position: [(i + 0.5 - across / 2) * tile, 0.028, 0],
-            scale: [0.014, 0.008, depth],
-          })),
-          ...Array.from({ length: down }, (_, i): WorldInstance => ({
-            position: [0, 0.028, (i + 0.5 - down / 2) * tile],
-            scale: [width, 0.008, 0.014],
-          })),
-        ]}
-        tone="wall"
-        color={grout}
-        castShadow={false}
-      />
-    </group>
-  );
-}
-
-function DisplayMonitor({
-  at,
-  width = 0.9,
-  screen,
-}: {
-  at: Point;
-  width?: number;
-  screen: string;
-}) {
-  return (
-    <group position={at}>
-      <Box at={[0, 0.055, 0]} size={[width * 0.48, 0.09, 0.34]} color="#464847" />
-      <Box at={[0, 0.22, -0.05]} size={[0.1, 0.33, 0.11]} color="#464847" />
-      <Box at={[0, 0.49, -0.07]} size={[width, width * 0.6, 0.09]} color="#303b42" />
-      <Box at={[0, 0.49, -0.012]} size={[width * 0.91, width * 0.52, 0.027]} color={screen} />
-      <Box
-        at={[-width * 0.23, 0.52, 0.006]}
-        size={[width * 0.26, width * 0.16, 0.011]}
-        color="#bad6d7"
-      />
-    </group>
-  );
-}
-
-function RetailFloor() {
-  const y = MALL_LEVELS[0].y;
-  const [backCounter, carStage, sideCounter, laptopIsland, displayCase] =
-    mallShopFixtures.electronics;
-  return (
-    <>
-      <FloorFinish x={14.55} y={y} z={1.35} width={7.2} depth={22.9} color="#e0d3ba" />
-      <Counter fixture={mallShopFixtures.directory} y={y} />
-      <DisplayMonitor at={[-0.82, y + 1.04, 4.95]} width={0.62} screen="#6f9a9d" />
-      <Box at={[0, y + 0.59, 5.542]} size={[2.58, 0.36, 0.05]} color="#9f6f4e" />
-      <CanvasLabel text="INFORMATION" position={[0, y + 0.59, 5.574]} fontSize={0.68} />
-      {[backCounter!, sideCounter!, laptopIsland!, displayCase!].map((fixture) => (
-        <Counter key={fixture.z} fixture={fixture} y={y} kind="dark" />
-      ))}
-      {[
-        { at: [14.1, y + 1.04, -4.8] as Point, width: 1.05, screen: "#427186" },
-        { at: [15.55, y + 1.04, -4.8] as Point, width: 1.22, screen: "#578da1" },
-        { at: [16.8, y + 1.04, -4.8] as Point, width: 0.83, screen: "#556790" },
-        { at: [17.3, y + 1.04, -1.45] as Point, width: 0.68, screen: "#56798c" },
-        { at: [17.3, y + 1.04, 0.05] as Point, width: 0.63, screen: "#5d8497" },
-        { at: [12, y + 1.04, -1.85] as Point, width: 0.67, screen: "#668a9e" },
-      ].map((monitor) => (
-        <DisplayMonitor key={monitor.at.join(",")} {...monitor} />
-      ))}
-      <Box at={[16.4, y + 1.23, 9.75]} size={[2.6, 0.36, 1.31]} color={glass} opacity={0.43} />
-      <Box
-        at={[carStage!.x, y + 0.14, carStage!.z]}
-        size={[carStage!.width, 0.28, carStage!.depth]}
-        color={travertine}
-      />
-      <group position-y={y + 0.29}>
-        <WorldCars positions={[[carStage!.x, carStage!.z, 0]]} size={3.38} colorOffset={2} />
-      </group>
-      <MallSign label="ELECTRONICS" x={14.85} z={-4.29} y={y} />
-    </>
-  );
-}
-
-function FoodCourt({ y }: { y: number }) {
-  const { foodCounter, foodTables } = mallShopFixtures;
-  return (
-    <>
-      <FloorFinish x={-13.5} y={y} z={0.6} width={9.15} depth={23.9} color="#dac3a6" />
-      <Counter fixture={foodCounter} y={y} />
-      <Box at={[-13.8, y + 1.68, -11.64]} size={[8.35, 3.11, 0.31]} color="#815f4d" />
-      {["JOLLOF", "AMALA", "SMALL CHOPS"].map((dish, i) => {
-        const x = -16.3 + i * 2.5;
-        return (
-          <group key={dish}>
-            <Box at={[x, y + 2.49, -11.43]} size={[2.16, 0.89, 0.105]} color="#f0dac1" />
-            <CanvasLabel
-              text={dish}
-              position={[x, y + 2.49, -11.36]}
-              fontSize={0.52}
-              color="#553529"
-            />
-            <Box at={[x, y + 1.18, -9.1]} size={[1.14, 0.27, 0.79]} color="#b7a089" />
-            <Box at={[x, y + 1.35, -9.1]} size={[1.18, 0.12, 0.82]} color={glass} opacity={0.47} />
-          </group>
-        );
-      })}
-      <MallSign label="FOOD COURT" x={-13.8} z={-8.27} y={y} />
-      <WorldInstances
-        items={foodTables.map(({ x, z }) => ({
-          position: [x, y + 0.71, z],
-          scale: [1.16, 0.09, 0.91],
-        }))}
-        tone="wall"
-        color={cream}
-        castShadow={false}
-      />
-      <WorldInstances
-        items={foodTables.flatMap(({ x, z }) => [
-          { position: [x, y + 0.34, z], scale: [0.19, 0.67, 0.2] },
-          { position: [x, y + 0.049, z], scale: [0.63, 0.09, 0.53] },
-          ...[-1, 1].flatMap((side): WorldInstance[] => [
-            { position: [x, y + 0.32, z + side * 0.76], scale: [0.08, 0.62, 0.08] },
-            { position: [x, y + 0.62, z + side * 0.99], scale: [0.52, 0.55, 0.085] },
-          ]),
-        ])}
-        tone="wall"
-        color={bronze}
-        castShadow={false}
-      />
-      <WorldInstances
-        items={foodTables.flatMap(({ x, z }) =>
-          [-1, 1].map((side): WorldInstance => ({
-            position: [x, y + 0.39, z + side * 0.76],
-            scale: [0.52, 0.12, 0.51],
-          })),
-        )}
-        tone="wall"
-        color={travertine}
-        castShadow={false}
-      />
-    </>
-  );
-}
-
-const garmentColors = ["#a35b64", "#c39063", "#5f8080", "#dacbb7", "#706180"];
-
-function FashionShop({ y }: { y: number }) {
-  const { fashion, fashionDisplays } = mallShopFixtures;
-  return (
-    <>
-      <FloorFinish x={14.4} y={y} z={-5.1} width={7.5} depth={12.6} color="#e8d6bf" />
-      <MallSign label="FASHION" x={14.05} z={-7.54} y={y} />
-      {fashion.map(({ x, z, width }, index) => (
-        <group key={x} position={[x, y, z]}>
-          <Box at={[0, 0.08, 0]} size={[width, 0.16, 0.88]} color={travertine} />
-          <Box at={[0, 1.61, 0]} size={[width, 0.065, 0.1]} color={bronze} />
-          {[-1, 1].map((side) => (
-            <Box
-              key={side}
-              at={[side * (width / 2 - 0.11), 0.82, 0]}
-              size={[0.07, 1.57, 0.1]}
-              color={bronze}
-            />
-          ))}
-          <WorldInstances
-            items={Array.from({ length: 8 }, (_, item) => ({
-              position: [(item - 3.5) * 0.27, 1.53, 0],
-              scale: [0.068, 0.15, 0.053],
-            }))}
-            tone="wall"
-            color="#9f8764"
-            castShadow={false}
-          />
-          {garmentColors.map((color, paletteIndex) => (
-            <WorldInstances
-              key={color}
-              items={Array.from({ length: 8 }, (_, item): WorldInstance => ({
-                position: [(item - 3.5) * 0.27, 1.16, 0],
-                scale: [0.15, 0.63, 0.58],
-              })).filter((_, item) => (item + index) % garmentColors.length === paletteIndex)}
-              tone="wall"
-              color={color}
-              castShadow={false}
-            />
-          ))}
-        </group>
-      ))}
-      {fashionDisplays.map(({ x, z, width, depth }, index) => (
-        <group key={x} position={[x, y, z]}>
-          <Box at={[0, 0.115, 0]} size={[width, 0.23, depth]} color="#a27b62" />
-          {(index === 0 ? [0] : [-0.65, 0.65]).map((offset, i) => (
-            <group key={offset} position={[offset, 0.23, 0]}>
-              <Box at={[0, 0.9, 0]} size={[0.37, 0.61, 0.24]} color={garmentColors[index + i]!} />
-              <Box at={[-0.105, 0.36, 0]} size={[0.14, 0.68, 0.16]} color="#584e50" />
-              <Box at={[0.105, 0.36, 0]} size={[0.14, 0.68, 0.16]} color="#584e50" />
-              <mesh position={[0, 1.35, 0]}>
-                <sphereGeometry args={[0.14, 10, 8]} />
-                <meshStandardMaterial color="#dac9ab" />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      ))}
-    </>
-  );
-}
-
-function ArcadeLounge({ y }: { y: number }) {
-  const { arcade, arcadeScreen, arcadeSeats } = mallShopFixtures;
-  return (
-    <>
-      <Box at={[14.26, y + 0.025, 7.77]} size={[8.03, 0.046, 10.91]} color="#393147" />
-      <MallSign label="ARCADE LOUNGE" x={14} z={9.25} y={y} color={dark} />
-      <group position={[arcadeScreen.x, y, arcadeScreen.z]}>
-        <Box
-          at={[0, 1.63, 0]}
-          size={[arcadeScreen.width, 3.26, arcadeScreen.depth]}
-          color="#262238"
-        />
-        <Box at={[0, 1.91, 0.29]} size={[4.31, 1.94, 0.06]} color="#0e1018" />
-        <Box at={[0, 1.91, 0.336]} size={[3.99, 1.64, 0.05]} color="#b9b7c6" />
-        {[-2.34, 2.34].map((x) => (
-          <Box key={x} at={[x, 1.64, 0.303]} size={[0.12, 2.97, 0.075]} color="#bd4269" />
-        ))}
-      </group>
-      {arcadeSeats.map(({ x, z, width, depth }) => (
-        <group key={z} position={[x, y, z]}>
-          <Box at={[0, 0.29, 0]} size={[width, 0.56, depth]} color="#342635" />
-          <Box at={[0, 0.68, depth / 2 - 0.09]} size={[width, 0.6, 0.17]} color="#64344c" />
-        </group>
-      ))}
-      {arcade.map(({ x, z, width, depth }, i) => {
-        const accent = ["#ba666c", "#5dadbb", "#8269ad"][i]!;
-        return (
-          <group key={x} position={[x, y, z]}>
-            <Box at={[0, 0.87, 0]} size={[width, 1.74, depth - 0.16]} color={dark} />
-            <Box
-              at={[0, 1.29, depth / 2 - 0.035]}
-              size={[width * 0.74, 0.58, 0.055]}
-              color={accent}
-            />
-            <Box
-              at={[0, 0.88, depth / 2 - 0.13]}
-              size={[width * 0.84, 0.1, 0.28]}
-              color="#8c6874"
-            />
-            <Box at={[-0.28, 0.983, depth / 2 - 0.1]} size={[0.07, 0.1, 0.07]} color="#f0bdaa" />
-            <Box at={[0, 1.74, 0]} size={[width, 0.17, depth - 0.1]} color={accent} />
-          </group>
-        );
-      })}
-    </>
-  );
-}
-
-function BackSections() {
-  return (
-    <group position={[0, 0, MALL_BACK_SHIFT_Z]}>
-      <FoodCourt y={MALL_LEVELS[0].y} />
-      <FashionShop y={MALL_LEVELS[0].y} />
-      <ArcadeLounge y={MALL_LEVELS[0].y} />
-    </group>
   );
 }
 
 export const OsunMallComplexScene = memo(function OsunMallComplexScene({
+  level,
   exterior,
   onWalk,
   onVisit,
 }: {
+  level: MallLevel;
   exterior: boolean;
   onWalk: (point: WalkPoint) => void;
   onVisit: (id: MallStop) => void;
@@ -583,10 +493,14 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
       <color attach="background" args={[exterior ? "#c6d6d0" : "#dcd3c0"]} />
       <hemisphereLight args={["#fff2d8", "#776258", 1.96]} />
       <directionalLight position={[-11, 27, 17]} intensity={1.4} color="#ffe9c3" />
-      <Floor active onWalk={onWalk} />
-      <Parking onVisit={onVisit} active />
-      <RetailFloor />
-      <BackSections />
+      <Floor level={0} active={level === 0} onWalk={onWalk} />
+      <Floor level={1} active={level === 1} onWalk={onWalk} />
+      <Parking onVisit={onVisit} active={level === 0} />
+      <GroundRetail />
+      <FirstFloor />
+      {mallEscalators.map((flight) => (
+        <Escalator key={flight.from} flight={flight} />
+      ))}
       {!exterior && <InteriorShell />}
       {exterior && <Exterior />}
     </>
@@ -596,9 +510,11 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
 export function OsunMallComplexCamera({
   player,
   exterior,
+  level,
 }: {
   player: RoomPoint;
   exterior: boolean;
+  level: MallLevel;
 }) {
   const focus = useRef(new Vector3());
   const target = useRef(new Vector3());
@@ -606,9 +522,9 @@ export function OsunMallComplexCamera({
   const started = useRef(false);
   useFrame(({ camera, size, invalidate }, delta) => {
     const ratio = Math.max(0.35, size.width / size.height);
-    const zoom = (exterior ? 2.1 : 1.06) * Math.max(1, (exterior ? 0.97 : 0.71) / ratio);
+    const zoom = (exterior ? 2.3 : 1.06) * Math.max(1, (exterior ? 0.97 : 0.71) / ratio);
     target.current.set(
-      player[0] * (exterior ? 0.23 : 0.52),
+      exterior ? 0 : player[0] * 0.52,
       exterior ? 7.3 : player[1] + 1.2,
       exterior ? -4 : player[2] * 0.53,
     );

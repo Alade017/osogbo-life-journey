@@ -4,11 +4,16 @@ import { populationSeed, type PopulationIdentity } from "./npc-population";
 
 /** One staff member per shop, standing at the counter and staying there while the mall is open. */
 export const MALL_SHOPKEEPERS = [
-  { id: "food-court-1", level: 0, shop: "Food court", at: [-16.2, -23.7], facing: 0 },
-  { id: "food-court-2", level: 0, shop: "Food court", at: [-13.8, -23.7], facing: 0 },
-  { id: "food-court-3", level: 0, shop: "Food court", at: [-11.4, -23.7], facing: 0 },
-  { id: "fashion", level: 0, shop: "Fashion", at: [12.5, -23.2], facing: 0 },
-  { id: "arcade", level: 0, shop: "Arcade", at: [14.1, -6.2], facing: 0 },
+  { id: "food-1", level: 1, shop: "Jollof Corner", at: [-15, -27.2], facing: 0 },
+  { id: "food-2", level: 1, shop: "Amala Bowl", at: [-12, -27.2], facing: 0 },
+  { id: "food-3", level: 1, shop: "Small Chops", at: [-9, -27.2], facing: 0 },
+  { id: "food-4", level: 1, shop: "Suya Grill", at: [-6, -27.2], facing: 0 },
+  { id: "food-5", level: 1, shop: "Juice Bar", at: [-3, -27.2], facing: 0 },
+  { id: "food-6", level: 1, shop: "Canopy Cup Cafe", at: [0, -27.2], facing: 0 },
+  { id: "cinema", level: 1, shop: "Cinema", at: [6, -14.9], facing: 0 },
+  { id: "arcade", level: 1, shop: "Arcade", at: [11.5, -0.8], facing: 0 },
+  { id: "supermarket", level: 0, shop: "Supermarket", at: [-11.5, -17.4], facing: 0 },
+  { id: "pharmacy", level: 0, shop: "Pharmacy", at: [-13, -5.2], facing: 0 },
   { id: "electronics", level: 0, shop: "Electronics", at: [13.4, 1.5], facing: Math.PI / 2 },
 ] as const satisfies ReadonlyArray<{
   id: string;

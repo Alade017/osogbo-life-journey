@@ -39,11 +39,7 @@ export function fishMarketGroceryAccess(
   return slugs.length === 1 ? explicitFoodShopAccess(facility, locationId, slugs[0], rows) : null;
 }
 /** Grocery stop on the ground floor, the spot where the purchase is recorded. */
-export const MALL_GROCERY_STOP: WalkPoint = nearestWalkPoint(
-  [-9, -3],
-  (point) => canWalkInMallComplex(0, point),
-  6,
-) ?? [-9, -3];
+export const MALL_GROCERY_STOP: WalkPoint = mallStopById.supermarket.point as WalkPoint;
 /** Index of the leg that ends at the grocery stop, where the purchase is recorded. */
 export const MALL_GROCERY_CHECKOUT_LEG = 0;
 

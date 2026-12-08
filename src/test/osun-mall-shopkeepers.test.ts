@@ -15,16 +15,13 @@ describe("osun mall shopkeepers", () => {
     }
   });
 
-  it("covers the restaurant, arcade and fashion shops on the ground floor", () => {
-    const shops = mallShopkeepersOnLevel(0).map((keeper) => keeper.shop);
-    expect([...new Set(shops)].sort()).toEqual(
-      ["Arcade", "Electronics", "Fashion", "Food court"].sort(),
-    );
+  it("staffs the food court, cinema and arcade on the first floor", () => {
+    const shops = mallShopkeepersOnLevel(1).map((keeper) => keeper.shop);
+    expect(shops).toEqual(expect.arrayContaining(["Cinema", "Arcade", "Jollof Corner"]));
   });
 
-  it("has an electronics shopkeeper on the same floor", () => {
-    expect(
-      mallShopkeepersOnLevel(0).filter((keeper) => keeper.shop === "Electronics"),
-    ).toHaveLength(1);
+  it("staffs the supermarket, pharmacy and electronics on the ground floor", () => {
+    const shops = mallShopkeepersOnLevel(0).map((keeper) => keeper.shop);
+    expect([...shops].sort()).toEqual(["Electronics", "Pharmacy", "Supermarket"]);
   });
 });

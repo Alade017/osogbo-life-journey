@@ -31,12 +31,22 @@ describe("osun mall shoppers", () => {
     expect(MALL_CROWD_COUNT[0]).toBeGreaterThan(0);
   });
 
-  it("has three sellers at the food counter and one staff member at each other shop", () => {
-    const food = mallShopkeepersOnLevel(0).filter((keeper) => keeper.shop === "Food court");
-    expect(food).toHaveLength(3);
-    expect(mallShopkeepersOnLevel(0).map((keeper) => keeper.shop)).toEqual(
-      expect.arrayContaining(["Fashion", "Arcade", "Electronics"]),
+  it("has a seller at every food counter and staff at the cinema, arcade and retail shops", () => {
+    const first = mallShopkeepersOnLevel(1).map((keeper) => keeper.shop);
+    expect(first).toEqual(
+      expect.arrayContaining([
+        "Jollof Corner",
+        "Amala Bowl",
+        "Small Chops",
+        "Suya Grill",
+        "Juice Bar",
+        "Canopy Cup Cafe",
+        "Cinema",
+        "Arcade",
+      ]),
     );
-    expect(mallStaffIdentity(food[0]!).category).toBe("worker");
+    const ground = mallShopkeepersOnLevel(0).map((keeper) => keeper.shop);
+    expect(ground).toEqual(expect.arrayContaining(["Supermarket", "Pharmacy", "Electronics"]));
+    expect(mallStaffIdentity(mallShopkeepersOnLevel(0)[0]!).category).toBe("worker");
   });
 });
