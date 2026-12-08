@@ -1,4 +1,5 @@
 import townData from "../data/osogbo-town.json";
+import { OGO_OLUWA_AREA } from "./ogo-oluwa-neighborhood";
 import { findCompoundPlot, compoundPoint, compoundSceneObstacles, type CompoundPlacement } from "./residential-compound-placement";
 import { NEIGHBORHOOD_METRES_PER_SCENE_UNIT } from "./neighborhood-geometry";
 import { cityEntranceForLocation, cityEntranceForRecord, OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
@@ -1034,6 +1035,7 @@ const generatedAreas = Object.fromEntries(
 
 export const NEIGHBORHOOD_AREAS: Readonly<Record<string, NeighborhoodArea>> = {
   ...generatedAreas,
+  [OGO_OLUWA_AREA.slug]: OGO_OLUWA_AREA,
   [FUEL_AND_GO_AREA.slug]: FUEL_AND_GO_AREA,
   [OKE_FIA_AREA.slug]: OKE_FIA_AREA,
   [CITY_CENTRE_AREA.slug]: CITY_CENTRE_AREA,
@@ -1046,6 +1048,7 @@ export const NEIGHBORHOOD_OBJECTS = CITY_CENTRE_AREA.objects;
  * with a landmark in the town data is walked from that data.
  */
 const HAND_BUILT_SLUGS: ReadonlySet<string> = new Set([
+  OGO_OLUWA_AREA.slug,
   FUEL_AND_GO_AREA.slug,
   OJA_OBA_AREA.slug,
   OKE_FIA_AREA.slug,
