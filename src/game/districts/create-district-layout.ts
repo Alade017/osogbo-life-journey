@@ -18,6 +18,7 @@ export type DistrictBlueprint = Pick<
   "slug" | "name" | "sizeM" | "roads" | "places" | "doors" | "exits"
 > & {
   vegetation: { spacing: number; limit: number };
+  buildings?: { spacing: number; width: number; depth: number; commercialRadius: number };
 };
 
 export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
@@ -33,6 +34,11 @@ export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
       !Number.isSafeInteger(vegetation.limit) || vegetation.limit < 0) {
     fail("Invalid vegetation configuration");
   }
+  const buildings = blueprint.buildings;
+  if (buildings && (!Object.values(buildings).every(Number.isFinite) ||
+      buildings.spacing < 12 || buildings.width <= 0 || buildings.depth <= 0 ||
+      Math.max(buildings.width, buildings.depth) + 4 > buildings.spacing ||
+      buildings.commercialRadius < 0)) fail("Invalid building configuration");
   const ids = [...roads, ...places, ...doors, ...exits].map(({ id }) => id);
   if (ids.some((id) => !id.trim()) || new Set(ids).size !== ids.length) fail("Invalid or duplicate element ID");
   if (!roads.some((road) => road.axis === "horizontal") ||
@@ -69,11 +75,11 @@ export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
 /** Build deterministic scenery from reviewed district-specific road and landmark data. */
 export function createDistrictLayout(blueprint: DistrictBlueprint): DistrictLayout {
   validateDistrictBlueprint(blueprint);
-  const { vegetation, ...layout } = blueprint;
+  const { vegetation, buildings, ...layout } = blueprint;
   const { sizeM, roads, places, doors } = layout;
-  const lots = fillLots(sizeM, roads, places, doors);
-  const fenced = fillYards(sizeM, roads, places, doors, lots);
-  const spares = fillSpares(sizeM, roads, places, doors, lots, fenced);
+  const lots = fillLots(sizeM, roads, places, doors, buildings?.spacing, buildings?.width, buildings?.depth, buildings?.commercialRadius);
+  const fenced = fillYards(sizeM, roads, places, doors, lots, buildings?.spacing);
+  const spares = fillSpares(sizeM, roads, places, doors, lots, fenced, buildings?.spacing);
   const yards = [...fenced, ...spares];
   const occupied: DistrictRect[] = [...places, ...doors, ...lots, ...yards];
   const trees = scatterTrees(sizeM, roads, occupied, yards, vegetation.spacing, vegetation.limit)
