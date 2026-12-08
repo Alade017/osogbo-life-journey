@@ -1,5 +1,5 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { memo, useRef } from "react";
+import { Component, memo, useRef, type ReactNode } from "react";
 import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
 import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
@@ -12,12 +12,14 @@ import {
   mallCinemaSeats,
   mallDiningSeats,
   mallEntryPanels,
+  mallEscalatorLanding,
   mallEscalators,
   mallFoodCounters,
   mallFoodTables,
   mallLoadingBay,
   mallPlanters,
   mallShopFixtures,
+  mallStops,
   type MallEscalator,
   type MallFootprint,
   type MallLevel,
@@ -411,6 +413,75 @@ function Parking({ onVisit, active }: { onVisit: (id: MallStop) => void; active:
   );
 }
 
+/** What a tap on an invisible hotspot refers to: a shop stop, or the other floor via the escalator. */
+export type MallHotspot =
+  { kind: "stop"; id: MallStop } | { kind: "floor"; level: MallLevel; point: WalkPoint };
+
+const HOTSPOT_SIZE: [number, number, number] = [2.2, 2.6, 2.2];
+
+/** Invisible tap targets over counters, cabinets, desks and the escalator on the active floor. */
+function Hotspots({
+  level,
+  onHotspot,
+}: {
+  level: MallLevel;
+  onHotspot: (target: MallHotspot, event: ThreeEvent<MouseEvent>) => void;
+}) {
+  const y = MALL_LEVELS[level].y + 1.3;
+  const stops = mallStops.filter((stop) => stop.level === level && stop.id !== "entrance");
+  const flights = mallEscalators.filter((flight) => flight.from === level || flight.to === level);
+  return (
+    <>
+      {stops.map((stop) => (
+        <mesh
+          key={stop.id}
+          position={[stop.point[0], y, stop.point[1]]}
+          onClick={(event) => pick(event, () => onHotspot({ kind: "stop", id: stop.id }, event))}
+        >
+          <boxGeometry args={HOTSPOT_SIZE} />
+          <meshBasicMaterial visible={false} />
+        </mesh>
+      ))}
+      {flights.map((flight) => {
+        const other: MallLevel = flight.from === level ? flight.to : flight.from;
+        const [x, z] = mallEscalatorLanding(flight, level);
+        const target: MallHotspot = {
+          kind: "floor",
+          level: other,
+          point: mallEscalatorLanding(flight, other),
+        };
+        return (
+          <mesh
+            key={`escalator-${flight.from}-${flight.to}`}
+            position={[x, y, z]}
+            onClick={(event) => pick(event, () => onHotspot(target, event))}
+          >
+            <boxGeometry args={HOTSPOT_SIZE} />
+            <meshBasicMaterial visible={false} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
+
+/** Keeps one failing character or shopper from taking the whole mall scene down with it. */
+export class SceneIsolate extends Component<
+  { label: string; children: ReactNode },
+  { failed: boolean }
+> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override componentDidCatch(error: Error) {
+    console.error(`Osun Mall ${this.props.label} could not render`, error);
+  }
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 function Glazing({ x, y, z, width }: { x: number; y: number; z: number; width: number }) {
   return (
     <group position={[x, y, z]}>
@@ -482,11 +553,13 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
   exterior,
   onWalk,
   onVisit,
+  onHotspot,
 }: {
   level: MallLevel;
   exterior: boolean;
   onWalk: (point: WalkPoint) => void;
   onVisit: (id: MallStop) => void;
+  onHotspot: (target: MallHotspot, event: ThreeEvent<MouseEvent>) => void;
 }) {
   // From above, the first floor slab would hide the ground floor, so it is only drawn when it is the
   // floor being used or when the outside of the building is shown.
@@ -499,6 +572,7 @@ export const OsunMallComplexScene = memo(function OsunMallComplexScene({
       <Floor level={0} active={level === 0} onWalk={onWalk} />
       {upperVisible && <Floor level={1} active={level === 1} onWalk={onWalk} />}
       <Parking onVisit={onVisit} active={level === 0} />
+      {!exterior && <Hotspots level={level} onHotspot={onHotspot} />}
       <GroundRetail />
       {upperVisible && <FirstFloor />}
       {mallEscalators.map((flight) => (
