@@ -6,6 +6,7 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { GroceryPopulationActor } from "@/components/3d/GroceryPopulationActor";
 import { MallShopkeepers } from "@/components/3d/MallShopkeepers";
+import { MallCrowd } from "@/components/3d/MallCrowd";
 import { Button } from "@/components/ui/button";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -191,6 +192,7 @@ export function OsunMallComplex({
               onWalk={onWalk}
             />
             <MallShopkeepers level={level} />
+            <MallCrowd level={level} />
             {locationId && character?.current_location_id === locationId && (
               <GroceryPopulationActor
                 kind="mall"

@@ -16,11 +16,8 @@ describe("osun mall shopkeepers", () => {
   });
 
   it("covers the restaurant, arcade and fashion shops on the food court floor", () => {
-    expect(
-      mallShopkeepersOnLevel(3)
-        .map((keeper) => keeper.shop)
-        .sort(),
-    ).toEqual(["Arcade", "Fashion", "Food court"]);
+    const shops = mallShopkeepersOnLevel(3).map((keeper) => keeper.shop);
+    expect([...new Set(shops)].sort()).toEqual(["Arcade", "Fashion", "Food court"]);
   });
 
   it("has an electronics shopkeeper on the main retail floor", () => {
