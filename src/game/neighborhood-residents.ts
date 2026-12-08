@@ -4,7 +4,7 @@ import {
   type GroundRect,
 } from "@/game/neighborhood-geometry";
 import { neighborhoodNpcDestinationPoint, type NpcPoint } from "@/game/neighborhood-npc-layout";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { NEIGHBORHOOD_SIZE, type NeighborhoodArea } from "@/game/neighborhood-model";
 
 /**
  * Ambient residents: background people who live in a neighbourhood and walk its streets all day.
@@ -51,16 +51,18 @@ function unit(seed: string, n: number): number {
   return ((h >>> 0) % 100000) / 100000;
 }
 
-/** The walkable rectangle of the district: its environment, inset so people stay off the edge. */
-function walkableBounds(area: NeighborhoodArea): GroundRect {
+/** Use the baked footprint when present; procedural districts use their movement window. */
+function walkableBounds(area: NeighborhoodArea, sceneBounds?: GroundRect): GroundRect {
   const env = area.environment;
-  if (!env) throw new Error(`${area.slug} needs an environment for ambient residents`);
-  const inset = 40;
+  const base = env
+    ? { left: env.x - env.width / 2, top: env.y - env.height / 2, width: env.width, height: env.height }
+    : sceneBounds ?? { left: 0, top: 0, ...NEIGHBORHOOD_SIZE };
+  const inset = Math.min(40, base.width / 4, base.height / 4);
   return {
-    left: env.x - env.width / 2 + inset,
-    top: env.y - env.height / 2 + inset,
-    width: env.width - inset * 2,
-    height: env.height - inset * 2,
+    left: base.left + inset,
+    top: base.top + inset,
+    width: base.width - inset * 2,
+    height: base.height - inset * 2,
   };
 }
 
@@ -97,15 +99,14 @@ function occupiedFor(area: NeighborhoodArea): GroundRect[] {
   ];
 }
 
-export function buildAmbientPlan(area: NeighborhoodArea): AmbientPlan {
-  const bounds = walkableBounds(area);
+export function buildAmbientPlan(area: NeighborhoodArea, sceneBounds?: GroundRect): AmbientPlan {
+  const bounds = walkableBounds(area, sceneBounds);
   return { bounds, stops: stopsFor(area, bounds), occupied: occupiedFor(area) };
 }
 
 function pickStop(plan: AmbientPlan, seed: string, n: number): NpcPoint {
   const stop = plan.stops[Math.floor(unit(seed, n) * plan.stops.length) % plan.stops.length];
-  if (!stop) throw new Error("ambient plan has no stops");
-  return stop;
+  return stop ?? null;
 }
 
 /**
@@ -119,11 +120,13 @@ export function ambientResidentRoster(
 ): AmbientResident[] {
   const residents: AmbientResident[] = [];
   const placed: NpcPoint[] = [];
+  if (plan.stops.length === 0) return residents;
   const nameOffset = Math.floor(unit(area.slug, 97) * RESIDENT_NAMES.length);
   for (let index = 0; index < count; index += 1) {
     let start: NpcPoint | null = null;
     for (let attempt = 0; attempt < 12 && !start; attempt += 1) {
       const anchor = pickStop(plan, area.slug, index * 12 + attempt);
+      if (!anchor) break;
       start = neighborhoodNpcDestinationPoint(
         anchor,
         index * 12 + attempt,
@@ -161,6 +164,7 @@ export function nextAmbientTarget(
 ): NpcPoint {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const anchor = pickStop(plan, `walk-${index}`, step * 6 + attempt);
+    if (!anchor) return current;
     const target = neighborhoodNpcDestinationPoint(
       anchor,
       index * 7 + step + attempt,
