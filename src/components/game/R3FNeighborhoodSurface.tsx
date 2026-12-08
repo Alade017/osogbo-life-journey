@@ -953,10 +953,8 @@ export function R3FNeighborhoodSurface({
                 width={o.width * unit}
                 depth={o.height * unit}
                 height={WORLD_SCALE.neighborhoodBuildingHeight}
-                shop={o.kind !== "compound"}
-                variant={
-                  o.kind === "compound" ? "residential" : o.kind === "kiosk" ? "market" : "services"
-                }
+                shop
+                variant={o.architectureVariant ?? (o.kind === "kiosk" ? "market" : "services")}
               />
             ))}
           {compoundSpots.map((item) => (
