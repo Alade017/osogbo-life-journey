@@ -1613,6 +1613,7 @@ export function PlayableNeighborhood() {
                     onGroundTap={connectionState === "connected" ? tapGround : () => {}}
                     nearbyActions={anyModalOpen ? null : sceneNearbyActions}
                     district={district}
+                    gameTime={simulation.gameTime}
                     players={scenePlayers}
                     npcs={activeNpcs}
                     selfSessionId={sessionId ?? ""}
