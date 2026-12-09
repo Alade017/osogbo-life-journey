@@ -1,0 +1,183 @@
+/* Neighborhood-only immersive HUD. Shared routes retain their existing appearance. */
+.game-shell.city-game.navigation-redesign.neighborhood-hud {
+  --scene-hud-surface: rgba(24, 37, 54, .86);
+  --scene-hud-edge: rgba(210, 229, 250, .28);
+  --scene-hud-text: #f5f8fc;
+  --scene-hud-muted: #c4d1df;
+  --scene-hud-gold: #ffda83;
+  --scene-hud-shadow: 0 5px 18px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.08);
+  --scene-hud-gutter: clamp(10px, 2vw, 22px);
+  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 32px);
+}
+.neighborhood-hud .home-dashboard .hd-status {
+  position: fixed;
+  z-index: 35;
+  top: var(--scene-hud-top);
+  left: max(var(--scene-hud-gutter), env(safe-area-inset-left));
+  right: max(var(--scene-hud-gutter), env(safe-area-inset-right));
+  width: auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.neighborhood-hud .home-dashboard .hd-area,
+.neighborhood-hud .home-dashboard :is(.hd-icon-button, .hd-balance),
+.neighborhood-hud .outside-player-status,
+.neighborhood-hud > .gbb:not(.is-open),
+.neighborhood-hud .neighborhood-page :is(.neighborhood-map-shortcut, .neighborhood-zoom-controls a, .neighborhood-people-toggle, .neighborhood-connection-notice),
+.neighborhood-hud .game-camera-shortcut {
+  border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: var(--scene-hud-shadow);
+  backdrop-filter: blur(10px);
+}
+.neighborhood-hud .home-dashboard .hd-area {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+.neighborhood-hud .home-dashboard .hd-area > svg { color: var(--scene-hud-muted); }
+.neighborhood-hud .home-dashboard .hd-area-copy strong { font-size: clamp(12px, 2.5vw, 16px); }
+.neighborhood-hud .home-dashboard .hd-area-copy small { color: var(--scene-hud-muted); }
+.neighborhood-hud .home-dashboard .hd-status-actions { width: auto; flex: 0 0 auto; gap: 6px; pointer-events: auto; }
+.neighborhood-hud .home-dashboard .hd-balance {
+  order: -1;
+  margin: 0;
+  min-height: 44px;
+  max-width: 46vw;
+  padding: 0 9px;
+  border-radius: 13px;
+  border-color: #bba46b;
+  color: var(--scene-hud-gold);
+  font-size: clamp(11px, 2.7vw, 16px);
+}
+.neighborhood-hud .home-dashboard .hd-balance svg { width: 18px; height: 18px; }
+.neighborhood-hud .home-dashboard .hd-balance span { overflow: hidden; text-overflow: ellipsis; }
+.neighborhood-hud .home-dashboard .hd-icon-button { width: 44px; min-height: 44px; border-radius: 12px; }
+.neighborhood-hud .home-dashboard .hd-icon-button svg { color: var(--scene-hud-muted); }
+.neighborhood-hud .neighborhood-page .neighborhood-map-shortcut {
+  top: calc(var(--scene-hud-top) + 62px);
+  left: max(var(--scene-hud-gutter), env(safe-area-inset-left));
+  right: auto;
+  min-height: 38px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.neighborhood-hud .neighborhood-page .neighborhood-zoom-controls {
+  top: calc(var(--scene-hud-top) + 118px);
+  right: var(--scene-hud-gutter);
+  transform: none;
+}
+.neighborhood-hud .neighborhood-page .neighborhood-zoom-controls a { border-radius: 13px; }
+.neighborhood-hud .game-camera-shortcut {
+  top: calc(var(--scene-hud-top) + 172px);
+  right: var(--scene-hud-gutter);
+  bottom: auto;
+  left: auto;
+  border-radius: 13px;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status {
+  top: auto;
+  right: auto;
+  left: max(var(--scene-hud-gutter), env(safe-area-inset-left));
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px);
+  width: clamp(150px, 44vw, 248px);
+  min-height: 60px;
+  gap: 9px;
+  padding: 6px 12px 6px 5px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 18px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: var(--scene-hud-shadow);
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status .home-player-portrait {
+  width: clamp(45px, 12vw, 66px);
+  height: clamp(45px, 12vw, 66px);
+  border: 2px solid #a8bed4;
+  background: #526980;
+  overflow: visible;
+}
+.neighborhood-hud .outside-player-status .home-player-name { color: var(--scene-hud-text); }
+.neighborhood-hud .outside-player-status .home-player-energy-meter { background: rgba(255,255,255,.16); }
+.neighborhood-hud .outside-player-status .home-player-energy-meter > span { background: linear-gradient(90deg,#24bb78,#a4e88d); }
+.game-shell.city-game.navigation-redesign.neighborhood-hud > .gbb:not(.is-open) {
+  background: var(--scene-hud-surface);
+  border-color: var(--scene-hud-edge);
+  box-shadow: var(--scene-hud-shadow);
+  padding: 4px;
+  gap: 3px;
+  height: 54px;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud > .gbb:not(.is-open) :is(.gbb-link, .gbb-phone) {
+  color: var(--scene-hud-muted);
+  background: transparent;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud > .gbb:not(.is-open) .gbb-link.gbb-active {
+  color: var(--scene-hud-text);
+  background: rgba(206,225,244,.22);
+}
+.neighborhood-hud .neighborhood-page .neighborhood-controls-row {
+  right: var(--scene-hud-gutter);
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px);
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 48vw;
+  padding: 0;
+}
+.neighborhood-hud .neighborhood-page .neighborhood-go-home {
+  min-height: 46px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid #72c8ff;
+  border-radius: 14px;
+  background: linear-gradient(180deg,#248ef5,#0753b6);
+  color: #fff;
+  text-transform: uppercase;
+  font-size: clamp(11px, 2.9vw, 15px);
+  box-shadow: 0 5px 18px rgba(0,92,210,.35), inset 0 1px 0 #a3dbff;
+}
+.neighborhood-hud .neighborhood-page .neighborhood-people-toggle {
+  top: calc(var(--scene-hud-top) + 112px);
+  bottom: auto;
+  left: var(--scene-hud-gutter);
+}
+.neighborhood-hud .neighborhood-page .neighborhood-connection-notice {
+  top: calc(var(--scene-hud-top) + 61px);
+  bottom: auto;
+  left: auto;
+  right: var(--scene-hud-gutter);
+  max-width: min(280px, 48vw);
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  touch-action: pan-y;
+}
+.neighborhood-hud .neighborhood-connection-notice summary { cursor: pointer; font-weight: 700; color: var(--scene-hud-gold); }
+.neighborhood-hud .neighborhood-connection-notice[open] { max-width: min(360px, calc(100vw - 24px)); }
+.neighborhood-hud .neighborhood-connection-notice p { color: var(--scene-hud-muted); margin: 8px 0; }
+.neighborhood-hud .neighborhood-connection-notice :is(button,a) { color: var(--scene-hud-text); min-height: 44px; }
+.neighborhood-hud .neighborhood-page .neighborhood-walk-hint { top: calc(var(--scene-hud-top) + 165px); }
+.neighborhood-hud .world-interact-badge { background: var(--scene-hud-surface); color: var(--scene-hud-text); border-color: var(--scene-hud-edge); }
+.neighborhood-hud :is(button,a,summary):focus-visible { outline-offset: 3px; }
+@media (max-width: 360px) {
+  .neighborhood-hud .home-dashboard .hd-area { padding: 6px; gap: 4px; max-width: 45%; }
+  .neighborhood-hud .home-dashboard .hd-balance { padding: 0 6px; }
+  .neighborhood-hud .neighborhood-page .neighborhood-map-shortcut { padding-inline: 8px; font-size: 10px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .game-shell.city-game.navigation-redesign.neighborhood-hud { --scene-hud-surface: #182536; }
+}
