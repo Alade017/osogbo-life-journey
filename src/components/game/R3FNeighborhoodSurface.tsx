@@ -777,7 +777,7 @@ export function R3FNeighborhoodSurface({
     [district.origin, players, point],
   );
   const npcPoints = useMemo(() => npcs.map((npc) => point(npc.x, npc.y)), [npcs, point]);
-  const ambientPlan = useMemo(() => buildAmbientPlan(area), [area]);
+  const ambientPlan = useMemo(() => buildAmbientPlan(area, { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }), [area, bounds.left, bounds.top, bounds.width, bounds.height]);
   const ambientRoster = useMemo(
     () =>
       ambientResidentRoster(
@@ -835,12 +835,28 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
-  const returningAgents = (population?.runtime?.agents ?? []).filter(
+  const returningAgents = useMemo(() => (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
       populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
-  );
-  const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
+  ), [population?.runtime, area.slug]);
+  const { scheduledActors, ambientActors, renderedReturns } = useMemo(() => {
+    const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
+    const renderedReturns = !overview && returnRoute ? returningAgents.slice(0, 1) : [];
+    const renderedReturnIds = new Set(renderedReturns.map((agent) => agent.identity.id));
+    const seen = new Set<string>();
+    const scheduledActors = npcs.filter((npc) => {
+      if (renderedReturnIds.has(npc.id) || seen.has(npc.id)) return false;
+      seen.add(npc.id);
+      return true;
+    });
+    const ambientActors = ambientRoster.filter((resident) =>
+      !returnIds.has(resident.id) &&
+      !seen.has(resident.id) &&
+      populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug),
+    );
+    return { scheduledActors, ambientActors, renderedReturns };
+  }, [returningAgents, overview, returnRoute, npcs, ambientRoster, population?.runtime, area.slug]);
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
   const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -852,10 +868,7 @@ export function R3FNeighborhoodSurface({
   useEffect(() => {
     if (overview) return;
     const refresh = () => {
-      const candidates = ambientRoster
-        .filter((resident) =>
-          populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug),
-        )
+      const candidates = ambientActors
         .map((resident) => {
           const spawn = point(resident.start.x, resident.start.y);
           return {
@@ -879,7 +892,7 @@ export function R3FNeighborhoodSurface({
     refresh();
     const timer = window.setInterval(refresh, 1000);
     return () => window.clearInterval(timer);
-  }, [ambientRoster, overview, point, renderQuality, population?.runtime, area.slug]);
+  }, [ambientActors, overview, point, renderQuality]);
   const target: [number, number, number] =
     follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
   const occlusionSubject = selfPoint
@@ -1253,7 +1266,7 @@ export function R3FNeighborhoodSurface({
               )
             }
           />
-          {npcs.map((npc) => (
+          {scheduledActors.map((npc) => (
             <NeighborhoodNpcActor
               key={npc.id}
               npc={npc}
@@ -1271,17 +1284,7 @@ export function R3FNeighborhoodSurface({
           ))}
           {/* Ambient residents live in the district and walk its streets all day. */}
           {!overview &&
-            ambientRoster
-              .filter(
-                (resident) =>
-                  !returnIds.has(resident.id) &&
-                  populationNeighborhoodOwnsActor(
-                    population?.runtime ?? null,
-                    resident.id,
-                    area.slug,
-                  ),
-              )
-              .map((resident) => (
+            ambientActors.map((resident) => (
                 <AmbientResidentActor
                   key={resident.id}
                   resident={resident}
@@ -1303,7 +1306,7 @@ export function R3FNeighborhoodSurface({
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
           {!overview &&
             returnRoute &&
-            returningAgents.slice(0, 1).map((agent) => {
+            renderedReturns.map((agent) => {
               const arrived = agent.neighborhoodReturn?.status === "arrived";
               const start = agent.neighborhoodReturn?.position ?? returnRoute.start;
               const target = arrived ? start : returnRoute.target;
