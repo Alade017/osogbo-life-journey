@@ -253,7 +253,7 @@ function useNeighborhoodConnection(
         const publish = () => {
           if (!active) return;
           const snapshot = playerViewsFromRoom(room);
-          if (!snapshot || roomEnded) return false;
+          if (!snapshot || roomEnded || !snapshot.some((player) => player.sessionId === room.sessionId)) return false;
           window.clearTimeout(stateTimeout);
           setPlayers(snapshot);
           setConnectionError(null);
@@ -959,7 +959,7 @@ export function PlayableNeighborhood() {
 
   /** Keyboard walking. Pressing a key cancels a tapped destination. */
   useEffect(() => {
-    if (connectionState !== "connected") return;
+    if (connectionState !== "connected" || anyModalOpen) return;
     const set = (event: KeyboardEvent, pressed: boolean) => {
       const direction = KEY_DIRECTIONS[event.code];
       if (!direction) return;
@@ -972,27 +972,43 @@ export function PlayableNeighborhood() {
         setHomeBound(false);
         setHasWalked(true);
       }
-      setDirections((current) => {
-        const next = new Set(current);
-        if (pressed) next.add(direction);
-        else next.delete(direction);
-        return next;
-      });
+      const next = new Set(directionsRef.current);
+      if (pressed) next.add(direction);
+      else next.delete(direction);
+      directionsRef.current = next;
+      setDirections(next);
     };
     const down = (event: KeyboardEvent) => {
-      if (event.repeat) return;
-      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select"))
-        return;
-      set(event, true);
+      if (!KEY_DIRECTIONS[event.code] || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, button, summary, [contenteditable=true]")) return;
+      event.preventDefault();
+      if (!event.repeat) set(event, true);
     };
     const up = (event: KeyboardEvent) => set(event, false);
+    const clear = () => {
+      directionsRef.current = new Set();
+      setDirections(directionsRef.current);
+      autoWalkRouteRef.current = null;
+      groundTargetRef.current = null;
+      setGroundTarget(null);
+      setPendingTargetId(null);
+      setHomeBound(false);
+      dispatchZone(setPendingZoneId(null));
+      roomRef.current?.send("move", { x: 0, y: 0 });
+      lastIntentRef.current = "0:0";
+    };
+    const visibility = () => { if (document.hidden) clear(); };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", clear);
+    document.addEventListener("visibilitychange", visibility);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clear);
+      document.removeEventListener("visibilitychange", visibility);
     };
-  }, [connectionState]);
+  }, [connectionState, anyModalOpen, roomRef]);
 
   /** Consume Walk Here / Board Keke navigation commands issued from the City Map. */
   const hasActivePlayer = Boolean(player);
@@ -2151,7 +2167,7 @@ export function PlayableNeighborhood() {
                       {atWorkplaceEntrance ? "Open workplace" : "Retry workplace approach"}
                     </button>
                   )}
-                {connectionState === "connected" && (
+                {connectionState === "connected" && !anyModalOpen && (
                   <PlayerMovementControls
                     keyboardEnabled={false}
                     onDirectionChange={(next) => {
@@ -2164,6 +2180,7 @@ export function PlayableNeighborhood() {
                         setHomeBound(false);
                         setHasWalked(true);
                       }
+                      directionsRef.current = next;
                       setDirections(next);
                     }}
                     onFollowChange={(enabled) => scene?.setFollow(enabled)}
