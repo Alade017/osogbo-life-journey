@@ -1,4 +1,5 @@
 import { activeCompoundActivity, compoundActionTargets, compoundActivityPoses, isCompoundActivity, nearestCompoundAction, type CompoundActivity } from "@/game/compound-nearby-actions";
+import { getShowroomModels } from "@/data/showroom-models";
 import { compoundPoint } from "@/game/residential-compound-placement";
 import { residentialHomePresentation } from "@/game/residential-compound";
 import {
@@ -465,6 +466,10 @@ export function PlayableNeighborhood() {
         }
       },
     );
+  const [garageOpen, setGarageOpen] = useState(false);
+  const [garageModelId, setGarageModelId] = useState<string | null>(null);
+  const ownedGarageModels = compoundVehicles.data ?? [];
+  const parkedModelId = garageModelId && ownedGarageModels.includes(garageModelId) ? garageModelId : ownedGarageModels[0] ?? null;
   const [compoundActivity, setCompoundActivity] = useState<CompoundActivity | null>(null);
   const [directions, setDirections] = useState<ReadonlySet<MovementDirection>>(() => new Set());
   const [groundTarget, setGroundTarget] = useState<{ x: number; y: number } | null>(null);
@@ -499,7 +504,14 @@ export function PlayableNeighborhood() {
   const [hasWalked, setHasWalked] = useState(false);
   const autoWalkRouteRef = useRef<{ route: WorldPoint[]; index: number } | null>(null);
   const zoneModalOpen = zoneState.activeZoneId !== null || zoneState.activeNpcId !== null;
-  const anyModalOpen = activePanel !== null || zoneModalOpen;
+  const anyModalOpen = activePanel !== null || zoneModalOpen || garageOpen;
+  useEffect(() => {
+    setGarageOpen(false);
+    setGarageModelId(null);
+  }, [currentLocation?.id, homeTypeId]);
+  useEffect(() => {
+    if (connectionState !== "connected") setGarageOpen(false);
+  }, [connectionState]);
 
   const player = players.find((candidate) => candidate.sessionId === sessionId);
   const playerRef = useRef(player);
@@ -1195,7 +1207,7 @@ export function PlayableNeighborhood() {
       return {
         ...currentCompoundActivity.anchor,
         height: 2.4,
-        actions: [{ id: "primary", label: "Stop activity", disabled: false }],
+        actions: [{ id: "primary", label: currentCompoundActivity.id === "courtyard" ? "Stand up" : "Stop activity", disabled: false }],
         onAction: () => setCompoundActivity(null),
       };
     }
@@ -1210,6 +1222,8 @@ export function PlayableNeighborhood() {
           } else if (compoundNearby.id === "gate" && area.residentialCompound) {
             const placement = area.residentialCompound;
             tapGround(compoundPoint(placement, 0, 12));
+          } else if (compoundNearby.id === "garage") {
+            setGarageOpen(true);
           } else if (isCompoundActivity(compoundNearby.id) && currentLocation?.id && playerScenePoint) {
             if (directions.size || groundTargetRef.current || simulation.currentAction || commuting || anyModalOpen) return;
             setCompoundActivity({ id: compoundNearby.id, locationId: currentLocation.id, anchor: playerScenePoint });
@@ -1548,6 +1562,26 @@ export function PlayableNeighborhood() {
         </div>
       ) : (
         <div className="neighborhood-world-card">
+          <Dialog open={garageOpen} onOpenChange={setGarageOpen}>
+            <DialogContent className="max-h-[80dvh] overflow-y-auto sm:max-w-md">
+              <DialogTitle>Your garage</DialogTitle>
+              <DialogDescription>Select an owned vehicle to display in your compound. This does not change ownership or start driving.</DialogDescription>
+              {compoundVehicles.isPending ? <p role="status">Loading owned vehicles…</p> : compoundVehicles.isError ? (
+                <div><p role="alert">Could not load owned vehicles.</p><button type="button" onClick={() => void compoundVehicles.refetch()}>Retry</button></div>
+              ) : ownedGarageModels.length === 0 ? <p>Your garage is empty. Vehicles purchased at PrimeRide will appear here.</p> : (
+                <div role="group" aria-label="Owned vehicle selection" className="grid gap-2">
+                  {[...new Set(ownedGarageModels)].map((id) => (
+                    <button key={id} type="button" aria-pressed={parkedModelId === id}
+                      className="rounded-full border border-edge px-4 py-3 text-left aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                      onClick={() => setGarageModelId(id)}>
+                      {getShowroomModels("car-dealership").find((model) => model.id === id)?.label ?? id}
+                      {parkedModelId === id ? " · Parked" : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
           <details className="neighborhood-active-goal">
             <summary title="Active goal / task"><Target size={17} aria-hidden="true" /><span>Goals</span></summary>
             <ActiveGoalSummary />
@@ -1637,7 +1671,7 @@ export function PlayableNeighborhood() {
                     npcs={activeNpcs}
                     selfSessionId={sessionId ?? ""}
                     homeTypeId={homeTypeId}
-                    compoundOwnedModelId={homeTypeId ? compoundVehicles.data?.[0] ?? null : null}
+                    compoundOwnedModelId={homeTypeId ? parkedModelId : null}
                     zoom={zoom}
                     onZoomChange={setZoom}
                     groundTarget={groundTarget}
