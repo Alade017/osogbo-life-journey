@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { ActiveGoalSummary } from "@/components/game/ActiveGoalSummary";
 import { PlayerMovementControls } from "@/components/game/PlayerMovementControls";
 import { HomeLink } from "@/components/game/HomeLink";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1549,6 +1550,10 @@ export function PlayableNeighborhood() {
         </div>
       ) : (
         <div className="neighborhood-world-card">
+          <details className="neighborhood-active-goal">
+            <summary>Active goal / task</summary>
+            <ActiveGoalSummary />
+          </details>
           {connectionState === "connected" && !hasWalked && (
             <div className="neighborhood-walk-hint" aria-label="Movement instruction">
               Tap the ground or a zone to walk
