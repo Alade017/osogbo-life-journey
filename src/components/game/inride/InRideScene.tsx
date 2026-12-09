@@ -6,7 +6,7 @@ import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { AvatarEquipment } from "@/components/game/Avatar";
 import type { Appearance } from "@/game/avatar-appearance";
-import { inRideProgress, type InRideTrip } from "@/game/inride";
+import { inRideProgress, type InRideStatus, type InRideTrip } from "@/game/inride";
 import {
   INRIDE_DESTINATION_X,
   INRIDE_DRIVER_SEAT,
@@ -21,12 +21,15 @@ import {
 const MODEL_PATH = "/models/inride/inride-sedan.glb";
 /** Radius of the sedan's wheels in model units, used to roll the wheels with the distance driven. */
 const WHEEL_RADIUS = 0.35;
+/** How far the rider's door swings open, in radians. */
+const DOOR_OPEN_ANGLE = 1.2;
 /** Seat height above the ground, in model units, so the seated characters sit on the cushions. */
 const SEAT_HEIGHT = 0.2;
 /** Camera height, distance from the street, and the height it looks at. Negative z is the passenger side. */
 const CAMERA_HEIGHT = 1.9;
 const CAMERA_Z = -7.5;
 const LOOK_HEIGHT = 0.9;
+const DOOR_NAME = "door_rl";
 const WHEEL_NAMES = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"];
 
 useGLTF.preload(MODEL_PATH);
@@ -42,7 +45,7 @@ export type RideRider = {
 const DRIVER_NAME = "Driver";
 
 /** A small 3D view of the ride: the driver drives the car to the rider, who walks over and sits in the rear seat. */
-export function InRideScene({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
+export function InRideScene({ trip, rider }: { trip: InRideTrip | null; rider: RideRider }) {
   const camera = useMemo(() => {
     const created = new PerspectiveCamera(36, 1, 0.1, 200);
     created.position.set(INRIDE_PICKUP_X, CAMERA_HEIGHT, CAMERA_Z);
@@ -67,11 +70,13 @@ export function InRideScene({ trip, rider }: { trip: InRideTrip; rider: RideRide
   );
 }
 
-function RideWorld({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
+function RideWorld({ trip, rider }: { trip: InRideTrip | null; rider: RideRider }) {
   const { scene } = useGLTF(MODEL_PATH);
   const carRef = useRef<Group>(null);
   const wheelsRef = useRef<Object3D[]>([]);
   const wheelSpin = useRef(0);
+  const doorRef = useRef<Object3D | null>(null);
+  const doorAngle = useRef(0);
   const lastCarX = useRef<number | null>(null);
   const cameraX = useRef(INRIDE_PICKUP_X);
 
@@ -80,9 +85,10 @@ function RideWorld({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
       wheelsRef.current = WHEEL_NAMES.map((name) => scene.getObjectByName(name)).filter(
         (node): node is Object3D => node !== undefined,
       );
+      doorRef.current = scene.getObjectByName(DOOR_NAME) ?? null;
     }
 
-    const pose = inRidePose(trip.status, inRideProgress(trip, Date.now()));
+    const pose = inRidePose(trip?.status ?? null, trip ? inRideProgress(trip, Date.now()) : 0);
 
     const car = carRef.current;
     if (car) {
@@ -95,6 +101,14 @@ function RideWorld({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
       lastCarX.current = pose.carX;
     }
 
+    // The rider's rear-left door swings outward on its front-edge hinge. Outward is negative rotation.
+    const door = doorRef.current;
+    if (door) {
+      const target = pose.doorOpen ? -DOOR_OPEN_ANGLE : 0;
+      doorAngle.current += (target - doorAngle.current) * Math.min(1, delta * 6);
+      door.rotation.y = doorAngle.current;
+    }
+
     // The camera follows the car, and stays on the pickup point before a driver is assigned.
     const focusX = pose.carVisible ? pose.carX : INRIDE_PICKUP_X;
     cameraX.current += (focusX - cameraX.current) * Math.min(1, delta * 3);
@@ -103,8 +117,10 @@ function RideWorld({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
   });
 
   // The car only moves on the frame loop, so the stand point uses the car's stopped position.
-  const stand = inRiderStandPoint(trip.status, carStopX(trip.status));
-  const riderInside = trip.status === "riding";
+  // Before a ride, the rider waits at the pickup point; there is no car until a driver accepts.
+  const status = trip?.status ?? "searching";
+  const stand = inRiderStandPoint(status, carStopX(status));
+  const riderInside = trip?.status === "riding";
 
   return (
     <>
@@ -172,7 +188,7 @@ function RideWorld({ trip, rider }: { trip: InRideTrip; rider: RideRider }) {
 }
 
 /** The x position the car stops at for each status: the pickup, the destination, or elsewhere in transit. */
-function carStopX(status: InRideTrip["status"]): number {
+function carStopX(status: InRideStatus): number {
   return status === "completed" ? INRIDE_DESTINATION_X : INRIDE_PICKUP_X;
 }
 

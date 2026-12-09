@@ -10,8 +10,10 @@ export const INRIDE_PICKUP_X = 0;
 export const INRIDE_DESTINATION_X = 60;
 export const INRIDE_RIDER_SIDE_Z = -1.9;
 /** Where the rider waits for the car, and where they stand beside the car at the door. */
-export const INRIDE_WAIT_Z = -2.2;
-export const INRIDE_STAND_Z = -1.4;
+export const INRIDE_WAIT_Z = -2.6;
+export const INRIDE_STAND_Z = -2.0;
+/** The rear-left door is the rider's door: its hinge is at the front edge, centred about z = -0.47 in the model frame. */
+export const INRIDE_REAR_DOOR_CENTRE_Z = -0.47;
 /** Seat positions in the model's own frame: x across the car, z along it. */
 export const INRIDE_DRIVER_SEAT = { x: 0.38, z: 0.16 } as const;
 export const INRIDE_REAR_SEAT = { x: 0.38, z: -0.76 } as const;
@@ -36,9 +38,13 @@ export function inRiderStandPoint(
     case "driver_en_route":
       return { x: INRIDE_PICKUP_X, z: INRIDE_WAIT_Z, facing: "west" };
     case "driver_arrived":
-      return { x: carX, z: INRIDE_STAND_Z, facing: "south" };
+      return { x: carX + INRIDE_REAR_DOOR_CENTRE_Z, z: INRIDE_STAND_Z, facing: "south" };
     case "completed":
-      return { x: INRIDE_DESTINATION_X, z: INRIDE_STAND_Z, facing: "west" };
+      return {
+        x: INRIDE_DESTINATION_X + INRIDE_REAR_DOOR_CENTRE_Z,
+        z: INRIDE_STAND_Z,
+        facing: "west",
+      };
     default:
       return null;
   }
