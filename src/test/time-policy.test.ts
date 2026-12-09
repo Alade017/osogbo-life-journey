@@ -22,5 +22,7 @@ describe("countdown format", () => {
     expect(formatGameMinutesCountdown(10)).toBe("10:00");
     expect(formatGameMinutesCountdown(480)).toBe("480:00");
     expect(formatGameMinutesCountdown(0.5)).toBe("00:30");
+    expect(formatGameMinutesCountdown(null)).toBe("--:--");
+    expect(formatGameMinutesCountdown(undefined)).toBe("--:--");
   });
 });

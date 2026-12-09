@@ -98,7 +98,7 @@ import {
 } from "@/lib/location-venue-designs";
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
-import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { useTradingClock } from "@/hooks/use-world-clock";
 import { venueIsOpen } from "@/game/venue-trading-hours";
 import { VenueClosedDialog } from "./VenueClosedDialog";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
@@ -408,10 +408,10 @@ function BasicLocationVenueScene({
       venueDepth,
     ],
   );
-  const gameTime = useOptionalGameTime();
-  // Shops with trading hours show their shutter open or closed for the current game hour.
+  const trading = useTradingClock();
+  // Shops with trading hours show their shutter open or closed for the real Lagos hour.
   const shutterOpen = venue.environment?.trading
-    ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
+    ? isTradingOpen(trading.hour, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
@@ -1234,9 +1234,9 @@ function BasicLocationVenueScene({
  * every tap on it and a dialog explains the trading hours.
  */
 export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
-  const gameTime = useOptionalGameTime();
-  const hour = gameTime?.simulation.gameTime.hour ?? 12;
-  const minute = gameTime?.simulation.gameTime.minute ?? 0;
+  const trading = useTradingClock();
+  const hour = trading.hour;
+  const minute = trading.minute;
   const closed = !venueIsOpen(props.slug, hour);
   return (
     <>

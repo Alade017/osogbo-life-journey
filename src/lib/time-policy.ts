@@ -15,7 +15,13 @@ export function formatCountdown(totalSeconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-/** Game minutes to the countdown string, e.g. 10 game minutes is "10:00". */
-export function formatGameMinutesCountdown(gameMinutes: number): string {
+/**
+ * Game minutes to the countdown string, e.g. 10 game minutes is "10:00". A missing duration shows
+ * "--:--" rather than a false "00:00".
+ */
+export function formatGameMinutesCountdown(gameMinutes: number | null | undefined): string {
+  if (gameMinutes === null || gameMinutes === undefined || !Number.isFinite(gameMinutes)) {
+    return "--:--";
+  }
   return formatCountdown(gameMinutes * 60);
 }

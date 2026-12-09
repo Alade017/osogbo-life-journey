@@ -26,7 +26,7 @@ import {
   fishMarketRoute,
   type FishMarketFixture,
 } from "@/game/fish-market-lot";
-import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { useTradingClock } from "@/hooks/use-world-clock";
 import { getLocationVenueDesign, isTradingOpen } from "@/lib/location-venue-designs";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
@@ -66,8 +66,8 @@ export function FishMarketVenue({
   const inside = area === "hall";
   const inDepot = area === "depot";
   const [crossing, setCrossing] = useState(false);
-  const time = useOptionalGameTime();
-  const open = isTradingOpen(time?.simulation.gameTime.hour ?? 12, trading);
+  const clock = useTradingClock();
+  const open = isTradingOpen(clock.hour, trading);
   const openRef = useRef(open);
   useLayoutEffect(() => {
     openRef.current = open;
