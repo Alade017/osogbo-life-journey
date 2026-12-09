@@ -1616,3 +1616,35 @@
     padding: 0;
   }
 }
+
+/* Phone width: the bell floats at the top right, under the wallet pill, as a round glass button. */
+@media (max-width: 767px) {
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+    position: absolute;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
+    position: static;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--home-glass);
+    box-shadow: var(--home-shadow);
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-notification-dot {
+    top: -3px;
+    right: -3px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area > svg {
+    box-sizing: border-box;
+    width: 29px;
+    height: 29px;
+    padding: 6px;
+  }
+}
