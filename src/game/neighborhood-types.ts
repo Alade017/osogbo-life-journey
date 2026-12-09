@@ -11,7 +11,7 @@ export type NeighborhoodPlayerView = {
   y: number;
   facing: string;
   actionAnimation?: AvatarAnimationState;
-  compoundPose?: "collect" | "wash" | "stretch";
+  compoundPose?: "collect" | "wash" | "stretch" | "sit";
 };
 
 export type NeighborhoodSceneHandle = {
