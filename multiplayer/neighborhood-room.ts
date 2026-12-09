@@ -3,7 +3,7 @@ import { Room, type AuthContext, type Client } from "colyseus";
 import { NeighborhoodState, NetworkPlayer } from "../src/game/multiplayer-state.ts";
 import {
   canOccupyNeighborhoodPoint,
-  canRestoreNeighborhoodCheckpoint,
+  resolveNeighborhoodSpawn,
   movementFacing,
   parseMovementIntent,
   PLAYER_WORLD_BOUNDS,
@@ -184,11 +184,8 @@ function playerSnapshot(
     typeof character.world_x === "number" && typeof character.world_y === "number"
       ? { x: character.world_x, y: character.world_y }
       : null;
-  const spawn =
-    savedPoint &&
-    canRestoreNeighborhoodCheckpoint(savedPoint, areaOrigin, area.objects, area.obstacles)
-      ? savedPoint
-      : areaOrigin;
+  const spawn = resolveNeighborhoodSpawn(savedPoint, areaOrigin, area.objects, area.obstacles);
+  if (!spawn) throw new Error("No walkable spawn is available in this neighbourhood.");
   return {
     characterId: character.id,
     name: String(character.name ?? "Neighbour").slice(0, 24),
