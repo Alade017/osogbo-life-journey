@@ -83,6 +83,49 @@ function overlapsObstacle(rect: DressingRect, boxes: readonly Box[], pad = 0) {
   );
 }
 
+/** Flush median segments avoid junctions and pedestrian crossings. */
+export function roadMedians(area: NeighborhoodArea, bounds: DressingBounds): DressingRect[] {
+  const result: DressingRect[] = [];
+  const crossings = pedestrianCrossings(area);
+  for (const road of area.roads ?? []) {
+    const median = road.medianWidth ?? 0;
+    if (!(median > 0 && median < road.width / 2)) continue;
+    const { start, end, vertical } = roadExtent(road, bounds);
+    const min = Math.max(start, vertical ? bounds.top : bounds.left);
+    const max = Math.min(end, vertical ? bounds.top + bounds.height : bounds.left + bounds.width);
+    const gaps = (area.roads ?? []).filter((other) => other.axis !== road.axis)
+      .filter((other) => {
+        const span = roadExtent(other, bounds);
+        return road.offset >= span.start - road.width / 2 && road.offset <= span.end + road.width / 2;
+      }).map((other) => [other.offset - other.width / 2 - road.width / 4, other.offset + other.width / 2 + road.width / 4]);
+    for (const crossing of crossings) {
+      const across = vertical ? crossing.x : crossing.y;
+      const halfAcross = (vertical ? crossing.width : crossing.depth) / 2;
+      if (Math.abs(across - road.offset) > halfAcross + median / 2) continue;
+      const along = vertical ? crossing.y : crossing.x;
+      const half = (vertical ? crossing.depth : crossing.width) / 2;
+      gaps.push([along - half - 8, along + half + 8]);
+    }
+    let cursor = min;
+    const append = (finish: number) => {
+      if (finish <= cursor) return;
+      const center = (cursor + finish) / 2;
+      const length = finish - cursor;
+      result.push(vertical
+        ? { x: road.offset, y: center, width: median, depth: length }
+        : { x: center, y: road.offset, width: length, depth: median });
+    };
+    for (const gap of gaps.sort((a, b) => a[0]! - b[0]!)) {
+      const from = gap[0]!, to = gap[1]!;
+      if (to <= cursor || from >= max) continue;
+      append(Math.min(from, max));
+      cursor = Math.max(cursor, to);
+    }
+    append(max);
+  }
+  return result;
+}
+
 /** Centre-line dashes along every street and arterial. */
 export function roadMarkings(area: NeighborhoodArea, bounds: DressingBounds): DressingRect[] {
   const rects: DressingRect[] = [];
@@ -98,8 +141,12 @@ export function roadMarkings(area: NeighborhoodArea, bounds: DressingBounds): Dr
     if (road.type === "lane") continue;
     const { start, end, vertical } = roadExtent(road, bounds);
     for (let along = start + MARKING_SPACING / 2; along < end; along += MARKING_SPACING) {
-      const x = vertical ? road.offset : along;
-      const y = vertical ? along : road.offset;
+      const median = road.medianWidth ?? 0;
+      const offsets = median > 0 && median < road.width / 2
+        ? [-(road.width + median) / 4, (road.width + median) / 4] : [0];
+      for (const offset of offsets) {
+      const x = vertical ? road.offset + offset : along;
+      const y = vertical ? along : road.offset + offset;
       const width = vertical ? 4 : MARKING_LENGTH;
       const depth = vertical ? MARKING_LENGTH : 4;
       const marking = { x, y, width, depth };
@@ -109,6 +156,7 @@ export function roadMarkings(area: NeighborhoodArea, bounds: DressingBounds): Dr
       )
         continue;
       rects.push(marking);
+      }
     }
   }
   return rects;
