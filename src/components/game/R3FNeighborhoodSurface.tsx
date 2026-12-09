@@ -752,6 +752,21 @@ export function R3FNeighborhoodSurface({
     : entrance;
   const cameraFocus = follow && selfPoint ? selfPoint : focus;
   const target = point(cameraFocus.x, cameraFocus.y);
+  const [lightX, , lightZ] = target;
+  const nearbyStreetLights = useMemo(() => {
+    if (overview || lighting.lamps <= 0) return [];
+    const nearest: { position: [number, number]; distance: number }[] = [];
+    for (const position of street.lights) {
+      const dx = position[0] - lightX;
+      const dz = position[1] - lightZ;
+      const distance = dx * dx + dz * dz;
+      const index = nearest.findIndex((entry) => distance < entry.distance);
+      if (index === -1 && nearest.length >= 4) continue;
+      nearest.splice(index === -1 ? nearest.length : index, 0, { position, distance });
+      if (nearest.length > 4) nearest.pop();
+    }
+    return nearest.map((entry) => entry.position);
+  }, [overview, lighting.lamps, street.lights, lightX, lightZ]);
   const occlusionSubject = selfPoint
     ? ([
         point(selfPoint.x, selfPoint.y)[0],
@@ -788,6 +803,13 @@ export function R3FNeighborhoodSurface({
         })),
     [area, point, unit],
   );
+  // These parts belong to this surface. Shared dressing-cache geometries do not.
+  useEffect(() => () => {
+    for (const item of compoundSpots) for (const part of item.parts) part.geometry.dispose();
+  }, [compoundSpots]);
+  useEffect(() => () => {
+    for (const part of palmParts) part.geometry.dispose();
+  }, [palmParts]);
   // Market umbrellas, jerrycans, tanks, vats and palms declared by the area; decorative only.
   const dressingSpots = useMemo(
     () =>
@@ -877,7 +899,7 @@ export function R3FNeighborhoodSurface({
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
           <WorldStreetLights positions={street.lights} size={streetSize * 0.78} illumination={lighting.lamps} />
           <NeighborhoodUtilities runs={street.utilities} />
-          {!overview && lighting.lamps > 0 && [...street.lights].sort((a, b) => Math.hypot(a[0] - target[0], a[1] - target[2]) - Math.hypot(b[0] - target[0], b[1] - target[2])).slice(0, 4).map(([x, z]) => (
+          {nearbyStreetLights.map(([x, z]) => (
             <pointLight key={`street-light:${x}:${z}`} position={[x + streetSize * 0.78 * 0.34, streetSize * 0.78 * 1.35 * 0.88, z]} color="#ffd59c" intensity={lighting.lamps * 38} distance={12} decay={2} />
           ))}
           {area.paths?.map((path) => {
