@@ -289,12 +289,12 @@ export function bankTowerParts({
  */
 export function compoundParts({ width, depth, roof = "rust" }: { width: number; depth: number; roof?: "rust" | "roof" }): PropPart[] {
   const wallT = 0.2;
-  const wallH = 1.8;
+  const wallH = 1.35;
   const gate = Math.min(2.4, width * 0.35);
   const side = (width - gate) / 2;
   const houseW = width * 0.68;
   const houseD = depth * 0.48;
-  const houseH = 2.6;
+  const houseH = 2.7;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
   const run = houseD / 2 + 0.08;
   const rise = 0.6;
@@ -316,6 +316,24 @@ export function compoundParts({ width, depth, roof = "rust" }: { width: number; 
     }),
     part("wall", new BoxGeometry(side, wallH, wallT), {
       at: [(width + gate) / 4, wallH / 2, depth / 2 - wallT / 2],
+    }),
+    // Concrete coping and metal railings distinguish street-facing boundary walls.
+    ...[-1, 1].flatMap((sign) => {
+      const centre = sign * (width + gate) / 4;
+      const count = Math.max(1, Math.floor(side / 0.25));
+      return [
+        part("concrete", new BoxGeometry(side, 0.09, wallT + 0.06), {
+          at: [centre, wallH, depth / 2 - wallT / 2],
+        }),
+        ...Array.from({ length: count }, (_, i) =>
+          part("metal", new BoxGeometry(0.035, 0.42, 0.035), {
+            at: [centre - side / 2 + (i + 0.5) * side / count, wallH + 0.25, depth / 2 - wallT / 2],
+          }),
+        ),
+        part("metal", new BoxGeometry(side, 0.045, 0.045), {
+          at: [centre, wallH + 0.47, depth / 2 - wallT / 2],
+        }),
+      ];
     }),
     // Gate posts stand taller than the wall.
     part("concrete", new BoxGeometry(wallT, 2.1, wallT), {
@@ -341,7 +359,7 @@ export function compoundParts({ width, depth, roof = "rust" }: { width: number; 
       at: [0, houseH + rise / 2, houseZ + run / 2],
       rotation: [angle, 0, 0],
     }),
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+    part(roof, new BoxGeometry(houseW + 0.3, 0.06, slope), {
       at: [0, houseH + rise / 2, houseZ - run / 2],
       rotation: [-angle, 0, 0],
     }),
