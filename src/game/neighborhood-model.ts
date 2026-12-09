@@ -373,9 +373,12 @@ function withResidentialCompound(area: NeighborhoodArea, origin: WorldPoint): Ne
   if (!placement) return area;
   // Home entry is the existing interaction target, moved to the actual doorstep.
   const entrance = compoundPoint(placement, 0, -2.2);
+  const gate = compoundPoint(placement, 0, 10);
+  const streetEdge = compoundPoint(placement, 0, 12);
   return {
     ...area,
     residentialCompound: placement,
+    paths: [...(area.paths ?? []).filter((path) => path.id !== "district-home-access"), { id: "residential-gate-access", from: gate, to: streetEdge, width: units * 1.8 }],
     objects: area.objects.map((object) => object === home ? { ...object, ...entrance, walkIn: true } : object),
     obstacles: [...(area.obstacles ?? []), ...compoundSceneObstacles(placement)],
   };
