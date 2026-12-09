@@ -98,6 +98,8 @@ export const NEIGHBORHOOD_CAMERA = {
   framingDepth: 20,
   explorationWidth: 54,
   explorationDepth: 44,
+  // Allow for ordinary network snapshot gaps before returning to idle framing.
+  movementIdleMs: 350,
   defaultZoom: 1.8,
   minZoom: 1.1,
   maxZoom: 2.8,
