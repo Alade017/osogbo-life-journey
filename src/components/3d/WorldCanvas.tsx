@@ -18,10 +18,13 @@ const emptySnapshot = () => null;
 /** Opt in only for audited, props-driven scenes whose providers live above the game host. */
 export function WorldCanvas({
   persistent = true,
+  inactiveFallback = true,
   ...props
 }: Omit<CanvasProps, "camera"> & {
   camera?: Camera;
   persistent?: boolean;
+  /** Allow secondary previews without duplicating an exclusive gameplay canvas. */
+  inactiveFallback?: boolean;
   onSceneError?: (error: Error) => void;
 }) {
   const registry = useContext(HostContext);
@@ -42,15 +45,17 @@ export function WorldCanvas({
     const { onSceneError: _onSceneError, ...canvasProps } = props;
     return <Canvas {...canvasProps} dpr={dpr} />;
   }
-  return <RegisteredCanvas registry={registry} {...props} dpr={dpr} />;
+  return <RegisteredCanvas registry={registry} {...props} dpr={dpr} inactiveFallback={inactiveFallback} />;
 }
 function RegisteredCanvas({
   registry,
   onSceneError,
+  inactiveFallback,
   ...props
 }: Omit<CanvasProps, "camera"> & {
   camera?: Camera;
   registry: WorldSceneRegistry;
+  inactiveFallback: boolean;
   onSceneError?: ((error: Error) => void) | undefined;
 }) {
   const id = useId();
@@ -95,7 +100,7 @@ function RegisteredCanvas({
             Retry scene
           </button>
         </div>
-      ) : registered && !isActive ? (
+      ) : registered && !isActive && inactiveFallback ? (
         <Canvas {...props} />
       ) : null}
     </div>
