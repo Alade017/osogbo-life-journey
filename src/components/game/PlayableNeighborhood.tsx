@@ -1,6 +1,6 @@
 import { activeCompoundActivity, compoundActionTargets, compoundActivityPoses, isCompoundActivity, nearestCompoundAction, type CompoundActivity } from "@/game/compound-nearby-actions";
 import { getShowroomModels } from "@/data/showroom-models";
-import { compoundPoint } from "@/game/residential-compound-placement";
+import { compoundPoint, compoundStreetExit } from "@/game/residential-compound-placement";
 import { residentialHomePresentation } from "@/game/residential-compound";
 import {
   Suspense,
@@ -1221,7 +1221,7 @@ export function PlayableNeighborhood() {
             activateHome();
           } else if (compoundNearby.id === "gate" && area.residentialCompound) {
             const placement = area.residentialCompound;
-            tapGround(compoundPoint(placement, 0, 12));
+            tapGround(compoundStreetExit(placement));
           } else if (compoundNearby.id === "garage") {
             setGarageOpen(true);
           } else if (isCompoundActivity(compoundNearby.id) && currentLocation?.id && playerScenePoint) {
