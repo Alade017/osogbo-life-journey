@@ -762,7 +762,11 @@ export function R3FNeighborhoodSurface({
         .map((o) => ({
           id: o.id,
           position: point(o.x, o.y),
-          parts: compoundParts({ width: o.width * unit, depth: o.height * unit }),
+          parts: compoundParts({
+            width: o.width * unit,
+            depth: o.height * unit,
+            roof: [...o.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 2 === 0 ? "roof" : "rust",
+          }),
         })),
     [area, point, unit],
   );
