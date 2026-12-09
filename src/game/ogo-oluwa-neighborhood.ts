@@ -1,63 +1,115 @@
 import town from "../data/osogbo-town.json";
 import { namedDistrictStreets } from "./districts/district-streets-registry";
-import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
+import { eleganceTechHub } from "./elegance-tech-hub";
+import { NEIGHBORHOOD_METRES_PER_SCENE_UNIT } from "./neighborhood-geometry";
+import { RESIDENTIAL_BOUNDS } from "./residential-compound-bounds";
+import type { NeighborhoodArea, NeighborhoodObstacle, NeighborhoodPath, NeighborhoodRoad } from "./neighborhood-model";
 
-/** Authored game layout in the existing neighborhood scene coordinate system.
- * Street placement is a design decision, not a geographic survey.
+/** Game-scale interpretation of the approved district blueprint, not surveyed coordinates.
+ * The isometric camera presents the main east-west axis diagonally on screen.
  */
 const district = town.districts.find(({ id }) => id === "ogo-oluwa")!;
-const street = namedDistrictStreets("ogo-oluwa").find(({ id }) => id === "baruwa-street")!;
+const baruwa = namedDistrictStreets("ogo-oluwa").find(({ id }) => id === "baruwa-street")!;
 const landmarks = town.landmarks.filter(({ districtId }) => districtId === district.id);
+const mainY = 300;
+const mainWidth = 160;
+const residentialStreetY = [1100, 1580, 2060];
+const crossStreetX = [-180, 720, 1570, 2420];
+const laneWidth = 72;
+const frontageGap = 48;
+const homeWidth = RESIDENTIAL_BOUNDS.width / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
+const homeDepth = RESIDENTIAL_BOUNDS.depth / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
+const homeCenter = { x: 265, y: residentialStreetY[0]! - laneWidth / 2 - 2 / NEIGHBORHOOD_METRES_PER_SCENE_UNIT - homeDepth / 2 };
+
+const roads: NeighborhoodRoad[] = [
+  { id: "gbongan-osogbo-road", axis: "horizontal", offset: mainY, width: mainWidth, type: "arterial" },
+  ...residentialStreetY.map((offset, i): NeighborhoodRoad => ({
+    id: i === 0 ? baruwa.id : "ogo-residential-road-" + i,
+    axis: "horizontal", offset, width: laneWidth, type: "street", start: crossStreetX[0]!, end: crossStreetX[crossStreetX.length - 1]!,
+  })),
+  ...crossStreetX.map((offset, i): NeighborhoodRoad => ({
+    id: "ogo-cross-street-" + i, axis: "vertical", offset, width: laneWidth, type: "street", start: mainY, end: residentialStreetY[residentialStreetY.length - 1]!,
+  })),
+  { id: "ogo-commercial-link", axis: "vertical", offset: 720, width: laneWidth, type: "street", end: mainY },
+  { id: "ogo-institutional-link", axis: "vertical", offset: 1570, width: laneWidth, type: "street", end: mainY },
+];
 
 const frontage: Readonly<Record<string, { x: number; y: number; width: number; height: number }>> = {
-  "cedar-bank": { x: 780, y: 155, width: 210, height: 150 },
-  "osun-mall": { x: 1190, y: 135, width: 360, height: 190 },
-  "lantern-club": { x: 790, y: 490, width: 220, height: 160 },
+  "cedar-bank": { x: 130, y: 95, width: 200, height: 150 },
+  "osun-mall": { x: 1150, y: 75, width: 360, height: 190 },
+  "lantern-club": { x: 490, y: 95, width: 220, height: 150 },
 };
 const commercial: NeighborhoodObstacle[] = landmarks.flatMap((landmark) => {
   const footprint = frontage[landmark.id];
   return footprint ? [{ id: landmark.id, label: landmark.label, kind: "shop", architectureVariant: landmark.buildingType, ...footprint }] : [];
 });
+commercial.push({
+  id: eleganceTechHub.slug, label: eleganceTechHub.name, kind: "shop",
+  architectureVariant: "services", x: 940, y: -155, width: 240, height: 190,
+});
+const institutions: NeighborhoodObstacle[] = [
+  { id: "ogo-institutional-court", label: "High Court / ministry compound", kind: "shop", architectureVariant: "civic", x: 1810, y: 50, width: 280, height: 220 },
+  { id: "ogo-institutional-annex", label: "Secretariat annex offices", kind: "shop", architectureVariant: "civic", x: 2170, y: 65, width: 300, height: 190 },
+  { id: "ogo-institutional-school", label: "Institutional buildings", kind: "shop", architectureVariant: "school", x: 1960, y: -260, width: 380, height: 200 },
+];
+
+// Residential plots are generated inside authored street blocks, leaving the personal
+// compound reservation empty. Layout data never creates ownership or new travel destinations.
+const residential: NeighborhoodObstacle[] = [];
+const access: NeighborhoodPath[] = [];
+for (let row = 0; row < residentialStreetY.length; row++) {
+  const streetY = residentialStreetY[row]!;
+  const northEdge = row === 0 ? mainY + mainWidth / 2 : residentialStreetY[row - 1]! + laneWidth / 2;
+  const southEdge = streetY - laneWidth / 2;
+  const depth = Math.min(230, southEdge - northEdge - frontageGap * 2);
+  for (let block = 0; block < crossStreetX.length - 1; block++) {
+    const left = crossStreetX[block]! + laneWidth / 2 + frontageGap;
+    const right = crossStreetX[block + 1]! - laneWidth / 2 - frontageGap;
+    const count = Math.floor((right - left) / 210);
+    const pitch = (right - left) / count;
+    for (let lot = 0; lot < count; lot++) {
+      const x = left + (lot + 0.5) * pitch;
+      const y = southEdge - frontageGap - depth / 2;
+      const width = pitch - 22;
+      if (Math.abs(x - homeCenter.x) < (width + homeWidth) / 2 + frontageGap &&
+          Math.abs(y - homeCenter.y) < (depth + homeDepth) / 2 + frontageGap) continue;
+      const id = "ogo-residential-" + row + "-" + block + "-" + lot;
+      residential.push({ id, kind: "compound", x, y, width, height: depth });
+      access.push({ id: id + "-access", from: { x, y: y + depth / 2 }, to: { x, y: southEdge }, width: 24 });
+    }
+  }
+}
+const transit: NeighborhoodObstacle[] = [0, 1, 2].map((i) => ({
+  id: "ogo-transit-bay-" + i, kind: "sign", label: "Commuter transit bay",
+  x: 1650 + i * 210, y: mainY + mainWidth / 2 + 30, width: 18, height: 12,
+}));
 
 export const OGO_OLUWA_AREA: NeighborhoodArea = {
   slug: district.id,
   name: district.name,
-  roads: [
-    { id: "ogo-oluwa-main-corridor", axis: "horizontal", offset: 300, width: 100, type: "arterial", start: -180, end: 1590 },
-    { id: street.id, axis: "horizontal", offset: 980, width: 72, type: "street", start: -180, end: 1590 },
-    { id: "ogo-oluwa-west-link", axis: "vertical", offset: -100, width: 72, type: "street", start: 300, end: 980 },
-    { id: "ogo-oluwa-east-link", axis: "vertical", offset: 1510, width: 80, type: "street", start: 300, end: 980 },
-    { id: "ogo-oluwa-commerce-link", axis: "vertical", offset: 1020, width: 64, type: "street", start: 30, end: 300 },
-  ],
+  roads,
   objects: [
-    { id: "home", name: district.name + " homes", kind: "home", walkIn: true, x: 320, y: 640 },
-    { id: "market", name: "District shops", kind: "market", walkIn: true, x: 1190, y: 250 },
-    { id: "work", name: "District opportunities", kind: "work", walkIn: true, x: 780, y: 250 },
-    { id: "npc", name: "Neighbour", kind: "npc", x: 250, y: 365 },
-    { id: "npc-2", name: "Shopper", kind: "npc", x: 1150, y: 365 },
-    { id: "npc-3", name: "Resident", kind: "npc", x: 900, y: 1035 },
+    { id: "home", name: district.name + " homes", kind: "home", walkIn: true, ...homeCenter },
+    { id: "market", name: "District shops", kind: "market", walkIn: true, x: 1150, y: 195 },
+    { id: "work", name: "District opportunities", kind: "work", walkIn: true, x: 130, y: 195 },
+    { id: "npc", name: "Neighbour", kind: "npc", x: 265, y: 425 },
+    { id: "npc-2", name: "Shopper", kind: "npc", x: 1150, y: 425 },
+    { id: "npc-3", name: "Resident", kind: "npc", x: 900, y: 1155 },
   ],
   obstacles: [
-    ...commercial,
-    ...[850, 1080, 1310].flatMap((x, i): NeighborhoodObstacle[] => [
-      { id: "ogo-residential-" + i, kind: "compound", x, y: 790, width: 185, height: 230 },
-      { id: "ogo-frontage-tree-" + i, kind: "tree", x: x - 80, y: 928, width: 20, height: 20 },
-    ]),
-    ...[190, 470, 660, 950, 1190, 1380].map((x, i): NeighborhoodObstacle => ({
-      id: "ogo-street-tree-" + i, kind: "tree", x, y: 390, width: 22, height: 22,
-    })),
-    { id: "ogo-bench", kind: "bench", x: 660, y: 1035, width: 46, height: 18 },
-    { id: "ogo-street-sign", kind: "sign", label: street.name, x: 90, y: 1035, width: 18, height: 12 },
+    ...commercial, ...institutions, ...residential, ...transit,
+    ...[100, 490, 950, 1190, 1450, 2340].map((x, i): NeighborhoodObstacle => ({
+      id: "ogo-street-tree-" + i, kind: "tree", x, y: 425, width: 22, height: 22,
+    })).filter((tree) => Math.abs(tree.x - homeCenter.x) > homeWidth / 2 + 20),
+    { id: "ogo-street-sign", kind: "sign", label: baruwa.name, x: 610, y: 1155, width: 18, height: 12 },
   ],
   paths: [
-    ...[850, 1080, 1310].map((x, i) => ({
-      id: "ogo-residential-access-" + i, from: { x, y: 905 }, to: { x, y: 944 }, width: 24,
-    })),
-    { id: "ogo-bank-frontage", from: { x: 780, y: 250 }, to: { x: 780, y: 300 }, width: 18 },
-    { id: "ogo-mall-frontage", from: { x: 1190, y: 250 }, to: { x: 1190, y: 300 }, width: 22 },
+    ...access,
+    { id: "ogo-bank-frontage", from: { x: 130, y: 195 }, to: { x: 130, y: 220 }, width: 18 },
+    { id: "ogo-mall-frontage", from: { x: 1150, y: 195 }, to: { x: 1150, y: 220 }, width: 22 },
   ],
   style: {
     ground: 0xc9c7b4, grid: 0xbcbba8, road: 0x555a5b, paving: 0xd9d2bf, marking: 0xf5efdc,
-    verticalRoad: { x: -100, width: 72 }, horizontalRoad: { y: 300, height: 100 },
+    verticalRoad: { x: crossStreetX[0]!, width: laneWidth }, horizontalRoad: { y: mainY, height: mainWidth },
   },
 };
