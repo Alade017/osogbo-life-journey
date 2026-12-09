@@ -364,3 +364,102 @@
 .game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status :is(.home-player-energy, .home-player-level) {
   display: none;
 }
+
+/* Optional mission drawer and settings control share the compact scene HUD language. */
+.game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-status {
+  gap: 6px;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-status-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 5px;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-balance {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-balance span {
+  min-width: 0;
+}
+.neighborhood-hud .neighborhood-active-goal {
+  position: absolute;
+  z-index: 9;
+  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 9px);
+  left: max(var(--scene-hud-gutter), env(safe-area-inset-left));
+  max-width: min(320px, calc(100% - 24px));
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: var(--scene-hud-button-radius);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: var(--scene-hud-shadow);
+  backdrop-filter: blur(10px);
+}
+.neighborhood-hud .neighborhood-active-goal > summary {
+  display: list-item;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.neighborhood-hud .neighborhood-active-goal[open] {
+  z-index: 12;
+  border-radius: 16px;
+  width: min(320px, calc(100% - 24px));
+  max-height: min(42dvh, 320px);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.neighborhood-hud .neighborhood-active-goal .home-active-goal {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--scene-hud-text);
+  box-shadow: none;
+  font-size: 12px;
+}
+.neighborhood-hud .neighborhood-active-goal .home-active-goal :is(p, strong) {
+  color: var(--scene-hud-text);
+}
+.neighborhood-hud .neighborhood-active-goal .home-active-goal :is(a, button) {
+  color: var(--scene-hud-gold);
+}
+.neighborhood-hud .neighborhood-page .neighborhood-people-toggle {
+  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 62px);
+}
+@media (max-width: 420px) {
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-area {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 76px;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-area > svg {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+    padding: 1px;
+  }
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-area-copy strong {
+    font-size: 11px;
+  }
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-balance {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-balance svg {
+    width: 15px;
+    height: 15px;
+  }
+  .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-icon-button {
+    width: 44px;
+    min-width: 44px;
+    height: 48px;
+  }
+  .neighborhood-hud .neighborhood-active-goal:not([open]) {
+    max-width: 43vw;
+  }
+}
