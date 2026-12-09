@@ -530,3 +530,45 @@
   font-weight: 650;
   box-shadow: var(--scene-hud-shadow);
 }
+
+.neighborhood-hud .neighborhood-marker-filters {
+  position: absolute;
+  z-index: 10;
+  right: var(--scene-hud-gutter);
+  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 64px);
+  max-width: min(200px, 46vw);
+  color: var(--scene-hud-text);
+  background: var(--scene-hud-surface);
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: var(--scene-hud-button-radius);
+  box-shadow: var(--scene-hud-shadow);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+}
+.neighborhood-hud .neighborhood-marker-filters > summary {
+  cursor: pointer;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 12px;
+  font-weight: 700;
+}
+.neighborhood-hud .neighborhood-marker-filters[open] { border-radius: 14px; z-index: 13; }
+.neighborhood-hud .neighborhood-marker-filters fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0 10px 8px;
+}
+.neighborhood-hud .neighborhood-marker-filters label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.neighborhood-hud .neighborhood-marker-filters input { accent-color: #72c8ff; }
+.game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut {
+  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 118px);
+}
+.neighborhood-hud:has(.neighborhood-marker-filters[open]) .game-camera-shortcut {
+  visibility: hidden;
+}
