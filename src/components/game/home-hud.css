@@ -1524,3 +1524,36 @@
     height: 44px;
   }
 }
+
+/* Location, bell and wallet share one row and match the weather pill height. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard :is(.hd-area, .hd-balance) {
+  height: 36px;
+  min-height: 36px;
+  padding-block: 0;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+  height: 36px;
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+}
+@media (min-width: 960px) {
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard :is(.hd-area, .hd-balance) {
+    height: 44px;
+    min-height: 44px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+    height: 44px;
+    min-height: 44px;
+    width: 44px;
+  }
+}
