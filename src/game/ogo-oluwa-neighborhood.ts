@@ -39,9 +39,10 @@ export const OGO_OLUWA_AREA: NeighborhoodArea = {
   ],
   obstacles: [
     ...commercial,
-    ...[850, 1080, 1310].map((x, i): NeighborhoodObstacle => ({
-      id: "ogo-residential-" + i, kind: "compound", x, y: 790, width: 150, height: 125,
-    })),
+    ...[850, 1080, 1310].flatMap((x, i): NeighborhoodObstacle[] => [
+      { id: "ogo-residential-" + i, kind: "compound", x, y: 790, width: 185, height: 230 },
+      { id: "ogo-frontage-tree-" + i, kind: "tree", x: x - 80, y: 928, width: 20, height: 20 },
+    ]),
     ...[190, 470, 660, 950, 1190, 1380].map((x, i): NeighborhoodObstacle => ({
       id: "ogo-street-tree-" + i, kind: "tree", x, y: 390, width: 22, height: 22,
     })),
@@ -49,6 +50,9 @@ export const OGO_OLUWA_AREA: NeighborhoodArea = {
     { id: "ogo-street-sign", kind: "sign", label: street.name, x: 90, y: 1035, width: 18, height: 12 },
   ],
   paths: [
+    ...[850, 1080, 1310].map((x, i) => ({
+      id: "ogo-residential-access-" + i, from: { x, y: 905 }, to: { x, y: 944 }, width: 24,
+    })),
     { id: "ogo-bank-frontage", from: { x: 780, y: 250 }, to: { x: 780, y: 300 }, width: 18 },
     { id: "ogo-mall-frontage", from: { x: 1190, y: 250 }, to: { x: 1190, y: 300 }, width: 22 },
   ],
