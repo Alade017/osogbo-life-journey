@@ -59,3 +59,27 @@ body:has(.home-scene .home-tools-menu[open]) .game-camera-shortcut {
     transition: none;
   }
 }
+
+/* Brief white flash over the screen after a capture is saved. */
+.game-capture-flash {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--game-dialog-layer, 100) + 5);
+  background: #fff;
+  pointer-events: none;
+  animation: game-capture-flash 260ms ease-out forwards;
+}
+@keyframes game-capture-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-capture-flash {
+    animation: none;
+    opacity: 0;
+  }
+}

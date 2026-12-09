@@ -21,7 +21,7 @@ import {
   Settings2,
   Wrench,
   Car,
-  Camera,
+  Images,
   BriefcaseBusiness,
   Building2,
   CalendarDays,
@@ -150,7 +150,7 @@ const CommunityPhoneApps = lazy(() =>
 );
 const PhoneCommunityServices = lazy(() => import("@/components/game/phone/PhoneCommunityServices"));
 const CityServicesApp = lazy(() => import("@/components/game/phone/CityServicesApp"));
-const CameraApp = lazy(() => import("@/components/game/phone/CameraApp"));
+const GalleryApp = lazy(() => import("@/components/game/phone/GalleryApp"));
 const MyEstateApp = lazy(() => import("@/components/game/phone/MyEstateApp"));
 const GigWorkApp = lazy(() =>
   import("@/components/game/phone/GigWorkApp").then((m) => ({ default: m.GigWorkApp })),
@@ -172,7 +172,7 @@ const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Billboards", icon: PanelsTopLeft, tone: "phone-app-gold" },
   { label: "Businesses", icon: Building2, tone: "phone-app-green" },
   { label: "Calendar", icon: CalendarDays, tone: "phone-app-blue", emphasis: "utility" },
-  { label: "Camera", icon: Camera, tone: "phone-app-blue", emphasis: "important" },
+  { label: "Gallery", icon: Images, tone: "phone-app-blue", emphasis: "important" },
   {
     label: "Jobs and Career",
     icon: BriefcaseBusiness,
@@ -639,7 +639,7 @@ export function PhoneLauncher({
 
     if (appName === "Education" || appName === "Courses") return <EducationPage phoneMode />;
     if (appName === "City Services") return <CityServicesApp />;
-    if (appName === "Camera") return <CameraApp />;
+    if (appName === "Gallery") return <GalleryApp />;
     if (appName === "VitalStat") return <VitalStatApp />;
     if (appName === "Gig Work") return <GigWorkApp />;
 

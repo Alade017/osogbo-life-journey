@@ -1,71 +1,29 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { GameCameraShortcut, CAMERA_HOLD_MS } from "@/components/game/GameCameraShortcut";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { deletePhoto, listPhotos } from "@/lib/camera-gallery";
-import { registerScreenCapture } from "@/lib/camera-screen-capture";
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
+const { captureScreen } = vi.hoisted(() => ({ captureScreen: vi.fn() }));
+vi.mock("@/lib/camera-screen-capture", () => ({ captureGameScreen: captureScreen }));
 
 afterEach(async () => {
-  vi.useRealTimers();
+  captureScreen.mockReset();
   for (const photo of await listPhotos()) await deletePhoto(photo.id);
 });
 
-it("opens the Camera app on a normal tap", () => {
-  const listener = vi.fn();
-  window.addEventListener("osogbo-open-phone-app", listener);
+it("captures the whole game screen into the gallery on one tap", async () => {
+  captureScreen.mockResolvedValue(new Blob(["png"], { type: "image/png" }));
   render(<GameCameraShortcut />);
-  const button = screen.getByRole("button", { name: "Open camera" });
-  fireEvent.pointerDown(button);
-  fireEvent.pointerUp(button);
-  fireEvent.click(button);
-  window.removeEventListener("osogbo-open-phone-app", listener);
-  expect(listener).toHaveBeenCalledOnce();
-  expect(listener.mock.calls[0]?.[0]).toMatchObject({ detail: { app: "Camera" } });
+  fireEvent.click(screen.getByRole("button", { name: "Capture screen" }));
+  await waitFor(async () => expect(await listPhotos()).toHaveLength(1));
+  expect(captureScreen).toHaveBeenCalledOnce();
+  expect((await listPhotos())[0]?.label).toBe("Screen");
 });
 
-it("takes a screenshot when held for the full hold time, without opening the app", async () => {
-  const listener = vi.fn();
-  window.addEventListener("osogbo-open-phone-app", listener);
-  const capture = vi.fn(async () => new Blob(["png"], { type: "image/png" }));
-  const unregister = registerScreenCapture(capture);
-  try {
-    render(<GameCameraShortcut />);
-    const button = screen.getByRole("button", { name: "Open camera" });
-    fireEvent.pointerDown(button);
-    await act(async () => {
-      vi.advanceTimersByTime(CAMERA_HOLD_MS);
-    });
-    fireEvent.pointerUp(button);
-    fireEvent.click(button);
-    expect(capture).toHaveBeenCalledOnce();
-    expect(listener).not.toHaveBeenCalled();
-    const photos = await listPhotos();
-    expect(photos.map((photo) => photo.label)).toEqual(["Screenshot"]);
-  } finally {
-    unregister();
-    window.removeEventListener("osogbo-open-phone-app", listener);
-  }
-});
-
-it("does not take a screenshot when released before the hold time", async () => {
-  const capture = vi.fn(async () => new Blob(["png"], { type: "image/png" }));
-  const unregister = registerScreenCapture(capture);
-  try {
-    render(<GameCameraShortcut />);
-    const button = screen.getByRole("button", { name: "Open camera" });
-    fireEvent.pointerDown(button);
-    await act(async () => {
-      vi.advanceTimersByTime(CAMERA_HOLD_MS - 500);
-    });
-    fireEvent.pointerUp(button);
-    await act(async () => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(capture).not.toHaveBeenCalled();
-  } finally {
-    unregister();
-  }
+it("tells the player when nothing could be captured and saves nothing", async () => {
+  captureScreen.mockResolvedValue(null);
+  render(<GameCameraShortcut />);
+  fireEvent.click(screen.getByRole("button", { name: "Capture screen" }));
+  await waitFor(() => expect(captureScreen).toHaveBeenCalledOnce());
+  expect(await listPhotos()).toHaveLength(0);
 });

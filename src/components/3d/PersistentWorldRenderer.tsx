@@ -124,6 +124,8 @@ export default function PersistentWorldRenderer({ registry }: { registry: WorldS
     powerPreference: "low-power" as const,
     toneMapping: ACESFilmicToneMapping,
     toneMappingExposure: 1,
+    // Keeps the last frame readable, so the camera button can capture the 3D view with the page.
+    preserveDrawingBuffer: true,
     ...(typeof sourceGL === "object" ? sourceGL : {}),
   };
   return createPortal(
