@@ -188,14 +188,23 @@ export function commuteIntent(
   position: WorldPoint,
   route: readonly WorldPoint[],
   index: number,
+  arrival?: { origin: WorldPoint; target: WorldPoint; radius: number },
 ): { intent: MovementIntent | null; index: number } {
   let next = index;
-  while (
-    next < route.length &&
-    Math.hypot(route[next]!.x - position.x, route[next]!.y - position.y) <=
-      COMMUTE_WAYPOINT_TOLERANCE
-  )
+  const withinArrival = arrival
+    ? (() => {
+        const scene = toScene(position, arrival.origin);
+        return Math.hypot(scene.x - arrival.target.x, scene.y - arrival.target.y) <= arrival.radius;
+      })()
+    : false;
+  while (next < route.length) {
+    const waypoint = route[next]!;
+    const distance = Math.hypot(waypoint.x - position.x, waypoint.y - position.y);
+    if (arrival && next === route.length - 1) {
+      if (!withinArrival && distance > Number.EPSILON) break;
+    } else if (distance > COMMUTE_WAYPOINT_TOLERANCE) break;
     next += 1;
+  }
   if (next >= route.length) return { intent: null, index: next };
 
   const target = route[next]!;
