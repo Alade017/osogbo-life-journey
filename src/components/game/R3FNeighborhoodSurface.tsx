@@ -154,6 +154,22 @@ function ResidentNpcAnimationScheduler({ active }: { active: boolean }) {
   return null;
 }
 
+type NpcCollisionRect = { left: number; top: number; width: number; height: number };
+type NpcPlannerGeometry = {
+  bounds: NpcCollisionRect;
+  occupied: readonly NpcCollisionRect[];
+};
+
+function npcPlannerRect(rect: NpcCollisionRect): NpcCollisionRect {
+  const unit = WORLD_SCALE.neighborhoodUnit;
+  return {
+    left: rect.left / unit,
+    top: rect.top / unit,
+    width: rect.width / unit,
+    height: rect.height / unit,
+  };
+}
+
 function NeighborhoodNpcActor({
   npc,
   start,
@@ -163,6 +179,7 @@ function NeighborhoodNpcActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
+  plannerGeometry,
   onSelect,
   onArrive,
   showLabel = true,
@@ -175,7 +192,8 @@ function NeighborhoodNpcActor({
   actorRoutes: React.MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
-  sceneBounds: { left: number; top: number; width: number; height: number };
+  sceneBounds: NpcCollisionRect;
+  plannerGeometry: NpcPlannerGeometry;
   onSelect: () => void;
   onArrive: () => void;
 }) {
@@ -213,15 +231,11 @@ function NeighborhoodNpcActor({
       // Convert renderer coordinates consistently at the planning boundary.
       const unit = WORLD_SCALE.neighborhoodUnit;
       const toPlanner = (p: NpcPoint): NpcPoint => ({ x: p.x / unit, y: p.y / unit });
-      const toPlannerRect = (rect: typeof sceneBounds) => ({
-        left: rect.left / unit, top: rect.top / unit,
-        width: rect.width / unit, height: rect.height / unit,
-      });
       const next = neighborhoodNpcPathWithFallback(
         toPlanner(origin),
         toPlanner({ x: targetX, y: targetZ }),
-        occupiedFootprints.map(toPlannerRect),
-        toPlannerRect(sceneBounds),
+        plannerGeometry.occupied,
+        plannerGeometry.bounds,
         reservations.map((path) => path.map(toPlanner)),
         NEIGHBORHOOD_TILE_SIZE / 2,
       );
@@ -238,7 +252,7 @@ function NeighborhoodNpcActor({
         actorRoutes.current.delete(npc.id);
       }
     },
-    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey],
+    [actorRoutes, npc.id, plannerGeometry, targetX, targetZ, targetKey],
   );
 
   useEffect(() => {
@@ -438,6 +452,7 @@ function AmbientResidentActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
+  plannerGeometry,
 }: {
   resident: AmbientResident;
   plan: AmbientPlan;
@@ -446,7 +461,8 @@ function AmbientResidentActor({
   actorRoutes: MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
-  sceneBounds: { left: number; top: number; width: number; height: number };
+  sceneBounds: NpcCollisionRect;
+  plannerGeometry: NpcPlannerGeometry;
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
   const [waiting, setWaiting] = useState(true);
@@ -508,6 +524,7 @@ function AmbientResidentActor({
       playerPositions={playerPositions}
       occupiedFootprints={occupiedFootprints}
       sceneBounds={sceneBounds}
+      plannerGeometry={plannerGeometry}
       onSelect={() => {}}
       onArrive={onArrive}
     />
@@ -782,6 +799,14 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, unit]);
+  // One immutable planner geometry per district layout, shared by all NPC actors.
+  const plannerGeometry = useMemo<NpcPlannerGeometry>(
+    () => ({
+      bounds: npcPlannerRect(movementBounds),
+      occupied: movementObstacles.map(npcPlannerRect),
+    }),
+    [movementBounds, movementObstacles],
+  );
   const selfPoint = self && toScene(self, district.origin);
   const entrance = toScene(district.origin, district.origin);
   const focus = area.residentialCompound && district.personalHome
@@ -1209,6 +1234,7 @@ export function R3FNeighborhoodSurface({
               playerPositions={scenePoints}
               occupiedFootprints={movementObstacles}
               sceneBounds={movementBounds}
+              plannerGeometry={plannerGeometry}
               onSelect={() => onSelectTarget(npc.id)}
               onArrive={() => onNpcArrive(npc.id, npc.targetX, npc.targetY)}
             />
@@ -1226,6 +1252,7 @@ export function R3FNeighborhoodSurface({
                 playerPositions={scenePoints}
                 occupiedFootprints={movementObstacles}
                 sceneBounds={movementBounds}
+              plannerGeometry={plannerGeometry}
               />
             ))}
           {/* Ground that takes taps and clicks: the character walks to the tapped point. */}
