@@ -554,7 +554,7 @@ export function R3FNeighborhoodSurface({
 }: {
   markerKinds?: readonly ("home" | "market" | "work")[];
   showLandmarks?: boolean;
-  gameTime?: GameTime;
+  gameTime?: GameTime | undefined;
   onGroundTap: (point: { x: number; y: number }) => void;
   groundTarget: { x: number; y: number } | null;
   /** Validated world-space route. Never render a straight shortcut through buildings. */
