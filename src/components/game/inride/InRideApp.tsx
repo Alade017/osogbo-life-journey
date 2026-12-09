@@ -145,7 +145,7 @@ export function InRideApp() {
   });
 
   return (
-    <div className="space-y-4 text-sm">
+    <div className="space-y-4 px-4 py-4 text-sm">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-xl border-2 border-edge bg-card">
