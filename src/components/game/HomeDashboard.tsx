@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, MapPin, Wallet } from "lucide-react";
+import { Bell, MapPin, Settings, Wallet } from "lucide-react";
 import { formatNaira } from "@/lib/game";
 import {
   openNotificationsPopup,
@@ -14,7 +14,9 @@ export function HomeDashboard({
   location,
   unread,
   children,
+  neighborhood = false,
 }: {
+  neighborhood?: boolean;
   player: PlayerState;
   location: string;
   unread: number;
@@ -55,6 +57,11 @@ export function HomeDashboard({
               <Wallet size={24} aria-hidden="true" />
               <span>{formatNaira(player.cash)}</span>
             </Link>
+            {neighborhood && (
+              <Link to="/settings" className="hd-icon-button hd-settings" aria-label="Settings" title="Settings">
+                <Settings size={18} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </header>
         <div className="hd-world">{children}</div>
