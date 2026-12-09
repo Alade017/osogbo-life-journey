@@ -165,3 +165,20 @@ describe("road-aware commute planning", () => {
     expect(planCommuteRoute(start, target, origin, [])).toBeNull();
   });
 });
+
+describe("precise ground navigation", () => {
+  it("does not accept a workplace-radius arrival for a ground destination", () => {
+    const start = { x: 7, y: 6 };
+    const target = { x: 350, y: 300 };
+    expect(planCommuteRoute(start, target, origin, [])).toEqual([start]);
+    const route = planCommuteRoute(start, target, origin, [], [], [], 12);
+    expect(route).not.toBeNull();
+    expect(route!.length).toBeGreaterThan(1);
+    const end = toScene(route!.at(-1)!, origin);
+    expect(Math.hypot(end.x - target.x, end.y - target.y)).toBeLessThanOrEqual(12);
+    for (const point of route!) expect(canOccupyNeighborhoodPoint(point, origin, [])).toBe(true);
+  });
+  it.each([0, -1, NaN, Infinity])("rejects invalid arrival radius %s", (radius) => {
+    expect(planCommuteRoute({ x: 7, y: 6 }, { x: 350, y: 300 }, origin, [], [], [], radius)).toBeNull();
+  });
+});
