@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { TravelMode } from "@/lib/transport-service";
 import { formatMapNaira } from "./map-ui-utils";
+import { formatGameMinutesCountdown } from "@/lib/time-policy";
 import { mapTravelBusy, type MapTravelPhase, type MapTravelTab } from "./map-travel-state";
 import "./destination-sheet.css";
 
@@ -260,7 +261,7 @@ export function DestinationSheet(props: DestinationSheetProps) {
                           </strong>
                           <small>
                             <Clock3 size={11} aria-hidden="true" />
-                            {option.minutes} game min
+                            {formatGameMinutesCountdown(option.minutes)}
                           </small>
                         </span>
                       </label>
@@ -363,7 +364,9 @@ export function DestinationSheet(props: DestinationSheetProps) {
                           : formatMapNaira(selected.fare)
                         : "—"}
                     </strong>
-                    {selected && <span>{selected.minutes} game min · estimate</span>}
+                    {selected && (
+                      <span>{formatGameMinutesCountdown(selected.minutes)} · estimate</span>
+                    )}
                   </div>
                   <button
                     type="button"

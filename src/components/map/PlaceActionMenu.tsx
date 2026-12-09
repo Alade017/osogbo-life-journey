@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, Clock3, Coins, Heart } from "lucide-react";
 import type { MapPlaceAction } from "@/components/map/map-types";
 import { formatMapNaira } from "@/components/map/map-ui-utils";
+import { formatGameMinutesCountdown } from "@/lib/time-policy";
 
 export type PlaceActionResult = {
   action_id: string;
@@ -98,7 +99,7 @@ export function PlaceActionMenu({
                       : "Schedule unverified"}
                 </small>
                 <small>
-                  {text} · {action.time_cost_minutes} game minutes
+                  {text} · {formatGameMinutesCountdown(action.time_cost_minutes)}
                 </small>
               </button>
             </li>
@@ -110,7 +111,7 @@ export function PlaceActionMenu({
           <strong>{selected.label}</strong>
           <p>{selected.description}</p>
           <p>
-            <Clock3 size={15} /> {selected.time_cost_minutes} game minutes
+            <Clock3 size={15} /> {formatGameMinutesCountdown(selected.time_cost_minutes)}
           </p>
           <p>
             <Coins size={15} />{" "}
@@ -129,7 +130,9 @@ export function PlaceActionMenu({
           )}
           <small>{selected.requirement}</small>
           {(selected.cooldown_game_minutes ?? 0) > 0 && (
-            <small>Repeat cooldown: {selected.cooldown_game_minutes} game minutes</small>
+            <small>
+              Repeat cooldown: {formatGameMinutesCountdown(selected.cooldown_game_minutes)}
+            </small>
           )}
           <div className="place-action-buttons">
             <button type="button" onClick={() => setSelected(null)}>

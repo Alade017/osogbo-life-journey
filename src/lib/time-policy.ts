@@ -1,0 +1,21 @@
+// Which clock a feature uses, and how game time is shown to the player.
+//
+// Game clock (per character, sped up: 10 game minutes per real minute at x1):
+//   tasks and actions such as eating, sleeping, talking and travelling. Shown as a countdown.
+//
+// World clock (real Africa/Lagos time, from the server's world_clock):
+//   events and parties, venue opening and closing, job and shift times, the top-bar clock,
+//   and anything else tied to the real date.
+
+/** Formats a countdown as mm:ss, e.g. 10 game minutes is "10:00" and 6 seconds left is "00:06". */
+export function formatCountdown(totalSeconds: number): string {
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, Math.ceil(totalSeconds)) : 0;
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+/** Game minutes to the countdown string, e.g. 10 game minutes is "10:00". */
+export function formatGameMinutesCountdown(gameMinutes: number): string {
+  return formatCountdown(gameMinutes * 60);
+}
