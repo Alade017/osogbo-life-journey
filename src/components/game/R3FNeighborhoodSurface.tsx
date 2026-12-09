@@ -208,16 +208,24 @@ function NeighborhoodNpcActor({
         }
       }
 
+      // The planner's footprint clearance and sampling distances are scene units.
+      // Convert renderer coordinates consistently at the planning boundary.
+      const unit = WORLD_SCALE.neighborhoodUnit;
+      const toPlanner = (p: NpcPoint): NpcPoint => ({ x: p.x / unit, y: p.y / unit });
+      const toPlannerRect = (rect: typeof sceneBounds) => ({
+        left: rect.left / unit, top: rect.top / unit,
+        width: rect.width / unit, height: rect.height / unit,
+      });
       const next = neighborhoodNpcPathWithFallback(
-        origin,
-        { x: targetX, y: targetZ },
-        occupiedFootprints,
-        sceneBounds,
-        reservations,
-        (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+        toPlanner(origin),
+        toPlanner({ x: targetX, y: targetZ }),
+        occupiedFootprints.map(toPlannerRect),
+        toPlannerRect(sceneBounds),
+        reservations.map((path) => path.map(toPlanner)),
+        NEIGHBORHOOD_TILE_SIZE / 2,
       );
 
-      route.current = next ?? [];
+      route.current = next?.map((p) => ({ x: p.x * unit, y: p.y * unit })) ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
       if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
@@ -383,16 +391,18 @@ function NeighborhoodNpcActor({
         animation={walking ? "walk" : npc.activityKind === "working" ? "interact" : "idle"}
         poseUpdateInterval={1 / 15}
       />
-      <mesh
-        position={[0, 0.92, 0]}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect();
-        }}
-      >
-        <cylinderGeometry args={[0.42, 0.42, 1.9, 10]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+      {showLabel && (
+        <mesh
+          position={[0, 0.92, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSelect();
+          }}
+        >
+          <cylinderGeometry args={[0.42, 0.42, 1.9, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {showLabel && (
         <Html center position={[0, 2.05, 0]} distanceFactor={18} style={{ pointerEvents: "none" }}>
           <span className="world-place-label">{npc.name}</span>
@@ -429,6 +439,7 @@ function AmbientResidentActor({
   const [target, setTarget] = useState<NpcPoint>(resident.start);
   const step = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { invalidate } = useThree();
 
   useEffect(
     () => () => {
@@ -443,10 +454,11 @@ function AmbientResidentActor({
       () => {
         step.current += 1;
         setTarget((current) => nextAmbientTarget(plan, resident.index, step.current, current));
+        invalidate();
       },
       ambientPauseMs(resident.index, step.current),
     );
-  }, [plan, resident.index]);
+  }, [plan, resident.index, invalidate]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
