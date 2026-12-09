@@ -1576,12 +1576,12 @@ export function PlayableNeighborhood() {
             </div>
           )}
           {connectionState !== "connected" && (
-            <div className="neighborhood-connection-notice" role="status">
-              <strong>
+            <details className="neighborhood-connection-notice">
+              <summary role="status">
                 {connectionState === "unavailable"
                   ? "Connection unavailable"
                   : "Connecting to the streets…"}
-              </strong>
+              </summary>
               <p>
                 {connectionState === "unavailable"
                   ? connectionError
@@ -1596,7 +1596,7 @@ export function PlayableNeighborhood() {
                 </button>
               )}
               <Link to="/map">City map</Link>
-            </div>
+            </details>
           )}
           {district && (
             <>
