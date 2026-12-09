@@ -1,4 +1,7 @@
 .gallery-app {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -119,23 +122,19 @@
 }
 
 .gallery-viewer {
-  max-width: min(94vw, 520px);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 12px;
+  background: var(--card);
+  min-height: 0;
 }
 
-.gallery-viewer img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 70dvh;
-  object-fit: contain;
-  border-radius: 12px;
-}
-
-.gallery-viewer-bar {
+.gallery-viewer-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -143,8 +142,32 @@
   color: var(--muted-foreground);
 }
 
-.gallery-viewer-actions {
+.gallery-viewer-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+/* Fits the phone screen: the image shrinks to the space left between the header and the buttons. */
+.gallery-viewer-image {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--muted);
+}
+
+.gallery-viewer-bar {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 

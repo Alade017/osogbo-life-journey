@@ -31,12 +31,12 @@
   outline: 3px solid #f5c451;
   outline-offset: 3px;
 }
-/* The house screen stacks its action buttons in this corner, so lift the camera above them. */
-body:has(.home-scene) .game-camera-shortcut {
-  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 252px);
+/* Home screens (/home and /house) stack action buttons in this corner, so lift the camera above them. */
+body:has(.home-hud) .game-camera-shortcut {
+  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 210px);
 }
 /* Opening the home tools menu hides the camera so the two never sit on top of each other. */
-body:has(.home-scene .home-tools-menu[open]) .game-camera-shortcut {
+body:has(.home-hud .home-tools-menu[open]) .game-camera-shortcut {
   opacity: 0;
   pointer-events: none;
 }

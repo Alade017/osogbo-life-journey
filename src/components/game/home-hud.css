@@ -1557,3 +1557,62 @@
     width: 44px;
   }
 }
+
+/* Phone width: one row of location, bell and wallet. Each is the weather pill's height (37px). */
+@media (max-width: 767px) {
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 37px;
+    min-height: 37px;
+    padding: 0 12px 0 4px;
+    gap: 8px;
+    border-radius: 999px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area > svg {
+    width: 29px;
+    height: 29px;
+    padding: 7px;
+    border-radius: 50%;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy strong {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy small {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+    grid-column: auto;
+    grid-row: auto;
+    height: 37px;
+    min-height: 37px;
+    width: auto;
+    max-width: none;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+    width: 37px;
+    height: 37px;
+    min-height: 37px;
+    border-radius: 999px;
+    padding: 0;
+  }
+}

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Images, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Download, Images, Trash2, X } from "lucide-react";
 import { deletePhoto, listPhotos, type CapturedPhoto } from "@/lib/camera-gallery";
 import "./gallery-app.css";
 
@@ -108,52 +107,51 @@ export function GalleryApp() {
         </ul>
       )}
 
-      <Dialog
-        open={open !== null}
-        onOpenChange={(next) => {
-          if (!next) {
-            setOpenId(null);
-            setConfirming(false);
-          }
-        }}
-      >
-        <DialogContent className="gallery-viewer">
-          {open && (
-            <>
-              <DialogTitle className="sr-only">
-                Capture from {whenLabel(open.createdAt)}
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                Full view of a screen you captured.
-              </DialogDescription>
-              {urls[open.id] && <img src={urls[open.id]} alt="Captured game screen" />}
-              <footer className="gallery-viewer-bar">
-                <span>{whenLabel(open.createdAt)}</span>
-                <div className="gallery-viewer-actions">
-                  {urls[open.id] && (
-                    <a
-                      className="gallery-action"
-                      href={urls[open.id]}
-                      download={`osogbo-capture-${open.id.slice(0, 8)}.png`}
-                    >
-                      <Download size={15} aria-hidden="true" />
-                      Save
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className={confirming ? "gallery-action is-danger" : "gallery-action"}
-                    onClick={() => (confirming ? void remove(open.id) : setConfirming(true))}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                    {confirming ? "Confirm delete" : "Delete"}
-                  </button>
-                </div>
-              </footer>
-            </>
+      {open && (
+        <div
+          className="gallery-viewer"
+          role="dialog"
+          aria-label={`Capture from ${whenLabel(open.createdAt)}`}
+        >
+          <header className="gallery-viewer-head">
+            <span>{whenLabel(open.createdAt)}</span>
+            <button
+              type="button"
+              className="gallery-viewer-close"
+              aria-label="Close capture"
+              onClick={() => {
+                setOpenId(null);
+                setConfirming(false);
+              }}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </header>
+          {urls[open.id] && (
+            <img className="gallery-viewer-image" src={urls[open.id]} alt="Captured game screen" />
           )}
-        </DialogContent>
-      </Dialog>
+          <footer className="gallery-viewer-bar">
+            {urls[open.id] && (
+              <a
+                className="gallery-action"
+                href={urls[open.id]}
+                download={`osogbo-capture-${open.id.slice(0, 8)}.png`}
+              >
+                <Download size={15} aria-hidden="true" />
+                Save
+              </a>
+            )}
+            <button
+              type="button"
+              className={confirming ? "gallery-action is-danger" : "gallery-action"}
+              onClick={() => (confirming ? void remove(open.id) : setConfirming(true))}
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              {confirming ? "Confirm delete" : "Delete"}
+            </button>
+          </footer>
+        </div>
+      )}
     </section>
   );
 }
