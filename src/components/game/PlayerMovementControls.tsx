@@ -21,15 +21,20 @@ export function PlayerMovementControls({
   onDirectionChange,
   onFollowChange,
   initialFollowing = false,
+  following: controlledFollowing,
+  automaticFollowing = false,
   keyboardEnabled = true,
 }: {
   onDirectionChange: (directions: ReadonlySet<MovementDirection>) => void;
   onFollowChange: (enabled: boolean) => void;
   initialFollowing?: boolean;
+  following?: boolean;
+  automaticFollowing?: boolean;
   keyboardEnabled?: boolean;
 }) {
   const held = useRef(new Set<MovementDirection>());
-  const [following, setFollowing] = useState(initialFollowing);
+  const [localFollowing, setFollowing] = useState(initialFollowing);
+  const following = controlledFollowing ?? localFollowing;
   const update = useCallback(
     (direction: MovementDirection, active: boolean) => {
       if (active) held.current.add(direction);
@@ -107,13 +112,14 @@ export function PlayerMovementControls({
         type="button"
         className="player-follow-toggle"
         aria-pressed={following}
+        disabled={automaticFollowing}
         onClick={() => {
           const next = !following;
-          setFollowing(next);
+          if (controlledFollowing === undefined) setFollowing(next);
           onFollowChange(next);
         }}
       >
-        <LocateFixed size={16} aria-hidden="true" /> {following ? "Following" : "Follow player"}
+        <LocateFixed size={16} aria-hidden="true" /> {automaticFollowing ? "Auto-following" : following ? "Following" : "Follow player"}
       </button>
       <span className="sr-only">
         Use WASD or arrow keys to move. Touch controls are available on mobile.
