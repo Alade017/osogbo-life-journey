@@ -287,13 +287,13 @@ export function bankTowerParts({
  * a pitched roof of rusted corrugated sheet, and a water drum. Metres, base at y = 0,
  * centred on x and z.
  */
-export function compoundParts({ width, depth }: { width: number; depth: number }): PropPart[] {
+export function compoundParts({ width, depth, roof = "rust" }: { width: number; depth: number; roof?: "rust" | "roof" }): PropPart[] {
   const wallT = 0.2;
   const wallH = 1.8;
-  const gate = Math.min(1.2, width * 0.35);
+  const gate = Math.min(2.4, width * 0.35);
   const side = (width - gate) / 2;
-  const houseW = width * 0.72;
-  const houseD = depth * 0.5;
+  const houseW = width * 0.68;
+  const houseD = depth * 0.48;
   const houseH = 2.6;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
   const run = houseD / 2 + 0.08;
@@ -337,13 +337,22 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
       at: [houseW / 2 + 0.1, 1.15, houseZ + houseD / 2 + 0.45],
     }),
     // Pitched roof of rusted sheet: two slopes meeting at a ridge.
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+    part(roof, new BoxGeometry(houseW + 0.3, 0.06, slope), {
       at: [0, houseH + rise / 2, houseZ + run / 2],
       rotation: [angle, 0, 0],
     }),
     part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
       at: [0, houseH + rise / 2, houseZ - run / 2],
       rotation: [-angle, 0, 0],
+    }),
+    // Front windows and a paved approach make the street-facing facade legible.
+    ...[-1, 1].map((side) =>
+      part("glass", new BoxGeometry(houseW * 0.18, 0.64, 0.035), {
+        at: [side * houseW * 0.31, 1.4, houseZ + houseD / 2 + 0.025],
+      }),
+    ),
+    part("concrete", new BoxGeometry(gate * 0.78, 0.035, depth * 0.43), {
+      at: [0, 0.0175, depth * 0.25],
     }),
     // Water drum beside the wall.
     part("metal", new CylinderGeometry(0.25, 0.25, 0.8, 10), {
