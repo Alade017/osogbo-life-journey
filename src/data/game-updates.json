@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "osun-gist",
+    "title": "Osun Gist",
+    "summary": "Osun State headlines in one place, with links to read more at the source.",
+    "app": "Osun Gist",
+    "published_on": "2026-11-09"
+  },
+  {
+    "slug": "town-map-places",
+    "title": "Places to explore",
+    "summary": "The map lists the places in town you can explore.",
+    "app": "Map",
+    "published_on": "2026-11-09"
+  }
+]
