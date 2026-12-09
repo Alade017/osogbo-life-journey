@@ -830,9 +830,10 @@ export function R3FNeighborhoodSurface({
             overview.camera
           ) : (
             <WorldCamera
-              width={Math.min(bounds.width * unit, NEIGHBORHOOD_CAMERA.framingWidth)}
-              depth={Math.min(bounds.height * unit, NEIGHBORHOOD_CAMERA.framingDepth)}
+              width={Math.min(bounds.width * unit, follow ? NEIGHBORHOOD_CAMERA.framingWidth : NEIGHBORHOOD_CAMERA.explorationWidth)}
+              depth={Math.min(bounds.height * unit, follow ? NEIGHBORHOOD_CAMERA.framingDepth : NEIGHBORHOOD_CAMERA.explorationDepth)}
               target={target}
+              freeExplore={!follow}
               zoom={zoom}
               minZoom={NEIGHBORHOOD_CAMERA.minZoom}
               maxZoom={NEIGHBORHOOD_CAMERA.maxZoom}
