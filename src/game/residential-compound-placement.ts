@@ -8,6 +8,8 @@ export type CompoundPlacement = Readonly<{
   metresToScene: number;
   /** Half-turn faces the gate north instead of south. */
   halfTurn: boolean;
+  /** Gap from the compound boundary to the facing road edge, in scene units. */
+  roadGap?: number;
 }>;
 
 function intersects(a: GroundRect, b: GroundRect): boolean {
@@ -54,6 +56,34 @@ export function isCompoundPlotClear(area: NeighborhoodArea, bounds: GroundRect, 
   return reserved.every((rect) => !intersects(plot, rect));
 }
 
+/** Shared exit endpoint, beyond the gate and on the facing street edge. */
+export function compoundStreetExit(placement: CompoundPlacement): WorldPoint {
+  const gap = placement.roadGap ?? 2 * placement.metresToScene;
+  return compoundPoint(placement, 0, RESIDENTIAL_BOUNDS.depth / 2 + gap / placement.metresToScene);
+}
+
+/** Reserve the pedestrian approach outside the plot, including movement-body clearance. */
+export function isCompoundGateAccessClear(area: NeighborhoodArea, bounds: GroundRect, placement: CompoundPlacement): boolean {
+  const gate = compoundPoint(placement, 0, RESIDENTIAL_BOUNDS.depth / 2);
+  const exit = compoundStreetExit(placement);
+  const margin = 20;
+  const corridor = {
+    left: gate.x - margin,
+    top: Math.min(gate.y, exit.y) - margin,
+    width: margin * 2,
+    height: Math.abs(exit.y - gate.y) + margin * 2,
+  };
+  if (corridor.left < bounds.left || corridor.top < bounds.top ||
+      corridor.left + corridor.width > bounds.left + bounds.width ||
+      corridor.top + corridor.height > bounds.top + bounds.height) return false;
+  const solids = [
+    ...(area.obstacles ?? []).map(neighborhoodObstacleFootprint),
+    ...area.objects.filter((object) => object.kind !== "npc" && !object.walkIn).map(neighborhoodBuildingFootprint),
+    ...(area.environment ? [neighborhoodObstacleFootprint(area.environment)] : []),
+  ];
+  return solids.every((rect) => !intersects(corridor, rect));
+}
+
 /** Convert the same local collision footprints used by courtyard navigation into scene units. */
 export function compoundSceneObstacles(placement: CompoundPlacement): NeighborhoodObstacle[] {
   return RESIDENTIAL_COMPOUND_OBSTACLES.map((obstacle, index) => ({
@@ -97,9 +127,11 @@ export function findCompoundPlot(
           center: { x, y: road.offset + direction * (road.width / 2 + roadGap + halfD) },
           metresToScene,
           halfTurn,
+          roadGap,
         };
         const distance = Math.hypot(x - anchor.x, candidate.center.y - anchor.y);
-        if (distance >= bestDistance || !isCompoundPlotClear(area, bounds, candidate)) continue;
+        if (distance >= bestDistance || !isCompoundPlotClear(area, bounds, candidate) ||
+            !isCompoundGateAccessClear(area, bounds, candidate)) continue;
         best = candidate;
         bestDistance = distance;
       }
