@@ -22,7 +22,7 @@ const homeDepth = RESIDENTIAL_BOUNDS.depth / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
 const homeCenter = { x: 265, y: residentialStreetY[0]! - laneWidth / 2 - 2 / NEIGHBORHOOD_METRES_PER_SCENE_UNIT - homeDepth / 2 };
 
 const roads: NeighborhoodRoad[] = [
-  { id: "gbongan-osogbo-road", axis: "horizontal", offset: mainY, width: mainWidth, type: "arterial" },
+  { id: "gbongan-osogbo-road", axis: "horizontal", offset: mainY, width: mainWidth, medianWidth: mainWidth * 0.14, type: "arterial" },
   ...residentialStreetY.map((offset, i): NeighborhoodRoad => ({
     id: i === 0 ? baruwa.id : "ogo-residential-road-" + i,
     axis: "horizontal", offset, width: laneWidth, type: "street", start: crossStreetX[0]!, end: crossStreetX[crossStreetX.length - 1]!,
