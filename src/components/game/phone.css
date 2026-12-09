@@ -3451,7 +3451,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  overflow: hidden;
+  /* clip, not hidden: hidden makes the hero shrink to fit and cut off its text. */
+  overflow: clip;
   padding: 1rem;
   border: 1px solid color-mix(in srgb, #fff 14%, transparent);
   border-radius: 1.25rem;
