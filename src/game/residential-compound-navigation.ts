@@ -78,7 +78,9 @@ export function residentialCompoundNavigation() {
             [-1.8, -2.2],
             [1.8, -2.2],
           ]
-        : [
+        : featureId === "courtyard"
+          ? [[x, z + 0.5 + CLEARANCE + APPROACH_GAP]]
+          : [
             [x, z + 1.6 + APPROACH_GAP],
             [x, z - 1.6 - APPROACH_GAP],
             [x - 1.8 - APPROACH_GAP, z],
