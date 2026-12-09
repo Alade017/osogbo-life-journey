@@ -446,6 +446,21 @@ export function neighborhoodNpcAvoidanceStep(
   )
     return current;
   const travel = Math.min(distance, maxStep);
+  // Every candidate segment lies inside this radius. A blocker outside the
+  // expanded movement envelope cannot affect any candidate direction.
+  const reach = travel + minimumSeparation;
+  const nearbyBlockers = blockers.filter((blocker) => {
+    const bx = blocker.x - current.x;
+    const by = blocker.y - current.y;
+    return !Number.isFinite(bx) || !Number.isFinite(by) ||
+      (Math.abs(bx) <= reach && Math.abs(by) <= reach);
+  });
+  const nearbyOccupied = occupied.filter((rect) =>
+    !(rect.left > current.x + reach ||
+      rect.left + rect.width < current.x - reach ||
+      rect.top > current.y + reach ||
+      rect.top + rect.height < current.y - reach),
+  );
   const direction = { x: dx / distance, y: dy / distance };
   // Search a full radial fan so dense crowds and corners can offer a
   // usable escape direction even when the direct and perpendicular steps fail.
@@ -471,7 +486,7 @@ export function neighborhoodNpcAvoidanceStep(
             point.y < bounds.top + minimumSeparation ||
             point.x > bounds.left + bounds.width - minimumSeparation ||
             point.y > bounds.top + bounds.height - minimumSeparation)) ||
-        occupied.some(
+        nearbyOccupied.some(
           (rect) =>
             point.x >= rect.left - minimumSeparation &&
             point.x <= rect.left + rect.width + minimumSeparation &&
@@ -481,7 +496,7 @@ export function neighborhoodNpcAvoidanceStep(
       )
         return false;
     }
-    return npcActorSegmentIsClear(current, candidate, blockers, minimumSeparation);
+    return npcActorSegmentIsClear(current, candidate, nearbyBlockers, minimumSeparation);
   };
   const direct = candidates[0]!;
   if (isClear(direct)) return direct;
