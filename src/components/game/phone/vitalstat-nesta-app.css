@@ -156,26 +156,21 @@
   color: #1d4ed8;
 }
 
-/* Section tabs match the Market app: one scrolling row of icon pills, blue when active. */
+/* Section tabs: a 2x2 grid so every section is visible at once, with blue pills when active. */
 .gig-tabs {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
   padding: 2px 0 4px;
-}
-.gig-tabs::-webkit-scrollbar {
-  display: none;
 }
 .gig-tab {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 10px;
   border: 1px solid #dbe4f0;
   border-radius: 999px;
   background: #fff;
