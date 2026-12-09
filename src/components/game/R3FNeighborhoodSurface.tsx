@@ -1,3 +1,4 @@
+import { NeighborhoodUtilities } from "@/components/3d/NeighborhoodUtilities";
 import { neighborhoodLighting } from "@/game/neighborhood-lighting";
 import type { GameTime } from "@/lib/game-time";
 import { ResidentialCompoundScene } from "@/components/3d/ResidentialCompoundScene";
@@ -97,6 +98,7 @@ import {
   sidewalksAndCurbs,
   environmentBounds,
   streetLightSpots,
+  utilityRuns,
   treeVisualProfile,
   type DressingRect,
 } from "@/game/neighborhood-dressing";
@@ -653,6 +655,7 @@ export function R3FNeighborhoodSurface({
     return {
       markings: roadMarkings(area, bounds),
       medians: roadMedians(area, bounds),
+      utilities: area.environment ? [] : utilityRuns(area, bounds),
       sidewalks: kerbs.sidewalks,
       curbs: kerbs.curbs,
       crossings,
@@ -683,6 +686,7 @@ export function R3FNeighborhoodSurface({
       sidewalks: flat(dressing.sidewalks, 0.05, 0.1),
       curbs: flat(dressing.curbs, 0.09, 0.14),
       lights: onGround(dressing.lights),
+      utilities: dressing.utilities.map(onGround),
     };
   }, [dressing, point, unit]);
   const streetSize = WORLD_SCALE.neighborhoodStreetCell;
@@ -866,6 +870,10 @@ export function R3FNeighborhoodSurface({
           <WorldPedestrianCrossings items={street.crossings} />
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
           <WorldStreetLights positions={street.lights} size={streetSize * 0.78} illumination={lighting.lamps} />
+          <NeighborhoodUtilities runs={street.utilities} />
+          {!overview && lighting.lamps > 0 && [...street.lights].sort((a, b) => Math.hypot(a[0] - target[0], a[1] - target[2]) - Math.hypot(b[0] - target[0], b[1] - target[2])).slice(0, 4).map(([x, z]) => (
+            <pointLight key={`street-light:${x}:${z}`} position={[x + streetSize * 0.78 * 0.34, streetSize * 0.78 * 1.35 * 0.88, z]} color="#ffd59c" intensity={lighting.lamps * 38} distance={12} decay={2} />
+          ))}
           {area.paths?.map((path) => {
             const p = point((path.from.x + path.to.x) / 2, (path.from.y + path.to.y) / 2);
             return (
