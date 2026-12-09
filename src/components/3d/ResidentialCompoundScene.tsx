@@ -39,8 +39,8 @@ function HipRoof({ height, tone }: { height: number; tone: WorldTone }) {
   );
 }
 
-function Frontage({ floors = 1, personal = false, style = "hip" }: {
-  floors?: number; personal?: boolean; style?: "hip" | "gable";
+function Frontage({ floors = 1, personal = false, style = "hip", illumination = 0 }: {
+  floors?: number; personal?: boolean; style?: "hip" | "gable"; illumination?: number;
 }) {
   const floorHeight = 2.7;
   const height = floors * floorHeight;
@@ -74,7 +74,10 @@ function Frontage({ floors = 1, personal = false, style = "hip" }: {
           {[-1, 1].map((side) => (
             <group key={side}>
               <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.04]} size={[1.3, 1.1, 0.08]} tone="windowFrame" />
-              <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.09]} size={[1.05, 0.88, 0.04]} tone="glass" />
+              <mesh position={[side * 1.85, floor * floorHeight + 1.65, 2.09]}>
+                <boxGeometry args={[1.05, 0.88, 0.04]} />
+                <meshStandardMaterial color="#8fa5b3" emissive="#ffcb83" emissiveIntensity={illumination * 0.9} />
+              </mesh>
               <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.12]} size={[0.045, 0.88, 0.025]} tone="metal" />
               <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.12]} size={[1.05, 0.045, 0.025]} tone="metal" />
               <Block at={[side * 3.01, floor * floorHeight + 1.65, 0]} size={[0.08, 1.1, 1.3]} tone="windowFrame" />
@@ -212,7 +215,9 @@ export function ResidentialCompoundScene({
   onWalk,
   ownedModelId = null,
   embedded = false,
+  illumination = 0,
 }: {
+  illumination?: number;
   home: ReturnType<typeof residentialHomePresentation>;
   selected: CompoundFeatureId | null;
   /** Render on the district ground instead of a standalone display plinth. */
@@ -270,7 +275,7 @@ export function ResidentialCompoundScene({
       ))}
       {layout.privateFronts.map((front, index) => (
         <group key={index} position={[front.x, 0, front.z]} rotation={[0, front.rotation, 0]}>
-          <Frontage style={index === 0 ? "gable" : "hip"} />
+          <Frontage illumination={illumination} style={index === 0 ? "gable" : "hip"} />
         </group>
       ))}
       <group
@@ -280,7 +285,7 @@ export function ResidentialCompoundScene({
           if (event.delta <= 5) onSelect("home-entry");
         }}
       >
-        <Frontage floors={home?.floors ?? 1} personal={!!home} />
+        <Frontage illumination={illumination} floors={home?.floors ?? 1} personal={!!home} />
       </group>
       {features.map((feature) => (
         <group
