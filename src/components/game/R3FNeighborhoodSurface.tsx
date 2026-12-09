@@ -170,6 +170,9 @@ function npcPlannerRect(rect: NpcCollisionRect): NpcCollisionRect {
   };
 }
 
+// Maximum interval in the existing per-actor exponential replan backoff.
+const NPC_REPLAN_MAX_DELAY_SECONDS = 8;
+
 function NeighborhoodNpcActor({
   npc,
   start,
@@ -182,6 +185,7 @@ function NeighborhoodNpcActor({
   plannerGeometry,
   onSelect,
   onArrive,
+  onBlocked,
   showLabel = true,
 }: {
   showLabel?: boolean;
@@ -196,6 +200,7 @@ function NeighborhoodNpcActor({
   plannerGeometry: NpcPlannerGeometry;
   onSelect: () => void;
   onArrive: () => void;
+  onBlocked?: (position: NpcPoint) => void;
 }) {
   const group = useRef<Group>(null);
   const [walking, setWalking] = useState(false);
@@ -210,6 +215,7 @@ function NeighborhoodNpcActor({
   const blockedFor = useRef(0);
   const retryAfter = useRef(neighborhoodNpcReplanDelay(npc.id));
   const arrivedTarget = useRef<string | null>(null);
+  const abandonedTarget = useRef<string | null>(null);
   const bias = neighborhoodNpcAvoidanceBias(npc.id);
   const targetX = target[0];
   const targetZ = target[2];
@@ -243,7 +249,11 @@ function NeighborhoodNpcActor({
       route.current = next?.map((p) => ({ x: p.x * unit, y: p.y * unit })) ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
-      if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
+      if (targetKeyRef.current !== targetKey) {
+        arrivedTarget.current = null;
+        abandonedTarget.current = null;
+        retryAfter.current = neighborhoodNpcReplanDelay(npc.id);
+      }
       targetKeyRef.current = targetKey;
 
       if (route.current.length > 1) {
@@ -318,6 +328,27 @@ function NeighborhoodNpcActor({
     }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
+    if (abandonedTarget.current === targetKey) {
+      if (walkingRef.current) {
+        walkingRef.current = false;
+        setWalking(false);
+      }
+      return;
+    }
+    // Ambient actors can choose another stop after repeated failures. Story actors
+    // retain their scheduled destination and continue collision-safe, backed-off retries.
+    const retryBlockedRoute = (origin: NpcPoint) => {
+      if (onBlocked && retryAfter.current >= NPC_REPLAN_MAX_DELAY_SECONDS) {
+        abandonedTarget.current = targetKey;
+        actorRoutes.current.delete(npc.id);
+        route.current = [];
+        waypointIndex.current = 0;
+        onBlocked(origin);
+        return;
+      }
+      rebuildRoute(origin);
+      retryAfter.current = Math.min(retryAfter.current * 1.6, NPC_REPLAN_MAX_DELAY_SECONDS);
+    };
     const waypoint = route.current[waypointIndex.current];
     const destination = { x: targetX, y: targetZ };
     const status = neighborhoodNpcRouteStatus(
@@ -337,8 +368,7 @@ function NeighborhoodNpcActor({
       } else {
         blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
         if (blockedFor.current >= retryAfter.current) {
-          rebuildRoute(current);
-          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+          retryBlockedRoute(current);
         }
       }
     } else {
@@ -395,16 +425,16 @@ function NeighborhoodNpcActor({
       } else {
         blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
         if (blockedFor.current >= retryAfter.current) {
-          rebuildRoute(next);
-          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+          retryBlockedRoute(next);
         }
       }
     }
+    if (abandonedTarget.current === targetKey) movedThisFrame = false;
     if (walkingRef.current !== movedThisFrame) {
       walkingRef.current = movedThisFrame;
       setWalking(movedThisFrame);
     }
-    if (movedThisFrame || npc.isMoving || status === "blocked") invalidate();
+    if (abandonedTarget.current !== targetKey && (movedThisFrame || npc.isMoving || status === "blocked")) invalidate();
   });
 
   return (
@@ -477,13 +507,14 @@ function AmbientResidentActor({
     [],
   );
 
-  const onArrive = useCallback(() => {
+  const scheduleNext = useCallback((origin: NpcPoint) => {
     setWaiting(true);
     if (timer.current) clearTimeout(timer.current);
     const chooseNext = () => {
       step.current += 1;
-      const next = nextAmbientTarget(plan, resident.index, step.current, target);
-      if (next.x === target.x && next.y === target.y) {
+      const next = nextAmbientTarget(plan, resident.index, step.current, origin);
+      if ((next.x === origin.x && next.y === origin.y) ||
+          (next.x === target.x && next.y === target.y)) {
         timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
         return;
       }
@@ -494,6 +525,17 @@ function AmbientResidentActor({
     };
     timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
   }, [plan, resident.index, target, invalidate]);
+
+  const onArrive = useCallback(() => scheduleNext(target), [scheduleNext, target]);
+  const onBlocked = useCallback((position: NpcPoint) => {
+    // Convert the live actor position back to authored scene coordinates.
+    const [startX, , startZ] = point(resident.start.x, resident.start.y);
+    const unit = WORLD_SCALE.neighborhoodUnit;
+    scheduleNext({
+      x: resident.start.x + (position.x - startX) / unit,
+      y: resident.start.y + (position.y - startZ) / unit,
+    });
+  }, [point, resident.start, scheduleNext]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -527,6 +569,7 @@ function AmbientResidentActor({
       plannerGeometry={plannerGeometry}
       onSelect={() => {}}
       onArrive={onArrive}
+      onBlocked={onBlocked}
     />
   );
 }
