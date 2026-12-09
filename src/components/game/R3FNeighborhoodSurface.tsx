@@ -548,7 +548,11 @@ export function R3FNeighborhoodSurface({
   overview,
   nearbyActions = null,
   gameTime,
+  markerKinds,
+  showLandmarks = true,
 }: {
+  markerKinds?: readonly ("home" | "market" | "work")[];
+  showLandmarks?: boolean;
   gameTime?: GameTime;
   onGroundTap: (point: { x: number; y: number }) => void;
   groundTarget: { x: number; y: number } | null;
@@ -1040,7 +1044,7 @@ export function R3FNeighborhoodSurface({
               />
             </Html>
           )}
-          {!overview &&
+          {!overview && showLandmarks &&
             area.obstacles
               ?.filter((obstacle) => obstacle.kind === "landmark" && obstacle.label)
               .map((landmark) => {
@@ -1092,7 +1096,7 @@ export function R3FNeighborhoodSurface({
                       }
                     />
                   )}
-                  {!overview && (
+                  {!overview && o.kind !== "npc" && (!markerKinds || markerKinds.includes(o.kind)) && (
                     <Html
                       portal={overlayHost}
                       center
