@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, ClipboardList, PlusCircle, Search, Wrench } from "lucide-react";
 import { toast } from "sonner";
@@ -46,6 +46,20 @@ const ERROR_TEXT: Record<string, string> = {
 export function GigWorkApp() {
   const client = useQueryClient();
   const [tab, setTab] = useState<Tab>("browse");
+  const tabsRef = useRef<HTMLElement>(null);
+  const [moreTabs, setMoreTabs] = useState(false);
+
+  // The tab row scrolls sideways; fade its right edge while there are tabs off-screen.
+  const checkMoreTabs = () => {
+    const el = tabsRef.current;
+    if (!el) return;
+    setMoreTabs(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+  useEffect(() => {
+    checkMoreTabs();
+    window.addEventListener("resize", checkMoreTabs);
+    return () => window.removeEventListener("resize", checkMoreTabs);
+  }, []);
   const characterId = useQuery(q.character()).data?.id ?? "";
   const board = useQuery({
     queryKey: gigBoardQueryKey(characterId),
@@ -97,7 +111,13 @@ export function GigWorkApp() {
         </div>
       </header>
 
-      <nav className="gig-tabs" aria-label="Gig Work sections">
+      <nav
+        ref={tabsRef}
+        className="gig-tabs"
+        aria-label="Gig Work sections"
+        data-more={moreTabs ? "true" : "false"}
+        onScroll={checkMoreTabs}
+      >
         {(
           [
             ["browse", "Browse", Search],
