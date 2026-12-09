@@ -212,9 +212,7 @@ function NeighborhoodNpcActor({
   onArrive: () => void;
 }) {
   const group = useRef<Group>(null);
-  const registeredIdentity = findPopulationNpc(npc.id);
-  // Preserve the lightweight crowd budget until full population LOD is profiled.
-  const identity = registeredIdentity?.source === "generated" ? undefined : registeredIdentity;
+  const identity = findPopulationNpc(npc.id);
   const [moving, setMoving] = useState(false);
   const movingRef = useRef(false);
   const updateMoving = (next: boolean) => {
@@ -438,13 +436,13 @@ function NeighborhoodNpcActor({
 
   return (
     <group ref={group} visible={visible}>
-      {identity ? (
+      {identity && visible ? (
         <PopulationNpcBody
           npc={identity}
           moving={moving && !npc.isPaused}
-          activity={npc.isPaused ? "talk" : npc.activityKind}
+          activity={npc.isPaused ? "idle" : npc.activityKind === "shopping" ? "interact" : npc.activityKind}
         />
-      ) : (
+      ) : !identity && visible ? (
         <NpcBody
           detail="resident"
           leftArm={leftArm}
@@ -452,7 +450,7 @@ function NeighborhoodNpcActor({
           leftLeg={leftLeg}
           rightLeg={rightLeg}
         />
-      )}
+      ) : null}
       {showLabel && (
         <mesh
           position={[0, 0.92, 0]}
