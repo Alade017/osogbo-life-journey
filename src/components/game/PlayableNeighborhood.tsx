@@ -47,6 +47,8 @@ import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 import { neighbourhoodLoadingStage } from "@/components/game/neighbourhood-loading";
 import { NeighborhoodZoneModal } from "@/components/game/NeighborhoodZoneModal";
 import { FeatureTravelPanel } from "@/components/game/FeatureTravelPanel";
+import { neighborhoodNpcSpawnPoint, neighborhoodNpcDestinationPoint } from "@/game/neighborhood-npc-layout";
+import { neighborhoodBuildingFootprint, neighborhoodObstacleFootprint } from "@/game/neighborhood-geometry";
 import { GROUND_ARRIVE_DISTANCE } from "@/game/ground-intent";
 import { atCareerEntrance } from "@/game/career-workplace-arrival";
 import { commuteNotice } from "@/game/commute-notice";
@@ -63,6 +65,7 @@ import { avatarAnimationForActivity } from "@/game/character-animation";
 import { publicWornEquipment } from "@/game/wearable-outfits";
 import {
   neighborhoodAreaForSlug,
+  neighborhoodSceneBounds,
   nearestInteraction,
   toScene,
   toWorld,
@@ -656,7 +659,14 @@ export function PlayableNeighborhood() {
 
   const activeNpcs = useMemo((): NeighborhoodNpcView[] => {
     const slots = area.objects.filter((object) => object.kind === "npc");
-    const scheduled = scheduledNpcs.slice(0, slots.length);
+    if (!district) return [];
+    const bounds = neighborhoodSceneBounds(district.origin);
+    const occupied = [
+      ...area.objects.filter((object) => object.kind !== "npc" && !object.walkIn).map(neighborhoodBuildingFootprint),
+      ...(area.obstacles ?? []).map(neighborhoodObstacleFootprint),
+    ];
+    const starts: WorldPoint[] = [];
+    const targets: WorldPoint[] = [];
     const destinations = {
       home: area.objects.find((object) => object.kind === "home"),
       work: area.objects.find((object) => object.kind === "work"),
@@ -665,14 +675,19 @@ export function PlayableNeighborhood() {
     const parkDestination =
       area.obstacles?.find((obstacle) => obstacle.kind === "bench") ?? destinations.market;
 
-    return scheduled.map(({ npc, activity }, index) => {
-      const slot = slots[index]!;
+    const anchors = slots.length > 0 ? slots : area.objects.filter((object) => object.kind !== "npc");
+    return scheduledNpcs.flatMap(({ npc, activity }, index) => {
+      const slot = neighborhoodNpcSpawnPoint(anchors, index, occupied, starts, bounds);
+      if (!slot) return [];
       const destinationObject =
         activity.destination === "park" ? parkDestination : destinations[activity.destination];
-      const spread = (index - (scheduled.length - 1) / 2) * 34;
-      const targetX = (destinationObject?.x ?? slot.x) + spread;
-      const targetY = (destinationObject?.y ?? slot.y) + (index % 2 === 0 ? 34 : -34);
-      const current = npcPositionOverrides[npc.id] ?? { x: slot.x, y: slot.y };
+      const destination = neighborhoodNpcDestinationPoint(destinationObject ?? slot, index, occupied, targets, bounds);
+      const current = npcPositionOverrides[npc.id] ?? slot;
+      const target = destination ?? slot;
+      starts.push(slot);
+      targets.push(target);
+      const targetX = target.x;
+      const targetY = target.y;
       const isMoving =
         !simulation.paused && Math.hypot(targetX - current.x, targetY - current.y) > 2;
       const activityKind = isMoving
@@ -686,7 +701,7 @@ export function PlayableNeighborhood() {
               : activity.label.toLowerCase().includes("sleep")
                 ? "sleeping"
                 : "resting";
-      return {
+      return [{
         id: npc.id,
         name: npc.name,
         role: npc.role,
@@ -699,9 +714,9 @@ export function PlayableNeighborhood() {
         targetX,
         targetY,
         isMoving,
-      };
+      }];
     });
-  }, [area.objects, area.obstacles, scheduledNpcs, npcPositionOverrides, simulation.paused]);
+  }, [area.objects, area.obstacles, scheduledNpcs, npcPositionOverrides, simulation.paused, district]);
   const localPlaces =
     placesQuery.data?.filter((place) => place.location_id === currentLocation?.id) ?? [];
   const hasShopOffers =
