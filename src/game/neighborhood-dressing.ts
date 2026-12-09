@@ -582,3 +582,38 @@ export function treeVisualProfile(obstacle: Pick<NeighborhoodObstacle, "width" |
 export function vendorSpots(area: NeighborhoodArea): WorldPoint[] {
   return [...(area.marketStalls ?? [])];
 }
+
+/** Utility runs follow one roadside verge, with gaps at obstructed spans. */
+export function utilityRuns(area: NeighborhoodArea, bounds: DressingBounds): WorldPoint[][] {
+  const runs: WorldPoint[][] = [];
+  const boxes = occupiedBoxes(area, true);
+  const spacing = 320;
+  const setback = 30;
+  for (const road of area.roads ?? []) {
+    if (road.type === "lane") continue;
+    const { start, end, vertical } = roadExtent(road, bounds);
+    const min = Math.max(start, vertical ? bounds.top : bounds.left);
+    const max = Math.min(end, vertical ? bounds.top + bounds.height : bounds.left + bounds.width);
+    const across = road.offset + road.width / 2 + setback;
+    let run: WorldPoint[] = [];
+    const flush = () => { if (run.length) runs.push(run); run = []; };
+    for (let along = min + spacing / 2; along < max; along += spacing) {
+      const x = vertical ? across : along;
+      const y = vertical ? along : across;
+      const onOtherRoad = (area.roads ?? []).some((other) => {
+        if (other === road) return false;
+        const span = roadExtent(other, bounds);
+        const cross = span.vertical ? x : y;
+        const axis = span.vertical ? y : x;
+        return Math.abs(cross - other.offset) < other.width / 2 + 20 &&
+          axis >= span.start - 20 && axis <= span.end + 20;
+      });
+      if (x < bounds.left || x > bounds.left + bounds.width ||
+          y < bounds.top || y > bounds.top + bounds.height ||
+          onOtherRoad || insideObstacle(x, y, boxes, 12)) { flush(); continue; }
+      run.push({ x, y });
+    }
+    flush();
+  }
+  return runs;
+}
