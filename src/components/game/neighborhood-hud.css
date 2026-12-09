@@ -320,3 +320,25 @@
     gap: 4px;
   }
 }
+
+/* Rounded pill controls are the neighborhood HUD's primary button shape.
+   Keep information cards and expanded panels rectangular for readability. */
+.game-shell.city-game.navigation-redesign.neighborhood-hud {
+  --scene-hud-button-radius: 999px;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard :is(.hd-icon-button, .hd-balance),
+.game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut,
+.neighborhood-hud .neighborhood-page :is(.neighborhood-go-home, .neighborhood-people-toggle, .neighborhood-map-link, .neighborhood-interaction, .world-interact-badge),
+.neighborhood-hud .neighborhood-page .player-follow-toggle {
+  border-radius: var(--scene-hud-button-radius);
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut {
+  width: 44px;
+  height: 44px;
+}
+.neighborhood-hud .neighborhood-page .neighborhood-connection-notice:not([open]) {
+  border-radius: var(--scene-hud-button-radius);
+}
+.neighborhood-hud .neighborhood-page .neighborhood-connection-notice[open] :is(button, a) {
+  border-radius: var(--scene-hud-button-radius);
+}
