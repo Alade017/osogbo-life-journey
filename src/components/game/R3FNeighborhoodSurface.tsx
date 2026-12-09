@@ -1,3 +1,5 @@
+import { neighborhoodLighting } from "@/game/neighborhood-lighting";
+import type { GameTime } from "@/lib/game-time";
 import { ResidentialCompoundScene } from "@/components/3d/ResidentialCompoundScene";
 import { compoundPoint } from "@/game/residential-compound-placement";
 import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "@/game/residential-compound-navigation";
@@ -542,7 +544,9 @@ export function R3FNeighborhoodSurface({
   onHoverZone,
   overview,
   nearbyActions = null,
+  gameTime,
 }: {
+  gameTime?: GameTime;
   onGroundTap: (point: { x: number; y: number }) => void;
   groundTarget: { x: number; y: number } | null;
   /** Validated world-space route. Never render a straight shortcut through buildings. */
@@ -583,6 +587,8 @@ export function R3FNeighborhoodSurface({
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const area = district.area;
+  const lighting = neighborhoodLighting(overview ? undefined : gameTime);
+  const sky = lighting.daylight < 0.5 ? "#26354f" : WORLD_PALETTE.sky;
   const bounds = neighborhoodSceneBounds(district.origin);
   const unit = WORLD_SCALE.neighborhoodUnit;
   const centerX = bounds.left + bounds.width / 2;
@@ -830,6 +836,7 @@ export function R3FNeighborhoodSurface({
             size={Math.max(bounds.width, bounds.height) * unit}
             animateFoliage={!overview}
             refined
+            daylight={lighting.daylight}
             shadowMapSize={quality.shadowMapSize}
             contactShadows={quality.contactShadows}
           />
@@ -838,10 +845,10 @@ export function R3FNeighborhoodSurface({
               <Vignette eskil={false} offset={0.28} darkness={0.42} />
             </EffectComposer>
           )}
-          <color attach="background" args={[WORLD_PALETTE.sky]} />
+          <color attach="background" args={[sky]} />
           <mesh position={[0, -0.24, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
             <planeGeometry args={[bounds.width * unit * 2.6, bounds.height * unit * 2.6]} />
-            <meshBasicMaterial color={WORLD_PALETTE.sky} />
+            <meshBasicMaterial color={sky} />
           </mesh>
           <mesh position={[0, -0.12, 0]} receiveShadow raycast={() => null}>
             <boxGeometry args={[bounds.width * unit, 0.2, bounds.height * unit]} />
@@ -854,7 +861,7 @@ export function R3FNeighborhoodSurface({
           <WorldRoadMarkings items={street.markings} />
           <WorldPedestrianCrossings items={street.crossings} />
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
-          <WorldStreetLights positions={street.lights} size={streetSize} />
+          <WorldStreetLights positions={street.lights} size={streetSize * 0.78} illumination={lighting.lamps} />
           {area.paths?.map((path) => {
             const p = point((path.from.x + path.to.x) / 2, (path.from.y + path.to.y) / 2);
             return (
@@ -913,6 +920,7 @@ export function R3FNeighborhoodSurface({
             >
               <ResidentialCompoundScene
                 embedded
+                illumination={lighting.lamps}
                 home={residentialHomePresentation(homeTypeId)}
                 selected={null}
                 ownedModelId={compoundOwnedModelId}
