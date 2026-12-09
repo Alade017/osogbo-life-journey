@@ -120,7 +120,10 @@ export function findCompoundPlot(
     if (road.axis !== "horizontal") continue;
     const start = Math.max(bounds.left + halfW, road.start ?? bounds.left);
     const end = Math.min(bounds.left + bounds.width - halfW, road.end ?? bounds.left + bounds.width);
-    for (let x = start; x <= end; x += sampleStep) {
+    const samples = new Set<number>();
+    if (anchor.x >= start && anchor.x <= end) samples.add(anchor.x);
+    for (let x = start; x <= end; x += sampleStep) samples.add(x);
+    for (const x of samples) {
       for (const halfTurn of [false, true]) {
         const direction = halfTurn ? 1 : -1;
         const candidate: CompoundPlacement = {
