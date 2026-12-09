@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CommunityPhoneApps } from "@/components/game/CommunityPhoneApps";
 import { PhoneCommunityServices } from "@/components/game/phone/PhoneCommunityServices";
 
+vi.mock("@/components/game/inride/InRideScene", () => ({
+  InRideScene: () => <div data-testid="ride-scene" />,
+}));
+
 const db = vi.hoisted(() => ({
   rows: {} as Record<string, unknown[]>,
   rpc: vi.fn(),

@@ -33,7 +33,8 @@ export const INRIDE_ARRIVAL_WAIT_SECONDS = 20;
 export const INRIDE_RIDE_SECONDS = 180;
 
 /** Share of the map bar covered by the drive to the rider; the rest is the ride. */
-const APPROACH_SHARE = 0.3;
+export const INRIDE_APPROACH_SHARE = 0.3;
+const APPROACH_SHARE = INRIDE_APPROACH_SHARE;
 
 export function minimumInRideOffer(suggestedMinor: number): number {
   return Math.ceil(suggestedMinor * INRIDE_MIN_OFFER_SHARE);

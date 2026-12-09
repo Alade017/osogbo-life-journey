@@ -11,6 +11,7 @@ import {
   type InRideTrip,
 } from "@/game/inride";
 import { formatNaira, q } from "@/lib/game";
+import { InRideScene } from "./InRideScene";
 import { INRIDE_KEY, useInRideDestinations, useInRideFare, useInRideTrips } from "./use-inride";
 
 const STATUS_LABEL: Record<InRideStatus, string> = {
@@ -217,7 +218,12 @@ function ActiveTrip({
   const canCancel = trip.status !== "driver_arrived" && trip.status !== "riding";
   return (
     <section aria-label="Your ride" className="space-y-3 rounded-lg border-2 border-edge p-3">
-      <p className="font-bold">{STATUS_LABEL[trip.status]}</p>
+      <div className="overflow-hidden rounded-lg border-2 border-edge bg-sky-100">
+        <InRideScene trip={trip} />
+      </div>
+      <p className="inline-flex rounded-full border-2 border-edge px-3 py-1 font-bold">
+        {STATUS_LABEL[trip.status]}
+      </p>
 
       {trip.status === "searching" && (
         <p className="text-muted-foreground">
