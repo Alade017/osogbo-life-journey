@@ -4,7 +4,7 @@ import {
   type GroundRect,
 } from "@/game/neighborhood-geometry";
 import { neighborhoodNpcDestinationPoint, type NpcPoint } from "@/game/neighborhood-npc-layout";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { NEIGHBORHOOD_SIZE, type NeighborhoodArea } from "@/game/neighborhood-model";
 
 /**
  * Ambient residents: background people who live in a neighbourhood and walk its streets all day.
@@ -51,16 +51,18 @@ function unit(seed: string, n: number): number {
   return ((h >>> 0) % 100000) / 100000;
 }
 
-/** The walkable rectangle of the district: its environment, inset so people stay off the edge. */
-function walkableBounds(area: NeighborhoodArea): GroundRect {
+/** Use the baked footprint when present; procedural districts use their movement window. */
+function walkableBounds(area: NeighborhoodArea, sceneBounds?: GroundRect): GroundRect {
   const env = area.environment;
-  if (!env) throw new Error(`${area.slug} needs an environment for ambient residents`);
-  const inset = 40;
+  const base = env
+    ? { left: env.x - env.width / 2, top: env.y - env.height / 2, width: env.width, height: env.height }
+    : sceneBounds ?? { left: 0, top: 0, ...NEIGHBORHOOD_SIZE };
+  const inset = Math.min(40, base.width / 4, base.height / 4);
   return {
-    left: env.x - env.width / 2 + inset,
-    top: env.y - env.height / 2 + inset,
-    width: env.width - inset * 2,
-    height: env.height - inset * 2,
+    left: base.left + inset,
+    top: base.top + inset,
+    width: base.width - inset * 2,
+    height: base.height - inset * 2,
   };
 }
 
@@ -76,12 +78,18 @@ function stopsFor(area: NeighborhoodArea, bounds: GroundRect): NpcPoint[] {
     }
   }
   for (const road of area.roads ?? []) {
+    const vertical = road.axis === "vertical";
+    const minimum = vertical ? bounds.top : bounds.left;
+    const maximum = minimum + (vertical ? bounds.height : bounds.width);
+    const crossMinimum = vertical ? bounds.left : bounds.top;
+    const crossMaximum = crossMinimum + (vertical ? bounds.width : bounds.height);
+    const start = Math.max(minimum, road.start ?? minimum);
+    const end = Math.min(maximum, road.end ?? maximum);
+    if (![start, end, road.offset].every(Number.isFinite) || start >= end ||
+        road.offset < crossMinimum || road.offset > crossMaximum) continue;
     for (const fraction of [0.2, 0.5, 0.8]) {
-      stops.push(
-        road.axis === "vertical"
-          ? { x: road.offset, y: bounds.top + bounds.height * fraction }
-          : { x: bounds.left + bounds.width * fraction, y: road.offset },
-      );
+      const along = start + (end - start) * fraction;
+      stops.push(vertical ? { x: road.offset, y: along } : { x: along, y: road.offset });
     }
   }
   return stops;
@@ -97,15 +105,14 @@ function occupiedFor(area: NeighborhoodArea): GroundRect[] {
   ];
 }
 
-export function buildAmbientPlan(area: NeighborhoodArea): AmbientPlan {
-  const bounds = walkableBounds(area);
+export function buildAmbientPlan(area: NeighborhoodArea, sceneBounds?: GroundRect): AmbientPlan {
+  const bounds = walkableBounds(area, sceneBounds);
   return { bounds, stops: stopsFor(area, bounds), occupied: occupiedFor(area) };
 }
 
-function pickStop(plan: AmbientPlan, seed: string, n: number): NpcPoint {
+function pickStop(plan: AmbientPlan, seed: string, n: number): NpcPoint | null {
   const stop = plan.stops[Math.floor(unit(seed, n) * plan.stops.length) % plan.stops.length];
-  if (!stop) throw new Error("ambient plan has no stops");
-  return stop;
+  return stop ?? null;
 }
 
 /**
@@ -120,16 +127,22 @@ export function ambientResidentRoster(
 ): AmbientResident[] {
   const residents: AmbientResident[] = [];
   const placed: NpcPoint[] = [];
+  if (plan.stops.length === 0) return residents;
   const nameOffset = Math.floor(unit(area.slug, 97) * RESIDENT_NAMES.length);
-  if (!plan.stops.length) return residents;
+  const seen = new Set<string>();
   for (let index = 0; index < Math.min(count, identities?.length ?? count); index += 1) {
+    const identity = identities?.[index];
+    const id = identity?.id ?? `${area.slug}-resident-${index}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
     let start: NpcPoint | null = null;
     for (let attempt = 0; attempt < 12 && !start; attempt += 1) {
       const anchor = pickStop(plan, area.slug, index * 12 + attempt);
+      if (!anchor) break;
       start = neighborhoodNpcDestinationPoint(
         anchor,
         index * 12 + attempt,
-        [...plan.occupied],
+        plan.occupied,
         placed,
         plan.bounds,
       );
@@ -137,9 +150,8 @@ export function ambientResidentRoster(
     if (!start) continue;
     placed.push(start);
     residents.push({
-      id: identities?.[index]?.id ?? `${area.slug}-resident-${index}`,
-      name:
-        identities?.[index]?.name ?? RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
+      id,
+      name: identity?.name ?? RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
       index,
       start,
     });
@@ -164,10 +176,11 @@ export function nextAmbientTarget(
 ): NpcPoint {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const anchor = pickStop(plan, `walk-${index}`, step * 6 + attempt);
+    if (!anchor) return current;
     const target = neighborhoodNpcDestinationPoint(
       anchor,
       index * 7 + step + attempt,
-      [...plan.occupied],
+      plan.occupied,
       [],
       plan.bounds,
     );
