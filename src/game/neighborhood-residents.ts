@@ -78,12 +78,18 @@ function stopsFor(area: NeighborhoodArea, bounds: GroundRect): NpcPoint[] {
     }
   }
   for (const road of area.roads ?? []) {
+    const vertical = road.axis === "vertical";
+    const minimum = vertical ? bounds.top : bounds.left;
+    const maximum = minimum + (vertical ? bounds.height : bounds.width);
+    const crossMinimum = vertical ? bounds.left : bounds.top;
+    const crossMaximum = crossMinimum + (vertical ? bounds.width : bounds.height);
+    const start = Math.max(minimum, road.start ?? minimum);
+    const end = Math.min(maximum, road.end ?? maximum);
+    if (![start, end, road.offset].every(Number.isFinite) || start >= end ||
+        road.offset < crossMinimum || road.offset > crossMaximum) continue;
     for (const fraction of [0.2, 0.5, 0.8]) {
-      stops.push(
-        road.axis === "vertical"
-          ? { x: road.offset, y: bounds.top + bounds.height * fraction }
-          : { x: bounds.left + bounds.width * fraction, y: road.offset },
-      );
+      const along = start + (end - start) * fraction;
+      stops.push(vertical ? { x: road.offset, y: along } : { x: along, y: road.offset });
     }
   }
   return stops;
@@ -130,7 +136,7 @@ export function ambientResidentRoster(
       start = neighborhoodNpcDestinationPoint(
         anchor,
         index * 12 + attempt,
-        [...plan.occupied],
+        plan.occupied,
         placed,
         plan.bounds,
       );
@@ -168,7 +174,7 @@ export function nextAmbientTarget(
     const target = neighborhoodNpcDestinationPoint(
       anchor,
       index * 7 + step + attempt,
-      [...plan.occupied],
+      plan.occupied,
       [],
       plan.bounds,
     );
