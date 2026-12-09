@@ -53,7 +53,9 @@ export function WorldLighting({
   refined = false,
   shadowMapSize,
   contactShadows,
+  daylight = 1,
 }: {
+  daylight?: number;
   size?: number;
   dimmed?: boolean;
   /** Lets foliage sway in this scene. Off by default so static scenes never lean. */
@@ -93,13 +95,13 @@ export function WorldLighting({
     <>
       <color attach="background" args={[WORLD_PALETTE.ground]} />
       {refined ? (
-        <hemisphereLight args={[WORLD_LIGHT.sky, WORLD_LIGHT.ground, 1.1]} />
+        <hemisphereLight args={[daylight < 0.5 ? "#a5b8ef" : WORLD_LIGHT.sky, WORLD_LIGHT.ground, 0.48 + daylight * 0.62]} />
       ) : (
         <ambientLight intensity={dimmed ? 0.5 : 1.4} />
       )}
       <directionalLight
         position={[size * 0.3, size, size * 0.4]}
-        intensity={refined ? 2.4 : dimmed ? 0.7 : 2}
+        intensity={refined ? 0.18 + daylight * 2.22 : dimmed ? 0.7 : 2}
         {...(refined ? { color: WORLD_LIGHT.sun } : {})}
         castShadow
         shadow-mapSize={[shadowResolution, shadowResolution]}
@@ -588,7 +590,9 @@ export function WorldSidewalks({
 export function WorldStreetLights({
   positions,
   size,
+  illumination = 0,
 }: {
+  illumination?: number;
   positions: readonly [number, number][];
   size: number;
 }) {
@@ -623,6 +627,12 @@ export function WorldStreetLights({
           scale: [size * 0.12, size * 0.09, size * 0.12],
         }))}
       />
+      {illumination > 0 && positions.map(([x, z]) => (
+        <mesh key={`${x}:${z}`} position={[x + size * 0.34, poleHeight * 0.88, z]}>
+          <sphereGeometry args={[size * 0.055, 8, 6]} />
+          <meshBasicMaterial color="#ffe2a1" transparent opacity={illumination} />
+        </mesh>
+      ))}
     </>
   );
 }
