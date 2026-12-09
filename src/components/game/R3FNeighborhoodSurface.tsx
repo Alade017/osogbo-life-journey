@@ -1124,7 +1124,8 @@ export function R3FNeighborhoodSurface({
                 position={position}
                 facing={player.facing}
                 animation={player.actionAnimation ?? "idle"}
-                lookAt={nearestCharacter(position, others, lookRange)}
+                taskPose={player.compoundPose}
+                lookAt={player.compoundPose ? null : nearestCharacter(position, others, lookRange)}
               />
             );
           })}
