@@ -662,6 +662,9 @@
   z-index: 14;
   border-radius: 14px;
   padding: 0 12px 8px;
+  max-height: min(42dvh, calc(100dvh - var(--scene-hud-tools-top) - var(--scene-hud-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .neighborhood-hud .neighborhood-connection-notice[open] > summary {
   justify-content: flex-start;
@@ -677,7 +680,11 @@
   padding: 0;
 }
 .neighborhood-hud .neighborhood-marker-filters[open] {
-  min-width: 144px;
+  min-width: min(144px, calc(100vw - var(--scene-hud-left) - var(--scene-hud-right)));
+  max-width: calc(100vw - var(--scene-hud-left) - var(--scene-hud-right));
+  max-height: min(42dvh, calc(100dvh - var(--scene-hud-tools-top) - var(--scene-hud-control-height) - var(--scene-hud-gap) - var(--scene-hud-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut {
   top: calc(var(--scene-hud-tools-top) + 2 * (var(--scene-hud-control-height) + var(--scene-hud-gap)));
@@ -709,4 +716,24 @@
     gap: 3px;
     font-size: 10px;
   }
+}
+
+/* Keep touch controls and scrolling drawers within the available neighborhood viewport. */
+.neighborhood-hud .neighborhood-page .neighborhood-people {
+  left: var(--scene-hud-left);
+  width: min(380px, calc(100% - var(--scene-hud-left) - var(--scene-hud-right)));
+  max-height: min(46dvh, calc(100dvh - var(--scene-hud-tools-top) - 2 * (var(--scene-hud-control-height) + var(--scene-hud-gap)) - var(--scene-hud-bottom)));
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.neighborhood-hud .neighborhood-controls-row .player-follow-toggle {
+  min-height: var(--scene-hud-control-height);
+}
+.neighborhood-hud .neighborhood-controls-row .player-dpad {
+  grid-template-columns: repeat(3, var(--scene-hud-control-height));
+  grid-template-rows: repeat(2, var(--scene-hud-control-height));
+}
+.neighborhood-hud .neighborhood-marker-filters input:focus-visible {
+  outline: 2px solid var(--scene-hud-gold);
+  outline-offset: 3px;
 }
