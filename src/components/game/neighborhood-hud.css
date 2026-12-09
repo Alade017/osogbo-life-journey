@@ -342,3 +342,25 @@
 .neighborhood-hud .neighborhood-page .neighborhood-connection-notice[open] :is(button, a) {
   border-radius: var(--scene-hud-button-radius);
 }
+
+/* Avatar-only launcher keeps the world visible; the existing Player Hub holds full needs. */
+.game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 3px;
+  gap: 0;
+  border-radius: var(--scene-hud-button-radius);
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status .home-player-portrait {
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud .outside-player-status :is(.home-player-energy, .home-player-level) {
+  display: none;
+}
