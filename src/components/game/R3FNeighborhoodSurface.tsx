@@ -160,7 +160,9 @@ function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: nu
   useEffect(() => {
     if (!active) return;
 
-    const timer = window.setInterval(invalidate, 1000 / hz);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) invalidate();
+    }, 1000 / hz);
 
     return () => window.clearInterval(timer);
   }, [active, invalidate, hz]);
@@ -180,6 +182,8 @@ function npcPlannerPoint(point: NpcPoint): NpcPoint {
   return { x: point.x / WORLD_SCALE.neighborhoodUnit, y: point.y / WORLD_SCALE.neighborhoodUnit };
 }
 
+const NPC_REPLAN_MAX_DELAY_SECONDS = 8;
+
 function NeighborhoodNpcActor({
   npc,
   start,
@@ -192,6 +196,8 @@ function NeighborhoodNpcActor({
   plannerGeometry,
   onSelect,
   onArrive,
+  onBlocked,
+  poseHz,
   showLabel = true,
   visible = true,
   retainPosition = false,
@@ -210,6 +216,8 @@ function NeighborhoodNpcActor({
   plannerGeometry: NpcPlannerGeometry;
   onSelect: () => void;
   onArrive: () => void;
+  onBlocked?: (position: NpcPoint) => void;
+  poseHz: number;
 }) {
   const group = useRef<Group>(null);
   const identity = findPopulationNpc(npc.id);
@@ -234,6 +242,8 @@ function NeighborhoodNpcActor({
   const blockedFor = useRef(0);
   const retryAfter = useRef(neighborhoodNpcReplanDelay(npc.id));
   const arrivedTarget = useRef<string | null>(null);
+  const abandonedTarget = useRef<string | null>(null);
+  const lastPoseAt = useRef(-Infinity);
   const bias = neighborhoodNpcAvoidanceBias(npc.id);
   const targetX = target[0];
   const targetZ = target[2];
@@ -263,7 +273,11 @@ function NeighborhoodNpcActor({
       route.current = next?.map((p) => ({ x: p.x * WORLD_SCALE.neighborhoodUnit, y: p.y * WORLD_SCALE.neighborhoodUnit })) ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
-      if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
+      if (targetKeyRef.current !== targetKey) {
+        arrivedTarget.current = null;
+        abandonedTarget.current = null;
+        retryAfter.current = neighborhoodNpcReplanDelay(npc.id);
+      }
       targetKeyRef.current = targetKey;
 
       if (route.current.length > 1) {
@@ -331,13 +345,30 @@ function NeighborhoodNpcActor({
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || npc.isPaused || !Number.isFinite(delta) || delta <= 0) {
+    if (!actor || !Number.isFinite(delta) || delta <= 0) return;
+    if (npc.isPaused) {
       arrivedTarget.current = null;
       updateMoving(false);
       return;
     }
     const current = { x: actor.position.x, y: actor.position.z };
     if (targetKeyRef.current !== targetKey) rebuildRoute(current);
+    if (abandonedTarget.current === targetKey) {
+      updateMoving(false);
+      return;
+    }
+    const retryBlockedRoute = (position: NpcPoint) => {
+      if (onBlocked && retryAfter.current >= NPC_REPLAN_MAX_DELAY_SECONDS) {
+        abandonedTarget.current = targetKey;
+        actorRoutes.current.delete(npc.id);
+        route.current = [];
+        waypointIndex.current = 0;
+        onBlocked(position);
+        return;
+      }
+      rebuildRoute(position);
+      retryAfter.current = Math.min(retryAfter.current * 1.6, NPC_REPLAN_MAX_DELAY_SECONDS);
+    };
     const waypoint = route.current[waypointIndex.current];
     const destination = { x: targetX, y: targetZ };
     const status = neighborhoodNpcRouteStatus(
@@ -358,8 +389,7 @@ function NeighborhoodNpcActor({
       } else {
         blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
         if (blockedFor.current >= retryAfter.current) {
-          rebuildRoute(current);
-          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+          retryBlockedRoute(current);
         }
       }
     } else {
@@ -417,13 +447,15 @@ function NeighborhoodNpcActor({
       } else {
         blockedFor.current += Math.min(Math.max(delta, 0), 0.1);
         if (blockedFor.current >= retryAfter.current) {
-          rebuildRoute(next);
-          retryAfter.current = Math.min(retryAfter.current * 1.6, 8);
+          retryBlockedRoute(next);
         }
       }
     }
-    updateMoving(movedThisFrame);
-    if (movedThisFrame || npc.isMoving || status === "blocked") invalidate();
+    updateMoving(abandonedTarget.current === targetKey ? false : movedThisFrame);
+    if (abandonedTarget.current !== targetKey && (movedThisFrame || npc.isMoving || status === "blocked")) invalidate();
+    if (identity || !visible) return;
+    if (state.clock.elapsedTime - lastPoseAt.current < 1 / poseHz) return;
+    lastPoseAt.current = state.clock.elapsedTime;
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
     const swing = walking ? Math.sin(phase) * 0.42 : 0;
     const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
@@ -440,6 +472,7 @@ function NeighborhoodNpcActor({
         <PopulationNpcBody
           npc={identity}
           moving={moving && !npc.isPaused}
+          poseHz={poseHz}
           activity={npc.isPaused ? "idle" : npc.activityKind === "shopping" ? "interact" : npc.activityKind}
         />
       ) : !identity && visible ? (
@@ -478,6 +511,7 @@ function NeighborhoodNpcActor({
  * each other and players.
  */
 function AmbientResidentActor({
+  poseHz,
   visible,
   walkingEnabled,
   resident,
@@ -490,6 +524,7 @@ function AmbientResidentActor({
   sceneBounds,
   plannerGeometry,
 }: {
+  poseHz: number;
   visible: boolean;
   walkingEnabled: boolean;
   resident: AmbientResident;
@@ -503,6 +538,8 @@ function AmbientResidentActor({
   plannerGeometry: NpcPlannerGeometry;
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
+  const [waiting, setWaiting] = useState(true);
+  const { invalidate } = useThree();
   const step = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -520,17 +557,35 @@ function AmbientResidentActor({
     }
   }, [walkingEnabled]);
 
-  const onArrive = useCallback(() => {
+  const scheduleNext = useCallback((origin: NpcPoint) => {
+    setWaiting(true);
     if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
     if (!walkingEnabled) return;
-    timer.current = setTimeout(
-      () => {
-        step.current += 1;
-        setTarget((current) => nextAmbientTarget(plan, resident.index, step.current, current));
-      },
-      ambientPauseMs(resident.index, step.current),
-    );
-  }, [plan, resident.index, walkingEnabled]);
+    const chooseNext = () => {
+      step.current += 1;
+      const next = nextAmbientTarget(plan, resident.index, step.current, origin);
+      if ((next.x === origin.x && next.y === origin.y) ||
+          (next.x === target.x && next.y === target.y)) {
+        timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
+        return;
+      }
+      timer.current = null;
+      setTarget(next);
+      setWaiting(false);
+      invalidate();
+    };
+    timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
+  }, [plan, resident.index, target, walkingEnabled, invalidate]);
+  const onArrive = useCallback(() => scheduleNext(target), [scheduleNext, target]);
+  const onBlocked = useCallback((position: NpcPoint) => {
+    const [startX, , startZ] = point(resident.start.x, resident.start.y);
+    const unit = WORLD_SCALE.neighborhoodUnit;
+    scheduleNext({
+      x: resident.start.x + (position.x - startX) / unit,
+      y: resident.start.y + (position.y - startZ) / unit,
+    });
+  }, [point, resident.start, scheduleNext]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -545,9 +600,9 @@ function AmbientResidentActor({
       y: resident.start.y,
       targetX: target.x,
       targetY: target.y,
-      isMoving: true,
+      isMoving: walkingEnabled && !waiting,
     }),
-    [resident, target, walkingEnabled],
+    [resident, target, walkingEnabled, waiting],
   );
 
   return (
@@ -566,6 +621,8 @@ function AmbientResidentActor({
       plannerGeometry={plannerGeometry}
       onSelect={() => {}}
       onArrive={onArrive}
+      onBlocked={onBlocked}
+      poseHz={poseHz}
     />
   );
 }
@@ -1310,6 +1367,7 @@ export function R3FNeighborhoodSurface({
               occupiedFootprints={movementObstacles}
               sceneBounds={movementBounds}
               plannerGeometry={plannerGeometry}
+              poseHz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
               onSelect={() => onSelectTarget(npc.id)}
               onArrive={() => onNpcArrive(npc.id, npc.targetX, npc.targetY)}
             />
@@ -1334,6 +1392,7 @@ export function R3FNeighborhoodSurface({
                   occupiedFootprints={movementObstacles}
                   sceneBounds={movementBounds}
                   plannerGeometry={plannerGeometry}
+                  poseHz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
                 />
               ))}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
@@ -1371,6 +1430,7 @@ export function R3FNeighborhoodSurface({
                   occupiedFootprints={movementObstacles}
                   sceneBounds={movementBounds}
                   plannerGeometry={plannerGeometry}
+                  poseHz={POPULATION_RENDER_BUDGET[renderQuality].poseHz}
                   onSelect={() => {}}
                   onArrive={() => {
                     if (arrived) return;
