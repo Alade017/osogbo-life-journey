@@ -1020,7 +1020,7 @@
     min-height: 28px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-    top: calc(var(--home-top) + 90px);
+    top: calc(var(--home-top) + 50px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;

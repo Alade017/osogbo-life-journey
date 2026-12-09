@@ -33,7 +33,12 @@
 }
 /* The house screen stacks its action buttons in this corner, so lift the camera above them. */
 body:has(.home-scene) .game-camera-shortcut {
-  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 146px);
+  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 252px);
+}
+/* Opening the home tools menu hides the camera so the two never sit on top of each other. */
+body:has(.home-scene .home-tools-menu[open]) .game-camera-shortcut {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .game-shell.phone-open .game-camera-shortcut {
