@@ -86,7 +86,14 @@ export function planCommuteRoute(
   objects: readonly NeighborhoodObject[],
   obstacles: readonly NeighborhoodObstacle[] = [],
   roads: readonly NeighborhoodRoad[] = [],
+  arrivalRadius = COMMUTE_ARRIVAL_PX,
 ): WorldPoint[] | null {
+  if (!Number.isFinite(arrivalRadius) || arrivalRadius <= 0) return null;
+  const gridStep = Math.min(COMMUTE_GRID_STEP, arrivalRadius / WORLD_SCALE);
+  const arrived = (point: WorldPoint) => {
+    const scene = toScene(point, origin);
+    return Math.hypot(scene.x - target.x, scene.y - target.y) <= arrivalRadius;
+  };
   const inBounds = (point: WorldPoint) =>
     Number.isFinite(point.x) &&
     Number.isFinite(point.y) &&
@@ -98,7 +105,7 @@ export function planCommuteRoute(
     return null;
   const free = createNeighborhoodOccupancyChecker(origin, objects, obstacles);
   if (!free(start)) return null;
-  if (commuteArrived(start, origin, target)) return [start];
+  if (arrived(start)) return [start];
   const bounds = neighborhoodSceneBounds(origin);
   const onRoad = (point: WorldPoint) => {
     const scene = toScene(point, origin);
@@ -116,8 +123,8 @@ export function planCommuteRoute(
   const estimate = (point: WorldPoint) => {
     const scene = toScene(point, origin);
     return (
-      Math.max(0, Math.hypot(scene.x - target.x, scene.y - target.y) - COMMUTE_ARRIVAL_PX) /
-      (COMMUTE_GRID_STEP * WORLD_SCALE)
+      Math.max(0, Math.hypot(scene.x - target.x, scene.y - target.y) - arrivalRadius) /
+      (gridStep * WORLD_SCALE)
     );
   };
   const nodes = new Map<string, SearchNode>([["0,0", { point: start, parent: null, cost: 0 }]]);
@@ -127,14 +134,14 @@ export function planCommuteRoute(
   for (let entry = frontier.pop(); entry; entry = frontier.pop()) {
     const current = nodes.get(entry.key)!;
     if (entry.cost !== current.cost) continue;
-    if (commuteArrived(current.point, origin, target)) return reconstruct(nodes, entry.key);
+    if (arrived(current.point)) return reconstruct(nodes, entry.key);
     if (++examined > MAX_SEARCH_NODES) return null;
     const [ci, cj] = entry.key.split(",").map(Number) as [number, number];
     for (const [di, dj] of DIRECTIONS) {
       const i = ci + di,
         j = cj + dj;
       const key = `${i},${j}`;
-      const point = { x: start.x + i * COMMUTE_GRID_STEP, y: start.y + j * COMMUTE_GRID_STEP };
+      const point = { x: start.x + i * gridStep, y: start.y + j * gridStep };
       if (!inBounds(point) || !free(point)) continue;
       // Sample the whole step so a thin wall cannot fall between valid endpoints.
       let clear = true;
