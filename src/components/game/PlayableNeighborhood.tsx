@@ -469,6 +469,8 @@ export function PlayableNeighborhood() {
   const leavingStepsRef = useRef({ data: false, scene: false });
   const [scene, setScene] = useState<NeighborhoodSceneHandle | null>(null);
   const [peopleOpen, setPeopleOpen] = useState(false);
+  const [markerKinds, setMarkerKinds] = useState<readonly ("home" | "market" | "work")[]>(["home", "market", "work"]);
+  const [showLandmarks, setShowLandmarks] = useState(true);
   const [zoom, setZoom] = useState<number>(NEIGHBORHOOD_CAMERA.defaultZoom);
   const [featureLabel, setFeatureLabel] = useState<string | null>(null);
   const directionsRef = useRef(directions);
@@ -1554,6 +1556,22 @@ export function PlayableNeighborhood() {
             <summary>Active goal / task</summary>
             <ActiveGoalSummary />
           </details>
+          <details className="neighborhood-marker-filters">
+            <summary>Location filters</summary>
+            <fieldset>
+              <legend className="sr-only">Visible location labels</legend>
+              {([{ kind: "home", label: "Residential" }, { kind: "market", label: "Venues" }, { kind: "work", label: "Jobs" }] as const).map(({ kind, label }) => (
+                <label key={kind}>
+                  <input type="checkbox" checked={markerKinds.includes(kind)} onChange={(event) => {
+                    const checked = event.currentTarget.checked;
+                    setMarkerKinds((current) => checked ? [...current, kind] : current.filter((value) => value !== kind));
+                  }} />
+                  {label}
+                </label>
+              ))}
+              <label><input type="checkbox" checked={showLandmarks} onChange={(event) => setShowLandmarks(event.currentTarget.checked)} />Landmarks</label>
+            </fieldset>
+          </details>
           {connectionState === "connected" && !hasWalked && (
             <div className="neighborhood-walk-hint" aria-label="Movement instruction">
               Tap the ground or a zone to walk
@@ -1618,6 +1636,8 @@ export function PlayableNeighborhood() {
                     nearbyActions={anyModalOpen ? null : sceneNearbyActions}
                     district={district}
                     gameTime={simulation.gameTime}
+                    markerKinds={markerKinds}
+                    showLandmarks={showLandmarks}
                     players={scenePlayers}
                     npcs={activeNpcs}
                     selfSessionId={sessionId ?? ""}
