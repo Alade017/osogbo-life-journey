@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, MapPin, Wallet } from "lucide-react";
 import { formatNaira } from "@/lib/game";
-import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
 import {
   openNotificationsPopup,
   useNotificationsPopup,
@@ -27,15 +26,10 @@ export function HomeDashboard({
       <div className="hd-stage">
         <header className="hd-status" aria-label="Player status">
           <div className="hd-area">
-            <span className="hd-area-pin" aria-hidden="true">
-              <MapPin className="h-4 w-4 shrink-0" />
-            </span>
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hd-area-copy">
               <strong className="truncate">{location}</strong>
               <small>Level {player.level}</small>
-              <span className="hd-area-weather">
-                <LiveOsogboWeather compact />
-              </span>
             </span>
           </div>
 
