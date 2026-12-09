@@ -339,6 +339,9 @@ function NeighborhoodNpcActor({
       route.current = [];
       waypointIndex.current = 0;
       targetKeyRef.current = "";
+      abandonedTarget.current = null;
+      blockedFor.current = 0;
+      retryAfter.current = neighborhoodNpcReplanDelay(npc.id);
     }
     invalidate();
   }, [npc.isPaused, npc.id, actorRoutes, invalidate]);
@@ -578,6 +581,19 @@ function AmbientResidentActor({
     timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
   }, [plan, resident.index, target, walkingEnabled, invalidate]);
   const onArrive = useCallback(() => scheduleNext(target), [scheduleNext, target]);
+
+  // A resumed resident waiting at a stop needs a fresh timer even if its
+  // previous arrival callback already fired before the population pause.
+  useEffect(() => {
+    if (!walkingEnabled || !waiting || timer.current !== null) return;
+    const actual = actorPositions.current.get(resident.id);
+    const [startX, , startZ] = point(resident.start.x, resident.start.y);
+    const unit = WORLD_SCALE.neighborhoodUnit;
+    scheduleNext(actual ? {
+      x: resident.start.x + (actual.x - startX) / unit,
+      y: resident.start.y + (actual.y - startZ) / unit,
+    } : resident.start);
+  }, [walkingEnabled, waiting, actorPositions, resident.id, resident.start, point, scheduleNext]);
   const onBlocked = useCallback((position: NpcPoint) => {
     const [startX, , startZ] = point(resident.start.x, resident.start.y);
     const unit = WORLD_SCALE.neighborhoodUnit;
