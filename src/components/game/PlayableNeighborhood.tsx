@@ -1616,11 +1616,11 @@ export function PlayableNeighborhood() {
               )}
             </DialogContent>
           </Dialog>
-          <details className="neighborhood-active-goal">
+          <details name="neighborhood-hud-tools" className="neighborhood-active-goal" onToggle={(event) => { if (event.currentTarget.open) setPeopleOpen(false); }}>
             <summary title="Active goal / task"><Target size={17} aria-hidden="true" /><span>Goals</span></summary>
             <ActiveGoalSummary />
           </details>
-          <details className="neighborhood-marker-filters">
+          <details name="neighborhood-hud-tools" className="neighborhood-marker-filters" onToggle={(event) => { if (event.currentTarget.open) setPeopleOpen(false); }}>
             <summary aria-label="Location filters" title="Location filters"><Layers size={19} aria-hidden="true" /></summary>
             <fieldset>
               <legend className="sr-only">Visible location labels</legend>
@@ -1662,7 +1662,7 @@ export function PlayableNeighborhood() {
             </div>
           )}
           {connectionState !== "connected" && (
-            <details className="neighborhood-connection-notice">
+            <details name="neighborhood-hud-tools" className="neighborhood-connection-notice" onToggle={(event) => { if (event.currentTarget.open) setPeopleOpen(false); }}>
               <summary title={connectionState === "unavailable" ? "Connection unavailable" : "Connecting to the streets"}>
                 {connectionState === "unavailable" ? <WifiOff size={17} aria-hidden="true" /> : <Wifi size={17} aria-hidden="true" />}
                 <span role="status">{connectionState === "unavailable" ? "Offline" : "Connecting…"}</span>
@@ -1782,7 +1782,13 @@ export function PlayableNeighborhood() {
                   className="neighborhood-people-toggle"
                   aria-expanded={peopleOpen}
                   aria-controls="neighborhood-people-panel"
-                  onClick={() => setPeopleOpen((open) => !open)}
+                  onClick={(event) => {
+                    if (!peopleOpen) {
+                      const page = event.currentTarget.closest(".neighborhood-page");
+                      page?.querySelectorAll<HTMLDetailsElement>('details[name="neighborhood-hud-tools"][open]').forEach((panel) => { panel.open = false; });
+                    }
+                    setPeopleOpen(!peopleOpen);
+                  }}
                 >
                   <Users size={16} aria-hidden="true" />
                   People · {activeNpcs.length + zoneNpcs.length}
