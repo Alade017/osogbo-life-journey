@@ -168,6 +168,18 @@ function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: nu
   return null;
 }
 
+type NpcCollisionRect = { left: number; top: number; width: number; height: number };
+type NpcPlannerGeometry = { bounds: NpcCollisionRect; occupied: readonly NpcCollisionRect[] };
+
+function npcPlannerRect(rect: NpcCollisionRect): NpcCollisionRect {
+  const unit = WORLD_SCALE.neighborhoodUnit;
+  return { left: rect.left / unit, top: rect.top / unit, width: rect.width / unit, height: rect.height / unit };
+}
+
+function npcPlannerPoint(point: NpcPoint): NpcPoint {
+  return { x: point.x / WORLD_SCALE.neighborhoodUnit, y: point.y / WORLD_SCALE.neighborhoodUnit };
+}
+
 function NeighborhoodNpcActor({
   npc,
   start,
@@ -177,6 +189,7 @@ function NeighborhoodNpcActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
+  plannerGeometry,
   onSelect,
   onArrive,
   showLabel = true,
@@ -193,7 +206,8 @@ function NeighborhoodNpcActor({
   actorRoutes: React.MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
-  sceneBounds: { left: number; top: number; width: number; height: number };
+  sceneBounds: NpcCollisionRect;
+  plannerGeometry: NpcPlannerGeometry;
   onSelect: () => void;
   onArrive: () => void;
 }) {
@@ -240,15 +254,15 @@ function NeighborhoodNpcActor({
       }
 
       const next = neighborhoodNpcPathWithFallback(
-        origin,
-        { x: targetX, y: targetZ },
-        occupiedFootprints,
-        sceneBounds,
-        reservations,
-        (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+        npcPlannerPoint(origin),
+        npcPlannerPoint({ x: targetX, y: targetZ }),
+        plannerGeometry.occupied,
+        plannerGeometry.bounds,
+        reservations.map((path) => path.map(npcPlannerPoint)),
+        NEIGHBORHOOD_TILE_SIZE / 2,
       );
 
-      route.current = next ?? [];
+      route.current = next?.map((p) => ({ x: p.x * WORLD_SCALE.neighborhoodUnit, y: p.y * WORLD_SCALE.neighborhoodUnit })) ?? [];
       waypointIndex.current = 0;
       blockedFor.current = 0;
       if (targetKeyRef.current !== targetKey) arrivedTarget.current = null;
@@ -260,7 +274,7 @@ function NeighborhoodNpcActor({
         actorRoutes.current.delete(npc.id);
       }
     },
-    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey],
+    [actorRoutes, npc.id, plannerGeometry, targetX, targetZ, targetKey],
   );
 
   useEffect(() => {
@@ -272,10 +286,11 @@ function NeighborhoodNpcActor({
       y: actor.position.z,
     };
 
-    if (targetKeyRef.current !== targetKey) {
+    if (confirmedStart.current && targetKeyRef.current !== targetKey && !npc.isPaused) {
       rebuildRoute(current);
+      invalidate();
     }
-  }, [rebuildRoute, targetKey, startX, startZ]);
+  }, [rebuildRoute, targetKey, npc.isPaused, invalidate]);
 
   useEffect(() => {
     const actor = group.current;
@@ -293,10 +308,10 @@ function NeighborhoodNpcActor({
         y: startZ,
       });
 
-      rebuildRoute({ x: startX, y: startZ });
+      if (!npc.isPaused) rebuildRoute({ x: startX, y: startZ });
       invalidate();
     }
-  }, [actorPositions, invalidate, npc.id, rebuildRoute, retainPosition, startX, startY, startZ]);
+  }, [actorPositions, invalidate, npc.id, npc.isPaused, rebuildRoute, retainPosition, startX, startY, startZ]);
 
   useEffect(
     () => () => {
@@ -305,6 +320,16 @@ function NeighborhoodNpcActor({
     },
     [actorPositions, actorRoutes, npc.id],
   );
+
+  useEffect(() => {
+    if (npc.isPaused) {
+      actorRoutes.current.delete(npc.id);
+      route.current = [];
+      waypointIndex.current = 0;
+      targetKeyRef.current = "";
+    }
+    invalidate();
+  }, [npc.isPaused, npc.id, actorRoutes, invalidate]);
 
   useFrame((state, delta) => {
     const actor = group.current;
@@ -400,6 +425,7 @@ function NeighborhoodNpcActor({
       }
     }
     updateMoving(movedThisFrame);
+    if (movedThisFrame || npc.isMoving || status === "blocked") invalidate();
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
     const swing = walking ? Math.sin(phase) * 0.42 : 0;
     const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
@@ -464,6 +490,7 @@ function AmbientResidentActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
+  plannerGeometry,
 }: {
   visible: boolean;
   walkingEnabled: boolean;
@@ -474,7 +501,8 @@ function AmbientResidentActor({
   actorRoutes: MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
-  sceneBounds: { left: number; top: number; width: number; height: number };
+  sceneBounds: NpcCollisionRect;
+  plannerGeometry: NpcPlannerGeometry;
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
   const step = useRef(0);
@@ -537,6 +565,7 @@ function AmbientResidentActor({
       playerPositions={playerPositions}
       occupiedFootprints={occupiedFootprints}
       sceneBounds={sceneBounds}
+      plannerGeometry={plannerGeometry}
       onSelect={() => {}}
       onArrive={onArrive}
     />
@@ -819,21 +848,25 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, unit]);
+  const plannerGeometry = useMemo<NpcPlannerGeometry>(() => ({
+    bounds: npcPlannerRect(movementBounds),
+    occupied: movementObstacles.map(npcPlannerRect),
+  }), [movementBounds, movementObstacles]);
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
         const a = point(from.x, from.y),
           b = point(to.x, to.y);
         return !!neighborhoodNpcPathWithFallback(
-          { x: a[0], y: a[2] },
-          { x: b[0], y: b[2] },
-          movementObstacles,
-          movementBounds,
+          npcPlannerPoint({ x: a[0], y: a[2] }),
+          npcPlannerPoint({ x: b[0], y: b[2] }),
+          plannerGeometry.occupied,
+          plannerGeometry.bounds,
           [],
-          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_TILE_SIZE / 2,
         );
       }),
-    [area, point, movementObstacles, movementBounds, unit],
+    [area, point, plannerGeometry],
   );
   const returningAgents = useMemo(() => (population?.runtime?.agents ?? []).filter(
     (agent) =>
@@ -1278,6 +1311,7 @@ export function R3FNeighborhoodSurface({
               playerPositions={scenePoints}
               occupiedFootprints={movementObstacles}
               sceneBounds={movementBounds}
+              plannerGeometry={plannerGeometry}
               onSelect={() => onSelectTarget(npc.id)}
               onArrive={() => onNpcArrive(npc.id, npc.targetX, npc.targetY)}
             />
@@ -1301,6 +1335,7 @@ export function R3FNeighborhoodSurface({
                   playerPositions={scenePoints}
                   occupiedFootprints={movementObstacles}
                   sceneBounds={movementBounds}
+                  plannerGeometry={plannerGeometry}
                 />
               ))}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
@@ -1337,6 +1372,7 @@ export function R3FNeighborhoodSurface({
                   playerPositions={scenePoints}
                   occupiedFootprints={movementObstacles}
                   sceneBounds={movementBounds}
+                  plannerGeometry={plannerGeometry}
                   onSelect={() => {}}
                   onArrive={() => {
                     if (arrived) return;
