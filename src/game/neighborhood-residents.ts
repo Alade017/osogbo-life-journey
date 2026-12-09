@@ -116,11 +116,13 @@ export function ambientResidentRoster(
   area: NeighborhoodArea,
   plan: AmbientPlan = buildAmbientPlan(area),
   count = AMBIENT_RESIDENT_COUNT,
+  identities?: readonly { id: string; name: string }[],
 ): AmbientResident[] {
   const residents: AmbientResident[] = [];
   const placed: NpcPoint[] = [];
   const nameOffset = Math.floor(unit(area.slug, 97) * RESIDENT_NAMES.length);
-  for (let index = 0; index < count; index += 1) {
+  if (!plan.stops.length) return residents;
+  for (let index = 0; index < Math.min(count, identities?.length ?? count); index += 1) {
     let start: NpcPoint | null = null;
     for (let attempt = 0; attempt < 12 && !start; attempt += 1) {
       const anchor = pickStop(plan, area.slug, index * 12 + attempt);
@@ -135,8 +137,9 @@ export function ambientResidentRoster(
     if (!start) continue;
     placed.push(start);
     residents.push({
-      id: `${area.slug}-resident-${index}`,
-      name: RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
+      id: identities?.[index]?.id ?? `${area.slug}-resident-${index}`,
+      name:
+        identities?.[index]?.name ?? RESIDENT_NAMES[(index + nameOffset) % RESIDENT_NAMES.length]!,
       index,
       start,
     });

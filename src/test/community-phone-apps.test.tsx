@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CommunityPhoneApps } from "@/components/game/CommunityPhoneApps";
 import { PhoneCommunityServices } from "@/components/game/phone/PhoneCommunityServices";
 
+vi.mock("@/components/game/inride/InRideScene", () => ({
+  InRideScene: () => <div data-testid="ride-scene" />,
+}));
+
 const db = vi.hoisted(() => ({
   rows: {} as Record<string, unknown[]>,
   rpc: vi.fn(),
@@ -88,10 +92,8 @@ it("sends an InRide offer at the suggested fare to the server", async () => {
   db.rows["town_service_prices"] = [{ service: "inride_fare", amount_minor: 1000, active: true }];
   db.rows["locations"] = [{ slug: "town-market", name: "Town market" }];
   renderWithQuery(<PhoneCommunityServices app="InRide" />);
-  await screen.findByRole("option", { name: "Town market" });
-  fireEvent.change(screen.getByLabelText("Where to?"), {
-    target: { value: "town-market" },
-  });
+  fireEvent.click(await screen.findByRole("combobox", { name: "Where to?" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Town market" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Send offer" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
   await waitFor(() =>

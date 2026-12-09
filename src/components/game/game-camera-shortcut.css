@@ -31,9 +31,14 @@
   outline: 3px solid #f5c451;
   outline-offset: 3px;
 }
-/* The house screen stacks its action buttons in this corner, so lift the camera above them. */
-body:has(.home-scene) .game-camera-shortcut {
-  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 146px);
+/* Home screens (/home and /house) stack action buttons in this corner, so lift the camera above them. */
+body:has(.home-hud) .game-camera-shortcut {
+  bottom: calc(var(--game-dock-space, 72px) + env(safe-area-inset-bottom) + 210px);
+}
+/* Opening the home tools menu hides the camera so the two never sit on top of each other. */
+body:has(.home-hud .home-tools-menu[open]) .game-camera-shortcut {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .game-shell.phone-open .game-camera-shortcut {
@@ -52,5 +57,29 @@ body:has(.home-scene) .game-camera-shortcut {
 @media (prefers-reduced-motion: reduce) {
   .game-camera-shortcut {
     transition: none;
+  }
+}
+
+/* Brief white flash over the screen after a capture is saved. */
+.game-capture-flash {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--game-dialog-layer, 100) + 5);
+  background: #fff;
+  pointer-events: none;
+  animation: game-capture-flash 260ms ease-out forwards;
+}
+@keyframes game-capture-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-capture-flash {
+    animation: none;
+    opacity: 0;
   }
 }

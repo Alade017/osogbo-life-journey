@@ -68,8 +68,8 @@ describe("daily finance grouping", () => {
 });
 
 describe("DailyFinanceRecap popup", () => {
-  it("opens once when the player enters and stays closed for the rest of that visit", async () => {
-    window.sessionStorage.clear();
+  it("opens once per Lagos day and stays closed for the rest of that day", async () => {
+    window.localStorage.clear();
     fetchToday.mockResolvedValue([
       { kind: "income", category: "job", amount: 5000 },
       { kind: "expense", category: "food", amount: 1500 },
@@ -80,10 +80,10 @@ describe("DailyFinanceRecap popup", () => {
         <DailyFinanceRecap />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText("Your money yesterday")).toBeInTheDocument();
+    expect(await screen.findByText("Yesterday's money")).toBeInTheDocument();
     expect(await screen.findByText("Active income")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
-    await waitFor(() => expect(screen.queryByText("Your money yesterday")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByText("Yesterday's money")).toBeNull());
     view.unmount();
 
     const again = render(
@@ -91,9 +91,23 @@ describe("DailyFinanceRecap popup", () => {
         <DailyFinanceRecap />
       </QueryClientProvider>,
     );
-    expect(screen.queryByText("Your money yesterday")).toBeNull();
+    expect(screen.queryByText("Yesterday's money")).toBeNull();
     again.unmount();
     client.clear();
-    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+
+  it("opens again on a new Lagos day", async () => {
+    window.localStorage.setItem("osogbo:daily-finance-recap-day", "2000-01-01");
+    fetchToday.mockResolvedValue([{ kind: "income", category: "job", amount: 5000 }]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(
+      <QueryClientProvider client={client}>
+        <DailyFinanceRecap />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Yesterday's money")).toBeInTheDocument();
+    client.clear();
+    window.localStorage.clear();
   });
 });

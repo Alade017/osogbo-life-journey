@@ -1,4 +1,6 @@
-import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
+import { findGridWalkPath, nearestWalkPoint, type WalkPoint } from "./grid-walk-path";
+import { approachVenueFixture } from "./food-venue-navigation";
+import type { VenueFixture } from "@/lib/location-venue-designs";
 
 export const RIVERSIDE_FOOD_COURT_SLUG = "riverside-food-court";
 export type RiversideArea = "deck" | "hall";
@@ -125,4 +127,18 @@ export function riversideRoute(area: RiversideArea, from: WalkPoint, to: WalkPoi
 
 export function riversidePoint([x, z]: WalkPoint): RiversidePoint {
   return [x, 0.055, z];
+}
+
+/** Walkable hall entry for NPC dining: the same grid rules the player uses in the hall. */
+export function riversideHallNavigation() {
+  const canWalk = (point: WalkPoint) => canWalkAtRiverside("hall", point);
+  const entry = nearestWalkPoint([0, -1.2], canWalk, 12) ?? [0, -1.2];
+  return {
+    spawn: [entry[0], 0.06, entry[1]] as [number, number, number],
+    canWalk,
+    route: (from: WalkPoint, to: WalkPoint) => riversideRoute("hall", from, to),
+    nearest: (point: WalkPoint) => nearestWalkPoint(point, canWalk, 6),
+    approach: (from: WalkPoint, fixture: VenueFixture) =>
+      approachVenueFixture(canWalk, (a, b) => riversideRoute("hall", a, b), from, fixture),
+  };
 }

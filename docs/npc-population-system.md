@@ -1,0 +1,209 @@
+# Unified NPC population — implementation boundary
+
+NPC-02 establishes a deterministic, read-only frontend registry of 100 identities, including the six social catalogue entries and five authored neighborhood service NPCs. Existing IDs are preserved. The remaining 89 identities are generated from stable IDs and assigned to authored district IDs.
+
+This is not a count of simultaneous rendered NPCs. Existing ambient, mall, venue, social and multiplayer rendering systems remain untouched until their integration steps. Generated identities are not registered in the database and must not be sent to existing social or economy RPCs.
+
+Unresolved authored home districts stay null rather than inventing home assignments or changing saved location slugs. The provisional even district distribution and role cycle will be replaced with weighted allocation in NPC-05 without silently changing established identity IDs.
+
+Verification: run `npx vitest run src/test/npc-population.test.ts` and `npm run typecheck` with the project's supported Node version. No migrations are required.
+
+## NPC-03 — Appearance
+
+Population appearances use stable per-field hashes and existing avatar palette indices. The adapter supplies male/female model selection, skin, hair, clothing, footwear and body proportions. Workwear is palette-based; new garment geometry, facial morphology, rigging and scene renderer integration are deferred. Existing active NPC renderers and authored uniforms remain unchanged. No headwear is generated. Run `npx vitest run src/test/npc-population-appearance.test.ts` for regression coverage.
+
+## NPC-04 — First renderer integration
+
+Registered neighborhood actors use the existing 18-bone CharacterBody and wardrobe with deterministic appearance and a 15 Hz pose budget. Existing collision and route logic is retained. Unregistered ambient actors and zone-specific uniforms retain lightweight renderers. No new run clip, facial geometry or full citywide spawning is included. Runtime and performance verification remain required.
+
+## NPC-05 — District allocation
+
+Generated identities use weighted cumulative allocation over the authored district list. The original IDs, names and seeds stay intact; provisional district and occupational assignments change once in this phase. Existing authored home addresses remain unresolved. Canonical neighborhood scenes use registered generated identities in their existing eight-resident spawn budget, with no extra actors. Olaiya uses city-centre as the canonical scene. Other destinations retain their previous anonymous crowds. Generated residents keep lightweight geometry pending LOD profiling; they are not yet scheduled travelers or owners of individual properties.
+
+## NPC-06 — Daily and weekly routine foundation
+
+Generated characters have complete minute-based daily schedules by occupation, weekend variants and stable staggered transitions. Evaluation consumes the existing GameTime shape, without timers or server writes. Authored characters retain existing routines. The new evaluator is not yet connected to outdoor spawning: applying it before destination/transport integration would empty residential scenes without placing those NPCs at their destinations. The visibility helper is reserved for that integration. Destination kinds are semantic intentions, not resolved venue IDs.
+
+## NPC-07 — Needs and decision foundation
+
+Seven satisfaction values are initialized deterministically. Pure bounded integration consumes at most 15 game minutes per call; callers must substep elapsed time. Recovery requires the activity actually being performed, not simply selected. Ordered need priorities, hysteresis and minimum override duration prevent rapid switching while allowing higher-priority interruption. Authored NPCs are excluded from decision overrides. This is a foundation only: no live clock scheduler, persistence, medical outcomes, destination availability, travel or economic effects are wired yet. Rates and thresholds are provisional gameplay tuning values.
+
+## NPC-08 — Destination and local movement foundation
+
+Generated NPC intentions resolve to authored map landmarks, with active-location filtering and deterministic local preference. Home remains a district-level assignment; restrooms and individual property doors are unresolved. Local movement delegates to the existing neighborhood pathfinder and avoidance step, retains blocked state instead of teleporting, and exposes arrival state. The adapter is not yet wired into scene actors or a continuous population scheduler; cross-district transport, actual entrance mapping and runtime verification remain pending. Player navigation and existing NPC actors remain unchanged.
+
+## NPC-09 — Inter-district journey foundation
+
+NPC-only travel modes include Korope, Keke, Okada, car and walking. Vehicle paths reuse the authored town road graph and reject disconnected or snapped access endpoints. Walking requires a caller-validated pedestrian path. Journey phases are clock-derived with a single scene owner (none in transit). Mode availability and verified access cells must be supplied by the caller; stop discovery, vehicle capacity, boarding animation, scene ownership integration and actual transport operations are pending. The existing player transport service still uses the legacy danfo identifier on this branch; it is not modified by this NPC-only implementation. No fares, balances, RPCs or database writes are performed. Timing is provisional.
+
+## NPC-10 — Venue activity foundation
+
+Generated NPCs can select scene-compatible visual tasks and reserve existing fixture IDs using the venue-specific approach function supplied by the caller. Unreachable or occupied task stations are skipped. Task animation begins only at the approach target; no player RPCs, service outcomes or rewards are triggered. Task profiles are provisional and do not add staff qualifications, exact seat poses, new fixture geometry or live actor integration. Specialized scenes still need individual adapters, especially hospital rooms, mall, transport, campus and banks. Regression tests cover task selection and market navigation integration; execution remains pending.
+
+## NPC-11 — Compact conversation UI
+
+The existing social NPC conversation dialog now uses a small responsive sheet and pill actions. Connection, proximity, availability, movement, relationship query and pending request gates remain enforced. Only the three previously exposed RPC actions are retained. Large business/work dialogs and zone NPC dialogs are unchanged. Generated NPC interaction is deferred until its own local relationship system is connected. This remains an accessible modal, not a world-anchored overlay. Runtime visual and keyboard verification remain pending.
+
+## NPC-12 — Generated NPC relationships
+
+Pure local relationship transitions support personality, interests, friendship, trust, familiarity, respect, conflict and bounded conversation memories. Caller supplies proximity and availability; a five-game-minute cooldown limits repeat gains. Invitations are conversational only, not scheduled events. No romance or family simulation, persistence, live UI hookup or server RPC is added. Existing authored NPC relationships remain authoritative and unchanged. Values and thresholds are provisional. Tests are authored but not executed.
+
+## NPC-13 — Local economy foundation
+
+Generated NPCs receive deterministic local budgets derived from existing fictional game-value assumptions. A pure chronological transaction reducer validates completed-work income, expenses and savings transfers, protects essential funds from discretionary spending, and rejects stale or duplicate same-minute events. Purchase selection uses supplied available offers. Event IDs must remain stable at their original minute; this is not a durable ledger or security boundary. Actual employment completion, recurring rent, fare quotes, venue purchases, stock, persistence and population scheduler wiring remain pending. No player funds, catalog stock, property records, RPCs or backend are changed. Tests are authored but not executed.
+
+## NPC-14 — Environment reactions
+
+A pure overlay handles rain, venue closures, explicit unsafe-district flags and deterministic optional participation in active city events. Existing Weather and CityEventOccurrence types and travelConditionAdjustment are reused. Urgent need decisions remain intact; safety/closure flags require the caller to hold or replan rather than entering an unsafe or closed venue. Events use server-provided status, never a comparison between real timestamps and the game clock. No live weather requests, emergency detection, event joins, actual shelter routing or scene scheduler integration are added. Event attendance fraction and fallback behavior are provisional. Tests authored, not executed.
+
+## NPC-15 — Render budget foundation
+
+Existing device quality selects five lightweight ambient actors in performance mode and eight in standard mode; story NPCs remain unchanged. A pure proximity selector supports retention margins but live scene selection intentionally uses a stable identity order at scene entry/quality changes, avoiding actor remounts as the player moves. The existing shared demand-render invalidation scheduler now includes ambient actors and uses 10/15 Hz quality targets. This may increase idle rendering compared with the previous ambient-only freeze, and needs profiling. Live distance LOD, offscreen simulation, instancing and 500-NPC performance verification are not implemented here. Tests authored, not executed.
+
+## NPC-16A — Central runtime integration foundation
+
+A character-scoped pure runtime owns generated identities, needs, decisions, destination intentions, relationship and budget state. It advances using the existing GameTime, in five-minute substeps with a maximum 60-minute catch-up, retaining original decisions separately from environmental overlays. It refuses unsafe or closed targets and does not award income or recovery for unperformed tasks. Clock rollback rebases decisions without negative decay. The runtime is not mounted in GameTimeProvider yet: live access/arrival/execution adapters are required before activation, otherwise needs would decay without recovery and NPCs would disappear or stall. No player/server state changes. Tests are authored, not executed; full NPC-16 remains open.
+
+## NPC-16B/C — Clock bridge and journey ownership adapters
+
+An opt-in hook reads the existing GameTimeProvider, scopes state to the character and advances only while ready and unpaused. It is not mounted yet. The journey adapter requires explicit validated access endpoints and available modes, applies shared weather timing once, cancels invalidated pre-departure trips and retains departed trips until arrival. It exposes a single scene owner without teleporting to unresolved destinations. Access discovery, live actor execution, runtime location-state wiring and activity confirmation remain pending; no gameplay activation or backend changes. Tests authored, not executed.
+
+## NPC-16D/E — Runtime ownership and venue execution foundation
+
+The runtime now stores confirmed location separately from destination intent and advances journeys when explicit access adapters are supplied. Scene rosters derive from current ownership only; unlocated agents are excluded. Venue execution requires a matching arrived agent, an available fixture and confirmed approach arrival. Invalidated stations release their execution. Need recovery requires a safe stationary location and matching externally confirmed activity. Backward clock correction discards in-flight location rather than inventing a position. No live renderer or provider is mounted yet; physical access discovery, shared fixture reservations, movement animation and actual task completion remain outstanding. Tests authored, not executed.
+
+## NPC-16F/G — Runtime social and economy commands
+
+Central runtime commands apply local conversations with confirmed scene ownership, caller-provided distance and availability, and existing cooldown rules. Completed work requires an arrived worker, matching execution and elapsed duration plus adapter-provided completion evidence. Local purchases require a matching scene and shopping/eating intent and supplied offers. Stable completion/purchase keys prevent repeats across game minutes within the runtime session. IDs are retained in memory; long-session growth and durable ledger policy require review. No live UI dispatch, transport fare settlement, actual work-completion adapter, stock changes or persistence added. Tests authored, not executed.
+
+## NPC-16H/I — Environment snapshot adapter and live ambient visibility
+
+Environment inputs now support existing weather and city-event snapshots without additional requests. The population runtime remains unmounted; live event/closure feed wiring is pending. Neighborhood ambient visibility now refreshes at one-second intervals, using actual actor positions, player focus and a two-world-unit retention margin. Actors remain mounted with routes, timers and collision state, so visibility changes do not recreate models. Hidden ambient actors still simulate and retain geometry allocations; performance mode therefore limits visible bodies, not CPU actor count. Ambient no-op click meshes are removed. This is visibility culling, not mesh LOD or offscreen city simulation. Visual, performance and regression tests remain unexecuted.
+
+## NPC-16J — Compatibility audit, first pass
+
+At eddfc52 the branch was 19 commits ahead and 14 behind main (5f60bd4), with 43 changed files and no direct file overlap against their common ancestor. No workflow runs were returned for that head. Fixed recovery gating to require matching confirmed and intended scene ownership; added a regression case. Live provider, access discovery, venue actors, command dispatch, offscreen simulation and full verification remain open. This audit is partial, not a merge approval. No tests executed.
+
+## NPC-16J1/J2 — Road frontage and mounted planning provider
+
+Discover directly adjacent road cells from authored landmarks/building footprints and active playable location rows. Road candidates are not verified physical entrances and cannot authorize journeys. Mount one character-scoped population provider beneath GameTimeProvider in the game shell using its existing locations query. Planning-only mode freezes needs, avoids unearned recovery and leaves current actors and transactions untouched. The provider exposes runtime and road access through context; actual endpoint/scene adapters, event/closure feeds and task execution remain pending. Tests authored, not executed. No backend or database changes.
+
+## NPC-16J3/J4 — Neighborhood planning consumer and route safety
+
+Neighborhood surface consumes the mounted population context. Registered ambient residents wander only during local street intentions; other intentions pause their existing outdoor visual stand-ins, not actual home or venue activity. Anonymous crowds retain behavior. Paused timers clear and resume on arrival; ambient actor position is retained on target changes. Failed route planning now blocks movement and retries rather than snapping to the target, and final arrival requires proximity. This shared actor change needs runtime regression testing. No venue renderer integration, actual entrance verification, central confirmed actor position or activity completion yet. Planning mode remains enabled; tests authored, not executed.
+
+## NPC-16J3/J4 — Shared market/workplace pilot renderer
+
+Mount a bounded generated actor renderer in the shared BasicLocationVenueScene market/workplace branches. It requires confirmed central venue ownership, matching task and a reachable fixture using existing navigation. It follows the validated route with player clearance, then switches to a task pose. It does not settle work or report recovery. The current planning provider supplies no confirmed venue owners, so no generated pilot actor appears yet. Specialized Oja-Oba and Harvest Tech Hub scenes remain separate. Local entry is the existing scene spawn, not a verified world entrance; dynamic reservations, route changes, spawn clearance and frame performance need further validation before enabling ownership. Tests/build not executed.
+
+## Oja-Oba market pilot access audit
+
+The specialized compound uses its own 12 authored stalls, spawn and navigation, not shared trading-hall coordinates. The generated venue renderer is connected conditionally when the player is at the actual location, and only accepts confirmed population ownership. Independent road and compound access legs can be audited against actual map data; the road path [24,0] → [24,1] → [24,2] was verified from the grid, but there is no authored continuous exterior-to-interior connector or validated boarding point. No ownership transfer is enabled. Existing vendors and shoppers remain untouched; collision against other visitors and dynamic fixture reservations remain pending. Tests authored, not run. Planning-only mode remains active.
+
+## Controlled scene transition contract
+
+Added explicit exterior-to-interior portal entry/exit validation and connected neighborhood ownership filtering to both candidate selection and actor rendering. No portal is activated in the planning provider yet: real departure confirmation, portal registration, scene-ready acknowledgment and centralized command dispatch are still needed. The new pure transition contract does not invent continuous geometry or claim live journey completion. Tests authored, not executed.
+
+## Oja-Oba portal registration and central dispatch
+
+The mounted provider now exposes a functional runtime dispatch gated on character and clock readiness. Oja-Oba has a logical portal factory derived from audited road frontage and compound spawn. Atomic entry/exit commands validate existing ownership and target, preserving all other identities. No scene currently emits confirmed departure or portal entry evidence; therefore the pilot is not activated. No false initial endpoint or transport boarding assumption was introduced. Regression tests authored, not executed. The provider remains planning-only.
+
+## Inactivity correction: initial local venue placement
+
+Restore ordinary wandering for unlocated registered residents except explicit safety/closure reactions. The actual Oja-Oba scene now attempts one initial placement of a previously unlocated local identity with matching scheduled destination and a reachable authored station; the player must clear the entry. This is initial placement, not a completed road journey. Existing owners are never overwritten. The actor reports physical station arrival into central state and reuses stored execution on render. Needs remain frozen and no payment is granted. Actual return routes, other visitor collision, position persistence during walking, and full test/build verification remain open. Tests authored, not executed.
+
+## FIX-02 / FIX-03 — Venue checkpoint and exit path
+
+The Oja-Oba pilot keeps confirmed local position checkpoints at waypoints and on actor cleanup, resumes via the existing pathfinder, retains venue ownership after a scheduled task changes, and routes to the authored gate before dispatching exit. Exit clears stale venue assignment/position. This is a local exit to a logical exterior endpoint, not a completed home commute. Neighborhood exterior spawn continuity, offscreen travel, pause/unmount edge cases and full tests/build remain unverified. No new coordinates or identities.
+
+## FIX-03 — Local return-to-residential approach
+
+A successful market exit marks the pilot for a local return in its owning district. The hand-built neighborhood has independent coordinates, so return endpoints are selected from its authored market and residential approach paths and validated with the actual scaled neighborhood pathfinder. The returning identity is excluded from the ambient roster, rendered via the existing navigation actor, and its measured arrival is recorded in central state. One pilot per venue is retained to avoid unbounded activation. No vehicle journey is invented for a same-district resident. This is a logical scene handoff and local residential approach, not a personal house entry or an interdistrict commute. Mid-return unmount continuity, offscreen execution, a repeat visit, and actual tests/build remain pending; tests authored only.
+
+## FIX-04 — Observed occupational activity
+
+Mounted venue actors now sample actual station position on game-minute changes. The existing routine block and deterministic offset define the remaining activity window; consecutive observations in one mount session are required, and gaps, invalid position or unavailable stations do not grant elapsed time. A unique last completion receipt records verified minutes only, not a full shift or wage. Stored assignments are registered before movement; task motion comes from the existing fixture assignment. Planning-only needs and economy remain unchanged. The pilot uses the current fixture reservation and player clearance; authored crowd reservations and scene-wide occupancy remain incomplete. Regression tests added; no local build or browser verification performed.
+
+## FIX-05A — Verified occupational energy pilot
+
+Only consecutive confirmed work observations consume energy, using the existing bounded needs reducer. A per-agent game-minute high-water mark prevents double charging across repeated observations or clock corrections. Other needs, shopping, global planning-only behavior, economy and unsupported recovery are unchanged. A conservative rollout guard stops energy consumption at the existing rest-exit threshold until actual rest recovery exists; it never increases energy or invents a rest event. This intentionally is not unrestricted needs simulation. Tests authored; typecheck, lint, build and browser verification remain pending.
+
+## FIX-05B.1–B.2 — Food facility discovery and dining planning
+
+Food facility candidates are discovered from active authored map landmarks, registered venue designs and existing food-only neighborhood zones. Dining layouts with tables or seats are separate from convenience stores and markets. Food-only local zones retain their original zone IDs and map landmark IDs; they are not promoted to fabricated location records. All facilities require real catalogue verification before purchase. The meal destination planner prefers an eligible local dining candidate and falls back to existing home planning if none exists. Dining assignments target reachable tables/seats, not order counters, and use idle approach behavior rather than a false consumption pose. Food catalogue access, physical entry and departure adapters, NPC-owned food inventory, consumption and recovery remain pending. No player transaction APIs or database changes. Tests authored, not executed.
+
+## FIX-05B.3 — Food catalogue and isolated inventory
+
+The population provider shares the existing shop-items query cache read-only. The catalogue adapter checks exact storefront IDs, location, opening hours, existing dining item categorisation, purchase price, minimum order, stock snapshot, stack capacity and NPC cash. The local food command atomically debits NPC funds and stores the purchased quantity with a replay-resistant receipt. Catalogue usability distinguishes consumables from ingredients provisionally; no name-based recipes or hunger bonuses are invented. No purchase occurs automatically: a mounted scene still needs to supply confirmed facility identity, storefront mapping and arrival evidence. Shared stock is not reserved/decremented by this local simulation; no player RPC or database mutation occurs. Consumption, meal animation and genuine recovery remain pending. Tests authored, not run.
+
+## FIX-05B.4A — Mounted food venue pilot
+
+Dedicated authored food interiors now reuse the bounded venue actor, food navigation and matching map frontage. Initial placement only accepts previously unlocated local NPCs with a matching eat intention. This is not continuous exterior travel. Existing owners are never relocated. The mounted actor may purchase once per meal decision only at a confirmed reachable dining approach with available station, a matching location catalogue and no existing consumable stock. NPC budget and inventory are updated locally; no hunger recovery, eating animation, shared stock mutation or player purchase RPC. The pilot exits through the existing logical boundary when the intent changes. Neighborhood Buka and Fuel & Go still need their own zone/door/checkout adapters. Tests authored, not run.
+
+## FIX-05B.4B/C — Local food access foundations
+
+Added Buka zone discovery using the authored neighborhood access point and existing dining navigation. Its shop slug is currently absent, so the adapter fails closed rather than attributing district-wide products to Buka. Fuel & Go uses the existing forecourt shop slug and exact catalogue location binding; the access planner reuses real exterior, doorway, snack shelf and checkout coordinates and validates each route separately. Advancing a doorway leg requires observed arrival and an open door. These are pure adapter foundations, not mounted NPC movement or automatic purchasing. Existing player scenes are unchanged. NPC scene ownership, actual door reservation/animation and purchase dispatch still need integration. Tests authored, not executed.
+
+## FIX-05B.4C — Mounted Fuel & Go pilot
+
+A single previously unlocated local NPC with matching meal intent can initialize at the authored forecourt spawn when exact catalogue and road frontage are available. The actor follows existing exterior/shelf/checkout routes and a reverse exit route, checkpointing each waypoint in population state. Door requests are separate from player movement, with a shared visual door and crossing delay. The checkout command uses the current catalogue and NPC funds once per meal decision; no hunger recovery or player/shared stock mutation. Player scene visibility follows the existing cutaway and no NPC camera switch occurs. Continuous district travel, fully symmetric player/NPC collision, browser animation verification and tests remain outstanding. Buka storefront binding remains unresolved.
+
+## FIX-05B.4D.1 — Oja-Oba grocery purchasing pilot
+
+The mounted Oja-Oba population actor now restricts shopping assignments to the real produce and staples stalls, while occupational assignments retain all stalls. On observed arrival the grocery adapter binds the assigned stall to its exact authored shop slug and current location ID; it uses the existing catalogue, affordability, stock snapshot and inventory checks. Purchases are local NPC transactions, once per shopping decision, and never restore hunger. Existing scene entry/exit limitations remain; no shared stock, player inventory or backend changes. No claim of successful browser execution: regression test authored, not run. Osun Mall, Fish Market and Buka remain pending.
+
+## FIX-05B.4D.2/3 — Supermarket and Fish Market pilots
+
+Added shared grocery visit checkpoint reducer and mounted one-local-NPC actor, using real mall shelf/till/entrance routes and fish courtyard/counter/scale/door routes. Mall uses its existing wholesale shop slug; fish requires a unique existing food-selling storefront, otherwise no placement/purchase. The player and existing mall crowd are not replaced. The actor checks player/crowd separation, respects fish trading hours and player crossing, and purchases only on checkout arrival. Fish exit currently waits for the trading gate to reopen if closed; dedicated exit handling and symmetric avoidance need verification. No shared stock or backend changes. Tests authored, not executed; continuous district travel remains unimplemented.
+
+## FIX-05B.5A — Atomic meal consumption
+
+The NPC catalogue now validates the existing item-use effect contract (`effects.stat_changes.hunger` and `time_minutes`), inverts negative player hunger deltas into NPC satisfaction, and snapshots the validated effect with purchased inventory. Meal purchase offers must have a positive hunger restoration; thirst-only items remain eligible groceries but do not satisfy hunger. The local consumption reducer requires a generated NPC with matching stationary scene ownership, eat intent, owned consumable, valid effect, current completion minute, uninterrupted observed duration and an available station. It atomically removes one unit, clamps hunger to 100 and records one completion per decision. Other needs, player state and budgets are untouched. No live consumption observer or eating animation is wired yet; no automatic consumption, cooking, thirst or passive need decay enabled. Tests authored, not executed.
+
+## FIX-05B.5B — Dedicated meal motions
+
+Added smooth looping Eat and Drink poses using the existing biped bones, head movement and right-hand portal. NPC movement still takes priority; neutral low-poly food and drink props appear only during the corresponding stationary motions. Props are generic until the live consumption adapter supplies catalogue-specific item models. Existing rig, wardrobe, player movement and simulation behavior remain intact. Animation does not deduct items or restore hunger; the live consumption observer is still pending. Extended deformation, loop and motion-selection tests; not executed. Hand-to-mouth alignment and clipping need browser verification.
+
+## FIX-05B.5C — Cooking transaction foundation
+
+Existing cooking-menu is presentation-only: no authoritative ingredient quantities or recipe output mappings were found. The existing cook action supplies 35 game minutes and stove requirement. Added explicit recipe contract and atomic cooking reducer requiring actual owned ingredients, valid catalogue output effects, stack capacity, matching stationary scene/intent, authorized kitchen and continuous completion evidence. Duplicate completion cannot spend ingredients again. Cooking does not restore hunger; the prepared item enters NPC inventory for later consumption. No production recipe quantities were invented and no player kitchen was assigned to NPCs. Production recipe registry, kitchen ownership/scene adapter and live cooking observer remain blocked/pending. Tests use synthetic fixtures and were not executed.
+
+## FIX-05B.6 — Mounted dining consumption pilot
+
+The existing dining venue actor now purchases eligible food only when necessary, observes uninterrupted consecutive game minutes at its actual assigned station, displays Eat during active meal progress and invokes atomic consumption only when catalogue duration is satisfied. Session changes, time gaps, station unavailability, pause/unmount and intent changes invalidate progress. Hunger increases only through the owned-item consumption transaction. No generic eat observer fallback. This is limited to mounted dining actors; Fuel & Go takeaway/home consumption, drinking-only products, Buka binding, cooking and passive need decay remain pending. Tests authored, not executed; browser verification outstanding.
+
+## FIX-05C.1 — Rest and sleep intentions
+
+Distinguish daytime exhaustion (rest) from exhaustion during scheduled sleep (sleep). An ongoing daytime rest override promotes to sleep when the scheduled sleep block begins, preserving its original override timestamp and existing 15-minute minimum/65 energy exit threshold. Sleep intent can persist across midnight, while higher-priority needs can interrupt. The existing home destination is still a district-level intention only: no quarters, private house assignment, bed access, animation, or live recovery is inferred. The verified-work energy reserve and planning-only mode remain unchanged until a real rest adapter exists. Regression tests authored, not run.
+
+## FIX-05C.2/3 — Residential station access foundation and rest poses
+
+Map infill homes are scenery, compound private doors remain private, and no NPC-owned residential interiors were established by this inspection. Added an explicit station access planner requiring mounted scene ownership, authorization, reachable approach, finite anchor/facing and an unreserved fixture. Sleep requires a private authorized bed; rest requires an authorized seat. No quarters, invented properties or player-home access. Added Sleep, Rest, LieDown and Wake skeletal poses and NPC mapping, with breathing loops and existing blending. LieDown/Wake are pose targets, not complete furniture-entry/exit choreography. Actual mattress/seat alignment and reservations remain adapter responsibilities; no live residential station registry or recovery is wired. Tests authored, not executed.
+
+## FIX-05C.4/5 — Verified residential recovery foundation
+
+Added a residential rest observation reducer with explicit actual hip-anchor/facing, authorized station, reservation, stationary scene ownership, matching intent and completed sleep/rest posture requirements. Only consecutive observations in the same session credit one game minute; gaps, interruption, unmount and clock corrections cannot grant catch-up recovery. A persistent minute high-water mark prevents replay across sessions. Sleep uses existing 18 energy/hour and seated rest uses existing net 6 energy/hour; energy alone is updated, bounded at 100. The normal decision engine can resume routines on its next clock update. No mounted residential adapter or NPC-owned bed registry exists yet, so the work-energy reserve remains enabled. No actual sleeping actor, furniture choreography or live energy recovery is claimed. Tests authored, not run.
+
+## FIX-05D — Sanitation access and completion foundation
+
+Existing player action catalogue supplies shower (15 minutes, +45 hygiene), handwash (3 minutes, +12 hygiene), and toilet (5 minutes, +65 bladder). Reused these definitions for NPC-only atomic recovery, without player service calls. Station planner requires explicit authorized access, valid scene ownership, reachable approach, and exclusive availability; shower/toilet require private-use fixtures and confirmed privacy. Completion observer requires actual anchor, matching action, reservation and consecutive game-minute observations, rejecting interruption, duplicate completion and clock replay. Reuses Wash and Sit motions as provisional clothed poses. No actual NPC-owned bathroom or mounted restroom adapter was verified, and the existing restroom destination remains unresolved. No live use or passive decay is enabled. Tests authored, not executed.
+
+## FIX-05E — Medical visit foundation
+
+Discovered active Community Clinic and Osun Specialist Hospital interior geometry, reusing real reception/waiting/examination or treatment approach points and route functions. General Hospital is map-only for this adapter; veterinary care and pharmacy are not included. Existing clinic RPC explicitly has no health or money effects, and its examination timer uses real seconds rather than game minutes. No treatment prices, durations or recovery amounts were invented. Added an explicit treatment offer contract, reception/wait/treatment progression, staff/reservation and station checks, consecutive game-minute observation, atomic NPC-only medical expense and health recovery, discharge and duplicate/replay guards. Synthetic test offers are not production data. Production treatment catalogue, staff snapshots, actual station-bound mounted observer, shared player/NPC queue arbitration and exit navigation remain pending. No player RPC, backend or migration changes. Tests authored, not run.
+
+## FIX-05F — Social and mood recovery foundation
+
+Added pairwise NPC relationships independent of player relationships, verified two-actor conversation observations, and reserved recreation station observations. Existing personality, conversation cooldown, memories and social/mood rates are reused. Consecutive game minutes and per-NPC high-water marks prevent catch-up and duplicate recovery. Neither map presence nor intended social activity grants recovery. Actual mounted conversation pairs, recreation station registry, venue-specific animation/navigation and group gathering adapters remain pending. No backend or player relationship changes. Tests authored, not executed.
+
+## FIX-05G — Emergency interruption and safe routine resumption foundation
+
+Centralized transient execution cancellation for venue work, dining, residential rest, sanitation, medical and social progress. Retain execution only for an exact matching decision identity, stationary confirmed scene ownership and safe effective destination. Portal transitions and backward clock corrections clear transient observations without erasing inventory, budgets, relationships, completed receipts or replay guards. Closed destinations are excluded before selection to allow alternatives; unsafe destinations remain blocked. Physical grocery/fuel visit checkpoints are retained to avoid stranding actors or teleporting them on cancellation; their safe exit choreography remains pending. Unresolved critical needs are not silently suppressed or restored. No global timeout that abandons health emergencies was introduced; unavailable recovery adapters still require integration. Tests authored, not executed.
+
+## FIX-05 integration audit — pass 1
+
+Fixed partial atomic recovery deadlocks by renewing the existing need decision only after a verified completion and a later clock minute, if its existing recovery target is still unmet. Hunger, hygiene, bladder and medical care use this path; scheduled meals retain single-completion semantics. Meal high-water mark rejects replay. Venue actor keys include decision identity so repeated attempts remount safely. Dining observation sessions change on pause/reopen and station availability changes, including when paused provider cleanup dispatch is rejected. Fish market food classification uses the same inventory category normalizer as other food venues. This is a static scoped audit, not a successful build or full integration test. Outstanding live adapters, interruption exit routes, medical offers, recipes, clock observation fidelity and physical animation verification remain. No merge or backend changes.
+
+## FIX-05 integration audit — pass 2
+
+Venue execution plans now carry the decision timestamp. Arrival, work observations, dining and grocery callbacks compare execution identity across scene, task, fixture, NPC, target and decision; stale callbacks from a prior retry are rejected. Actor arrival state no longer assumes a stored arrival is valid when the current checkpoint is away from the station. A reserved station can retry arrival confirmation after availability changes. Legacy manually constructed execution fixtures retain optional decision timestamp compatibility. Static inspection only: local git checkout failed DNS resolution, no tests/build executed. Full actor ownership, grocery door exits and live recovery adapters remain outstanding.

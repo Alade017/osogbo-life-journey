@@ -1,5 +1,11 @@
 import { CivicWorksSign } from "@/components/3d/CivicWorksSign";
+import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
 import { useCivicProject } from "@/hooks/use-civic-project";
+import {
+  createOjaObaPopulationPortal,
+  ojaObaPopulationFixtures,
+  ojaObaPopulationNavigation,
+} from "@/game/npc-population-oja-oba";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
@@ -34,6 +40,7 @@ const vendors = ["Alhaja Sade", "Baba Tayo", "Iya Bisi", "Aunty Morenike"];
 export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefined }) {
   const { data: character } = useQuery(q.character());
   const civicProject = useCivicProject(character?.id, "oja-oba");
+  const populationPortal = useMemo(createOjaObaPopulationPortal, []);
   const { data: equipment } = useQuery(q.equipment());
   const savedAppearance = character?.appearance;
   const appearance = useMemo(
@@ -146,6 +153,19 @@ export function OjaObaMarketVenue({ locationId }: { locationId?: string | undefi
             <OjaObaCamera player={position} overview={overview} />
             <OjaObaMarketScene onWalk={walkOnFloor} onStall={visitStall} />
             <OjaObaShoppers />
+            {locationId && character?.current_location_id === locationId && (
+              <PopulationVenueActors
+                slug="oja-oba"
+                kind="ojaObaMarket"
+                groceryLocationId={locationId}
+                fixtures={ojaObaPopulationFixtures}
+                initialPortal={populationPortal}
+                entry={OJA_OBA_MARKET.spawn}
+                playerPosition={positionRef}
+                reservedFixture=""
+                navigation={ojaObaPopulationNavigation}
+              />
+            )}
             {civicProject && <CivicWorksSign at={[3.9, 0, 22.8]} text="MARKET CLEAN-UP" />}
             {sectorKeys.map((sector, index) => {
               const [x, z] = ojaObaSectors[sector].approach;

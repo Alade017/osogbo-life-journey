@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import {
   fetchFinanceForWindow,
   previousLagosDay,
@@ -9,41 +9,37 @@ import {
   type FinanceGroup,
 } from "@/lib/daily-finance";
 import { formatNaira } from "@/lib/game";
-import "@/components/game/daily-finance-recap.css";
 
-/** Once per game entry: the layout remounts when the player enters, and this tab keeps the flag. */
-const SEEN_KEY = "osogbo:daily-finance-recap-shown";
+/** The Lagos calendar day the popup was last shown on, kept per browser. */
+const SHOWN_DAY_KEY = "osogbo:daily-finance-recap-day";
 
-function alreadyShownThisEntry(): boolean {
+/** YYYY-MM-DD for a moment, read on the Lagos calendar. */
+function lagosDayKey(date: Date): string {
+  return date.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" });
+}
+
+function shownToday(today: string): boolean {
   try {
-    return window.sessionStorage.getItem(SEEN_KEY) === "1";
+    return window.localStorage.getItem(SHOWN_DAY_KEY) === today;
   } catch {
     return false;
   }
 }
 
-function markShownThisEntry() {
+function markShownToday(today: string) {
   try {
-    window.sessionStorage.setItem(SEEN_KEY, "1");
+    window.localStorage.setItem(SHOWN_DAY_KEY, today);
   } catch {
-    // Storage can be blocked; the popup then shows once per mount, which is still correct.
+    // Storage can be blocked; the popup may then show again on the next entry.
   }
 }
-
-const ROWS: { group: FinanceGroup; label: string; positive: boolean }[] = [
-  { group: "active", label: "Active income", positive: true },
-  { group: "passive", label: "Passive income", positive: true },
-  { group: "living", label: "Living expenses", positive: false },
-  { group: "lifestyle", label: "Lifestyle & events", positive: false },
-];
 
 /** Counts a number up to its value once, skipped entirely for reduced motion. */
 function useCountUp(target: number, enabled: boolean, durationMs = 900): number {
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!enabled) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       setValue(target);
       return;
     }
@@ -60,17 +56,23 @@ function useCountUp(target: number, enabled: boolean, durationMs = 900): number 
   return value;
 }
 
+const ROWS: { group: FinanceGroup; label: string; positive: boolean }[] = [
+  { group: "active", label: "Active income", positive: true },
+  { group: "passive", label: "Passive income", positive: true },
+  { group: "living", label: "Living expenses", positive: false },
+  { group: "lifestyle", label: "Lifestyle & events", positive: false },
+];
+
+/** Once per Lagos day: shows yesterday's money when the player first enters that day. */
 export function DailyFinanceRecap() {
+  const today = lagosDayKey(new Date());
   const [open, setOpen] = useState(false);
-  const [checked, setChecked] = useState(false);
   useEffect(() => {
-    if (checked) return;
-    setChecked(true);
-    if (!alreadyShownThisEntry()) {
-      markShownThisEntry();
-      setOpen(true);
-    }
-  }, [checked]);
+    if (shownToday(today)) return;
+    markShownToday(today);
+    setOpen(true);
+  }, [today]);
+
   // The recap reports the Lagos day that has just finished, not the day in progress.
   const window = previousLagosDay(new Date());
   const day = useQuery({
@@ -82,83 +84,103 @@ export function DailyFinanceRecap() {
   });
   const summary = day.data ? summarizeDay(day.data) : null;
   const net = useCountUp(Math.abs(summary?.net ?? 0), summary !== null);
+  // Bars grow from zero once the rows are on screen, so the first frame is empty.
+  const [grown, setGrown] = useState(false);
+  useEffect(() => {
+    if (!summary) return;
+    const frame = requestAnimationFrame(() => setGrown(true));
+    return () => cancelAnimationFrame(frame);
+  }, [summary]);
   const largest = summary ? Math.max(1, ...Object.values(summary.totals)) : 1;
   const dateLabel = new Date(window.from.getTime() + 12 * 60 * 60_000).toLocaleDateString("en-NG", {
     timeZone: "Africa/Lagos",
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
   });
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="daily-finance-dialog">
-        <header className="daily-finance-hero">
-          <p className="daily-finance-kicker">Yesterday · {dateLabel}</p>
-          <DialogTitle>Your money yesterday</DialogTitle>
-          <DialogDescription className="daily-finance-sub">
-            Lagos time, midnight to midnight.
+      <DialogContent className="max-w-sm gap-0 p-0">
+        <div className="border-b px-5 py-4">
+          <p className="text-xs text-muted-foreground">Yesterday · {dateLabel}</p>
+          <DialogTitle className="mt-1 text-lg font-semibold">Yesterday&apos;s money</DialogTitle>
+          <DialogDescription className="sr-only">
+            Income and spending for the Lagos day that just ended.
           </DialogDescription>
-          {summary && (
-            <p className="daily-finance-net" aria-live="polite">
-              <span className={summary.net >= 0 ? "daily-finance-in" : "daily-finance-out"}>
-                {summary.net >= 0 ? "+" : "−"}
-                {formatNaira(net)}
-              </span>
-              <small>net</small>
+        </div>
+
+        <div className="px-5 py-4">
+          {day.isPending && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Counting yesterday&apos;s money…
             </p>
           )}
-        </header>
+          {day.isError && (
+            <p role="alert" className="text-sm">
+              Recap unavailable.{" "}
+              <button type="button" className="underline" onClick={() => void day.refetch()}>
+                Try again
+              </button>
+            </p>
+          )}
+          {summary && (
+            <>
+              <p className="text-sm text-muted-foreground">Net</p>
+              <p
+                className={`text-3xl font-bold ${summary.net >= 0 ? "text-emerald-600" : "text-red-600"}`}
+                aria-live="polite"
+              >
+                {summary.net >= 0 ? "+" : "−"}
+                {formatNaira(net)}
+              </p>
+              <dl className="mt-4 divide-y text-sm">
+                {ROWS.map((row, index) => {
+                  const amount = summary.totals[row.group];
+                  const width = Math.round((amount / largest) * 100);
+                  return (
+                    <div
+                      key={row.group}
+                      className={`py-2.5 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                        grown ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+                      }`}
+                      style={{ transitionDelay: `${120 + index * 90}ms` }}
+                    >
+                      <div className="flex justify-between">
+                        <dt>{row.label}</dt>
+                        <dd
+                          className={`font-medium ${row.positive ? "text-emerald-600" : "text-red-600"}`}
+                        >
+                          {row.positive ? "+" : "−"}
+                          {formatNaira(amount)}
+                        </dd>
+                      </div>
+                      <div
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className={`block h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${
+                            row.positive ? "bg-emerald-500" : "bg-red-500"
+                          }`}
+                          style={{
+                            width: grown ? `${width}%` : "0%",
+                            transitionDelay: `${220 + index * 90}ms`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </dl>
+            </>
+          )}
+        </div>
 
-        {day.isPending && (
-          <p role="status" className="daily-finance-status">
-            Counting yesterday&apos;s money…
-          </p>
-        )}
-        {day.isError && (
-          <p role="alert" className="daily-finance-status">
-            Recap unavailable.{" "}
-            <button type="button" onClick={() => void day.refetch()}>
-              Try again
-            </button>
-          </p>
-        )}
-
-        {summary && (
-          <ul className="daily-finance-rows">
-            {ROWS.map((row, index) => {
-              const amount = summary.totals[row.group];
-              return (
-                <li
-                  key={row.group}
-                  className="daily-finance-row"
-                  style={{ animationDelay: `${120 + index * 90}ms` }}
-                >
-                  <div className="daily-finance-row-head">
-                    <span>{row.label}</span>
-                    <span className={row.positive ? "daily-finance-in" : "daily-finance-out"}>
-                      {row.positive ? "+" : "−"}
-                      {formatNaira(amount)}
-                    </span>
-                  </div>
-                  <div className="daily-finance-bar" aria-hidden="true">
-                    <span
-                      className={row.positive ? "is-in" : "is-out"}
-                      style={{
-                        width: `${Math.round((amount / largest) * 100)}%`,
-                        animationDelay: `${220 + index * 90}ms`,
-                      }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <div className="daily-finance-actions">
-          <button type="button" className="daily-finance-primary" onClick={() => setOpen(false)}>
-            Got it
-          </button>
+        <div className="border-t px-5 py-3">
+          <Button type="button" className="w-full" onClick={() => setOpen(false)}>
+            Done
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -27,8 +27,8 @@ vi.mock("@/hooks/use-mission-claim", () => ({ useMissionClaim: () => ({ mutate: 
 vi.mock("@/components/game/CareerLifeApp", () => ({
   CareerLifeApp: () => <div>Career HUD content</div>,
 }));
-vi.mock("@/components/game/phone/CameraApp", () => ({
-  default: () => <div>Camera app content</div>,
+vi.mock("@/components/game/phone/GalleryApp", () => ({
+  default: () => <div>Gallery app content</div>,
 }));
 vi.mock("@/components/game/phone/CityServicesApp", () => ({
   default: () => <div>City Services content</div>,
@@ -256,7 +256,7 @@ it("keeps Profile out of the phone, adds Settings as an app and moves Notificati
   expect(screen.queryByRole("button", { name: "Open Notifications" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Open Settings" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /^Notifications/ })).toBeInTheDocument();
-  for (const app of ["Camera", "Map", "Jobs and Career", "Bank", "Messages", "Support"]) {
+  for (const app of ["Gallery", "Map", "Jobs and Career", "Bank", "Messages", "Support"]) {
     expect(screen.getByRole("button", { name: `Open ${app}` })).toBeInTheDocument();
   }
 });
@@ -321,10 +321,10 @@ it("routes legacy Nesta, Property and Property Exchange requests into My Estate"
 it("opens the Camera app from the launcher and from the global shortcut event", async () => {
   render(<PhoneLauncher />);
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open Camera" }));
-  expect(await screen.findByText("Camera app content")).toBeVisible();
-  fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app: "Camera" } }));
-  expect(await screen.findByText("Camera app content")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Open Gallery" }));
+  expect(await screen.findByText("Gallery app content")).toBeVisible();
+  fireEvent(window, new CustomEvent("osogbo-open-phone-app", { detail: { app: "Gallery" } }));
+  expect(await screen.findByText("Gallery app content")).toBeVisible();
 });
 
 it("opens the bell's notifications popup over the screen, outside the phone", async () => {

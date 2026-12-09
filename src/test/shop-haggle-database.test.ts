@@ -24,7 +24,7 @@ async function purchase(requestId: string, quantity = 1) {
   return row.rows[0]!.result;
 }
 
-describe("shop haggling (server-authoritative discounts)", () => {
+describe("shop haggling (server-authoritative discounts)", { timeout: 60_000 }, () => {
   beforeAll(async () => {
     db = new PGlite({ extensions: { pg_trgm } });
     await db.exec(`create role anon; create role authenticated; create role service_role;

@@ -7,6 +7,10 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
+import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
 import { Link } from "@tanstack/react-router";
 import { BANK_INTERIORS } from "@/game/bank-interiors";
@@ -95,6 +99,8 @@ import {
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { venueIsOpen } from "@/game/venue-trading-hours";
+import { VenueClosedDialog } from "./VenueClosedDialog";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
 import {
   getFurnitureKey,
@@ -119,6 +125,7 @@ import { workplaceNavigation, workplaceSpawn } from "@/game/workplace-navigation
 import { civicServiceNavigation, CIVIC_SERVICE_SPAWN } from "@/game/civic-service-navigation";
 import { transitParkNavigation, TRANSIT_PARK_SPAWN } from "@/game/transit-park-navigation";
 import { foodVenueNavigation } from "@/game/food-venue-navigation";
+import { riversideHallNavigation } from "@/game/riverside-food-court";
 import { retailNavigation } from "@/game/retail-navigation";
 import { environmentNavigation, environmentStageToModel } from "@/game/environment-navigation";
 
@@ -229,8 +236,12 @@ function BasicLocationVenueScene({
   onBankServices,
   onExit,
   immersive = false,
+  locationId,
+  shopSlug,
 }: {
   slug: string;
+  locationId?: string | undefined;
+  shopSlug?: string | null | undefined;
   locationName: string;
   design?: LocationVenueDesign;
   onBrowseMarket?: () => void;
@@ -277,6 +288,43 @@ function BasicLocationVenueScene({
         ? foodVenueNavigation(venue.foodInterior, venue.fixtures)
         : null,
     [sceneKind, venue.foodInterior, venue.fixtures],
+  );
+  // NPC dining entry: Riverside has its own hall geometry, kept out of the food-scene navigation.
+  const dineNavigation = useMemo(
+    () => (sceneKind === "riversideFoodCourt" ? riversideHallNavigation() : foodNavigation),
+    [sceneKind, foodNavigation],
+  );
+  const population = useNpcPopulation();
+  const activeLocations = population?.isActive;
+  const foodFacility = useMemo(() => {
+    if (!immersive || !locationId || shopSlug !== undefined || !dineNavigation || !activeLocations)
+      return null;
+    const matches = populationFoodFacilities(activeLocations).filter(
+      (facility) =>
+        !facility.zoneId &&
+        facility.destination.locationSlug === slug &&
+        facility.purposes.includes("dine"),
+    );
+    return matches.length === 1 ? (matches[0] ?? null) : null;
+  }, [immersive, locationId, shopSlug, dineNavigation, activeLocations, slug]);
+  const foodPortal = useMemo(
+    () =>
+      foodFacility && dineNavigation && population?.roadAccess
+        ? foodPopulationPortal(
+            foodFacility,
+            population.roadAccess,
+            [dineNavigation.spawn[0], dineNavigation.spawn[2]],
+            dineNavigation.canWalk,
+          )
+        : null,
+    [foodFacility, dineNavigation, population?.roadAccess],
+  );
+  const foodAccess = useMemo(
+    () =>
+      foodFacility && locationId && population?.foodCatalogue
+        ? foodVenueShopAccess(foodFacility, locationId, population.foodCatalogue)
+        : null,
+    [foodFacility, locationId, population?.foodCatalogue],
   );
   const retailNav = useMemo(
     () => (sceneKind === "retail" ? retailNavigation(venue.fixtures) : null),
@@ -935,6 +983,33 @@ function BasicLocationVenueScene({
                     }
                   />
                 )}
+                {(sceneKind === "market" || sceneKind === "workplace") && (
+                  <PopulationVenueActors
+                    slug={slug}
+                    kind={sceneKind}
+                    fixtures={venue.fixtures}
+                    entry={[playerSpawn[0], playerSpawn[2]]}
+                    playerPosition={walker.positionRef}
+                    reservedFixture={selectedFixture}
+                    navigation={navigation}
+                  />
+                )}
+                {sceneKind === "food" &&
+                  foodNavigation &&
+                  foodPortal &&
+                  sceneStatus === "ready" && (
+                    <PopulationVenueActors
+                      slug={slug}
+                      kind="food"
+                      initialPortal={foodPortal}
+                      foodAccess={foodAccess}
+                      fixtures={venue.fixtures}
+                      entry={[foodNavigation.spawn[0], foodNavigation.spawn[2]]}
+                      playerPosition={walker.positionRef}
+                      reservedFixture={selectedFixture}
+                      navigation={foodNavigation}
+                    />
+                  )}
                 <WorldSceneReady onReady={handleSceneReady} />
               </Suspense>
             </WorldCanvas>
@@ -1154,7 +1229,42 @@ function BasicLocationVenueScene({
   );
 }
 
-export function LocationVenueScene(props: {
+/**
+ * Closed venues still load their full scene, so the player sees the place, but a shield blocks
+ * every tap on it and a dialog explains the trading hours.
+ */
+export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
+  const gameTime = useOptionalGameTime();
+  const hour = gameTime?.simulation.gameTime.hour ?? 12;
+  const minute = gameTime?.simulation.gameTime.minute ?? 0;
+  const closed = !venueIsOpen(props.slug, hour);
+  return (
+    <>
+      <OpenLocationVenueScene {...props} />
+      {closed && (
+        <VenueClosedDialog
+          key={props.slug}
+          slug={props.slug}
+          name={props.locationName}
+          hour={hour}
+          minute={minute}
+        />
+      )}
+      {closed && props.immersive && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[6] cursor-not-allowed bg-background/10"
+        >
+          <p className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-card px-3 py-1 text-xs font-semibold shadow">
+            Closed right now · view only
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function OpenLocationVenueScene(props: {
   slug: string;
   locationName: string;
   immersive?: boolean;
@@ -1323,7 +1433,7 @@ export function LocationVenueScene(props: {
             />
           }
         >
-          <FishMarketVenue locationName={props.locationName} />
+          <FishMarketVenue locationName={props.locationName} locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
     );
@@ -1499,6 +1609,7 @@ export function LocationVenueScene(props: {
             venue={venue}
             immersive={props.immersive ?? false}
             onOpenFoodMenu={props.onOpenFoodMenu}
+            locationId={props.locationId}
           />
         </Suspense>
       </VenueSceneBoundary>
@@ -1547,7 +1658,7 @@ export function LocationVenueScene(props: {
             />
           }
         >
-          <FuelAndGoVenue locationName={props.locationName} />
+          <FuelAndGoVenue locationName={props.locationName} locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
     );

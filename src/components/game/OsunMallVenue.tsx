@@ -13,5 +13,5 @@ export function OsunMallVenue({
     reportMallZone("mall").catch(() => undefined);
   }, [locationId]);
 
-  return <OsunMallComplex name={locationName} />;
+  return <OsunMallComplex name={locationName} locationId={locationId} />;
 }

@@ -6959,6 +6959,10 @@ export type Database = {
         Returns: Json;
       };
       eat_at_place: { Args: { p_place_id: string }; Returns: Json };
+      mall_leisure_activity: {
+        Args: { p_activity: string; p_request_id: string };
+        Returns: Json;
+      };
       enter_club: { Args: { p_request_id: string }; Returns: Json };
       enter_player_home: { Args: never; Returns: Json };
       equip_inventory_item: {
