@@ -1,6 +1,6 @@
 import { activeCompoundActivity, compoundActionTargets, compoundActivityPoses, isCompoundActivity, nearestCompoundAction, type CompoundActivity } from "@/game/compound-nearby-actions";
 import { getShowroomModels } from "@/data/showroom-models";
-import { compoundPoint, compoundStreetExit } from "@/game/residential-compound-placement";
+import { compoundStreetExit } from "@/game/residential-compound-placement";
 import { residentialHomePresentation } from "@/game/residential-compound";
 import {
   Suspense,
@@ -1039,7 +1039,14 @@ export function PlayableNeighborhood() {
   useEffect(() => {
     if (connectionState !== "connected") return;
     if (anyModalOpen) {
+      directionsRef.current = new Set();
       setDirections(new Set());
+      autoWalkRouteRef.current = null;
+      groundTargetRef.current = null;
+      setGroundTarget(null);
+      setPendingTargetId(null);
+      dispatchZone(setPendingZoneId(null));
+      setHomeBound(false);
       roomRef.current?.send("move", { x: 0, y: 0 });
       lastIntentRef.current = "0:0";
     }
@@ -1180,7 +1187,7 @@ export function PlayableNeighborhood() {
     setSelectedBuildingName(nearbyObject.kind === "npc" ? null : nearbyObject.name);
     setSelectedShopSlug(nearbyObject.kind === "market" ? nearbyObject.shopSlug : undefined);
     if (nearbyObject.kind === "home") {
-      enterHome.mutate();
+      activateHome();
     } else if (nearbyObject.kind === "npc") {
       setSelectedNpcId(nearbyObject.id);
       setNpcDialogue(null);
@@ -1199,7 +1206,7 @@ export function PlayableNeighborhood() {
       : [],
     [area.residentialCompound, district?.personalHome, homeTypeId],
   );
-  const compoundNearby = connectionState === "connected" && playerScenePoint
+  const compoundNearby = connectionState === "connected" && !anyModalOpen && !commuting && !groundTarget && directions.size === 0 && !simulation.currentAction && playerScenePoint
     ? nearestCompoundAction(playerScenePoint, compoundTargets, GROUND_ARRIVE_DISTANCE * 2)
     : null;
   const sceneNearbyActions: NearbySceneActions | null = (() => {
@@ -1223,6 +1230,7 @@ export function PlayableNeighborhood() {
             const placement = area.residentialCompound;
             tapGround(compoundStreetExit(placement));
           } else if (compoundNearby.id === "garage") {
+            if (directionsRef.current.size || groundTargetRef.current || commuting || anyModalOpen) return;
             setGarageOpen(true);
           } else if (isCompoundActivity(compoundNearby.id) && currentLocation?.id && playerScenePoint) {
             if (directions.size || groundTargetRef.current || simulation.currentAction || commuting || anyModalOpen) return;
