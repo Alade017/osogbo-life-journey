@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, PlusCircle, Search, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { formatNaira, q } from "@/lib/game";
 import { openPlayerMessages } from "@/lib/phone-messages";
@@ -9,10 +9,12 @@ import {
   gigBoardQueryKey,
   submitGigAction,
   type GigAction,
+  type GigJob,
+  type GigMine,
 } from "@/lib/gig-work-client";
 import "./vitalstat-nesta-app.css";
 
-type Tab = "browse" | "posts" | "jobs";
+type Tab = "browse" | "post" | "posts" | "jobs";
 
 function dueLabel(value: string) {
   const date = new Date(value);
@@ -44,6 +46,20 @@ const ERROR_TEXT: Record<string, string> = {
 export function GigWorkApp() {
   const client = useQueryClient();
   const [tab, setTab] = useState<Tab>("browse");
+  const tabsRef = useRef<HTMLElement>(null);
+  const [moreTabs, setMoreTabs] = useState(false);
+
+  // The tab row scrolls sideways; fade its right edge while there are tabs off-screen.
+  const checkMoreTabs = () => {
+    const el = tabsRef.current;
+    if (!el) return;
+    setMoreTabs(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+  useEffect(() => {
+    checkMoreTabs();
+    window.addEventListener("resize", checkMoreTabs);
+    return () => window.removeEventListener("resize", checkMoreTabs);
+  }, []);
   const characterId = useQuery(q.character()).data?.id ?? "";
   const board = useQuery({
     queryKey: gigBoardQueryKey(characterId),
@@ -95,22 +111,30 @@ export function GigWorkApp() {
         </div>
       </header>
 
-      <nav className="gig-tabs" aria-label="Gig Work sections">
+      <nav
+        ref={tabsRef}
+        className="gig-tabs"
+        aria-label="Gig Work sections"
+        data-more={moreTabs ? "true" : "false"}
+        onScroll={checkMoreTabs}
+      >
         {(
           [
-            ["browse", "Browse"],
-            ["posts", "My posts"],
-            ["jobs", "My jobs"],
+            ["browse", "Browse", Search],
+            ["post", "Post a job", PlusCircle],
+            ["posts", "My posts", ClipboardList],
+            ["jobs", "My jobs", Wrench],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             aria-pressed={tab === id}
-            className={tab === id ? "gig-tab gig-tab-on" : "gig-tab"}
+            className="gig-tab"
             onClick={() => setTab(id)}
           >
-            {label}
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
           </button>
         ))}
       </nav>
@@ -118,12 +142,15 @@ export function GigWorkApp() {
       {board.isPending && characterId ? <p className="nesta-note">Loading gigs…</p> : null}
       {board.isError ? <p className="nesta-note">{board.error.message}</p> : null}
 
+      {tab === "post" ? (
+        <PostForm busy={act.isPending} onPost={(input) => act.mutate(input)} />
+      ) : null}
+
       {tab === "browse" ? (
         <>
-          <PostForm busy={act.isPending} onPost={(input) => act.mutate(input)} />
           {data?.open.length === 0 ? (
             <div className="nesta-card">
-              <p>No open jobs right now. Post one to get started.</p>
+              <p>No open jobs right now. Check back soon, or post your own from Post a job.</p>
             </div>
           ) : null}
           {data?.open.map((gig) => (
@@ -145,9 +172,12 @@ export function GigWorkApp() {
         ) : (
           data?.mine.map((gig) => (
             <div className="nesta-card" key={gig.id}>
-              <h3>{gig.title}</h3>
+              <div className="gig-card-head">
+                <h3>{gig.title}</h3>
+                <StatusChip status={isExpired(gig) ? "expired" : gig.status} />
+              </div>
               <p className="nesta-muted">
-                {priceRange(gig.pay, gig.payMax)} · {isExpired(gig) ? "expired" : gig.status}
+                {priceRange(gig.pay, gig.payMax)}
                 {gig.status === "open" && !isExpired(gig)
                   ? ` · expires ${dueLabel(gig.expiresAt)}`
                   : ""}
@@ -252,9 +282,12 @@ export function GigWorkApp() {
         ) : (
           data?.jobs.map((job) => (
             <div className="nesta-card" key={job.id}>
-              <h3>{job.title}</h3>
+              <div className="gig-card-head">
+                <h3>{job.title}</h3>
+                <StatusChip status={job.status} />
+              </div>
               <p className="nesta-muted">
-                From {job.posterName} · {formatNaira(job.pay)} · {job.status}
+                From {job.posterName} · {formatNaira(job.pay)}
               </p>
               {job.status === "accepted" ? (
                 <button
@@ -271,6 +304,12 @@ export function GigWorkApp() {
       ) : null}
     </section>
   );
+}
+
+/** Status pill for a job: amber while waiting, blue while it is in progress, green when done, grey when closed. */
+function StatusChip({ status }: { status: GigMine["status"] | GigJob["status"] }) {
+  const label = status === "open" ? "Open" : status === "accepted" ? "In progress" : status;
+  return <span className={`gig-chip gig-chip-${status}`}>{label}</span>;
 }
 
 function PostForm({ busy, onPost }: { busy: boolean; onPost: (input: GigAction) => void }) {
