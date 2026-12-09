@@ -1648,3 +1648,123 @@
     padding: 6px;
   }
 }
+
+/* Phone home header, as in the reference: one location card with the weather inside it,
+   a light wallet card with a plus, a round bell and round glass controls. */
+.hd-area-weather {
+  display: none;
+}
+@media (max-width: 767px) {
+  .game-shell.city-game.navigation-redesign.home-hud > .world-environment > .home-world-conditions {
+    display: none;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+    top: var(--home-top);
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area {
+    height: auto;
+    min-height: 64px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 22px;
+    align-items: center;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-pin {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--primary);
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-width: 0;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy strong {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy small {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: #2bb8ad;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-weather {
+    display: flex;
+    flex-basis: 100%;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud
+    .home-dashboard
+    .hd-area-weather
+    .world-condition {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-weather strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 10px 0 12px;
+    gap: 8px;
+    border: 1px solid var(--home-edge);
+    background: var(--home-glass);
+    color: var(--foreground);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance svg {
+    color: var(--primary);
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--foreground);
+    font-size: 16px;
+    line-height: 1;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+    top: calc(100% + 10px);
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-exit {
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--home-glass);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .game-shell.city-game.navigation-redesign.home-hud .home-tools-menu > summary {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--home-glass);
+    color: var(--foreground);
+  }
+}
