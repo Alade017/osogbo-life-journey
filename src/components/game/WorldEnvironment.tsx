@@ -8,7 +8,7 @@ import { useDistrictPower } from "@/hooks/use-district-power";
 import { useGameAudioEvents } from "@/hooks/use-game-audio-events";
 import { useGameScreenAlerts } from "@/hooks/use-game-screen-alerts";
 
-export function WorldEnvironment({ immersive = false }: { immersive?: boolean }) {
+export function WorldEnvironment({ immersive = false, neighborhood = false }: { immersive?: boolean; neighborhood?: boolean }) {
   useGameAudioEvents();
   useGameScreenAlerts();
   const world = useWorldClock();
@@ -20,7 +20,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
 
   const conditions = (
     <>
-      <LiveOsogboWeather compact={immersive} />
+      <LiveOsogboWeather compact={immersive || neighborhood} />
       <span className="world-clock-label">
         {immersive && <Building2 size={22} aria-hidden="true" />}
         CITY · {formatGameTime(time)}
@@ -31,7 +31,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
   if (!world.data)
     return (
       <div className="world-environment" role="status">
-        {immersive ? (
+        {immersive || neighborhood ? (
           <div className="home-world-conditions">
             <LiveOsogboWeather compact />
             <span className="world-clock-label">
@@ -59,7 +59,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       data-world-weather={weather}
       aria-label="Current world conditions"
     >
-      {immersive ? <div className="home-world-conditions">{conditions}</div> : conditions}
+      {immersive || neighborhood ? <div className="home-world-conditions">{conditions}</div> : conditions}
       {outage && (
         <span className="world-condition world-outage">
           <Zap size={15} /> {power.districtName} power out · until {power.endsAt}
