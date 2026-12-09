@@ -69,7 +69,7 @@ import {
   type NeighborhoodNpcView,
   type WorldPoint,
 } from "@/game/neighborhood-model";
-import { commuteIntent, planCommuteRoute } from "@/game/commute-route";
+import { COMMUTE_ARRIVAL_PX, COMMUTE_STALL_TICKS, commuteIntent, planCommuteRoute } from "@/game/commute-route";
 import {
   nearbyActionsFor,
   type NearbyActionId,
@@ -504,7 +504,7 @@ export function PlayableNeighborhood() {
   >({});
   const [zoneState, dispatchZone] = useReducer(neighborhoodReducer, initialNeighborhoodState);
   const [hasWalked, setHasWalked] = useState(false);
-  const autoWalkRouteRef = useRef<{ route: WorldPoint[]; index: number } | null>(null);
+  const autoWalkRouteRef = useRef<{ route: WorldPoint[]; index: number; arrivalRadius: number; progressIndex: number; lastProgressAt: number } | null>(null);
   const zoneModalOpen = zoneState.activeZoneId !== null || zoneState.activeNpcId !== null;
   const anyModalOpen = activePanel !== null || zoneModalOpen || garageOpen;
   useEffect(() => {
@@ -534,7 +534,7 @@ export function PlayableNeighborhood() {
           arrivalRadius,
         );
         autoWalkRouteRef.current =
-          plannedRoute && plannedRoute.length > 0 ? { route: plannedRoute, index: 0 } : null;
+          plannedRoute && plannedRoute.length > 0 ? { route: plannedRoute, index: 0, arrivalRadius: arrivalRadius ?? COMMUTE_ARRIVAL_PX, progressIndex: 0, lastProgressAt: performance.now() } : null;
       } else {
         autoWalkRouteRef.current = null;
       }
@@ -892,7 +892,16 @@ export function PlayableNeighborhood() {
   }, [connectionState, homeBound, nearbyObject]);
 
   useEffect(() => {
+    directionsRef.current = new Set();
     setDirections(new Set());
+    autoWalkRouteRef.current = null;
+    groundTargetRef.current = null;
+    setGroundTarget(null);
+    setPendingTargetId(null);
+    setHomeBound(false);
+    setCompoundActivity(null);
+    dispatchZone(setPendingZoneId(null));
+    dispatchZone(closeZoneInteraction());
     lastIntentRef.current = "0:0";
     setZoom(NEIGHBORHOOD_CAMERA.defaultZoom);
     setActivePanel(null);
@@ -1068,7 +1077,7 @@ export function PlayableNeighborhood() {
       if (
         target &&
         scenePos &&
-        Math.hypot(target.x - scenePos.x, target.y - scenePos.y) <= GROUND_ARRIVE_DISTANCE
+        Math.hypot(target.x - scenePos.x, target.y - scenePos.y) <= (autoWalkRouteRef.current?.arrivalRadius ?? GROUND_ARRIVE_DISTANCE)
       ) {
         groundTargetRef.current = null;
         autoWalkRouteRef.current = null;
@@ -1082,13 +1091,26 @@ export function PlayableNeighborhood() {
           autoWalkRouteRef.current.route,
           autoWalkRouteRef.current.index,
         );
-        autoWalkRouteRef.current.index = stepped.index;
-        autoIntent = stepped.intent;
-        if (!stepped.intent) {
+        const route = autoWalkRouteRef.current;
+        route.index = stepped.index;
+        const now = performance.now();
+        if (stepped.index > route.progressIndex) {
+          route.progressIndex = stepped.index;
+          route.lastProgressAt = now;
+        }
+        const stalled = now - route.lastProgressAt >= COMMUTE_STALL_TICKS * 50;
+        autoIntent = stalled ? null : stepped.intent;
+        if (stalled || !stepped.intent) {
           autoWalkRouteRef.current = null;
           groundTargetRef.current = null;
           setGroundTarget(null);
-          if (approachingWork && !atCareerEntrance(scenePos, workEntrance ?? null)) {
+          if (stalled || (target && scenePos && Math.hypot(target.x - scenePos.x, target.y - scenePos.y) > route.arrivalRadius)) {
+            approachOwner.current = null;
+            setPendingTargetId(null);
+            setHomeBound(false);
+            dispatchZone(setPendingZoneId(null));
+            toast.error("Walking stopped before reaching the destination. Try another approach.");
+          } else if (approachingWork && !atCareerEntrance(scenePos, workEntrance ?? null)) {
             approachOwner.current = null;
             setPendingTargetId(null);
             toast.error("Workplace entrance was not reached. Retry the approach.");
