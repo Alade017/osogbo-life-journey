@@ -264,6 +264,48 @@ export function neighborhoodNpcPathWithFallback(
   );
 }
 
+type NpcSearchEntry = { x: number; y: number; cost: number; score: number };
+
+function compareNpcSearchEntries(a: NpcSearchEntry, b: NpcSearchEntry): number {
+  return a.score - b.score || a.y - b.y || a.x - b.x;
+}
+
+class NpcSearchFrontier {
+  private entries: NpcSearchEntry[] = [];
+
+  push(entry: NpcSearchEntry): void {
+    const entries = this.entries;
+    let index = entries.length;
+    entries.push(entry);
+    while (index > 0) {
+      const parent = (index - 1) >> 1;
+      if (compareNpcSearchEntries(entries[parent]!, entry) <= 0) break;
+      entries[index] = entries[parent]!;
+      index = parent;
+    }
+    entries[index] = entry;
+  }
+
+  pop(): NpcSearchEntry | undefined {
+    const entries = this.entries;
+    const first = entries[0];
+    const last = entries.pop();
+    if (entries.length && last) {
+      let index = 0;
+      while (index * 2 + 1 < entries.length) {
+        let child = index * 2 + 1;
+        if (child + 1 < entries.length &&
+            compareNpcSearchEntries(entries[child + 1]!, entries[child]!) < 0) child += 1;
+        if (compareNpcSearchEntries(last, entries[child]!) <= 0) break;
+        entries[index] = entries[child]!;
+        index = child;
+      }
+      entries[index] = last;
+    }
+    return first;
+  }
+}
+
 export function neighborhoodNpcPath(
   start: NpcPoint,
   destination: NpcPoint,
@@ -272,6 +314,9 @@ export function neighborhoodNpcPath(
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
   gridSize = NPC_PATH_GRID,
 ): NpcPoint[] | null {
+  if (![start.x, start.y, destination.x, destination.y, bounds.left, bounds.top,
+    bounds.width, bounds.height, gridSize].every(Number.isFinite) ||
+    bounds.width <= 0 || bounds.height <= 0 || gridSize <= 0) return null;
   const cellSize = Math.max(0.25, gridSize);
   const toCell = (point: NpcPoint) => ({
     x: Math.round((point.x - bounds.left) / cellSize),
@@ -301,17 +346,16 @@ export function neighborhoodNpcPath(
     return null;
 
   const heuristic = (x: number, y: number) => Math.hypot(goal.x - x, goal.y - y);
-  const open = [{ ...source, cost: 0, score: heuristic(source.x, source.y) }];
+  const open = new NpcSearchFrontier();
+  open.push({ ...source, cost: 0, score: heuristic(source.x, source.y) });
   const cameFrom = new Map<string, string>();
   const costs = new Map<string, number>([[gridKey(source.x, source.y), 0]]);
   const cells = new Map<string, { x: number; y: number }>([[gridKey(source.x, source.y), source]]);
   const closed = new Set<string>();
 
-  while (open.length) {
-    open.sort((a, b) => a.score - b.score || a.y - b.y || a.x - b.x);
-    const current = open.shift()!;
+  for (let current = open.pop(); current; current = open.pop()) {
     const currentKey = gridKey(current.x, current.y);
-    if (closed.has(currentKey)) continue;
+    if (closed.has(currentKey) || current.cost !== costs.get(currentKey)) continue;
     if (current.x === goal.x && current.y === goal.y) {
       const route: NpcPoint[] = [destination];
       let key = currentKey;
@@ -402,6 +446,21 @@ export function neighborhoodNpcAvoidanceStep(
   )
     return current;
   const travel = Math.min(distance, maxStep);
+  // Every candidate segment lies inside this radius. A blocker outside the
+  // expanded movement envelope cannot affect any candidate direction.
+  const reach = travel + minimumSeparation;
+  const nearbyBlockers = blockers.filter((blocker) => {
+    const bx = blocker.x - current.x;
+    const by = blocker.y - current.y;
+    return !Number.isFinite(bx) || !Number.isFinite(by) ||
+      (Math.abs(bx) <= reach && Math.abs(by) <= reach);
+  });
+  const nearbyOccupied = occupied.filter((rect) =>
+    !(rect.left > current.x + reach ||
+      rect.left + rect.width < current.x - reach ||
+      rect.top > current.y + reach ||
+      rect.top + rect.height < current.y - reach),
+  );
   const direction = { x: dx / distance, y: dy / distance };
   // Search a full radial fan so dense crowds and corners can offer a
   // usable escape direction even when the direct and perpendicular steps fail.
@@ -410,7 +469,7 @@ export function neighborhoodNpcAvoidanceStep(
     x: current.x + (direction.x * Math.cos(angle) - direction.y * Math.sin(angle)) * travel,
     y: current.y + (direction.x * Math.sin(angle) + direction.y * Math.cos(angle)) * travel,
   }));
-  const clear = candidates.filter((candidate) => {
+  const isClear = (candidate: NpcPoint) => {
     const segmentX = candidate.x - current.x;
     const segmentY = candidate.y - current.y;
     const distance = Math.hypot(segmentX, segmentY);
@@ -427,7 +486,7 @@ export function neighborhoodNpcAvoidanceStep(
             point.y < bounds.top + minimumSeparation ||
             point.x > bounds.left + bounds.width - minimumSeparation ||
             point.y > bounds.top + bounds.height - minimumSeparation)) ||
-        occupied.some(
+        nearbyOccupied.some(
           (rect) =>
             point.x >= rect.left - minimumSeparation &&
             point.x <= rect.left + rect.width + minimumSeparation &&
@@ -437,8 +496,11 @@ export function neighborhoodNpcAvoidanceStep(
       )
         return false;
     }
-    return npcActorSegmentIsClear(current, candidate, blockers, minimumSeparation);
-  });
+    return npcActorSegmentIsClear(current, candidate, nearbyBlockers, minimumSeparation);
+  };
+  const direct = candidates[0]!;
+  if (isClear(direct)) return direct;
+  const clear = candidates.slice(1).filter(isClear);
   if (clear.length === 0) return current;
   clear.sort((a, b) => {
     const distanceA = Math.hypot(a.x - waypoint.x, a.y - waypoint.y);
