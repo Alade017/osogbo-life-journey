@@ -483,6 +483,10 @@ export function PlayableNeighborhood() {
   const transition = useOutsideTransition();
   const leavingStepsRef = useRef({ data: false, scene: false });
   const [scene, setScene] = useState<NeighborhoodSceneHandle | null>(null);
+  const [cameraFollow, setCameraFollow] = useState({ following: false, automatic: false });
+  const handleFollowState = useCallback((following: boolean, automatic: boolean) => {
+    setCameraFollow((current) => current.following === following && current.automatic === automatic ? current : { following, automatic });
+  }, []);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [markerKinds, setMarkerKinds] = useState<readonly ("home" | "market" | "work")[]>(["home", "market", "work"]);
   const [showLandmarks, setShowLandmarks] = useState(true);
@@ -1740,6 +1744,7 @@ export function PlayableNeighborhood() {
                     compoundOwnedModelId={homeTypeId ? parkedModelId : null}
                     zoom={zoom}
                     onZoomChange={setZoom}
+                    onFollowStateChange={handleFollowState}
                     groundTarget={groundTarget}
                     plannedRoute={groundTarget ? autoWalkRouteRef.current?.route : undefined}
                     commuteTarget={
@@ -2171,7 +2176,8 @@ export function PlayableNeighborhood() {
                 {connectionState === "connected" && !anyModalOpen && (
                   <PlayerMovementControls
                     keyboardEnabled={false}
-                    initialFollowing={true}
+                    following={cameraFollow.following}
+                    automaticFollowing={cameraFollow.automatic}
                     onDirectionChange={(next) => {
                       if (next.size > 0) {
                         autoWalkRouteRef.current = null;
