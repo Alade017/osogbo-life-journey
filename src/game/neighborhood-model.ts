@@ -1,6 +1,6 @@
 import townData from "../data/osogbo-town.json";
 import { OGO_OLUWA_AREA } from "./ogo-oluwa-neighborhood";
-import { findCompoundPlot, compoundPoint, compoundSceneObstacles, type CompoundPlacement } from "./residential-compound-placement";
+import { findCompoundPlot, compoundPoint, compoundStreetExit, compoundSceneObstacles, type CompoundPlacement } from "./residential-compound-placement";
 import { NEIGHBORHOOD_METRES_PER_SCENE_UNIT } from "./neighborhood-geometry";
 import { cityEntranceForLocation, cityEntranceForRecord, OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
 import { DISTRICT_FEATURES } from "./district-features";
@@ -376,7 +376,7 @@ function withResidentialCompound(area: NeighborhoodArea, origin: WorldPoint): Ne
   // Home entry is the existing interaction target, moved to the actual doorstep.
   const entrance = compoundPoint(placement, 0, -2.2);
   const gate = compoundPoint(placement, 0, 10);
-  const streetEdge = compoundPoint(placement, 0, 12);
+  const streetEdge = compoundStreetExit(placement);
   return {
     ...area,
     residentialCompound: placement,
