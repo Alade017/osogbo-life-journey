@@ -71,7 +71,9 @@ export function activeCompoundActivity(
   blocked: boolean,
   tolerance: number,
 ): CompoundActivity | null {
-  if (!activity || blocked || !position || activity.locationId !== locationId) return null;
+  if (!activity || blocked || !position || activity.locationId !== locationId ||
+      !Number.isFinite(tolerance) || tolerance < 0 ||
+      ![position.x, position.y, activity.anchor.x, activity.anchor.y].every(Number.isFinite)) return null;
   if (Math.hypot(position.x - activity.anchor.x, position.y - activity.anchor.y) > tolerance) return null;
   return activity;
 }
