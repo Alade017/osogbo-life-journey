@@ -15,17 +15,30 @@ const REFRESH_MS = 15 * 60 * 1000;
 // asking again. Without this, every request retried and kept the provider rate-limited.
 const FAILURE_COOLDOWN_MS = 15 * 60 * 1000;
 const MAX_ITEMS = 20;
+const PROVIDER_TIMEOUT_MS = 20000;
 const GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc";
-
-const QUERY_BY_REGION: Record<ExternalNewsRegion, string> = {
-  nigeria: "sourcecountry:nigeria",
-  world: "(world OR international)",
-  osun: '("Osun State" OR Osogbo OR Osun) sourcecountry:nigeria',
+const GOOGLE_NEWS_RSS_URL = "https://news.google.com/rss/search";
+// Google News RSS is a public feed with no key. It needs a browser-like User-Agent or it may refuse.
+const GOOGLE_NEWS_HEADERS = {
+  Accept: "application/rss+xml, application/xml;q=0.9",
+  "User-Agent": "Mozilla/5.0 (compatible; OsogboLife/1.0)",
 };
 
-function queryFor(region: ExternalNewsRegion) {
-  return QUERY_BY_REGION[region];
-}
+type NewsProvider = "gdelt" | "google-news";
+
+// Osun headlines come from Google News RSS. Nigeria and World stay on GDELT.
+const PROVIDER_BY_REGION: Record<ExternalNewsRegion, NewsProvider> = {
+  nigeria: "gdelt",
+  world: "gdelt",
+  osun: "google-news",
+};
+
+const GDELT_QUERY_BY_REGION: Record<"nigeria" | "world", string> = {
+  nigeria: "sourcecountry:nigeria",
+  world: "(world OR international)",
+};
+
+const GOOGLE_NEWS_QUERY_OSUN = '("Osun State" OR Osogbo OR Osun) when:3d';
 
 function safeText(value: unknown, limit: number) {
   return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, limit) : "";
@@ -87,19 +100,101 @@ export function mapGdeltArticles(region: ExternalNewsRegion, payload: unknown) {
   });
 }
 
-async function refresh(region: ExternalNewsRegion) {
+const XML_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+function decodeXml(value: string) {
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+      if (entity.startsWith("#")) {
+        const hex = entity[1]?.toLowerCase() === "x";
+        const code = hex ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : match;
+      }
+      return XML_ENTITIES[entity.toLowerCase()] ?? match;
+    });
+}
+
+function tagText(block: string, tag: string) {
+  const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(block);
+  return match ? decodeXml(match[1]!).trim() : "";
+}
+
+// Google News titles end in " - Publisher". The publisher is already in <source>, so drop the suffix.
+function withoutSourceSuffix(title: string, source: string) {
+  const suffix = ` - ${source}`;
+  return source && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
+}
+
+export function mapGoogleNewsItems(region: ExternalNewsRegion, xml: string) {
+  const blocks = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g) ?? [];
+  const seen = new Set<string>();
+  return blocks.flatMap((block) => {
+    const sourceUrl = safeText(tagText(block, "link"), 2000);
+    const source = safeText(tagText(block, "source"), 120);
+    const title = safeText(withoutSourceSuffix(tagText(block, "title"), source), 300);
+    if (!sourceUrl || !title || !/^https?:\/\//.test(sourceUrl) || seen.has(sourceUrl)) return [];
+    seen.add(sourceUrl);
+    const publishedMs = Date.parse(tagText(block, "pubDate"));
+    return [
+      {
+        region,
+        provider: "google-news",
+        source_name: source || sourceName(sourceUrl, undefined),
+        source_url: sourceUrl,
+        title,
+        published_at: Number.isNaN(publishedMs) ? null : new Date(publishedMs).toISOString(),
+        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      },
+    ];
+  });
+}
+
+function gdeltUrl(region: "nigeria" | "world") {
   const url = new URL(GDELT_URL);
-  url.searchParams.set("query", queryFor(region));
+  url.searchParams.set("query", GDELT_QUERY_BY_REGION[region]);
   url.searchParams.set("mode", "artlist");
   url.searchParams.set("format", "json");
   url.searchParams.set("maxrecords", String(MAX_ITEMS));
-  url.searchParams.set("format", "json");
-  const response = await fetch(url, {
+  return url;
+}
+
+function googleNewsUrl() {
+  const url = new URL(GOOGLE_NEWS_RSS_URL);
+  url.searchParams.set("q", GOOGLE_NEWS_QUERY_OSUN);
+  url.searchParams.set("hl", "en-NG");
+  url.searchParams.set("gl", "NG");
+  url.searchParams.set("ceid", "NG:en");
+  return url;
+}
+
+async function fetchProviderItems(region: ExternalNewsRegion) {
+  if (PROVIDER_BY_REGION[region] === "google-news") {
+    const response = await fetch(googleNewsUrl(), {
+      headers: GOOGLE_NEWS_HEADERS,
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`Provider returned ${response.status}`);
+    return mapGoogleNewsItems(region, await response.text());
+  }
+  const response = await fetch(gdeltUrl(region as "nigeria" | "world"), {
     headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Provider returned ${response.status}`);
-  const items = mapGdeltArticles(region, await response.json());
+  return mapGdeltArticles(region, await response.json());
+}
+
+async function refresh(region: ExternalNewsRegion) {
+  const items = await fetchProviderItems(region);
   if (!items.length) throw new Error("Provider returned no usable headlines");
   const db = supabaseAdmin;
   const { error } = await db
@@ -108,7 +203,7 @@ async function refresh(region: ExternalNewsRegion) {
   if (error) throw error;
   await db.from("external_news_refreshes").upsert({
     region,
-    provider: "gdelt",
+    provider: PROVIDER_BY_REGION[region],
     refreshed_at: new Date().toISOString(),
     failed_at: null,
     failure_message: null,
@@ -132,7 +227,7 @@ export async function getExternalNews(region: ExternalNewsRegion): Promise<Exter
     } catch (error) {
       await db.from("external_news_refreshes").upsert({
         region,
-        provider: "gdelt",
+        provider: PROVIDER_BY_REGION[region],
         failed_at: new Date().toISOString(),
         failure_message: error instanceof Error ? error.message.slice(0, 300) : "Refresh failed",
         updated_at: new Date().toISOString(),
