@@ -1062,6 +1062,7 @@ export function R3FNeighborhoodSurface({
       <div className="playable-neighborhood-canvas">
         <WorldCanvas
           persistent={!overview}
+          inactiveFallback={false}
           orthographic={Boolean(overview)}
           shadows="percentage"
           frameloop="demand"
