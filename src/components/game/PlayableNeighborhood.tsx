@@ -1,4 +1,4 @@
-import { compoundActionTargets, nearestCompoundAction } from "@/game/compound-nearby-actions";
+import { activeCompoundActivity, compoundActionTargets, compoundActivityPoses, isCompoundActivity, nearestCompoundAction, type CompoundActivity } from "@/game/compound-nearby-actions";
 import { compoundPoint } from "@/game/residential-compound-placement";
 import { residentialHomePresentation } from "@/game/residential-compound";
 import {
@@ -465,6 +465,7 @@ export function PlayableNeighborhood() {
         }
       },
     );
+  const [compoundActivity, setCompoundActivity] = useState<CompoundActivity | null>(null);
   const [directions, setDirections] = useState<ReadonlySet<MovementDirection>>(() => new Set());
   const [groundTarget, setGroundTarget] = useState<{ x: number; y: number } | null>(null);
   const groundTargetRef = useRef(groundTarget);
@@ -506,6 +507,7 @@ export function PlayableNeighborhood() {
 
   const startPathfindingTo = useCallback(
     (targetScenePoint: WorldPoint) => {
+      setCompoundActivity(null);
       const currentPlayer = playerRef.current;
       if (currentPlayer && district) {
         const plannedRoute = planCommuteRoute(
@@ -560,6 +562,16 @@ export function PlayableNeighborhood() {
     : workActivityPending && activePanel === "work" && connectionState === "connected"
       ? ("work" as const)
       : undefined;
+  const currentCompoundActivity = activeCompoundActivity(
+    compoundActivity, currentLocation?.id,
+    player && district ? toScene(player, district.origin) : null,
+    connectionState !== "connected" || directions.size > 0 || !!groundTarget || anyModalOpen || !!simulation.currentAction || commuting || !!characterQuery.data?.inside_home_property_id,
+    GROUND_ARRIVE_DISTANCE,
+  );
+  useEffect(() => {
+    if (compoundActivity && !currentCompoundActivity) setCompoundActivity(null);
+  }, [compoundActivity, currentCompoundActivity]);
+  const compoundPose = currentCompoundActivity ? compoundActivityPoses[currentCompoundActivity.id] : undefined;
   const scenePlayers = useMemo(() => {
     const localEquipment =
       equipmentQuery.data === undefined
@@ -577,9 +589,11 @@ export function PlayableNeighborhood() {
           ? { equipment: localEquipment }
           : {}),
         ...(candidate.sessionId === sessionId && actionAnimation ? { actionAnimation } : {}),
+        ...(candidate.sessionId === sessionId && compoundPose ? { compoundPose } : {}),
       }));
   }, [
     actionAnimation,
+    compoundPose,
     equipmentQuery.data,
     players,
     sessionId,
@@ -1147,54 +1161,6 @@ export function PlayableNeighborhood() {
     return false;
   }, [nearbyZoneMatch, nearbyZoneNpcMatch]);
 
-  useEffect(() => {
-    if (
-      connectionState !== "connected" ||
-      anyModalOpen ||
-      (!nearbyObject && !nearbyZoneMatch && !nearbyZoneNpcMatch)
-    )
-      return;
-    const activate = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (
-        event.key.toLowerCase() !== "e" ||
-        (target instanceof HTMLElement &&
-          (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName))) ||
-        enteringHome
-      )
-        return;
-      event.preventDefault();
-      if (openZoneOrNpcInteraction()) return;
-      if (!nearbyObject) return;
-      setSelectedBuildingName(nearbyObject.kind === "npc" ? null : nearbyObject.name);
-      setSelectedShopSlug(nearbyObject.kind === "market" ? nearbyObject.shopSlug : undefined);
-      if (nearbyObject.kind === "home") {
-        activateHome();
-      } else if (nearbyObject.kind === "npc") {
-        setSelectedNpcId(nearbyObject.id);
-        setNpcDialogue(null);
-        setActivePanel("npc");
-      } else if (nearbyObject.kind === "work") {
-        setWorkView("actions");
-        setActivePanel("work");
-      } else {
-        setBusinessView("actions");
-        setActivePanel("business");
-      }
-    };
-    window.addEventListener("keydown", activate);
-    return () => window.removeEventListener("keydown", activate);
-  }, [
-    activateHome,
-    anyModalOpen,
-    connectionState,
-    enteringHome,
-    nearbyObject,
-    nearbyZoneMatch,
-    nearbyZoneNpcMatch,
-    openZoneOrNpcInteraction,
-  ]);
-
   const handleScene = useCallback((next: NeighborhoodSceneHandle | null) => setScene(next), []);
   const openInteraction = () => {
     if (openZoneOrNpcInteraction()) return;
@@ -1225,6 +1191,14 @@ export function PlayableNeighborhood() {
     ? nearestCompoundAction(playerScenePoint, compoundTargets, GROUND_ARRIVE_DISTANCE * 2)
     : null;
   const sceneNearbyActions: NearbySceneActions | null = (() => {
+    if (currentCompoundActivity) {
+      return {
+        ...currentCompoundActivity.anchor,
+        height: 2.4,
+        actions: [{ id: "primary", label: "Stop activity", disabled: false }],
+        onAction: () => setCompoundActivity(null),
+      };
+    }
     if (compoundNearby) {
       return {
         ...compoundNearby.point,
@@ -1236,6 +1210,9 @@ export function PlayableNeighborhood() {
           } else if (compoundNearby.id === "gate" && area.residentialCompound) {
             const placement = area.residentialCompound;
             tapGround(compoundPoint(placement, 0, 12));
+          } else if (isCompoundActivity(compoundNearby.id) && currentLocation?.id && playerScenePoint) {
+            if (directions.size || groundTargetRef.current || simulation.currentAction || commuting || anyModalOpen) return;
+            setCompoundActivity({ id: compoundNearby.id, locationId: currentLocation.id, anchor: playerScenePoint });
           } else {
             toast.message(compoundNearby.detail);
           }
@@ -1290,6 +1267,21 @@ export function PlayableNeighborhood() {
     }
     return null;
   })();
+  const primarySceneAction = useRef(sceneNearbyActions);
+  primarySceneAction.current = sceneNearbyActions;
+  useEffect(() => {
+    if (connectionState !== "connected" || anyModalOpen) return;
+    const activate = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (event.repeat || event.key.toLowerCase() !== "e" || (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY)$/.test(target.tagName)))) return;
+      const actions = primarySceneAction.current;
+      if (!actions?.actions.some((action) => action.id === "primary" && !action.disabled)) return;
+      event.preventDefault();
+      actions.onAction("primary");
+    };
+    window.addEventListener("keydown", activate);
+    return () => window.removeEventListener("keydown", activate);
+  }, [connectionState, anyModalOpen]);
   function handleSceneAction(id: NearbyActionId) {
     if (id === "bag") {
       void navigate({ to: "/inventory" });
