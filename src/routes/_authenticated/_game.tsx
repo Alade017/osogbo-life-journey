@@ -48,6 +48,7 @@ import "@/components/game/phone-redesign.css";
 import "@/components/game/phone-messages.css";
 import "@/components/game/game-bottom-bar.css";
 import "@/components/game/home-hud.css";
+import "@/components/game/neighborhood-hud.css";
 
 export const Route = createFileRoute("/_authenticated/_game")({
   validateSearch: parseGameHudSearch,
@@ -301,6 +302,7 @@ function GameLayout() {
               "game-shell city-game navigation-redesign card-refresh dashboard-ui-refresh min-h-screen pb-20 md:pb-0",
               pathname === "/house" && "home-scene",
               homeHud && "home-hud",
+              pathname === "/neighborhood" && "neighborhood-hud",
               profile?.reduced_motion && "reduce-motion",
               phoneOpen && "phone-open",
               housingOpen && "hud-menu-open",
