@@ -249,10 +249,11 @@ function NeighborhoodNpcActor({
       y: actor.position.z,
     };
 
-    if (targetKeyRef.current !== targetKey) {
+    if (confirmedStart.current && targetKeyRef.current !== targetKey && !npc.isPaused) {
       rebuildRoute(current);
+      invalidate();
     }
-  }, [rebuildRoute, targetKey, startX, startZ]);
+  }, [rebuildRoute, targetKey, npc.isPaused, invalidate]);
 
   useEffect(() => {
     const actor = group.current;
@@ -270,10 +271,20 @@ function NeighborhoodNpcActor({
         y: startZ,
       });
 
-      rebuildRoute({ x: startX, y: startZ });
+      if (!npc.isPaused) rebuildRoute({ x: startX, y: startZ });
       invalidate();
     }
-  }, [actorPositions, invalidate, npc.id, rebuildRoute, startX, startY, startZ]);
+  }, [actorPositions, invalidate, npc.id, npc.isPaused, rebuildRoute, startX, startY, startZ]);
+
+  useEffect(() => {
+    if (npc.isPaused) {
+      actorRoutes.current.delete(npc.id);
+      route.current = [];
+      waypointIndex.current = 0;
+      targetKeyRef.current = "";
+    }
+    invalidate();
+  }, [npc.isPaused, npc.id, actorRoutes, invalidate]);
 
   useEffect(
     () => () => {
@@ -378,7 +389,7 @@ function NeighborhoodNpcActor({
       walkingRef.current = movedThisFrame;
       setWalking(movedThisFrame);
     }
-    if (movedThisFrame || npc.isMoving) invalidate();
+    if (movedThisFrame || npc.isMoving || status === "blocked") invalidate();
   });
 
   return (
@@ -388,7 +399,7 @@ function NeighborhoodNpcActor({
         appearance={visual.appearance}
         gender={visual.gender}
         position={[0, 0, 0]}
-        animation={walking ? "walk" : npc.activityKind === "working" ? "interact" : "idle"}
+        animation={npc.isPaused ? "idle" : walking ? "walk" : npc.activityKind === "working" ? "work" : npc.activityKind === "socializing" ? "talk" : npc.activityKind === "shopping" ? "interact" : "idle"}
         poseUpdateInterval={1 / 15}
       />
       {showLabel && (
@@ -437,6 +448,7 @@ function AmbientResidentActor({
   sceneBounds: { left: number; top: number; width: number; height: number };
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
+  const [waiting, setWaiting] = useState(true);
   const step = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { invalidate } = useThree();
@@ -449,16 +461,22 @@ function AmbientResidentActor({
   );
 
   const onArrive = useCallback(() => {
+    setWaiting(true);
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(
-      () => {
-        step.current += 1;
-        setTarget((current) => nextAmbientTarget(plan, resident.index, step.current, current));
-        invalidate();
-      },
-      ambientPauseMs(resident.index, step.current),
-    );
-  }, [plan, resident.index, invalidate]);
+    const chooseNext = () => {
+      step.current += 1;
+      const next = nextAmbientTarget(plan, resident.index, step.current, target);
+      if (next.x === target.x && next.y === target.y) {
+        timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
+        return;
+      }
+      timer.current = null;
+      setTarget(next);
+      setWaiting(false);
+      invalidate();
+    };
+    timer.current = setTimeout(chooseNext, ambientPauseMs(resident.index, step.current));
+  }, [plan, resident.index, target, invalidate]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -473,9 +491,9 @@ function AmbientResidentActor({
       y: resident.start.y,
       targetX: target.x,
       targetY: target.y,
-      isMoving: true,
+      isMoving: !waiting,
     }),
-    [resident, target],
+    [resident, target, waiting],
   );
 
   return (
