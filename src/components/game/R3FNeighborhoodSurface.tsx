@@ -2,6 +2,7 @@ import { NeighborhoodUtilities } from "@/components/3d/NeighborhoodUtilities";
 import { neighborhoodLighting } from "@/game/neighborhood-lighting";
 import type { GameTime } from "@/lib/game-time";
 import { ResidentialCompoundScene } from "@/components/3d/ResidentialCompoundScene";
+import { compoundSeat } from "@/game/compound-nearby-actions";
 import { compoundPoint } from "@/game/residential-compound-placement";
 import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "@/game/residential-compound-navigation";
 import { residentialHomePresentation } from "@/game/residential-compound";
@@ -1112,7 +1113,8 @@ export function R3FNeighborhoodSurface({
             })}
           {players.map((player, index) => {
             const p = toScene(player, district.origin);
-            const position = point(p.x, p.y);
+            const seat = player.compoundPose === "sit" && area.residentialCompound && player.sessionId === selfSessionId ? compoundSeat(area.residentialCompound) : null;
+            const position = seat ? point(seat.point.x, seat.point.y) : point(p.x, p.y);
             const others = [...scenePoints.filter((_, other) => other !== index), ...npcPoints];
             return (
               <WorldCharacter
@@ -1122,7 +1124,7 @@ export function R3FNeighborhoodSurface({
                 gender={player.gender}
                 equipment={worldEquipment(player.equipment)}
                 position={position}
-                facing={player.facing}
+                facing={seat?.facing ?? player.facing}
                 animation={player.actionAnimation ?? "idle"}
                 taskPose={player.compoundPose}
                 lookAt={player.compoundPose ? null : nearestCharacter(position, others, lookRange)}
