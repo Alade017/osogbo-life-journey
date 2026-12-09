@@ -96,6 +96,8 @@ export const NEIGHBORHOOD_CAMERA = {
   // Frame a walkable street segment, not the entire authoritative movement grid.
   framingWidth: 24,
   framingDepth: 20,
+  explorationWidth: 54,
+  explorationDepth: 44,
   defaultZoom: 1.8,
   minZoom: 1.1,
   maxZoom: 2.8,
