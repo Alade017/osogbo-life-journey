@@ -1,3 +1,4 @@
+import { useNeighborhoodCameraFollow } from "@/hooks/use-neighborhood-camera-follow";
 import { NeighborhoodUtilities } from "@/components/3d/NeighborhoodUtilities";
 import { neighborhoodLighting } from "@/game/neighborhood-lighting";
 import type { GameTime } from "@/lib/game-time";
@@ -623,11 +624,9 @@ export function R3FNeighborhoodSurface({
   const renderQuality = useRenderQuality();
   const quality = WORLD_RENDER_QUALITY[renderQuality];
   const overlayHost = useRef<HTMLDivElement>(null!);
-  const [manualFollow, setManualFollow] = useState(false);
-  const [playerMoving, setPlayerMoving] = useState(false);
-  const previousPlayer = useRef<{ id: string; x: number; y: number } | null>(null);
-  const movementTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const follow = playerMoving || manualFollow;
+  const self = players.find((player) => player.sessionId === selfSessionId);
+  const { following: follow, automatic: playerMoving, setManualFollow } =
+    useNeighborhoodCameraFollow(selfSessionId, self?.x, self?.y, onZoomChange);
   useEffect(() => {
     onFollowStateChange?.(follow, playerMoving);
   }, [follow, playerMoving, onFollowStateChange]);
@@ -671,7 +670,7 @@ export function R3FNeighborhoodSurface({
       setFollow: setManualFollow,
     });
     return () => onScene(null);
-  }, [onScene, onZoomChange]);
+  }, [onScene, onZoomChange, setManualFollow]);
   const roads = useMemo(
     (): WorldInstance[] =>
       (area.roads ?? []).map((road) => {
@@ -783,41 +782,6 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, unit]);
-  const self = players.find((player) => player.sessionId === selfSessionId);
-  const selfX = self?.x;
-  const selfY = self?.y;
-  useEffect(() => {
-    if (!selfSessionId || selfX === undefined || selfY === undefined ||
-        !Number.isFinite(selfX) || !Number.isFinite(selfY)) {
-      previousPlayer.current = null;
-      if (movementTimer.current !== null) clearTimeout(movementTimer.current);
-      movementTimer.current = null;
-      setPlayerMoving(false);
-      setManualFollow(false);
-      return;
-    }
-    const previous = previousPlayer.current;
-    previousPlayer.current = { id: selfSessionId, x: selfX, y: selfY };
-    if (!previous || previous.id !== selfSessionId) {
-      if (movementTimer.current !== null) clearTimeout(movementTimer.current);
-      movementTimer.current = null;
-      setPlayerMoving(false);
-      setManualFollow(false);
-      return;
-    }
-    if (previous.x === selfX && previous.y === selfY) return;
-    setPlayerMoving(true);
-    if (movementTimer.current !== null) clearTimeout(movementTimer.current);
-    movementTimer.current = setTimeout(() => {
-      movementTimer.current = null;
-      setPlayerMoving(false);
-      setManualFollow(false);
-      onZoomChange(NEIGHBORHOOD_CAMERA.defaultZoom);
-    }, NEIGHBORHOOD_CAMERA.movementIdleMs);
-  }, [selfSessionId, selfX, selfY, onZoomChange]);
-  useEffect(() => () => {
-    if (movementTimer.current !== null) clearTimeout(movementTimer.current);
-  }, []);
   const selfPoint = self && toScene(self, district.origin);
   const entrance = toScene(district.origin, district.origin);
   const focus = area.residentialCompound && district.personalHome
