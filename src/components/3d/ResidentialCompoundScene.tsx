@@ -1,5 +1,5 @@
-import { Suspense, useRef } from "react";
-import type { Group } from "three";
+import { Suspense, useMemo, useEffect, useRef } from "react";
+import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
@@ -19,39 +19,73 @@ function Block({ at, size, tone = "wall" }: { at: Point; size: Point; tone?: Wor
     </mesh>
   );
 }
-function Frontage({ floors = 1, personal = false }: { floors?: number; personal?: boolean }) {
-  const floorHeight = 2.7,
-    height = floors * floorHeight;
+/** Four-sided roof within the existing house footprint. */
+function HipRoof({ height, tone }: { height: number; tone: WorldTone }) {
+  const geometry = useMemo(() => {
+    const x = 3.1, z = 2.1, ridge = x - z, rise = 1.05;
+    const a = [-x, 0, -z], b = [x, 0, -z], c = [x, 0, z], d = [-x, 0, z];
+    const l = [-ridge, rise, 0], r = [ridge, rise, 0];
+    const vertices = [a, l, r, a, r, b, b, r, c, c, r, l, c, l, d, d, l, a].flat();
+    const mesh = new BufferGeometry();
+    mesh.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    mesh.computeVertexNormals();
+    return mesh;
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} position={[0, height, 0]} castShadow receiveShadow>
+      <WorldMaterial tone={tone} />
+    </mesh>
+  );
+}
+
+function Frontage({ floors = 1, personal = false, style = "hip" }: {
+  floors?: number; personal?: boolean; style?: "hip" | "gable";
+}) {
+  const floorHeight = 2.7;
+  const height = floors * floorHeight;
+  const roofBase = height + 0.24;
   return (
     <group>
       <Block at={[0, 0.12, 0]} size={[6.2, 0.24, 4.2]} tone="concrete" />
       <Block at={[0, height / 2 + 0.24, 0]} size={[6, height, 4]} />
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 1.55, height + 0.65, 0]} rotation={[0, 0, side * -0.2]}>
-          <Block at={[0, 0, 0]} size={[3.3, 0.14, 4.5]} tone="roof" />
-        </group>
-      ))}
-      <Block at={[0, height + 0.98, 0]} size={[0.12, 0.1, 4.5]} tone="roofLight" />
+      {style === "hip" ? <HipRoof height={roofBase} tone={personal ? "roof" : "roofLight"} /> : (
+        <>
+          {[-1, 1].map((side) => (
+            <group key={side} position={[side * 1.5, roofBase + 0.5, 0]} rotation={[0, 0, -side * Math.atan2(1, 3)]}>
+              <Block at={[0, 0, 0]} size={[Math.hypot(3, 1), 0.12, 4.2]} tone="roof" />
+            </group>
+          ))}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[0, roofBase, side * 2]}>
+              <bufferGeometry>
+                <bufferAttribute attach="attributes-position" args={[new Float32Array([-3,0,0, 3,0,0, 0,1,0]), 3]} />
+              </bufferGeometry>
+              <meshStandardMaterial color="#b3a28a" side={2} />
+            </mesh>
+          ))}
+        </>
+      )}
+      <Block at={[0, roofBase, 0]} size={[6.2, 0.12, 4.2]} tone="concrete" />
       <Block at={[0, 1.3, 2.04]} size={[1.15, 2.1, 0.08]} tone={personal ? "indigo" : "door"} />
       <Block at={[0.36, 1.25, 2.1]} size={[0.08, 0.12, 0.04]} tone="metal" />
-      {Array.from({ length: floors }, (_, floor) =>
-        [-1, 1].map((side) => (
-          <group key={floor + ":" + side}>
-            <Block
-              at={[side * 1.85, floor * floorHeight + 1.65, 2.04]}
-              size={[1.3, 1.1, 0.08]}
-              tone="windowFrame"
-            />
-            <Block
-              at={[side * 1.85, floor * floorHeight + 1.65, 2.1]}
-              size={[1.05, 0.88, 0.04]}
-              tone="glass"
-            />
-          </group>
-        )),
-      )}
-      <Block at={[0, 2.5, 2.45]} size={[3.5, 0.14, 1.25]} tone="roofLight" />
-      <Block at={[0, 0.12, 2.55]} size={[2.1, 0.24, 1.1]} tone="concrete" />
+      {Array.from({ length: floors }, (_, floor) => (
+        <group key={floor}>
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.04]} size={[1.3, 1.1, 0.08]} tone="windowFrame" />
+              <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.09]} size={[1.05, 0.88, 0.04]} tone="glass" />
+              <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.12]} size={[0.045, 0.88, 0.025]} tone="metal" />
+              <Block at={[side * 1.85, floor * floorHeight + 1.65, 2.12]} size={[1.05, 0.045, 0.025]} tone="metal" />
+              <Block at={[side * 3.01, floor * floorHeight + 1.65, 0]} size={[0.08, 1.1, 1.3]} tone="windowFrame" />
+              <Block at={[side * 3.06, floor * floorHeight + 1.65, 0]} size={[0.04, 0.88, 1.05]} tone="glass" />
+            </group>
+          ))}
+          {floor > 0 && <Block at={[0, floor * floorHeight + 0.24, 0]} size={[6.1, 0.13, 4.1]} tone="concrete" />}
+        </group>
+      ))}
+      <Block at={[0, 2.5, 2.18]} size={[3.5, 0.14, 0.45]} tone="roofLight" />
+      <Block at={[0, 0.12, 2.15]} size={[1.7, 0.24, 0.25]} tone="concrete" />
     </group>
   );
 }
@@ -219,15 +253,24 @@ export function ResidentialCompoundScene({
         <group key={side}>
           <Block at={[side * 9.8, 0.7, 0]} size={[0.15, 1.4, 20]} />
           <Block at={[side * 5.8, 0.45, 9.8]} size={[8.2, 0.9, 0.15]} />
+          <Block at={[side * 5.8, 0.94, 9.8]} size={[8.2, 0.08, 0.22]} tone="concrete" />
+          {Array.from({ length: 18 }, (_, index) => (
+            <Block key={index} at={[side * (1.8 + index * 0.45), 1.23, 9.8]} size={[0.035, 0.58, 0.035]} tone="metal" />
+          ))}
+          <Block at={[side * 5.8, 1.53, 9.8]} size={[8.2, 0.055, 0.055]} tone="metal" />
           <Block at={[side * 1.7, 1.2, 9.8]} size={[0.25, 2.4, 0.25]} tone="concrete" />
           <group position={[side * 1.7, 0, 9.8]} rotation={[0, (side * Math.PI) / 2, 0]}>
-            <Block at={[-side * 0.8, 0.75, 0]} size={[1.6, 1.5, 0.08]} tone="metal" />
+            <Block at={[-side * 0.8, 0.22, 0]} size={[1.6, 0.4, 0.08]} tone="metal" />
+            {Array.from({ length: 9 }, (_, index) => (
+              <Block key={index} at={[-side * (0.08 + index * 0.18), 0.96, 0]} size={[0.04, 1.1, 0.04]} tone="metal" />
+            ))}
+            <Block at={[-side * 0.8, 1.5, 0]} size={[1.6, 0.06, 0.08]} tone="metal" />
           </group>
         </group>
       ))}
       {layout.privateFronts.map((front, index) => (
         <group key={index} position={[front.x, 0, front.z]} rotation={[0, front.rotation, 0]}>
-          <Frontage />
+          <Frontage style={index === 0 ? "gable" : "hip"} />
         </group>
       ))}
       <group
