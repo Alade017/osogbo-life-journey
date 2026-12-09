@@ -611,6 +611,26 @@ export function utilityRuns(area: NeighborhoodArea, bounds: DressingBounds): Wor
       if (x < bounds.left || x > bounds.left + bounds.width ||
           y < bounds.top || y > bounds.top + bounds.height ||
           onOtherRoad || insideObstacle(x, y, boxes, 12)) { flush(); continue; }
+      const previous = run[run.length - 1];
+      if (previous) {
+        // Check the entire axis-aligned wire corridor, including clearance on both sides.
+        const span: DressingRect = {
+          x: (previous.x + x) / 2,
+          y: (previous.y + y) / 2,
+          width: Math.abs(x - previous.x) + 24,
+          depth: Math.abs(y - previous.y) + 24,
+        };
+        const crossesRoad = (area.roads ?? []).some((other) => {
+          if (other === road) return false;
+          const extent = roadExtent(other, bounds);
+          const rect: DressingRect = extent.vertical
+            ? { x: other.offset, y: (extent.start + extent.end) / 2, width: other.width, depth: extent.end - extent.start }
+            : { x: (extent.start + extent.end) / 2, y: other.offset, width: extent.end - extent.start, depth: other.width };
+          return Math.abs(span.x - rect.x) < (span.width + rect.width) / 2 &&
+            Math.abs(span.y - rect.y) < (span.depth + rect.depth) / 2;
+        });
+        if (crossesRoad || overlapsObstacle(span, boxes)) flush();
+      }
       run.push({ x, y });
     }
     flush();
