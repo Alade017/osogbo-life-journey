@@ -463,3 +463,70 @@
     max-width: 43vw;
   }
 }
+
+/* Reuse the existing world conditions provider as a compact floating header strip. */
+.game-shell.city-game.navigation-redesign.neighborhood-hud {
+  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+}
+.game-shell.city-game.navigation-redesign.neighborhood-hud > .world-environment {
+  position: fixed;
+  inset: max(6px, env(safe-area-inset-top)) max(var(--scene-hud-gutter), env(safe-area-inset-right)) auto max(var(--scene-hud-gutter), env(safe-area-inset-left));
+  z-index: 35;
+  width: auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: var(--scene-hud-button-radius);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: var(--scene-hud-shadow);
+  font-size: 11px;
+  line-height: 1.25;
+}
+.neighborhood-hud > .world-environment .home-world-conditions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.neighborhood-hud > .world-environment .home-weather-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.neighborhood-hud > .world-environment .home-weather-copy span {
+  color: var(--scene-hud-muted);
+}
+.neighborhood-hud > .world-environment .world-clock-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--scene-hud-text);
+}
+.neighborhood-hud > .world-environment .world-condition small {
+  display: none;
+}
+.neighborhood-hud > .world-environment:has(.world-outage) {
+  border-radius: 14px;
+}
+.neighborhood-hud > .world-environment .world-outage {
+  display: block;
+  color: var(--scene-hud-gold);
+}
+.neighborhood-hud:has(> .world-environment .world-outage) {
+  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 84px);
+}
+.neighborhood-hud .world-place-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: var(--scene-hud-button-radius);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-weight: 650;
+  box-shadow: var(--scene-hud-shadow);
+}
