@@ -93,6 +93,7 @@ import {
   pedestrianCrossings,
   pedestrianCrossingStripes,
   roadMarkings,
+  roadMedians,
   sidewalksAndCurbs,
   environmentBounds,
   streetLightSpots,
@@ -651,6 +652,7 @@ export function R3FNeighborhoodSurface({
     const crossings = pedestrianCrossings(area);
     return {
       markings: roadMarkings(area, bounds),
+      medians: roadMedians(area, bounds),
       sidewalks: kerbs.sidewalks,
       curbs: kerbs.curbs,
       crossings,
@@ -676,6 +678,7 @@ export function R3FNeighborhoodSurface({
       });
     return {
       markings: flat(dressing.markings, 0.07, 0.03),
+      medians: flat(dressing.medians, 0.061, 0.002),
       crossings: flat(dressing.crossingStripes, 0.07, 0.03),
       sidewalks: flat(dressing.sidewalks, 0.05, 0.1),
       curbs: flat(dressing.curbs, 0.09, 0.14),
@@ -858,6 +861,7 @@ export function R3FNeighborhoodSurface({
             />
           </mesh>
           <WorldRoads items={roads} />
+          <WorldInstances items={street.medians} tone="concrete" castShadow={false} />
           <WorldRoadMarkings items={street.markings} />
           <WorldPedestrianCrossings items={street.crossings} />
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
@@ -973,6 +977,7 @@ export function R3FNeighborhoodSurface({
             <ProceduralProp
               key={item.id}
               parts={item.parts}
+              illumination={lighting.lamps}
               position={[item.position[0], 0, item.position[2]]}
             />
           ))}
