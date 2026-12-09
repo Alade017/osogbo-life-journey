@@ -1291,6 +1291,22 @@ body:has(.phone-ui-refresh)
   line-height: 1.5;
 }
 
+/* "Read more" sits beside the headline. Keep it on one line instead of breaking each letter. */
+.phone-ui-refresh .phone-app-body .phone-local-card > a {
+  flex: 0 0 auto;
+  align-self: center;
+  min-height: 36px;
+  padding: 0 14px;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .phone-ui-refresh .phone-app-body :where(.phone-camera-preview-wrap, .phone-camera-scene) {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border) 75%, var(--foreground));
