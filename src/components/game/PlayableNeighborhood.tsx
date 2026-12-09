@@ -520,7 +520,7 @@ export function PlayableNeighborhood() {
   playerRef.current = player;
 
   const startPathfindingTo = useCallback(
-    (targetScenePoint: WorldPoint) => {
+    (targetScenePoint: WorldPoint, arrivalRadius?: number) => {
       setCompoundActivity(null);
       const currentPlayer = playerRef.current;
       if (currentPlayer && district) {
@@ -531,6 +531,7 @@ export function PlayableNeighborhood() {
           area.objects,
           area.obstacles,
           area.roads,
+          arrivalRadius,
         );
         autoWalkRouteRef.current =
           plannedRoute && plannedRoute.length > 0 ? { route: plannedRoute, index: 0 } : null;
@@ -549,6 +550,7 @@ export function PlayableNeighborhood() {
         return false;
       }
       setHasWalked(true);
+      groundTargetRef.current = targetScenePoint;
       setGroundTarget(targetScenePoint);
       return true;
     },
@@ -1035,7 +1037,7 @@ export function PlayableNeighborhood() {
     setPendingTargetId(null);
     dispatchZone(setPendingZoneId(null));
     setHomeBound(false);
-    startPathfindingTo(point);
+    startPathfindingTo(point, GROUND_ARRIVE_DISTANCE);
   };
 
   useEffect(() => {
@@ -1139,7 +1141,7 @@ export function PlayableNeighborhood() {
         if (Math.hypot(position.x - homeObject.x, position.y - homeObject.y) > GROUND_ARRIVE_DISTANCE) {
           setPendingTargetId(null);
           setHomeBound(false);
-          if (startPathfindingTo({ x: homeObject.x, y: homeObject.y })) {
+          if (startPathfindingTo({ x: homeObject.x, y: homeObject.y }, GROUND_ARRIVE_DISTANCE)) {
             toast.message("Walking to your compound doorstep");
           }
         }
