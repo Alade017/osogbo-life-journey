@@ -76,6 +76,8 @@ export type NeighborhoodRoad = {
   offset: number;
   width: number;
   type: "arterial" | "street" | "lane";
+  /** Presentation-only centre reservation, in scene units. */
+  medianWidth?: number;
   start?: number;
   end?: number;
 };
