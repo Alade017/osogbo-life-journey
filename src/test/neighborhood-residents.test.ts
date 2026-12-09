@@ -99,6 +99,45 @@ describe("ambient residents", () => {
     ).toEqual([]);
   });
 
+  it("supports procedural districts without a baked environment", () => {
+    const area: NeighborhoodArea = {
+      slug: "procedural-test",
+      name: "Procedural test district",
+      style: CITY_CENTRE_AREA.style,
+      objects: [{ id: "home", name: "Home", kind: "home", walkIn: true, x: 320, y: 300 }],
+      roads: [{ id: "main", axis: "horizontal", offset: 300, width: 80, type: "street" }],
+      obstacles: [],
+    };
+    const bounds = { left: 0, top: 0, width: 640, height: 560 };
+    const plan = buildAmbientPlan(area, bounds);
+    expect(plan.bounds).toEqual({ left: 40, top: 40, width: 560, height: 480 });
+    const roster = ambientResidentRoster(area, plan);
+    expect(roster.length).toBeGreaterThan(0);
+    expect(roster.every((resident) => insideRect(resident.start, plan.bounds))).toBe(true);
+  });
+
+  it("handles an empty district without crashing the renderer", () => {
+    const area: NeighborhoodArea = {
+      slug: "empty-test", name: "Empty test district",
+      style: CITY_CENTRE_AREA.style, objects: [], roads: [], obstacles: [],
+    };
+    const plan = buildAmbientPlan(area);
+    expect(ambientResidentRoster(area, plan)).toEqual([]);
+    expect(nextAmbientTarget(plan, 0, 1, { x: 200, y: 200 })).toEqual({ x: 200, y: 200 });
+  });
+
+  it("never places the same registered identity twice", () => {
+    const identity = { id: "population-npc-test", name: "Test Resident" };
+    const roster = ambientResidentRoster(
+      CITY_CENTRE_AREA,
+      buildAmbientPlan(CITY_CENTRE_AREA),
+      AMBIENT_RESIDENT_COUNT,
+      [identity, identity],
+    );
+    expect(roster).toHaveLength(1);
+    expect(roster[0]).toMatchObject(identity);
+  });
+
   it("pauses between walks for a few seconds, not forever or instantly", () => {
     for (let step = 0; step < 10; step += 1) {
       const pause = ambientPauseMs(3, step);
