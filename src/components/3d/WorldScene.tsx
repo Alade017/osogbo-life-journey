@@ -321,12 +321,16 @@ export function WorldInstances({
   shape = "box",
   castShadow = true,
   animate,
+  emissive,
+  emissiveIntensity = 0,
 }: {
   items: readonly WorldInstance[];
   tone: WorldTone;
   /** Optional colour that replaces the tone's palette colour for these instances. */
   color?: string | undefined;
   shape?: "box" | "sphere";
+  emissive?: string;
+  emissiveIntensity?: number;
   castShadow?: boolean;
   animate?: ((object: Object3D, index: number, seconds: number) => void) | undefined;
 }) {
@@ -374,7 +378,7 @@ export function WorldInstances({
       receiveShadow
     >
       {shape === "box" ? <boxGeometry /> : <sphereGeometry args={[0.5, 8, 6]} />}
-      <WorldMaterial tone={tone} {...(color ? { color } : {})} />
+      {emissive ? <meshStandardMaterial {...WORLD_MATERIAL} color={color ?? WORLD_PALETTE[tone]} emissive={emissive} emissiveIntensity={emissiveIntensity} /> : <WorldMaterial tone={tone} {...(color ? { color } : {})} />}
     </instancedMesh>
   );
 }
@@ -596,43 +600,24 @@ export function WorldStreetLights({
   positions: readonly [number, number][];
   size: number;
 }) {
-  const poleHeight = size * 1.35;
+  const { poles, arms, heads } = useMemo(() => {
+    const poleHeight = size * 1.35;
+    const poles: WorldInstance[] = [];
+    const arms: WorldInstance[] = [];
+    const heads: WorldInstance[] = [];
+    for (const [x, z] of positions) {
+      poles.push({ position: [x, poleHeight / 2, z], scale: [size * 0.035, poleHeight, size * 0.035] });
+      arms.push({ position: [x + size * 0.18, poleHeight * 0.91, z], scale: [size * 0.36, size * 0.035, size * 0.035] });
+      heads.push({ position: [x + size * 0.34, poleHeight * 0.88, z], scale: [size * 0.12, size * 0.09, size * 0.12] });
+    }
+    return { poles, arms, heads };
+  }, [positions, size]);
 
   return (
     <>
-      {/* Vertical poles */}
-      <WorldInstances
-        tone="metal"
-        items={positions.map(([x, z]) => ({
-          position: [x, poleHeight / 2, z],
-          scale: [size * 0.035, poleHeight, size * 0.035],
-        }))}
-      />
-
-      {/* Horizontal arms */}
-      <WorldInstances
-        tone="metal"
-        items={positions.map(([x, z]) => ({
-          position: [x + size * 0.18, poleHeight * 0.91, z],
-          scale: [size * 0.36, size * 0.035, size * 0.035],
-        }))}
-      />
-
-      {/* Lamp heads */}
-      <WorldInstances
-        tone="linen"
-        shape="sphere"
-        items={positions.map(([x, z]) => ({
-          position: [x + size * 0.34, poleHeight * 0.88, z],
-          scale: [size * 0.12, size * 0.09, size * 0.12],
-        }))}
-      />
-      {illumination > 0 && positions.map(([x, z]) => (
-        <mesh key={`${x}:${z}`} position={[x + size * 0.34, poleHeight * 0.88, z]}>
-          <sphereGeometry args={[size * 0.055, 8, 6]} />
-          <meshBasicMaterial color="#ffe2a1" transparent opacity={illumination} />
-        </mesh>
-      ))}
+      <WorldInstances tone="metal" items={poles} />
+      <WorldInstances tone="metal" items={arms} />
+      <WorldInstances tone="linen" shape="sphere" items={heads} castShadow={false} emissive="#ffe2a1" emissiveIntensity={illumination} />
     </>
   );
 }
