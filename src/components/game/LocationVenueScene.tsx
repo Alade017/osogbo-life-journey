@@ -99,7 +99,8 @@ import {
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
-import { venueIsOpen, venueTradingWindow } from "@/game/venue-trading-hours";
+import { venueIsOpen } from "@/game/venue-trading-hours";
+import { VenueClosedDialog } from "./VenueClosedDialog";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
 import {
   getFurnitureKey,
@@ -1228,22 +1229,39 @@ function BasicLocationVenueScene({
   );
 }
 
-/** Closed venues never mount their scene: the player cannot walk in outside opening hours. */
+/**
+ * Closed venues still load their full scene, so the player sees the place, but a shield blocks
+ * every tap on it and a dialog explains the trading hours.
+ */
 export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
   const gameTime = useOptionalGameTime();
   const hour = gameTime?.simulation.gameTime.hour ?? 12;
-  if (!venueIsOpen(props.slug, hour)) {
-    const window = venueTradingWindow(props.slug);
-    return (
-      <section className="destination-venue-root" aria-label={props.locationName}>
-        <h2 className="font-bold">{props.locationName}</h2>
-        <p role="status">
-          Closed right now. Opens at {window.openHour}:00 and closes at {window.closeHour}:00.
-        </p>
-      </section>
-    );
-  }
-  return <OpenLocationVenueScene {...props} />;
+  const minute = gameTime?.simulation.gameTime.minute ?? 0;
+  const closed = !venueIsOpen(props.slug, hour);
+  return (
+    <>
+      <OpenLocationVenueScene {...props} />
+      {closed && (
+        <VenueClosedDialog
+          key={props.slug}
+          slug={props.slug}
+          name={props.locationName}
+          hour={hour}
+          minute={minute}
+        />
+      )}
+      {closed && props.immersive && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[6] cursor-not-allowed bg-background/10"
+        >
+          <p className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-card px-3 py-1 text-xs font-semibold shadow">
+            Closed right now · view only
+          </p>
+        </div>
+      )}
+    </>
+  );
 }
 
 function OpenLocationVenueScene(props: {
