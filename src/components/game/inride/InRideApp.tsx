@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Car, MapPin } from "lucide-react";
@@ -11,6 +11,10 @@ import {
   type InRideTrip,
 } from "@/game/inride";
 import { formatNaira, q } from "@/lib/game";
+import { normalizeEquippedItems } from "@/lib/equipment-service";
+import { parseSavedAppearance } from "@/game/character-animation";
+import type { Appearance } from "@/game/avatar-appearance";
+import type { RideRider } from "./InRideScene";
 import { InRideScene } from "./InRideScene";
 import { INRIDE_KEY, useInRideDestinations, useInRideFare, useInRideTrips } from "./use-inride";
 
@@ -31,6 +35,23 @@ export function InRideApp() {
   const destinations = useInRideDestinations().data ?? [];
   const trips = useInRideTrips();
   const wallet = useQuery(q.wallet()).data;
+  const character = useQuery(q.character()).data;
+  const equipment = useQuery(q.equipment()).data;
+  const rawAppearance = character?.appearance;
+  const appearance = useMemo(
+    () =>
+      rawAppearance && typeof rawAppearance === "object" && !Array.isArray(rawAppearance)
+        ? (rawAppearance as Appearance)
+        : parseSavedAppearance(rawAppearance),
+    [rawAppearance],
+  );
+  const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
+  const rider: RideRider = {
+    name: character?.name ?? "You",
+    gender: character?.gender ?? "nonbinary",
+    appearance,
+    equipment: outfit,
+  };
   const [destination, setDestination] = useState("");
   const [offerInput, setOfferInput] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -118,6 +139,7 @@ export function InRideApp() {
       {trip ? (
         <ActiveTrip
           trip={trip}
+          rider={rider}
           now={now}
           busy={respond.isPending || cancel.isPending}
           onRespond={(accept) => respond.mutate(accept)}
@@ -203,12 +225,14 @@ export function InRideApp() {
 
 function ActiveTrip({
   trip,
+  rider,
   now,
   busy,
   onRespond,
   onCancel,
 }: {
   trip: InRideTrip;
+  rider: RideRider;
   now: number;
   busy: boolean;
   onRespond: (accept: boolean) => void;
@@ -219,7 +243,7 @@ function ActiveTrip({
   return (
     <section aria-label="Your ride" className="space-y-3 rounded-lg border-2 border-edge p-3">
       <div className="overflow-hidden rounded-lg border-2 border-edge bg-sky-100">
-        <InRideScene trip={trip} />
+        <InRideScene trip={trip} rider={rider} />
       </div>
       <p className="inline-flex rounded-full border-2 border-edge px-3 py-1 font-bold">
         {STATUS_LABEL[trip.status]}

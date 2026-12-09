@@ -9,8 +9,40 @@ export const INRIDE_SPAWN_X = -42;
 export const INRIDE_PICKUP_X = 0;
 export const INRIDE_DESTINATION_X = 60;
 export const INRIDE_RIDER_SIDE_Z = -1.9;
-/** The front-left door sits about one metre ahead of the car centre; the rider stands at that door. */
-export const INRIDE_DOOR_OFFSET_X = 1.0;
+/** Where the rider waits for the car, and where they stand beside the car at the door. */
+export const INRIDE_WAIT_Z = -2.2;
+export const INRIDE_STAND_Z = -1.4;
+/** Seat positions in the model's own frame: x across the car, z along it. */
+export const INRIDE_DRIVER_SEAT = { x: 0.38, z: 0.16 } as const;
+export const INRIDE_REAR_SEAT = { x: 0.38, z: -0.76 } as const;
+
+export type InRideStandPoint = {
+  x: number;
+  z: number;
+  facing: "north" | "south" | "east" | "west";
+};
+
+/**
+ * Where the rider stands outside the car for a trip status, or null when they are inside (riding)
+ * or there is no trip. `carX` is the car's position, which is the pickup or destination when it stops.
+ */
+export function inRiderStandPoint(
+  status: InRideStatus | null,
+  carX: number,
+): InRideStandPoint | null {
+  switch (status) {
+    case "searching":
+    case "counter_offer":
+    case "driver_en_route":
+      return { x: INRIDE_PICKUP_X, z: INRIDE_WAIT_Z, facing: "west" };
+    case "driver_arrived":
+      return { x: carX, z: INRIDE_STAND_Z, facing: "south" };
+    case "completed":
+      return { x: INRIDE_DESTINATION_X, z: INRIDE_STAND_Z, facing: "west" };
+    default:
+      return null;
+  }
+}
 export const INRIDE_HEADING = Math.PI / 2;
 
 export type InRideRider = "pickup" | "inside" | "destination";
