@@ -57,6 +57,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-service";
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
 import { useGameTime } from "@/components/game/GameTimeProvider";
+import { useWorldClock } from "@/hooks/use-world-clock";
 import type { NetworkPlayerSnapshot } from "@/game/multiplayer-state";
 import { avatarAnimationForActivity } from "@/game/character-animation";
 import { publicWornEquipment } from "@/game/wearable-outfits";
@@ -368,6 +369,7 @@ export function PlayableNeighborhood() {
   const [approachAttempt, setApproachAttempt] = useState(0);
   const queryClient = useQueryClient();
   const { simulation } = useGameTime();
+  const worldClock = useWorldClock();
   const [connectionAttempt, setConnectionAttempt] = useState(0);
 
   // The neighbourhood is a game viewport, not a document section. Prevent the browser
@@ -1672,7 +1674,7 @@ export function PlayableNeighborhood() {
                     onGroundTap={connectionState === "connected" ? tapGround : () => {}}
                     nearbyActions={anyModalOpen ? null : sceneNearbyActions}
                     district={district}
-                    gameTime={simulation.gameTime}
+                    gameTime={worldClock.data}
                     markerKinds={markerKinds}
                     showLandmarks={showLandmarks}
                     players={scenePlayers}
