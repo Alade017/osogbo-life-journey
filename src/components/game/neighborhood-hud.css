@@ -7,7 +7,6 @@
   --scene-hud-gold: #ffda83;
   --scene-hud-shadow: 0 5px 18px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.08);
   --scene-hud-gutter: clamp(10px, 2vw, 22px);
-  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 32px);
 }
 .neighborhood-hud .home-dashboard .hd-status {
   position: fixed;
@@ -157,7 +156,10 @@
 .neighborhood-hud .neighborhood-connection-notice :is(button,a) { color: var(--scene-hud-text); min-height: 44px; }
 .neighborhood-hud .neighborhood-page .neighborhood-walk-hint { top: calc(var(--scene-hud-top) + 165px); }
 .neighborhood-hud .world-interact-badge { background: var(--scene-hud-surface); color: var(--scene-hud-text); border-color: var(--scene-hud-edge); }
-.neighborhood-hud :is(button,a,summary):focus-visible { outline-offset: 3px; }
+.neighborhood-hud :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--scene-hud-gold);
+  outline-offset: 3px;
+}
 @media (max-width: 360px) {
   .neighborhood-hud .home-dashboard .hd-area { padding: 6px; gap: 4px; max-width: 45%; }
   .neighborhood-hud .home-dashboard .hd-balance { padding: 0 6px; }
@@ -168,7 +170,6 @@
 
 /* Keep the compact HUD aligned independently of the shared dashboard/button resets. */
 .game-shell.city-game.navigation-redesign.neighborhood-hud {
-  --scene-hud-control-height: 48px;
   --scene-hud-bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px);
 }
 .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-status {
@@ -281,9 +282,6 @@
 .game-shell.city-game.navigation-redesign.neighborhood-hud > .gbb:not(.is-open) .gbb-link.gbb-active svg {
   color: #f5f8fc;
 }
-.game-shell.city-game.navigation-redesign.neighborhood-hud > .gbb:not(.is-open) .gbb-link.gbb-active {
-  background: rgba(206,225,244,.22);
-}
 .neighborhood-hud .neighborhood-page .neighborhood-controls-row {
   bottom: var(--scene-hud-bottom);
   max-width: calc(52vw - 2 * var(--scene-hud-gutter));
@@ -297,14 +295,10 @@
   white-space: normal;
 }
 .neighborhood-hud .neighborhood-go-home svg { flex: none; }
-.neighborhood-hud .neighborhood-page .neighborhood-connection-notice {
-  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 9px);
-}
 .neighborhood-hud .neighborhood-connection-notice summary {
   min-height: 24px;
   line-height: 24px;
 }
-.neighborhood-hud .game-camera-shortcut { width: 44px; height: 44px; }
 @media (max-width: 360px) {
   .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-area {
     gap: 4px;
@@ -331,10 +325,6 @@
 .neighborhood-hud .neighborhood-page :is(.neighborhood-go-home, .neighborhood-people-toggle, .neighborhood-map-link, .neighborhood-interaction, .world-interact-badge),
 .neighborhood-hud .neighborhood-page .player-follow-toggle {
   border-radius: var(--scene-hud-button-radius);
-}
-.game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut {
-  width: 44px;
-  height: 44px;
 }
 .neighborhood-hud .neighborhood-page .neighborhood-connection-notice:not([open]) {
   border-radius: var(--scene-hud-button-radius);
@@ -426,9 +416,6 @@
 .neighborhood-hud .neighborhood-active-goal .home-active-goal :is(a, button) {
   color: var(--scene-hud-gold);
 }
-.neighborhood-hud .neighborhood-page .neighborhood-people-toggle {
-  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 62px);
-}
 @media (max-width: 420px) {
   .game-shell.city-game.navigation-redesign.neighborhood-hud .home-dashboard .hd-area {
     flex: 1 1 auto;
@@ -465,9 +452,6 @@
 }
 
 /* Reuse the existing world conditions provider as a compact floating header strip. */
-.game-shell.city-game.navigation-redesign.neighborhood-hud {
-  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 48px);
-}
 .game-shell.city-game.navigation-redesign.neighborhood-hud > .world-environment {
   position: fixed;
   inset: max(6px, env(safe-area-inset-top)) max(var(--scene-hud-gutter), env(safe-area-inset-right)) auto max(var(--scene-hud-gutter), env(safe-area-inset-left));
@@ -514,9 +498,6 @@
 .neighborhood-hud > .world-environment .world-outage {
   display: block;
   color: var(--scene-hud-gold);
-}
-.neighborhood-hud:has(> .world-environment .world-outage) {
-  --scene-hud-top: calc(max(12px, env(safe-area-inset-top)) + 84px);
 }
 .neighborhood-hud .world-place-label {
   display: inline-flex;
@@ -566,9 +547,6 @@
   cursor: pointer;
 }
 .neighborhood-hud .neighborhood-marker-filters input { accent-color: #72c8ff; }
-.game-shell.city-game.navigation-redesign.neighborhood-hud .game-camera-shortcut {
-  top: calc(var(--scene-hud-top) + var(--scene-hud-control-height) + 118px);
-}
 .neighborhood-hud:has(.neighborhood-marker-filters[open]) .game-camera-shortcut {
   visibility: hidden;
 }
