@@ -21,6 +21,10 @@ import {
   DoorOpen,
   Home,
   Landmark,
+  Layers,
+  Target,
+  WifiOff,
+  Wifi,
   MessageCircle,
   Handshake,
   ShoppingBag,
@@ -1553,11 +1557,11 @@ export function PlayableNeighborhood() {
       ) : (
         <div className="neighborhood-world-card">
           <details className="neighborhood-active-goal">
-            <summary>Active goal / task</summary>
+            <summary title="Active goal / task"><Target size={17} aria-hidden="true" /><span>Goals</span></summary>
             <ActiveGoalSummary />
           </details>
           <details className="neighborhood-marker-filters">
-            <summary>Location filters</summary>
+            <summary aria-label="Location filters" title="Location filters"><Layers size={19} aria-hidden="true" /></summary>
             <fieldset>
               <legend className="sr-only">Visible location labels</legend>
               {([{ kind: "home", label: "Residential" }, { kind: "market", label: "Venues" }, { kind: "work", label: "Jobs" }] as const).map(({ kind, label }) => (
@@ -1599,10 +1603,9 @@ export function PlayableNeighborhood() {
           )}
           {connectionState !== "connected" && (
             <details className="neighborhood-connection-notice">
-              <summary role="status">
-                {connectionState === "unavailable"
-                  ? "Connection unavailable"
-                  : "Connecting to the streets…"}
+              <summary title={connectionState === "unavailable" ? "Connection unavailable" : "Connecting to the streets"}>
+                {connectionState === "unavailable" ? <WifiOff size={17} aria-hidden="true" /> : <Wifi size={17} aria-hidden="true" />}
+                <span role="status">{connectionState === "unavailable" ? "Offline" : "Connecting…"}</span>
               </summary>
               <p>
                 {connectionState === "unavailable"
