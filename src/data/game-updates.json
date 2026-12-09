@@ -12,5 +12,19 @@
     "summary": "The map lists the places in town you can explore.",
     "app": "Map",
     "published_on": "2026-11-09"
+  },
+  {
+    "slug": "inride-rides",
+    "title": "InRide rides",
+    "summary": "Order a ride from your phone. Pick a destination, make an offer, and watch the driver come to you.",
+    "app": "InRide",
+    "published_on": "2026-12-09"
+  },
+  {
+    "slug": "gig-work-tabs",
+    "title": "Gig Work tabs",
+    "summary": "Browse open jobs, post your own from its own tab, and keep track of your posted jobs in one place.",
+    "app": "Gig Work",
+    "published_on": "2026-12-09"
   }
 ]
