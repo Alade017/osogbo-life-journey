@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canRestoreNeighborhoodCheckpoint,
+  resolveNeighborhoodSpawn,
   canOccupyNeighborhoodPoint,
   parseMovementIntent,
   PLAYER_SPEED,
@@ -101,5 +102,37 @@ describe("authoritative neighborhood movement", () => {
         area.obstacles,
       ),
     ).toBe(true);
+  });
+});
+
+describe("authoritative neighborhood spawn recovery", () => {
+  const obstacle = { id: "blocked-spawn", kind: "wall" as const, x: 320, y: 314, width: 120, height: 120 };
+  it("preserves a valid checkpoint even if the default spawn is obstructed", () => {
+    const saved = { x: 8, y: 6 };
+    expect(resolveNeighborhoodSpawn(saved, origin, [], [obstacle])).toEqual(saved);
+  });
+  it("uses the default entrance when the saved position is invalid", () => {
+    expect(resolveNeighborhoodSpawn({ x: -1, y: 6 }, origin, [], [])).toEqual(origin);
+  });
+  it("recovers from an obstructed default and saved spawn deterministically", () => {
+    const recovered = resolveNeighborhoodSpawn(origin, origin, [], [obstacle]);
+    expect(recovered).not.toBeNull();
+    if (!recovered) throw new Error("Expected a walkable spawn");
+    expect(canRestoreNeighborhoodCheckpoint(recovered, origin, [], [obstacle])).toBe(true);
+    expect(recovered).not.toEqual(origin);
+    expect(resolveNeighborhoodSpawn(origin, origin, [], [obstacle])).toEqual(recovered);
+    const moved = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]
+      .some((intent) => {
+        const next = stepAuthoritativePosition(recovered, intent, 0.05, origin, [], [obstacle]);
+        return next.x !== recovered.x || next.y !== recovered.y;
+      });
+    expect(moved).toBe(true);
+  });
+  it("rejects a fully obstructed world rather than returning an invalid spawn", () => {
+    const solid = { ...obstacle, width: 10000, height: 10000 };
+    expect(resolveNeighborhoodSpawn(null, origin, [], [solid])).toBeNull();
+  });
+  it("rejects an invalid origin", () => {
+    expect(resolveNeighborhoodSpawn(null, { x: NaN, y: 6 }, [], [])).toBeNull();
   });
 });
