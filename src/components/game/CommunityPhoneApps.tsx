@@ -174,10 +174,14 @@ export function CommunityPhoneApps({ app }: { app: CommunityPhoneApp }) {
         </span>
         <div>
           <strong>Town News</strong>
-          <small>
-            {postCount} town {postCount === 1 ? "post" : "posts"} · {updateCount} game{" "}
-            {updateCount === 1 ? "update" : "updates"}
-          </small>
+          <div className="town-news-stats">
+            <span>
+              {postCount} town {postCount === 1 ? "post" : "posts"}
+            </span>
+            <span>
+              {updateCount} game {updateCount === 1 ? "update" : "updates"}
+            </span>
+          </div>
         </div>
       </header>
 

@@ -3442,14 +3442,19 @@
 /* Town News: feed cards, likes, comments and composer. */
 .town-news {
   display: grid;
-  gap: 0.9rem;
+  gap: 14px;
+  /* Same gutter as the Settings-style apps, so content never touches the phone edge. */
+  padding: 16px 16px 24px;
 }
 .town-news-hero {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.9rem;
-  border-radius: 1rem;
+  overflow: hidden;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+  border-radius: 1.25rem;
   color: var(--primary-foreground);
   background: linear-gradient(
     135deg,
@@ -3458,13 +3463,41 @@
   );
   box-shadow: var(--elevation-card);
 }
+.town-news-hero::after {
+  content: "";
+  position: absolute;
+  right: -2.5rem;
+  top: -3rem;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, #fff 10%, transparent);
+  pointer-events: none;
+}
+.town-news-hero > div {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
 .town-news-hero strong {
   display: block;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
-.town-news-hero small {
-  font-size: 0.75rem;
-  opacity: 0.85;
+.town-news-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.town-news-stats span {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 16%, transparent);
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 .town-news-hero-icon {
   display: grid;
@@ -3483,12 +3516,12 @@
   gap: 0.6rem;
 }
 .town-news-heading {
-  margin: 0;
-  font-size: 0.75rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--foreground) 62%, transparent);
 }
 .town-news-state {
   margin: 0;
@@ -3515,14 +3548,17 @@
 }
 .town-news-update {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 0.9rem;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 1rem;
   background: var(--card);
+  box-shadow: var(--elevation-card);
 }
 .town-news-update strong {
-  font-size: 0.9rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.25;
 }
 .town-news-update time {
   font-size: 0.7rem;
@@ -3550,10 +3586,10 @@
 }
 .town-news-card {
   display: grid;
-  gap: 0.45rem;
-  padding: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 1.1rem;
   background: var(--card);
   color: var(--card-foreground);
   box-shadow: var(--elevation-card);
