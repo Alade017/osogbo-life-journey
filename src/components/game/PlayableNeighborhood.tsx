@@ -20,7 +20,6 @@ import {
   DoorOpen,
   Home,
   Landmark,
-  Map as MapIcon,
   MessageCircle,
   Handshake,
   ShoppingBag,
@@ -1688,14 +1687,6 @@ export function PlayableNeighborhood() {
                     </div>
                   </div>
                 )}
-                <Link to="/map" className="neighborhood-map-shortcut">
-                  <MapIcon size={16} aria-hidden="true" /> Explore 3D map
-                </Link>
-                <div className="neighborhood-zoom-controls" aria-label="Neighborhood map controls">
-                  <Link to="/map" aria-label="City map">
-                    <MapIcon size={16} aria-hidden="true" />
-                  </Link>
-                </div>
               </div>
               {(activeNpcs.length > 0 || zoneNpcs.length > 0) && (
                 <button
@@ -2087,6 +2078,7 @@ export function PlayableNeighborhood() {
                     aria-busy={enteringHome || homeBound}
                     onClick={() => activateHome()}
                   >
+                    <Home size={18} aria-hidden="true" />
                     {enteringHome || homeBound ? "Going home…" : "Go home"}
                   </button>
                 )}
