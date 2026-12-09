@@ -1,4 +1,4 @@
-import { compoundFeatures, type CompoundFeatureId } from "./residential-compound";
+import { COMPOUND_FEATURES, compoundFeatures, type CompoundFeatureId } from "./residential-compound";
 import { residentialCompoundNavigation, RESIDENTIAL_COMPOUND_SPAWN } from "./residential-compound-navigation";
 import { compoundPoint, type CompoundPlacement } from "./residential-compound-placement";
 import type { WorldPoint } from "./neighborhood-model";
@@ -6,8 +6,8 @@ import type { WorldPoint } from "./neighborhood-model";
 const actions: Record<CompoundFeatureId, string> = {
   "home-entry": "Enter home",
   gate: "Go to street",
-  courtyard: "Inspect seating",
-  garage: "Inspect garage",
+  courtyard: "Sit on bench",
+  garage: "View garage",
   water: "Collect water",
   drying: "Reach toward drying line",
   wash: "Wash at basin",
@@ -48,6 +48,7 @@ export function nearestCompoundAction(
 
 /** Local presentation only: no inventory or need effects are applied. */
 export const compoundActivityPoses = {
+  courtyard: "sit",
   water: "collect",
   wash: "wash",
   drying: "stretch",
@@ -73,4 +74,10 @@ export function activeCompoundActivity(
   if (!activity || blocked || !position || activity.locationId !== locationId) return null;
   if (Math.hypot(position.x - activity.anchor.x, position.y - activity.anchor.y) > tolerance) return null;
   return activity;
+}
+
+/** Visual anchor only. Network position stays at the walkable bench approach. */
+export function compoundSeat(placement: CompoundPlacement) {
+  const bench = COMPOUND_FEATURES.find((feature) => feature.id === "courtyard")!;
+  return { point: compoundPoint(placement, bench.x, bench.z), facing: placement.halfTurn ? "north" : "south" };
 }
