@@ -14,6 +14,7 @@ import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
+import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
 import { CityEventPopup } from "@/components/game/CityEventPopup";
 import { PowerOutagePopup } from "@/components/game/PowerOutagePopup";
 import { Smartphone } from "lucide-react";
@@ -351,6 +352,7 @@ function GameLayout() {
 
               <GameCameraShortcut />
               {character && <HomeDistrictPopup />}
+              <DailyFinanceRecap />
               <CityEventPopup />
               <PowerOutagePopup />
 
