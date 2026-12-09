@@ -3,6 +3,7 @@ import { CharacterBody, bodyVariantFor } from "./CharacterBody";
 import { populationAppearance } from "@/game/npc-population-appearance";
 import type { PopulationIdentity } from "@/game/npc-population";
 import { populationNpcMotion } from "@/game/npc-population-motion";
+import { POPULATION_RENDER_BUDGET } from "@/game/npc-population-render-budget";
 
 const BODY_HEIGHT = 1.7;
 const STATURE_SCALE = [0.92, 1, 1.06] as const;
@@ -12,10 +13,12 @@ export function PopulationNpcBody({
   npc,
   moving,
   activity,
+  poseHz = POPULATION_RENDER_BUDGET.standard.poseHz,
 }: {
   npc: PopulationIdentity;
   moving: boolean;
   activity: string;
+  poseHz?: number;
 }) {
   const look = useMemo(() => populationAppearance(npc), [npc]);
   const motion = populationNpcMotion(moving, activity);
@@ -27,7 +30,7 @@ export function PopulationNpcBody({
       height={BODY_HEIGHT * (STATURE_SCALE[look.appearance.stature] ?? 1)}
       motion={motion}
       held={motion === "Eat" || motion === "Drink" ? <NpcMealProp drinking={motion === "Drink"} /> : null}
-      poseUpdateInterval={1 / 15}
+      poseUpdateInterval={1 / (Number.isFinite(poseHz) && poseHz > 0 ? poseHz : POPULATION_RENDER_BUDGET.standard.poseHz)}
     />
   );
 }
