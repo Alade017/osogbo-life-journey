@@ -1121,6 +1121,7 @@ export function PlayableNeighborhood() {
           position,
           autoWalkRouteRef.current.route,
           autoWalkRouteRef.current.index,
+          district?.origin && target ? { origin: district.origin, target, radius: autoWalkRouteRef.current.arrivalRadius } : undefined,
         );
         const route = autoWalkRouteRef.current;
         route.index = stepped.index;
@@ -2170,6 +2171,7 @@ export function PlayableNeighborhood() {
                 {connectionState === "connected" && !anyModalOpen && (
                   <PlayerMovementControls
                     keyboardEnabled={false}
+                    initialFollowing={true}
                     onDirectionChange={(next) => {
                       if (next.size > 0) {
                         autoWalkRouteRef.current = null;
