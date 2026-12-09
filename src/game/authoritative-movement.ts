@@ -5,6 +5,7 @@ import {
 } from "./neighborhood-geometry.ts";
 import {
   NEIGHBORHOOD_OBJECTS,
+  WORLD_SCALE,
   toScene,
   validCheckpoint,
   type NeighborhoodObstacle,
@@ -112,6 +113,45 @@ export function canRestoreNeighborhoodCheckpoint(
   obstacles: readonly NeighborhoodObstacle[] = [],
 ) {
   return validCheckpoint(point) && canOccupyNeighborhoodPoint(point, origin, objects, obstacles);
+}
+
+/** Preserve valid checkpoints; otherwise choose the closest sampled walkable position
+ * around the district entrance. Recovery is server-owned and never disables collisions.
+ * Reject a completely obstructed layout rather than spawning an immovable character.
+ */
+export function resolveNeighborhoodSpawn(
+  saved: WorldPoint | null,
+  origin: WorldPoint,
+  objects: readonly NeighborhoodObject[] = NEIGHBORHOOD_OBJECTS,
+  obstacles: readonly NeighborhoodObstacle[] = [],
+): WorldPoint | null {
+  if (![origin.x, origin.y].every(Number.isFinite)) return null;
+  const free = createNeighborhoodOccupancyChecker(origin, objects, obstacles);
+  const usable = (point: WorldPoint) => validCheckpoint(point) && free(point);
+  if (saved && usable(saved)) return saved;
+  if (usable(origin)) return origin;
+
+  // Match the existing player footprint width (16 scene units) for bounded sampling.
+  const step = 16 / WORLD_SCALE;
+  const { minX, maxX, minY, maxY } = PLAYER_WORLD_BOUNDS;
+  let nearest: WorldPoint | null = null;
+  let bestDistance = Infinity;
+  for (let row = 0; row <= Math.ceil((maxY - minY) / step); row += 1) {
+    const y = Math.min(maxY, minY + row * step);
+    const dy = y - origin.y;
+    if (dy * dy > bestDistance) continue;
+    for (let column = 0; column <= Math.ceil((maxX - minX) / step); column += 1) {
+      const x = Math.min(maxX, minX + column * step);
+      const dx = x - origin.x;
+      const distance = dx * dx + dy * dy;
+      if (distance >= bestDistance) continue;
+      const point = { x, y };
+      if (!usable(point)) continue;
+      nearest = point;
+      bestDistance = distance;
+    }
+  }
+  return nearest;
 }
 
 export function parseMovementIntent(value: unknown): MovementIntent | null {
