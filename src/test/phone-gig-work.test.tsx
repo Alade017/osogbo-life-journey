@@ -45,9 +45,11 @@ describe("Gig Work", () => {
     board.jobs = [];
   });
 
-  it("shows an empty browse list with a post form", () => {
+  it("shows an empty browse list, and the post form on its own tab", () => {
     render(<GigWorkApp />);
     expect(screen.getByText(/No open jobs right now/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Post job" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Post a job" }));
     expect(screen.getByRole("button", { name: "Post job" })).toBeTruthy();
   });
 
@@ -166,6 +168,7 @@ describe("pay range", () => {
 
   it("posts a minimum and maximum pay", () => {
     render(<GigWorkApp />);
+    fireEvent.click(screen.getByRole("button", { name: "Post a job" }));
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Sweep yard" } });
     fireEvent.change(screen.getByLabelText("Description"), {
       target: { value: "Sweep the front yard" },

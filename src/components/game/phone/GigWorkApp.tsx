@@ -12,7 +12,7 @@ import {
 } from "@/lib/gig-work-client";
 import "./vitalstat-nesta-app.css";
 
-type Tab = "browse" | "posts" | "jobs";
+type Tab = "browse" | "post" | "posts" | "jobs";
 
 function dueLabel(value: string) {
   const date = new Date(value);
@@ -99,6 +99,7 @@ export function GigWorkApp() {
         {(
           [
             ["browse", "Browse"],
+            ["post", "Post a job"],
             ["posts", "My posts"],
             ["jobs", "My jobs"],
           ] as const
@@ -118,12 +119,15 @@ export function GigWorkApp() {
       {board.isPending && characterId ? <p className="nesta-note">Loading gigs…</p> : null}
       {board.isError ? <p className="nesta-note">{board.error.message}</p> : null}
 
+      {tab === "post" ? (
+        <PostForm busy={act.isPending} onPost={(input) => act.mutate(input)} />
+      ) : null}
+
       {tab === "browse" ? (
         <>
-          <PostForm busy={act.isPending} onPost={(input) => act.mutate(input)} />
           {data?.open.length === 0 ? (
             <div className="nesta-card">
-              <p>No open jobs right now. Post one to get started.</p>
+              <p>No open jobs right now. Check back soon, or post your own from Post a job.</p>
             </div>
           ) : null}
           {data?.open.map((gig) => (
