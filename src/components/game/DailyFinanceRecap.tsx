@@ -34,6 +34,28 @@ function markShownToday(today: string) {
   }
 }
 
+/** Counts a number up to its value once, skipped entirely for reduced motion. */
+function useCountUp(target: number, enabled: boolean, durationMs = 900): number {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      return;
+    }
+    let frame = 0;
+    const started = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / durationMs);
+      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, enabled, durationMs]);
+  return value;
+}
+
 const ROWS: { group: FinanceGroup; label: string; positive: boolean }[] = [
   { group: "active", label: "Active income", positive: true },
   { group: "passive", label: "Passive income", positive: true },
@@ -61,6 +83,15 @@ export function DailyFinanceRecap() {
     retry: false,
   });
   const summary = day.data ? summarizeDay(day.data) : null;
+  const net = useCountUp(Math.abs(summary?.net ?? 0), summary !== null);
+  // Bars grow from zero once the rows are on screen, so the first frame is empty.
+  const [grown, setGrown] = useState(false);
+  useEffect(() => {
+    if (!summary) return;
+    const frame = requestAnimationFrame(() => setGrown(true));
+    return () => cancelAnimationFrame(frame);
+  }, [summary]);
+  const largest = summary ? Math.max(1, ...Object.values(summary.totals)) : 1;
   const dateLabel = new Date(window.from.getTime() + 12 * 60 * 60_000).toLocaleDateString("en-NG", {
     timeZone: "Africa/Lagos",
     weekday: "short",
@@ -101,20 +132,46 @@ export function DailyFinanceRecap() {
                 aria-live="polite"
               >
                 {summary.net >= 0 ? "+" : "−"}
-                {formatNaira(Math.abs(summary.net))}
+                {formatNaira(net)}
               </p>
               <dl className="mt-4 divide-y text-sm">
-                {ROWS.map((row) => (
-                  <div key={row.group} className="flex justify-between py-2.5">
-                    <dt>{row.label}</dt>
-                    <dd
-                      className={`font-medium ${row.positive ? "text-emerald-600" : "text-red-600"}`}
+                {ROWS.map((row, index) => {
+                  const amount = summary.totals[row.group];
+                  const width = Math.round((amount / largest) * 100);
+                  return (
+                    <div
+                      key={row.group}
+                      className={`py-2.5 transition-all duration-500 ease-out motion-reduce:transition-none ${
+                        grown ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+                      }`}
+                      style={{ transitionDelay: `${120 + index * 90}ms` }}
                     >
-                      {row.positive ? "+" : "−"}
-                      {formatNaira(summary.totals[row.group])}
-                    </dd>
-                  </div>
-                ))}
+                      <div className="flex justify-between">
+                        <dt>{row.label}</dt>
+                        <dd
+                          className={`font-medium ${row.positive ? "text-emerald-600" : "text-red-600"}`}
+                        >
+                          {row.positive ? "+" : "−"}
+                          {formatNaira(amount)}
+                        </dd>
+                      </div>
+                      <div
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className={`block h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${
+                            row.positive ? "bg-emerald-500" : "bg-red-500"
+                          }`}
+                          style={{
+                            width: grown ? `${width}%` : "0%",
+                            transitionDelay: `${220 + index * 90}ms`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </dl>
             </>
           )}
