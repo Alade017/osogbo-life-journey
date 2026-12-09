@@ -8,9 +8,9 @@ const actions: Record<CompoundFeatureId, string> = {
   gate: "Go to street",
   courtyard: "Inspect seating",
   garage: "Inspect garage",
-  water: "Inspect water point",
-  drying: "Inspect drying area",
-  wash: "Inspect wash area",
+  water: "Collect water",
+  drying: "Reach toward drying line",
+  wash: "Wash at basin",
 };
 
 export function compoundActionTargets(placement: CompoundPlacement, sharedFacilities: boolean) {
@@ -44,4 +44,33 @@ export function nearestCompoundAction(
     }
   }
   return closest;
+}
+
+/** Local presentation only: no inventory or need effects are applied. */
+export const compoundActivityPoses = {
+  water: "collect",
+  wash: "wash",
+  drying: "stretch",
+} as const;
+export type CompoundActivityId = keyof typeof compoundActivityPoses;
+export function isCompoundActivity(id: CompoundFeatureId): id is CompoundActivityId {
+  return Object.prototype.hasOwnProperty.call(compoundActivityPoses, id);
+}
+
+export type CompoundActivity = {
+  id: CompoundActivityId;
+  locationId: string;
+  anchor: WorldPoint;
+};
+
+export function activeCompoundActivity(
+  activity: CompoundActivity | null,
+  locationId: string | undefined,
+  position: WorldPoint | null,
+  blocked: boolean,
+  tolerance: number,
+): CompoundActivity | null {
+  if (!activity || blocked || !position || activity.locationId !== locationId) return null;
+  if (Math.hypot(position.x - activity.anchor.x, position.y - activity.anchor.y) > tolerance) return null;
+  return activity;
 }
