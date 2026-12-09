@@ -563,6 +563,7 @@ export function R3FNeighborhoodSurface({
   onScene,
   zoom,
   onZoomChange,
+  onFollowStateChange,
   onGroundTap,
   groundTarget,
   plannedRoute = [],
@@ -602,6 +603,7 @@ export function R3FNeighborhoodSurface({
   district: NonNullable<ReturnType<typeof playableDistrictForLocation>>;
   zoom: number;
   onZoomChange: (zoom: number) => void;
+  onFollowStateChange?: (following: boolean, automatic: boolean) => void;
   onScene: (scene: NeighborhoodSceneHandle | null) => void;
   nearbyZoneId?: string | null;
   targetedZoneId?: string | null;
@@ -626,6 +628,9 @@ export function R3FNeighborhoodSurface({
   const previousPlayer = useRef<{ id: string; x: number; y: number } | null>(null);
   const movementTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const follow = playerMoving || manualFollow;
+  useEffect(() => {
+    onFollowStateChange?.(follow, playerMoving);
+  }, [follow, playerMoving, onFollowStateChange]);
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const area = district.area;
