@@ -595,7 +595,6 @@ export function streetParts(layout: DistrictLayout): Part[] {
   const size = layout.sizeM;
   layout.roads.forEach((road, roadIndex) => {
     const frame = roadFrame(road);
-    const along = road.axis === "horizontal";
     const half = road.widthM / 2;
     for (const sign of [-1, 1]) {
       const edge = sign * half;
@@ -681,7 +680,7 @@ export interface ShopSign {
 export function shopSigns(layout: DistrictLayout): ShopSign[] {
   const signs: ShopSign[] = [];
   const corners = layout.lots.filter((lot) => lot.archetype === "corner-block");
-  const shops = [...corners, ...layout.places.filter((place) => place.kind !== "kiosk")];
+  const shops = [...corners, ...layout.places.filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-commuter-transit-bays")];
   shops.forEach((rect, i) => {
     signs.push({
       name: SHOP_NAMES[i % SHOP_NAMES.length] ?? SHOP_NAMES[0],
@@ -712,7 +711,7 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
   compounds.forEach((lot, i) => buildings.push(...compoundParts(lot, i)));
   corners.forEach((lot, i) => buildings.push(...shopParts(lot, i)));
   layout.places
-    .filter((place) => place.kind !== "kiosk")
+    .filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-commuter-transit-bays")
     .forEach((place, i) => buildings.push(...shopParts(place, i + corners.length)));
 
   const vehicles: Part[] = [];
