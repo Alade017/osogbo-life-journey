@@ -292,8 +292,22 @@ export function BukaPopulationActor({
     const step = Math.min(remaining, Math.min(delta, 0.05) * speed);
     const dx = next[0] - actor.position.x;
     const dz = next[1] - actor.position.z;
-    actor.position.x += (dx / remaining) * step;
-    actor.position.z += (dz / remaining) * step;
+    const candidate: WalkPoint = [
+      actor.position.x + (dx / remaining) * step,
+      actor.position.z + (dz / remaining) * step,
+    ];
+    const player = playerPosition?.current;
+    if (
+      player &&
+      Math.hypot(candidate[0] - player[0], candidate[1] - player[2]) < 0.8 &&
+      Math.hypot(actor.position.x - player[0], actor.position.z - player[2]) >=
+        Math.hypot(candidate[0] - player[0], candidate[1] - player[2])
+    ) {
+      state.invalidate();
+      return;
+    }
+    actor.position.x = candidate[0];
+    actor.position.z = candidate[1];
     actor.rotation.y = Math.atan2(dx, dz);
     position.current = [actor.position.x, actor.position.z];
     state.invalidate();
