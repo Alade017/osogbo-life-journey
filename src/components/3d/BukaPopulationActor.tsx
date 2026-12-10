@@ -1,26 +1,60 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
-import { bukaDoors, bukaStops, routeInBuka } from "@/game/buka-compound";
+import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
+  bukaDoors,
+  bukaStops,
+  canWalkInBuka,
+  routeInBuka,
+} from "@/game/buka-compound";
+import {
+  BUKA_POPULATION_DESTINATION,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
   startBukaPopulationVisit,
 } from "@/game/npc-population-buka";
+import {
+  planPopulationVenueExecution,
+  sameVenueExecution,
+} from "@/game/npc-population-scene";
+import {
+  clearDiningMealProgress,
+  observeDiningMeal,
+} from "@/game/npc-population-dining-observer";
+import { recordPopulationVenueArrival } from "@/game/npc-population-placement";
 
 const speed = 1.35;
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const diningFixtures: readonly VenueFixture[] = bukaStops.hall
+  .filter((stop) => stop.kind === "table")
+  .map((stop) => ({
+    id: `buka-hall-${stop.id}`,
+    label: stop.label,
+    detail: "Authored Buka dining station.",
+    kind: "table" as const,
+    position: [stop.approach[0], stop.approach[1]],
+  }));
 
-/** One local-zone resident pilot. It follows the authored forecourt door and hall
- * dining approach; it does not create a road journey or touch player economy.
- */
-export function BukaPopulationActor() {
+/** One bounded local-zone resident pilot. Door and dining positions come from Buka's scene data. */
+export function BukaPopulationActor({
+  playerPosition,
+}: {
+  playerPosition?: { current: readonly [number, number, number] } | undefined;
+}) {
   const population = useNpcPopulation();
   const runtime = population?.runtime;
   const dispatch = population?.dispatch;
+  const clock = useOptionalGameTime();
+  const mountId = useId();
+  const minute = runtime
+    ? (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute
+    : undefined;
+  const ready = clock?.ready === true && !clock.simulation.paused;
 
   useEffect(() => {
     if (!runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
@@ -36,19 +70,61 @@ export function BukaPopulationActor() {
 
   const agent = runtime?.agents.find((item) => item.bukaVisit);
   const visit = agent?.bukaVisit;
-  const target: WalkPoint | null = visit
-    ? visit.area === "forecourt"
-      ? bukaDoors.entrance.fromPoint
-      : visit.area === "hall"
-        ? (bukaStops.hall.find((stop) => stop.id === "shared")?.approach ?? null)
-        : null
-    : null;
+  const execution = useMemo(() => {
+    if (!agent || !visit) return null;
+    if (agent.venueExecution) return agent.venueExecution;
+    const position: WalkPoint =
+      visit.area === "forecourt" ? bukaDoors.entrance.toPoint : visit.position;
+    return planPopulationVenueExecution({
+      agent,
+      scene: BUKA_POPULATION_DESTINATION,
+      sceneKind: "food",
+      fixtures: diningFixtures,
+      position,
+      reservedFixtureIds: new Set(),
+      occupiedTargets: [],
+      approach: (from, fixture) =>
+        routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
+    });
+  }, [agent, visit?.area, visit?.position[0], visit?.position[1]]);
+
+  useEffect(() => {
+    if (!execution || !agent || agent.venueExecution || !dispatch) return;
+    dispatch((current) => {
+      const latest = current.agents.find((item) => item.identity.id === agent.identity.id);
+      if (
+        !latest?.bukaVisit ||
+        latest.venueExecution ||
+        latest.effectiveDecision?.activity !== "eat" ||
+        latest.effectiveDecision.startedAt !== execution.decisionMinute
+      )
+        return current;
+      return {
+        ...current,
+        agents: current.agents.map((item) =>
+          item === latest ? { ...item, venueExecution: execution } : item,
+        ),
+      };
+    });
+  }, [agent, dispatch, execution]);
+
+  const target: WalkPoint | null =
+    visit && execution
+      ? visit.area === "forecourt"
+        ? bukaDoors.entrance.fromPoint
+        : visit.area === "hall"
+          ? execution.assignment.target
+          : null
+      : null;
   const route = useMemo(
     () => visit && target ? routeInBuka(visit.area, visit.position, target) : null,
     [visit?.area, visit?.position[0], visit?.position[1], target?.[0], target?.[1]],
   );
   const routeKey = visit
     ? `${agent?.identity.id}:${visit.area}:${visit.position[0]}:${visit.position[1]}`
+    : "";
+  const destinationKey = visit && target
+    ? `${agent?.identity.id}:${visit.area}:${target[0]}:${target[1]}`
     : "";
   const group = useRef<Group>(null);
   const index = useRef(1);
@@ -81,13 +157,49 @@ export function BukaPopulationActor() {
     );
   }, []);
 
-  const destinationKey = visit && target
-    ? `${agent?.identity.id}:${visit.area}:${target[0]}:${target[1]}`
-    : "";
+  useEffect(() => {
+    if (!agent || !execution || execution.startedAt === null || minute === undefined ||
+      !ready || visit?.area !== "hall") return;
+    const point = visit.position;
+    const player = playerPosition?.current;
+    const clear = canWalkInBuka("hall", point) &&
+      (!player || Math.hypot(point[0] - player[0], point[1] - player[2]) >= 0.8);
+    dispatch?.((current) =>
+      observeDiningMeal(
+        current,
+        execution,
+        { session: mountId, minute, position: point, stationAvailable: clear },
+        null,
+        population?.foodCatalogue,
+      ),
+    );
+  }, [
+    agent,
+    dispatch,
+    execution,
+    minute,
+    mountId,
+    playerPosition,
+    population?.foodCatalogue,
+    ready,
+    visit?.area,
+    visit?.position[0],
+    visit?.position[1],
+  ]);
+
+  useEffect(() => () => {
+    if (agent?.identity.id && dispatch) {
+      dispatch((current) => clearDiningMealProgress(current, agent.identity.id, mountId));
+    }
+  }, [agent?.identity.id, dispatch, mountId]);
 
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || !visit || !route?.length || !target || !agent || arrivedKey.current === destinationKey) return;
+    if (
+      !actor || !visit || !execution || !route?.length || !target || !agent ||
+      arrivedKey.current === destinationKey
+    )
+      return;
     if (distance(position.current, target) <= 0.15) {
       arrivedKey.current = destinationKey;
       if (visit.area === "forecourt") {
@@ -109,17 +221,28 @@ export function BukaPopulationActor() {
           );
         });
       } else {
-        dispatch?.((current) =>
-          confirmBukaPopulationPosition(current, agent.identity.id, visit.area, target),
-        );
+        dispatch?.((current) => {
+          const checkpoint = confirmBukaPopulationPosition(
+            current,
+            agent.identity.id,
+            "hall",
+            target,
+          );
+          return recordPopulationVenueArrival(
+            checkpoint,
+            execution,
+            target,
+            canWalkInBuka("hall", target),
+          );
+        });
       }
       state.invalidate();
       return;
     }
     const next = route[index.current];
     if (!next) return;
-    const current: WalkPoint = [actor.position.x, actor.position.z];
-    const remaining = distance(current, next);
+    const currentPosition: WalkPoint = [actor.position.x, actor.position.z];
+    const remaining = distance(currentPosition, next);
     if (remaining <= 0.06) {
       index.current++;
       position.current = next;
@@ -140,9 +263,16 @@ export function BukaPopulationActor() {
   });
 
   if (!agent || !visit) return null;
+  const eating =
+    agent.diningMealProgress?.session === mountId &&
+    agent.diningMealProgress.decisionMinute === agent.effectiveDecision?.startedAt;
   return (
     <group ref={group} position={[visit.position[0], 0.06, visit.position[1]]}>
-      <PopulationNpcBody npc={agent.identity} moving={!!route && distance(visit.position, target ?? visit.position) > 0.15} activity="idle" />
+      <PopulationNpcBody
+        npc={agent.identity}
+        moving={!!route && !!target && distance(visit.position, target) > 0.15}
+        activity={eating ? "eat" : "idle"}
+      />
     </group>
   );
 }
