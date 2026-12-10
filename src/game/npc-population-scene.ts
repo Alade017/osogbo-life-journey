@@ -54,13 +54,19 @@ export function planPopulationVenueExecution(args: {
   approach: (from: WalkPoint, fixture: VenueFixture) => readonly WalkPoint[] | null;
 }): PopulationVenueExecution | null {
   const { agent, scene } = args;
+  const localBukaOwner =
+    !!agent.bukaVisit &&
+    scene.kind === "district" &&
+    scene.districtId === "olaiya" &&
+    !scene.locationSlug &&
+    !scene.landmarkId;
   if (
     agent.reaction === "safety" || agent.reaction === "closure" ||
-    !agent.location ||
-    agent.location.journey ||
+    (!agent.location && !localBukaOwner) ||
+    agent.location?.journey ||
     !agent.destination ||
     !agent.effectiveDecision ||
-    !samePopulationScene(agent.location.endpoint.destination, scene) ||
+    (agent.location && !samePopulationScene(agent.location.endpoint.destination, scene)) ||
     !samePopulationScene(agent.destination, scene)
   )
     return null;
@@ -84,16 +90,22 @@ export function confirmPopulationVenueArrival(
   time: GameTime,
   stationAvailable: boolean,
 ): PopulationVenueExecution | null {
+  const localBukaOwner =
+    !!agent.bukaVisit &&
+    execution.scene.kind === "district" &&
+    execution.scene.districtId === "olaiya" &&
+    !execution.scene.locationSlug &&
+    !execution.scene.landmarkId;
   if (
     !stationAvailable ||
     agent.reaction === "safety" || agent.reaction === "closure" ||
     agent.identity.id !== execution.assignment.npcId ||
-    !agent.location ||
-    agent.location.journey ||
+    (!agent.location && !localBukaOwner) ||
+    agent.location?.journey ||
     !agent.destination ||
     agent.effectiveDecision?.activity !== execution.activity ||
     (execution.decisionMinute !== undefined && agent.effectiveDecision.startedAt !== execution.decisionMinute) ||
-    !samePopulationScene(agent.location.endpoint.destination, execution.scene) ||
+    (agent.location && !samePopulationScene(agent.location.endpoint.destination, execution.scene)) ||
     !samePopulationScene(agent.destination, execution.scene)
   )
     return null;
