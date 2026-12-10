@@ -4,6 +4,7 @@ import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
 import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
 import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
+import { sameExecutionIntent } from "@/game/npc-population-interruption";
 import {
   BUKA_POPULATION_DESTINATION,
   BUKA_POPULATION_ZONE,
@@ -78,6 +79,21 @@ describe("Buka local-zone ownership", () => {
       ),
     };
     expect(startBukaPopulationVisit(noDecision, npcId)).toBe(noDecision);
+  });
+
+  it("retains Buka execution across runtime ticks without inventing a road location", () => {
+    const { state, npcId } = eligibleRuntime();
+    const started = startBukaPopulationVisit(state, npcId);
+    const agent = started.agents.find((item) => item.identity.id === npcId)!;
+    expect(
+      sameExecutionIntent(
+        agent,
+        agent.effectiveDecision,
+        BUKA_POPULATION_DESTINATION,
+        null,
+        "routine",
+      ),
+    ).toBe(true);
   });
 
   it("records only walkable positions in the actor's currently owned area", () => {
