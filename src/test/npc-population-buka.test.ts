@@ -261,6 +261,12 @@ describe("Buka local-zone ownership", () => {
     expect(
       runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, zoneId: undefined }).state,
     ).toBe(withMeal);
+    expect(
+      runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, fixtureId: undefined }).state,
+    ).toBe(withMeal);
+    expect(
+      runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, position: [0, 0] }).state,
+    ).toBe(withMeal);
   });
 
   it("releases zone ownership only at the authored forecourt spawn", () => {
