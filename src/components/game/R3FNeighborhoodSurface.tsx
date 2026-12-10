@@ -303,8 +303,8 @@ function NeighborhoodNpcActor({
 
   useEffect(
     () => () => {
-      const actor = group.current;
-      if (actor && onUnmount) onUnmount({ x: actor.position.x, y: actor.position.z });
+      const actual = actorPositions.current.get(npc.id);
+      if (actual && onUnmount) onUnmount(actual);
       actorPositions.current.delete(npc.id);
       actorRoutes.current.delete(npc.id);
     },
@@ -469,7 +469,6 @@ function AmbientResidentActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
-  sceneSlug,
   onUnmount,
 }: {
   visible: boolean;
@@ -482,10 +481,13 @@ function AmbientResidentActor({
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
   sceneBounds: { left: number; top: number; width: number; height: number };
-  sceneSlug: string;
   onUnmount: (position: NpcPoint) => void;
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
+  const handleUnmount = useCallback(
+    (position: NpcPoint) => onUnmount(position),
+    [onUnmount],
+  );
   const step = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -548,7 +550,7 @@ function AmbientResidentActor({
       sceneBounds={sceneBounds}
       onSelect={() => {}}
       onArrive={onArrive}
-      onUnmount={onUnmount}
+      onUnmount={handleUnmount}
     />
   );
 }
@@ -845,12 +847,12 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
-  const confirmedAmbientPosition = (residentId: string, position: NpcPoint) => {
+  const confirmedAmbientPosition = useCallback((residentId: string, position: NpcPoint) => {
     const scenePosition = { x: centerX + position.x / unit, y: centerZ + position.y / unit };
     population?.dispatch((current) =>
       confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
     );
-  };
+  }, [area.slug, bounds, centerX, centerZ, population?.dispatch, unit]);
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
@@ -1313,7 +1315,6 @@ export function R3FNeighborhoodSurface({
                     resident.id,
                     area.slug,
                   )}
-                  sceneSlug={area.slug}
                   onUnmount={(position) => confirmedAmbientPosition(resident.id, position)}
                   plan={ambientPlan}
                   point={point}
