@@ -58,7 +58,10 @@ const roads: readonly DistrictRoad[] = [
   { id: "olaiya-south-local-street", axis: "horizontal", offsetM: 160, widthM: 8, kind: "street" },
   { id: "olaiya-plaza-access-street", axis: "horizontal", offsetM: -62, widthM: 8, kind: "street" },
   { id: "olaiya-salon-access-street", axis: "horizontal", offsetM: 58, widthM: 8, kind: "street" },
-  { id: "olaiya-transit-access-street", axis: "horizontal", offsetM: 104, widthM: 8, kind: "street" },
+  { id: "olaiya-transit-access-street", axis: "horizontal", offsetM: 136, widthM: 8, kind: "street" },
+  { id: "olaiya-fuel-access-street", axis: "horizontal", offsetM: -134, widthM: 8, kind: "street" },
+  { id: "olaiya-market-access-street", axis: "horizontal", offsetM: 60, widthM: 8, kind: "street" },
+  { id: "olaiya-bank-access-street", axis: "horizontal", offsetM: 118, widthM: 8, kind: "street" },
 ];
 
 const places: readonly DistrictPlace[] = [
@@ -72,7 +75,7 @@ const places: readonly DistrictPlace[] = [
     z: 100,
     w: 34,
     d: 26,
-    access: { x: -145, z: 82 },
+    access: { x: -145, z: 118 },
   },
   {
     id: "olaiya-fuel-pumps",
@@ -112,7 +115,7 @@ const places: readonly DistrictPlace[] = [
     z: -150,
     w: 12,
     d: 10,
-    access: { x: 45, z: -138 },
+    access: { x: 45, z: -134 },
   },
   {
     id: "olaiya-bank-lobby",
@@ -122,7 +125,7 @@ const places: readonly DistrictPlace[] = [
     z: -150,
     w: 30,
     d: 22,
-    access: { x: 110, z: -138 },
+    access: { x: 110, z: -134 },
   },
   {
     id: "olaiya-adire-vats",
@@ -132,7 +135,7 @@ const places: readonly DistrictPlace[] = [
     z: -150,
     w: 26,
     d: 22,
-    access: { x: 165, z: -138 },
+    access: { x: 165, z: -134 },
   },
   {
     id: "olaiya-adire-racks",
@@ -142,7 +145,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 28,
     d: 18,
-    access: { x: -150, z: 58 },
+    access: { x: -150, z: 60 },
   },
   {
     id: "olaiya-market-stalls",
@@ -152,7 +155,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 28,
     d: 20,
-    access: { x: -85, z: 58 },
+    access: { x: -85, z: 60 },
   },
   {
     id: "olaiya-buka",
@@ -162,7 +165,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 28,
     d: 20,
-    access: { x: -20, z: 58 },
+    access: { x: -20, z: 60 },
   },
   {
     id: "olaiya-barber",
@@ -172,7 +175,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 28,
     d: 20,
-    access: { x: 45, z: 58 },
+    access: { x: 45, z: 60 },
   },
   {
     id: "olaiya-pos",
@@ -182,7 +185,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 14,
     d: 12,
-    access: { x: 110, z: 58 },
+    access: { x: 110, z: 60 },
   },
   {
     id: "olaiya-accessory",
@@ -192,7 +195,7 @@ const places: readonly DistrictPlace[] = [
     z: 45,
     w: 28,
     d: 20,
-    access: { x: 165, z: 58 },
+    access: { x: 165, z: 60 },
   },
   {
     id: "olaiya-transit",
@@ -202,7 +205,7 @@ const places: readonly DistrictPlace[] = [
     z: 145,
     w: 48,
     d: 30,
-    access: { x: -150, z: 124 },
+    access: { x: -150, z: 136 },
   },
 ;
 
