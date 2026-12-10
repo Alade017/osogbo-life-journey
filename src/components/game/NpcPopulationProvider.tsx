@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
@@ -54,14 +54,13 @@ export function NpcPopulationProvider({
     const stored = householdRepository?.load();
     return stored ?? createDefaultNpcHouseholdState(NPC_POPULATION);
   }, [householdRepository]);
-  useMemo(() => {
+  useEffect(() => {
     if (!householdRepository || householdRepository.load()) return;
     try {
       householdRepository.save(householdState);
     } catch {
       // The in-memory default remains usable when browser persistence is unavailable.
     }
-    return undefined;
   }, [householdRepository, householdState]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
