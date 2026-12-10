@@ -118,6 +118,18 @@ describe("NPC neighborhood residence allocation", () => {
     expect(sources[0]!.area.obstacles?.some((obstacle) => obstacle.kind === "compound")).toBe(true);
   });
 
+  it("does not assign an unmapped location to Olaiya by fallback", () => {
+    const sources = neighborhoodCompoundSourcesForLocations([{
+      id: "unmapped-location",
+      slug: "unmapped-location",
+      name: "Unmapped Location",
+      map_x: 50,
+      map_y: 50,
+      is_active: true,
+    }]);
+    expect(sources).toEqual([]);
+  });
+
   it("leaves every household unassigned when no live scene supplies a compound", () => {
     const result = allocateNpcHouseholdsToNeighborhoodCompounds(state, []);
     expect(result.assignments).toEqual([]);
