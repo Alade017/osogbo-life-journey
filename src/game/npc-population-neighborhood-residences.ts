@@ -1,7 +1,11 @@
 import { WORLD_LOCATION_NODES } from "@/lib/city-world";
 import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import type { PlayableLocationRecord } from "@/game/playable-district";
-import { neighborhoodAreaForLocation, type NeighborhoodArea, type NeighborhoodObstacle } from "@/game/neighborhood-model";
+import {
+  neighborhoodAreaForLocation,
+  type NeighborhoodArea,
+  type NeighborhoodObstacle,
+} from "@/game/neighborhood-model";
 import type { NpcHouseholdState } from "@/game/npc-population-households";
 
 export type NpcNeighborhoodCompoundSource = Readonly<{
@@ -43,7 +47,11 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
   for (const source of sources) {
     if (!source.districtId || !source.area.slug) continue;
     for (const obstacle of source.area.obstacles ?? []) {
-      if (obstacle.kind !== "compound" || obstacle.visualManaged || coveredByEnvironment(source.area, obstacle)) continue;
+      if (
+        obstacle.kind !== "compound" ||
+        obstacle.visualManaged ||
+        coveredByEnvironment(source.area, obstacle)
+      ) continue;
       const key = `${source.area.slug}:${obstacle.id}`;
       const previous = lotSources.get(key);
       if (previous && previous.districtId !== source.districtId) {
@@ -76,7 +84,9 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
   const residenceById = new Map(state.residences.map((residence) => [residence.id, residence]));
   const assignments: NpcNeighborhoodResidenceAssignment[] = [];
   const unassignedHouseholdIds: string[] = [];
-  for (const [districtId, households] of [...householdsByDistrict].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [districtId, households] of [...householdsByDistrict].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
     const lots = (lotsByDistrict.get(districtId) ?? []).slice().sort(
       (a, b) => a.sceneSlug.localeCompare(b.sceneSlug) || a.obstacleId.localeCompare(b.obstacleId),
     );
