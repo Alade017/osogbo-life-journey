@@ -9,7 +9,7 @@ import {
 } from "@/game/neighborhood-dressing";
 import type { WorldPoint } from "@/game/neighborhood-model";
 import { createWalkers, stepWalker, WALK_SPEED, type Walker } from "@/game/street-walkers";
-import { WorldCars, WorldPeople } from "@/components/3d/WorldScene";
+import { WorldVehicles, WorldPeople } from "@/components/3d/WorldScene";
 
 /** Cars drive at this many street units per second. */
 const CAR_SPEED = 22;
@@ -87,7 +87,7 @@ export function StreetLife({
           }}
           position={carOrigins[index] ?? [0, 0, 0]}
         >
-          <WorldCars
+          <WorldVehicles
             positions={[[0, 0, trafficCarRotation(car)]]}
             size={carSize}
             colorOffset={index}
