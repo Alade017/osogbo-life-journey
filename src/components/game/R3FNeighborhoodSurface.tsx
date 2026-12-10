@@ -751,6 +751,67 @@ export function R3FNeighborhoodSurface({
       }),
     [area, bounds.left, bounds.top, bounds.width, bounds.height, point, unit],
   );
+  const orientedRoads = useMemo(
+    (): WorldInstance[] =>
+      (area.orientedRoads ?? []).map((road) => {
+        const p = point(road.center.x, road.center.y);
+        return {
+          position: [p[0], 0.03, p[2]],
+          scale: [road.length * unit, 0.06, road.width * unit],
+          rotation: road.rotation,
+        };
+      }),
+    [area.orientedRoads, point, unit],
+  );
+  const orientedStreet = useMemo(() => {
+    const sidewalks: WorldInstance[] = [];
+    const curbs: WorldInstance[] = [];
+    const markings: WorldInstance[] = [];
+    const lights: [number, number][] = [];
+    for (const road of area.orientedRoads ?? []) {
+      const halfWidth = road.width / 2;
+      const sideSetback = halfWidth + 10;
+      for (const side of [-1, 1]) {
+        const sideX = Math.sin(road.rotation) * sideSetback * side;
+        const sideY = Math.cos(road.rotation) * sideSetback * side;
+        const sidewalkPoint = point(road.center.x + sideX, road.center.y + sideY);
+        sidewalks.push({
+          position: [sidewalkPoint[0], 0.05, sidewalkPoint[2]],
+          scale: [road.length * unit, 0.1, 16 * unit],
+          rotation: road.rotation,
+        });
+        const curbX = Math.sin(road.rotation) * (halfWidth + 2) * side;
+        const curbY = Math.cos(road.rotation) * (halfWidth + 2) * side;
+        const curbPoint = point(road.center.x + curbX, road.center.y + curbY);
+        curbs.push({
+          position: [curbPoint[0], 0.09, curbPoint[2]],
+          scale: [road.length * unit, 0.14, 4 * unit],
+          rotation: road.rotation,
+        });
+      }
+      for (let along = -road.length / 2 + 32; along < road.length / 2; along += 64) {
+        const dashX = road.center.x + Math.cos(road.rotation) * along;
+        const dashY = road.center.y - Math.sin(road.rotation) * along;
+        const dash = point(dashX, dashY);
+        markings.push({
+          position: [dash[0], 0.07, dash[2]],
+          scale: [26 * unit, 0.03, 4 * unit],
+          rotation: road.rotation,
+        });
+      }
+      for (let along = -road.length / 2 + 160; along < road.length / 2; along += 320) {
+        for (const side of [-1, 1]) {
+          const lightX = road.center.x + Math.cos(road.rotation) * along +
+            Math.sin(road.rotation) * (halfWidth + 22) * side;
+          const lightY = road.center.y - Math.sin(road.rotation) * along +
+            Math.cos(road.rotation) * (halfWidth + 22) * side;
+          const light = point(lightX, lightY);
+          lights.push([light[0], light[2]]);
+        }
+      }
+    }
+    return { sidewalks, curbs, markings, lights };
+  }, [area.orientedRoads, point, unit]);
   // Street dressing comes from the area's own roads, objects and stalls.
   const dressing = useMemo(() => {
     const kerbs = sidewalksAndCurbs(area, bounds);
@@ -997,12 +1058,12 @@ export function R3FNeighborhoodSurface({
               color={`#${area.style.ground.toString(16).padStart(6, "0")}`}
             />
           </mesh>
-          <WorldRoads items={roads} />
+          <WorldRoads items={[...roads, ...orientedRoads]} />
           <WorldInstances items={street.medians} tone="concrete" castShadow={false} />
-          <WorldRoadMarkings items={street.markings} />
+          <WorldRoadMarkings items={[...street.markings, ...orientedStreet.markings]} />
           <WorldPedestrianCrossings items={street.crossings} />
-          <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
-          <WorldStreetLights positions={street.lights} size={streetSize * 0.78} illumination={lighting.lamps} />
+          <WorldSidewalks sidewalks={[...street.sidewalks, ...orientedStreet.sidewalks]} curbs={[...street.curbs, ...orientedStreet.curbs]} />
+          <WorldStreetLights positions={[...street.lights, ...orientedStreet.lights]} size={streetSize * 0.78} illumination={lighting.lamps} />
           <NeighborhoodUtilities runs={street.utilities} />
           {nearbyStreetLights.map(([x, z]) => (
             <pointLight key={`street-light:${x}:${z}`} position={[x + streetSize * 0.78 * 0.34, streetSize * 0.78 * 1.35 * 0.88, z]} color="#ffd59c" intensity={lighting.lamps * 38} distance={12} decay={2} />
