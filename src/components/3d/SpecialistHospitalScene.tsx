@@ -5,7 +5,7 @@ import { CanvasLabel } from "./CanvasLabel";
 import { VenueVisitor } from "./VenueVisitor";
 import { ProceduralProp } from "./props/ProceduralProp";
 import { palmTreeParts } from "./props/procedural-props";
-import { WorldCars, WorldInstances, WorldTrees } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees } from "./WorldScene";
 import {
   hospital,
   hospitalAmbulance,
@@ -214,7 +214,7 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
           [14.7, 22.35].map((z) => ({ position: [x, 0.022, z], scale: [0.075, 0.017, 4.1] })),
         )}
       />
-      <WorldCars positions={carPositions} size={4} colorOffset={1} />
+      <WorldVehicles positions={carPositions} size={4} colorOffset={1} />
       {hospitalBeds.map(({ x, z, w, d }) => (
         <group key={x}>
           <Box at={[x, 0.14, z]} size={[w, 0.29, d]} color={limestone} />
