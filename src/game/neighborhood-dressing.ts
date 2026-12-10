@@ -461,13 +461,16 @@ export function trafficCars(area: NeighborhoodArea, bounds: DressingBounds): Tra
     width,
     height: depth,
   }));
-  for (const road of area.roads ?? []) {
+  for (const [roadIndex, road] of (area.roads ?? []).entries()) {
     if (road.type === "lane") continue;
     const { start, end, vertical } = roadExtent(road, bounds);
     const roadCars: TrafficCar[] = [];
+    // A narrow street gets one vehicle lane; wider carriageways can safely carry two.
+    // Two-lane separation is only enabled once the road can maintain vehicle-width clearance.
+    const lanes = road.width >= 144 ? ([-1, 1] as const) : ([0] as const);
     for (let along = start + CAR_SPACING / 2; along < end; along += CAR_SPACING)
-      for (const lane of [-1, 1] as const) {
-        const across = road.offset + lane * road.width * 0.22;
+      for (const lane of lanes) {
+        const across = road.offset + lane * road.width * 0.25;
         const x = vertical ? across : along;
         const y = vertical ? along : across;
         // Keep parked traffic props out of zebra crossings and their approach space.
@@ -478,7 +481,8 @@ export function trafficCars(area: NeighborhoodArea, bounds: DressingBounds): Tra
           along,
           min: start,
           max: end,
-          direction: lane === -1 ? 1 : -1,
+          // Single-lane roads are one-way to prevent opposing cars meeting head-on.
+          direction: lane === 0 ? (roadIndex % 2 === 0 ? 1 : -1) : lane === -1 ? 1 : -1,
         });
       }
     if (roadCars.length) byRoad.push(roadCars);
