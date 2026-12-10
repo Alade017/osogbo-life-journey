@@ -11,7 +11,7 @@ export type NpcHousehold = Readonly<{
   residenceId: string;
 }>;
 
-/** A district-owned NPC compound groups private household residences, not player property. */
+/** One district-owned compound per NPC household; never player property. */
 export type NpcResidentialCompound = Readonly<{
   id: string;
   districtId: NonNullable<PopulationIdentity["homeDistrictId"]>;
