@@ -5,6 +5,7 @@ import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc
 import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
 import { sameExecutionIntent } from "@/game/npc-population-interruption";
+import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
 import {
   BUKA_POPULATION_DESTINATION,
   BUKA_POPULATION_ZONE,
@@ -59,6 +60,8 @@ describe("Buka local-zone ownership", () => {
       districtId: "olaiya",
     });
     expect(startBukaPopulationVisit(started, npcId)).toBe(started);
+    expect(populationNeighborhoodOwnsActor(started, npcId, "city-centre")).toBe(false);
+    expect(populationNeighborhoodPresence(started, npcId, "city-centre")).toBe(false);
   });
 
   it("rejects residents from another district and actors without an active eat decision", () => {
