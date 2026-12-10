@@ -43,6 +43,16 @@ describe("compound parts", () => {
     expect(b.minY).toBeCloseTo(0, 5);
   });
 
+  it("adds a distinct household facade without exceeding the compound footprint", () => {
+    const familyParts = compoundParts({ width, depth }, true);
+    expect(familyParts.length).toBeGreaterThan(parts.length);
+    const b = bounds(familyParts);
+    expect(b.minX).toBeGreaterThanOrEqual(-width / 2 - 1e-6);
+    expect(b.maxX).toBeLessThanOrEqual(width / 2 + 1e-6);
+    expect(b.minZ).toBeGreaterThanOrEqual(-depth / 2 - 1e-6);
+    expect(b.maxZ).toBeLessThanOrEqual(depth / 2 + 1e-6);
+  });
+
   it("rises to a roof above the wall but below a storey and a half", () => {
     const b = bounds(parts);
     expect(b.maxY).toBeGreaterThan(2.6);
