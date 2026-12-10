@@ -43,15 +43,16 @@ describe("NPC neighborhood residence allocation", () => {
       {
         districtId,
         area: area("district-a", [
-          { id: "compound-a", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
+          { id: "compound-a", kind: "compound", residentialOwnership: "assignable", x: 100, y: 100, width: 48, height: 38 },
           { id: "not-a-home", kind: "shop", x: 200, y: 100, width: 48, height: 38 },
-          { id: "managed-home", kind: "compound", visualManaged: true, x: 300, y: 100, width: 48, height: 38 },
+          { id: "managed-home", kind: "compound", residentialOwnership: "assignable", visualManaged: true, x: 300, y: 100, width: 48, height: 38 },
+          { id: "protected-home", kind: "compound", x: 400, y: 100, width: 48, height: 38 },
         ]),
       },
       {
         districtId,
         area: area("district-b", [
-          { id: "compound-b", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
+          { id: "compound-b", kind: "compound", residentialOwnership: "assignable", x: 100, y: 100, width: 48, height: 38 },
         ]),
       },
     ];
@@ -79,7 +80,7 @@ describe("NPC neighborhood residence allocation", () => {
       [{
         districtId,
         area: area("covered-scene", [
-          { id: "inside-model", kind: "compound", x: 50, y: 50, width: 40, height: 40 },
+          { id: "inside-model", kind: "compound", residentialOwnership: "assignable", x: 50, y: 50, width: 40, height: 40 },
         ], { url: "/environment.glb", x: 50, y: 50, width: 100, height: 100 }),
       }],
     );
@@ -95,7 +96,7 @@ describe("NPC neighborhood residence allocation", () => {
       households: [first, second],
     };
     const sharedArea = area("shared-scene", [
-      { id: "shared-compound", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
+      { id: "shared-compound", kind: "compound", residentialOwnership: "assignable", x: 100, y: 100, width: 48, height: 38 },
     ]);
     const result = allocateNpcHouseholdsToNeighborhoodCompounds(subset, [
       { districtId: first.districtId, area: sharedArea },
