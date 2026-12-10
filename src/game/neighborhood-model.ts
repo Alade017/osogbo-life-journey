@@ -59,6 +59,8 @@ export type NeighborhoodObstacle = {
   label?: string;
   /** When true, rendered by modular zone components instead of generic WorldHouse/WorldStreetFurniture. */
   visualManaged?: boolean;
+  /** Only explicitly generated, unclaimed compounds may be allocated to NPC households. */
+  residentialOwnership?: "assignable" | "protected";
   x: number;
   y: number;
   width: number;
@@ -656,6 +658,7 @@ export function perimeterObstacles(
     y: spot.y,
     width,
     height,
+    ...(kind === "compound" ? { residentialOwnership: "assignable" as const } : {}),
   }));
 }
 
