@@ -304,13 +304,6 @@
     inset 0 1px 0 rgb(255 255 255 / 8%);
   backdrop-filter: blur(10px);
 }
-/* The player card sits outside the scene, so it is styled from the game shell. */
-.game-shell:has(.destination-scene[data-venue="civic-court"]) .outside-player-status {
-  border: 1px solid var(--scene-hud-edge);
-  background: var(--scene-hud-surface);
-  color: var(--scene-hud-text);
-  backdrop-filter: blur(10px);
-}
 
 /* Court status bar: floating pills matching the home dashboard and neighbourhood HUD. */
 .destination-scene[data-venue="civic-court"] .court-status-bar {
@@ -409,6 +402,123 @@
 /* The bottom navigation takes the same dark glass while the court is open. */
 .game-shell:has(.destination-scene[data-venue="civic-court"]) > .gbb:not(.is-open) {
   border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+}
+
+/* Player card, bottom navigation and camera button, copied from the neighbourhood HUD and scoped
+   to the court. They sit outside the scene, so they are styled from the game shell. */
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status {
+  position: fixed;
+  z-index: 40;
+  inset: auto auto calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px)
+    max(clamp(10px, 2vw, 22px), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: stretch;
+  box-sizing: border-box;
+  width: clamp(150px, 48vw, 238px);
+  min-height: 58px;
+  height: auto;
+  padding: 6px 10px 6px 6px;
+  gap: 9px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 18px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+  text-align: left;
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-portrait {
+  grid-column: 1;
+  grid-row: 1;
+  width: clamp(42px, 12vw, 58px);
+  height: clamp(42px, 12vw, 58px);
+  margin: 0;
+  align-self: center;
+  overflow: visible;
+  border: 2px solid #a8bed4;
+  background: #526980;
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-energy {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-name {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--scene-hud-text);
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-energy-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-energy-meter {
+  background: rgb(255 255 255 / 16%);
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .outside-player-status
+  .home-player-energy-meter
+  > span {
+  background: linear-gradient(90deg, #24bb78, #a4e88d);
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  > .gbb:not(.is-open) {
+  padding: 4px;
+  gap: 3px;
+  height: 54px;
+  border-color: var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  > .gbb:not(.is-open)
+  :is(.gbb-link, .gbb-phone) {
+  color: var(--scene-hud-muted);
+  background: transparent;
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  > .gbb:not(.is-open)
+  .gbb-link.gbb-active {
+  color: var(--scene-hud-text);
+  background: rgb(206 225 244 / 22%);
+}
+.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue="civic-court"])
+  .game-camera-shortcut {
+  top: calc(max(12px, env(safe-area-inset-top)) + var(--destination-top, 0px) + 112px);
+  right: clamp(10px, 2vw, 22px);
+  bottom: auto;
+  left: auto;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 13px;
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
   box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
