@@ -48,12 +48,12 @@ describe("district construction", () => {
       offsetM: 0,
       widthM: 12,
       kind: "arterial" as const,
-      angleRad: Math.PI / 4,
+      angleRad: Math.PI / 6,
     };
-    expect(pointOnRoad(diagonal, 300, { x: 35, z: -35 })).toBe(true);
-    expect(pointOnRoad(diagonal, 300, { x: 35, z: 35 })).toBe(false);
-    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: -35, w: 8, d: 8 })).toBe(true);
-    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: 35, w: 8, d: 8 })).toBe(false);
+    expect(pointOnRoad(diagonal, 300, { x: 35, z: 20 })).toBe(true);
+    expect(pointOnRoad(diagonal, 300, { x: 35, z: -20 })).toBe(false);
+    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: 20, w: 8, d: 8 })).toBe(true);
+    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: -20, w: 8, d: 8 })).toBe(false);
     expect(roadRect(diagonal, 300).w).toBeGreaterThan(roadRect(diagonal, 300).d);
   });
 
