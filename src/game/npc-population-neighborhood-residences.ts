@@ -49,6 +49,7 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
     for (const obstacle of source.area.obstacles ?? []) {
       if (
         obstacle.kind !== "compound" ||
+        obstacle.residentialOwnership !== "assignable" ||
         obstacle.visualManaged ||
         ![obstacle.x, obstacle.y, obstacle.width, obstacle.height].every(Number.isFinite) ||
         obstacle.width <= 0 ||
