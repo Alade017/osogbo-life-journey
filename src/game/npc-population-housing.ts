@@ -1,7 +1,7 @@
 import type { NpcBudget } from "./npc-population-economy";
 import { npcEssentialReserve } from "./npc-population-economy";
 
-/** These are the five existing physical interiors. Shared-room is intentionally excluded. */
+/** The five existing physical interiors. Shared-room is an accommodation, not an owned house type. */
 export const NPC_PURCHASABLE_HOUSE_TYPES = [
   "single-room",
   "studio-flat",
@@ -13,7 +13,6 @@ export const NPC_PURCHASABLE_HOUSE_TYPES = [
 export type NpcPurchasableHouseType = (typeof NPC_PURCHASABLE_HOUSE_TYPES)[number];
 
 export type NpcHousePurchaseOffer = Readonly<{
-  /** Stable physical lot identity from authored neighborhood/property data. */
   lotId: string;
   districtId: string;
   houseTypeId: NpcPurchasableHouseType;
@@ -49,7 +48,7 @@ export type NpcHousePurchaseResult = Readonly<{
     | "household-already-owns-property"
     | "insufficient-funds"
     | null;
-  budget: NpcBudget;
+  budgets: readonly NpcBudget[];
   housing: NpcHousingState;
   property: NpcOwnedProperty | null;
 }>;
@@ -64,12 +63,13 @@ const isHouseType = (value: string): value is NpcPurchasableHouseType =>
   (NPC_PURCHASABLE_HOUSE_TYPES as readonly string[]).includes(value);
 
 /**
- * Pure, NPC-only purchase transaction.
- * It never touches player wallets, player property tables, shop stock or rental leases.
- * Cash above the essential reserve is spent first, then savings. No credit is created.
+ * Pure household purchase transaction. All household members contribute funds,
+ * while each member retains their own essential cash reserve.
+ * No player wallet, player property, shop stock or rental lease is accessed.
  */
 export function purchaseNpcHouse(
-  budget: NpcBudget,
+  budgets: readonly NpcBudget[],
+  householdMemberNpcIds: readonly string[],
   housing: NpcHousingState,
   offer: NpcHousePurchaseOffer,
   householdId: string,
@@ -80,12 +80,26 @@ export function purchaseNpcHouse(
   ): NpcHousePurchaseResult => ({
     accepted: false,
     reason,
-    budget,
+    budgets,
     housing,
     property: null,
   });
 
-  if (!householdId.trim() || budget.npcId.trim().length === 0) return reject("invalid-owner");
+  const members = new Set(householdMemberNpcIds);
+  if (
+    !householdId.trim() ||
+    members.size === 0 ||
+    members.size !== householdMemberNpcIds.length ||
+    budgets.length === 0 ||
+    budgets.some((budget) => !members.has(budget.npcId)) ||
+    new Set(budgets.map((budget) => budget.npcId)).size !== budgets.length ||
+    budgets.some((budget) =>
+      !Number.isSafeInteger(budget.cash) || budget.cash < 0 ||
+      !Number.isSafeInteger(budget.savings) || budget.savings < 0 ||
+      !Number.isSafeInteger(budget.expenses) || budget.expenses < 0
+    )
+  ) return reject("invalid-owner");
+
   if (
     !offer.lotId.trim() ||
     !offer.districtId.trim() ||
@@ -101,20 +115,34 @@ export function purchaseNpcHouse(
   if (housing.ownedProperties.some((property) => property.householdId === householdId))
     return reject("household-already-owns-property");
 
-  const spendableCash = Math.max(0, budget.cash - npcEssentialReserve());
-  const availableFunds = spendableCash + budget.savings;
-  if (availableFunds < offer.purchasePriceMinor) return reject("insufficient-funds");
+  const orderedBudgets = budgets.slice().sort((a, b) => a.npcId.localeCompare(b.npcId));
+  const spendableCash = orderedBudgets.reduce(
+    (sum, budget) => sum + Math.max(0, budget.cash - npcEssentialReserve()),
+    0,
+  );
+  const availableFunds = spendableCash + orderedBudgets.reduce((sum, budget) => sum + budget.savings, 0);
+  if (!Number.isSafeInteger(availableFunds) || availableFunds < offer.purchasePriceMinor)
+    return reject("insufficient-funds");
 
-  const cashSpent = Math.min(spendableCash, offer.purchasePriceMinor);
-  const savingsSpent = offer.purchasePriceMinor - cashSpent;
-  const nextBudget: NpcBudget = {
-    ...budget,
-    cash: budget.cash - cashSpent,
-    savings: budget.savings - savingsSpent,
-    expenses: budget.expenses + offer.purchasePriceMinor,
-    lastMinute: Math.max(budget.lastMinute, minute),
-    eventIdsAtLastMinute: [],
-  };
+  let remaining = offer.purchasePriceMinor;
+  const nextBudgets = orderedBudgets.map((budget): NpcBudget => {
+    const cashAvailable = Math.max(0, budget.cash - npcEssentialReserve());
+    const cashSpent = Math.min(cashAvailable, remaining);
+    remaining -= cashSpent;
+    const savingsSpent = Math.min(budget.savings, remaining);
+    remaining -= savingsSpent;
+    const nextMinute = Math.max(budget.lastMinute, minute);
+    return {
+      ...budget,
+      cash: budget.cash - cashSpent,
+      savings: budget.savings - savingsSpent,
+      expenses: budget.expenses + cashSpent + savingsSpent,
+      lastMinute: nextMinute,
+      eventIdsAtLastMinute: nextMinute === budget.lastMinute ? budget.eventIdsAtLastMinute : [],
+    };
+  });
+
+  if (remaining !== 0) return reject("insufficient-funds");
   const property: NpcOwnedProperty = {
     id: `npc-property:${offer.lotId}`,
     ownerType: "npc-household",
@@ -130,16 +158,7 @@ export function purchaseNpcHouse(
     ownedProperties: [...housing.ownedProperties, property],
   };
 
-  return {
-    accepted: true,
-    reason: null,
-    budget: nextBudget,
-    housing: nextHousing,
-    property,
-  };
+  return { accepted: true, reason: null, budgets: nextBudgets, housing: nextHousing, property };
 }
 
-/** NPC properties cannot be sold. Ownership is intentionally one-way in this phase. */
-export function sellNpcHouse(): never {
-  throw new Error("NPC-owned houses cannot be sold.");
-}
+/** NPC properties cannot be sold; no sale transaction is exposed. */
