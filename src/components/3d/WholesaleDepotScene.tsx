@@ -9,7 +9,7 @@ import {
   type DepotPoint,
 } from "@/game/wholesale-depot";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCamera, WorldCars, WorldInstances } from "./WorldScene";
+import { WorldCamera, WorldVehicles, WorldInstances } from "./WorldScene";
 
 const cream = "#e6dfd2";
 const graphite = "#2d3438";
@@ -255,7 +255,7 @@ function Compound({
           <Block at={[0, 0.05, -1.9]} size={[1.65, 0.13, 0.23]} color="#beb3a1" />
         </group>
       ))}
-      <WorldCars
+      <WorldVehicles
         positions={depot.parking
           .filter(({ occupied }) => occupied)
           .map(({ x, z }) => [x, z, Math.PI / 2])}
