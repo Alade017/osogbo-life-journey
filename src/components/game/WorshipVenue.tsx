@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { useWorldClock } from "@/hooks/use-world-clock";
 import {
   CentralMosqueCamera,
   CentralMosqueCourt,
@@ -21,7 +21,6 @@ import type { WalkPoint } from "@/game/grid-walk-path";
 import { WorshipInterior3D } from "@/components/3d/WorshipInterior3D";
 import { Button } from "@/components/ui/button";
 import type { Appearance } from "@/game/avatar-appearance";
-import { gameTimeFromCharacter } from "@/lib/game-time";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { getWorshipLayout } from "@/game/worship-layouts";
 import { worshipNavigation } from "@/game/worship-navigation";
@@ -62,7 +61,8 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
-  const liveClock = useOptionalGameTime();
+  // Prayer times follow real Lagos time, not the character's game clock.
+  const worldClock = useWorldClock().data;
   const [phase, setPhase] = useState<Phase>("idle");
   const [activePrayer, setActivePrayer] = useState<WorshipPrayer | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(PRAYER_SECONDS);
@@ -76,11 +76,8 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
     [],
   );
 
-  // The live game clock when it is on screen; otherwise the clock saved on the character.
-  const now =
-    liveClock?.simulation.gameTime ?? (character ? gameTimeFromCharacter(character) : null);
-  const minuteOfDay = now ? now.hour * 60 + now.minute : null;
-  const weekday = now?.weekday ?? null;
+  const minuteOfDay = worldClock ? worldClock.hour * 60 + worldClock.minute : null;
+  const weekday = worldClock?.weekday ?? null;
 
   useEffect(() => {
     if (phase !== "praying") return undefined;

@@ -45,6 +45,7 @@ import {
 } from "@/game/career-workplace-arrival";
 import { CareerLifeApp } from "@/components/game/CareerLifeApp";
 import { isCareerJob, shiftWindowOpen } from "@/lib/career-rules";
+import { useWorldClock } from "@/hooks/use-world-clock";
 
 export const Route = createFileRoute("/_authenticated/_game/jobs")({
   head: () =>
@@ -363,6 +364,8 @@ function JobBoardPage({
   workplaceArrival?: WorkplaceArrival | undefined;
   onWorkActivity?: ((working: boolean) => void) | undefined;
 }) {
+  // Shift hours follow real Lagos time, not the character's game clock.
+  const worldHour = useWorldClock().data?.hour;
   const [search, setSearch] = useState("");
   const [confirmedJobId, setConfirmedJobId] = useState<string | null>(null);
   const [applicationJobId, setApplicationJobId] = useState<string | null>(null);
@@ -506,10 +509,11 @@ function JobBoardPage({
   const currentShiftPay = currentJob
     ? careerShiftPay(currentJob.salary, current?.career_level ?? 1)
     : 0;
-  // Gate on the character's game clock, the same clock the server checks, not the wall clock.
+  // Gate on the real Lagos hour, the same clock the server checks.
   const shiftOpen =
     !!currentJob &&
-    shiftWindowOpen(currentJob.shift_start_hour, currentJob.shift_end_hour, c.game_time_hour);
+    worldHour !== undefined &&
+    shiftWindowOpen(currentJob.shift_start_hour, currentJob.shift_end_hour, worldHour);
 
   const canStartShift =
     !!currentJob &&

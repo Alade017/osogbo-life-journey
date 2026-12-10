@@ -15,6 +15,11 @@ let skillLevel = 0;
 let workplaceAvailable = true;
 let physicalWorkplace = false;
 
+// Shift hours use the real Lagos clock. Pin it inside the shift window for these tests.
+vi.mock("@/hooks/use-world-clock", () => ({
+  useWorldClock: () => ({ data: { hour: 8, minute: 0, weekday: 1, day: 1 } }),
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="/jobs">{children}</a>,
 }));
