@@ -39,7 +39,14 @@ describe("map camera pan limits", () => {
 
   it("allows panning only after the visible viewport is smaller than the city", () => {
     const frame = mapCameraFrame(40, 24, 1440, 900);
-    const camera = new OrthographicCamera(frame.left, frame.right, frame.top, frame.bottom, 0.1, 1000);
+    const camera = new OrthographicCamera(
+      frame.left,
+      frame.right,
+      frame.top,
+      frame.bottom,
+      0.1,
+      1000,
+    );
     camera.zoom = frame.minZoom * 2;
     const limits = mapCameraPanLimits(40, 24, camera);
     expect(limits.x).toBeGreaterThanOrEqual(0);
