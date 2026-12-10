@@ -291,7 +291,6 @@ export function compoundParts(rect: DistrictRect, index: number): Part[] {
   for (const side of [-1, 1]) {
     parts.push(box([x + side * (bw / 2 + 0.04), h * 0.6, bz], [0.1, 1.6, 2.0], GLASS));
   }
-
   if (variant === 1 || variant === 3 || duplex) {
     // Air-conditioning units on the back wall.
     for (const sx of [-bw / 3, bw / 3]) {
