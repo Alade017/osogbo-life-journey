@@ -21,7 +21,7 @@ import {
   WorldCamera,
   WorldInstances,
   WorldTrees,
-  WorldCars,
+  WorldVehicles,
   type WorldInstance,
   type WorldTree,
 } from "./WorldScene";
@@ -284,7 +284,7 @@ function Waterfront() {
         <Box key={z} at={[20.1, 0.006, z]} size={[4.1, 0.018, 0.053]} color={colors.plaster} />
       ))}
       <WorldTrees positions={bankTrees} />
-      <WorldCars positions={parkedCars} size={4} colorOffset={2} />
+      <WorldVehicles positions={parkedCars} size={4} colorOffset={2} />
       <WorldInstances tone="timber" color={colors.oak} castShadow={false} items={boardwalkPlanks} />
       {Array.from({ length: 15 }, (_, index) => -17.5 + index * 2.5).map((x) => (
         <group key={x}>
