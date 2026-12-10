@@ -4,6 +4,7 @@ import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
 import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
 import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
+import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
 import { sameExecutionIntent } from "@/game/npc-population-interruption";
 import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
 import {
@@ -142,15 +143,7 @@ describe("Buka local-zone ownership", () => {
     const { state, npcId } = eligibleRuntime();
     const started = startBukaPopulationVisit(state, npcId);
     const agent = started.agents.find((item) => item.identity.id === npcId)!;
-    const fixtures = bukaStops.hall
-      .filter((stop) => stop.kind === "table")
-      .map((stop) => ({
-        id: `buka-hall-${stop.id}`,
-        label: stop.label,
-        detail: "Authored dining station.",
-        kind: "table" as const,
-        position: [stop.approach[0], stop.approach[1]] as [number, number],
-      }));
+    const fixtures = bukaDiningFixtures("hall");
     const execution = planPopulationVenueExecution({
       agent,
       scene: BUKA_POPULATION_DESTINATION,
@@ -203,15 +196,7 @@ describe("Buka local-zone ownership", () => {
       bukaDoors.entrance.fromPoint,
     );
     const hallAgent = entered.agents.find((item) => item.identity.id === npcId)!;
-    const fixtures = bukaStops.hall
-      .filter((stop) => stop.kind === "table")
-      .map((stop) => ({
-        id: `buka-hall-${stop.id}`,
-        label: stop.label,
-        detail: "Authored dining station.",
-        kind: "table" as const,
-        position: [stop.approach[0], stop.approach[1]] as [number, number],
-      }));
+    const fixtures = bukaDiningFixtures("hall");
     const execution = planPopulationVenueExecution({
       agent: hallAgent,
       scene: BUKA_POPULATION_DESTINATION,
