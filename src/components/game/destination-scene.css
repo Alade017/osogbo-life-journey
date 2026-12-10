@@ -524,3 +524,8 @@
   box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
   backdrop-filter: blur(10px);
 }
+
+/* The court has no bank, food, events or party content, so the services wrapper would only show as an empty dark bar. */
+.destination-scene[data-venue="civic-court"] .destination-services-body {
+  display: none;
+}
