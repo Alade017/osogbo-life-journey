@@ -1,9 +1,10 @@
 import type { NpcResidentialCompoundLayout } from "@/game/npc-population-residential-layout";
 import { WorldMaterial } from "./WorldScene";
+import type { WorldTone } from "./world-theme";
 
 type Point = readonly [number, number, number];
 
-function Block({ at, size, tone = "wall" }: { at: Point; size: Point; tone?: "wall" | "roof" | "door" | "concrete" | "glass" | "timber" | "metal" | "linen" | "tileLight" }) {
+function Block({ at, size, tone = "wall" }: { at: Point; size: Point; tone?: WorldTone }) {
   return (
     <mesh position={at} castShadow receiveShadow>
       <boxGeometry args={size} />
@@ -34,7 +35,6 @@ function HouseholdUnit({ plot }: { plot: NpcResidentialCompoundLayout["household
       <Block at={[-2.25, 1.45, 3.5]} size={[2.9, 2.9, 0.18]} />
       <Block at={[2.25, 1.45, 3.5]} size={[2.9, 2.9, 0.18]} />
       <Block at={[0, 0.04, 3.5]} size={[1.6, 0.08, 0.2]} tone="concrete" />
-      <Block at={[0, 3, 0]} size={[7.8, 0.18, 7.6]} tone="roof" />
       {plot.beds.map((bed) => (
         <Bed key={bed.npcId} at={bed.anchor.map((value, index) => index === 1 ? value : value - (index === 0 ? x : z)) as Point} facing={bed.facing} />
       ))}
@@ -57,8 +57,8 @@ export function NpcResidentialCompoundScene({ layout }: { layout: NpcResidential
       <Block at={[0, 0.7, -halfDepth]} size={[layout.width, 1.4, 0.18]} />
       <Block at={[-halfWidth, 0.7, 0]} size={[0.18, 1.4, layout.depth]} />
       <Block at={[halfWidth, 0.7, 0]} size={[0.18, 1.4, layout.depth]} />
-      <Block at={[-halfWidth / 2, 0.7, halfDepth]} size={[halfWidth, 1.4, 0.18]} />
-      <Block at={[halfWidth / 2, 0.7, halfDepth]} size={[halfWidth, 1.4, 0.18]} />
+      <Block at={[-(halfWidth + 2.1) / 2, 0.7, halfDepth]} size={[halfWidth - 2.1, 1.4, 0.18]} />
+      <Block at={[(halfWidth + 2.1) / 2, 0.7, halfDepth]} size={[halfWidth - 2.1, 1.4, 0.18]} />
       <Block at={[0, 0.05, 0]} size={[2.2, 0.1, layout.depth - 1]} tone="concrete" />
       {layout.households.map((plot) => <HouseholdUnit key={plot.householdId} plot={plot} />)}
       <Block at={[-2.1, 0.65, halfDepth - 5]} size={[0.18, 1.3, 0.18]} tone="metal" />
