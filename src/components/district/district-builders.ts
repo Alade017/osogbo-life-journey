@@ -1,4 +1,4 @@
-import type { DistrictLayout, DistrictRect } from "@/game/districts/district-layout";
+import { roadFrame, type DistrictLayout, type DistrictRect } from "@/game/districts/district-layout";
 
 // Pure builders: turn layout rectangles into lists of coloured primitive parts. The scene renders
 // each primitive kind with one InstancedMesh (see district-kit.tsx), so the draw-call count stays
@@ -594,49 +594,48 @@ export function streetParts(layout: DistrictLayout): Part[] {
   const parts: Part[] = [];
   const size = layout.sizeM;
   layout.roads.forEach((road, roadIndex) => {
+    const frame = roadFrame(road);
     const along = road.axis === "horizontal";
     const half = road.widthM / 2;
     for (const sign of [-1, 1]) {
-      const edge = road.offsetM + sign * half;
-      const inside = edge - sign * 0.25; // gutter sits inside the carriageway edge
-      parts.push(
-        along
-          ? box([0, 0.065, inside], [size, 0.04, 0.5], GUTTER)
-          : box([inside, 0.065, 0], [0.5, 0.04, size], GUTTER),
-      );
+      const edge = sign * half;
+      const inside = frame.point(0, edge - sign * 0.25);
+      parts.push({
+        kind: "box",
+        position: [inside.x, 0.065, inside.z],
+        scale: [size, 0.04, 0.5],
+        color: GUTTER,
+        yaw: frame.yaw,
+      });
       const kerbOffset = edge - sign * 1.2; // kerb lane, inside the road edge
       if (road.kind === "street") {
         // Two parked private cars and a keke tricycle along each side of a residential street.
         [-90, 40].forEach((s, k) => {
           const colour =
             CAR_TONES[(roadIndex * 2 + k + (sign > 0 ? 1 : 0)) % CAR_TONES.length] ?? CAR_TONES[0];
-          const cx = along ? s : kerbOffset;
-          const cz = along ? kerbOffset : s;
-          parts.push(...carParts(cx, cz, along ? 0 : Math.PI / 2, colour));
+          const point = frame.point(s, kerbOffset);
+          parts.push(...carParts(point.x, point.z, frame.yaw, colour));
         });
         const kekeS = -20 + roadIndex * 13;
-        const kcx = along ? kekeS : kerbOffset;
-        const kcz = along ? kerbOffset : kekeS;
+        const kekePoint = frame.point(kekeS, kerbOffset);
         parts.push(
           ...kekeParts(
-            kcx,
-            kcz,
-            along ? 0 : Math.PI / 2,
+            kekePoint.x,
+            kekePoint.z,
+            frame.yaw,
             KEKE_TONES[(roadIndex + (sign > 0 ? 1 : 0)) % KEKE_TONES.length] ?? KEKE_TONES[0],
           ),
         );
         // Kerbside bins on the sidewalk.
         const binS = 60 - roadIndex * 17;
-        const bx = along ? binS : edge + sign * 2.0;
-        const bz = along ? edge + sign * 2.0 : binS;
-        parts.push(...binParts(bx, bz));
+        const binPoint = frame.point(binS, edge + sign * 2.0);
+        parts.push(...binParts(binPoint.x, binPoint.z));
       } else {
         // Arterials: a bus shelter on the sidewalk, on the north or east side.
         if (sign > 0) {
           for (const s of [-60, 90]) {
-            const cx = along ? s : edge + sign * 1.5;
-            const cz = along ? edge + sign * 1.5 : s;
-            parts.push(...shelterParts(cx, cz, along));
+            const point = frame.point(s, edge + sign * 1.5);
+            parts.push(...shelterParts(point.x, point.z, true));
           }
         }
       }
@@ -719,15 +718,11 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
   const vehicles: Part[] = [];
   for (const road of layout.roads) {
     if (road.kind !== "arterial") continue;
-    const lane = road.offsetM + 3.4;
+    const frame = roadFrame(road);
     [-100, -20, 60].forEach((s, k) => {
-      // Mostly yellow danfo, with some green-bodied buses for colour variety.
       const body = k === 1 ? "#43845c" : DANFO_YELLOW;
-      vehicles.push(
-        ...(road.axis === "horizontal"
-          ? busParts(s, lane, 0, body)
-          : busParts(lane, s, Math.PI / 2, body)),
-      );
+      const point = frame.point(s, 3.4);
+      vehicles.push(...busParts(point.x, point.z, frame.yaw, body));
     });
   }
 
