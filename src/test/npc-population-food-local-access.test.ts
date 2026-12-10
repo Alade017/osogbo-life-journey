@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { populationFoodFacilities } from "@/game/npc-population-food";
 import { FUEL_AND_GO } from "@/game/fuel-and-go-lot";
+import { bukaStops } from "@/game/buka-compound";
 import { advanceFoodAccessLeg, bukaPopulationAccess, planFuelMartPopulationAccess, explicitFoodShopAccess, fuelMartPopulationShopAccess } from "@/game/npc-population-food-local-access";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 
@@ -16,7 +17,13 @@ describe("local food access adapters", () => {
     const access = bukaPopulationAccess(buka, "location", [row]);
     expect(access?.zoneId).toBe("zone-buka-stall");
     expect(access?.shopAccess).toBeNull();
-    expect(access?.dining.length).toBeGreaterThan(0);
+    expect(access?.dining.map((fixture) => fixture.position)).toEqual([
+      ...bukaStops.hall.filter((stop) => stop.kind === "table").map((stop) => stop.approach),
+      ...bukaStops.patio.filter((stop) => stop.kind === "table").map((stop) => stop.approach),
+    ]);
+    expect(access?.navigationByArea.hall.canWalk(access.entry)).toBe(true);
+    expect(access?.navigationByArea.hall.route(access.entry, bukaStops.hall.find((stop) => stop.id === "shared")!.approach)).not.toBeNull();
+    expect(access?.navigationByArea.patio.route([11.5, 5], bukaStops.patio.find((stop) => stop.id === "patio-table")!.approach)).not.toBeNull();
     expect(explicitFoodShopAccess(buka, "location", undefined, [row])).toBeNull();
   });
   it("uses the actual Fuel & Go shop binding rather than any local offer", () => {
