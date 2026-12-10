@@ -38,7 +38,7 @@ export function startBukaPopulationVisit(
     agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
     agent.destination.locationSlug !== null ||
     agent.destination.landmarkId !== null ||
-    agent.bukaVisit ||
+    state.agents.some((item) => item.bukaVisit) ||
     !canWalkInBuka("forecourt", bukaSpawn)
   )
     return state;
