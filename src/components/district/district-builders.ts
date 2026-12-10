@@ -680,7 +680,7 @@ export interface ShopSign {
 export function shopSigns(layout: DistrictLayout): ShopSign[] {
   const signs: ShopSign[] = [];
   const corners = layout.lots.filter((lot) => lot.archetype === "corner-block");
-  const shops = [...corners, ...layout.places.filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-commuter-transit-bays")];
+  const shops = [...corners, ...layout.places.filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-transit")];
   shops.forEach((rect, i) => {
     signs.push({
       name: SHOP_NAMES[i % SHOP_NAMES.length] ?? SHOP_NAMES[0],
@@ -711,7 +711,7 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
   compounds.forEach((lot, i) => buildings.push(...compoundParts(lot, i)));
   corners.forEach((lot, i) => buildings.push(...shopParts(lot, i)));
   layout.places
-    .filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-commuter-transit-bays")
+    .filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-transit")
     .forEach((place, i) => buildings.push(...shopParts(place, i + corners.length)));
 
   const vehicles: Part[] = [];
