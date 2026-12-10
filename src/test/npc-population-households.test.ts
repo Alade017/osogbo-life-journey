@@ -31,9 +31,9 @@ describe("frontend NPC household registry", () => {
     expect(assignments).toHaveLength(generated.length);
     expect(new Set(assignments).size).toBe(generated.length);
     expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
-    expect(state.compounds).toHaveLength(new Set(generated.map((npc) => npc.homeDistrictId)).size);
+    expect(state.compounds).toHaveLength(state.households.length);
     expect(state.compounds.every((compound) => compound.placement === "unplaced" && compound.scene === null)).toBe(true);
-    expect(state.compounds.every((compound) => compound.residenceIds.length > 0)).toBe(true);
+    expect(state.compounds.every((compound) => compound.residenceIds.length === 1)).toBe(true);
     for (const household of state.households) {
       expect(household.memberNpcIds.length).toBeLessThanOrEqual(NPC_HOUSEHOLD_CAPACITY);
       expect(household.memberNpcIds.length).toBeGreaterThan(0);
