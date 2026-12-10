@@ -56,6 +56,7 @@ export function BukaPopulationActor() {
   const area = useRef(visit?.area);
   const npc = useRef(agent?.identity);
   const routeId = useRef(routeKey);
+  const arrivedKey = useRef("");
   const dispatchRef = useRef(dispatch);
   dispatchRef.current = dispatch;
   position.current = visit?.position ?? position.current;
@@ -80,10 +81,15 @@ export function BukaPopulationActor() {
     );
   }, []);
 
+  const destinationKey = visit && target
+    ? `${agent?.identity.id}:${visit.area}:${target[0]}:${target[1]}`
+    : "";
+
   useFrame((state, delta) => {
     const actor = group.current;
-    if (!actor || !visit || !route?.length || !target || !agent) return;
+    if (!actor || !visit || !route?.length || !target || !agent || arrivedKey.current === destinationKey) return;
     if (distance(position.current, target) <= 0.15) {
+      arrivedKey.current = destinationKey;
       if (visit.area === "forecourt") {
         const reached = bukaDoors.entrance.fromPoint;
         position.current = bukaDoors.entrance.toPoint;
