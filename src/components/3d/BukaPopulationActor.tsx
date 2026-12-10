@@ -8,6 +8,7 @@ import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
   bukaDoors,
+  bukaSpawn,
   bukaStops,
   canWalkInBuka,
   routeInBuka,
@@ -16,12 +17,10 @@ import {
   BUKA_POPULATION_DESTINATION,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
-  startBukaPopulationVisit,\n  finishBukaPopulationVisit,
+  startBukaPopulationVisit,
+  finishBukaPopulationVisit,
 } from "@/game/npc-population-buka";
-import {
-  planPopulationVenueExecution,
-  sameVenueExecution,
-} from "@/game/npc-population-scene";
+import { planPopulationVenueExecution } from "@/game/npc-population-scene";
 import {
   clearDiningMealProgress,
   observeDiningMeal,
