@@ -142,8 +142,14 @@ describe("Buka local-zone ownership", () => {
         routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
     });
     expect(execution).not.toBeNull();
-    const atHall = confirmBukaPopulationDoorCrossing(
+    const atDoor = confirmBukaPopulationPosition(
       started,
+      npcId,
+      "forecourt",
+      bukaDoors.entrance.fromPoint,
+    );
+    const atHall = confirmBukaPopulationDoorCrossing(
+      atDoor,
       npcId,
       "entrance",
       bukaDoors.entrance.fromPoint,
