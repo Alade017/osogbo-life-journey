@@ -94,8 +94,26 @@ export function NpcPopulationProvider({
   }, [locations]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
   const value = useMemo(
-    () => ({ runtime, householdState, householdRepository, residentialNeighborhoodAllocation, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
-    [runtime, householdState, householdRepository, residentialNeighborhoodAllocation, roadAccess, dispatch, inputs, foodCatalogue],
+    () => ({
+      runtime,
+      householdState,
+      householdRepository,
+      residentialNeighborhoodAllocation,
+      roadAccess,
+      dispatch,
+      isActive: inputs.isActive,
+      foodCatalogue,
+    }),
+    [
+      runtime,
+      householdState,
+      householdRepository,
+      residentialNeighborhoodAllocation,
+      roadAccess,
+      dispatch,
+      inputs,
+      foodCatalogue,
+    ],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
