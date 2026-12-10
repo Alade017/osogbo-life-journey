@@ -240,6 +240,13 @@ export function R3FTownSurface(props: Props) {
           <span aria-hidden="true">N</span>
           <span className="town-atlas-compass-rose" aria-hidden="true" />
         </div>
+        <div className="town-atlas-legend" aria-label="Map legend">
+          <span><i className="atlas-legend-district" />District zones</span>
+          <span><i className="atlas-legend-road" />Major roads</span>
+          <span><i className="atlas-legend-transit" />Transit hubs</span>
+          <span><i className="atlas-legend-river" />Osun River</span>
+          <span><i className="atlas-legend-green" />Parks & green space</span>
+        </div>
         <Canvas
           orthographic
 
