@@ -462,6 +462,7 @@ function AmbientResidentActor({
   visible,
   walkingEnabled,
   resident,
+  start,
   plan,
   point,
   actorPositions,
@@ -469,11 +470,13 @@ function AmbientResidentActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
-  onUnmount,
+  onPositionConfirmed,
 }: {
   visible: boolean;
   walkingEnabled: boolean;
   resident: AmbientResident;
+  start: NpcPoint;
+  onPositionConfirmed: (residentId: string, position: NpcPoint) => void;
   plan: AmbientPlan;
   point: (x: number, z: number) => [number, number, number];
   actorPositions: MutableRefObject<Map<string, NpcPoint>>;
@@ -481,7 +484,6 @@ function AmbientResidentActor({
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
   sceneBounds: { left: number; top: number; width: number; height: number };
-  onUnmount: (position: NpcPoint) => void;
 }) {
   const [target, setTarget] = useState<NpcPoint>(start);
   const handleUnmount = useCallback(
