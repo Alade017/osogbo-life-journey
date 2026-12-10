@@ -5,7 +5,7 @@ import type { PopulationCommandResult } from "./npc-population-commands";
 
 export type PopulationMealCompletion = Readonly<{
   scene: PopulationDestination;
-  zoneId?: string | undefined;
+  zoneId?: "zone-buka-stall" | undefined;
   itemId: string;
   decisionMinute: number;
   startedMinute: number;
