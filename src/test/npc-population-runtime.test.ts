@@ -27,6 +27,17 @@ describe("population runtime", () => {
     expect(next.agents.every((agent) => agent.decision !== undefined)).toBe(true);
     expect(advancePopulationRuntime(next, next.time, inputs)).toBe(next);
   });
+  it("keeps needs stable while execution adapters are not enabled", () => {
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const next = advancePopulationRuntime(state, advanceGameTime(state.time, 60), {
+      ...inputs,
+      planningOnly: true,
+    });
+    expect(next.agents.map((agent) => agent.needs)).toEqual(
+      state.agents.map((agent) => agent.needs),
+    );
+    expect(next.agents.every((agent) => agent.decision !== undefined)).toBe(true);
+  });
   it("bounds catch-up and does not reverse need decay on clock corrections", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const next = advancePopulationRuntime(state, advanceGameTime(state.time, 1440), inputs);
