@@ -8,6 +8,8 @@ import {
   insideDistrict,
   overlaps,
   roadRect,
+  roadOverlapsRect,
+  pointOnRoad,
   scatterTrees,
   type DistrictLayout,
   type DistrictRect,
@@ -52,13 +54,11 @@ export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
   for (const [index, rect] of solids.entries()) {
     if (![rect.x, rect.z, rect.w, rect.d].every(Number.isFinite) ||
         rect.w <= 0 || rect.d <= 0 || !insideDistrict(rect, sizeM)) fail(`Invalid footprint ${rect.id}`);
-    if (roadBounds.some((road) => overlaps(rect, road))) fail(`Footprint blocks road: ${rect.id}`);
+    if (roads.some((road) => roadOverlapsRect(road, sizeM, rect))) fail(`Footprint blocks road: ${rect.id}`);
     if (solids.slice(0, index).some((other) => overlaps(rect, other))) fail(`Overlapping footprint: ${rect.id}`);
   }
   const onRoad = (point: { x: number; z: number }) =>
-    roadBounds.some((road) =>
-      Math.abs(point.x - road.x) <= road.w / 2 && Math.abs(point.z - road.z) <= road.d / 2,
-    );
+    roads.some((road) => pointOnRoad(road, sizeM, point));
   for (const place of places) {
     if (!onRoad(place.access)) fail(`Invalid access point: ${place.id}`);
   }
