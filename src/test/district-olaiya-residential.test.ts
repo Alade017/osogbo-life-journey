@@ -10,6 +10,9 @@ import {
 } from "../components/district/district-builders.ts";
 import { OLAIYA_JUNCTION } from "../game/districts/olaiya-junction.ts";
 import type { DistrictRect } from "../game/districts/district-layout.ts";
+import { NPC_POPULATION } from "../game/npc-population.ts";
+import { createDefaultNpcHouseholdState } from "../game/npc-population-households.ts";
+import { allocateNpcHouseholdsToDistrictLots } from "../game/npc-population-residential-plots.ts";
 
 const compounds = OLAIYA_JUNCTION.lots
   .map((lot, index) => ({ lot, index }))
@@ -74,6 +77,33 @@ describe("Olaiya residential compounds", () => {
         expect(gateCentre < f.minX || gateCentre > f.maxX).toBe(true);
       }
     }
+  });
+
+  it("adds the family-home facade only to NPC-assigned existing compound lots", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const allocation = allocateNpcHouseholdsToDistrictLots(state, [
+      { districtId: "olaiya", layout: OLAIYA_JUNCTION },
+    ]);
+    expect(allocation.assignments.length).toBeGreaterThan(0);
+    for (const assignment of allocation.assignments) {
+      const index = compounds.findIndex(({ lot }) =>
+        lot.x === assignment.lot.x && lot.z === assignment.lot.z &&
+        lot.w === assignment.lot.w && lot.d === assignment.lot.d,
+      );
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(compoundParts(assignment.lot, index, true).length).toBeGreaterThan(
+        compoundParts(assignment.lot, index, false).length,
+      );
+    }
+  });
+
+  it("passes NPC lot ownership into the district building renderer", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const allocation = allocateNpcHouseholdsToDistrictLots(state, [
+      { districtId: "olaiya", layout: OLAIYA_JUNCTION },
+    ]);
+    expect(districtParts(OLAIYA_JUNCTION, allocation.assignments).buildings.length)
+      .toBeGreaterThan(districtParts(OLAIYA_JUNCTION).buildings.length);
   });
 
   it("is deterministic: the same plot always produces the same parts", () => {
