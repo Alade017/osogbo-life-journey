@@ -16,7 +16,7 @@ import {
   BUKA_POPULATION_DESTINATION,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
-  startBukaPopulationVisit,
+  startBukaPopulationVisit,\n  finishBukaPopulationVisit,
 } from "@/game/npc-population-buka";
 import {
   planPopulationVenueExecution,
@@ -70,8 +70,14 @@ export function BukaPopulationActor({
 
   const agent = runtime?.agents.find((item) => item.bukaVisit);
   const visit = agent?.bukaVisit;
+  const leaving = !!agent && !!visit && (
+    agent.reaction === "safety" ||
+    agent.reaction === "closure" ||
+    agent.effectiveDecision?.activity !== "eat" ||
+    agent.effectiveDecision.startedAt !== visit.decisionMinute
+  );
   const execution = useMemo(() => {
-    if (!agent || !visit) return null;
+    if (!agent || !visit || leaving) return null;
     if (agent.venueExecution) return agent.venueExecution;
     const position: WalkPoint =
       visit.area === "forecourt" ? bukaDoors.entrance.toPoint : visit.position;
@@ -86,7 +92,7 @@ export function BukaPopulationActor({
       approach: (from, fixture) =>
         routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
     });
-  }, [agent, visit?.area, visit?.position[0], visit?.position[1]]);
+  }, [agent, leaving, visit?.area, visit?.position[0], visit?.position[1]]);
 
   useEffect(() => {
     if (!execution || !agent || agent.venueExecution || !dispatch) return;
@@ -109,11 +115,14 @@ export function BukaPopulationActor({
   }, [agent, dispatch, execution]);
 
   const target: WalkPoint | null =
-    visit && execution
+    visit && (
+      leaving ||
+      execution
+    )
       ? visit.area === "forecourt"
-        ? bukaDoors.entrance.fromPoint
+        ? leaving ? bukaSpawn : bukaDoors.entrance.fromPoint
         : visit.area === "hall"
-          ? execution.assignment.target
+          ? leaving ? bukaDoors.entrance.toPoint : execution?.assignment.target ?? null
           : null
       : null;
   const route = useMemo(
@@ -196,13 +205,23 @@ export function BukaPopulationActor({
   useFrame((state, delta) => {
     const actor = group.current;
     if (
-      !actor || !visit || !execution || !route?.length || !target || !agent ||
+      !actor || !visit || !route?.length || !target || !agent || (!leaving && !execution) ||
       arrivedKey.current === destinationKey
     )
       return;
     if (distance(position.current, target) <= 0.15) {
       arrivedKey.current = destinationKey;
-      if (visit.area === "forecourt") {
+      if (visit.area === "forecourt" && leaving) {
+        dispatch?.((current) => {
+          const checkpoint = confirmBukaPopulationPosition(
+            current,
+            agent.identity.id,
+            "forecourt",
+            target,
+          );
+          return finishBukaPopulationVisit(checkpoint, agent.identity.id);
+        });
+      } else if (visit.area === "forecourt") {
         const reached = bukaDoors.entrance.fromPoint;
         position.current = bukaDoors.entrance.toPoint;
         actor.position.set(position.current[0], 0.06, position.current[1]);
@@ -220,7 +239,26 @@ export function BukaPopulationActor({
             reached,
           );
         });
-      } else {
+      } else if (leaving) {
+        const reached = bukaDoors.entrance.toPoint;
+        position.current = bukaDoors.entrance.fromPoint;
+        actor.position.set(position.current[0], 0.06, position.current[1]);
+        dispatch?.((current) => {
+          const checkpoint = confirmBukaPopulationPosition(
+            current,
+            agent.identity.id,
+            "hall",
+            reached,
+          );
+          return confirmBukaPopulationDoorCrossing(
+            checkpoint,
+            agent.identity.id,
+            "entrance",
+            reached,
+            "reverse",
+          );
+        });
+      } else if (execution) {
         dispatch?.((current) => {
           const checkpoint = confirmBukaPopulationPosition(
             current,
