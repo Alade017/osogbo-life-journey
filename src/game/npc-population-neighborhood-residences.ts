@@ -1,4 +1,5 @@
-import { cityDistrictForLocation } from "@/lib/city-world";
+import { WORLD_LOCATION_NODES } from "@/lib/city-world";
+import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import type { PlayableLocationRecord } from "@/game/playable-district";
 import { neighborhoodAreaForLocation, type NeighborhoodArea, type NeighborhoodObstacle } from "@/game/neighborhood-model";
 import type { NpcHouseholdState } from "@/game/npc-population-households";
@@ -116,11 +117,16 @@ export function neighborhoodCompoundSourcesForLocations(
   const seen = new Set<string>();
   const sources: NpcNeighborhoodCompoundSource[] = [];
   for (const location of [...locations].sort((a, b) => a.slug.localeCompare(b.slug))) {
+    const districtId =
+      osogboDistrictForPlace(location.slug, location.slug) ??
+      WORLD_LOCATION_NODES[location.slug]?.districtId;
+    // Unknown location slugs are not silently treated as Olaiya residences.
+    if (!districtId) continue;
     const area = neighborhoodAreaForLocation(location);
-    const key = `${cityDistrictForLocation(location.slug)}:${area.slug}`;
+    const key = `${districtId}:${area.slug}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    sources.push({ districtId: cityDistrictForLocation(location.slug), area });
+    sources.push({ districtId, area });
   }
   return sources;
 }
