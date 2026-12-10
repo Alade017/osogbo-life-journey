@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { memo, useRef } from "react";
 import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   MALL_COMPLEX,
   MALL_ESCALATOR_WIDTH,
@@ -214,8 +214,8 @@ function Parking({ onVisit, active }: { onVisit: (id: MallStop) => void; active:
       <WorldInstances items={pavingLines} tone="wall" color="#9f9c94" castShadow={false} />
       <WorldInstances items={bayStripes} tone="wall" color="#e6d8bb" castShadow={false} />
       <WorldTrees positions={trees} />
-      <WorldCars positions={parkingCars} size={4.6} colorOffset={1} />
-      <WorldCars positions={coveredCars} size={4.15} colorOffset={5} />
+      <WorldVehicles positions={parkingCars} size={4.6} colorOffset={1} />
+      <WorldVehicles positions={coveredCars} size={4.15} colorOffset={5} />
       <LoadingBay />
       {mallPlanters.map(({ x, z, width, depth }) => (
         <group key={x + "," + z}>
@@ -617,7 +617,7 @@ function RetailFloor() {
         color={travertine}
       />
       <group position-y={y + 0.29}>
-        <WorldCars positions={[[carStage!.x, carStage!.z, 0]]} size={3.38} colorOffset={2} />
+        <WorldVehicles positions={[[carStage!.x, carStage!.z, 0]]} size={3.38} colorOffset={2} />
       </group>
       <MallSign label="ELECTRONICS" x={14.85} z={-4.29} y={y} />
     </>
