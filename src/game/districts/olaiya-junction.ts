@@ -201,11 +201,11 @@ const places: readonly DistrictPlace[] = [
     id: "olaiya-transit",
     label: "Keke Napep & Korope Loading Stand",
     kind: "landmark",
-    x: -150,
+    x: 0,
     z: 145,
     w: 48,
     d: 30,
-    access: { x: -150, z: 136 },
+    access: { x: 0, z: 136 },
   },
 ;
 
