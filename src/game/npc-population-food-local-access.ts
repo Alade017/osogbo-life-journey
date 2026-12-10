@@ -1,6 +1,12 @@
 import { FUEL_AND_GO, fuelRoute, martFixtures } from "./fuel-and-go-lot";
 import type { VenueFixture } from "@/lib/location-venue-designs";
-import { bukaDoors, bukaLocation, bukaStops, canWalkInBuka, routeInBuka, type BukaArea } from "./buka-compound";
+import {
+  bukaDoors,
+  bukaStops,
+  canWalkInBuka,
+  routeInBuka,
+  type BukaArea,
+} from "./buka-compound";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import type { PopulationFoodFacility } from "./npc-population-food";
 import type {
