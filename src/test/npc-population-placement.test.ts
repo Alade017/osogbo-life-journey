@@ -11,9 +11,9 @@ import {
   recordPopulationVenueArrival,
 } from "@/game/npc-population-placement";
 import {
+  confirmPopulationNeighborhoodPosition,
   populationNeighborhoodOwnsActor,
   populationNeighborhoodPresence,
-  confirmPopulationNeighborhoodPosition,
 } from "@/game/npc-population-neighborhood";
 describe("initial market population placement", () => {
   it("waits for a clear entry, selects one scheduled local identity, and records actual station arrival", () => {
@@ -77,8 +77,9 @@ describe("confirmed neighborhood positions", () => {
       bounds,
     );
     expect(next).not.toBe(state);
-    expect(next.agents.find((item) => item.identity.id === agent.identity.id)?.neighborhoodPosition)
-      .toEqual({ sceneSlug, x: 32.5, y: 41.25 });
+    expect(
+      next.agents.find((item) => item.identity.id === agent.identity.id)?.neighborhoodPosition,
+    ).toEqual({ sceneSlug, x: 32.5, y: 41.25 });
   });
 
   it("rejects unknown residents, another district, invalid coordinates and out-of-bounds positions", () => {
@@ -86,14 +87,36 @@ describe("confirmed neighborhood positions", () => {
     const agent = state.agents.find((item) => item.identity.source === "generated")!;
     const sceneSlug = agent.identity.homeDistrictId!;
     const bounds = { left: 0, top: 0, width: 100, height: 80 };
-    expect(confirmPopulationNeighborhoodPosition(state, "missing-npc", sceneSlug, { x: 2, y: 2 }, bounds))
-      .toBe(state);
-    expect(confirmPopulationNeighborhoodPosition(state, agent.identity.id, "not-the-home-district", { x: 2, y: 2 }, bounds))
-      .toBe(state);
-    expect(confirmPopulationNeighborhoodPosition(state, agent.identity.id, sceneSlug, { x: Number.NaN, y: 2 }, bounds))
-      .toBe(state);
-    expect(confirmPopulationNeighborhoodPosition(state, agent.identity.id, sceneSlug, { x: 101, y: 2 }, bounds))
-      .toBe(state);
+    expect(
+      confirmPopulationNeighborhoodPosition(state, "missing-npc", sceneSlug, { x: 2, y: 2 }, bounds),
+    ).toBe(state);
+    expect(
+      confirmPopulationNeighborhoodPosition(
+        state,
+        agent.identity.id,
+        "not-the-home-district",
+        { x: 2, y: 2 },
+        bounds,
+      ),
+    ).toBe(state);
+    expect(
+      confirmPopulationNeighborhoodPosition(
+        state,
+        agent.identity.id,
+        sceneSlug,
+        { x: Number.NaN, y: 2 },
+        bounds,
+      ),
+    ).toBe(state);
+    expect(
+      confirmPopulationNeighborhoodPosition(
+        state,
+        agent.identity.id,
+        sceneSlug,
+        { x: 101, y: 2 },
+        bounds,
+      ),
+    ).toBe(state);
   });
 
   it("assigns a resident with a confirmed local position only to that exact scene", () => {
@@ -122,8 +145,14 @@ describe("confirmed neighborhood positions", () => {
     const saved = confirmPopulationNeighborhoodPosition(
       state, agent.identity.id, homeScene, { x: 12, y: 18 }, bounds,
     );
-    expect(confirmPopulationNeighborhoodPosition(
-      saved, agent.identity.id, otherScene, { x: 40, y: 50 }, bounds,
-    )).toBe(saved);
+    expect(
+      confirmPopulationNeighborhoodPosition(
+        saved,
+        agent.identity.id,
+        otherScene,
+        { x: 40, y: 50 },
+        bounds,
+      ),
+    ).toBe(saved);
   });
 });
