@@ -1,7 +1,7 @@
 import type { PopulationIdentity } from "./npc-population";
 
-export const NPC_HOUSEHOLD_SCHEMA_VERSION = 2;
-export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v2";
+export const NPC_HOUSEHOLD_SCHEMA_VERSION = 3;
+export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
 export const NPC_HOUSEHOLD_CAPACITY = 4;
 
 export type NpcHousehold = Readonly<{
@@ -76,11 +76,10 @@ export function createDefaultNpcHouseholdState(
   const residences: NpcResidence[] = [];
   for (const [districtId, members] of [...byDistrict.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     members.sort((a, b) => a.id.localeCompare(b.id));
-    const compoundId = `npc-compound:${districtId}`;
-    const districtResidenceIds: string[] = [];
     for (let offset = 0; offset < members.length; offset += NPC_HOUSEHOLD_CAPACITY) {
       const sequence = Math.floor(offset / NPC_HOUSEHOLD_CAPACITY) + 1;
       const id = `npc-household:${districtId}:${String(sequence).padStart(3, "0")}`;
+      const compoundId = `npc-compound:${districtId}:${String(sequence).padStart(3, "0")}`;
       const residenceId = `npc-residence:${districtId}:${String(sequence).padStart(3, "0")}`;
       households.push({
         id,
@@ -88,7 +87,6 @@ export function createDefaultNpcHouseholdState(
         memberNpcIds: members.slice(offset, offset + NPC_HOUSEHOLD_CAPACITY).map((member) => member.id),
         residenceId,
       });
-      districtResidenceIds.push(residenceId);
       residences.push({
         id: residenceId,
         districtId: districtId as NpcResidence["districtId"],
@@ -98,16 +96,15 @@ export function createDefaultNpcHouseholdState(
         scene: null,
         restStations: [],
       });
+      compounds.push({
+        id: compoundId,
+        districtId: districtId as NpcResidentialCompound["districtId"],
+        residenceIds: [residenceId],
+        scene: null,
+        placement: "unplaced",
+      });
     }
-    compounds.push({
-      id: compoundId,
-      districtId: districtId as NpcResidentialCompound["districtId"],
-      residenceIds: districtResidenceIds,
-      scene: null,
-      placement: "unplaced",
-    });
   }
-
   return { schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION, compounds, households, residences };
 }
 
@@ -132,15 +129,14 @@ export function validateNpcHouseholdState(
   for (const raw of state.compounds) {
     if (!isRecord(raw) || typeof raw.id !== "string" || !raw.id.trim() ||
         typeof raw.districtId !== "string" || raw.scene !== null || raw.placement !== "unplaced" ||
-        !Array.isArray(raw.residenceIds) || raw.residenceIds.length === 0 ||
-        compoundIds.has(raw.id) || [...compoundById.values()].some(item => item.districtId === raw.districtId))
+        !Array.isArray(raw.residenceIds) || raw.residenceIds.length !== 1 ||
+        compoundIds.has(raw.id))
       return false;
     compoundIds.add(raw.id);
     compoundById.set(raw.id, raw as unknown as NpcResidentialCompound);
   }
-  if (compoundById.size !== expectedDistricts.size ||
-      [...expectedDistricts].some(districtId =>
-        ![...compoundById.values()].some(compound => compound.districtId === districtId))) return false;
+  if ([...expectedDistricts].some(districtId =>
+      ![...compoundById.values()].some(compound => compound.districtId === districtId))) return false;
 
   for (const raw of state.residences) {
     if (!isRecord(raw) || typeof raw.id !== "string" || !raw.id.trim() ||
@@ -183,7 +179,9 @@ export function validateNpcHouseholdState(
     }
   }
 
-  if (residencesById.size !== householdIds.size || assignedNpcIds.size !== expectedById.size) return false;
+  if (residencesById.size !== householdIds.size ||
+      compoundById.size !== householdIds.size ||
+      assignedNpcIds.size !== expectedById.size) return false;
   return expectedById.size === 0 || [...expectedById.keys()].every((id) => assignedNpcIds.has(id));
 }
 
