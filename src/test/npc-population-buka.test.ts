@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
-import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
+import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
 import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
 import {
@@ -164,6 +165,58 @@ describe("Buka local-zone ownership", () => {
         true,
       )?.startedAt,
     ).toBe((atHall.time.day - 1) * 1440 + atHall.time.hour * 60 + atHall.time.minute);
+  });
+
+  it("consumes an existing NPC meal only with confirmed Buka hall-zone evidence", () => {
+    const { state, npcId } = eligibleRuntime();
+    const started = startBukaPopulationVisit(state, npcId);
+    const atDoor = confirmBukaPopulationPosition(
+      started,
+      npcId,
+      "forecourt",
+      bukaDoors.entrance.fromPoint,
+    );
+    const entered = confirmBukaPopulationDoorCrossing(
+      atDoor,
+      npcId,
+      "entrance",
+      bukaDoors.entrance.fromPoint,
+    );
+    const now = (entered.time.day - 1) * 1440 + entered.time.hour * 60 + entered.time.minute + 3;
+    const time = advanceGameTime(entered.time, 3);
+    const meal = {
+      itemId: "buka-test-meal",
+      name: "Prepared meal",
+      quantity: 1,
+      preparation: "consumable" as const,
+      mealEffect: { hungerRestore: 30, durationMinutes: 3 },
+    };
+    const withMeal = {
+      ...entered,
+      time,
+      agents: entered.agents.map((item) =>
+        item.identity.id === npcId ? { ...item, foodInventory: [meal] } : item,
+      ),
+    };
+    const evidence: PopulationMealCompletion = {
+      scene: BUKA_POPULATION_DESTINATION,
+      zoneId: "zone-buka-stall",
+      itemId: meal.itemId,
+      decisionMinute: 480,
+      startedMinute: now - 3,
+      completedMinute: now,
+      verifiedMinutes: 3,
+      completed: true,
+      stationAvailable: true,
+    };
+    const accepted = runtimeConsumeNpcMeal(withMeal, npcId, evidence);
+    expect(accepted.accepted).toBe(true);
+    expect(accepted.state.agents.find((item) => item.identity.id === npcId)?.needs.hunger).toBe(
+      withMeal.agents.find((item) => item.identity.id === npcId)!.needs.hunger + 30,
+    );
+    expect(
+      runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, zoneId: undefined }).state,
+    ).toBe(withMeal);
   });
 
   it("releases zone ownership only at the authored forecourt spawn", () => {
