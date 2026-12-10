@@ -122,6 +122,19 @@ export function roadRect(road: DistrictRoad, sizeM: number): DistrictRect {
   };
 }
 
+/** True when every corner of the rotated road corridor remains inside its district. */
+export function roadWithinDistrict(road: DistrictRoad, sizeM: number): boolean {
+  const frame = roadFrame(road);
+  const halfLength = sizeM / 2;
+  const halfWidth = road.widthM / 2;
+  return [-halfLength, halfLength].every((along) =>
+    [-halfWidth, halfWidth].every((lateral) => {
+      const point = frame.point(along, lateral);
+      return Math.abs(point.x) <= sizeM / 2 && Math.abs(point.z) <= sizeM / 2;
+    }),
+  );
+}
+
 /** Exact oriented-rectangle overlap between a road corridor and an axis-aligned footprint. */
 export function roadOverlapsRect(
   road: DistrictRoad,
