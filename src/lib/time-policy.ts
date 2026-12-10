@@ -15,13 +15,16 @@ export function formatCountdown(totalSeconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+/** Game time runs at 10 game minutes per real minute at normal speed, so 1 game minute is 6 real seconds. */
+export const REAL_SECONDS_PER_GAME_MINUTE = 6;
+
 /**
- * Game minutes to the countdown string, e.g. 10 game minutes is "10:00". A missing duration shows
- * "--:--" rather than a false "00:00".
+ * The real time a game-minute duration takes at normal speed, as a countdown. A 10-minute activity
+ * shows "01:00". A missing duration shows "--:--" rather than a false "00:00".
  */
-export function formatGameMinutesCountdown(gameMinutes: number | null | undefined): string {
+export function formatGameMinutesWait(gameMinutes: number | null | undefined): string {
   if (gameMinutes === null || gameMinutes === undefined || !Number.isFinite(gameMinutes)) {
     return "--:--";
   }
-  return formatCountdown(gameMinutes * 60);
+  return formatCountdown(gameMinutes * REAL_SECONDS_PER_GAME_MINUTE);
 }

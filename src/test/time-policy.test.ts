@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCountdown, formatGameMinutesCountdown } from "@/lib/time-policy";
+import { formatCountdown, formatGameMinutesWait } from "@/lib/time-policy";
 
 describe("countdown format", () => {
   it("shows minutes and seconds", () => {
@@ -18,11 +18,12 @@ describe("countdown format", () => {
     expect(formatCountdown(Number.NaN)).toBe("00:00");
   });
 
-  it("formats game minutes as a countdown", () => {
-    expect(formatGameMinutesCountdown(10)).toBe("10:00");
-    expect(formatGameMinutesCountdown(480)).toBe("480:00");
-    expect(formatGameMinutesCountdown(0.5)).toBe("00:30");
-    expect(formatGameMinutesCountdown(null)).toBe("--:--");
-    expect(formatGameMinutesCountdown(undefined)).toBe("--:--");
+  it("shows a game-minute activity as the real time it takes at normal speed", () => {
+    expect(formatGameMinutesWait(10)).toBe("01:00");
+    expect(formatGameMinutesWait(20)).toBe("02:00");
+    expect(formatGameMinutesWait(480)).toBe("48:00");
+    expect(formatGameMinutesWait(0.5)).toBe("00:03");
+    expect(formatGameMinutesWait(null)).toBe("--:--");
+    expect(formatGameMinutesWait(undefined)).toBe("--:--");
   });
 });

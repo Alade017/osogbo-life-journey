@@ -10,7 +10,7 @@ import {
   type TravelMode,
 } from "@/lib/transport-service";
 import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
-import { formatGameMinutesCountdown } from "@/lib/time-policy";
+import { formatGameMinutesWait } from "@/lib/time-policy";
 
 function formatDistance(meters: number) {
   return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
@@ -77,7 +77,7 @@ export function TravelPanel({
         <WorldLoadingIndicator
           presentation="screen"
           title={`Travelling to ${state.destinationName}…`}
-          detail={`${TRAVEL_MODE_DETAILS[state.mode].label} journey · ${formatGameMinutesCountdown(state.estimatedMinutes)}`}
+          detail={`${TRAVEL_MODE_DETAILS[state.mode].label} journey · ${formatGameMinutesWait(state.estimatedMinutes)}`}
           progress={progress}
         />
       </div>
