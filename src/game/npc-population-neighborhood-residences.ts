@@ -16,6 +16,7 @@ export type NpcNeighborhoodResidenceAssignment = Readonly<{
   lotId: string;
   householdId: string;
   residenceId: string;
+  compoundId: string;
   memberNpcIds: readonly string[];
 }>;
 
@@ -71,6 +72,7 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
     lotsByDistrict.set(lot.districtId, list);
   }
 
+  const residenceById = new Map(state.residences.map((residence) => [residence.id, residence]));
   const assignments: NpcNeighborhoodResidenceAssignment[] = [];
   const unassignedHouseholdIds: string[] = [];
   for (const [districtId, households] of [...householdsByDistrict].sort(([a], [b]) => a.localeCompare(b))) {
@@ -84,6 +86,12 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
         unassignedHouseholdIds.push(household.id);
         return;
       }
+      const residence = residenceById.get(household.residenceId);
+      if (!residence || residence.householdId !== household.id ||
+          residence.districtId !== districtId) {
+        unassignedHouseholdIds.push(household.id);
+        return;
+      }
       assignments.push({
         ownerType: "npc-household",
         districtId,
@@ -91,7 +99,8 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
         obstacleId: lot.obstacleId,
         lotId: `neighborhood-residence:${lot.sceneSlug}:${lot.obstacleId}`,
         householdId: household.id,
-        residenceId: household.residenceId,
+        residenceId: residence.id,
+        compoundId: residence.compoundId,
         memberNpcIds: household.memberNpcIds,
       });
     });
