@@ -10,16 +10,8 @@ const RAIL = "#aab2b8";
 
 /** Blueprint-specific physical infrastructure for Olaiya's central interchange and transit bays. */
 export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
-  const flyoverYaw = useMemo(
-    () => roadFrame(layout.roads.find((road) => road.id === "gbongan-osogbo-road") ?? {
-      id: "fallback",
-      axis: "horizontal",
-      offsetM: 0,
-      widthM: 16,
-      kind: "arterial",
-    }).yaw,
-    [layout.roads],
-  );
+  const flyoverRoad = layout.roads.find((road) => road.id === "gbongan-osogbo-road");
+  const flyoverYaw = flyoverRoad ? roadFrame(flyoverRoad).yaw : -0.42;
   const transitVehicles = useMemo(
     () => [
       ...busParts(-24, 16, 0, "#e3b542"),
