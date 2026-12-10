@@ -9,6 +9,7 @@ import {
   overlaps,
   roadOverlapsRect,
   pointOnRoad,
+  roadWithinDistrict,
   scatterTrees,
   type DistrictLayout,
   type DistrictRect,
@@ -46,7 +47,7 @@ export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
       !roads.some((road) => road.axis === "vertical")) fail("Missing connected road axes");
   for (const road of roads) {
     if (!Number.isFinite(road.offsetM) || !Number.isFinite(road.widthM) || road.widthM <= 0 ||
-        !insideDistrict(roadRect(road, sizeM), sizeM)) fail(`Invalid road ${road.id}`);
+        !roadWithinDistrict(road, sizeM)) fail(`Invalid road ${road.id}`);
   }
   const solids = [...places, ...doors];
   for (const [index, rect] of solids.entries()) {
