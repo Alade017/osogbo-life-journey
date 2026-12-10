@@ -1015,7 +1015,6 @@ export function R3FNeighborhoodSurface({
               cars={traffic}
               people={[]}
               toWorld={point}
-              carSize={4.8 / 0.82}
             />
           )}
           {nearbyStreetLights.map(([x, z]) => (
