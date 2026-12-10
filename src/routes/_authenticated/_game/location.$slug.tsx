@@ -475,6 +475,7 @@ function LocationPage() {
   return (
     <div
       ref={destinationFrame}
+      data-venue={isHere ? slug : undefined}
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
       <h1 className="sr-only">{destinationName}</h1>

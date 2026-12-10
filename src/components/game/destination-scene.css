@@ -274,3 +274,40 @@
     font-size: 0.75rem;
   }
 }
+
+/* Dark glass look, piloted on the Osun High Court. The same tokens as the neighbourhood HUD.
+   Scoped by data-venue so other venues keep their light styling until they are reviewed. */
+.destination-scene[data-venue="civic-court"],
+.destination-sheet[data-venue="civic-court"] {
+  --scene-hud-surface: rgb(24 37 54 / 86%);
+  --scene-hud-edge: rgb(210 229 250 / 28%);
+  --scene-hud-text: #f5f8fc;
+  --scene-hud-muted: #c4d1df;
+  --card: #182536;
+  --popover: #182536;
+  --background: #111c2c;
+  --house-control-surface: #1e2e44;
+  --accent: #26395a;
+  --foreground: var(--scene-hud-text);
+  --brand-ink: var(--scene-hud-text);
+  --muted-foreground: var(--scene-hud-muted);
+  --border: var(--scene-hud-edge);
+}
+.destination-scene[data-venue="civic-court"] > section > header,
+.destination-scene[data-venue="civic-court"] [data-venue-controls],
+.destination-scene[data-venue="civic-court"] [data-venue-toolbar] {
+  border-color: var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow:
+    0 5px 18px rgb(0 0 0 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  backdrop-filter: blur(10px);
+}
+/* The player card sits outside the scene, so it is styled from the game shell. */
+.game-shell:has(.destination-scene[data-venue="civic-court"]) .outside-player-status {
+  border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  backdrop-filter: blur(10px);
+}

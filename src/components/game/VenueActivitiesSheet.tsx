@@ -127,6 +127,7 @@ export function VenueActivitiesSheet({
         <Dialog.Overlay className="destination-sheet-overlay" />
         <Dialog.Content
           className="destination-sheet venue-activities-sheet"
+          data-venue={landmarkId}
           aria-describedby={undefined}
         >
           <Dialog.Title className="sr-only">Activities here</Dialog.Title>
