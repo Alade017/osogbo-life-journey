@@ -46,4 +46,15 @@ describe("initial market population placement", () => {
         ?.startedAt,
     ).not.toBeNull();
   });
+  it("keeps an unlocated generated resident owned by its authored home district only", () => {
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = state.agents.find((item) => item.identity.source === "generated")!;
+    const homeDistrict = agent.identity.homeDistrictId!;
+    const otherDistrict = homeDistrict === "ogo-oluwa" ? "isale-aro" : "ogo-oluwa";
+    expect(populationNeighborhoodOwnsActor(state, agent.identity.id, homeDistrict)).toBe(true);
+    expect(populationNeighborhoodOwnsActor(state, agent.identity.id, otherDistrict)).toBe(false);
+    expect(populationNeighborhoodPresence(state, agent.identity.id, homeDistrict)).toBe(true);
+    expect(populationNeighborhoodPresence(state, agent.identity.id, otherDistrict)).toBe(false);
+  });
+
 });
