@@ -83,6 +83,7 @@ export function bukaPopulationAccess(
     door: bukaDoors.entrance,
     exteriorEntry: bukaDoors.entrance.fromPoint,
     entry,
+    dining: [...diningByArea.hall, ...diningByArea.patio],
     diningByArea,
     navigationByArea: {
       hall: navigation("hall"),
