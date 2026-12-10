@@ -83,3 +83,20 @@ export function neighborhoodAssignableCompoundFootprints(
     rect(0, houseY, houseWidth, houseDepth),
   ];
 }
+
+/** Center of the clear courtyard behind an assignable compound's south-facing gate. */
+export function neighborhoodAssignableCompoundGateApproach(
+  object: { x: number; y: number; width: number; height: number },
+  unit: number,
+): { x: number; y: number } | null {
+  if (
+    ![object.x, object.y, object.width, object.height, unit].every(Number.isFinite) ||
+    object.width <= 0 || object.height <= 0 || unit <= 0
+  ) return null;
+
+  const wall = 0.2 / unit;
+  const houseDepth = object.height * 0.5;
+  const houseFront = -object.height / 2 + wall + houseDepth;
+  const courtyardCenter = (houseFront + object.height / 2) / 2;
+  return { x: object.x, y: object.y + courtyardCenter };
+}
