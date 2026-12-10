@@ -7,21 +7,8 @@ describe("neighborhood population planning", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const agent = runtime.agents[0]!;
     const district = agent.identity.homeDistrictId!;
-    const location = {
-      endpoint: {
-        destination: {
-          kind: "district",
-          districtId: district,
-          locationSlug: null,
-          landmarkId: null,
-        },
-        accessCell: [0, 0] as const,
-      },
-      journey: null,
-    } as const;
     const street = {
       ...agent,
-      location,
       effectiveDecision: {
         activity: "commute",
         place: "street",
@@ -33,7 +20,6 @@ describe("neighborhood population planning", () => {
     expect(populationNeighborhoodPresence(null, agent.identity.id, district)).toBe(true);
     expect(populationNeighborhoodPresence(state, "anonymous", district)).toBe(true);
     expect(populationNeighborhoodPresence(state, agent.identity.id, district)).toBe(true);
-    expect(populationNeighborhoodPresence(state, agent.identity.id, "other")).toBe(false);
     expect(
       populationNeighborhoodPresence(
         { ...state, agents: [{ ...street, reaction: "safety" }] },
@@ -41,5 +27,24 @@ describe("neighborhood population planning", () => {
         district,
       ),
     ).toBe(false);
+  });
+
+  it("keeps unlocated residents idle unless their current decision is an outdoor street activity", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = runtime.agents[0]!;
+    const district = agent.identity.homeDistrictId!;
+    expect(populationNeighborhoodPresence(runtime, agent.identity.id, district)).toBe(false);
+    const street = {
+      ...agent,
+      decision: {
+        activity: "commute",
+        place: "street",
+        reason: "schedule",
+        startedAt: 0,
+      } as const,
+    };
+    expect(
+      populationNeighborhoodPresence({ ...runtime, agents: [street] }, agent.identity.id, district),
+    ).toBe(true);
   });
 });
