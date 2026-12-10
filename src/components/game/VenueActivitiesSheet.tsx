@@ -125,48 +125,53 @@ export function VenueActivitiesSheet({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="destination-sheet-overlay" />
-        <Dialog.Content className="destination-sheet" aria-describedby={undefined}>
+        <Dialog.Content
+          className="destination-sheet venue-activities-sheet"
+          aria-describedby={undefined}
+        >
           <Dialog.Title className="sr-only">Activities here</Dialog.Title>
-          {error && (
-            <p role="alert" className="place-action-result">
-              {error}
-            </p>
-          )}
-          {details.isLoading || (open && !accountId) ? (
-            <p role="status">Loading activities…</p>
-          ) : details.isError ? (
-            <p role="alert">Activities could not be loaded. Please try again.</p>
-          ) : (
-            <PlaceActionMenu
-              schedule={details.data?.schedule}
-              refreshingSchedule={details.isFetching}
-              onRefreshSchedule={() => void details.refetch()}
-              actions={details.data?.actions ?? []}
-              offline={false}
-              pending={runAction.isPending}
-              isHere
-              result={result}
-              landmarkId={landmarkId}
-              timer={timer}
-              onCancelTimer={() => timedCommand.mutate({ command: "cancel" })}
-              cancelTimerPending={
-                timedCommand.isPending && timedCommand.variables?.command === "cancel"
-              }
-              onRun={(actionId) => {
-                if (!accountId || !characterId) {
-                  setError("Player details are not ready. Reopen this place and try again.");
-                  return;
+          <div className="destination-body">
+            {error && (
+              <p role="alert" className="place-action-result">
+                {error}
+              </p>
+            )}
+            {details.isLoading || (open && !accountId) ? (
+              <p role="status">Loading activities…</p>
+            ) : details.isError ? (
+              <p role="alert">Activities could not be loaded. Please try again.</p>
+            ) : (
+              <PlaceActionMenu
+                schedule={details.data?.schedule}
+                refreshingSchedule={details.isFetching}
+                onRefreshSchedule={() => void details.refetch()}
+                actions={details.data?.actions ?? []}
+                offline={false}
+                pending={runAction.isPending}
+                isHere
+                result={result}
+                landmarkId={landmarkId}
+                timer={timer}
+                onCancelTimer={() => timedCommand.mutate({ command: "cancel" })}
+                cancelTimerPending={
+                  timedCommand.isPending && timedCommand.variables?.command === "cancel"
                 }
-                const requestId = getPendingMapActionKey(
-                  accountId,
-                  characterId,
-                  landmarkId,
-                  actionId,
-                );
-                runAction.mutate({ actionId, requestId });
-              }}
-            />
-          )}
+                onRun={(actionId) => {
+                  if (!accountId || !characterId) {
+                    setError("Player details are not ready. Reopen this place and try again.");
+                    return;
+                  }
+                  const requestId = getPendingMapActionKey(
+                    accountId,
+                    characterId,
+                    landmarkId,
+                    actionId,
+                  );
+                  runAction.mutate({ actionId, requestId });
+                }}
+              />
+            )}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

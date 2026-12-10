@@ -1,5 +1,5 @@
 import { mapActivityHours, type MapSchedule } from "@/lib/map-schedule";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Clock3, Coins, Heart } from "lucide-react";
 import type { MapPlaceAction } from "@/components/map/map-types";
 import { formatMapNaira } from "@/components/map/map-ui-utils";
@@ -83,6 +83,13 @@ export function PlaceActionMenu({
   const [selectedId, setSelected] = useState<string | null>(null);
   const selected = actions.find((a) => a.id === selectedId);
   const selectedSchedule = schedule?.actions.find((a) => a.id === selectedId);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  // The confirm panel sits below the list, so bring it into view when an activity is picked.
+  useEffect(() => {
+    const element = confirmRef.current;
+    if (element && typeof element.scrollIntoView === "function")
+      element.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selectedId]);
   if (!actions.length) return null;
   const timerHere = timer && timer.landmark_id === landmarkId ? timer : null;
   return (
@@ -163,7 +170,12 @@ export function PlaceActionMenu({
         })}
       </ul>
       {selected && (
-        <div className="place-action-confirm" role="group" aria-label={`Confirm ${selected.label}`}>
+        <div
+          ref={confirmRef}
+          className="place-action-confirm"
+          role="group"
+          aria-label={`Confirm ${selected.label}`}
+        >
           <strong>{selected.label}</strong>
           <p>{selected.description}</p>
           <p>

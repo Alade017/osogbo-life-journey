@@ -442,6 +442,10 @@
   .destination-sheet.is-expanded {
     height: min(84dvh, 820px);
   }
+  /* Activity lists are long; give them room on phones and let the body scroll. */
+  .destination-sheet.venue-activities-sheet {
+    height: min(72dvh, 640px);
+  }
   .destination-header {
     padding: 16px 16px 12px;
     gap: 10px;
