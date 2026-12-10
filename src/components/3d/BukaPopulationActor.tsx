@@ -56,7 +56,7 @@ export function BukaPopulationActor({
   const ready = clock?.ready === true && !clock.simulation.paused;
 
   useEffect(() => {
-    if (!runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
+    if (!ready || !runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
     const candidate = runtime.agents.find(
       (agent) =>
         agent.identity.source === "generated" &&
@@ -65,7 +65,7 @@ export function BukaPopulationActor({
         agent.effectiveDecision?.activity === "eat",
     );
     if (candidate) dispatch((current) => startBukaPopulationVisit(current, candidate.identity.id));
-  }, [runtime, dispatch]);
+  }, [runtime, dispatch, ready]);
 
   const agent = runtime?.agents.find((item) => item.bukaVisit);
   const visit = agent?.bukaVisit;
@@ -204,7 +204,7 @@ export function BukaPopulationActor({
   useFrame((state, delta) => {
     const actor = group.current;
     if (
-      !actor || !visit || !route?.length || !target || !agent || (!leaving && !execution) ||
+      !ready || !actor || !visit || !route?.length || !target || !agent || (!leaving && !execution) ||
       arrivedKey.current === destinationKey
     )
       return;
