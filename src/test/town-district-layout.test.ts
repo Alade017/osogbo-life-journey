@@ -133,3 +133,19 @@ it("matches the 10-district masterplan ordering and geographic relationships", (
   expect(district("riverside").x).toBeLessThan(district("oke-baale").x);
   expect(district("abere-ring-road").x).toBeGreaterThan(district("ogo-oluwa").x);
 });
+
+it("uses the ten blueprint names for the district overview labels", () => {
+  const districts = [...atlasDistricts].sort((a, b) => a.mapIndex - b.mapIndex);
+  expect(districts.map(({ mapName }) => mapName)).toEqual([
+    "Olaiya",
+    "Oja-Oba",
+    "Oke-Fia",
+    "Old Garage",
+    "Isale-Aro",
+    "Ogo-Oluwa",
+    "Riverside",
+    "Ota-Efun & Testing Ground",
+    "Oke-Baale",
+    "Abere & Ring Road",
+  ]);
+});
