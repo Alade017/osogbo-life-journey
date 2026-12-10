@@ -11,6 +11,7 @@ import {
   populationNeighborhoodPresence,
   populationNeighborhoodReturnRoute,
   confirmPopulationNeighborhoodReturn,
+  confirmPopulationNeighborhoodPosition,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
@@ -179,6 +180,7 @@ function NeighborhoodNpcActor({
   sceneBounds,
   onSelect,
   onArrive,
+  onUnmount,
   showLabel = true,
   visible = true,
   retainPosition = false,
@@ -196,6 +198,7 @@ function NeighborhoodNpcActor({
   sceneBounds: { left: number; top: number; width: number; height: number };
   onSelect: () => void;
   onArrive: () => void;
+  onUnmount?: (position: NpcPoint) => void;
 }) {
   const group = useRef<Group>(null);
   const registeredIdentity = findPopulationNpc(npc.id);
@@ -300,10 +303,12 @@ function NeighborhoodNpcActor({
 
   useEffect(
     () => () => {
+      const actor = group.current;
+      if (actor && onUnmount) onUnmount({ x: actor.position.x, y: actor.position.z });
       actorPositions.current.delete(npc.id);
       actorRoutes.current.delete(npc.id);
     },
-    [actorPositions, actorRoutes, npc.id],
+    [actorPositions, actorRoutes, npc.id, onUnmount],
   );
 
   useFrame((state, delta) => {
@@ -464,6 +469,8 @@ function AmbientResidentActor({
   playerPositions,
   occupiedFootprints,
   sceneBounds,
+  sceneSlug,
+  onUnmount,
 }: {
   visible: boolean;
   walkingEnabled: boolean;
@@ -475,6 +482,8 @@ function AmbientResidentActor({
   playerPositions: readonly (readonly [number, number, number])[];
   occupiedFootprints: readonly { left: number; top: number; width: number; height: number }[];
   sceneBounds: { left: number; top: number; width: number; height: number };
+  sceneSlug: string;
+  onUnmount: (position: NpcPoint) => void;
 }) {
   const [target, setTarget] = useState<NpcPoint>(resident.start);
   const step = useRef(0);
@@ -539,6 +548,7 @@ function AmbientResidentActor({
       sceneBounds={sceneBounds}
       onSelect={() => {}}
       onArrive={onArrive}
+      onUnmount={onUnmount}
     />
   );
 }
@@ -835,6 +845,12 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
+  const confirmedAmbientPosition = (residentId: string, position: NpcPoint) => {
+    const scenePosition = { x: centerX + position.x / unit, y: centerZ + position.y / unit };
+    population?.dispatch((current) =>
+      confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
+    );
+  };
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
@@ -1281,7 +1297,13 @@ export function R3FNeighborhoodSurface({
                     area.slug,
                   ),
               )
-              .map((resident) => (
+              .map((resident) => {
+                const saved = population?.runtime?.agents.find((agent) => agent.identity.id === resident.id)
+                  ?.neighborhoodPosition;
+                const start = saved?.sceneSlug === area.slug
+                  ? { x: saved.x, y: saved.y }
+                  : resident.start;
+                return (
                 <AmbientResidentActor
                   key={resident.id}
                   resident={resident}
@@ -1291,6 +1313,8 @@ export function R3FNeighborhoodSurface({
                     resident.id,
                     area.slug,
                   )}
+                  sceneSlug={area.slug}
+                  onUnmount={(position) => confirmedAmbientPosition(resident.id, position)}
                   plan={ambientPlan}
                   point={point}
                   actorPositions={actorPositions}
@@ -1299,7 +1323,8 @@ export function R3FNeighborhoodSurface({
                   occupiedFootprints={movementObstacles}
                   sceneBounds={movementBounds}
                 />
-              ))}
+                );
+              })}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
           {!overview &&
             returnRoute &&
