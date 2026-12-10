@@ -50,6 +50,9 @@ export function allocateNpcHouseholdsToNeighborhoodCompounds(
       if (
         obstacle.kind !== "compound" ||
         obstacle.visualManaged ||
+        ![obstacle.x, obstacle.y, obstacle.width, obstacle.height].every(Number.isFinite) ||
+        obstacle.width <= 0 ||
+        obstacle.height <= 0 ||
         coveredByEnvironment(source.area, obstacle)
       ) continue;
       const key = `${source.area.slug}:${obstacle.id}`;
