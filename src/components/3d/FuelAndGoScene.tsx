@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   FUEL_AND_GO,
   fuelIslands,
@@ -167,7 +167,7 @@ function Exterior({ onPump }: { onPump: (index: number) => void }) {
           })),
         )}
       />
-      <WorldCars positions={fuelParking} size={3.05} colorOffset={1} />
+      <WorldVehicles positions={fuelParking} size={3.05} colorOffset={1} />
       <WorldInstances items={laneLines} color={paint} tone="wall" castShadow={false} />
       <WorldInstances items={crossingLines} color={stone} tone="wall" castShadow={false} />
       <Canopy />
