@@ -195,7 +195,7 @@ describe("Buka local-zone ownership", () => {
       ...entered,
       time,
       agents: entered.agents.map((item) =>
-        item.identity.id === npcId ? { ...item, foodInventory: [meal] } : item,
+        item.identity.id === npcId ? { ...item, needs: { ...item.needs, hunger: 50 }, foodInventory: [meal] } : item,
       ),
     };
     const evidence: PopulationMealCompletion = {
