@@ -52,6 +52,13 @@ describe("district construction", () => {
       ]),
     );
     expect(OLAIYA_JUNCTION.roads.every((road) => roadWithinDistrict(road, OLAIYA_JUNCTION.sizeM))).toBe(true);
+    for (const place of OLAIYA_JUNCTION.places) {
+      expect(
+        OLAIYA_JUNCTION.roads.some((road) =>
+          pointOnRoad(road, OLAIYA_JUNCTION.sizeM, place.access),
+        ),
+      ).toBe(true);
+    }
     expect(OLAIYA_JUNCTION.places.map((place) => place.label)).toEqual(
       expect.arrayContaining([
         "Olaiya Commercial Plaza",
