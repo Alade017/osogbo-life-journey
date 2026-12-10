@@ -122,6 +122,41 @@ export function roadRect(road: DistrictRoad, sizeM: number): DistrictRect {
   };
 }
 
+/** Exact oriented-rectangle overlap between a road corridor and an axis-aligned footprint. */
+export function roadOverlapsRect(
+  road: DistrictRoad,
+  sizeM: number,
+  rect: DistrictRect,
+  pad = 0,
+): boolean {
+  const frame = roadFrame(road);
+  const dx = rect.x - frame.center.x;
+  const dz = rect.z - frame.center.z;
+  const along = dx * Math.cos(frame.yaw) - dz * Math.sin(frame.yaw);
+  const lateral = dx * Math.sin(frame.yaw) + dz * Math.cos(frame.yaw);
+  const halfLength = sizeM / 2;
+  const halfWidth = road.widthM / 2 + pad;
+  const rectHalfAlong = Math.abs(Math.cos(frame.yaw)) * rect.w / 2 +
+    Math.abs(Math.sin(frame.yaw)) * rect.d / 2;
+  const rectHalfLateral = Math.abs(Math.sin(frame.yaw)) * rect.w / 2 +
+    Math.abs(Math.cos(frame.yaw)) * rect.d / 2;
+  return Math.abs(along) <= halfLength + rectHalfAlong + pad &&
+    Math.abs(lateral) <= halfWidth + rectHalfLateral;
+}
+
+export function pointOnRoad(
+  road: DistrictRoad,
+  sizeM: number,
+  point: { x: number; z: number },
+): boolean {
+  const frame = roadFrame(road);
+  const dx = point.x - frame.center.x;
+  const dz = point.z - frame.center.z;
+  const along = dx * Math.cos(frame.yaw) - dz * Math.sin(frame.yaw);
+  const lateral = dx * Math.sin(frame.yaw) + dz * Math.cos(frame.yaw);
+  return Math.abs(along) <= sizeM / 2 && Math.abs(lateral) <= road.widthM / 2;
+}
+
 export function insideDistrict(rect: DistrictRect, sizeM: number, margin = 0): boolean {
   const half = sizeM / 2 - margin;
   return Math.abs(rect.x) + rect.w / 2 <= half && Math.abs(rect.z) + rect.d / 2 <= half;
@@ -130,6 +165,13 @@ export function insideDistrict(rect: DistrictRect, sizeM: number, margin = 0): b
 interface Blocker {
   rect: DistrictRect;
   pad: number;
+  road?: DistrictRoad;
+}
+
+function blockerOverlaps(rect: DistrictRect, blocker: Blocker, sizeM: number): boolean {
+  return blocker.road
+    ? roadOverlapsRect(blocker.road, sizeM, rect, blocker.pad)
+    : overlaps(rect, blocker.rect, blocker.pad);
 }
 
 function blockersFor(
@@ -139,7 +181,7 @@ function blockersFor(
   doors: readonly DistrictDoor[],
 ): Blocker[] {
   return [
-    ...roads.map((road) => ({ rect: roadRect(road, sizeM), pad: 4 })),
+    ...roads.map((road) => ({ rect: roadRect(road, sizeM), pad: 4, road })),
     ...places.map((place) => ({ rect: place, pad: 4 })),
     ...doors.map((door) => ({ rect: door, pad: 4 })),
   ];
@@ -171,7 +213,7 @@ export function fillLots(
       if (yardSlot(x, z, span, stride)) continue;
       const lot = { x, z, w: lotW, d: lotD };
       if (!insideDistrict(lot, sizeM, 8)) continue;
-      if (blockers.some((b) => overlaps(lot, b.rect, b.pad))) continue;
+      if (blockers.some((b) => blockerOverlaps(lot, b, sizeM))) continue;
       if (lots.some((other) => overlaps(lot, other, 4))) continue;
       // Corner blocks sit within 90 m of the junction and off the road axes.
       const nearJunction = Math.abs(x) <= commercialRadius && Math.abs(z) <= commercialRadius;
@@ -217,7 +259,7 @@ export function fillSpares(
   // `tight` scales the clearance kept from lots and yards; roads, places and doors keep full pads.
   const fits = (rect: DistrictRect, tight: number) =>
     insideDistrict(rect, sizeM, 1) &&
-    fixed.every((b) => !overlaps(rect, b.rect, b.pad)) &&
+    fixed.every((b) => !blockerOverlaps(rect, b, sizeM)) &&
     buildings.every((b) => !overlaps(rect, b, 1 * tight)) &&
     spares.every((other) => !overlaps(rect, other, 0.5 * tight));
   const span = sizeM / 2 - 4;
@@ -276,7 +318,7 @@ export function fillYards(
   const free = (rect: DistrictRect, tight: boolean) =>
     insideDistrict(rect, sizeM, 8) &&
     blockers.every((b) => !overlaps(rect, b.rect, tight ? Math.min(b.pad, 0.5) : b.pad)) &&
-    roads.every((road) => !overlaps(rect, roadRect(road, sizeM), tight ? 0.5 : 3)) &&
+    roads.every((road) => !roadOverlapsRect(road, sizeM, rect, tight ? 0.5 : 3)) &&
     yards.every((other) => !overlaps(rect, other, 3));
   const span = sizeM / 2 - 12;
   for (let z = -span; z <= span; z += stride) {
@@ -326,7 +368,7 @@ export function scatterTrees(
       if (positionHash(x0, z) < 0.4) continue;
       const x = x0 + (positionHash(z, x0) - 0.5) * stride * 0.6;
       const tree = { x, z: z + (positionHash(x0 + 7, z) - 0.5) * stride * 0.6, w: 2, d: 2 };
-      if (roads.some((road) => overlaps(tree, roadRect(road, sizeM), 3))) continue;
+      if (roads.some((road) => roadOverlapsRect(road, sizeM, tree, 3))) continue;
       if (rects.some((rect) => overlaps(tree, rect, 2))) continue;
       if (trees.some((t) => Math.abs(t.x - tree.x) < 4 && Math.abs(t.z - tree.z) < 4)) continue;
       trees.push({ x: tree.x, z: tree.z });
