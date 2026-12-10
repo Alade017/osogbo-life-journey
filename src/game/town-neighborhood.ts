@@ -291,6 +291,7 @@ export function townNeighborhoodArea(
     obstacles.push({
       id: `town-plot-${x}-${z}`,
       kind: "compound",
+      residentialOwnership: "assignable",
       x: point.x,
       y: point.y,
       width: size,
