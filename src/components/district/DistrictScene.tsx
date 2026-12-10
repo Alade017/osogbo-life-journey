@@ -225,17 +225,20 @@ export function DistrictScene({
   layout,
   walkable = false,
   residentialAssignments = [],
+  residentialDistrictId,
 }: {
   layout: DistrictLayout;
   /** Adds a playable walker with a follow camera. Off by default, so static previews stay as they are. */
   walkable?: boolean;
   /** Household ownership assignments for existing lots in this district; never creates plots. */
   residentialAssignments?: readonly NpcResidentialLotAssignment[];
+  /** Population district ID when its canonical ID differs from the compact scene slug. */
+  residentialDistrictId?: string;
 }) {
   const size = layout.sizeM;
   const parts = useMemo(
-    () => districtParts(layout, residentialAssignments),
-    [layout, residentialAssignments],
+    () => districtParts(layout, residentialAssignments, residentialDistrictId),
+    [layout, residentialAssignments, residentialDistrictId],
   );
   const medians = layout.roads
     .filter((road) => road.kind === "arterial")
