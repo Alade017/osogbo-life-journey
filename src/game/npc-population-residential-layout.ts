@@ -67,7 +67,7 @@ export function createNpcResidentialCompoundLayout(
       ];
       const approach: readonly [number, number] = [
         center[0] + side * 1.45,
-        center[1] + 1.15 + tier * 2.2,
+        center[1] + (tier === 0 ? 1.15 : 2.7),
       ];
       const stationId = `${household.residenceId}:bed:${npcId}`;
       restStations.push({
@@ -134,8 +134,8 @@ export function npcResidentialCompoundNavigation(layout: NpcResidentialCompoundL
     { x: 0, z: -halfDepth, width: layout.width, depth: 0.18 },
     { x: -halfWidth, z: 0, width: 0.18, depth: layout.depth },
     { x: halfWidth, z: 0, width: 0.18, depth: layout.depth },
-    { x: -halfWidth + 3.9, z: halfDepth, width: halfWidth - 4.2, depth: 0.18 },
-    { x: halfWidth - 3.9, z: halfDepth, width: halfWidth - 4.2, depth: 0.18 },
+    { x: -(halfWidth + 2.1) / 2, z: halfDepth, width: halfWidth - 2.1, depth: 0.18 },
+    { x: (halfWidth + 2.1) / 2, z: halfDepth, width: halfWidth - 2.1, depth: 0.18 },
   ];
   for (const plot of layout.households) {
     const [x, z] = plot.center;
