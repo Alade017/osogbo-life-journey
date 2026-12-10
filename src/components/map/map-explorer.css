@@ -467,3 +467,83 @@
   }
   .town-atlas-legend i { width: 12px; height: 7px; }
 }
+
+/* Overview map camera controls stay out of the district callouts. */
+.town-atlas-camera-hint {
+  position: absolute;
+  z-index: 22;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(220px, calc(100% - 24px));
+  padding: 7px 10px;
+  border: 1px solid rgba(130, 112, 93, 0.28);
+  border-radius: 8px;
+  background: rgba(241, 233, 217, 0.92);
+  color: #5d5548;
+  font-size: 11px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.town-atlas-legend {
+  position: absolute;
+  z-index: 24;
+  right: 12px;
+  bottom: 12px;
+  color: #3f493f;
+  font: 600 10px/1.2 system-ui, sans-serif;
+}
+.town-atlas-legend summary {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid rgba(86, 91, 79, .28);
+  border-radius: 999px;
+  background: rgba(250, 249, 241, .96);
+  box-shadow: 0 3px 12px rgba(31, 39, 31, .12);
+  cursor: pointer;
+  list-style: none;
+}
+.town-atlas-legend summary::-webkit-details-marker { display: none; }
+.town-atlas-legend[open] summary { border-radius: 12px 12px 0 0; }
+.town-atlas-legend-items {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 7px 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(86, 91, 79, .28);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: rgba(250, 249, 241, .96);
+  box-shadow: 0 3px 12px rgba(31, 39, 31, .12);
+}
+.town-atlas-legend-items span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.town-atlas-legend-items i {
+  display: inline-block;
+  width: 15px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+.atlas-legend-district { background: #d9ddc9; border: 1px solid #9fa894; }
+.atlas-legend-road { background: #b9b9af; border: 1px solid #888d87; }
+.atlas-legend-transit { width: 10px !important; height: 10px !important; border: 2px solid #356b85; border-radius: 50% !important; background: #f8f4e9; }
+.atlas-legend-river { background: #78b5c3; }
+.atlas-legend-green { background: #a9c59b; border: 1px solid #789a77; }
+.atlas-legend-bridge { height: 4px !important; background: #777d79; border: 1px solid #e9e5d9; }
+@media (max-width: 640px) {
+  .district-atlas-label { max-width: 116px; gap: 4px; padding: 4px 6px 4px 4px; }
+  .district-atlas-number { width: 20px; height: 20px; flex-basis: 20px; font-size: 10px; }
+  .district-atlas-copy strong { font-size: 8px; }
+  .district-atlas-copy small { font-size: 7px; }
+  .town-atlas-camera-hint { left: 8px; bottom: 8px; max-width: 150px; padding: 6px 8px; font-size: 9px; }
+  .town-atlas-legend { right: 8px; bottom: 8px; }
+  .town-atlas-legend-items { gap: 5px 8px; padding: 8px; font-size: 8px; }
+  .town-atlas-legend-items i { width: 12px; height: 7px; }
+}
