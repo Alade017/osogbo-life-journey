@@ -4,12 +4,10 @@ import type { Group } from "three";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
-import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
   bukaDoors,
   bukaSpawn,
-  bukaStops,
   canWalkInBuka,
   routeInBuka,
 } from "@/game/buka-compound";
@@ -26,18 +24,11 @@ import {
   observeDiningMeal,
 } from "@/game/npc-population-dining-observer";
 import { recordPopulationVenueArrival } from "@/game/npc-population-placement";
+import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
 
 const speed = 1.35;
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const diningFixtures: readonly VenueFixture[] = bukaStops.hall
-  .filter((stop) => stop.kind === "table")
-  .map((stop) => ({
-    id: `buka-hall-${stop.id}`,
-    label: stop.label,
-    detail: "Authored Buka dining station.",
-    kind: "table" as const,
-    position: [stop.approach[0], stop.approach[1]] as [number, number],
-  }));
+const diningFixtures = bukaDiningFixtures("hall");
 
 /** One bounded local-zone resident pilot. Door and dining positions come from Buka's scene data. */
 export function BukaPopulationActor({
