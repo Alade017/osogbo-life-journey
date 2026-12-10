@@ -6,6 +6,7 @@ import {
   createMemoryNpcHouseholdRepository,
   findNpcHousehold,
   findNpcResidence,
+  findNpcResidentialCompound,
   NPC_HOUSEHOLD_CAPACITY,
   NPC_HOUSEHOLD_STORAGE_KEY,
   validateNpcHouseholdState,
@@ -30,6 +31,9 @@ describe("frontend NPC household registry", () => {
     expect(assignments).toHaveLength(generated.length);
     expect(new Set(assignments).size).toBe(generated.length);
     expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
+    expect(state.compounds).toHaveLength(new Set(generated.map((npc) => npc.homeDistrictId)).size);
+    expect(state.compounds.every((compound) => compound.placement === "unplaced" && compound.scene === null)).toBe(true);
+    expect(state.compounds.every((compound) => compound.residenceIds.length > 0)).toBe(true);
     for (const household of state.households) {
       expect(household.memberNpcIds.length).toBeLessThanOrEqual(NPC_HOUSEHOLD_CAPACITY);
       expect(household.memberNpcIds.length).toBeGreaterThan(0);
@@ -55,11 +59,14 @@ describe("frontend NPC household registry", () => {
   it("does not treat logical residences as physical homes or rest stations", () => {
     const state = createDefaultNpcHouseholdState(NPC_POPULATION);
     expect(state.residences.every((residence) =>
-      residence.placement === "unplaced" && residence.scene === null && residence.restStations.length === 0,
+      residence.placement === "unplaced" && residence.scene === null && residence.restStations.length === 0 &&
+      !!state.compounds.find((compound) => compound.id === residence.compoundId && compound.districtId === residence.districtId),
     )).toBe(true);
     const household = state.households[0]!;
     expect(findNpcHousehold(state, household.memberNpcIds[0]!)).toEqual(household);
-    expect(findNpcResidence(state, household.residenceId)?.householdId).toBe(household.id);
+    const residence = findNpcResidence(state, household.residenceId);
+    expect(residence?.householdId).toBe(household.id);
+    expect(findNpcResidentialCompound(state, residence!.compoundId)?.residenceIds).toContain(residence!.id);
   });
 
   it("rejects duplicate, missing, cross-district, over-capacity and dangling assignments", () => {
@@ -90,6 +97,12 @@ describe("frontend NPC household registry", () => {
         index === 0 ? { ...household, memberNpcIds: [...household.memberNpcIds, ...second.memberNpcIds] } : household,
       ),
     };
+    const wrongCompoundDistrict = {
+      ...state,
+      residences: state.residences.map((residence, index) =>
+        index === 0 ? { ...residence, compoundId: state.compounds.find((compound) => compound.districtId !== residence.districtId)!.id } : residence,
+      ),
+    };
     const dangling = {
       ...state,
       households: state.households.map((household, index) =>
@@ -97,7 +110,7 @@ describe("frontend NPC household registry", () => {
       ),
     };
 
-    for (const invalid of [duplicateMember, missingMember, wrongDistrict, tooLarge, dangling]) {
+    for (const invalid of [duplicateMember, missingMember, wrongDistrict, wrongCompoundDistrict, tooLarge, dangling]) {
       expect(validateNpcHouseholdState(invalid, NPC_POPULATION)).toBe(false);
     }
   });
