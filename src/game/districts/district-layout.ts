@@ -34,6 +34,8 @@ export interface DistrictRoad {
   offsetM: number;
   widthM: number;
   kind: "arterial" | "street";
+  /** Clockwise rotation from the road axis, in radians. Zero preserves legacy layouts. */
+  angleRad?: number;
 }
 
 export interface DistrictPlace extends DistrictRect {
@@ -91,11 +93,33 @@ export function overlaps(a: DistrictRect, b: DistrictRect, pad = 0): boolean {
   return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + pad && Math.abs(a.z - b.z) < (a.d + b.d) / 2 + pad;
 }
 
-/** A road as a rectangle covering the whole district along its axis. */
+/** Shared local frame for road rendering, placement and collision geometry. */
+export function roadFrame(road: DistrictRoad) {
+  const yaw = (road.axis === "horizontal" ? 0 : -Math.PI / 2) - (road.angleRad ?? 0);
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  return {
+    yaw,
+    center: { x: sin * road.offsetM, z: cos * road.offsetM },
+    point(alongM: number, lateralM = 0) {
+      return {
+        x: sin * road.offsetM + alongM * cos + lateralM * sin,
+        z: cos * road.offsetM - alongM * sin + lateralM * cos,
+      };
+    },
+  };
+}
+
+/** Conservative world-axis bounds for a full-district road rectangle. */
 export function roadRect(road: DistrictRoad, sizeM: number): DistrictRect {
-  return road.axis === "horizontal"
-    ? { x: 0, z: road.offsetM, w: sizeM, d: road.widthM }
-    : { x: road.offsetM, z: 0, w: road.widthM, d: sizeM };
+  const frame = roadFrame(road);
+  const halfLength = sizeM / 2;
+  const halfWidth = road.widthM / 2;
+  return {
+    ...frame.center,
+    w: 2 * (Math.abs(Math.cos(frame.yaw)) * halfLength + Math.abs(Math.sin(frame.yaw)) * halfWidth),
+    d: 2 * (Math.abs(Math.sin(frame.yaw)) * halfLength + Math.abs(Math.cos(frame.yaw)) * halfWidth),
+  };
 }
 
 export function insideDistrict(rect: DistrictRect, sizeM: number, margin = 0): boolean {
