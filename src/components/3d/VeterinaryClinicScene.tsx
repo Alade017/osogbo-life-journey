@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { memo, useRef } from "react";
 import { DoubleSide, MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   VET_LOT,
   clinicRoomDoors,
@@ -102,7 +102,7 @@ function Grounds({ onVisit }: { onVisit: (id: ClinicStop) => void }) {
     <>
       <WorldInstances items={paving} tone="clay" color="#bd8a6c" castShadow={false} />
       <Box at={[-9.5, 0.009, -9.3]} size={[12.3, 0.018, 3.3]} color="#6e706a" />
-      <WorldCars positions={outsideCars} size={3.55} colorOffset={2} />
+      <WorldVehicles positions={outsideCars} size={3.55} colorOffset={2} />
       {clinicPlanters.map(({ x, z, width, depth }) => (
         <Box key={x} at={[x, 0.13, z]} size={[width, 0.26, depth]} color="#746b52" />
       ))}
