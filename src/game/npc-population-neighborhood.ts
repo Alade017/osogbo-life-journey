@@ -19,7 +19,7 @@ export function populationNeighborhoodPresence(
   if (!runtime) return true;
   const agent = runtime.agents.find((item) => item.identity.id === npcId);
   if (!agent) return true;
-  if (agent.reaction === "safety" || agent.reaction === "closure") return false;
+  if (agent.reaction === "safety" || agent.reaction === "closure" || agent.bukaVisit) return false;
   const districtId = neighborhoodDistrictId(sceneSlug);
   if (agent.identity.homeDistrictId !== districtId) return false;
   if (agent.neighborhoodPosition && agent.neighborhoodPosition.sceneSlug !== sceneSlug) return false;
@@ -38,6 +38,7 @@ export function populationNeighborhoodOwnsActor(
 ): boolean {
   const agent = runtime?.agents.find((item) => item.identity.id === npcId);
   if (!runtime || !agent) return true;
+  if (agent.bukaVisit) return false;
   const districtId = neighborhoodDistrictId(sceneSlug);
   if (!agent.location) {
     if (agent.neighborhoodPosition) return agent.neighborhoodPosition.sceneSlug === sceneSlug;
