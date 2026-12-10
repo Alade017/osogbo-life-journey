@@ -850,7 +850,7 @@ export function R3FNeighborhoodSurface({
         height: footprint.height * unit,
       };
     });
-  }, [area, point, unit]);
+  }, [area, point, unit, npcResidenceObstacleIds]);
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
