@@ -74,7 +74,7 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
       </group>
 
       {/* Dedicated commuter terminal south of the interchange: separate Korope and Keke bays. */}
-      <group position={[0, 0, 132]}>
+      <group position={[0, 0, 140]}>
         <mesh position={[0, 0.08, 0]} receiveShadow>
           <boxGeometry args={[88, 0.16, 52]} />
           <meshStandardMaterial color={CONCRETE} roughness={0.95} />
