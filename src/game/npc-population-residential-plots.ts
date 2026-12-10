@@ -28,7 +28,7 @@ function compareLots(a: DistrictLot, b: DistrictLot): number {
   return a.z - b.z || a.x - b.x || a.w - b.w || a.d - b.d;
 }
 
-function lotIdentity(districtId: string, lot: DistrictLot): string {
+export function npcResidentialLotIdentity(districtId: string, lot: DistrictLot): string {
   return [
     "residential-lot",
     districtId,
@@ -89,7 +89,7 @@ export function allocateNpcHouseholdsToDistrictLots(
         districtId,
         householdId: household.id,
         residenceId: household.residenceId,
-        lotId: lotIdentity(districtId, lot),
+        lotId: npcResidentialLotIdentity(districtId, lot),
         lot,
       });
     });
