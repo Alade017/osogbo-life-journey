@@ -7,6 +7,8 @@ type District = {
   x: number;
   z: number;
   depth: number;
+  mapIndex: number;
+  subtitle: string;
 };
 
 export function DistrictZones({
@@ -23,8 +25,12 @@ export function DistrictZones({
         return (
           <group key={district.id}>
             <Html position={[cx, 0.2, cz]} center zIndexRange={[10, 0]} pointerEvents="none">
-              <span className="district-label" data-traffic={district.traffic}>
-                {district.name}
+              <span className="district-atlas-label" data-traffic={district.traffic}>
+                <span className="district-atlas-number">{district.mapIndex}</span>
+                <span className="district-atlas-copy">
+                  <strong>{district.name}</strong>
+                  <small>{district.subtitle}</small>
+                </span>
               </span>
             </Html>
           </group>
