@@ -7,7 +7,6 @@ import {
   fillYards,
   insideDistrict,
   overlaps,
-  roadRect,
   roadOverlapsRect,
   pointOnRoad,
   scatterTrees,
@@ -49,7 +48,6 @@ export function validateDistrictBlueprint(blueprint: DistrictBlueprint): void {
     if (!Number.isFinite(road.offsetM) || !Number.isFinite(road.widthM) || road.widthM <= 0 ||
         !insideDistrict(roadRect(road, sizeM), sizeM)) fail(`Invalid road ${road.id}`);
   }
-  const roadBounds = roads.map((road) => roadRect(road, sizeM));
   const solids = [...places, ...doors];
   for (const [index, rect] of solids.entries()) {
     if (![rect.x, rect.z, rect.w, rect.d].every(Number.isFinite) ||
