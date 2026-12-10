@@ -400,6 +400,7 @@
   letter-spacing: 0.025em;
   text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: normal;
 }
 .district-atlas-copy small {
   color: #596157;
