@@ -8,9 +8,18 @@ import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-popu
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
 import { closedVenueSlugs } from "@/game/venue-trading-hours";
+import { NPC_POPULATION } from "@/game/npc-population";
+import {
+  createBrowserNpcHouseholdRepository,
+  createDefaultNpcHouseholdState,
+  type NpcHouseholdRepository,
+  type NpcHouseholdState,
+} from "@/game/npc-population-households";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
+  householdState: NpcHouseholdState;
+  householdRepository: NpcHouseholdRepository | null;
   roadAccess: readonly PopulationRoadAccess[];
   /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
@@ -33,6 +42,27 @@ export function NpcPopulationProvider({
   const foodCatalogue =
     catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
+  const householdRepository = useMemo(() => {
+    try {
+      return createBrowserNpcHouseholdRepository(NPC_POPULATION);
+    } catch {
+      // Storage may be unavailable in private or restricted browser contexts.
+      return null;
+    }
+  }, []);
+  const householdState = useMemo(() => {
+    const stored = householdRepository?.load();
+    return stored ?? createDefaultNpcHouseholdState(NPC_POPULATION);
+  }, [householdRepository]);
+  useMemo(() => {
+    if (!householdRepository || householdRepository.load()) return;
+    try {
+      householdRepository.save(householdState);
+    } catch {
+      // The in-memory default remains usable when browser persistence is unavailable.
+    }
+    return undefined;
+  }, [householdRepository, householdState]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
@@ -52,8 +82,8 @@ export function NpcPopulationProvider({
   }, [locations]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
   const value = useMemo(
-    () => ({ runtime, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
-    [runtime, roadAccess, dispatch, inputs, foodCatalogue],
+    () => ({ runtime, householdState, householdRepository, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
+    [runtime, householdState, householdRepository, roadAccess, dispatch, inputs, foodCatalogue],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
