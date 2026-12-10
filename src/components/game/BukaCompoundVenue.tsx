@@ -190,7 +190,7 @@ export function BukaCompoundVenue({
                 equipment={outfit}
               />
             )}
-            <BukaPopulationActor />
+            <BukaPopulationActor playerPosition={walker.positionRef} />
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
