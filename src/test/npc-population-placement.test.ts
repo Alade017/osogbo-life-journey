@@ -10,7 +10,10 @@ import {
   initializePopulationVenue,
   recordPopulationVenueArrival,
 } from "@/game/npc-population-placement";
-import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
+import {
+  populationNeighborhoodOwnsActor,
+  populationNeighborhoodPresence,
+} from "@/game/npc-population-neighborhood";
 describe("initial market population placement", () => {
   it("waits for a clear entry, selects one scheduled local identity, and records actual station arrival", () => {
     const portal = createOjaObaPopulationPortal()!;
@@ -56,5 +59,4 @@ describe("initial market population placement", () => {
     expect(populationNeighborhoodPresence(state, agent.identity.id, homeDistrict)).toBe(true);
     expect(populationNeighborhoodPresence(state, agent.identity.id, otherDistrict)).toBe(false);
   });
-
 });
