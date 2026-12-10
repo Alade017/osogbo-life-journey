@@ -3,6 +3,7 @@ import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 type District = {
   id: string;
   name: string;
+  mapName: string;
   traffic: string;
   x: number;
   z: number;
@@ -28,7 +29,7 @@ export function DistrictZones({
               <span className="district-atlas-label" data-traffic={district.traffic}>
                 <span className="district-atlas-number">{district.mapIndex}</span>
                 <span className="district-atlas-copy">
-                  <strong>{district.name}</strong>
+                  <strong>{district.mapName}</strong>
                   <small>{district.subtitle}</small>
                 </span>
               </span>
