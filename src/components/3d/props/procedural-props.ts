@@ -287,7 +287,10 @@ export function bankTowerParts({
  * a pitched roof of rusted corrugated sheet, and a water drum. Metres, base at y = 0,
  * centred on x and z.
  */
-export function compoundParts({ width, depth }: { width: number; depth: number }, familyResidence = false): PropPart[] {
+export function compoundParts(
+  { width, depth }: { width: number; depth: number },
+  familyResidence = false,
+): PropPart[] {
   const wallT = 0.2;
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
