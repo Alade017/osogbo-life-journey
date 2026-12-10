@@ -91,7 +91,7 @@ export function confirmPopulationVenueArrival(
   stationAvailable: boolean,
 ): PopulationVenueExecution | null {
   const localBukaOwner =
-    !!agent.bukaVisit &&
+    agent.bukaVisit?.area === "hall" &&
     execution.scene.kind === "district" &&
     execution.scene.districtId === "olaiya" &&
     !execution.scene.locationSlug &&
