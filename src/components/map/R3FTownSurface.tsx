@@ -240,13 +240,17 @@ export function R3FTownSurface(props: Props) {
           <span aria-hidden="true">N</span>
           <span className="town-atlas-compass-rose" aria-hidden="true" />
         </div>
-        <div className="town-atlas-legend" aria-label="Map legend">
-          <span><i className="atlas-legend-district" />District zones</span>
-          <span><i className="atlas-legend-road" />Major roads</span>
-          <span><i className="atlas-legend-transit" />Transit hubs</span>
-          <span><i className="atlas-legend-river" />Osun River</span>
-          <span><i className="atlas-legend-green" />Parks & green space</span>
-        </div>
+        <details className="town-atlas-legend">
+          <summary>Map legend</summary>
+          <div className="town-atlas-legend-items">
+            <span><i className="atlas-legend-district" />District zones</span>
+            <span><i className="atlas-legend-road" />Major roads</span>
+            <span><i className="atlas-legend-transit" />Transit hubs</span>
+            <span><i className="atlas-legend-river" />Osun River</span>
+            <span><i className="atlas-legend-green" />Parks & green space</span>
+            <span><i className="atlas-legend-bridge" />Bridges</span>
+          </div>
+        </details>
         <Canvas
           orthographic
 
@@ -267,7 +271,7 @@ export function R3FTownSurface(props: Props) {
                   : (selectedTarget?.position ?? closeUpTarget ?? [0, 0, 0])
               }
               zoom={
-                closeUpTarget ? 1 / CLOSE_UP_DISTANCE_SCALE : props.selectedLandmarkId ? 2.4 : 1.1
+                closeUpTarget ? 1 / CLOSE_UP_DISTANCE_SCALE : props.selectedLandmarkId ? 2.4 : 1
               }
               focusInsets={props.selectedLandmarkId ? props.focusInsets : undefined}
               active={cameraActive}
@@ -384,23 +388,7 @@ export function R3FTownSurface(props: Props) {
             )}
           </MapMarkerLayout>
         </Canvas>
-        <div
-          aria-label="Map camera controls"
-          style={{
-            position: "absolute",
-            right: 12,
-            bottom: 12,
-            pointerEvents: "none",
-            color: WORLD_PALETTE.timber,
-            background: "rgba(241, 233, 217, 0.92)",
-            border: "1px solid rgba(130, 112, 93, 0.28)",
-            padding: "7px 10px",
-            borderRadius: 8,
-            fontSize: 11,
-            lineHeight: 1.45,
-            maxWidth: 230,
-          }}
-        >
+        <div className="town-atlas-camera-hint" aria-label="Map camera controls">
           Drag to move · Pinch to zoom · Zoom in for more places
         </div>
         {hovered && (
