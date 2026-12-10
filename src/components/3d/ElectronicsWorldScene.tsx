@@ -11,7 +11,7 @@ import {
   type ElectronicsWorldPoint,
 } from "@/game/electronics-world";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCamera, WorldCars } from "./WorldScene";
+import { WorldCamera, WorldVehicles } from "./WorldScene";
 
 const palette = {
   navy: "#28384f",
@@ -174,7 +174,7 @@ function Forecourt() {
           />
         )),
       )}
-      <WorldCars
+      <WorldVehicles
         positions={showroomParkedCars.map(({ x, z }) => [x, z, Math.PI / 2])}
         size={4}
         colorOffset={2}
