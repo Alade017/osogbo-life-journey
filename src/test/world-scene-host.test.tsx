@@ -213,3 +213,37 @@ it("carries explicit local providers inside scene content across a Home-to-stree
   expect(screen.getByTestId("renderer")).toBe(renderer);
   expect(state.mounts).toBe(1);
 });
+
+it("does not create an inactive fallback canvas for an exclusive gameplay scene", async () => {
+  function Views({ primary }: { primary: boolean }) {
+    return (
+      <WorldSceneProvider>
+        <WorldSceneViewport />
+        {primary && (
+          <section data-testid="primary">
+            <WorldCanvas>
+              <span>Main world</span>
+            </WorldCanvas>
+          </section>
+        )}
+        <section data-testid="secondary">
+          <WorldCanvas inactiveFallback={false}>
+            <span>Exclusive neighbourhood</span>
+          </WorldCanvas>
+        </section>
+      </WorldSceneProvider>
+    );
+  }
+  const view = render(<Views primary />);
+  const renderer = await screen.findByTestId("renderer");
+  expect(screen.getByText("Main world")).toBeVisible();
+  expect(screen.queryByText("Exclusive neighbourhood")).toBeNull();
+  expect(screen.getAllByTestId("renderer")).toHaveLength(1);
+
+  view.rerender(<Views primary={false} />);
+  expect(await screen.findByText("Exclusive neighbourhood")).toBeVisible();
+  expect(screen.getByTestId("renderer")).toBe(renderer);
+  expect(screen.getAllByTestId("renderer")).toHaveLength(1);
+  expect(state.mounts).toBe(1);
+});
+
