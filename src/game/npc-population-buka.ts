@@ -101,6 +101,7 @@ export function confirmBukaPopulationDoorCrossing(
     !visit ||
     visit.area !== fromArea ||
     !closeTo(position, fromPoint) ||
+    !closeTo(visit.position, fromPoint) ||
     !canWalkInBuka(toArea, toPoint)
   )
     return state;
