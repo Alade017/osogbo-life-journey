@@ -13,6 +13,7 @@ import { roadFrame, type DistrictLayout, type DistrictRect, type DistrictRoad } 
 import { InstancedParts } from "@/components/district/district-kit";
 import { DistrictWalker } from "@/components/district/DistrictWalker";
 import { districtParts, type ShopSign } from "@/components/district/district-builders";
+import { OlaiyaInfrastructure } from "@/components/district/OlaiyaInfrastructure";
 
 // Renders one compact district (300-600 m square) from its layout. World units are metres, so
 // every position below is the layout's metre value. Repeated props use InstancedMesh (via the
@@ -304,6 +305,7 @@ export function DistrictScene({
       />
       <WorldInstances items={yards.flatMap(fenceItems)} tone="wall" />
       <fog attach="fog" args={["#e9e2cf", 90, 380]} />
+      {layout.slug === "olaiya-junction" ? <OlaiyaInfrastructure layout={layout} /> : null}
       <WorldRoads items={roads} />
       {/* Grass medians down the arterials, as on the Lagos avenues in the reference. */}
       <WorldInstances
