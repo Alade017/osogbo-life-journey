@@ -79,6 +79,10 @@ vi.mock("@/lib/game", async () => {
     },
   };
 });
+// Shift hours use the real Lagos clock. Pin it inside the shift window for this test.
+vi.mock("@/hooks/use-world-clock", () => ({
+  useWorldClock: () => ({ data: { hour: 8, minute: 0, weekday: 1, day: 1 } }),
+}));
 import { CareerPanel } from "@/components/game/CareerPanel";
 let client: QueryClient;
 afterEach(() => {
