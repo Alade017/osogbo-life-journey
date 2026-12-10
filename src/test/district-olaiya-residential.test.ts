@@ -102,7 +102,7 @@ describe("Olaiya residential compounds", () => {
     const allocation = allocateNpcHouseholdsToDistrictLots(state, [
       { districtId: "olaiya", layout: OLAIYA_JUNCTION },
     ]);
-    expect(districtParts(OLAIYA_JUNCTION, allocation.assignments).buildings.length)
+    expect(districtParts(OLAIYA_JUNCTION, allocation.assignments, "olaiya").buildings.length)
       .toBeGreaterThan(districtParts(OLAIYA_JUNCTION).buildings.length);
   });
 
