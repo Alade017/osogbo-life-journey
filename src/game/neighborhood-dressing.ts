@@ -4,7 +4,10 @@ import type {
   NeighborhoodRoad,
   WorldPoint,
 } from "./neighborhood-model.ts";
-import { neighborhoodBuildingFootprint } from "./neighborhood-geometry.ts";
+import {
+  NEIGHBORHOOD_METRES_PER_SCENE_UNIT,
+  neighborhoodBuildingFootprint,
+} from "./neighborhood-geometry.ts";
 
 /** A flat rectangle in neighbourhood units. Centre is (x, y); depth runs along y. */
 export type DressingRect = { x: number; y: number; width: number; depth: number };
@@ -33,6 +36,9 @@ const CAR_SPACING = 240;
 const PEOPLE_SPACING = 260;
 const MAX_PEOPLE = 14;
 const MAX_CARS = 12;
+const MIN_TWO_WAY_CARRIAGEWAY_METRES = 6;
+const MIN_TWO_WAY_ROAD_WIDTH = MIN_TWO_WAY_CARRIAGEWAY_METRES / NEIGHBORHOOD_METRES_PER_SCENE_UNIT;
+const TRAFFIC_LANE_CENTER_RATIO = 0.25;
 const MARKING_SPACING = 64;
 const MARKING_LENGTH = 26;
 
@@ -467,10 +473,10 @@ export function trafficCars(area: NeighborhoodArea, bounds: DressingBounds): Tra
     const roadCars: TrafficCar[] = [];
     // A narrow street gets one vehicle lane; wider carriageways can safely carry two.
     // Two-lane separation is only enabled once the road can maintain vehicle-width clearance.
-    const lanes = road.width >= 144 ? ([-1, 1] as const) : ([0] as const);
+    const lanes = road.width >= MIN_TWO_WAY_ROAD_WIDTH ? ([-1, 1] as const) : ([0] as const);
     for (let along = start + CAR_SPACING / 2; along < end; along += CAR_SPACING)
       for (const lane of lanes) {
-        const across = road.offset + lane * road.width * 0.25;
+        const across = road.offset + lane * road.width * TRAFFIC_LANE_CENTER_RATIO;
         const x = vertical ? across : along;
         const y = vertical ? along : across;
         // Keep parked traffic props out of zebra crossings and their approach space.
