@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NPC_POPULATION } from "@/game/npc-population";
 import { createDefaultNpcHouseholdState } from "@/game/npc-population-households";
-import { npcResidentialCompoundLayouts } from "@/game/npc-population-residential-layout";
+import { npcResidentialCompoundLayouts, npcResidentialCompoundNavigation } from "@/game/npc-population-residential-layout";
 
 describe("NPC residential compound layouts", () => {
   const state = createDefaultNpcHouseholdState(NPC_POPULATION);
@@ -45,6 +45,19 @@ describe("NPC residential compound layouts", () => {
       expect(seats).toHaveLength(1);
       expect(seats[0]?.access).toBe("shared");
       expect(seats[0]?.authorizedNpcIds.slice().sort()).toEqual(members.slice().sort());
+    }
+  });
+
+  it("routes from the compound gate to every authorized bed and shared seat", () => {
+    for (const layout of layouts) {
+      const navigation = npcResidentialCompoundNavigation(layout);
+      expect(navigation.canWalk(navigation.spawn)).toBe(true);
+      for (const station of layout.restStations) {
+        expect(navigation.canWalk(station.approach)).toBe(true);
+        const path = navigation.route(navigation.spawn, station.approach);
+        expect(path?.length).toBeGreaterThan(0);
+        expect(path?.every(navigation.canWalk)).toBe(true);
+      }
     }
   });
 
