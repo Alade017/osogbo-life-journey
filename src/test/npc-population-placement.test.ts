@@ -96,6 +96,23 @@ describe("confirmed neighborhood positions", () => {
       .toBe(state);
   });
 
+  it("assigns a resident with a confirmed local position only to that exact scene", () => {
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = state.agents.find((item) => item.identity.source === "generated")!;
+    const homeScene = agent.identity.homeDistrictId!;
+    const otherScene = homeScene === "ogo-oluwa" ? "isale-aro" : "ogo-oluwa";
+    const saved = confirmPopulationNeighborhoodPosition(
+      state,
+      agent.identity.id,
+      homeScene,
+      { x: 12, y: 18 },
+      { left: 0, top: 0, width: 100, height: 80 },
+    );
+    expect(populationNeighborhoodOwnsActor(saved, agent.identity.id, homeScene)).toBe(true);
+    expect(populationNeighborhoodOwnsActor(saved, agent.identity.id, otherScene)).toBe(false);
+    expect(populationNeighborhoodPresence(saved, agent.identity.id, otherScene)).toBe(false);
+  });
+
   it("does not overwrite a position confirmed for a different scene", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const agent = state.agents.find((item) => item.identity.source === "generated")!;
