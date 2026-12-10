@@ -38,8 +38,8 @@ function HouseholdUnit({ plot }: { plot: NpcResidentialCompoundLayout["household
       {plot.beds.map((bed) => (
         <Bed key={bed.npcId} at={bed.anchor.map((value, index) => index === 1 ? value : value - (index === 0 ? x : z)) as Point} facing={bed.facing} />
       ))}
-      <Block at={[0, 1.15, 3.42]} size={[1.15, 2.1, 0.08]} tone="door" />
-      <Block at={[0.38, 1.1, 3.5]} size={[0.08, 0.12, 0.04]} tone="metal" />
+      <Block at={[-0.72, 1.15, 2.95]} size={[0.08, 2.1, 1.1]} tone="door" />
+      <Block at={[-0.64, 1.1, 2.95]} size={[0.08, 0.12, 0.04]} tone="metal" />
     </group>
   );
 }
