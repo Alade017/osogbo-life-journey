@@ -731,18 +731,19 @@ export interface DistrictParts {
 export function districtParts(
   layout: DistrictLayout,
   residentialAssignments: readonly NpcResidentialLotAssignment[] = [],
+  residentialDistrictId?: string,
 ): DistrictParts {
   const buildings: Part[] = [];
   const corners = layout.lots.filter((lot) => lot.archetype === "corner-block");
   const compounds = layout.lots.filter((lot) => lot.archetype === "compound");
   const npcOwnedLots = new Set(residentialAssignments
-    .filter((assignment) => assignment.ownerType === "npc-household")
+    .filter((assignment) => assignment.ownerType === "npc-household" &&
+      assignment.districtId === (residentialDistrictId ?? layout.slug))
     .map((assignment) => assignment.lotId));
   compounds.forEach((lot, i) => {
-    const assigned = residentialAssignments.some((assignment) =>
-      npcOwnedLots.has(assignment.lotId) &&
-      assignment.lotId === npcResidentialLotIdentity(assignment.districtId, lot),
-    );
+    const assigned = residentialDistrictId
+      ? npcOwnedLots.has(npcResidentialLotIdentity(residentialDistrictId, lot))
+      : npcOwnedLots.has(npcResidentialLotIdentity(layout.slug, lot));
     buildings.push(...compoundParts(lot, i, assigned));
   });
   corners.forEach((lot, i) => buildings.push(...shopParts(lot, i)));
