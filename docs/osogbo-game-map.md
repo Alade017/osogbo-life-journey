@@ -30,3 +30,23 @@ Apply the ordered SQL migrations through `0023_restore_travel_to_location_rpc.sq
 6. Verify drag, wheel/zoom controls, pinch zoom, filters, drawer dismissal, keyboard location selection, and mobile layout at narrow widths.
 
 The SQL migration must still be applied and exercised against staging before claiming database-level save compatibility or idempotency has been verified.
+
+## 10-district masterplan overview
+
+The city overview's ground texture is authored in `public/maps/osogbo_masterplan.svg`. It adapts the supplied Osogbo masterplan reference into a schematic game-world layout: the ten district zones, primary road corridors, local street fabric, transit nodes, bridges, Osun River corridor and green spaces are drawn as a north-up illustrated atlas. It is not a surveyed or navigationally accurate street map.
+
+`src/data/osogbo-atlas-geography.json` is the presentation-space source for district anchors, label numbering, district subtitles and the simplified river curve. These coordinates position overview landmarks, decorative housing and billboards only. They do not replace `src/data/osogbo-town.json`, `src/lib/city-world.ts`, the road graph, saved character positions, neighborhood movement, or authoritative travel coordinates.
+
+The ten district callouts follow the masterplan index:
+1. Olaiya — Central Hub
+2. Oja-Oba — Historic Center
+3. Oke-Fia — West Transit Hub
+4. Old Garage — Central North
+5. Isale-Aro — Historic Quarter
+6. Ogo-Oluwa — South Commercial Corridor
+7. Riverside — Waterfront & Heritage
+8. Ota-Efun & Testing Ground — North Development Zone
+9. Oke-Baale — East Academic Hub
+10. Abere & Ring Road — South/Southeast Administrative
+
+The overview texture and map callouts are visual presentation. Landmark selection continues to use existing landmark IDs and the current authenticated destination flow. The map legend identifies district zones, major roads, transit hubs, the river and green spaces. Do not use the illustrative road strokes as server-authoritative routes or real-world distance measurements.
