@@ -22,12 +22,10 @@ export function StreetLife({
   cars,
   people,
   toWorld,
-  carSize,
 }: {
   cars: readonly TrafficCar[];
   people: readonly WorldPoint[];
   toWorld: (x: number, y: number) => [number, number, number];
-  carSize: number;
 }) {
   const walkers = useMemo(() => createWalkers(people), [people]);
   // Starting points are computed once per street; later frames only move the nodes.
@@ -89,7 +87,7 @@ export function StreetLife({
         >
           <WorldVehicles
             positions={[[0, 0, trafficCarRotation(car)]]}
-            size={carSize}
+            physicalScale
             colorOffset={index}
           />
         </group>
