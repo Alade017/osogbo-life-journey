@@ -122,3 +122,14 @@ it("uses a north-up geographic layout without changing route identities", () => 
   expect(mosque.locationSlug).toBe("osogbo-central-mosque");
   expect(atlasLandmarkPosition(mosque.id, mosque.grid)).not.toEqual(mosque.grid);
 });
+
+it("matches the 10-district masterplan ordering and geographic relationships", () => {
+  const districts = [...atlasDistricts].sort((a, b) => a.mapIndex - b.mapIndex);
+  expect(districts.map(({ mapIndex }) => mapIndex)).toEqual([1,2,3,4,5,6,7,8,9,10]);
+  expect(new Set(districts.map(({ subtitle }) => subtitle)).size).toBe(10);
+  const district = (id: string) => atlasDistricts.find((entry) => entry.id === id)!;
+  expect(district("isale-aro").x).toBeLessThan(district("olaiya").x);
+  expect(district("riverside").x).toBeLessThan(district("abere-ring-road").x);
+  expect(district("riverside").x).toBeLessThan(district("oke-baale").x);
+  expect(district("abere-ring-road").x).toBeGreaterThan(district("ogo-oluwa").x);
+});
