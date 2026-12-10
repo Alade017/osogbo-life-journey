@@ -274,3 +274,143 @@
     font-size: 0.75rem;
   }
 }
+
+/* Dark glass look, piloted on the Osun High Court. The same tokens as the neighbourhood HUD.
+   Scoped by data-venue so other venues keep their light styling until they are reviewed. */
+.destination-scene[data-venue="civic-court"],
+.destination-sheet[data-venue="civic-court"] {
+  --scene-hud-surface: rgb(24 37 54 / 86%);
+  --scene-hud-edge: rgb(210 229 250 / 28%);
+  --scene-hud-text: #f5f8fc;
+  --scene-hud-muted: #c4d1df;
+  --card: #182536;
+  --popover: #182536;
+  --background: #111c2c;
+  --house-control-surface: #1e2e44;
+  --accent: #26395a;
+  --foreground: var(--scene-hud-text);
+  --brand-ink: var(--scene-hud-text);
+  --muted-foreground: var(--scene-hud-muted);
+  --border: var(--scene-hud-edge);
+}
+.destination-scene[data-venue="civic-court"] > section > header,
+.destination-scene[data-venue="civic-court"] [data-venue-controls],
+.destination-scene[data-venue="civic-court"] [data-venue-toolbar] {
+  border-color: var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow:
+    0 5px 18px rgb(0 0 0 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  backdrop-filter: blur(10px);
+}
+/* The player card sits outside the scene, so it is styled from the game shell. */
+.game-shell:has(.destination-scene[data-venue="civic-court"]) .outside-player-status {
+  border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  backdrop-filter: blur(10px);
+}
+
+/* Court status bar: floating pills matching the home dashboard and neighbourhood HUD. */
+.destination-scene[data-venue="civic-court"] .court-status-bar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-status {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + var(--destination-top, 0px));
+  left: max(var(--destination-gutter), env(safe-area-inset-left));
+  right: max(var(--destination-gutter), env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-area,
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-icon-button,
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-balance {
+  border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow:
+    0 5px 18px rgb(0 0 0 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-area-copy {
+  display: grid;
+  min-width: 0;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-area-copy h2 {
+  margin: 0;
+  font-size: clamp(12px, 2.5vw, 16px);
+  line-height: 1.25;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-area-copy small {
+  color: var(--scene-hud-muted);
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-balance {
+  order: -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 46vw;
+  padding: 0 9px;
+  border-color: #bba46b;
+  border-radius: 13px;
+  color: var(--scene-hud-gold, #ffda83);
+  font-size: clamp(11px, 2.7vw, 16px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-balance span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.destination-scene[data-venue="civic-court"] .court-status-bar .hd-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--scene-hud-muted);
+}
+/* The bottom navigation takes the same dark glass while the court is open. */
+.game-shell:has(.destination-scene[data-venue="civic-court"]) > .gbb:not(.is-open) {
+  border: 1px solid var(--scene-hud-edge);
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+}

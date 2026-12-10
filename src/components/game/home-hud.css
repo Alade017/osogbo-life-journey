@@ -1414,11 +1414,14 @@
 
 /* Compact player identity HUD for destination scenes. The same saved portrait and Player Hub
    entry point remain available without importing the larger Home HUD composition. */
+/* Fixed above the bottom navigation, so it stays visible over the full-screen venue scene. */
 .game-shell.city-game.navigation-redesign .outside-player-status {
-  top: calc(max(12px, env(safe-area-inset-top)) + var(--destination-top, 0px) + 12px);
-  right: clamp(10px, 2vw, 24px);
-  left: auto;
-  bottom: auto;
+  position: fixed;
+  z-index: 40;
+  top: auto;
+  right: auto;
+  bottom: calc(var(--game-navigation-height, 76px) + max(20px, env(safe-area-inset-bottom)) + 8px);
+  left: clamp(10px, 2vw, 24px);
   width: min(228px, calc(100vw - 24px));
   min-height: 64px;
   gap: 10px;
