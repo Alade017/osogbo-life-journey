@@ -10,7 +10,7 @@ import type { WalkPoint } from "@/game/grid-walk-path";
 import { Block } from "./WholesaleDepotScene";
 import { CanvasLabel } from "./CanvasLabel";
 import { depotTap } from "./depot-tap";
-import { WorldCars, WorldInstances } from "./WorldScene";
+import { WorldVehicles, WorldInstances } from "./WorldScene";
 
 const navy = "#263454";
 const ink = "#202a3a";
@@ -133,7 +133,7 @@ function Forecourt() {
           <Block at={[width / 2 + 0.12, 0.04, 0]} size={[0.15, 0.12, 1.45]} color="#e3d8bb" />
         </group>
       ))}
-      <WorldCars positions={hub.parking.map(({ x, z }) => [x, z])} size={4.3} colorOffset={1} />
+      <WorldVehicles positions={hub.parking.map(({ x, z }) => [x, z])} size={4.3} colorOffset={1} />
     </>
   );
 }
