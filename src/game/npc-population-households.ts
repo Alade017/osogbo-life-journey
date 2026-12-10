@@ -16,7 +16,7 @@ export type NpcResidence = Readonly<{
   id: string;
   districtId: NonNullable<PopulationIdentity["homeDistrictId"]>;
   householdId: string;
-  placement: "unplaced" | "authored";
+  placement: "unplaced";
   scene: null;
   restStations: readonly [];
 }>;
@@ -109,7 +109,7 @@ export function validateNpcHouseholdState(
   for (const raw of state.residences) {
     if (!isRecord(raw) || typeof raw.id !== "string" || !raw.id.trim() ||
         typeof raw.householdId !== "string" || typeof raw.districtId !== "string" ||
-        (raw.placement !== "unplaced" && raw.placement !== "authored") ||
+        raw.placement !== "unplaced" ||
         raw.scene !== null || !Array.isArray(raw.restStations) || raw.restStations.length !== 0 ||
         residenceIds.has(raw.id)) return false;
     residenceIds.add(raw.id);
