@@ -287,7 +287,7 @@ export function bankTowerParts({
  * a pitched roof of rusted corrugated sheet, and a water drum. Metres, base at y = 0,
  * centred on x and z.
  */
-export function compoundParts({ width, depth }: { width: number; depth: number }): PropPart[] {
+export function compoundParts({ width, depth }: { width: number; depth: number }, familyResidence = false): PropPart[] {
   const wallT = 0.2;
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
@@ -350,6 +350,47 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
       at: [width * 0.36, 0.4, -depth / 2 + wallT + 0.3],
     }),
   ];
+
+  if (familyResidence) {
+    // Reserved household plots receive a more finished facade while retaining the same
+    // authored compound footprint, gate opening, roof and collision dimensions.
+    const front = houseZ + houseD / 2 + 0.04;
+    const windowWidth = Math.min(0.9, houseW * 0.12);
+    const windowHeight = 0.85;
+    const porchWidth = houseW * 0.72;
+    parts.push(
+      part("concrete", new BoxGeometry(porchWidth, 0.14, 0.95), {
+        at: [0, 0.07, front + 0.48],
+      }),
+      part("accent", new BoxGeometry(porchWidth + 0.12, 0.12, 1.0), {
+        at: [0, 2.35, front + 0.5],
+      }),
+      part("timber", new BoxGeometry(0.1, 2.2, 0.1), {
+        at: [-porchWidth / 2 + 0.08, 1.15, front + 0.5],
+      }),
+      part("timber", new BoxGeometry(0.1, 2.2, 0.1), {
+        at: [porchWidth / 2 - 0.08, 1.15, front + 0.5],
+      }),
+      part("concrete", new BoxGeometry(1.05, 0.12, 0.35), {
+        at: [0, 0.12, front + 1.0],
+      }),
+    );
+    for (const side of [-1, 1]) {
+      const windowX = side * houseW * 0.3;
+      parts.push(
+        part("concrete", new BoxGeometry(windowWidth + 0.18, windowHeight + 0.18, 0.08), {
+          at: [windowX, 1.55, front],
+        }),
+        part("glass", new BoxGeometry(windowWidth, windowHeight, 0.06), {
+          at: [windowX, 1.55, front + 0.05],
+        }),
+        part("timber", new BoxGeometry(0.06, windowHeight, 0.06), {
+          at: [windowX, 1.55, front + 0.09],
+        }),
+      );
+    }
+  }
+
   return mergeParts(parts);
 }
 
