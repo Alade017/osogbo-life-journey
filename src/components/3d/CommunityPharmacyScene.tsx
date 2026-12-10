@@ -2,7 +2,7 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import { PHARMACY, pharmacyCourtyard, pharmacyFixtures } from "@/game/pharmacy-lot";
 import type { WalkPoint } from "@/game/grid-walk-path";
 
@@ -262,7 +262,7 @@ export function CommunityPharmacyScene({
               { position: [4.55, 6.35], height: 0.72, canopyScale: 0.7 },
             ]}
           />
-          <WorldCars
+          <WorldVehicles
             positions={[
               [8.5, 1.6, Math.PI / 2],
               [8.5, 6.2, Math.PI / 2],
