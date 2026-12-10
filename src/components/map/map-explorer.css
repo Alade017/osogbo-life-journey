@@ -359,3 +359,64 @@
     min-height: 44px;
   }
 }
+
+/* Blueprint-style district callouts for the Osogbo masterplan atlas. */
+.district-atlas-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 190px;
+  padding: 7px 11px 7px 7px;
+  border: 1px solid rgba(75, 78, 68, 0.34);
+  border-radius: 8px;
+  background: rgba(250, 249, 241, 0.94);
+  color: #20241f;
+  box-shadow: 0 3px 10px rgba(31, 39, 31, 0.16);
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+.district-atlas-number {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border: 1.5px solid #42483f;
+  border-radius: 50%;
+  background: #f8f7ed;
+  color: #263a31;
+  font: 800 13px/1 system-ui, sans-serif;
+}
+.district-atlas-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+.district-atlas-copy strong {
+  overflow: hidden;
+  color: #252922;
+  font: 800 11px/1.15 system-ui, sans-serif;
+  letter-spacing: 0.025em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.district-atlas-copy small {
+  color: #596157;
+  font: 500 9px/1.2 system-ui, sans-serif;
+}
+@media (max-width: 640px) {
+  .district-atlas-label {
+    gap: 5px;
+    max-width: 142px;
+    padding: 5px 7px 5px 5px;
+  }
+  .district-atlas-number {
+    width: 23px;
+    height: 23px;
+    flex-basis: 23px;
+    font-size: 11px;
+  }
+  .district-atlas-copy strong { font-size: 9px; }
+  .district-atlas-copy small { font-size: 8px; }
+}
