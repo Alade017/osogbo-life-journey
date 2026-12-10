@@ -493,7 +493,7 @@ function PrimeRideVehicleAsset({
   targetLength,
 }: {
   modelId: WorldVehicleModelId;
-  targetLength: number;
+  targetLength?: number;
 }) {
   const url = `/models/showrooms/${modelId}.glb`;
   const { scene } = useGLTF(url);
@@ -514,7 +514,7 @@ function PrimeRideVehicleAsset({
       throw new Error(`Invalid PrimeRide vehicle model: ${modelId}`);
     }
     return {
-      scale: targetLength / sourceLength,
+      scale: targetLength === undefined ? 1 : targetLength / sourceLength,
       offset: [-center.x, -bounds.min.y, -center.z] as [number, number, number],
     };
   }, [modelId, scene, targetLength]);
@@ -534,15 +534,19 @@ function PrimeRideVehicleAsset({
  */
 export function WorldVehicles({
   positions,
-  size,
+  size = 5.4,
   colorOffset = 0,
+  physicalScale = false,
 }: {
   positions: readonly [number, number, number?][];
-  size: number;
+  /** Legacy scene footprint; ignored when physicalScale is enabled. */
+  size?: number;
+  /** Render the GLB at its authored metre dimensions instead of fitting a legacy footprint. */
+  physicalScale?: boolean;
   /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
 }) {
-  const targetLength = Math.max(0.1, size * 0.82);
+  const targetLength = physicalScale ? undefined : Math.max(0.1, size * 0.82);
 
   return (
     <>
