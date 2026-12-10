@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import { buildNpcPopulation, NPC_POPULATION } from "@/game/npc-population";
+import {
+  createDefaultNpcHouseholdState,
+  createLocalNpcHouseholdRepository,
+  createMemoryNpcHouseholdRepository,
+  findNpcHousehold,
+  findNpcResidence,
+  NPC_HOUSEHOLD_CAPACITY,
+  NPC_HOUSEHOLD_STORAGE_KEY,
+  validateNpcHouseholdState,
+  type NpcHouseholdStorage,
+} from "@/game/npc-population-households";
+
+function memoryStorage(): NpcHouseholdStorage & { values: Map<string, string> } {
+  const values = new Map<string, string>();
+  return {
+    values,
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, value); },
+  };
+}
+
+describe("frontend NPC household registry", () => {
+  it("assigns every generated resident exactly once within their home district", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const generated = NPC_POPULATION.filter((npc) => npc.source === "generated");
+    const assignments = state.households.flatMap((household) => household.memberNpcIds);
+
+    expect(assignments).toHaveLength(generated.length);
+    expect(new Set(assignments).size).toBe(generated.length);
+    expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
+    for (const household of state.households) {
+      expect(household.memberNpcIds.length).toBeLessThanOrEqual(NPC_HOUSEHOLD_CAPACITY);
+      expect(household.memberNpcIds.length).toBeGreaterThan(0);
+      expect(household.memberNpcIds.every((id) =>
+        generated.find((npc) => npc.id === id)?.homeDistrictId === household.districtId,
+      )).toBe(true);
+    }
+  });
+
+  it("keeps IDs and assignments stable when the population grows", () => {
+    const initial = createDefaultNpcHouseholdState(buildNpcPopulation(100));
+    const expanded = createDefaultNpcHouseholdState(buildNpcPopulation(120));
+    const assignments = (state: ReturnType<typeof createDefaultNpcHouseholdState>) =>
+      new Map(state.households.flatMap((household) =>
+        household.memberNpcIds.map((id) => [id, household.id] as const),
+      ));
+
+    const before = assignments(initial);
+    const after = assignments(expanded);
+    for (const [npcId, householdId] of before) expect(after.get(npcId)).toBe(householdId);
+  });
+
+  it("does not treat logical residences as physical homes or rest stations", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    expect(state.residences.every((residence) =>
+      residence.placement === "unplaced" && residence.scene === null && residence.restStations.length === 0,
+    )).toBe(true);
+    const household = state.households[0]!;
+    expect(findNpcHousehold(state, household.memberNpcIds[0]!)).toEqual(household);
+    expect(findNpcResidence(state, household.residenceId)?.householdId).toBe(household.id);
+  });
+
+  it("rejects duplicate, missing, cross-district, over-capacity and dangling assignments", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const first = state.households[0]!;
+    const second = state.households[1]!;
+    const duplicateMember = {
+      ...state,
+      households: state.households.map((household, index) =>
+        index === 1 ? { ...household, memberNpcIds: [...household.memberNpcIds, first.memberNpcIds[0]!] } : household,
+      ),
+    };
+    const missingMember = {
+      ...state,
+      households: state.households.map((household, index) =>
+        index === 0 ? { ...household, memberNpcIds: household.memberNpcIds.slice(1) } : household,
+      ),
+    };
+    const wrongDistrict = {
+      ...state,
+      households: state.households.map((household, index) =>
+        index === 0 ? { ...household, districtId: second.districtId } : household,
+      ),
+    };
+    const tooLarge = {
+      ...state,
+      households: state.households.map((household, index) =>
+        index === 0 ? { ...household, memberNpcIds: [...household.memberNpcIds, ...second.memberNpcIds] } : household,
+      ),
+    };
+    const dangling = {
+      ...state,
+      households: state.households.map((household, index) =>
+        index === 0 ? { ...household, residenceId: "missing-residence" } : household,
+      ),
+    };
+
+    for (const invalid of [duplicateMember, missingMember, wrongDistrict, tooLarge, dangling]) {
+      expect(validateNpcHouseholdState(invalid, NPC_POPULATION)).toBe(false);
+    }
+  });
+
+  it("persists through a repository contract without coupling callers to localStorage", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const memory = createMemoryNpcHouseholdRepository();
+    memory.save(state);
+    expect(memory.load()).toEqual(state);
+
+    const storage = memoryStorage();
+    const local = createLocalNpcHouseholdRepository(storage, NPC_POPULATION);
+    local.save(state);
+    expect(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+    expect(local.load()).toEqual(state);
+  });
+
+  it("fails closed for malformed or incompatible stored data", () => {
+    const storage = memoryStorage();
+    storage.setItem(NPC_HOUSEHOLD_STORAGE_KEY, "{not-json");
+    const repository = createLocalNpcHouseholdRepository(storage, NPC_POPULATION);
+    expect(repository.load()).toBeNull();
+
+    expect(() => repository.save({ schemaVersion: 999 } as never)).toThrow(TypeError);
+    storage.setItem(NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify({ schemaVersion: 999 }));
+    expect(repository.load()).toBeNull();
+  });
+});
