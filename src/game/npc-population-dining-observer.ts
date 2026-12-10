@@ -52,9 +52,10 @@ export function observeDiningMeal(
   const progress:DiningMealProgress={session:observation.session,fixtureId:current.assignment.fixtureId,
     decisionMinute:decision.startedAt,itemId:meal.itemId,startedMinute:start,lastMinute:now};
   if(now-start>=meal.mealEffect.durationMinutes){
-    const result=runtimeConsumeNpcMeal(purchased,npcId,{scene:current.scene,itemId:meal.itemId,
-      decisionMinute:decision.startedAt,startedMinute:start,completedMinute:now,verifiedMinutes:now-start,
-      completed:true,stationAvailable:true});
+    const result=runtimeConsumeNpcMeal(purchased,npcId,{scene:current.scene,
+      ...(latest.bukaVisit ? { zoneId: "zone-buka-stall" } : {}),
+      itemId:meal.itemId,decisionMinute:decision.startedAt,startedMinute:start,
+      completedMinute:now,verifiedMinutes:now-start,completed:true,stationAvailable:true});
     return clearDiningMealProgress(result.state,npcId,observation.session);
   }
   return {...purchased,agents:purchased.agents.map(a=>a===latest?{...a,diningMealProgress:progress}:a)};
