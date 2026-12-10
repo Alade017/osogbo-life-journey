@@ -50,8 +50,11 @@ import {
   type NeighborhoodNpcView,
   type NeighborhoodObject,
 } from "@/game/neighborhood-model";
-import { neighborhoodBuildingFootprint } from "@/game/neighborhood-geometry";
-import { neighborhoodObstacleFootprint } from "@/game/neighborhood-geometry";
+import {
+  neighborhoodAssignableCompoundFootprints,
+  neighborhoodBuildingFootprint,
+  neighborhoodObstacleFootprint,
+} from "@/game/neighborhood-geometry";
 import { NEIGHBORHOOD_TILE_SIZE } from "@/game/neighborhood-geometry";
 import {
   NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
@@ -813,12 +816,27 @@ export function R3FNeighborhoodSurface({
     }),
     [bounds.width, bounds.height, unit],
   );
+  // Household ownership decorates only compounds that already exist in this active scene.
+  const npcResidenceObstacleIds = useMemo(
+    () => new Set(
+      (population?.residentialNeighborhoodAllocation.assignments ?? [])
+        .filter((assignment) => assignment.sceneSlug === area.slug)
+        .map((assignment) => assignment.obstacleId),
+    ),
+    [area.slug, population?.residentialNeighborhoodAllocation],
+  );
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
         .filter((object) => object.kind !== "npc" && !object.walkIn)
         .map(neighborhoodBuildingFootprint),
-      ...(area.obstacles ?? []).map(neighborhoodObstacleFootprint),
+      ...(area.obstacles ?? []).flatMap((obstacle) =>
+        obstacle.kind === "compound" &&
+        obstacle.residentialOwnership === "assignable" &&
+        npcResidenceObstacleIds.has(obstacle.id)
+          ? neighborhoodAssignableCompoundFootprints(obstacle, unit)
+          : [neighborhoodObstacleFootprint(obstacle)],
+      ),
     ];
     return footprints.map((footprint) => {
       const center = point(
@@ -945,15 +963,6 @@ export function R3FNeighborhoodSurface({
   const palmSpots = (area.obstacles ?? [])
     .filter((o) => o.kind === "tree" && o.id.startsWith("perimeter-tree"))
     .map((o) => point(o.x, o.y));
-  // Household ownership decorates only compounds that already exist in this active scene.
-  const npcResidenceObstacleIds = useMemo(
-    () => new Set(
-      (population?.residentialNeighborhoodAllocation.assignments ?? [])
-        .filter((assignment) => assignment.sceneSlug === area.slug)
-        .map((assignment) => assignment.obstacleId),
-    ),
-    [area.slug, population?.residentialNeighborhoodAllocation],
-  );
   // Compounds: boundary wall, house and rusted roof, built in metres to fit each footprint.
   const compoundSpots = useMemo(
     () =>
