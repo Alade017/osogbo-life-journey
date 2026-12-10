@@ -1,5 +1,6 @@
 /**
- * Opening windows for player venues, in game hours. Essential places (food, the mall and fuel)
+ * Opening windows for player venues, in real Africa/Lagos hours (the world clock, not each player's
+ * game clock). Essential places (food, the mall and fuel)
  * stay open late for players and residents; markets close early; everything else closes at 8 PM.
  */
 export type TradingWindow = Readonly<{ openHour: number; closeHour: number }>;

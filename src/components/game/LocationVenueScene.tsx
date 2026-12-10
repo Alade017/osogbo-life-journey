@@ -8,6 +8,14 @@ import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { FixtureActionRing } from "@/components/game/FixtureActionRing";
+import { VenueActivitiesSheet } from "@/components/game/VenueActivitiesSheet";
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
+import {
+  fixtureViewActions,
+  isDoubleTap,
+  type FixtureViewAction,
+} from "@/lib/venue-fixture-actions";
 import { populationFoodFacilities } from "@/game/npc-population-food";
 import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
 import { PopulationVenueActors } from "@/components/3d/PopulationVenueActors";
@@ -98,7 +106,7 @@ import {
 } from "@/lib/location-venue-designs";
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
-import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import { useTradingClock } from "@/hooks/use-world-clock";
 import { venueIsOpen } from "@/game/venue-trading-hours";
 import { VenueClosedDialog } from "./VenueClosedDialog";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
@@ -165,10 +173,14 @@ const FixtureModel = memo(function FixtureModel({
   onRegister,
   onResult,
   onUnregister,
+  viewActions,
+  onViewAction,
 }: {
   fixture: VenueFixture;
   active: boolean;
   accentColor: string;
+  viewActions: readonly FixtureViewAction[];
+  onViewAction: (action: FixtureViewAction) => void;
   onSelect: (fixtureId: string) => void;
   onRegister: (key: string, registration: FurnitureRegistration) => void;
   onResult: (key: string, token: symbol, result: FurnitureResult) => void;
@@ -222,6 +234,7 @@ const FixtureModel = memo(function FixtureModel({
             onClick={handleClick}
           />
           <WorldSceneReady onReady={handleReady} />
+          {active && <FixtureActionRing actions={viewActions} onAction={onViewAction} />}
         </Suspense>
       </VenueSceneBoundary>
     </group>
@@ -408,15 +421,25 @@ function BasicLocationVenueScene({
       venueDepth,
     ],
   );
-  const gameTime = useOptionalGameTime();
-  // Shops with trading hours show their shutter open or closed for the current game hour.
+  const trading = useTradingClock();
+  // Shops with trading hours show their shutter open or closed for the real Lagos hour.
   const shutterOpen = venue.environment?.trading
-    ? isTradingOpen(gameTime?.simulation.gameTime.hour ?? 12, venue.environment.trading)
+    ? isTradingOpen(trading.hour, venue.environment.trading)
     : undefined;
   const [preferredMode, setPreferredMode] = useState<TravelMode | null>(null);
   const [selectedFixture, setSelectedFixture] = useState(venue.fixtures[0]?.id ?? "");
   const [arrivedFixture, setArrivedFixture] = useState<string | null>(null);
   const [movementMessage, setMovementMessage] = useState("Choose a feature to approach it.");
+  const [venueSheetOpen, setVenueSheetOpen] = useState(false);
+  const [fixtureViewText, setFixtureViewText] = useState("");
+  const handleViewAction = useCallback((action: FixtureViewAction) => {
+    setFixtureViewText(action.text);
+  }, []);
+  const lastFloorTap = useRef(0);
+  // The map place this venue belongs to, whose activities the venue sheet lists.
+  const activityLandmarkId = Object.entries(MAP_LANDMARK_LOCATION_SLUG).find(
+    ([, locationSlug]) => !!locationSlug && locationSlug === slug,
+  )?.[0];
   const movementRequest = useRef(0);
   const [sceneStatus, setSceneStatus] = useState<"loading" | "ready" | "fallback">("loading");
   const cancelVenueMovement = useCallback(() => {
@@ -596,6 +619,8 @@ function BasicLocationVenueScene({
           <VenueSceneBoundary resetKey={slug} onError={() => setSceneStatus("fallback")}>
             <WorldCanvas
               key={slug}
+              // Stops mobile double-tap zoom so a double tap on the floor opens the venue sheet.
+              style={{ touchAction: "manipulation" }}
               onSceneError={() => setSceneStatus("fallback")}
               shadows="percentage"
               frameloop="demand"
@@ -875,6 +900,14 @@ function BasicLocationVenueScene({
                       onClick={(event) => {
                         event.stopPropagation();
                         if (event.delta > 5 || !genericNav) return;
+                        // A second tap on the floor within the window opens this venue's activities.
+                        const tapTime = Date.now();
+                        if (isDoubleTap(lastFloorTap.current, tapTime)) {
+                          lastFloorTap.current = 0;
+                          if (activityLandmarkId) setVenueSheetOpen(true);
+                          return;
+                        }
+                        lastFloorTap.current = tapTime;
                         const target = genericNav.nearest([event.point.x, event.point.z]);
                         const current: [number, number] = [
                           walker.positionRef.current[0],
@@ -920,6 +953,8 @@ function BasicLocationVenueScene({
                         onRegister={handleFurnitureRegister}
                         onResult={handleFurnitureResult}
                         onUnregister={handleFurnitureUnregister}
+                        viewActions={fixtureViewActions(slug, fixture.id)}
+                        onViewAction={handleViewAction}
                       />
                     ))}
                   </>
@@ -1191,6 +1226,18 @@ function BasicLocationVenueScene({
                   {movementMessage}
                 </p>
               )}
+              {activityLandmarkId && (
+                <VenueActivitiesSheet
+                  open={venueSheetOpen}
+                  onOpenChange={setVenueSheetOpen}
+                  landmarkId={activityLandmarkId}
+                />
+              )}
+              {fixtureViewText && (
+                <p className="text-sm" role="status">
+                  {fixtureViewText}
+                </p>
+              )}
               <p className="min-h-12 rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
                 {selected?.detail}
               </p>
@@ -1234,9 +1281,9 @@ function BasicLocationVenueScene({
  * every tap on it and a dialog explains the trading hours.
  */
 export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
-  const gameTime = useOptionalGameTime();
-  const hour = gameTime?.simulation.gameTime.hour ?? 12;
-  const minute = gameTime?.simulation.gameTime.minute ?? 0;
+  const trading = useTradingClock();
+  const hour = trading.hour;
+  const minute = trading.minute;
   const closed = !venueIsOpen(props.slug, hour);
   return (
     <>

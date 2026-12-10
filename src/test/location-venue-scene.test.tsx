@@ -92,17 +92,14 @@ describe("location venue scene", () => {
         </QueryClientProvider>,
       );
       expect(await screen.findByRole("heading", { name: "Osun High Court" })).toBeVisible();
-      fireEvent.click(screen.getByRole("button", { name: "Enter courthouse" }));
-      fireEvent.click(await screen.findByRole("button", { name: "Public registry" }));
-      fireEvent.click(await screen.findByRole("button", { name: "Open court activities" }));
-      expect(openActivities).toHaveBeenCalledOnce();
-
-      fireEvent.click(screen.getByRole("button", { name: "Up to first floor" }));
-      fireEvent.click(await screen.findByRole("button", { name: "Law reading room" }));
-      expect(await screen.findByText(/Browse the display shelves/)).toBeVisible();
-      fireEvent.click(screen.getByRole("button", { name: "Down to public registry" }));
-      fireEvent.click(await screen.findByRole("button", { name: "Return to forecourt" }));
-      expect(await screen.findByRole("button", { name: "Enter courthouse" })).toBeEnabled();
+      // Movement now happens by tapping the 3D scene (objects show a ring, a floor double tap
+      // opens activities), so the old waypoint buttons are gone.
+      expect(
+        screen.getByText("Tap an object for its actions. Double tap the floor for activities."),
+      ).toBeVisible();
+      expect(screen.queryByRole("button", { name: "Enter courthouse" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Up to first floor" })).toBeNull();
+      expect(openActivities).not.toHaveBeenCalled();
     } finally {
       reducedMotion.mockRestore();
     }

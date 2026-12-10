@@ -8,6 +8,11 @@ const sceneMock = vi.hoisted(() => ({
   failing: new Set<string>(),
 }));
 
+// Venue hours come from the server clock. These tests cover error isolation, not opening times.
+vi.mock("@/hooks/use-world-clock", () => ({
+  useTradingClock: () => ({ hour: 12, minute: 0, loaded: true }),
+}));
+
 vi.mock("@/components/game/venue-scene-loaders", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/game/venue-scene-loaders")>();
 

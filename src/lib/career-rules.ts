@@ -42,11 +42,11 @@ export function careerPathForJob(slug: string): string | null {
 }
 
 /**
- * The server's shift window: start is inclusive, end is exclusive, and the hour is the
- * character's own game clock (characters.game_time_hour), never the shared wall clock.
+ * The server's shift window: start is inclusive, end is exclusive, and the hour is the real
+ * Africa/Lagos hour from the world clock. Shifts do not follow a character's game clock.
  */
-export function shiftWindowOpen(startHour: number, endHour: number, gameHour: number): boolean {
-  return Number.isInteger(gameHour) && gameHour >= startHour && gameHour < endHour;
+export function shiftWindowOpen(startHour: number, endHour: number, worldHour: number): boolean {
+  return Number.isInteger(worldHour) && worldHour >= startHour && worldHour < endHour;
 }
 
 /** Matches the current server's same-day shift window and real-time cooldown. */
@@ -58,7 +58,7 @@ export function careerShiftReadiness(
     energy_cost: number;
     cooldown_minutes: number;
   },
-  player: { game_time_hour: number; energy: number },
+  player: { world_hour: number; energy: number },
   lastPerformedAt: string | null | undefined,
   now: number,
 ): { ready: boolean; reason: string | null; readyAt: number | null } {
@@ -68,13 +68,9 @@ export function careerShiftReadiness(
     readyAt,
   });
   if (!job.is_available) return blocked("Career unavailable.");
-  if (
-    !Number.isInteger(player.game_time_hour) ||
-    player.game_time_hour < 0 ||
-    player.game_time_hour > 23
-  )
-    return blocked("Checking the game clock…");
-  if (!shiftWindowOpen(job.shift_start_hour, job.shift_end_hour, player.game_time_hour))
+  if (!Number.isInteger(player.world_hour) || player.world_hour < 0 || player.world_hour > 23)
+    return blocked("Checking the clock…");
+  if (!shiftWindowOpen(job.shift_start_hour, job.shift_end_hour, player.world_hour))
     return blocked(`Shift hours: ${job.shift_start_hour}:00–${job.shift_end_hour}:00.`);
   const readyAt = lastPerformedAt
     ? Date.parse(lastPerformedAt) + job.cooldown_minutes * 60_000

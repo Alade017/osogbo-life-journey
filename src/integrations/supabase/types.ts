@@ -786,6 +786,7 @@ export type Database = {
           intelligence: number;
           is_adult: boolean | null;
           level: number;
+          map_timed_action: Json | null;
           map_district_id: string;
           movement_state: string;
           name: string;
@@ -829,6 +830,7 @@ export type Database = {
           inside_home_property_id?: string | null;
           intelligence?: number;
           is_adult?: boolean | null;
+          map_timed_action?: Json | null;
           level?: number;
           map_district_id?: string;
           movement_state?: string;
@@ -873,6 +875,7 @@ export type Database = {
           inside_home_property_id?: string | null;
           intelligence?: number;
           is_adult?: boolean | null;
+          map_timed_action?: Json | null;
           level?: number;
           map_district_id?: string;
           movement_state?: string;
@@ -7344,6 +7347,14 @@ export type Database = {
           p_request_id: string;
           p_user_id: string;
         };
+        Returns: Json;
+      };
+      complete_map_timed_action: {
+        Args: { p_user_id: string };
+        Returns: Json;
+      };
+      cancel_map_timed_action: {
+        Args: { p_user_id: string };
         Returns: Json;
       };
       personal_simulation_command: {

@@ -8,6 +8,7 @@ import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-popu
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
 import { closedVenueSlugs } from "@/game/venue-trading-hours";
+import { useTradingClock } from "@/hooks/use-world-clock";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
@@ -31,20 +32,23 @@ export function NpcPopulationProvider({
   const foodCatalogue =
     catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
+  // Venue hours follow real Lagos time, so NPCs leave and return on the same schedule as the venues.
+  const { hour: tradingHour } = useTradingClock();
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
     );
+    const closedLocationSlugs = closedVenueSlugs(active, tradingHour);
     return {
       planningOnly: false,
       isActive: (slug) => active.has(slug),
       environmentAt: (time) =>
         populationEnvironmentFromSnapshots(time, {
-          closedLocationSlugs: closedVenueSlugs(active, time.hour),
+          closedLocationSlugs,
           unsafeDistrictIds: new Set<string>(),
         }),
     };
-  }, [locations]);
+  }, [locations, tradingHour]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
   const value = useMemo(
     () => ({ runtime, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),

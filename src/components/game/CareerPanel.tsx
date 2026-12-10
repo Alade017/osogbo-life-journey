@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { q, rpc, formatNaira, useGameAction } from "@/lib/game";
+import { useWorldClock } from "@/hooks/use-world-clock";
 import {
   canUseWorkplaceEntrance,
   requiresWorkplaceApproach,
@@ -77,6 +78,8 @@ export function CareerPanel({
       ? Date.parse(timedEmployment.last_performed_at) + timedJob.cooldown_minutes * 60_000
       : 0;
   const now = useCareerDeadline(mode === "opportunities" ? 0 : deadline);
+  // Shift hours follow real Lagos time, not the character's game clock.
+  const worldHour = useWorldClock().data?.hour ?? -1;
   const apply = useGameAction(rpc.selectJob, {
     onSuccess: () => {
       setApplicationComplete(true);
@@ -185,7 +188,12 @@ export function CareerPanel({
   const currentPath = activeCareer ? careerPathForJob(activeCareer.slug) : null;
   const shiftReadiness =
     activeCareer && currentEmployment
-      ? careerShiftReadiness(activeCareer, character, currentEmployment.last_performed_at, now)
+      ? careerShiftReadiness(
+          activeCareer,
+          { world_hour: worldHour, energy: character.energy },
+          currentEmployment.last_performed_at,
+          now,
+        )
       : null;
   const stepWait = activeShift ? careerStepWait(activeShift.next_step_at, now) : null;
   const nextStep = activeShift ? nextCareerStep(activeShift.step_count) : null;

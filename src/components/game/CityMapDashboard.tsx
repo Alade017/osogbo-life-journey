@@ -30,11 +30,13 @@ import { INITIAL_GAME_TIME, gameTimeFromCharacter } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import {
   requestMapPlaceAction,
+  requestMapTimedCommand,
   getPendingMapActionKey,
   clearPendingMapActionKey,
   requestAvailableMapLandmarks,
 } from "@/lib/map-api";
 import type { PlaceActionResult } from "@/components/map/PlaceActionMenu";
+import { parsePlaceTimer } from "@/lib/map-place-timer";
 import { useCityEvents } from "@/hooks/use-city-events";
 import {
   DISTRICT_BILLBOARD_ROTATION_MS,
@@ -121,6 +123,11 @@ export function CityMapDashboard(
   const [workplaceNotice, setWorkplaceNotice] = useState("");
   const focusedBillboardId = useRef<string | null>(null);
   const character = useQuery(q.character());
+  // A timed venue activity the player started and has not finished or cancelled yet.
+  const placeTimer = useMemo(
+    () => parsePlaceTimer(character.data?.map_timed_action),
+    [character.data?.map_timed_action],
+  );
   const wallet = useQuery(q.wallet());
   const worldClock = useWorldClock();
   const cityEvents = useCityEvents();
@@ -288,7 +295,8 @@ export function CityMapDashboard(
       characterId: string;
     }) => requestMapPlaceAction(landmarkId, actionId, requestId, accountId),
     onSuccess: async (result, variables) => {
-      setPlaceActionResult(result);
+      // A timed activity has no result until its timer ends; the timer itself appears from the character.
+      setPlaceActionResult(result.status === "started" ? null : result);
       setActionError("");
       clearPendingMapActionKey(
         variables.accountId,
@@ -312,6 +320,7 @@ export function CityMapDashboard(
         INSUFFICIENT_FUNDS: "You do not have enough money for this activity.",
         REQUIREMENT_NOT_MET: "Meet this activity's requirement before trying again.",
         COOLDOWN: "Wait a little before repeating that activity.",
+        ACTIVE_ACTION: "Finish or cancel your running activity first.",
       };
       setActionError(
         messages[error.message] ?? "The activity could not be completed. Please retry.",
@@ -323,6 +332,46 @@ export function CityMapDashboard(
       }
     },
   });
+  // Finishes or cancels the running timed activity. The server applies effects only on finish.
+  const timedCommand = useMutation({
+    mutationFn: ({ command, accountId }: { command: "complete" | "cancel"; accountId: string }) =>
+      requestMapTimedCommand(command, accountId),
+    onSuccess: async (result) => {
+      if (result.status === "complete") {
+        setPlaceActionResult(result);
+        setActionError("");
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["character"] }),
+        queryClient.invalidateQueries({ queryKey: ["wallet"] }),
+        queryClient.invalidateQueries({ queryKey: ["worldClock"] }),
+      ]);
+      if (result.status === "complete")
+        window.dispatchEvent(new Event("osogbo:server-state-changed"));
+    },
+    onError: (error) => {
+      if (error.message === "NO_ACTIVE_ACTION") return;
+      setActionError(
+        error.message === "INSUFFICIENT_FUNDS"
+          ? "You do not have enough money to finish this activity. Cancel it instead."
+          : "The activity could not be finished. Please retry.",
+      );
+    },
+  });
+  const completeTimedAction = timedCommand.mutate;
+  const timedAccountId = character.data?.user_id;
+  const timerEndsAt = placeTimer?.ends_at;
+  // When a timed activity's time is up, ask the server to apply it. Polls until it is complete.
+  useEffect(() => {
+    if (!timerEndsAt || !timedAccountId) return;
+    const id = window.setInterval(() => {
+      if (Date.now() >= Date.parse(timerEndsAt)) {
+        completeTimedAction({ command: "complete", accountId: timedAccountId });
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerEndsAt, timedAccountId, completeTimedAction]);
+
   const closeTravelSelector = travelController.close;
   const selectDestination = travelController.select;
   const selectPreferredMode = travelController.selectMode;
@@ -614,6 +663,13 @@ export function CityMapDashboard(
             },
             actionPending: runPlaceAction.isPending,
             actionResult: placeActionResult,
+            placeTimer,
+            onCancelPlaceTimer: () => {
+              const accountId = character.data?.user_id;
+              if (accountId) timedCommand.mutate({ command: "cancel", accountId });
+            },
+            cancelPlaceTimerPending:
+              timedCommand.isPending && timedCommand.variables?.command === "cancel",
           }}
         />
       )}

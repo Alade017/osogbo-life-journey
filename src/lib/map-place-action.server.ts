@@ -15,7 +15,33 @@ type Dependencies = {
     requestId: string,
     action: MapPlaceAction,
   ) => Promise<unknown>;
+  /** Applies a timed venue action once its timer has run out. */
+  complete?: (userId: string) => Promise<unknown>;
+  /** Stops a running timed venue action without effects. */
+  cancel?: (userId: string) => Promise<unknown>;
 };
+
+const KNOWN_PLACE_ACTION_ERRORS: Record<string, number> = {
+  AGE_RESTRICTED: 403,
+  NOT_AT_PLACE: 409,
+  PLACE_CLOSED: 409,
+  INSUFFICIENT_FUNDS: 402,
+  REQUIREMENT_NOT_MET: 409,
+  COOLDOWN: 409,
+  NO_CHARACTER: 404,
+  NO_WALLET: 409,
+  UNKNOWN_LANDMARK: 404,
+  UNKNOWN_ACTION: 404,
+  IDEMPOTENCY_CONFLICT: 409,
+  ACTIVE_ACTION: 409,
+  NO_ACTIVE_ACTION: 409,
+};
+
+function placeActionErrorResponse(error: unknown) {
+  const message = error instanceof Error ? error.message : "INTERNAL_ERROR";
+  const code = message.split(/[:\s]/, 1)[0] || "INTERNAL_ERROR";
+  return Response.json({ error: { code } }, { status: KNOWN_PLACE_ACTION_ERRORS[code] ?? 500 });
+}
 
 export function findMapPlaceAction(landmarkId: string, actionId: string) {
   if (isRetiredLocation(landmarkId) || isRetiredMallAction(landmarkId, actionId)) return null;
@@ -43,6 +69,19 @@ export function createMapPlaceActionHandler(dependencies: Dependencies) {
       body = await request.json();
     } catch {
       return Response.json({ error: { code: "INVALID_REQUEST" } }, { status: 400 });
+    }
+    const command =
+      body && typeof body === "object" && "command" in body ? body.command : undefined;
+    if (command === "complete" || command === "cancel") {
+      try {
+        const run = command === "complete" ? dependencies.complete : dependencies.cancel;
+        const result = await run?.(userId);
+        return Response.json(result ?? { status: "none" }, {
+          headers: { "Cache-Control": "no-store" },
+        });
+      } catch (error) {
+        return placeActionErrorResponse(error);
+      }
     }
     const landmarkId =
       body && typeof body === "object" && "landmarkId" in body ? body.landmarkId : null;
@@ -81,22 +120,7 @@ export function createMapPlaceActionHandler(dependencies: Dependencies) {
       );
       return Response.json(result, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "INTERNAL_ERROR";
-      const code = message.split(/[:\s]/, 1)[0] || "INTERNAL_ERROR";
-      const known: Record<string, number> = {
-        AGE_RESTRICTED: 403,
-        NOT_AT_PLACE: 409,
-        PLACE_CLOSED: 409,
-        INSUFFICIENT_FUNDS: 402,
-        REQUIREMENT_NOT_MET: 409,
-        COOLDOWN: 409,
-        NO_CHARACTER: 404,
-        NO_WALLET: 409,
-        UNKNOWN_LANDMARK: 404,
-        UNKNOWN_ACTION: 404,
-        IDEMPOTENCY_CONFLICT: 409,
-      };
-      return Response.json({ error: { code } }, { status: known[code] ?? 500 });
+      return placeActionErrorResponse(error);
     }
   };
 }
@@ -138,6 +162,20 @@ export async function handleMapPlaceActionRequest(request: Request) {
         p_request_id: requestId,
         // Kept for the existing RPC signature; the RPC loads rules from the database.
         p_action_definition: {},
+      });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    complete: async (userId) => {
+      const { data, error } = await supabaseAdmin.rpc("complete_map_timed_action", {
+        p_user_id: userId,
+      });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    cancel: async (userId) => {
+      const { data, error } = await supabaseAdmin.rpc("cancel_map_timed_action", {
+        p_user_id: userId,
       });
       if (error) throw new Error(error.message);
       return data;
