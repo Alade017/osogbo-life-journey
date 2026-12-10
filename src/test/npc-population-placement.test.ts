@@ -10,7 +10,7 @@ import {
   initializePopulationVenue,
   recordPopulationVenueArrival,
 } from "@/game/npc-population-placement";
-import { populationNeighborhoodOwnsActor } from "@/game/npc-population-neighborhood";
+import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
 describe("initial market population placement", () => {
   it("waits for a clear entry, selects one scheduled local identity, and records actual station arrival", () => {
     const portal = createOjaObaPopulationPortal()!;
