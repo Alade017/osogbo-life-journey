@@ -6,6 +6,8 @@ import type { PopulationCommandResult } from "./npc-population-commands";
 export type PopulationMealCompletion = Readonly<{
   scene: PopulationDestination;
   zoneId?: "zone-buka-stall" | undefined;
+  fixtureId?: string | undefined;
+  position?: readonly [number, number] | undefined;
   itemId: string;
   decisionMinute: number;
   startedMinute: number;
@@ -32,6 +34,15 @@ export function runtimeConsumeNpcMeal(
   const confirmedBukaZone =
     evidence.zoneId === "zone-buka-stall" &&
     agent?.bukaVisit?.area === "hall" &&
+    agent.venueExecution?.activity === "eat" &&
+    agent.venueExecution.startedAt !== null &&
+    samePopulationScene(agent.venueExecution.scene, evidence.scene) &&
+    evidence.fixtureId === agent.venueExecution.assignment.fixtureId &&
+    !!evidence.position?.every(Number.isFinite) &&
+    Math.hypot(
+      evidence.position[0] - agent.venueExecution.assignment.target[0],
+      evidence.position[1] - agent.venueExecution.assignment.target[1],
+    ) <= 0.15 &&
     evidence.scene.kind === "district" &&
     evidence.scene.districtId === "olaiya" &&
     !evidence.scene.locationSlug &&
