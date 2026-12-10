@@ -210,7 +210,7 @@ const places: readonly DistrictPlace[] = [
 ];
 
 const doors = [
-  { id: "olaiya-home-door", label: "Your home", x: -150, z: 112, w: 6, d: 6, to: "olaiya-home" },
+  { id: "olaiya-home-door", label: "Your home", x: -125, z: 178, w: 6, d: 6, to: "olaiya-home" },
 ];
 
 const lots = fillLots(SIZE_M, roads, places, doors);
