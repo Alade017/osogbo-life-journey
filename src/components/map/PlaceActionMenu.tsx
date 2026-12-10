@@ -1,18 +1,55 @@
 import { mapActivityHours, type MapSchedule } from "@/lib/map-schedule";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Clock3, Coins, Heart } from "lucide-react";
 import type { MapPlaceAction } from "@/components/map/map-types";
 import { formatMapNaira } from "@/components/map/map-ui-utils";
-import { formatGameMinutesWait } from "@/lib/time-policy";
+import { formatCountdown, formatGameMinutesWait } from "@/lib/time-policy";
 
 export type PlaceActionResult = {
   action_id: string;
-  message: string;
-  balance: number;
-  happiness: number;
+  message?: string;
+  /** "started" for a timed activity that is still running; "complete" once its effects are applied. */
+  status?: "started" | "running" | "complete" | "cancelled" | "none";
+  balance?: number;
+  happiness?: number;
   hunger?: number;
-  game_time: { hour: number; minute: number; day: number };
+  game_time?: { hour: number; minute: number; day: number };
 };
+
+/** A timed venue activity that is running for this player. */
+export type PlaceTimer = {
+  landmark_id: string;
+  action_id: string;
+  label: string;
+  ends_at: string;
+};
+
+function TimedActivityBanner({
+  timer,
+  onCancel,
+  cancelPending,
+}: {
+  timer: PlaceTimer;
+  onCancel: () => void;
+  cancelPending: boolean;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const remaining = Math.max(0, Math.ceil((Date.parse(timer.ends_at) - now) / 1000));
+  return (
+    <div className="place-action-timer" role="status">
+      <span>
+        {timer.label} · {formatCountdown(remaining)} left
+      </span>
+      <button type="button" disabled={cancelPending} onClick={onCancel}>
+        Cancel
+      </button>
+    </div>
+  );
+}
 
 export function PlaceActionMenu({
   schedule,
@@ -24,6 +61,10 @@ export function PlaceActionMenu({
   isHere = true,
   result,
   onRun,
+  landmarkId,
+  timer = null,
+  onCancelTimer,
+  cancelTimerPending = false,
 }: {
   schedule?: MapSchedule | undefined;
   refreshingSchedule: boolean;
@@ -34,17 +75,32 @@ export function PlaceActionMenu({
   isHere?: boolean;
   result?: PlaceActionResult | null | undefined;
   onRun: (actionId: string) => void;
+  landmarkId?: string;
+  timer?: PlaceTimer | null;
+  onCancelTimer?: (() => void) | undefined;
+  cancelTimerPending?: boolean;
 }) {
   const [selectedId, setSelected] = useState<string | null>(null);
   const selected = actions.find((a) => a.id === selectedId);
   const selectedSchedule = schedule?.actions.find((a) => a.id === selectedId);
   if (!actions.length) return null;
+  const timerHere = timer && timer.landmark_id === landmarkId ? timer : null;
   return (
     <section className="place-action-menu" aria-label="Activities at this place">
       <div className="place-action-heading">
         <h3>Things to do here</h3>
         <small>{actions.length} activities</small>
       </div>
+      {timerHere && onCancelTimer && (
+        <TimedActivityBanner
+          timer={timerHere}
+          onCancel={onCancelTimer}
+          cancelPending={cancelTimerPending}
+        />
+      )}
+      {timer && !timerHere && (
+        <p className="place-action-hint">Finish or cancel your running activity first.</p>
+      )}
       {schedule ? (
         <p className="place-action-schedule" role="status">
           Shared Lagos time · Day {schedule.clock.day} ·{" "}
@@ -130,9 +186,7 @@ export function PlaceActionMenu({
           )}
           <small>{selected.requirement}</small>
           {(selected.cooldown_game_minutes ?? 0) > 0 && (
-            <small>
-              Repeat cooldown: {formatGameMinutesWait(selected.cooldown_game_minutes)}
-            </small>
+            <small>Repeat cooldown: {formatGameMinutesWait(selected.cooldown_game_minutes)}</small>
           )}
           <div className="place-action-buttons">
             <button type="button" onClick={() => setSelected(null)}>
@@ -140,25 +194,27 @@ export function PlaceActionMenu({
             </button>
             <button
               type="button"
-              disabled={offline || pending || !isHere || selectedSchedule?.open !== true}
+              disabled={offline || pending || !isHere || !!timer || selectedSchedule?.open !== true}
               onClick={() => onRun(selected.id)}
             >
               {offline
                 ? "Reconnect to continue"
                 : !isHere
                   ? "Travel here first"
-                  : pending
-                    ? "Working…"
-                    : selectedSchedule?.open === false
-                      ? "Outside activity hours"
-                      : selectedSchedule?.open !== true
-                        ? "Verify schedule first"
-                        : "Do activity"}
+                  : timer
+                    ? "Finish current activity first"
+                    : pending
+                      ? "Working…"
+                      : selectedSchedule?.open === false
+                        ? "Outside activity hours"
+                        : selectedSchedule?.open !== true
+                          ? "Verify schedule first"
+                          : "Do activity"}
             </button>
           </div>
         </div>
       )}
-      {result && (
+      {result && result.status !== "started" && result.message && (
         <p role="status" className="place-action-result">
           <Check size={16} /> {result.message}
         </p>

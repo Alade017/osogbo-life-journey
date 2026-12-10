@@ -4,7 +4,11 @@ import { formatMapNaira, formatMapEventEnd } from "@/components/map/map-ui-utils
 import { MapApiError, type MapLandmarkDetails } from "@/lib/map-api";
 import { careerShiftPay } from "@/lib/economy-service";
 import { isCareerJob } from "@/lib/career-rules";
-import { PlaceActionMenu, type PlaceActionResult } from "@/components/map/PlaceActionMenu";
+import {
+  PlaceActionMenu,
+  type PlaceActionResult,
+  type PlaceTimer,
+} from "@/components/map/PlaceActionMenu";
 import type { MapPlaceAction } from "@/components/map/map-types";
 
 export function LandmarkDetailsContent({
@@ -20,6 +24,9 @@ export function LandmarkDetailsContent({
   onRunPlaceAction,
   actionPending,
   actionResult,
+  placeTimer,
+  onCancelPlaceTimer,
+  cancelPlaceTimerPending,
   locationName,
   event,
 }: {
@@ -41,6 +48,9 @@ export function LandmarkDetailsContent({
   onRunPlaceAction: (actionId: string) => void;
   actionPending: boolean;
   actionResult?: PlaceActionResult | null;
+  placeTimer?: PlaceTimer | null;
+  onCancelPlaceTimer?: () => void;
+  cancelPlaceTimerPending?: boolean;
   locationName: string;
   event?: { label: string; endsAt: string } | null;
 }) {
@@ -129,6 +139,10 @@ export function LandmarkDetailsContent({
             isHere={isHere}
             result={actionResult}
             onRun={onRunPlaceAction}
+            landmarkId={landmark.id}
+            timer={placeTimer ?? null}
+            onCancelTimer={onCancelPlaceTimer}
+            cancelTimerPending={cancelPlaceTimerPending ?? false}
           />
           <section className="map-landmark-section map-landmark-activities">
             <h3>Other activities</h3>

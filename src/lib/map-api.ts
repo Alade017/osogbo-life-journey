@@ -275,6 +275,31 @@ export async function requestMapPlaceAction(
   return result as PlaceActionResult;
 }
 
+/** Finishes or cancels the player's running timed venue activity. */
+export async function requestMapTimedCommand(
+  command: "complete" | "cancel",
+  accountId: string,
+): Promise<PlaceActionResult> {
+  const { data, error } = await supabase.auth.getSession();
+  const session = data.session;
+  const token = session?.access_token;
+  if (error || !token) throw new MapApiError("Sign in to do this activity.", "UNAUTHORIZED");
+  if (session.user.id !== accountId) throw new MapApiError("Account changed", "UNAUTHORIZED");
+  const response = await fetch("/api/map/action", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ command }),
+  });
+  const result = (await response.json().catch(() => null)) as
+    PlaceActionResult | { error?: { code?: string } } | null;
+  if (!response.ok) {
+    const code =
+      result && "error" in result ? (result.error?.code ?? "INTERNAL_ERROR") : "INTERNAL_ERROR";
+    throw new MapApiError(code, code);
+  }
+  return result as PlaceActionResult;
+}
+
 export function getPendingTravelKey(landmarkId: string) {
   const storageKey = "osogbo-map-travel-request-v1";
   try {
