@@ -945,6 +945,15 @@ export function R3FNeighborhoodSurface({
   const palmSpots = (area.obstacles ?? [])
     .filter((o) => o.kind === "tree" && o.id.startsWith("perimeter-tree"))
     .map((o) => point(o.x, o.y));
+  // Household ownership decorates only compounds that already exist in this active scene.
+  const npcResidenceObstacleIds = useMemo(
+    () => new Set(
+      (population?.residentialNeighborhoodAllocation.assignments ?? [])
+        .filter((assignment) => assignment.sceneSlug === area.slug)
+        .map((assignment) => assignment.obstacleId),
+    ),
+    [area.slug, population?.residentialNeighborhoodAllocation],
+  );
   // Compounds: boundary wall, house and rusted roof, built in metres to fit each footprint.
   const compoundSpots = useMemo(
     () =>
@@ -954,9 +963,12 @@ export function R3FNeighborhoodSurface({
         .map((o) => ({
           id: o.id,
           position: point(o.x, o.y),
-          parts: compoundParts({ width: o.width * unit, depth: o.height * unit }),
+          parts: compoundParts(
+            { width: o.width * unit, depth: o.height * unit },
+            npcResidenceObstacleIds.has(o.id),
+          ),
         })),
-    [area, point, unit],
+    [area, point, unit, npcResidenceObstacleIds],
   );
   // Market umbrellas, jerrycans, tanks, vats and palms declared by the area; decorative only.
   const dressingSpots = useMemo(
