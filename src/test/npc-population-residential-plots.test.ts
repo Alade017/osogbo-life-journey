@@ -61,6 +61,23 @@ describe("NPC household district-lot allocation", () => {
     expect(result.unassignedHouseholdIds).toEqual(households.map((household) => household.id).sort());
   });
 
+
+  it("uses the authored Olaiya district layout and leaves other districts unplaced", async () => {
+    const { OLAIYA_JUNCTION } = await import("@/game/districts/olaiya-junction");
+    const result = allocateNpcHouseholdsToDistrictLots(state, [
+      { districtId: "olaiya", layout: OLAIYA_JUNCTION },
+    ]);
+    const olaiyaHouseholds = state.households.filter((household) => household.districtId === "olaiya");
+    expect(result.assignments).toHaveLength(olaiyaHouseholds.length);
+    expect(result.assignments.every((item) =>
+      OLAIYA_JUNCTION.lots.some((lot) => lot.archetype === "compound" &&
+        lot.x === item.lot.x && lot.z === item.lot.z && lot.w === item.lot.w && lot.d === item.lot.d),
+    )).toBe(true);
+    expect(result.unassignedHouseholdIds).toHaveLength(
+      state.households.length - olaiyaHouseholds.length,
+    );
+  });
+
   it("rejects ambiguous duplicate district sources instead of choosing one", () => {
     const districtId = state.households[0]!.districtId;
     const source = { districtId, layout: districtLayout("olaiya-junction", 20) };
