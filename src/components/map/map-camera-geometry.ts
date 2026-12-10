@@ -9,10 +9,11 @@ export function mapCameraFrame(
 ) {
   const aspect = Math.max(0.3, viewportWidth / Math.max(1, viewportHeight));
   const projectedDepth = depth * MAP_VIEW_GROUND_PROJECTION;
-  const height = Math.max(projectedDepth + 12, width / Math.max(aspect, 1.3)) * 1.08;
+  // Fit the complete city footprint in both axes. Portrait screens need a taller
+  // frustum; clamping the aspect ratio here cropped most of the city on phones.
+  const height = Math.max(projectedDepth, width / aspect) * 1.08;
   const horizontal = height * aspect;
-  // At minimum zoom, the viewport remains over city land on either device orientation.
-  const minZoom = Math.max(horizontal / width, height / projectedDepth);
+  const minZoom = 1;
   return {
     left: -horizontal / 2,
     right: horizontal / 2,
