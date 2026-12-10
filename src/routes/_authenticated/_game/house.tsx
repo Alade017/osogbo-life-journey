@@ -86,6 +86,7 @@ const DOOR_SWING_MS = 650;
 const ENTRY_STOP_DEPTH = 1.25;
 import { foodDeliveryService } from "@/lib/food-delivery-service";
 import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
+import { formatGameMinutesCountdown } from "@/lib/time-policy";
 import { HousingReliefPanel } from "@/components/game/housing/HousingReliefPanel";
 import { housingReliefQueryKey } from "@/lib/housing-relief-client";
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
@@ -1661,6 +1662,14 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const timedPercent = taskTiming
     ? Math.min(100, Math.round((displayedElapsed / Math.max(1, taskTiming.duration)) * 100))
     : 0;
+  // Countdown in game time (mm:ss), scaled from the real time left to the activity's game length.
+  const timedCountdown =
+    taskTiming && timedActivity && taskTiming.duration > 0
+      ? formatGameMinutesCountdown(
+          (timedRemaining / taskTiming.duration) *
+            ACTION_CATALOG[timedActivity.actionId].durationMinutes,
+        )
+      : "--:--";
 
   // Full equipment rows (with item details) so the avatar shows the worn item, not just its slot.
   const avatarEquipment = equipmentQuery.data
@@ -2118,14 +2127,14 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           <button
             type="button"
             className="house-task-status house-task-status-action"
-            aria-label={`${ACTION_CATALOG[timedActivity.actionId].name}, ${timedRemaining} seconds left. Tap to cancel.`}
+            aria-label={`${ACTION_CATALOG[timedActivity.actionId].name}, ${timedCountdown} left in game time. Tap to cancel.`}
             disabled={startingTask || gameTime.busy || cancellingTask}
             onClick={() => void cancelTask()}
           >
-            <ProgressRing percent={timedPercent} label={`${timedRemaining}s`} />
+            <ProgressRing percent={timedPercent} label={timedCountdown} />
             <div className="house-task-status-copy">
               <strong>{ACTION_CATALOG[timedActivity.actionId].name}</strong>
-              <span>{timedRemaining}s left · tap to cancel</span>
+              <span>{timedCountdown} left · tap to cancel</span>
             </div>
           </button>
         )}
