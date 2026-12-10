@@ -28,9 +28,22 @@ export function runtimeConsumeNpcMeal(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
   const decision = agent?.effectiveDecision;
-  if (!agent || agent.identity.source !== "generated" || !agent.location || agent.location.journey ||
-      !agent.destination || !samePopulationScene(agent.location.endpoint.destination, evidence.scene) ||
-      !samePopulationScene(agent.destination, evidence.scene) || decision?.activity !== "eat" ||
+  const confirmedBukaZone =
+    evidence.zoneId === "zone-buka-stall" &&
+    agent?.bukaVisit?.area === "hall" &&
+    evidence.scene.kind === "district" &&
+    evidence.scene.districtId === "olaiya" &&
+    !evidence.scene.locationSlug &&
+    !evidence.scene.landmarkId;
+  const ownsScene =
+    !!agent &&
+    (confirmedBukaZone ||
+      (!!agent.location &&
+        !agent.location.journey &&
+        samePopulationScene(agent.location.endpoint.destination, evidence.scene)));
+  if (!agent || agent.identity.source !== "generated" || !ownsScene ||
+      !agent.destination || !samePopulationScene(agent.destination, evidence.scene) ||
+      decision?.activity !== "eat" ||
       decision.startedAt !== evidence.decisionMinute || !evidence.completed || !evidence.stationAvailable ||
       !Number.isSafeInteger(evidence.startedMinute) || evidence.startedMinute < decision.startedAt ||
       evidence.startedMinute < 0 || evidence.completedMinute !== now ||
