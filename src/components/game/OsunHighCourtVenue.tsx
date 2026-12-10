@@ -21,6 +21,9 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import type { LocationVenueDesign } from "@/lib/location-venue-designs";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
+import { VenueActivitiesSheet } from "@/components/game/VenueActivitiesSheet";
+import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
+import { isDoubleTap, type FixtureViewAction } from "@/lib/venue-fixture-actions";
 import { SpecializedVenueFallback } from "./SpecializedVenueFallback";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -33,10 +36,10 @@ const labels: Record<CourtArea, string> = {
 export function OsunHighCourtVenue({
   venue,
   immersive,
-  onOpenActivities,
 }: {
   venue: LocationVenueDesign;
   immersive: boolean;
+  /** Kept for callers; activities now open from a double tap on the floor. */
   onOpenActivities?: (() => void) | undefined;
 }) {
   const { data: character } = useQuery(q.character());
@@ -56,7 +59,20 @@ export function OsunHighCourtVenue({
   const [doorOpen, setDoorOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
-  const [atRegistry, setAtRegistry] = useState(false);
+  const [ring, setRing] = useState<{
+    objectId: string;
+    actions: FixtureViewAction[];
+    run: Record<string, () => void>;
+  } | null>(null);
+  const [activitiesOpen, setActivitiesOpen] = useState(false);
+  const lastFloorTap = useRef(0);
+  const activityLandmarkId = useMemo(
+    () =>
+      Object.entries(MAP_LANDMARK_LOCATION_SLUG).find(
+        ([, locationSlug]) => locationSlug === osunHighCourt.slug,
+      )?.[0],
+    [],
+  );
   const busy = useRef(false);
   const markFailed = useCallback(() => setFailed(true), []);
 
@@ -65,24 +81,22 @@ export function OsunHighCourtVenue({
     return courtRoute(area, [x, z], point)?.map((step) => courtPoint(area, step));
   }
 
-  async function walkTo(point: WalkPoint, detail = "", registry = false) {
+  async function walkTo(point: WalkPoint, detail = "") {
     if (busy.current) return;
     const path = pathTo(point);
     if (!path) {
       setStatus("Choose a clear spot in the public area.");
       return;
     }
-    setAtRegistry(false);
     setStatus("");
     if ((await walker.walk(path)) && !busy.current) {
       setStatus(detail);
-      setAtRegistry(registry);
     }
   }
 
   function visit(id: string) {
     const fixture = courtFixtures[area].find((item) => item.id === id);
-    if (fixture?.approach) void walkTo(fixture.approach, fixture.detail, fixture.id === "registry");
+    if (fixture?.approach) void walkTo(fixture.approach, fixture.detail);
   }
 
   async function cross(passage: CourtPassage) {
@@ -95,7 +109,6 @@ export function OsunHighCourtVenue({
       return;
     }
     busy.current = true;
-    setAtRegistry(false);
     setStatus("");
     setCrossing(passage);
     try {
@@ -108,6 +121,65 @@ export function OsunHighCourtVenue({
       setCrossing(null);
       busy.current = false;
     }
+  }
+
+  // Floor: one tap walks, a double tap opens this court's activities.
+  function handleFloorTap(point: WalkPoint) {
+    const now = Date.now();
+    if (isDoubleTap(lastFloorTap.current, now)) {
+      lastFloorTap.current = 0;
+      if (activityLandmarkId) setActivitiesOpen(true);
+      return;
+    }
+    lastFloorTap.current = now;
+    setRing(null);
+    void walkTo(point);
+  }
+
+  // Objects: a tap shows that object's actions as a ring around it.
+  function openDoorRing() {
+    setRing({
+      objectId: "entrance",
+      actions: [
+        {
+          id: "cross",
+          label: area === "courtyard" ? "Enter courthouse" : "Return to forecourt",
+          text: "",
+        },
+      ],
+      run: { cross: () => void cross("entrance") },
+    });
+  }
+
+  function openStairsRing() {
+    if (area === "courtyard") return;
+    setRing({
+      objectId: "stairs",
+      actions: [
+        {
+          id: "cross",
+          label: area === "upper" ? "Down to public registry" : "Up to first floor",
+          text: "",
+        },
+      ],
+      run: { cross: () => void cross("stairs") },
+    });
+  }
+
+  function openFixtureRing(id: string) {
+    const fixture = courtFixtures[area].find((item) => item.id === id);
+    if (!fixture?.approach) return;
+    setRing({
+      objectId: id,
+      actions: [{ id: "visit", label: fixture.label, text: "" }],
+      run: { visit: () => visit(id) },
+    });
+  }
+
+  function handleRingAction(action: FixtureViewAction) {
+    const run = ring?.run[action.id];
+    setRing(null);
+    run?.();
   }
 
   if (failed) return <SpecializedVenueFallback locationName={osunHighCourt.name} venue={venue} />;
@@ -138,10 +210,12 @@ export function OsunHighCourtVenue({
             <OsunHighCourtScene
               area={area}
               doorOpen={doorOpen}
-              onDoor={() => void cross("entrance")}
-              onStairs={() => void cross("stairs")}
-              onWalk={(point) => void walkTo(point)}
-              onVisit={visit}
+              onDoor={openDoorRing}
+              onStairs={openStairsRing}
+              onWalk={handleFloorTap}
+              onVisit={openFixtureRing}
+              ring={ring}
+              onRingAction={handleRingAction}
             />
             {character && (
               <WorldCharacter
@@ -158,53 +232,21 @@ export function OsunHighCourtVenue({
         </VenueSceneBoundary>
       </div>
       <div data-venue-controls>
-        <nav className="venue-waypoints" aria-label="Court passages">
-          {area !== "upper" && (
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={crossing !== null}
-              onClick={() => void cross("entrance")}
-            >
-              {area === "courtyard" ? "Enter courthouse" : "Return to forecourt"}
-            </Button>
-          )}
-          {area !== "courtyard" && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full"
-              disabled={crossing !== null}
-              onClick={() => void cross("stairs")}
-            >
-              {area === "upper" ? "Down to public registry" : "Up to first floor"}
-            </Button>
-          )}
-        </nav>
-        <nav className="venue-waypoints" aria-label="Public destinations">
-          {courtFixtures[area]
-            .filter((fixture) => fixture.approach)
-            .map(({ id, label }) => (
-              <Button
-                key={id}
-                size="sm"
-                variant="ghost"
-                className="rounded-full"
-                disabled={crossing !== null}
-                onClick={() => visit(id)}
-              >
-                {label}
-              </Button>
-            ))}
-          {atRegistry && onOpenActivities && (
-            <Button size="sm" variant="outline" className="rounded-full" onClick={onOpenActivities}>
-              Open court activities
-            </Button>
-          )}
-        </nav>
+        {!status && (
+          <p className="text-xs text-muted-foreground">
+            Tap an object for its actions. Double tap the floor for activities.
+          </p>
+        )}
         <p role="status" className={status ? "text-xs text-muted-foreground" : "sr-only"}>
           {status}
         </p>
+        {activityLandmarkId && (
+          <VenueActivitiesSheet
+            open={activitiesOpen}
+            onOpenChange={setActivitiesOpen}
+            landmarkId={activityLandmarkId}
+          />
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
+import { FixtureActionRing } from "@/components/game/FixtureActionRing";
+import type { FixtureViewAction } from "@/lib/venue-fixture-actions";
 import { MathUtils, type Group } from "three";
 import {
   court,
@@ -113,7 +115,7 @@ function Glass({ width, height }: { width: number; height: number }) {
   );
 }
 
-function Entrance({ open, onDoor }: { open: boolean; onDoor: () => void }) {
+function Entrance({ open, onDoor, ring }: { open: boolean; onDoor: () => void; ring?: ReactNode }) {
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
   useFrame(({ invalidate }, delta) => {
@@ -126,6 +128,7 @@ function Entrance({ open, onDoor }: { open: boolean; onDoor: () => void }) {
   });
   return (
     <group onClick={pick(onDoor)}>
+      {ring}
       <Block at={[0, 2.74, 0]} size={[3.2, 0.23, 0.35]} color={colors.darkWood} />
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.72, 1.35, 0]} ref={side < 0 ? left : right}>
@@ -390,14 +393,17 @@ function Desk({
 function Furnishing({
   fixture,
   onVisit,
+  ring,
 }: {
   fixture: CourtFixture;
   onVisit: (id: string) => void;
+  ring?: ReactNode;
 }) {
   const { x, z, width, depth } = fixture.footprint;
   const { kind, approach, id } = fixture;
   return (
     <group position={[x, 0, z]} {...(approach && { onClick: pick(() => onVisit(id)) })}>
+      {ring}
       {(kind === "bench" || kind === "lounge") && (
         <Bench width={width} depth={depth} upholstered={kind === "lounge"} />
       )}
@@ -496,10 +502,11 @@ function ServiceWing({ upper }: { upper: boolean }) {
   );
 }
 
-function Stairs({ onStairs }: { onStairs: () => void }) {
+function Stairs({ onStairs, ring }: { onStairs: () => void; ring?: ReactNode }) {
   const { x, z, width, depth } = court.stairs;
   return (
     <group onClick={pick(onStairs)}>
+      {ring && <group position={[x, 1.5, z]}>{ring}</group>}
       {courtSteps.map((step) => (
         <Block
           key={step.z}
@@ -528,6 +535,8 @@ export function OsunHighCourtScene({
   onStairs,
   onWalk,
   onVisit,
+  ring,
+  onRingAction,
 }: {
   area: CourtArea;
   doorOpen: boolean;
@@ -535,7 +544,14 @@ export function OsunHighCourtScene({
   onStairs: () => void;
   onWalk: (point: WalkPoint) => void;
   onVisit: (id: string) => void;
+  /** The tapped object's view actions, shown as a ring on that object. */
+  ring?: { objectId: string; actions: readonly FixtureViewAction[] } | null;
+  onRingAction: (action: FixtureViewAction) => void;
 }) {
+  function ringFor(objectId: string): ReactNode {
+    if (ring?.objectId !== objectId) return null;
+    return <FixtureActionRing actions={ring.actions} onAction={onRingAction} />;
+  }
   const outside = area === "courtyard";
   const upstairs = area === "upper";
   const height = upstairs ? court.upperHeight : 0;
@@ -580,7 +596,7 @@ export function OsunHighCourtScene({
           ) : (
             floor(-side, side, -court.depth, 0)
           )}
-          <Stairs onStairs={onStairs} />
+          <Stairs onStairs={onStairs} ring={ringFor("stairs")} />
           <group position-y={height}>
             <Block
               at={[0, 1.34, -court.depth]}
@@ -618,12 +634,17 @@ export function OsunHighCourtScene({
             <Courtroom upper={upstairs} />
             <ServiceWing upper={upstairs} />
             {courtFixtures[area].map((fixture) => (
-              <Furnishing key={fixture.id} fixture={fixture} onVisit={onVisit} />
+              <Furnishing
+                key={fixture.id}
+                fixture={fixture}
+                onVisit={onVisit}
+                ring={ringFor(fixture.id)}
+              />
             ))}
           </group>
         </>
       )}
-      {!upstairs && <Entrance open={doorOpen} onDoor={onDoor} />}
+      {!upstairs && <Entrance open={doorOpen} onDoor={onDoor} ring={ringFor("entrance")} />}
     </group>
   );
 }
