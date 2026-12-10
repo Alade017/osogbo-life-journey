@@ -22,11 +22,11 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
   );
   const transitVehicles = useMemo(
     () => [
-      ...busParts(-24, 148, 0, "#e3b542"),
-      ...busParts(0, 148, 0, "#43845c"),
-      ...busParts(24, 148, 0, "#e3b542"),
-      ...kekeParts(-29, 116, Math.PI, "#e3b542"),
-      ...kekeParts(29, 116, Math.PI, "#43845c"),
+      ...busParts(-24, 16, 0, "#e3b542"),
+      ...busParts(0, 16, 0, "#43845c"),
+      ...busParts(24, 16, 0, "#e3b542"),
+      ...kekeParts(-29, -16, Math.PI, "#e3b542"),
+      ...kekeParts(29, -16, Math.PI, "#43845c"),
     ],
     [],
   );
