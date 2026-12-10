@@ -3,6 +3,9 @@ import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
 
+const neighborhoodDistrictId = (sceneSlug: string) =>
+  sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
+
 /** During the planning-only rollout, registered residents keep their existing outdoor
  * representation. Only confirmed local street intentions authorize wandering.
  * Other activities remain idle visual stand-ins until venue and home execution exist.
@@ -17,15 +20,15 @@ export function populationNeighborhoodPresence(
   const agent = runtime.agents.find((item) => item.identity.id === npcId);
   if (!agent) return true;
   if (agent.reaction === "safety" || agent.reaction === "closure") return false;
-  if (!agent.location) return true;
-  const districtId = sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
+  const districtId = neighborhoodDistrictId(sceneSlug);
   if (agent.identity.homeDistrictId !== districtId) return false;
+  if (!agent.location) return true;
   const decision = agent.effectiveDecision ?? agent.decision;
   return decision?.place === "street";
 }
 
 /** A registered actor with confirmed ownership may only appear in its owning district.
- * Unlocated actors retain the existing planning-mode stand-in until access is established.
+ * Before a travel endpoint is confirmed, the authored home district is its sole owner.
  */
 export function populationNeighborhoodOwnsActor(
   runtime: PopulationRuntime | null,
@@ -33,8 +36,9 @@ export function populationNeighborhoodOwnsActor(
   sceneSlug: string,
 ): boolean {
   const agent = runtime?.agents.find((item) => item.identity.id === npcId);
-  if (!runtime || !agent?.location) return true;
-  const districtId = sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
+  if (!runtime || !agent) return true;
+  const districtId = neighborhoodDistrictId(sceneSlug);
+  if (!agent.location) return agent.identity.homeDistrictId === districtId;
   const owner = populationLocationOwner(agent.location, runtime.time);
   return owner?.kind === "district" && owner.districtId === districtId;
 }
