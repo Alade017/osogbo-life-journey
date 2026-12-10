@@ -359,20 +359,20 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     const windowHeight = 0.85;
     const porchWidth = houseW * 0.72;
     parts.push(
-      part("concrete", new BoxGeometry(porchWidth, 0.14, 0.95), {
-        at: [0, 0.07, front + 0.48],
+      part("concrete", new BoxGeometry(porchWidth, 0.14, 0.58), {
+        at: [0, 0.07, front + 0.3],
       }),
-      part("accent", new BoxGeometry(porchWidth + 0.12, 0.12, 1.0), {
-        at: [0, 2.35, front + 0.5],
-      }),
-      part("timber", new BoxGeometry(0.1, 2.2, 0.1), {
-        at: [-porchWidth / 2 + 0.08, 1.15, front + 0.5],
+      part("accent", new BoxGeometry(porchWidth + 0.12, 0.12, 0.62), {
+        at: [0, 2.35, front + 0.3],
       }),
       part("timber", new BoxGeometry(0.1, 2.2, 0.1), {
-        at: [porchWidth / 2 - 0.08, 1.15, front + 0.5],
+        at: [-porchWidth / 2 + 0.08, 1.15, front + 0.3],
+      }),
+      part("timber", new BoxGeometry(0.1, 2.2, 0.1), {
+        at: [porchWidth / 2 - 0.08, 1.15, front + 0.3],
       }),
       part("concrete", new BoxGeometry(1.05, 0.12, 0.35), {
-        at: [0, 0.12, front + 1.0],
+        at: [0, 0.12, front + 0.65],
       }),
     );
     for (const side of [-1, 1]) {
