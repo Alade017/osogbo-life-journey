@@ -849,12 +849,15 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
-  const confirmedAmbientPosition = useCallback((residentId: string, position: NpcPoint) => {
-    const scenePosition = { x: centerX + position.x / unit, y: centerZ + position.y / unit };
-    population?.dispatch((current) =>
-      confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
-    );
-  }, [area.slug, bounds.left, bounds.top, bounds.width, bounds.height, centerX, centerZ, population?.dispatch, unit]);
+  const confirmedAmbientPosition = useCallback(
+    (residentId: string, position: NpcPoint) => {
+      const scenePosition = { x: centerX + position.x / unit, y: centerZ + position.y / unit };
+      population?.dispatch((current) =>
+        confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
+      );
+    },
+    [area.slug, bounds.left, bounds.top, bounds.width, bounds.height, centerX, centerZ, population?.dispatch, unit],
+  );
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
@@ -1308,7 +1311,7 @@ export function R3FNeighborhoodSurface({
                   ? { x: saved.x, y: saved.y }
                   : resident.start;
                 return (
-                <AmbientResidentActor
+                  <AmbientResidentActor
                   key={resident.id}
                   resident={resident}
                   visible={visibleAmbientIds.has(resident.id)}
@@ -1325,8 +1328,8 @@ export function R3FNeighborhoodSurface({
                   actorRoutes={actorRoutes}
                   playerPositions={scenePoints}
                   occupiedFootprints={movementObstacles}
-                  sceneBounds={movementBounds}
-                />
+                    sceneBounds={movementBounds}
+                  />
                 );
               })}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
