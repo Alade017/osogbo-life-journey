@@ -1,4 +1,5 @@
 import type { DistrictLayout, DistrictRect } from "@/game/districts/district-layout";
+import { npcResidentialLotIdentity, type NpcResidentialLotAssignment } from "@/game/npc-population-residential-plots";
 
 // Pure builders: turn layout rectangles into lists of coloured primitive parts. The scene renders
 // each primitive kind with one InstancedMesh (see district-kit.tsx), so the draw-call count stays
@@ -180,7 +181,7 @@ export function grassParts(rect: DistrictRect, index: number): Part[] {
  *  2 large: perimeter wall, paved courtyard at the front, a lawn at the back.
  *  3 family: perimeter wall, outdoor seating, a water tank and air-conditioning units.
  */
-export function compoundParts(rect: DistrictRect, index: number): Part[] {
+export function compoundParts(rect: DistrictRect, index: number, npcHouseholdResidence = false): Part[] {
   const { x, z, w, d } = rect;
   const variant = index % 4;
   const duplex = index % 5 === 4;
@@ -291,6 +292,27 @@ export function compoundParts(rect: DistrictRect, index: number): Part[] {
   for (const side of [-1, 1]) {
     parts.push(box([x + side * (bw / 2 + 0.04), h * 0.6, bz], [0.1, 1.6, 2.0], GLASS));
   }
+  if (npcHouseholdResidence) {
+    // A more finished family-home facade for lots assigned to generated NPC households.
+    // These details stay inside the existing lot; no new footprint or map landmark is created.
+    const porchWidth = bw * 0.72;
+    parts.push(
+      box([x, 0.18, frontZ + 0.06], [bw - 0.5, 0.22, 0.18], CONCRETE),
+      box([x, 0.08, frontZ + 1.35], [porchWidth, 0.16, 2.25], PAVING),
+      box([x, 0.16, frontZ + 2.52], [porchWidth * 0.78, 0.16, 0.42], CONCRETE),
+      box([x - porchWidth / 2 + 0.18, 1.55, frontZ + 1.42], [0.22, 2.9, 0.22], TIMBER),
+      box([x + porchWidth / 2 - 0.18, 1.55, frontZ + 1.42], [0.22, 2.9, 0.22], TIMBER),
+      box([x, 3.02, frontZ + 1.42], [porchWidth + 0.35, 0.2, 2.65], AWNING_TONES[(index + 2) % AWNING_TONES.length] ?? AWNING_TONES[0]),
+      box([x, 2.78, frontZ + 0.1], [3.2, 0.18, 0.18], TRIM),
+    );
+    for (const sx of [-bw / 3, bw / 3]) {
+      parts.push(
+        box([x + sx, h * 0.6, frontZ + 0.13], [2.25, 1.82, 0.08], TRIM),
+        box([x + sx, h * 0.6, frontZ + 0.2], [0.08, 1.55, 0.08], TIMBER),
+      );
+    }
+  }
+
   if (variant === 1 || variant === 3 || duplex) {
     // Air-conditioning units on the back wall.
     for (const sx of [-bw / 3, bw / 3]) {
@@ -706,11 +728,23 @@ export interface DistrictParts {
 }
 
 /** Every built part of one district, grouped by how it is rendered. */
-export function districtParts(layout: DistrictLayout): DistrictParts {
+export function districtParts(
+  layout: DistrictLayout,
+  residentialAssignments: readonly NpcResidentialLotAssignment[] = [],
+): DistrictParts {
   const buildings: Part[] = [];
   const corners = layout.lots.filter((lot) => lot.archetype === "corner-block");
   const compounds = layout.lots.filter((lot) => lot.archetype === "compound");
-  compounds.forEach((lot, i) => buildings.push(...compoundParts(lot, i)));
+  const npcOwnedLots = new Set(residentialAssignments
+    .filter((assignment) => assignment.ownerType === "npc-household")
+    .map((assignment) => assignment.lotId));
+  compounds.forEach((lot, i) => {
+    const assigned = residentialAssignments.some((assignment) =>
+      npcOwnedLots.has(assignment.lotId) &&
+      assignment.lotId === npcResidentialLotIdentity(assignment.districtId, lot),
+    );
+    buildings.push(...compoundParts(lot, i, assigned));
+  });
   corners.forEach((lot, i) => buildings.push(...shopParts(lot, i)));
   layout.places
     .filter((place) => place.kind !== "kiosk")
