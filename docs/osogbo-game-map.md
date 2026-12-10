@@ -50,3 +50,9 @@ The ten district callouts follow the masterplan index:
 10. Abere & Ring Road — South/Southeast Administrative
 
 The overview texture and map callouts are visual presentation. Landmark selection continues to use existing landmark IDs and the current authenticated destination flow. The map legend identifies district zones, major roads, transit hubs, the river and green spaces. Do not use the illustrative road strokes as server-authoritative routes or real-world distance measurements.
+
+### Coordinate-aligned masterplan artwork
+
+The masterplan SVG uses the same 40-by-24 atlas coordinate space as the overview plane. District-zone centres and extents are generated from `osogbo-atlas-geography.json`; the river polyline is drawn from that file's river coordinates. The illustrative building footprints, local street fabric, primary road corridors, bridges and green spaces are presentation layers only. They do not alter the town grid, player movement, or server-side travel graph.
+
+The default camera now fits the complete city footprint in portrait and landscape viewports. On narrow screens, this intentionally introduces additional ground margin above and below the landscape-oriented city rather than cropping the western and eastern districts. The legend is collapsible to keep the map surface clear.
