@@ -16,7 +16,7 @@ export type NpcResidentialCompound = Readonly<{
   id: string;
   districtId: NonNullable<PopulationIdentity["homeDistrictId"]>;
   residenceIds: readonly string[];
-  /** Null until a real, mounted compound scene and its entrance are authored. */
+  /** Null until household entry, interior geometry and access validation are implemented. */
   scene: null;
   placement: "unplaced";
 }>;
