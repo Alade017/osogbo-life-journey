@@ -40,8 +40,6 @@ import { clearPendingDepartureFromHome, requestDepartureFromHome } from "@/lib/h
 import { hasConfirmedHomeDeparture } from "@/lib/home-departure-query";
 import { initialTravelState, travelReducer } from "@/lib/travel-state";
 import { getDrivingRoute, hasValidCoordinates } from "@/lib/route-service";
-import { checkJobEligibility } from "@/lib/job-board-service";
-import { parseJobActivityRequirements } from "@/lib/job-activity-model";
 import {
   allowedTravelModes,
   CAR_OWNERSHIP_HINT,
@@ -110,18 +108,6 @@ function LocationPage() {
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: wallet } = useQuery(q.wallet());
   const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
-  const { data: jobs } = useQuery(q.jobs());
-  const { data: myJobs } = useQuery(q.myJobs());
-  const { data: courses } = useQuery(q.educationCourses());
-  const { data: myCourses } = useQuery(q.myCourses());
-  const hasSkillRequirements =
-    jobs?.some(
-      (job) => (parseJobActivityRequirements(job.requirements ?? {}).skills?.length ?? 0) > 0,
-    ) ?? false;
-  const { data: playerSkills } = useQuery({
-    ...q.playerSkills(),
-    enabled: !!character && hasSkillRequirements,
-  });
   const hardwareDepot = slug === HARDWARE_DEPOT_SLUG;
   const savedLocation = isRetiredLocation(slug)
     ? undefined
@@ -207,7 +193,6 @@ function LocationPage() {
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const localGalleryVisit = locationsReady && !loc && slug === artCraftGallery.slug;
   const destinationFrame = useDestinationSceneFrame(isHere || localGalleryVisit);
-  const servicesPanel = useRef<HTMLDetailsElement>(null);
   const mealSection = useRef<HTMLDivElement>(null);
   const eventSection = useRef<HTMLDivElement>(null);
   const sceneActivities = useRef<HTMLDivElement>(null);
@@ -222,8 +207,6 @@ function LocationPage() {
     slug === ELECTRONICS_WORLD_SLUG;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
-  const localJobs = jobs?.filter((job) => job.location_id === loc?.id && job.is_available) ?? [];
-  const currentJob = myJobs?.find((job) => job.is_current);
   const travel = useGameAction(rpc.travelToLocation, {
     onSuccess: (r) => {
       dispatchTravel({ type: "arrive", estimatedMinutes: r.travel_minutes });
@@ -263,9 +246,6 @@ function LocationPage() {
       );
     },
     onError: (error) => dispatchTravel({ type: "fail", message: error.message }),
-  });
-  const selectJob = useGameAction(rpc.selectJob, {
-    onSuccess: () => toast.success("You got the job!"),
   });
   const eat = useGameAction(rpc.eatAtPlace, {
     onSuccess: (result) =>
@@ -463,26 +443,6 @@ function LocationPage() {
   )
     return <LoadingState title="Opening your destination" />;
 
-  const jobOptions = localJobs
-    .filter((job) => currentJob?.job_id !== job.id)
-    .map((job) => {
-      const requiredCourse = job.required_course_slug
-        ? courses?.find((course) => course.slug === job.required_course_slug)
-        : undefined;
-      const courseCompleted =
-        !job.required_course_slug ||
-        !!myCourses?.some((course) => course.course_id === requiredCourse?.id);
-      const eligibility = checkJobEligibility(
-        job,
-        { level: character.level, skills: playerSkills ?? [] },
-        {
-          required: !!job.required_course_slug,
-          completed: courseCompleted,
-          ...(requiredCourse?.name ? { name: requiredCourse.name } : {}),
-        },
-      );
-      return { job, eligibility };
-    });
   const destinationName = venueName;
   const hasBankService = localPlaces.some((place) => ["bank", "atm"].includes(place.category));
   const hasShops = localPlaces.some((place) =>
@@ -526,23 +486,13 @@ function LocationPage() {
           locationId={loc.id}
           immersive
           {...(hasSceneActivities && {
-            onOpenActivities: () => {
-              if (servicesPanel.current) servicesPanel.current.open = true;
-              if (slug === ELECTRONICS_WORLD_SLUG) servicesPanel.current?.focus();
-              else sceneActivities.current?.focus();
-            },
+            onOpenActivities: () => sceneActivities.current?.focus(),
           })}
           {...(slug === RIVERSIDE_FOOD_COURT_SLUG && {
-            onOpenFoodMenu: () => {
-              if (servicesPanel.current) servicesPanel.current.open = true;
-              mealSection.current?.focus();
-            },
+            onOpenFoodMenu: () => mealSection.current?.focus(),
           })}
           {...(slug === "youth-arts-centre" && {
-            onOpenEvents: () => {
-              if (servicesPanel.current) servicesPanel.current.open = true;
-              eventSection.current?.focus();
-            },
+            onOpenEvents: () => eventSection.current?.focus(),
           })}
         />
       ) : (
@@ -603,101 +553,72 @@ function LocationPage() {
         />
       )}
 
-      <details
-        ref={servicesPanel}
-        tabIndex={slug === ELECTRONICS_WORLD_SLUG ? -1 : undefined}
-        name={isHere ? "destination-panels" : undefined}
-        className={
-          isHere
-            ? slug === "car-dealership"
-              ? "destination-services destination-services--tall"
-              : "destination-services"
-            : "space-y-4"
-        }
-        open={!isHere}
-      >
-        <summary>Activities & services</summary>
-        <div className="destination-services-body">
-          {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
-          {isHere && (
-            <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
-              {hasBankService && (
-                <Button asChild variant="plain">
-                  <Link to="/bank/$slug" params={{ slug }}>
-                    Enter bank lobby
-                  </Link>
-                </Button>
-              )}
-              {hasShops && (
-                <Button asChild variant="plain">
-                  <Link to="/market">Browse local shops</Link>
-                </Button>
-              )}
-              {loc.slug === "student-district" && (
-                <Button asChild variant="plain">
-                  <Link to="/education">
-                    <GraduationCap /> Explore technology courses
-                  </Link>
-                </Button>
-              )}
-              {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
-                <div
-                  ref={mealSection}
-                  tabIndex={-1}
-                  role="group"
-                  aria-label="Food and drinks"
-                  className="flex flex-wrap gap-2"
-                >
-                  {mealButtons.length ? (
-                    mealButtons
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      {placesPending
-                        ? "Loading the menu…"
-                        : placesFailed
-                          ? "The menu could not be loaded."
-                          : "No meals are currently listed for this venue."}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                mealButtons
-              )}
-              {jobOptions.map(({ job, eligibility }) => (
-                <Button
-                  key={job.id}
-                  variant="ink"
-                  disabled={!eligibility.eligible || selectJob.isPending}
-                  onClick={() => selectJob.mutate(job.id)}
-                >
-                  {!eligibility.eligible
-                    ? (eligibility.reasons[0] ?? "Requirements not met")
-                    : selectJob.isPending
-                      ? "Applying…"
-                      : `Apply: ${job.name}`}
-                </Button>
-              ))}
-            </nav>
-          )}
-
-          {loc.type !== "bank" &&
-            (hasSceneActivities && isHere ? (
-              <div ref={sceneActivities} tabIndex={-1} aria-label={`${destinationName} activities`}>
-                <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+      <div className={isHere ? "destination-services-body" : "space-y-4"}>
+        {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
+        {isHere && (
+          <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
+            {hasBankService && (
+              <Button asChild variant="plain">
+                <Link to="/bank/$slug" params={{ slug }}>
+                  Enter bank lobby
+                </Link>
+              </Button>
+            )}
+            {hasShops && (
+              <Button asChild variant="plain">
+                <Link to="/market">Browse local shops</Link>
+              </Button>
+            )}
+            {loc.slug === "student-district" && (
+              <Button asChild variant="plain">
+                <Link to="/education">
+                  <GraduationCap /> Explore technology courses
+                </Link>
+              </Button>
+            )}
+            {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
+              <div
+                ref={mealSection}
+                tabIndex={-1}
+                role="group"
+                aria-label="Food and drinks"
+                className="flex flex-wrap gap-2"
+              >
+                {mealButtons.length ? (
+                  mealButtons
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {placesPending
+                      ? "Loading the menu…"
+                      : placesFailed
+                        ? "The menu could not be loaded."
+                        : "No meals are currently listed for this venue."}
+                  </p>
+                )}
               </div>
             ) : (
+              mealButtons
+            )}
+          </nav>
+        )}
+
+        {loc.type !== "bank" &&
+          (hasSceneActivities && isHere ? (
+            <div ref={sceneActivities} tabIndex={-1} aria-label={`${destinationName} activities`}>
               <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
-            ))}
-          {slug === "youth-arts-centre" && isHere ? (
-            <div ref={eventSection} tabIndex={-1} aria-label="City events">
-              <CityEventParticipation slug={slug} isHere showAvailability />
             </div>
           ) : (
-            <CityEventParticipation slug={slug} isHere={isHere} />
-          )}
-          <PartyVenuePanel locationId={loc.id} />
-        </div>
-      </details>
+            <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+          ))}
+        {slug === "youth-arts-centre" && isHere ? (
+          <div ref={eventSection} tabIndex={-1} aria-label="City events">
+            <CityEventParticipation slug={slug} isHere showAvailability />
+          </div>
+        ) : (
+          <CityEventParticipation slug={slug} isHere={isHere} />
+        )}
+        <PartyVenuePanel locationId={loc.id} />
+      </div>
     </div>
   );
 }

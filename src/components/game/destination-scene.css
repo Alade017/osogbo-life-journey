@@ -33,7 +33,7 @@
 .destination-scene > section > header,
 .destination-scene [data-venue-toolbar],
 .destination-scene [data-venue-controls],
-.destination-services {
+.destination-services-body {
   position: absolute;
   z-index: 5;
   max-width: calc(100% - 2 * var(--destination-gutter));
@@ -105,8 +105,7 @@
     max-width: min(34rem, 52vw);
   }
 }
-.destination-scene [data-venue-controls] summary,
-.destination-services > summary {
+.destination-scene [data-venue-controls] summary {
   cursor: pointer;
   font-weight: 700;
   line-height: 1.3;
@@ -120,16 +119,14 @@
   display: grid;
   gap: 12px;
 }
-.destination-services {
+.destination-services-body {
   left: var(--destination-gutter);
   bottom: var(--destination-bottom);
   max-height: 45dvh;
   overflow: auto;
-}
-.destination-services[open] {
   width: min(420px, calc(100% - 2 * var(--destination-gutter)));
 }
-.destination-scene :is([data-venue-controls], .destination-services) button {
+.destination-scene :is([data-venue-controls], .destination-services-body) button {
   min-height: 44px;
 }
 @media (min-width: 900px) and (pointer: fine) {
@@ -145,7 +142,7 @@
   bottom: var(--destination-bottom);
 }
 @media (max-width: 640px) {
-  .destination-services {
+  .destination-services-body {
     top: calc(var(--destination-top, 0px) + max(12px, env(safe-area-inset-top)) + 124px);
     bottom: auto;
     max-height: min(18dvh, 150px);
@@ -276,9 +273,4 @@
     max-width: calc(100% - 24px);
     font-size: 0.75rem;
   }
-}
-
-/* Showrooms with a car list need room for it, on phones too. */
-.destination-services.destination-services--tall {
-  max-height: min(62dvh, 460px);
 }

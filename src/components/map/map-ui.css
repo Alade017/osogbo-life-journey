@@ -786,6 +786,13 @@
   cursor: pointer;
 }
 
+/* Activity cards must stay light with dark text inside every sheet, whatever button colours surround them. */
+.place-action-menu button.place-action-option {
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  border: 1px solid color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+
 .place-action-option small {
   color: var(--muted-foreground);
 }
