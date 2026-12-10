@@ -7,7 +7,7 @@ import { WorldInstances, type WorldInstance } from "../3d/WorldScene";
 import type { TownMapPlace } from "./R3FTownSurface";
 
 export function AtlasGround({ width, depth }: { width: number; depth: number }) {
-  const texture = useLoader(TextureLoader, "/maps/osogbo_topdown.png");
+  const texture = useLoader(TextureLoader, "/maps/osogbo_masterplan.svg");
   texture.colorSpace = SRGBColorSpace;
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]}>
