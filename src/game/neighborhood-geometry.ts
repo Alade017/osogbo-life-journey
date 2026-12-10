@@ -37,3 +37,49 @@ export function neighborhoodObstacleFootprint(object: {
     height: object.height,
   };
 }
+
+
+/**
+ * Collision pieces for a generated NPC residence. The compound perimeter keeps its
+ * south-facing gate open, while the house remains solid: this enables yard access
+ * without pretending that an interior or traversable front door exists yet.
+ *
+ * Dimensions are returned in neighborhood-area coordinates. `unit` is the
+ * renderer's metres-per-area-unit scale, matching compoundParts().
+ */
+export function neighborhoodAssignableCompoundFootprints(
+  object: { x: number; y: number; width: number; height: number },
+  unit: number,
+): GroundRect[] {
+  if (
+    ![object.x, object.y, object.width, object.height, unit].every(Number.isFinite) ||
+    object.width <= 0 ||
+    object.height <= 0 ||
+    unit <= 0
+  ) return [];
+
+  const wall = 0.2 / unit;
+  const gate = Math.min(1.2 / unit, object.width * 0.35);
+  const side = (object.width - gate) / 2;
+  const houseWidth = object.width * 0.72;
+  const houseDepth = object.height * 0.5;
+  const houseY = -object.height / 2 + wall + houseDepth / 2 + 0.05 / unit;
+  const rect = (cx: number, cy: number, width: number, height: number): GroundRect => ({
+    left: object.x + cx - width / 2,
+    top: object.y + cy - height / 2,
+    width,
+    height,
+  });
+
+  return [
+    // Rear and side boundary walls.
+    rect(0, -object.height / 2 + wall / 2, object.width, wall),
+    rect(-object.width / 2 + wall / 2, 0, wall, object.height),
+    rect(object.width / 2 - wall / 2, 0, wall, object.height),
+    // Front boundary wall split around the actual rendered gate opening.
+    rect(-(object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
+    rect((object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
+    // The house is still a solid obstacle; NPCs may reach the yard, not enter it.
+    rect(0, houseY, houseWidth, houseDepth),
+  ];
+}
