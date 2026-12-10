@@ -15,7 +15,7 @@ import type { WalkPoint } from "@/game/grid-walk-path";
 import { Block } from "./WholesaleDepotScene";
 import { CanvasLabel } from "./CanvasLabel";
 import { depotTap } from "./depot-tap";
-import { WorldCars, WorldInstances, WorldTrees } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees } from "./WorldScene";
 
 const wood = "#94643f";
 const cedar = "#c7965e";
@@ -127,7 +127,7 @@ function Exterior() {
           <Block at={[-width * 0.46, 0.056, 0]} size={[0.13, 0.13, 1.66]} color="#d4c4a6" />
         </group>
       ))}
-      <WorldCars positions={bukaParking.map(({ x, z }) => [x, z])} size={4.3} colorOffset={2} />
+      <WorldVehicles positions={bukaParking.map(({ x, z }) => [x, z])} size={4.3} colorOffset={2} />
       <Planting />
       {bukaHall.map(({ x, z, width, depth }) => (
         <group key={z}>
