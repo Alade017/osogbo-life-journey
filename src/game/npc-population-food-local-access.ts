@@ -1,6 +1,6 @@
 import { FUEL_AND_GO, fuelRoute, martFixtures } from "./fuel-and-go-lot";
-import { foodVenueNavigation } from "./food-venue-navigation";
-import { BUKA_VENUE_DESIGN } from "@/lib/location-venue-designs";
+import type { VenueFixture } from "@/lib/location-venue-designs";
+import { bukaDoors, bukaLocation, bukaStops, canWalkInBuka, routeInBuka, type BukaArea } from "./buka-compound";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import type { PopulationFoodFacility } from "./npc-population-food";
 import type {
@@ -54,17 +54,40 @@ export function bukaPopulationAccess(
       item.venueInterior === "buka",
   );
   if (!zone) return null;
-  const navigation = foodVenueNavigation("buka", BUKA_VENUE_DESIGN.fixtures);
-  const entry: WalkPoint = [navigation.spawn[0], navigation.spawn[2]];
-  const dining = BUKA_VENUE_DESIGN.fixtures.filter(
-    (item) => item.kind === "table" || item.kind === "seat",
+  const diningByArea = (["hall", "patio"] as const).reduce(
+    (result, area) => {
+      result[area] = bukaStops[area]
+        .filter((stop) => stop.kind === "table")
+        .map((stop): VenueFixture => ({
+          id: `buka-${area}-${stop.id}`,
+          label: stop.label,
+          detail: "Authored Buka dining station.",
+          kind: "table",
+          // Use the authored clear approach point, not the occupied table footprint.
+          position: [stop.approach[0], stop.approach[1]],
+        }));
+      return result;
+    },
+    {} as Record<"hall" | "patio", VenueFixture[]>,
   );
+  const entry: WalkPoint = bukaDoors.entrance.toPoint;
+  const navigation = (area: BukaArea) => ({
+    canWalk: (point: WalkPoint) => canWalkInBuka(area, point),
+    route: (from: WalkPoint, to: WalkPoint) => routeInBuka(area, from, to),
+    approach: (from: WalkPoint, fixture: VenueFixture) =>
+      routeInBuka(area, from, [fixture.position[0], fixture.position[1]]),
+  });
   return {
     zoneId: zone.id,
     exteriorAccess: zone.accessPoint,
+    door: bukaDoors.entrance,
+    exteriorEntry: bukaDoors.entrance.fromPoint,
     entry,
-    navigation,
-    dining,
+    diningByArea,
+    navigationByArea: {
+      hall: navigation("hall"),
+      patio: navigation("patio"),
+    },
     shopAccess: explicitFoodShopAccess(facility, locationId, zone.shopSlug, rows),
   };
 }
