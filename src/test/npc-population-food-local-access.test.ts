@@ -16,6 +16,7 @@ describe("local food access adapters", () => {
   it("preserves the Buka zone and refuses an unbound storefront", () => {
     const access = bukaPopulationAccess(buka, "location", [row]);
     expect(access?.zoneId).toBe("zone-buka-stall");
+    expect(buka.destination).toEqual({ kind: "district", districtId: "olaiya", locationSlug: null, landmarkId: null });
     expect(access?.shopAccess).toBeNull();
     expect(access?.dining.map((fixture) => fixture.position)).toEqual([
       ...bukaStops.hall.filter((stop) => stop.kind === "table").map((stop) => stop.approach),
