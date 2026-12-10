@@ -53,7 +53,11 @@ export function observeDiningMeal(
     decisionMinute:decision.startedAt,itemId:meal.itemId,startedMinute:start,lastMinute:now};
   if(now-start>=meal.mealEffect.durationMinutes){
     const result=runtimeConsumeNpcMeal(purchased,npcId,{scene:current.scene,
-      ...(latest.bukaVisit ? { zoneId: "zone-buka-stall" } : {}),
+      ...(latest.bukaVisit ? {
+        zoneId: "zone-buka-stall",
+        fixtureId: current.assignment.fixtureId,
+        position: observation.position,
+      } : {}),
       itemId:meal.itemId,decisionMinute:decision.startedAt,startedMinute:start,
       completedMinute:now,verifiedMinutes:now-start,completed:true,stationAvailable:true});
     return clearDiningMealProgress(result.state,npcId,observation.session);
