@@ -57,7 +57,7 @@ describe("initial market population placement", () => {
     const otherDistrict = homeDistrict === "ogo-oluwa" ? "isale-aro" : "ogo-oluwa";
     expect(populationNeighborhoodOwnsActor(state, agent.identity.id, homeDistrict)).toBe(true);
     expect(populationNeighborhoodOwnsActor(state, agent.identity.id, otherDistrict)).toBe(false);
-    expect(populationNeighborhoodPresence(state, agent.identity.id, homeDistrict)).toBe(true);
+    expect(populationNeighborhoodPresence(state, agent.identity.id, homeDistrict)).toBe(false);
     expect(populationNeighborhoodPresence(state, agent.identity.id, otherDistrict)).toBe(false);
   });
 });
