@@ -4,6 +4,7 @@ import { BukaCompoundScene } from "@/components/3d/BukaCompoundScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { BukaPopulationActor } from "@/components/3d/BukaPopulationActor";
 import { Button } from "@/components/ui/button";
 import {
   bukaDoors,
@@ -189,6 +190,7 @@ export function BukaCompoundVenue({
                 equipment={outfit}
               />
             )}
+            <BukaPopulationActor />
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
