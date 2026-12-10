@@ -19,7 +19,9 @@ type PopulationContextValue = Readonly<{
 }>;
 const PopulationContext = createContext<PopulationContextValue | null>(null);
 
-/** Mount once under the character-keyed GameTimeProvider. Planning only until real scene adapters exist. */
+/** Mount once under the character-keyed GameTimeProvider. Keep need decay disabled
+ * until confirmed location access and performed-activity adapters are wired end-to-end.
+ */
 export function NpcPopulationProvider({
   locations,
   children,
@@ -36,7 +38,10 @@ export function NpcPopulationProvider({
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
     );
     return {
-      planningOnly: false,
+      // Runtime movement and activity execution are still opt-in pilots. Decaying all
+      // generated residents here would drain needs for agents that have no confirmed
+      // spawn, route, venue owner or performed activity.
+      planningOnly: true,
       isActive: (slug) => active.has(slug),
       environmentAt: (time) =>
         populationEnvironmentFromSnapshots(time, {
