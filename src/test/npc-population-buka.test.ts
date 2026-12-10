@@ -202,6 +202,36 @@ describe("Buka local-zone ownership", () => {
       "entrance",
       bukaDoors.entrance.fromPoint,
     );
+    const hallAgent = entered.agents.find((item) => item.identity.id === npcId)!;
+    const fixtures = bukaStops.hall
+      .filter((stop) => stop.kind === "table")
+      .map((stop) => ({
+        id: `buka-hall-${stop.id}`,
+        label: stop.label,
+        detail: "Authored dining station.",
+        kind: "table" as const,
+        position: [stop.approach[0], stop.approach[1]] as [number, number],
+      }));
+    const execution = planPopulationVenueExecution({
+      agent: hallAgent,
+      scene: BUKA_POPULATION_DESTINATION,
+      sceneKind: "food",
+      fixtures,
+      position: bukaDoors.entrance.toPoint,
+      reservedFixtureIds: new Set<string>(),
+      occupiedTargets: [],
+      approach: (from, fixture) =>
+        routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
+    })!;
+    const target = execution.assignment.target;
+    const arrivedExecution = confirmPopulationVenueArrival(
+      execution,
+      hallAgent,
+      target,
+      entered.time,
+      true,
+    )!;
+    const atTable = confirmBukaPopulationPosition(entered, npcId, "hall", target);
     const now = (entered.time.day - 1) * 1440 + entered.time.hour * 60 + entered.time.minute + 3;
     const time = advanceGameTime(entered.time, 3);
     const meal = {
@@ -212,15 +242,24 @@ describe("Buka local-zone ownership", () => {
       mealEffect: { hungerRestore: 30, durationMinutes: 3 },
     };
     const withMeal = {
-      ...entered,
+      ...atTable,
       time,
-      agents: entered.agents.map((item) =>
-        item.identity.id === npcId ? { ...item, needs: { ...item.needs, hunger: 50 }, foodInventory: [meal] } : item,
+      agents: atTable.agents.map((item) =>
+        item.identity.id === npcId
+          ? {
+              ...item,
+              needs: { ...item.needs, hunger: 50 },
+              foodInventory: [meal],
+              venueExecution: arrivedExecution,
+            }
+          : item,
       ),
     };
     const evidence: PopulationMealCompletion = {
       scene: BUKA_POPULATION_DESTINATION,
       zoneId: "zone-buka-stall",
+      fixtureId: execution.assignment.fixtureId,
+      position: target,
       itemId: meal.itemId,
       decisionMinute: 480,
       startedMinute: now - 3,
