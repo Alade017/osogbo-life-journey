@@ -1,14 +1,15 @@
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "./render-quality";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { MeshBasicMaterial, type MeshStandardMaterial } from "three";
 import { applyFoliageSway, FOLIAGE_SWAY, foliageSwayAmplitude } from "./foliage-sway";
 import { PITCH_DISTANCE_BLEND, TwinCameraBlend, type CameraPose } from "./camera-transitions";
 import { useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { Clone, ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { CanvasLabel } from "@/components/3d/CanvasLabel";
-import { Object3D, Vector3, type InstancedMesh, type PerspectiveCamera, type Texture } from "three";
+import { Box3, Object3D, Vector3, type InstancedMesh, type PerspectiveCamera, type Texture } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
+import showroomVehicleDimensions from "@/data/showroom-vehicle-dimensions.json";
 import { getDistrictArchitecture, getPitchedRoofPanel } from "@/game/district-architecture";
 import {
   WORLD_CAMERA,
@@ -475,108 +476,96 @@ function TrafficLightSignal({
     </group>
   );
 }
-export function WorldCars({
+const WORLD_VEHICLE_MODELS = [
+  "civic-1998",
+  "corolla-2000",
+  "prado-2024",
+  "hilux-2022",
+] as const;
+
+type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number];
+
+type VehicleDimensions = { length: number; width: number; height: number };
+
+/** PrimeRide GLBs use metres, with vehicle length along local +Z and the origin at ground centre. */
+function PrimeRideVehicleAsset({
+  modelId,
+  targetLength,
+}: {
+  modelId: WorldVehicleModelId;
+  targetLength: number;
+}) {
+  const url = `/models/showrooms/${modelId}.glb`;
+  const { scene } = useGLTF(url);
+  const transform = useMemo(() => {
+    const bounds = new Box3().setFromObject(scene);
+    const modelSize = bounds.getSize(new Vector3());
+    const center = bounds.getCenter(new Vector3());
+    const dimensions = (
+      showroomVehicleDimensions as Record<string, VehicleDimensions>
+    )[modelId];
+    const sourceLength = dimensions?.length ?? modelSize.z;
+    if (
+      bounds.isEmpty() ||
+      !Number.isFinite(sourceLength) ||
+      sourceLength <= 0 ||
+      ![center.x, center.z, bounds.min.y].every(Number.isFinite)
+    ) {
+      throw new Error(`Invalid PrimeRide vehicle model: ${modelId}`);
+    }
+    return {
+      scale: targetLength / sourceLength,
+      offset: [-center.x, -bounds.min.y, -center.z] as [number, number, number],
+    };
+  }, [modelId, scene, targetLength]);
+
+  return (
+    <group scale={transform.scale}>
+      <group position={transform.offset}>
+        <Clone object={scene} />
+      </group>
+    </group>
+  );
+}
+
+/**
+ * PrimeRide's authored GLB vehicles replace the former block-built car meshes.
+ * Existing placement sizes are retained as target lengths, preserving each scene's layout.
+ */
+export function WorldVehicles({
   positions,
   size,
   colorOffset = 0,
 }: {
   positions: readonly [number, number, number?][];
   size: number;
-  /** Shifts the body colour so single cars in a group can still look different. */
+  /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
 }) {
-  const bodyColors = ["#c94b36", "#e3b542", "#276b9a", "#43845c"];
-
-  const length = size * 0.82;
-  const width = size * 0.42;
-  const bodyHeight = size * 0.18;
-  const wheelRadius = size * 0.095;
+  const targetLength = Math.max(0.1, size * 0.82);
 
   return (
     <>
       {positions.map(([x, z, rotation = 0], index) => {
-        const bodyColor = bodyColors[(index + colorOffset) % bodyColors.length] ?? "#c94b36";
-
+        const modelId =
+          WORLD_VEHICLE_MODELS[(index + colorOffset) % WORLD_VEHICLE_MODELS.length] ??
+          WORLD_VEHICLE_MODELS[0];
         return (
-          <group key={`car-${index}`} position={[x, 0, z]} rotation={[0, rotation, 0]}>
-            {/* Main vehicle body */}
-            <mesh position={[0, size * 0.2, 0]} castShadow receiveShadow>
-              <boxGeometry args={[length, bodyHeight, width]} />
-              <WorldMaterial tone="concrete" color={bodyColor} />
-            </mesh>
-
-            {/* Raised cabin */}
-            <mesh position={[-size * 0.015, size * 0.39, 0]} castShadow>
-              <boxGeometry args={[length * 0.48, size * 0.22, width * 0.76]} />
-              <WorldMaterial tone="linen" />
-            </mesh>
-
-            {/* Side windows */}
-            {[-1, 1].map((side) => (
-              <mesh key={`window-${side}`} position={[0, size * 0.4, side * width * 0.39]}>
-                <boxGeometry args={[length * 0.35, size * 0.12, size * 0.012]} />
-                <WorldMaterial tone="glass" />
-              </mesh>
-            ))}
-
-            {/* Front windscreen */}
-            <mesh position={[length * 0.245, size * 0.4, 0]}>
-              <boxGeometry args={[size * 0.012, size * 0.13, width * 0.62]} />
-              <WorldMaterial tone="glass" />
-            </mesh>
-
-            {/* Rear windscreen */}
-            <mesh position={[-length * 0.245, size * 0.4, 0]}>
-              <boxGeometry args={[size * 0.012, size * 0.12, width * 0.62]} />
-              <WorldMaterial tone="glass" />
-            </mesh>
-
-            {/* Four wheels */}
-            {[-1, 1].flatMap((sideX) =>
-              [-1, 1].map((sideZ) => (
-                <mesh
-                  key={`wheel-${sideX}-${sideZ}`}
-                  position={[
-                    sideX * length * 0.29,
-                    wheelRadius + size * 0.035,
-                    sideZ * width * 0.51,
-                  ]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                  castShadow
-                >
-                  <cylinderGeometry args={[wheelRadius, wheelRadius, size * 0.07, 10]} />
-                  <WorldMaterial tone="slate" />
-                </mesh>
-              )),
-            )}
-
-            {/* Front headlights — vehicle faces +X */}
-            {[-1, 1].map((side) => (
-              <mesh
-                key={`headlight-${side}`}
-                position={[length * 0.49, size * 0.22, side * width * 0.3]}
-              >
-                <boxGeometry args={[size * 0.025, size * 0.055, size * 0.075]} />
-                <WorldMaterial tone="linen" />
-              </mesh>
-            ))}
-
-            {/* Rear lights */}
-            {[-1, 1].map((side) => (
-              <mesh
-                key={`taillight-${side}`}
-                position={[-length * 0.49, size * 0.22, side * width * 0.3]}
-              >
-                <boxGeometry args={[size * 0.025, size * 0.055, size * 0.075]} />
-                <WorldMaterial tone="clay" />
-              </mesh>
-            ))}
+          <group
+            key={`primeride-vehicle-${index}`}
+            position={[x, 0, z]}
+            rotation={[0, rotation + Math.PI / 2, 0]}
+          >
+            <Suspense fallback={null}>
+              <PrimeRideVehicleAsset modelId={modelId} targetLength={targetLength} />
+            </Suspense>
           </group>
         );
       })}
     </>
   );
 }
+
 export function WorldSidewalks({
   sidewalks,
   curbs,
