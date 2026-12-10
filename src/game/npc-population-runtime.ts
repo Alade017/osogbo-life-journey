@@ -39,6 +39,7 @@ import {
   type PopulationLocation,
 } from "./npc-population-location";
 import type { JourneyEndpoint } from "./npc-population-travel";
+import type { BukaArea } from "./buka-compound";
 
 export type PopulationAgent = Readonly<{
   identity: PopulationIdentity;
@@ -83,6 +84,12 @@ export type PopulationAgent = Readonly<{
   neighborhoodPosition?: Readonly<{ sceneSlug: string; x: number; y: number }> | undefined;
   /** Last confirmed local scene position, in the venue's own coordinate system. */
   venuePosition?: readonly [number, number] | undefined;
+  /** Frontend-only Buka zone ownership; never encoded as a road-grid location. */
+  bukaVisit?: Readonly<{
+    area: BukaArea;
+    position: readonly [number, number];
+    decisionMinute: number;
+  }> | undefined;
   relationship: PopulationRelationship;
   peerRelationships?: NpcPeerRelationships | undefined;
   socialRecoveryProgress?: SocialRecoveryProgress | undefined;
