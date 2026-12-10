@@ -483,10 +483,10 @@ function AmbientResidentActor({
   sceneBounds: { left: number; top: number; width: number; height: number };
   onUnmount: (position: NpcPoint) => void;
 }) {
-  const [target, setTarget] = useState<NpcPoint>(resident.start);
+  const [target, setTarget] = useState<NpcPoint>(start);
   const handleUnmount = useCallback(
-    (position: NpcPoint) => onUnmount(position),
-    [onUnmount],
+    (position: NpcPoint) => onPositionConfirmed(resident.id, position),
+    [onPositionConfirmed, resident.id],
   );
   const step = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -526,13 +526,13 @@ function AmbientResidentActor({
       available: true,
       isPaused: !walkingEnabled,
       activityKind: walkingEnabled ? "walking" : "resting",
-      x: resident.start.x,
-      y: resident.start.y,
+      x: start.x,
+      y: start.y,
       targetX: target.x,
       targetY: target.y,
       isMoving: true,
     }),
-    [resident, target, walkingEnabled],
+    [resident, start, target, walkingEnabled],
   );
 
   return (
@@ -541,7 +541,7 @@ function AmbientResidentActor({
       visible={visible}
       retainPosition
       showLabel={false}
-      start={point(resident.start.x, resident.start.y)}
+      start={point(start.x, start.y)}
       target={point(target.x, target.y)}
       actorPositions={actorPositions}
       actorRoutes={actorRoutes}
@@ -852,7 +852,7 @@ export function R3FNeighborhoodSurface({
     population?.dispatch((current) =>
       confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
     );
-  }, [area.slug, bounds, centerX, centerZ, population?.dispatch, unit]);
+  }, [area.slug, bounds.left, bounds.top, bounds.width, bounds.height, centerX, centerZ, population?.dispatch, unit]);
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
@@ -1315,7 +1315,8 @@ export function R3FNeighborhoodSurface({
                     resident.id,
                     area.slug,
                   )}
-                  onUnmount={(position) => confirmedAmbientPosition(resident.id, position)}
+                  onPositionConfirmed={confirmedAmbientPosition}
+                  start={start}
                   plan={ambientPlan}
                   point={point}
                   actorPositions={actorPositions}
