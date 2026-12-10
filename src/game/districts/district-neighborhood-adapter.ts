@@ -107,18 +107,7 @@ export function districtLayoutToNeighborhoodArea(layout: DistrictLayout): Neighb
     name: layout.name,
     objects,
     obstacles: [...places, ...lots, ...trees, ...kioskRows],
-    angledRoads: layout.roads.map((road) => {
-      const frame = roadFrame(road);
-      return {
-        id: road.id,
-        center: toAreaPoint(frame.center.x, frame.center.z),
-        width: road.widthM * AREA_SCALE,
-        length: layout.sizeM * AREA_SCALE,
-        angleRad: road.angleRad ?? 0,
-        axis: road.axis,
-        type: road.kind === "arterial" ? "arterial" as const : "street" as const,
-      };
-    }),
+    roads: [],
     paths: [],
     dressing: [],
     marketStalls: layout.yards
