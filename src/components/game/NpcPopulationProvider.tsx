@@ -15,11 +15,13 @@ import {
   type NpcHouseholdRepository,
   type NpcHouseholdState,
 } from "@/game/npc-population-households";
+import { npcResidentialCompoundLayouts, type NpcResidentialCompoundLayout } from "@/game/npc-population-residential-layout";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
   householdState: NpcHouseholdState;
   householdRepository: NpcHouseholdRepository | null;
+  residentialLayouts: readonly NpcResidentialCompoundLayout[];
   roadAccess: readonly PopulationRoadAccess[];
   /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
@@ -62,6 +64,7 @@ export function NpcPopulationProvider({
       // The in-memory default remains usable when browser persistence is unavailable.
     }
   }, [householdRepository, householdState]);
+  const residentialLayouts = useMemo(() => npcResidentialCompoundLayouts(householdState), [householdState]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
@@ -81,8 +84,8 @@ export function NpcPopulationProvider({
   }, [locations]);
   const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
   const value = useMemo(
-    () => ({ runtime, householdState, householdRepository, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
-    [runtime, householdState, householdRepository, roadAccess, dispatch, inputs, foodCatalogue],
+    () => ({ runtime, householdState, householdRepository, residentialLayouts, roadAccess, dispatch, isActive: inputs.isActive, foodCatalogue }),
+    [runtime, householdState, householdRepository, residentialLayouts, roadAccess, dispatch, inputs, foodCatalogue],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
