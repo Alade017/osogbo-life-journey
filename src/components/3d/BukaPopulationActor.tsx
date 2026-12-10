@@ -36,7 +36,7 @@ const diningFixtures: readonly VenueFixture[] = bukaStops.hall
     label: stop.label,
     detail: "Authored Buka dining station.",
     kind: "table" as const,
-    position: [stop.approach[0], stop.approach[1]],
+    position: [stop.approach[0], stop.approach[1]] as [number, number],
   }));
 
 /** One bounded local-zone resident pilot. Door and dining positions come from Buka's scene data. */
