@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
 import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
-import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
+import { bukaDoors, bukaSpawn, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
 import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
 import { sameExecutionIntent } from "@/game/npc-population-interruption";
