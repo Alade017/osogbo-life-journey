@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDistrictLayout, validateDistrictBlueprint, type DistrictBlueprint } from "@/game/districts/create-district-layout";
 import { registeredDistricts, districtSlugForMapId } from "@/game/districts/district-registry";
-import { overlaps, roadRect } from "@/game/districts/district-layout";
+import { overlaps, pointOnRoad, roadOverlapsRect, roadRect } from "@/game/districts/district-layout";
 
 const blueprint: DistrictBlueprint = {
   slug: "old-garage",
@@ -39,6 +39,22 @@ describe("district construction", () => {
 
   it("rejects an exit that does not align with a road", () => {
     expect(() => validateDistrictBlueprint({ ...blueprint, exits: [{ ...blueprint.exits[0]!, offsetM: 50 }] })).toThrow();
+  });
+
+  it("uses the same rotated road frame for point access and footprint clearance", () => {
+    const diagonal = {
+      id: "diagonal",
+      axis: "horizontal" as const,
+      offsetM: 0,
+      widthM: 12,
+      kind: "arterial" as const,
+      angleRad: Math.PI / 4,
+    };
+    expect(pointOnRoad(diagonal, 300, { x: 35, z: -35 })).toBe(true);
+    expect(pointOnRoad(diagonal, 300, { x: 35, z: 35 })).toBe(false);
+    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: -35, w: 8, d: 8 })).toBe(true);
+    expect(roadOverlapsRect(diagonal, 300, { x: 35, z: 35, w: 8, d: 8 })).toBe(false);
+    expect(roadRect(diagonal, 300).w).toBeGreaterThan(roadRect(diagonal, 300).d);
   });
 
   it("generates stable lots, yards and vegetation without blocking roads", () => {
