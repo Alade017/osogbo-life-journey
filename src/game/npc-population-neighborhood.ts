@@ -28,6 +28,26 @@ export function populationNeighborhoodPresence(
   return decision?.place === "street";
 }
 
+/** True only when a registered resident has a local home intention in its authored district. */
+export function populationNeighborhoodHomeIntent(
+  runtime: PopulationRuntime | null,
+  npcId: string,
+  sceneSlug: string,
+): boolean {
+  const agent = runtime?.agents.find((item) => item.identity.id === npcId);
+  if (!runtime || !agent || agent.bukaVisit || agent.reaction === "safety" || agent.reaction === "closure")
+    return false;
+  const districtId = neighborhoodDistrictId(sceneSlug);
+  if (agent.identity.homeDistrictId !== districtId || agent.location?.journey) return false;
+  if (agent.neighborhoodPosition && agent.neighborhoodPosition.sceneSlug !== sceneSlug) return false;
+  if (agent.location) {
+    const owner = populationLocationOwner(agent.location, runtime.time);
+    if (owner?.kind !== "district" || owner.districtId !== districtId) return false;
+  }
+  const decision = agent.effectiveDecision ?? agent.decision;
+  return decision?.place === "home";
+}
+
 /** A registered actor with confirmed ownership may only appear in its owning district.
  * Before a travel endpoint is confirmed, the authored home district is its sole owner.
  */
