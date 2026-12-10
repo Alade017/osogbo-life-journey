@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   LIBRARY,
   LIBRARY_FOOT_CLEARANCE,
@@ -290,7 +290,7 @@ function Exterior() {
       {[0, 4.2, 8.4].map((z) => (
         <Block key={z} at={[10.65, -0.012, z]} size={[3.2, 0.02, 0.07]} color={light} />
       ))}
-      <WorldCars
+      <WorldVehicles
         positions={[
           [10.8, 2.1, Math.PI / 2],
           [10.8, 6.3, Math.PI / 2],
