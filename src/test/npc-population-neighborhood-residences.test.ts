@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { neighborhoodAssignableCompoundFootprints } from "@/game/neighborhood-geometry";
+import { neighborhoodNpcPathWithFallback } from "@/game/neighborhood-npc-layout";
 import { createDefaultNpcHouseholdState } from "@/game/npc-population-households";
 import { NPC_POPULATION } from "@/game/npc-population";
 import {
@@ -137,5 +139,45 @@ describe("NPC neighborhood residence allocation", () => {
     const result = allocateNpcHouseholdsToNeighborhoodCompounds(state, []);
     expect(result.assignments).toEqual([]);
     expect(result.unassignedHouseholdIds).toHaveLength(state.households.length);
+  });
+});
+
+
+describe("NPC residence compound access geometry", () => {
+  it("keeps the rendered south gate open while retaining solid house collision", () => {
+    const obstacle = { x: 0, y: 0, width: 80, height: 60 };
+    const footprints = neighborhoodAssignableCompoundFootprints(obstacle, 1);
+    expect(footprints).toHaveLength(6);
+    const gatePoint = { x: 0, y: 30 };
+    expect(footprints.some((rect) =>
+      gatePoint.x >= rect.left && gatePoint.x <= rect.left + rect.width &&
+      gatePoint.y >= rect.top && gatePoint.y <= rect.top + rect.height,
+    )).toBe(false);
+    expect(footprints.some((rect) =>
+      rect.left <= 0 && rect.left + rect.width >= 0 &&
+      rect.top <= -15 && rect.top + rect.height >= -15,
+    )).toBe(true);
+  });
+
+  it("allows a route through the gate into the courtyard without routing through the house", () => {
+    const obstacle = { x: 0, y: 0, width: 80, height: 60 };
+    const blockers = neighborhoodAssignableCompoundFootprints(obstacle, 1);
+    const route = neighborhoodNpcPathWithFallback(
+      { x: 0, y: 42 },
+      { x: 0, y: 15 },
+      blockers,
+      { left: -100, top: -100, width: 200, height: 200 },
+      [],
+      1,
+    );
+    expect(route).not.toBeNull();
+    expect(route?.some((point) => point.y < 30 && point.y > 0)).toBe(true);
+    expect(route?.some((point) => point.y < 0)).toBe(false);
+  });
+
+  it("rejects invalid scales and dimensions", () => {
+    expect(neighborhoodAssignableCompoundFootprints(
+      { x: 0, y: 0, width: 80, height: 60 }, 0,
+    )).toEqual([]);
   });
 });
