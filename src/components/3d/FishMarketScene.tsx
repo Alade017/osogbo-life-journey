@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import {
   FISH_MARKET,
   fishMarketFixtures,
@@ -130,7 +130,7 @@ function Yard() {
       {[-2.8, -1.72, 7.65].map((x, i) => (
         <Crates key={x} at={[x, 0.053, -10.7 + (i % 2) * 0.66]} />
       ))}
-      <WorldCars
+      <WorldVehicles
         positions={[
           [3.1, -9.72, Math.PI / 2],
           [10.48, 4.52, Math.PI / 2],
