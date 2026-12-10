@@ -1,6 +1,6 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars } from "./WorldScene";
+import { WorldVehicles } from "./WorldScene";
 import {
   primeRideSpaces,
   PRIMERIDE_FORECOURT_DEPTH,
@@ -202,13 +202,13 @@ export function ApexFlagship({
           />
         )),
       )}
-      <WorldCars
+      <WorldVehicles
         positions={parking
           .filter(({ occupied }) => occupied)
           .map(({ x, z }) => [x, z, Math.PI / 2])}
         size={5}
       />
-      <WorldCars
+      <WorldVehicles
         positions={layout.bays.slice(0, 4).map(({ x, z }) => [x, z, Math.PI / 2])}
         size={5}
         colorOffset={2}
@@ -295,7 +295,7 @@ export function ApexGroundRooms({
             ))}
           </group>
         ))}
-        <WorldCars
+        <WorldVehicles
           positions={[
             [-2.04, 0, Math.PI / 2],
             [2.04, 0, Math.PI / 2],
