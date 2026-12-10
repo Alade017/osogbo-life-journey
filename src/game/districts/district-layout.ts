@@ -153,8 +153,14 @@ export function roadOverlapsRect(
     Math.abs(Math.sin(frame.yaw)) * rect.d / 2;
   const rectHalfLateral = Math.abs(Math.sin(frame.yaw)) * rect.w / 2 +
     Math.abs(Math.cos(frame.yaw)) * rect.d / 2;
+  const roadHalfX = Math.abs(Math.cos(frame.yaw)) * halfLength +
+    Math.abs(Math.sin(frame.yaw)) * halfWidth;
+  const roadHalfZ = Math.abs(Math.sin(frame.yaw)) * halfLength +
+    Math.abs(Math.cos(frame.yaw)) * halfWidth;
   return Math.abs(along) <= halfLength + rectHalfAlong + pad &&
-    Math.abs(lateral) <= halfWidth + rectHalfLateral;
+    Math.abs(lateral) <= halfWidth + rectHalfLateral &&
+    Math.abs(dx) <= roadHalfX + rect.w / 2 + pad &&
+    Math.abs(dz) <= roadHalfZ + rect.d / 2 + pad;
 }
 
 export function pointOnRoad(
