@@ -7,24 +7,64 @@ import {
   type WorldPoint,
 } from "./neighborhood-model.ts";
 
-/** Connected components of authored road surfaces, including bounded access lanes. */
-export function neighborhoodRoadComponents(
-  area: NeighborhoodArea,
-  origin: WorldPoint = { x: 7, y: 6 },
-): string[][] {
+type RoadRect = {
+  id: string;
+  center: WorldPoint;
+  halfLength: number;
+  halfWidth: number;
+  rotation: number;
+};
+
+function roadRects(area: NeighborhoodArea, origin: WorldPoint): RoadRect[] {
   const bounds = neighborhoodSceneBounds(origin);
-  const roads = (area.roads ?? []).map((road) => {
+  const axisAligned = (area.roads ?? []).map((road): RoadRect => {
     const vertical = road.axis === "vertical";
     const start = road.start ?? (vertical ? bounds.top : bounds.left);
     const end = road.end ?? (vertical ? bounds.top + bounds.height : bounds.left + bounds.width);
     return {
       id: road.id,
-      left: vertical ? road.offset - road.width / 2 : start,
-      right: vertical ? road.offset + road.width / 2 : end,
-      top: vertical ? start : road.offset - road.width / 2,
-      bottom: vertical ? end : road.offset + road.width / 2,
+      center: {
+        x: vertical ? road.offset : (start + end) / 2,
+        y: vertical ? (start + end) / 2 : road.offset,
+      },
+      halfLength: (end - start) / 2,
+      halfWidth: road.width / 2,
+      rotation: vertical ? -Math.PI / 2 : 0,
     };
   });
+  const rotated = (area.orientedRoads ?? []).map((road): RoadRect => ({
+    id: road.id,
+    center: road.center,
+    halfLength: road.length / 2,
+    halfWidth: road.width / 2,
+    rotation: road.rotation,
+  }));
+  return [...axisAligned, ...rotated];
+}
+
+function roadRectsOverlap(a: RoadRect, b: RoadRect): boolean {
+  const axes = [
+    [Math.cos(a.rotation), -Math.sin(a.rotation)],
+    [Math.sin(a.rotation), Math.cos(a.rotation)],
+    [Math.cos(b.rotation), -Math.sin(b.rotation)],
+    [Math.sin(b.rotation), Math.cos(b.rotation)],
+  ] as const;
+  const dx = b.center.x - a.center.x;
+  const dy = b.center.y - a.center.y;
+  const radius = (road: RoadRect, axis: readonly number[]) =>
+    road.halfLength * Math.abs(Math.cos(road.rotation) * axis[0] - Math.sin(road.rotation) * axis[1]) +
+    road.halfWidth * Math.abs(Math.sin(road.rotation) * axis[0] + Math.cos(road.rotation) * axis[1]);
+  return axes.every((axis) =>
+    Math.abs(dx * axis[0] + dy * axis[1]) <= radius(a, axis) + radius(b, axis),
+  );
+}
+
+/** Connected components of authored road surfaces, including rotated arterials and bounded lanes. */
+export function neighborhoodRoadComponents(
+  area: NeighborhoodArea,
+  origin: WorldPoint = { x: 7, y: 6 },
+): string[][] {
+  const roads = roadRects(area, origin);
   const remaining = new Set(roads.map((_, index) => index));
   const components: string[][] = [];
   while (remaining.size) {
@@ -35,7 +75,7 @@ export function neighborhoodRoadComponents(
       const a = roads[queue[cursor]!]!;
       for (const index of remaining) {
         const b = roads[index]!;
-        if (a.left <= b.right && a.right >= b.left && a.top <= b.bottom && a.bottom >= b.top) {
+        if (roadRectsOverlap(a, b)) {
           remaining.delete(index);
           queue.push(index);
         }
