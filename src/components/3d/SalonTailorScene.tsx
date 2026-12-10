@@ -1,6 +1,6 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCamera, WorldCars } from "./WorldScene";
+import { WorldCamera, WorldVehicles } from "./WorldScene";
 import {
   salonTailor as plan,
   type SalonTailorArea,
@@ -179,7 +179,7 @@ function Exterior({ onEnter }: { onEnter: () => void }) {
           />
         )),
       )}
-      <WorldCars
+      <WorldVehicles
         positions={plan.parking.map(({ x, z }) => [x, z, Math.PI / 2])}
         size={4.35}
         colorOffset={2}
