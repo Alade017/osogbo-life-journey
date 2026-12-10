@@ -7,7 +7,8 @@
       "depth": 5.8,
       "anchor": "olaiya-central",
       "mapIndex": 1,
-      "subtitle": "Central Hub"
+      "subtitle": "Central Hub",
+      "mapName": "Olaiya"
     },
     "oja-oba": {
       "x": 26,
@@ -16,7 +17,8 @@
       "depth": 5.2,
       "anchor": "oja-oba-market",
       "mapIndex": 2,
-      "subtitle": "Historic Center"
+      "subtitle": "Historic Center",
+      "mapName": "Oja-Oba"
     },
     "isale-aro": {
       "x": 7.5,
@@ -24,7 +26,8 @@
       "width": 7.8,
       "depth": 5,
       "mapIndex": 5,
-      "subtitle": "Historic Quarter"
+      "subtitle": "Historic Quarter",
+      "mapName": "Isale-Aro"
     },
     "ogo-oluwa": {
       "x": 7,
@@ -33,7 +36,8 @@
       "depth": 4.5,
       "anchor": "osun-mall",
       "mapIndex": 6,
-      "subtitle": "South Commercial Corridor"
+      "subtitle": "South Commercial Corridor",
+      "mapName": "Ogo-Oluwa"
     },
     "oke-fia": {
       "x": 6.5,
@@ -42,7 +46,8 @@
       "depth": 5,
       "anchor": "oke-fia-flyover",
       "mapIndex": 3,
-      "subtitle": "West Transit Hub"
+      "subtitle": "West Transit Hub",
+      "mapName": "Oke-Fia"
     },
     "old-garage": {
       "x": 17,
@@ -51,7 +56,8 @@
       "depth": 5,
       "anchor": "transit-park",
       "mapIndex": 4,
-      "subtitle": "Central North"
+      "subtitle": "Central North",
+      "mapName": "Old Garage"
     },
     "abere-ring-road": {
       "x": 31,
@@ -59,7 +65,8 @@
       "width": 9,
       "depth": 4.5,
       "mapIndex": 10,
-      "subtitle": "South/Southeast Administrative"
+      "subtitle": "South/Southeast Administrative",
+      "mapName": "Abere & Ring Road"
     },
     "ota-efun-testing-ground": {
       "x": 34,
@@ -68,7 +75,8 @@
       "depth": 5,
       "anchor": "osogbo-township-stadium",
       "mapIndex": 8,
-      "subtitle": "North Development Zone"
+      "subtitle": "North Development Zone",
+      "mapName": "Ota-Efun & Testing Ground"
     },
     "riverside": {
       "x": 17,
@@ -76,7 +84,8 @@
       "width": 9,
       "depth": 4,
       "mapIndex": 7,
-      "subtitle": "Waterfront & Heritage"
+      "subtitle": "Waterfront & Heritage",
+      "mapName": "Riverside"
     },
     "oke-baale": {
       "x": 34,
@@ -85,7 +94,8 @@
       "depth": 5.5,
       "anchor": "oke-baale-local-government-hq",
       "mapIndex": 9,
-      "subtitle": "East Academic Hub"
+      "subtitle": "East Academic Hub",
+      "mapName": "Oke-Baale"
     }
   },
   "riverHalfWidth": 0.18,
