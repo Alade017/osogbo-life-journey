@@ -15,8 +15,15 @@ export function sameExecutionIntent(agent:PopulationAgent,decision:NpcDecision|u
   const previous=agent.effectiveDecision,old=agent.destination,owner=location?.endpoint.destination;
   const same=(a:PopulationDestination,b:PopulationDestination)=>a.kind===b.kind&&a.districtId===b.districtId&&
     a.locationSlug===b.locationSlug&&a.landmarkId===b.landmarkId;
-  return !!previous&&!!decision&&!!old&&!!target&&!!owner&&!location?.journey&&
+  const localBukaOwner =
+    !!agent.bukaVisit &&
+    target?.kind === "district" &&
+    target.districtId === "olaiya" &&
+    !target.locationSlug &&
+    !target.landmarkId;
+  const ownershipMatches = owner ? same(owner,target!) : localBukaOwner;
+  return !!previous&&!!decision&&!!old&&!!target&&ownershipMatches&&!location?.journey&&
     reaction!=="safety"&&reaction!=="closure"&&previous.activity===decision.activity&&
     previous.reason===decision.reason&&previous.startedAt===decision.startedAt&&previous.place===decision.place&&
-    same(old,target)&&same(owner,target);
+    same(old,target);
 }
