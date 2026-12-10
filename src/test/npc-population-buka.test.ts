@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
-import { bukaDoors, bukaSpawn } from "@/game/buka-compound";
+import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
+import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
 import {
-  BUKA_POPULATION_ZONE,
+  BUKA_POPULATION_DESTINATION,\n  BUKA_POPULATION_ZONE,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
   finishBukaPopulationVisit,
@@ -24,7 +25,7 @@ function eligibleRuntime() {
           ? {
               ...item,
               reaction: "routine" as const,
-              effectiveDecision: {
+              destination: BUKA_POPULATION_DESTINATION,\n              effectiveDecision: {
                 activity: "eat" as const,
                 place: "home" as const,
                 reason: "hunger" as const,
@@ -112,6 +113,49 @@ describe("Buka local-zone ownership", () => {
     expect(returned.agents.find((item) => item.identity.id === npcId)?.bukaVisit?.area).toBe(
       "forecourt",
     );
+  });
+
+  it("plans and confirms dining only after the local entrance crossing", () => {
+    const { state, npcId } = eligibleRuntime();
+    const started = startBukaPopulationVisit(state, npcId);
+    const agent = started.agents.find((item) => item.identity.id === npcId)!;
+    const fixtures = bukaStops.hall
+      .filter((stop) => stop.kind === "table")
+      .map((stop) => ({
+        id: `buka-hall-${stop.id}`,
+        label: stop.label,
+        detail: "Authored dining station.",
+        kind: "table" as const,
+        position: [stop.approach[0], stop.approach[1]] as [number, number],
+      }));
+    const execution = planPopulationVenueExecution({
+      agent,
+      scene: BUKA_POPULATION_DESTINATION,
+      sceneKind: "food",
+      fixtures,
+      position: bukaDoors.entrance.toPoint,
+      reservedFixtureIds: new Set<string>(),
+      occupiedTargets: [],
+      approach: (from, fixture) =>
+        routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
+    });
+    expect(execution).not.toBeNull();
+    const atHall = confirmBukaPopulationDoorCrossing(
+      started,
+      npcId,
+      "entrance",
+      bukaDoors.entrance.fromPoint,
+    );
+    const hallAgent = atHall.agents.find((item) => item.identity.id === npcId)!;
+    expect(
+      confirmPopulationVenueArrival(
+        execution!,
+        hallAgent,
+        execution!.assignment.target,
+        atHall.time,
+        true,
+      )?.startedAt,
+    ).toBe((atHall.time.day - 1) * 1440 + atHall.time.hour * 60 + atHall.time.minute);
   });
 
   it("releases zone ownership only at the authored forecourt spawn", () => {
