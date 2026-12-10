@@ -104,7 +104,7 @@ describe("NPC neighborhood residence allocation", () => {
   it("resolves generated locations through the same neighborhood area builder", () => {
     const sources = neighborhoodCompoundSourcesForLocations([{
       id: "test-location",
-      slug: "npc-residence-test-area",
+      slug: "business-district",
       name: "NPC Residence Test Area",
       map_x: 50,
       map_y: 50,
