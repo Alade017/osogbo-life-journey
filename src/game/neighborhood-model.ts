@@ -7,6 +7,8 @@ import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
 import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
 import { townNameForSlug } from "../lib/town-names.ts";
+import { OLAIYA_JUNCTION } from "./districts/olaiya-junction.ts";
+import { roadFrame } from "./districts/district-layout.ts";
 
 /** District or place name from the town layout; falls back to the slug when the town has none. */
 const areaName = (slug: string) => townNameForSlug(slug) ?? slug;
@@ -70,6 +72,14 @@ export type NeighborhoodObstacle = {
   width: number;
   height: number;
 };
+export type NeighborhoodOrientedRoad = {
+  id: string;
+  center: WorldPoint;
+  length: number;
+  width: number;
+  rotation: number;
+  type: "arterial" | "street" | "lane";
+};
 export type NeighborhoodRoad = {
   id: string;
   axis: "horizontal" | "vertical";
@@ -110,6 +120,8 @@ export type NeighborhoodArea = {
   objects: readonly NeighborhoodObject[];
   obstacles?: readonly NeighborhoodObstacle[];
   roads?: readonly NeighborhoodRoad[];
+  /** Authored rotated roads in the same scene coordinate system as obstacles and movement. */
+  orientedRoads?: readonly NeighborhoodOrientedRoad[];
   paths?: readonly NeighborhoodPath[];
   style: {
     ground: number;
@@ -141,229 +153,130 @@ export const NEIGHBORHOOD_SCENE_BOUNDS = {
  * town data (osogbo-town.json, district "olaiya") stands on the street; the Olaiya test checks it.
  * Each place has a spot: its position and the road point in front of it where players stand.
  */
-const OLAIYA_NORTH = 276; // road point on the north side of the market road
-const OLAIYA_SOUTH = 324; // road point on the south side of the market road
-const OLAIYA_PLACES = [
-  {
-    id: "olaiya-fuel-pumps",
-    label: "Fuel & Go Forecourt Pumps",
-    kind: "landmark",
-    x: 450,
-    y: 160,
-    width: 110,
-    height: 90,
-    access: { x: 450, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-mini-mart",
-    label: "Fuel & Go Mini-Mart",
-    kind: "shop",
-    x: 575,
-    y: 160,
-    width: 110,
-    height: 100,
-    access: { x: 575, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-vulcanizer",
-    label: "Vulcanizer & Tire Corner",
-    kind: "landmark",
-    x: 690,
-    y: 160,
-    width: 100,
-    height: 90,
-    access: { x: 690, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-central",
-    label: "Olaiya Central",
-    kind: "shop",
-    x: 820,
-    y: 150,
-    width: 150,
-    height: 120,
-    access: { x: 820, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-atm",
-    label: "Meridian Bank ATM Alcove",
-    kind: "landmark",
-    x: 945,
-    y: 165,
-    width: 70,
-    height: 70,
-    access: { x: 945, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-bank-lobby",
-    label: "Meridian Bank Customer Lobby",
-    kind: "shop",
-    x: 1060,
-    y: 150,
-    width: 150,
-    height: 120,
-    access: { x: 1060, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-adire-vats",
-    label: "Indigo Dye Vats & Zinc Shed",
-    kind: "landmark",
-    x: 1190,
-    y: 160,
-    width: 100,
-    height: 100,
-    access: { x: 1190, y: OLAIYA_NORTH },
-  },
-  {
-    id: "olaiya-adire-racks",
-    label: "Adire Drying & Folding Racks",
-    kind: "landmark",
-    x: 450,
-    y: 450,
-    width: 110,
-    height: 100,
-    access: { x: 450, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-market-stalls",
-    label: "Open Market Produce & Cloth Tables",
-    kind: "landmark",
-    x: 575,
-    y: 450,
-    width: 110,
-    height: 100,
-    access: { x: 575, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-buka",
-    label: "Mama Sikira Buka Kitchen",
-    kind: "shop",
-    x: 700,
-    y: 450,
-    width: 110,
-    height: 100,
-    access: { x: 700, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-barber",
-    label: "Beauty Salon & Spa",
-    kind: "shop",
-    x: 825,
-    y: 450,
-    width: 100,
-    height: 100,
-    access: { x: 825, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-pos",
-    label: "FastCash POS & Airtime Kiosk",
-    kind: "kiosk",
-    x: 945,
-    y: 460,
-    width: 60,
-    height: 60,
-    access: { x: 945, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-accessory",
-    label: "Iya Adire Style & Accessories",
-    kind: "shop",
-    x: 1060,
-    y: 450,
-    width: 110,
-    height: 100,
-    access: { x: 1060, y: OLAIYA_SOUTH },
-  },
-  {
-    id: "olaiya-transit",
-    label: "Keke Napep & Korope Loading Stand",
-    kind: "landmark",
-    x: 575,
-    y: 740,
-    width: 120,
-    height: 60,
-    access: { x: 575, y: 650 },
-  },
-] as const;
+const OLAIYA_AREA_SCALE = 8;
+const OLAIYA_AREA_CENTER = { x: 1120, y: 940 } as const;
 
-/** Where each Olaiya place stands and the road point players use to reach it. */
+function olaiyaAreaPoint(x: number, z: number): WorldPoint {
+  return {
+    x: OLAIYA_AREA_CENTER.x + x * OLAIYA_AREA_SCALE,
+    y: OLAIYA_AREA_CENTER.y + z * OLAIYA_AREA_SCALE,
+  };
+}
+
+function createOlaiyaBlueprintArea(): NeighborhoodArea {
+  const places = OLAIYA_JUNCTION.places.map((place): NeighborhoodObstacle => ({
+    id: place.id,
+    kind: place.kind,
+    label: place.label,
+    ...olaiyaAreaPoint(place.x, place.z),
+    width: place.w * OLAIYA_AREA_SCALE,
+    height: place.d * OLAIYA_AREA_SCALE,
+  }));
+  const lots = OLAIYA_JUNCTION.lots.map((lot, index): NeighborhoodObstacle => ({
+    id: `olaiya-lot-${index}`,
+    kind: lot.archetype === "corner-block" ? "shop" : "compound",
+    ...olaiyaAreaPoint(lot.x, lot.z),
+    width: lot.w * OLAIYA_AREA_SCALE,
+    height: lot.d * OLAIYA_AREA_SCALE,
+  }));
+  const kioskRows = OLAIYA_JUNCTION.yards
+    .filter((yard) => yard.kind === "kiosk-row")
+    .map((yard, index): NeighborhoodObstacle => ({
+      id: `olaiya-kiosk-row-${index}`,
+      kind: "kiosk",
+      ...olaiyaAreaPoint(yard.x, yard.z),
+      width: yard.w * OLAIYA_AREA_SCALE,
+      height: yard.d * OLAIYA_AREA_SCALE,
+    }));
+  const yards = OLAIYA_JUNCTION.yards
+    .filter((yard) => yard.kind === "yard")
+    .map((yard, index): NeighborhoodObstacle => ({
+      id: `olaiya-yard-${index}`,
+      kind: "compound",
+      ...olaiyaAreaPoint(yard.x, yard.z),
+      width: yard.w * OLAIYA_AREA_SCALE,
+      height: yard.d * OLAIYA_AREA_SCALE,
+    }));
+  const trees = OLAIYA_JUNCTION.trees.map((tree, index): NeighborhoodObstacle => ({
+    id: `olaiya-tree-${index}`,
+    kind: "tree",
+    ...olaiyaAreaPoint(tree.x, tree.z),
+    width: 16,
+    height: 16,
+  }));
+  const placesById = new Map(OLAIYA_JUNCTION.places.map((place) => [place.id, place]));
+  const homeDoor = OLAIYA_JUNCTION.doors.find((door) => door.id === "olaiya-home-door");
+  const marketAccess = placesById.get("olaiya-market-stalls")?.access;
+  const workAccess = placesById.get("meridian-bank")?.access;
+
+  const roads: NeighborhoodRoad[] = [];
+  const orientedRoads: NeighborhoodOrientedRoad[] = [];
+  for (const road of OLAIYA_JUNCTION.roads) {
+    const frame = roadFrame(road);
+    const isRotated = Math.abs(frame.yaw) > 1e-6 && Math.abs(Math.abs(frame.yaw) - Math.PI / 2) > 1e-6;
+    if (isRotated) {
+      orientedRoads.push({
+        id: road.id,
+        center: olaiyaAreaPoint(frame.center.x, frame.center.z),
+        length: OLAIYA_JUNCTION.sizeM * OLAIYA_AREA_SCALE,
+        width: road.widthM * OLAIYA_AREA_SCALE,
+        rotation: frame.yaw,
+        type: road.kind,
+      });
+      continue;
+    }
+    const vertical = road.axis === "vertical";
+    roads.push({
+      id: road.id,
+      axis: road.axis,
+      offset: (vertical ? OLAIYA_AREA_CENTER.x : OLAIYA_AREA_CENTER.y) +
+        road.offsetM * OLAIYA_AREA_SCALE * (vertical ? 1 : 1),
+      width: road.widthM * OLAIYA_AREA_SCALE,
+      type: road.kind,
+      start: (vertical ? OLAIYA_AREA_CENTER.y : OLAIYA_AREA_CENTER.x) -
+        (OLAIYA_JUNCTION.sizeM * OLAIYA_AREA_SCALE) / 2,
+      end: (vertical ? OLAIYA_AREA_CENTER.y : OLAIYA_AREA_CENTER.x) +
+        (OLAIYA_JUNCTION.sizeM * OLAIYA_AREA_SCALE) / 2,
+    });
+  }
+
+  return {
+    slug: "city-centre",
+    name: "Olaiya",
+    objects: [
+      { id: "home", name: "Olaiya homes", kind: "home", walkIn: true, ...olaiyaAreaPoint(homeDoor?.x ?? -125, homeDoor?.z ?? 178) },
+      { id: "market", name: "Olaiya shops", kind: "market", walkIn: true, shopSlug: null, ...olaiyaAreaPoint(marketAccess?.x ?? -85, marketAccess?.z ?? 60) },
+      { id: "work", name: "Olaiya opportunities", kind: "work", walkIn: true, ...olaiyaAreaPoint(workAccess?.x ?? -145, workAccess?.z ?? 118) },
+      { id: "npc", name: "Olaiya neighbour 1", kind: "npc", walkIn: true, ...olaiyaAreaPoint(0, 136) },
+      { id: "npc-2", name: "Olaiya neighbour 2", kind: "npc", walkIn: true, ...olaiyaAreaPoint(110, -134) },
+      { id: "npc-3", name: "Olaiya neighbour 3", kind: "npc", walkIn: true, ...olaiyaAreaPoint(-20, 60) },
+    ],
+    roads,
+    orientedRoads,
+    obstacles: [...places, ...lots, ...kioskRows, ...yards, ...trees],
+    paths: [],
+    dressing: [],
+    marketStalls: OLAIYA_JUNCTION.yards
+      .filter((yard) => yard.kind === "market")
+      .map((yard) => olaiyaAreaPoint(yard.x, yard.z)),
+    style: TOWN_STYLE_OLAIYA,
+  };
+}
+
+/** Place and access points come directly from the same authored blueprint as the district scene. */
 export const OLAIYA_SPOTS: Readonly<
   Record<string, { position: WorldPoint; accessPoint: WorldPoint }>
 > = Object.fromEntries(
-  OLAIYA_PLACES.map((place) => [
+  OLAIYA_JUNCTION.places.map((place) => [
     place.id,
-    { position: { x: place.x, y: place.y }, accessPoint: { x: place.access.x, y: place.access.y } },
+    {
+      position: olaiyaAreaPoint(place.x, place.z),
+      accessPoint: olaiyaAreaPoint(place.access.x, place.access.z),
+    },
   ]),
 );
 
-const CITY_CENTRE_BASE: NeighborhoodArea = {
-  slug: "city-centre",
-  name: "Olaiya",
-  objects: [
-    { id: "home", name: "Olaiya homes", kind: "home", walkIn: true, x: 320, y: 300 },
-    {
-      id: "market",
-      name: "Olaiya shops",
-      kind: "market",
-      walkIn: true,
-      shopSlug: null,
-      x: 575,
-      y: OLAIYA_SOUTH,
-    },
-    {
-      id: "work",
-      name: "Olaiya opportunities",
-      kind: "work",
-      walkIn: true,
-      x: 820,
-      y: OLAIYA_NORTH,
-    },
-    { id: "npc", name: "Olaiya neighbour 1", kind: "npc", walkIn: true, x: 620, y: OLAIYA_NORTH },
-    {
-      id: "npc-2",
-      name: "Olaiya neighbour 2",
-      kind: "npc",
-      walkIn: true,
-      x: 1000,
-      y: OLAIYA_SOUTH,
-    },
-    { id: "npc-3", name: "Olaiya neighbour 3", kind: "npc", walkIn: true, x: 880, y: OLAIYA_NORTH },
-  ],
-  roads: [
-    { id: "olaiya-main-road", axis: "vertical", offset: 60, width: 96, type: "arterial" },
-    { id: "olaiya-market-road", axis: "horizontal", offset: 300, width: 96, type: "arterial" },
-    { id: "olaiya-east-road", axis: "vertical", offset: 1300, width: 96, type: "street" },
-    { id: "olaiya-transit-lane", axis: "horizontal", offset: 650, width: 80, type: "street" },
-    { id: "olaiya-south-road", axis: "horizontal", offset: 950, width: 96, type: "arterial" },
-  ],
-  obstacles: [
-    ...OLAIYA_PLACES.map((place) => ({
-      id: place.id,
-      kind: place.kind,
-      label: place.label,
-      x: place.x,
-      y: place.y,
-      width: place.width,
-      height: place.height,
-    })),
-    { id: "olaiya-tree-0", kind: "tree", x: 180, y: 80, width: 24, height: 24 },
-    { id: "olaiya-tree-1", kind: "tree", x: 180, y: 1120, width: 24, height: 24 },
-    { id: "olaiya-tree-2", kind: "tree", x: 1480, y: 80, width: 24, height: 24 },
-    { id: "olaiya-tree-3", kind: "tree", x: 1480, y: 1120, width: 24, height: 24 },
-    { id: "olaiya-tree-4", kind: "tree", x: 1200, y: 520, width: 24, height: 24 },
-    { id: "olaiya-tree-5", kind: "tree", x: 1200, y: 800, width: 24, height: 24 },
-  ],
-  paths: [],
-  dressing: [],
-  style: TOWN_STYLE_OLAIYA,
-  environment: {
-    url: "/models/environments/neighborhoods/olaiya.glb",
-    x: 800,
-    y: 600,
-    width: 1600,
-    height: 1200,
-  },
-};
+const CITY_CENTRE_BASE: NeighborhoodArea = createOlaiyaBlueprintArea();
 
 /** Both renderer and room consume this identical static layout. */
 function withResidentialCompound(area: NeighborhoodArea, origin: WorldPoint): NeighborhoodArea {
