@@ -72,24 +72,27 @@ export function confirmBukaPopulationDoorCrossing(
   npcId: string,
   doorId: BukaDoor,
   position: WalkPoint,
+  direction: "forward" | "reverse" = "forward",
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const visit = agent?.bukaVisit;
   const door = bukaDoors[doorId];
+  const fromArea = direction === "forward" ? door.from : door.to;
+  const toArea = direction === "forward" ? door.to : door.from;
+  const fromPoint = direction === "forward" ? door.fromPoint : door.toPoint;
+  const toPoint = direction === "forward" ? door.toPoint : door.fromPoint;
   if (
     !agent ||
     !visit ||
-    visit.area !== door.from ||
-    !closeTo(position, door.fromPoint) ||
-    !canWalkInBuka(door.to, door.toPoint)
+    visit.area !== fromArea ||
+    !closeTo(position, fromPoint) ||
+    !canWalkInBuka(toArea, toPoint)
   )
     return state;
   return {
     ...state,
     agents: state.agents.map((item) =>
-      item === agent
-        ? { ...item, bukaVisit: { ...visit, area: door.to, position: door.toPoint } }
-        : item,
+      item === agent ? { ...item, bukaVisit: { ...visit, area: toArea, position: toPoint } } : item,
     ),
   };
 }
