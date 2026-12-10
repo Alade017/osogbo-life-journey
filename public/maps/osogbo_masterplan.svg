@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+<defs>
+  <pattern id="minor-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d9d8c9" stroke-width="1" opacity=".42"/></pattern>
+  <pattern id="street-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 0H34M0 0V34" fill="none" stroke="#c6c5b9" stroke-width="2" opacity=".7"/></pattern>
+  <linearGradient id="land" x2="0" y2="1"><stop stop-color="#e9e8d9"/><stop offset="1" stop-color="#d9e1cf"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#8bc5d1"/><stop offset="1" stop-color="#5fa6b9"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="1600" height="960" fill="url(#land)"/>
+<rect width="1600" height="960" fill="url(#minor-grid)"/>
+<!-- district land-use zones -->
+<g stroke="#a9ad9d" stroke-width="3" stroke-dasharray="10 8">
+ <path d="M80 130 340 75 520 170 500 360 300 410 95 315Z" fill="#dfe5ce"/>
+ <path d="M500 65 850 70 930 230 820 380 540 330 460 185Z" fill="#e4dfca"/>
+ <path d="M1110 55 1510 70 1540 280 1370 390 1110 290Z" fill="#dfe7d5"/>
+ <path d="M850 300 1180 275 1260 465 1080 590 840 520 770 390Z" fill="#e8d9c4"/>
+ <path d="M90 390 400 360 520 545 340 660 80 570Z" fill="#e5ddca"/>
+ <path d="M70 640 440 610 610 790 440 900 70 840Z" fill="#e1e2cf"/>
+ <path d="M500 690 850 640 1020 820 900 930 540 910Z" fill="#d8e3cf"/>
+ <path d="M1250 50 1550 70 1570 260 1410 350 1220 240Z" fill="#e0e5d5"/>
+ <path d="M1260 390 1560 360 1580 650 1400 720 1210 570Z" fill="#d9e4d4"/>
+ <path d="M1050 690 1510 670 1570 900 1290 950 1050 850Z" fill="#e1e1d1"/>
+</g>
+<!-- local street fabric -->
+<g fill="none" stroke="#c8c8bd" stroke-width="4" opacity=".9">
+ <path d="M105 170 290 135 445 220 410 345M125 235 310 195 470 275M130 300 315 260 455 330"/>
+ <path d="M535 105 720 105 855 185 830 330M520 180 700 180 870 250M560 260 735 255 840 320"/>
+ <path d="M1140 105 1320 105 1480 175 1460 300M1120 190 1320 190 1500 255M1160 275 1350 265 1480 330"/>
+ <path d="M860 340 1030 320 1190 400 1150 530M830 420 1010 400 1190 470M860 495 1040 475 1160 545"/>
+ <path d="M105 430 290 405 450 485 430 610M90 505 280 475 450 550M130 570 300 545 420 620"/>
+ <path d="M100 680 300 650 480 720 470 850M95 755 300 725 490 800M160 830 330 800 455 870"/>
+ <path d="M540 710 720 680 920 740 950 875M535 790 735 760 900 820M590 870 770 840 900 900"/>
+ <path d="M1280 420 1450 405 1540 480 1510 625M1260 500 1430 485 1545 560M1300 585 1450 570 1530 650"/>
+ <path d="M1080 710 1260 700 1480 760 1460 890M1090 790 1280 780 1490 850M1160 865 1320 850 1460 920"/>
+</g>
+<!-- primary road corridors -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#8d918e" stroke-width="42"><path d="M40 330 C250 300 370 370 540 430 S830 500 1010 565 1320 700 1560 790"/></g>
+ <g stroke="#f2eee2" stroke-width="32"><path d="M40 330 C250 300 370 370 540 430 S830 500 1010 565 1320 700 1560 790"/></g>
+ <g stroke="#9a9b91" stroke-width="26"><path d="M300 30 C360 180 470 245 600 330 S810 420 960 430 1180 370 1390 270"/></g>
+ <g stroke="#f7f3e8" stroke-width="18"><path d="M300 30 C360 180 470 245 600 330 S810 420 960 430 1180 370 1390 270"/></g>
+ <g stroke="#9a9b91" stroke-width="24"><path d="M1110 20 C1080 180 1040 300 1020 430 S1030 650 1150 790 1370 900 1580 920"/></g>
+ <g stroke="#f7f3e8" stroke-width="16"><path d="M1110 20 C1080 180 1040 300 1020 430 S1030 650 1150 790 1370 900 1580 920"/></g>
+ <g stroke="#a2a49a" stroke-width="22"><path d="M0 615 C250 590 390 600 560 630 S850 680 1010 680 1320 610 1600 560"/></g>
+ <g stroke="#f7f3e8" stroke-width="14"><path d="M0 615 C250 590 390 600 560 630 S850 680 1010 680 1320 610 1600 560"/></g>
+</g>
+<!-- ring road and local connectors -->
+<g fill="none" stroke="#a5a79d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M280 920 C520 865 760 900 960 930 S1350 920 1570 790"/>
+ <path d="M120 115 C210 220 280 310 390 430M460 340 C520 420 590 485 680 550M820 250 C900 330 960 370 1060 420M1220 360 C1190 470 1180 550 1260 650M360 600 C470 610 520 690 580 760M930 610 C1000 660 1050 710 1090 790"/>
+</g>
+<g fill="none" stroke="#f7f3e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M280 920 C520 865 760 900 960 930 S1350 920 1570 790"/>
+ <path d="M120 115 C210 220 280 310 390 430M460 340 C520 420 590 485 680 550M820 250 C900 330 960 370 1060 420M1220 360 C1190 470 1180 550 1260 650M360 600 C470 610 520 690 580 760M930 610 C1000 660 1050 710 1090 790"/>
+</g>
+<!-- Osun River corridor, drawn above land and beneath bridge decks -->
+<path d="M-40 800 C75 704 184 642 280 564 S344 544 394 492 444 534 500 514 556 570 624 600 716 672 822 660 880 684 908 740 858 792 910 820 874 862 934 906 1018 920 1084 872 1180 886 1268 840 1374 824 1480 792 1640 772" fill="none" stroke="#78a98d" stroke-width="78" opacity=".55"/>
+<path d="M-40 800 C75 704 184 642 280 564 S344 544 394 492 444 534 500 514 556 570 624 600 716 672 822 660 880 684 908 740 858 792 910 820 874 862 934 906 1018 920 1084 872 1180 886 1268 840 1374 824 1480 792 1640 772" fill="none" stroke="url(#water)" stroke-width="52" stroke-linecap="round"/>
+<path d="M-40 800 C75 704 184 642 280 564 S344 544 394 492 444 534 500 514 556 570 624 600 716 672 822 660 880 684 908 740 858 792 910 820 874 862 934 906 1018 920 1084 872 1180 886 1268 840 1374 824 1480 792 1640 772" fill="none" stroke="#c4e0d7" stroke-width="4" opacity=".75"/>
+<!-- bridges -->
+<g fill="none" stroke-linecap="round">
+ <path d="M350 505 430 565" stroke="#777d79" stroke-width="34"/><path d="M350 505 430 565" stroke="#e9e5d9" stroke-width="24"/>
+ <path d="M680 625 790 690" stroke="#777d79" stroke-width="34"/><path d="M680 625 790 690" stroke="#e9e5d9" stroke-width="24"/>
+ <path d="M1120 870 1210 845" stroke="#777d79" stroke-width="34"/><path d="M1120 870 1210 845" stroke="#e9e5d9" stroke-width="24"/>
+</g>
+<!-- parks and civic green -->
+<g fill="#a9c59b" stroke="#789a77" stroke-width="3">
+ <path d="M270 710 440 675 520 780 425 860 285 820Z"/>
+ <path d="M580 735 700 715 770 800 690 870 590 835Z"/>
+ <path d="M1260 80 1460 90 1500 220 1380 285 1250 210Z"/>
+</g>
+<g fill="#6e9b67" opacity=".8">
+ <circle cx="315" cy="760" r="12"/><circle cx="350" cy="735" r="10"/><circle cx="390" cy="785" r="13"/><circle cx="430" cy="755" r="11"/><circle cx="465" cy="810" r="12"/>
+ <circle cx="620" cy="785" r="11"/><circle cx="665" cy="760" r="12"/><circle cx="710" cy="815" r="10"/><circle cx="1390" cy="145" r="11"/><circle cx="1430" cy="190" r="12"/>
+</g>
+<!-- transit nodes -->
+<g fill="#f8f4e9" stroke="#356b85" stroke-width="7">
+ <circle cx="260" cy="300" r="22"/><circle cx="700" cy="320" r="22"/><circle cx="760" cy="510" r="22"/><circle cx="1250" cy="760" r="22"/>
+</g>
+<g fill="#356b85" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">
+ <text x="260" y="308">T</text><text x="700" y="328">T</text><text x="760" y="518">T</text><text x="1250" y="768">T</text>
+</g>
+<rect width="1600" height="960" fill="none" stroke="#a8a99d" stroke-width="5"/>
+</svg>
