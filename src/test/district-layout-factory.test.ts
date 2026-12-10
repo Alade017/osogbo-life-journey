@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDistrictLayout, validateDistrictBlueprint, type DistrictBlueprint } from "@/game/districts/create-district-layout";
 import { registeredDistricts, districtSlugForMapId } from "@/game/districts/district-registry";
 import { OLAIYA_JUNCTION } from "@/game/districts/olaiya-junction";
+import { districtLandmarks } from "@/game/districts/district-map-data";
 import { overlaps, pointOnRoad, roadOverlapsRect, roadRect, roadWithinDistrict } from "@/game/districts/district-layout";
 
 const blueprint: DistrictBlueprint = {
@@ -59,14 +60,15 @@ describe("district construction", () => {
         ),
       ).toBe(true);
     }
-    expect(OLAIYA_JUNCTION.places.map((place) => place.label)).toEqual(
-      expect.arrayContaining([
-        "Olaiya Commercial Plaza",
-        "Retail & Bank Strip",
-        "Dele Cutz Female Salon & Spa Compound",
-        "Commuter Transit Bays — Korope & Keke",
-      ]),
+    const mapLandmarks = districtLandmarks("olaiya-junction");
+    expect(OLAIYA_JUNCTION.places.map((place) => place.id).sort()).toEqual(
+      mapLandmarks.filter((landmark) => landmark.id !== "olaiya-central").map((landmark) => landmark.id).sort(),
     );
+    expect(OLAIYA_JUNCTION.places.some((place) => place.id === "olaiya-central")).toBe(false);
+    for (const place of OLAIYA_JUNCTION.places) {
+      const mapLandmark = mapLandmarks.find((landmark) => landmark.id === place.id);
+      expect(mapLandmark?.label).toBe(place.label);
+    }
   });
 
   it("uses the same rotated road frame for point access and footprint clearance", () => {
