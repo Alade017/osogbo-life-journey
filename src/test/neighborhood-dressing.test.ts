@@ -8,6 +8,7 @@ import {
   sidewalksAndCurbs,
   streetLightSpots,
   trafficLightSpots,
+  trafficCars,
   treeVisualProfile,
   vendorSpots,
 } from "@/game/neighborhood-dressing";
@@ -68,12 +69,38 @@ describe("neighbourhood street dressing", () => {
     expect(representedRoads.length).toBeGreaterThan(1);
   });
 
-  it("orients traffic in both directions along horizontal and vertical roads", () => {
-    const rotations = new Set(carSpots(OJA_OBA_AREA, bounds).map((spot) => spot.rotation));
-    expect(rotations.has(0)).toBe(true);
-    expect(rotations.has(Math.PI)).toBe(true);
-    expect(rotations.has(Math.PI / 2)).toBe(true);
-    expect(rotations.has(-Math.PI / 2)).toBe(true);
+  it("keeps narrow streets one-way and reserves two-way traffic for wide roads", () => {
+    const narrowCars = trafficCars(OJA_OBA_AREA, bounds);
+    const narrowDirections = new Map<string, Set<number>>();
+    for (const car of narrowCars) {
+      const key = car.vertical ? "vertical" : "horizontal";
+      const directions = narrowDirections.get(key) ?? new Set<number>();
+      directions.add(car.direction);
+      narrowDirections.set(key, directions);
+    }
+    expect(narrowDirections.size).toBe(2);
+    expect([...narrowDirections.values()].every((directions) => directions.size === 1)).toBe(true);
+
+    const wideArea = {
+      ...OJA_OBA_AREA,
+      roads: OJA_OBA_AREA.roads?.map((road) => ({ ...road, width: 160 })),
+    };
+    const wideCars = trafficCars(wideArea, bounds);
+    for (const orientation of ["vertical", "horizontal"] as const) {
+      const directions = new Set(
+        wideCars.filter((car) => car.vertical === (orientation === "vertical")).map((car) => car.direction),
+      );
+      expect(directions.has(1)).toBe(true);
+      expect(directions.has(-1)).toBe(true);
+    }
+  });
+
+  it("keeps the vehicle centreline within narrow-road carriageways", () => {
+    for (const car of trafficCars(OJA_OBA_AREA, bounds)) {
+      const road = OJA_OBA_AREA.roads?.find((item) => item.axis === (car.vertical ? "vertical" : "horizontal"));
+      expect(road).toBeDefined();
+      expect(Math.abs(car.across - road!.offset)).toBeLessThanOrEqual(road!.width / 2);
+    }
   });
 
   it("keeps sidewalks and lamps clear of main building footprints", () => {
