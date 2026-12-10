@@ -9,7 +9,7 @@ import {
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { CanvasTexture, InstancedMesh, Object3D, SRGBColorSpace } from "three";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { roadRect, type DistrictLayout, type DistrictRect } from "@/game/districts/district-layout";
+import { roadFrame, roadRect, type DistrictLayout, type DistrictRect, type DistrictRoad } from "@/game/districts/district-layout";
 import { InstancedParts } from "@/components/district/district-kit";
 import { DistrictWalker } from "@/components/district/DistrictWalker";
 import { districtParts, type ShopSign } from "@/components/district/district-builders";
@@ -27,6 +27,15 @@ function rectItem(rect: DistrictRect, y: number, h: number): WorldInstance {
   return { position: [rect.x, y, rect.z], scale: [rect.w, h, rect.d] };
 }
 
+function roadItem(road: DistrictRoad, size: number, y: number, h: number, width = road.widthM): WorldInstance {
+  const frame = roadFrame(road);
+  return {
+    position: [frame.center.x, y, frame.center.z],
+    scale: [size, h, width],
+    rotation: frame.yaw,
+  };
+}
+
 /** Lamps every 40 m on both kerbs of each road. */
 function lampPositions(layout: DistrictLayout): [number, number][] {
   const half = layout.sizeM / 2 - 8;
@@ -34,11 +43,10 @@ function lampPositions(layout: DistrictLayout): [number, number][] {
   for (const road of layout.roads) {
     for (let s = -half; s <= half; s += LAMP_SPACING_M) {
       const side = road.widthM / 2 + 1.2;
-      if (road.axis === "horizontal") {
-        out.push([s, road.offsetM - side], [s, road.offsetM + side]);
-      } else {
-        out.push([road.offsetM - side, s], [road.offsetM + side, s]);
-      }
+      const frame = roadFrame(road);
+      const a = frame.point(s, -side);
+      const b = frame.point(s, side);
+      out.push([a.x, a.z], [b.x, b.z]);
     }
   }
   return out;
@@ -232,29 +240,32 @@ export function DistrictScene({
   const parts = useMemo(() => districtParts(layout), [layout]);
   const medians = layout.roads
     .filter((road) => road.kind === "arterial")
-    .map((road) => rectItem(roadRect(road, size), 0.07, 0.04));
-  const roads = layout.roads.map((road) => rectItem(roadRect(road, size), 0.03, 0.06));
+    .map((road) => roadItem(road, size, 0.07, 0.04, 1.6));
+  const roads = layout.roads.map((road) => roadItem(road, size, 0.03, 0.06));
   const markings: WorldInstance[] = [];
   for (const road of layout.roads) {
     if (road.kind !== "arterial") continue;
-    const rect = roadRect(road, size);
+    const frame = roadFrame(road);
     for (let s = -size / 2 + DASH_SPACING_M; s < size / 2; s += DASH_SPACING_M) {
-      markings.push(
-        road.axis === "horizontal"
-          ? { position: [s, 0.07, rect.z], scale: [3, 0.02, 0.25] }
-          : { position: [rect.x, 0.07, s], scale: [0.25, 0.02, 3] },
-      );
+      const point = frame.point(s);
+      markings.push({
+        position: [point.x, 0.07, point.z],
+        scale: [3, 0.02, 0.25],
+        rotation: frame.yaw,
+      });
     }
   }
   const sidewalks: WorldInstance[] = [];
   for (const road of layout.roads) {
     for (const sign of [-1, 1]) {
-      const offset = road.offsetM + sign * (road.widthM / 2 + 1.5);
-      sidewalks.push(
-        road.axis === "horizontal"
-          ? { position: [0, 0.1, offset], scale: [size, 0.2, 3] }
-          : { position: [offset, 0.1, 0], scale: [3, 0.2, size] },
-      );
+      const frame = roadFrame(road);
+      const offset = sign * (road.widthM / 2 + 1.5);
+      const point = frame.point(0, offset);
+      sidewalks.push({
+        position: [point.x, 0.1, point.z],
+        scale: [size, 0.2, 3],
+        rotation: frame.yaw,
+      });
     }
   }
   const curbs: WorldInstance[] = sidewalks.map((item) => ({
@@ -298,16 +309,7 @@ export function DistrictScene({
         items={layout.roads
           .filter((road) => road.kind === "arterial")
           .map((road) => {
-            const r = roadRect(road, size);
-            return road.axis === "horizontal"
-              ? {
-                  position: [0, 0.09, r.z] as [number, number, number],
-                  scale: [size, 0.12, 1.6] as [number, number, number],
-                }
-              : {
-                  position: [r.x, 0.09, 0] as [number, number, number],
-                  scale: [1.6, 0.12, size] as [number, number, number],
-                };
+            return roadItem(road, size, 0.09, 0.12, 1.6);
           })}
         tone="foliage"
         castShadow={false}
