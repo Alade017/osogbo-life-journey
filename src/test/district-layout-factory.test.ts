@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDistrictLayout, validateDistrictBlueprint, type DistrictBlueprint } from "@/game/districts/create-district-layout";
 import { registeredDistricts, districtSlugForMapId } from "@/game/districts/district-registry";
-import { overlaps, pointOnRoad, roadOverlapsRect, roadRect } from "@/game/districts/district-layout";
+import { overlaps, pointOnRoad, roadOverlapsRect, roadRect, roadWithinDistrict } from "@/game/districts/district-layout";
 
 const blueprint: DistrictBlueprint = {
   slug: "old-garage",
@@ -55,6 +55,7 @@ describe("district construction", () => {
     expect(roadOverlapsRect(diagonal, 300, { x: 35, z: 20, w: 8, d: 8 })).toBe(true);
     expect(roadOverlapsRect(diagonal, 300, { x: 35, z: -20, w: 8, d: 8 })).toBe(false);
     expect(roadRect(diagonal, 300).w).toBeGreaterThan(roadRect(diagonal, 300).d);
+    expect(roadWithinDistrict(diagonal, 300)).toBe(true);
   });
 
   it("generates stable lots, yards and vegetation without blocking roads", () => {
