@@ -39,6 +39,11 @@ export interface DistrictRoad {
 }
 
 export interface DistrictPlace extends DistrictRect {
+  /**
+   * x/z/w/d are the compact district-overview footprint only. They size the exterior marker
+   * and overview building shell; they must never be reused to scale an entered venue interior.
+   * Venue interiors own their full-scale geometry in their respective scene components.
+   */
   id: string;
   label: string;
   kind: "landmark" | "shop" | "kiosk";
