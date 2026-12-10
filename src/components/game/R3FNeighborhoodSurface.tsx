@@ -853,10 +853,25 @@ export function R3FNeighborhoodSurface({
     (residentId: string, position: NpcPoint) => {
       const scenePosition = { x: centerX + position.x / unit, y: centerZ + position.y / unit };
       population?.dispatch((current) =>
-        confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, bounds),
+        confirmPopulationNeighborhoodPosition(current, residentId, area.slug, scenePosition, {
+          left: bounds.left,
+          top: bounds.top,
+          width: bounds.width,
+          height: bounds.height,
+        }),
       );
     },
-    [area.slug, bounds.left, bounds.top, bounds.width, bounds.height, centerX, centerZ, population?.dispatch, unit],
+    [
+      area.slug,
+      bounds.left,
+      bounds.top,
+      bounds.width,
+      bounds.height,
+      centerX,
+      centerZ,
+      population?.dispatch,
+      unit,
+    ],
   );
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
@@ -880,10 +895,16 @@ export function R3FNeighborhoodSurface({
           populationNeighborhoodOwnsActor(population?.runtime ?? null, resident.id, area.slug),
         )
         .map((resident) => {
-          const spawn = point(resident.start.x, resident.start.y);
+          const saved = population?.runtime?.agents.find(
+            (agent) => agent.identity.id === resident.id,
+          )?.neighborhoodPosition;
+          const start =
+            saved?.sceneSlug === area.slug
+              ? point(saved.x, saved.y)
+              : point(resident.start.x, resident.start.y);
           return {
             id: resident.id,
-            position: actorPositions.current.get(resident.id) ?? { x: spawn[0], y: spawn[2] },
+            position: actorPositions.current.get(resident.id) ?? { x: start[0], y: start[2] },
           };
         });
       setVisibleAmbientIds((previous) => {
