@@ -67,7 +67,11 @@ export function populationFoodFacilities(
       label: zone.title,
       destination: {
         kind: "district",
-        districtId: landmark.districtId,
+        // The Buka scene is authored under the city-centre route alias; NPC ownership
+        // uses the canonical Olaiya district ID used by the population roster.
+        districtId: zone.venueInterior === "buka" && landmark.districtId === "city-centre"
+          ? "olaiya"
+          : landmark.districtId,
         locationSlug: null,
         landmarkId: null,
       },
