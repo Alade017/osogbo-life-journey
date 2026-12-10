@@ -4,7 +4,8 @@ import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { bukaDoors, bukaSpawn, bukaStops, routeInBuka } from "@/game/buka-compound";
 import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
 import {
-  BUKA_POPULATION_DESTINATION,\n  BUKA_POPULATION_ZONE,
+  BUKA_POPULATION_DESTINATION,
+  BUKA_POPULATION_ZONE,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
   finishBukaPopulationVisit,
@@ -25,7 +26,8 @@ function eligibleRuntime() {
           ? {
               ...item,
               reaction: "routine" as const,
-              destination: BUKA_POPULATION_DESTINATION,\n              effectiveDecision: {
+              destination: BUKA_POPULATION_DESTINATION,
+              effectiveDecision: {
                 activity: "eat" as const,
                 place: "home" as const,
                 reason: "hunger" as const,
