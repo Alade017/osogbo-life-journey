@@ -330,7 +330,7 @@ export function fillYards(
   // Kiosk rows sit in the strip between a road and its lots, so they use tighter clearances.
   const free = (rect: DistrictRect, tight: boolean) =>
     insideDistrict(rect, sizeM, 8) &&
-    blockers.every((b) => !overlaps(rect, b.rect, tight ? Math.min(b.pad, 0.5) : b.pad)) &&
+    blockers.every((b) => !blockerOverlaps(rect, { ...b, pad: tight ? Math.min(b.pad, 0.5) : b.pad }, sizeM)) &&
     roads.every((road) => !roadOverlapsRect(road, sizeM, rect, tight ? 0.5 : 3)) &&
     yards.every((other) => !overlaps(rect, other, 3));
   const span = sizeM / 2 - 12;
@@ -343,6 +343,7 @@ export function fillYards(
   }
   // Kiosk rows: short open-front strips set just off each road edge.
   for (const road of roads) {
+    if (Math.abs(road.angleRad ?? 0) > 1e-6) continue;
     for (const sign of [-1, 1]) {
       const edge = road.offsetM + sign * (road.widthM / 2 + 2.5);
       for (let s = -span; s <= span; s += 30) {
