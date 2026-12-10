@@ -31,6 +31,13 @@ export function startBukaPopulationVisit(
     agent.reaction !== "routine" ||
     agent.effectiveDecision?.activity !== "eat" ||
     !Number.isSafeInteger(decisionMinute) ||
+    agent.location ||
+    agent.venueExecution ||
+    agent.neighborhoodReturn ||
+    agent.destination?.kind !== "district" ||
+    agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
+    agent.destination.locationSlug !== null ||
+    agent.destination.landmarkId !== null ||
     agent.bukaVisit ||
     !canWalkInBuka("forecourt", bukaSpawn)
   )
