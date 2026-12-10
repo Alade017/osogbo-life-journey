@@ -35,7 +35,8 @@ import {
   clearPendingMapActionKey,
   requestAvailableMapLandmarks,
 } from "@/lib/map-api";
-import type { PlaceActionResult, PlaceTimer } from "@/components/map/PlaceActionMenu";
+import type { PlaceActionResult } from "@/components/map/PlaceActionMenu";
+import { parsePlaceTimer } from "@/lib/map-place-timer";
 import { useCityEvents } from "@/hooks/use-city-events";
 import {
   DISTRICT_BILLBOARD_ROTATION_MS,
@@ -123,21 +124,10 @@ export function CityMapDashboard(
   const focusedBillboardId = useRef<string | null>(null);
   const character = useQuery(q.character());
   // A timed venue activity the player started and has not finished or cancelled yet.
-  const placeTimer = useMemo<PlaceTimer | null>(() => {
-    const value = character.data?.map_timed_action;
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    const timer = value as Record<string, unknown>;
-    const landmarkId = timer["landmark_id"];
-    const actionId = timer["action_id"];
-    const label = timer["label"];
-    const endsAt = timer["ends_at"];
-    return typeof landmarkId === "string" &&
-      typeof actionId === "string" &&
-      typeof label === "string" &&
-      typeof endsAt === "string"
-      ? { landmark_id: landmarkId, action_id: actionId, label, ends_at: endsAt }
-      : null;
-  }, [character.data?.map_timed_action]);
+  const placeTimer = useMemo(
+    () => parsePlaceTimer(character.data?.map_timed_action),
+    [character.data?.map_timed_action],
+  );
   const wallet = useQuery(q.wallet());
   const worldClock = useWorldClock();
   const cityEvents = useCityEvents();
