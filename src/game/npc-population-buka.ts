@@ -128,7 +128,9 @@ export function finishBukaPopulationVisit(
   return {
     ...state,
     agents: state.agents.map((item) =>
-      item === agent\n        ? { ...item, bukaVisit: undefined, venueExecution: undefined, venuePosition: undefined, diningMealProgress: undefined }\n        : item,
+      item === agent
+        ? { ...item, bukaVisit: undefined, venueExecution: undefined, venuePosition: undefined, diningMealProgress: undefined }
+        : item,
     ),
   };
 }
