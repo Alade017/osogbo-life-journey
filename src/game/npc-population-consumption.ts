@@ -32,18 +32,20 @@ export function runtimeConsumeNpcMeal(
   const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
   const decision = agent?.effectiveDecision;
   const evidencePosition = evidence.position;
+  const venueExecution = agent?.venueExecution;
   const confirmedBukaZone =
     evidence.zoneId === "zone-buka-stall" &&
     agent?.bukaVisit?.area === "hall" &&
-    agent.venueExecution?.activity === "eat" &&
-    agent.venueExecution.startedAt !== null &&
-    samePopulationScene(agent.venueExecution.scene, evidence.scene) &&
-    evidence.fixtureId === agent.venueExecution.assignment.fixtureId &&
+    !!venueExecution &&
+    venueExecution.activity === "eat" &&
+    venueExecution.startedAt !== null &&
+    samePopulationScene(venueExecution.scene, evidence.scene) &&
+    evidence.fixtureId === venueExecution.assignment.fixtureId &&
     !!evidencePosition &&
     evidencePosition.every(Number.isFinite) &&
     Math.hypot(
-      evidencePosition[0] - agent.venueExecution.assignment.target[0],
-      evidencePosition[1] - agent.venueExecution.assignment.target[1],
+      evidencePosition[0] - venueExecution.assignment.target[0],
+      evidencePosition[1] - venueExecution.assignment.target[1],
     ) <= 0.15 &&
     evidence.scene.kind === "district" &&
     evidence.scene.districtId === "olaiya" &&
