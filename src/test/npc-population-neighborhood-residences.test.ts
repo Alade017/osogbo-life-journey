@@ -60,6 +60,10 @@ describe("NPC neighborhood residence allocation", () => {
     expect(result.assignments.every((assignment) =>
       ["compound-a", "compound-b"].includes(assignment.obstacleId),
     )).toBe(true);
+    expect(result.assignments.every((assignment) =>
+      state.residences.find((residence) => residence.id === assignment.residenceId)?.compoundId ===
+        assignment.compoundId,
+    )).toBe(true);
     expect(new Set(result.assignments.map((assignment) => assignment.lotId)).size)
       .toBe(result.assignments.length);
     expect(result.unassignedHouseholdIds).toHaveLength(
