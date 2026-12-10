@@ -1,6 +1,14 @@
 import type { PopulationRuntime } from "./npc-population-runtime";
 import { bukaDoors, bukaLocation, bukaSpawn, canWalkInBuka, type BukaArea, type BukaDoor } from "./buka-compound";
 import type { WalkPoint } from "./grid-walk-path";
+import type { PopulationDestination } from "./npc-population-movement";
+
+export const BUKA_POPULATION_DESTINATION: PopulationDestination = Object.freeze({
+  kind: "district",
+  districtId: "olaiya",
+  locationSlug: null,
+  landmarkId: null,
+});
 
 const closeTo = (a: WalkPoint, b: WalkPoint) =>
   a.every(Number.isFinite) &&
@@ -34,7 +42,7 @@ export function startBukaPopulationVisit(
   };
   return {
     ...state,
-    agents: state.agents.map((item) => item === agent ? { ...item, bukaVisit: visit } : item),
+    agents: state.agents.map((item) => item === agent ? { ...item, destination: BUKA_POPULATION_DESTINATION, bukaVisit: visit } : item),
   };
 }
 
