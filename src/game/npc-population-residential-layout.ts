@@ -1,6 +1,7 @@
 import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
 import type { NpcHouseholdState } from "./npc-population-households";
+import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
 export type NpcResidentialHouseholdPlot = Readonly<{
   householdId: string;
@@ -92,7 +93,7 @@ export function createNpcResidentialCompoundLayout(
   });
 
   const authorizedNpcIds = households.flatMap((household) => household.memberNpcIds);
-  const seatAnchor: readonly [number, number, number] = [0, 0.45, depth / 2 - 5];
+  const seatAnchor: readonly [number, number, number] = [0, 0.45, depth / 2 - 1.8];
   restStations.push({
     id: `${compound.id}:shared-seat`,
     residenceId: compound.id,
@@ -121,4 +122,45 @@ export function npcResidentialCompoundLayouts(state: NpcHouseholdState) {
   return state.compounds
     .map((compound) => createNpcResidentialCompoundLayout(state, compound.id))
     .filter((layout): layout is NpcResidentialCompoundLayout => layout !== null);
+}
+
+type Obstacle = Readonly<{ x: number; z: number; width: number; depth: number }>;
+
+/** Local pedestrian navigation respects compound boundaries, walls and private-house door gaps. */
+export function npcResidentialCompoundNavigation(layout: NpcResidentialCompoundLayout) {
+  const halfWidth = layout.width / 2;
+  const halfDepth = layout.depth / 2;
+  const obstacles: Obstacle[] = [
+    { x: 0, z: -halfDepth, width: layout.width, depth: 0.18 },
+    { x: -halfWidth, z: 0, width: 0.18, depth: layout.depth },
+    { x: halfWidth, z: 0, width: 0.18, depth: layout.depth },
+    { x: -halfWidth + 3.9, z: halfDepth, width: halfWidth - 4.2, depth: 0.18 },
+    { x: halfWidth - 3.9, z: halfDepth, width: halfWidth - 4.2, depth: 0.18 },
+  ];
+  for (const plot of layout.households) {
+    const [x, z] = plot.center;
+    obstacles.push(
+      { x, z: z - 3.5, width: 7.4, depth: 0.18 },
+      { x: x - 3.6, z, width: 0.18, depth: 7.2 },
+      { x: x + 3.6, z, width: 0.18, depth: 7.2 },
+      { x: x - 2.25, z: z + 3.5, width: 2.9, depth: 0.18 },
+      { x: x + 2.25, z: z + 3.5, width: 2.9, depth: 0.18 },
+    );
+  }
+  const clearance = 0.32;
+  const canWalk = ([x, z]: WalkPoint) =>
+    Number.isFinite(x) && Number.isFinite(z) &&
+    x > -halfWidth + clearance && x < halfWidth - clearance &&
+    z > -halfDepth + clearance && z < halfDepth - clearance &&
+    obstacles.every((obstacle) =>
+      Math.abs(x - obstacle.x) > obstacle.width / 2 + clearance ||
+      Math.abs(z - obstacle.z) > obstacle.depth / 2 + clearance,
+    );
+  const route = (from: WalkPoint, to: WalkPoint) =>
+    findGridWalkPath(from, to, canWalk);
+  return {
+    canWalk,
+    route,
+    spawn: [0, halfDepth - 1] as const,
+  };
 }
