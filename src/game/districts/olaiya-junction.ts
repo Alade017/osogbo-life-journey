@@ -207,7 +207,7 @@ const places: readonly DistrictPlace[] = [
     d: 30,
     access: { x: 0, z: 136 },
   },
-;
+];
 
 const doors = [
   { id: "olaiya-home-door", label: "Your home", x: -150, z: 112, w: 6, d: 6, to: "olaiya-home" },
