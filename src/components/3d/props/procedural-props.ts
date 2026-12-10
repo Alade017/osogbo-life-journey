@@ -372,7 +372,7 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
         at: [porchWidth / 2 - 0.08, 1.15, front + 0.3],
       }),
       part("concrete", new BoxGeometry(1.05, 0.12, 0.35), {
-        at: [0, 0.12, front + 0.65],
+        at: [0, 0.12, front + 0.55],
       }),
     );
     for (const side of [-1, 1]) {
