@@ -1,16 +1,15 @@
 import { useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { formatNaira, q } from "@/lib/game";
+import { q } from "@/lib/game";
 import { OWNS_CAR_QUERY_KEY } from "@/hooks/use-owns-car";
 import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-service";
 
-type ForSale = { model_id: string; name: string; category: string; price: number };
+export type ForSale = { model_id: string; name: string; category: string; price: number };
 
-/** PrimeRide's sales floor: lists the cars for sale and buys one from the player's balance. */
-export function PrimeRideSalesPanel() {
+/** PrimeRide's price list, the player's owned cars and the purchase call (server-authoritative). */
+export function usePrimeRideSales() {
   const queryClient = useQueryClient();
   const { data: character } = useQuery(q.character());
   const { data: wallet } = useQuery(q.wallet());
@@ -70,44 +69,12 @@ export function PrimeRideSalesPanel() {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const balance = Number(wallet?.balance ?? 0);
-  const cars = catalogue.data ?? [];
-
-  return (
-    <section aria-label="Cars for sale at PrimeRide" className="mt-4 grid gap-3">
-      <h2 className="text-lg font-bold">Cars for sale</h2>
-      <p className="text-sm text-muted-foreground">
-        Your balance: {formatNaira(balance)}. Owned cars let you travel by car.
-      </p>
-      {catalogue.isError && <p role="alert">The showroom price list could not load.</p>}
-      <ul className="grid gap-2">
-        {cars.map((car) => {
-          const count = ownedCount.get(car.model_id) ?? 0;
-          const canAfford = balance >= car.price;
-          return (
-            <li
-              key={car.model_id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-edge p-3"
-            >
-              <div>
-                <strong>{car.name}</strong>
-                <div className="text-xs text-muted-foreground">
-                  {car.category === "exotic" ? "Exotic" : "Standard"} · {formatNaira(car.price)}
-                  {count > 0 ? ` · Owned: ${count}` : ""}
-                </div>
-              </div>
-              <Button
-                size="sm"
-                disabled={!canAfford || buy.isPending || !characterId}
-                onClick={() => buy.mutate(car.model_id)}
-                aria-label={`Buy ${car.name} for ${formatNaira(car.price)}`}
-              >
-                {canAfford ? "Buy" : "Not enough funds"}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
+  return {
+    cars: catalogue.data ?? [],
+    catalogueError: catalogue.isError,
+    ownedCount,
+    balance: Number(wallet?.balance ?? 0),
+    characterId,
+    buy,
+  };
 }

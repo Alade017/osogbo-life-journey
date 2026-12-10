@@ -51,7 +51,6 @@ import {
 } from "@/lib/transport-service";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { useOwnsCar } from "@/hooks/use-owns-car";
-import { PrimeRideSalesPanel } from "@/components/game/PrimeRideSalesPanel";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
@@ -558,7 +557,6 @@ function LocationPage() {
       )}
 
       <div className={isHere ? "destination-services-body" : "space-y-4"}>
-        {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
         {isHere && (
           <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
             {hasBankService && (
