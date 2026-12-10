@@ -72,7 +72,7 @@ describe("frontend NPC household registry", () => {
   it("rejects duplicate, missing, cross-district, over-capacity and dangling assignments", () => {
     const state = createDefaultNpcHouseholdState(NPC_POPULATION);
     const first = state.households[0]!;
-    const second = state.households[1]!;
+    const second = state.households.find((household) => household.districtId !== first.districtId)!;
     const duplicateMember = {
       ...state,
       households: state.households.map((household, index) =>
