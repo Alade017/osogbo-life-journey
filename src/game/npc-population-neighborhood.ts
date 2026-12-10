@@ -24,9 +24,7 @@ export function populationNeighborhoodPresence(
   if (agent.identity.homeDistrictId !== districtId) return false;
   if (agent.neighborhoodPosition && agent.neighborhoodPosition.sceneSlug !== sceneSlug) return false;
   const decision = agent.effectiveDecision ?? agent.decision;
-  // Unlocated residents have no confirmed venue/home scene. Keep them visible as
-  // outdoor walkers only when their current plan explicitly places them on the street.
-  if (!agent.location) return decision?.place === "street";
+  // Without a confirmed destination, only an explicit street activity can authorize wandering.
   return decision?.place === "street";
 }
 
