@@ -79,6 +79,8 @@ export type PopulationAgent = Readonly<{
         position?: { x: number; y: number };
       }>
     | undefined;
+  /** Last confirmed neighborhood position in authored scene coordinates, never road-grid coordinates. */
+  neighborhoodPosition?: Readonly<{ sceneSlug: string; x: number; y: number }> | undefined;
   /** Last confirmed local scene position, in the venue's own coordinate system. */
   venuePosition?: readonly [number, number] | undefined;
   relationship: PopulationRelationship;
