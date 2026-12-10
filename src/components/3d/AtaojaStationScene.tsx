@@ -2,7 +2,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { ataojaStation as plan, type AtaojaArea } from "@/game/ataoja-station";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCamera, WorldCars } from "./WorldScene";
+import { WorldCamera, WorldVehicles } from "./WorldScene";
 
 type Point = [number, number, number];
 const navy = "#20304e";
@@ -286,7 +286,7 @@ function Compound({ onVisit }: { onVisit: (id: string) => void }) {
           ))}
         </group>
       ))}
-      <WorldCars
+      <WorldVehicles
         positions={[
           [11.5, 24.7, 0],
           [-12.5, 24.7, 0],
