@@ -47,6 +47,19 @@ export function explicitFoodShopAccess(
   return shopIds.length === 1 ? { facility, locationId, shopIds } : null;
 }
 
+export function bukaDiningFixtures(area: "hall" | "patio"): readonly VenueFixture[] {
+  return bukaStops[area]
+    .filter((stop) => stop.kind === "table")
+    .map((stop) => ({
+      id: `buka-${area}-${stop.id}`,
+      label: stop.label,
+      detail: "Authored Buka dining station.",
+      kind: "table" as const,
+      // Use the authored clear approach point, not the occupied table footprint.
+      position: [stop.approach[0], stop.approach[1]] as [number, number],
+    }));
+}
+
 export function bukaPopulationAccess(
   facility: PopulationFoodFacility,
   locationId: string,
@@ -60,22 +73,10 @@ export function bukaPopulationAccess(
       item.venueInterior === "buka",
   );
   if (!zone) return null;
-  const diningByArea = (["hall", "patio"] as const).reduce(
-    (result, area) => {
-      result[area] = bukaStops[area]
-        .filter((stop) => stop.kind === "table")
-        .map((stop): VenueFixture => ({
-          id: `buka-${area}-${stop.id}`,
-          label: stop.label,
-          detail: "Authored Buka dining station.",
-          kind: "table",
-          // Use the authored clear approach point, not the occupied table footprint.
-          position: [stop.approach[0], stop.approach[1]],
-        }));
-      return result;
-    },
-    {} as Record<"hall" | "patio", VenueFixture[]>,
-  );
+  const diningByArea = {
+    hall: bukaDiningFixtures("hall"),
+    patio: bukaDiningFixtures("patio"),
+  };
   const entry: WalkPoint = bukaDoors.entrance.toPoint;
   const navigation = (area: BukaArea) => ({
     canWalk: (point: WalkPoint) => canWalkInBuka(area, point),
