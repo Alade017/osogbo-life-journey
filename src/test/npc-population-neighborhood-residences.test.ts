@@ -116,7 +116,9 @@ describe("NPC neighborhood residence allocation", () => {
       is_active: true,
     }]);
     expect(sources).toHaveLength(1);
-    expect(sources[0]!.area.obstacles?.some((obstacle) => obstacle.kind === "compound")).toBe(true);
+    expect(sources[0]!.area.obstacles?.some((obstacle) =>
+      obstacle.kind === "compound" && obstacle.residentialOwnership === "assignable",
+    )).toBe(true);
   });
 
   it("does not assign an unmapped location to Olaiya by fallback", () => {
