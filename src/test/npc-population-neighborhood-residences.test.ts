@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
-import { neighborhoodAssignableCompoundFootprints } from "@/game/neighborhood-geometry";
+import {
+  neighborhoodAssignableCompoundFootprints,
+  neighborhoodAssignableCompoundGateApproach,
+} from "@/game/neighborhood-geometry";
 import { neighborhoodNpcPathWithFallback } from "@/game/neighborhood-npc-layout";
 import { createDefaultNpcHouseholdState } from "@/game/npc-population-households";
 import { NPC_POPULATION } from "@/game/npc-population";
@@ -173,6 +176,24 @@ describe("NPC residence compound access geometry", () => {
     expect(route).not.toBeNull();
     expect(route?.some((point) => point.y < 30 && point.y > 0)).toBe(true);
     expect(route?.some((point) => point.y < 0)).toBe(false);
+  });
+
+  it("resolves the assigned household target to the courtyard behind its own gate", () => {
+    const obstacle = { x: 12, y: 24, width: 80, height: 60 };
+    const approach = neighborhoodAssignableCompoundGateApproach(obstacle, 1);
+    expect(approach).not.toBeNull();
+    expect(approach?.x).toBe(obstacle.x);
+    expect(approach?.y).toBeGreaterThan(obstacle.y);
+    expect(approach?.y).toBeLessThan(obstacle.y + obstacle.height / 2);
+    const route = neighborhoodNpcPathWithFallback(
+      { x: obstacle.x, y: obstacle.y + obstacle.height / 2 + 12 },
+      approach!,
+      neighborhoodAssignableCompoundFootprints(obstacle, 1),
+      { left: -100, top: -100, width: 240, height: 240 },
+      [],
+      1,
+    );
+    expect(route).not.toBeNull();
   });
 
   it("rejects invalid scales and dimensions", () => {
