@@ -9,7 +9,7 @@ import {
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { CanvasTexture, InstancedMesh, Object3D, SRGBColorSpace } from "three";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { roadFrame, roadRect, type DistrictLayout, type DistrictRect, type DistrictRoad } from "@/game/districts/district-layout";
+import { roadFrame, type DistrictLayout, type DistrictRect, type DistrictRoad } from "@/game/districts/district-layout";
 import { InstancedParts } from "@/components/district/district-kit";
 import { DistrictWalker } from "@/components/district/DistrictWalker";
 import { districtParts, type ShopSign } from "@/components/district/district-builders";
@@ -271,6 +271,7 @@ export function DistrictScene({
   const curbs: WorldInstance[] = sidewalks.map((item) => ({
     position: [item.position[0], 0.02, item.position[2]],
     scale: [item.scale?.[0] ?? 1, 0.04, item.scale?.[2] ?? 1],
+    ...(item.rotation === undefined ? {} : { rotation: item.rotation }),
   }));
 
   const yards = layout.yards.filter((y) => y.kind === "yard");
