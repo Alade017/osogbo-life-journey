@@ -2,7 +2,7 @@ import { memo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Path, Shape, Vector3 } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldCars, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldVehicles, WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
 import type { RoomPoint } from "@/game/house-navigation";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
@@ -371,7 +371,7 @@ function Forecourt() {
         fontSize={2.17}
       />
       <WorldTrees positions={trees} />
-      <WorldCars positions={cars} size={6.2} />
+      <WorldVehicles positions={cars} size={6.2} />
     </>
   );
 }
