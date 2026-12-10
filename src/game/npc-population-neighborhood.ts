@@ -126,6 +126,9 @@ export function confirmPopulationNeighborhoodPosition(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const districtId = neighborhoodDistrictId(sceneSlug);
   const inside =
+    [bounds.left, bounds.top, bounds.width, bounds.height].every(Number.isFinite) &&
+    bounds.width > 0 &&
+    bounds.height > 0 &&
     Number.isFinite(position.x) &&
     Number.isFinite(position.y) &&
     position.x >= bounds.left &&
@@ -134,7 +137,11 @@ export function confirmPopulationNeighborhoodPosition(
     position.y <= bounds.top + bounds.height;
   if (!agent || agent.identity.homeDistrictId !== districtId || !inside) return state;
   const previous = agent.neighborhoodPosition;
-  if (previous?.sceneSlug === sceneSlug && previous.x === position.x && previous.y === position.y) return state;
+  if (
+    previous?.sceneSlug === sceneSlug &&
+    previous.x === position.x &&
+    previous.y === position.y
+  ) return state;
   return {
     ...state,
     agents: state.agents.map((item) =>
