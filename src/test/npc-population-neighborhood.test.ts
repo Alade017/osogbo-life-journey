@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
-import { populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
+import {
+  populationNeighborhoodPresence,
+  populationNeighborhoodHomeIntent,
+} from "@/game/npc-population-neighborhood";
 describe("neighborhood population planning", () => {
   it("preserves fallback crowd behavior and gates registered wandering by local street intent", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
@@ -27,6 +30,27 @@ describe("neighborhood population planning", () => {
         district,
       ),
     ).toBe(false);
+  });
+
+  it("routes only residents with a local home decision to their assigned district scene", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = runtime.agents.find((item) => item.identity.source === "generated" && item.identity.homeDistrictId)!;
+    const district = agent.identity.homeDistrictId!;
+    const home = {
+      ...agent,
+      decision: { activity: "sleep", place: "home", reason: "schedule", startedAt: 0 } as const,
+    };
+    const state = { ...runtime, agents: [home] };
+    expect(populationNeighborhoodHomeIntent(state, agent.identity.id, district)).toBe(true);
+    expect(populationNeighborhoodHomeIntent(state, agent.identity.id, "another-district")).toBe(false);
+    expect(populationNeighborhoodHomeIntent({
+      ...state,
+      agents: [{ ...home, neighborhoodPosition: { sceneSlug: "another-scene", x: 0, y: 0 } }],
+    }, agent.identity.id, district)).toBe(false);
+    expect(populationNeighborhoodHomeIntent({
+      ...state,
+      agents: [{ ...home, reaction: "safety" }],
+    }, agent.identity.id, district)).toBe(false);
   });
 
   it("keeps unlocated residents idle unless their current decision is an outdoor street activity", () => {
