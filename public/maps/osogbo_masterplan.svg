@@ -17,7 +17,7 @@
  <path d="M90 390 400 360 520 545 340 660 80 570Z" fill="#e5ddca"/>
  <path d="M70 640 440 610 610 790 440 900 70 840Z" fill="#e1e2cf"/>
  <path d="M500 690 850 640 1020 820 900 930 540 910Z" fill="#d8e3cf"/>
- <path d="M1250 50 1550 70 1570 260 1410 350 1220 240Z" fill="#e0e5d5"/>
+ <path d="M600 350 830 330 930 450 850 590 620 570 540 450Z" fill="#e5e0ca"/>
  <path d="M1260 390 1560 360 1580 650 1400 720 1210 570Z" fill="#d9e4d4"/>
  <path d="M1050 690 1510 670 1570 900 1290 950 1050 850Z" fill="#e1e1d1"/>
 </g>
@@ -73,7 +73,15 @@
  <circle cx="315" cy="760" r="12"/><circle cx="350" cy="735" r="10"/><circle cx="390" cy="785" r="13"/><circle cx="430" cy="755" r="11"/><circle cx="465" cy="810" r="12"/>
  <circle cx="620" cy="785" r="11"/><circle cx="665" cy="760" r="12"/><circle cx="710" cy="815" r="10"/><circle cx="1390" cy="145" r="11"/><circle cx="1430" cy="190" r="12"/>
 </g>
-<!-- transit nodes -->
+<g fill="#5d625b" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="2" opacity=".82">
+ <text x="390" y="340" transform="rotate(12 390 340)">ILE-IFE ROAD</text>
+ <text x="850" y="405" transform="rotate(-8 850 405)">STATION ROAD</text>
+ <text x="1130" y="335" transform="rotate(-22 1130 335)">OLD IKIRUN ROAD</text>
+ <text x="1050" y="620" transform="rotate(7 1050 620)">ALEKUNWODO ROAD</text>
+ <text x="1390" y="900" transform="rotate(28 1390 900)">RING ROAD</text>
+ <text x="210" y="640" transform="rotate(-13 210 640)">GBONGAN-OSOGBO ROAD</text>
+ </g>
+ <!-- transit nodes -->
 <g fill="#f8f4e9" stroke="#356b85" stroke-width="7">
  <circle cx="260" cy="300" r="22"/><circle cx="700" cy="320" r="22"/><circle cx="760" cy="510" r="22"/><circle cx="1250" cy="760" r="22"/>
 </g>
