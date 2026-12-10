@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDistrictLayout, validateDistrictBlueprint, type DistrictBlueprint } from "@/game/districts/create-district-layout";
 import { registeredDistricts, districtSlugForMapId } from "@/game/districts/district-registry";
+import { OLAIYA_JUNCTION } from "@/game/districts/olaiya-junction";
 import { overlaps, pointOnRoad, roadOverlapsRect, roadRect, roadWithinDistrict } from "@/game/districts/district-layout";
 
 const blueprint: DistrictBlueprint = {
@@ -39,6 +40,26 @@ describe("district construction", () => {
 
   it("rejects an exit that does not align with a road", () => {
     expect(() => validateDistrictBlueprint({ ...blueprint, exits: [{ ...blueprint.exits[0]!, offsetM: 50 }] })).toThrow();
+  });
+
+  it("keeps Olaiya's blueprint road corridors inside the district and retains its named nodes", () => {
+    expect(OLAIYA_JUNCTION.roads.map((road) => road.name)).toEqual(
+      expect.arrayContaining([
+        "Gbongan–Osogbo Road",
+        "MDS Road",
+        "Alekunwodo Road",
+        "Ikirun Road",
+      ]),
+    );
+    expect(OLAIYA_JUNCTION.roads.every((road) => roadWithinDistrict(road, OLAIYA_JUNCTION.sizeM))).toBe(true);
+    expect(OLAIYA_JUNCTION.places.map((place) => place.label)).toEqual(
+      expect.arrayContaining([
+        "Olaiya Commercial Plaza",
+        "Retail & Bank Strip",
+        "Dele Cutz Female Salon & Spa Compound",
+        "Commuter Transit Bays — Korope & Keke",
+      ]),
+    );
   });
 
   it("uses the same rotated road frame for point access and footprint clearance", () => {
