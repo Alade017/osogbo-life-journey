@@ -13,7 +13,6 @@ import { roadRect, type DistrictLayout, type DistrictRect } from "@/game/distric
 import { InstancedParts } from "@/components/district/district-kit";
 import { DistrictWalker } from "@/components/district/DistrictWalker";
 import { districtParts, type ShopSign } from "@/components/district/district-builders";
-import type { NpcResidentialLotAssignment } from "@/game/npc-population-residential-plots";
 
 // Renders one compact district (300-600 m square) from its layout. World units are metres, so
 // every position below is the layout's metre value. Repeated props use InstancedMesh (via the
@@ -224,22 +223,13 @@ function ShopSigns({ signs }: { signs: readonly ShopSign[] }) {
 export function DistrictScene({
   layout,
   walkable = false,
-  residentialAssignments = [],
-  residentialDistrictId,
 }: {
   layout: DistrictLayout;
   /** Adds a playable walker with a follow camera. Off by default, so static previews stay as they are. */
   walkable?: boolean;
-  /** Household ownership assignments for existing lots in this district; never creates plots. */
-  residentialAssignments?: readonly NpcResidentialLotAssignment[];
-  /** Population district ID when its canonical ID differs from the compact scene slug. */
-  residentialDistrictId?: string;
 }) {
   const size = layout.sizeM;
-  const parts = useMemo(
-    () => districtParts(layout, residentialAssignments, residentialDistrictId),
-    [layout, residentialAssignments, residentialDistrictId],
-  );
+  const parts = useMemo(() => districtParts(layout), [layout]);
   const medians = layout.roads
     .filter((road) => road.kind === "arterial")
     .map((road) => rectItem(roadRect(road, size), 0.07, 0.04));
