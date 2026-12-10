@@ -48,13 +48,25 @@ export function BukaPopulationActor({
 
   useEffect(() => {
     if (!ready || !runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
-    const candidate = runtime.agents.find(
-      (agent) =>
-        agent.identity.source === "generated" &&
-        agent.identity.homeDistrictId === "olaiya" &&
-        agent.reaction === "routine" &&
-        agent.effectiveDecision?.activity === "eat",
-    );
+    const candidate = runtime.agents
+      .filter(
+        (agent) =>
+          agent.identity.source === "generated" &&
+          agent.identity.homeDistrictId === "olaiya" &&
+          agent.reaction === "routine" &&
+          agent.effectiveDecision?.activity === "eat" &&
+          agent.destination?.kind === "district" &&
+          agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
+          !agent.destination.locationSlug &&
+          !agent.destination.landmarkId &&
+          !agent.location &&
+          !agent.venueExecution &&
+          !agent.neighborhoodReturn,
+      )
+      .sort(
+        (a, b) =>
+          a.needs.hunger - b.needs.hunger || a.identity.id.localeCompare(b.identity.id),
+      )[0];
     if (candidate) dispatch((current) => startBukaPopulationVisit(current, candidate.identity.id));
   }, [runtime, dispatch, ready]);
 
