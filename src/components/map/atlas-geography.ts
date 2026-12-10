@@ -3,7 +3,7 @@ import town from "@/data/osogbo-town.json";
 import type { TownInfillHome } from "./town-residential-layout";
 
 type Coordinate = { x: number; z: number };
-type DistrictShape = Coordinate & { width: number; depth: number; anchor?: string; mapIndex: number; subtitle: string };
+type DistrictShape = Coordinate & { width: number; depth: number; anchor?: string; mapIndex: number; subtitle: string; mapName: string };
 const shapes: Record<string, DistrictShape> = geography.districts;
 
 // Illustration coordinates are separate from the authored travel and neighbourhood grids.
