@@ -60,6 +60,7 @@ describe("Buka local-zone ownership", () => {
       districtId: "olaiya",
     });
     expect(startBukaPopulationVisit(started, npcId)).toBe(started);
+    expect(routeInBuka("forecourt", bukaSpawn, bukaDoors.entrance.fromPoint)).not.toBeNull();
     expect(populationNeighborhoodOwnsActor(started, npcId, "city-centre")).toBe(false);
     expect(populationNeighborhoodPresence(started, npcId, "city-centre")).toBe(false);
   });
