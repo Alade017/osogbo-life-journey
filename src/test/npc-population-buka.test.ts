@@ -265,7 +265,7 @@ describe("Buka local-zone ownership", () => {
       runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, fixtureId: undefined }).state,
     ).toBe(withMeal);
     expect(
-      runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, position: [0, 0] }).state,
+      runtimeConsumeNpcMeal(withMeal, npcId, { ...evidence, position: [0, 0] as const }).state,
     ).toBe(withMeal);
   });
 
