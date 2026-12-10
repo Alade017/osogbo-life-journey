@@ -9,6 +9,7 @@ import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import {
   populationNeighborhoodOwnsActor,
   populationNeighborhoodPresence,
+  populationNeighborhoodHomeIntent,
   populationNeighborhoodReturnRoute,
   confirmPopulationNeighborhoodReturn,
   confirmPopulationNeighborhoodPosition,
@@ -52,6 +53,7 @@ import {
 } from "@/game/neighborhood-model";
 import {
   neighborhoodAssignableCompoundFootprints,
+  neighborhoodAssignableCompoundGateApproach,
   neighborhoodBuildingFootprint,
   neighborhoodObstacleFootprint,
 } from "@/game/neighborhood-geometry";
@@ -464,6 +466,7 @@ function NeighborhoodNpcActor({
 function AmbientResidentActor({
   visible,
   walkingEnabled,
+  homeTarget,
   resident,
   start,
   plan,
@@ -477,6 +480,7 @@ function AmbientResidentActor({
 }: {
   visible: boolean;
   walkingEnabled: boolean;
+  homeTarget: NpcPoint | null;
   resident: AmbientResident;
   start: NpcPoint;
   onPositionConfirmed: (residentId: string, position: NpcPoint) => void;
@@ -489,6 +493,8 @@ function AmbientResidentActor({
   sceneBounds: { left: number; top: number; width: number; height: number };
 }) {
   const [target, setTarget] = useState<NpcPoint>(start);
+  const homeTargetKey = homeTarget ? `${homeTarget.x.toFixed(2)}:${homeTarget.y.toFixed(2)}` : null;
+  const previousHomeTargetKey = useRef<string | null>(null);
   const handleUnmount = useCallback(
     (position: NpcPoint) => onPositionConfirmed(resident.id, position),
     [onPositionConfirmed, resident.id],
@@ -510,9 +516,25 @@ function AmbientResidentActor({
     }
   }, [walkingEnabled]);
 
+  useEffect(() => {
+    const previous = previousHomeTargetKey.current;
+    if (homeTargetKey) {
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+      }
+      if (previous !== homeTargetKey && homeTarget) setTarget(homeTarget);
+    } else if (previous !== null) {
+      const current = actorPositions.current.get(resident.id) ?? start;
+      step.current += 1;
+      setTarget(nextAmbientTarget(plan, resident.index, step.current, current));
+    }
+    previousHomeTargetKey.current = homeTargetKey;
+  }, [actorPositions, homeTarget, homeTargetKey, plan, resident.id, resident.index, start]);
+
   const onArrive = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
-    if (!walkingEnabled) return;
+    if (!walkingEnabled || homeTargetKey) return;
     timer.current = setTimeout(
       () => {
         step.current += 1;
@@ -520,7 +542,7 @@ function AmbientResidentActor({
       },
       ambientPauseMs(resident.index, step.current),
     );
-  }, [plan, resident.index, walkingEnabled]);
+  }, [homeTargetKey, plan, resident.index, walkingEnabled]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -825,6 +847,20 @@ export function R3FNeighborhoodSurface({
     ),
     [area.slug, population?.residentialNeighborhoodAllocation],
   );
+  const npcResidenceTargets = useMemo(() => {
+    const targets = new Map<string, NpcPoint>();
+    const obstacles = new Map((area.obstacles ?? []).map((obstacle) => [obstacle.id, obstacle]));
+    for (const assignment of population?.residentialNeighborhoodAllocation.assignments ?? []) {
+      if (assignment.sceneSlug !== area.slug) continue;
+      const obstacle = obstacles.get(assignment.obstacleId);
+      if (!obstacle || obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable")
+        continue;
+      const approach = neighborhoodAssignableCompoundGateApproach(obstacle, unit);
+      if (!approach) continue;
+      for (const npcId of assignment.memberNpcIds) targets.set(npcId, approach);
+    }
+    return targets;
+  }, [area.obstacles, area.slug, population?.residentialNeighborhoodAllocation, unit]);
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
@@ -1352,16 +1388,22 @@ export function R3FNeighborhoodSurface({
                 const start = saved?.sceneSlug === area.slug
                   ? { x: saved.x, y: saved.y }
                   : resident.start;
+                const homeTarget = populationNeighborhoodHomeIntent(
+                  population?.runtime ?? null,
+                  resident.id,
+                  area.slug,
+                ) ? npcResidenceTargets.get(resident.id) ?? null : null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
                   resident={resident}
                   visible={visibleAmbientIds.has(resident.id)}
-                  walkingEnabled={populationNeighborhoodPresence(
+                  walkingEnabled={homeTarget !== null || populationNeighborhoodPresence(
                     population?.runtime ?? null,
                     resident.id,
                     area.slug,
                   )}
+                  homeTarget={homeTarget}
                   onPositionConfirmed={confirmedAmbientPosition}
                   start={start}
                   plan={ambientPlan}
