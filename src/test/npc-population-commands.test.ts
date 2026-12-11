@@ -28,6 +28,14 @@ const agent = {
   location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
   destination: scene,
   effectiveDecision: decision,
+  lastVenueCompletion: {
+    id: JSON.stringify([npcId, scene.landmarkId, "stall", "work", 420]),
+    scene,
+    fixtureId: "stall",
+    activity: "work",
+    verifiedMinutes: 60,
+    completedMinute: 480,
+  },
 };
 const state = { ...base, agents: [agent] };
 const context = { scene, distance: 1, maxDistance: 2, available: true, moving: false };
@@ -53,8 +61,10 @@ describe("population commands", () => {
       state,
     );
   });
-  it("credits confirmed work once across game minutes", () => {
+  it("requires observer-confirmed completion and credits a work event once", () => {
     const evidence = { completed: true, completedMinute: 480, requiredMinutes: 60, pay: 3500 };
+    const withoutObserver = { ...state, agents: [{ ...agent, lastVenueCompletion: undefined }] };
+    expect(runtimeCompleteNpcWork(withoutObserver, npcId, execution, evidence).accepted).toBe(false);
     expect(
       runtimeCompleteNpcWork(state, npcId, execution, { ...evidence, completed: false }).state,
     ).toBe(state);
@@ -69,6 +79,16 @@ describe("population commands", () => {
         { ...evidence, completedMinute: 485 },
       ).accepted,
     ).toBe(false);
+
+    // Runtime-only receipt arrays reset on recreation; the persisted budget high-water
+    // mark must still reject a replay of the same completed shift.
+    const restoredAgent = {
+      ...agent,
+      budget: paid.state.agents[0]!.budget,
+      completedEconomyIds: [],
+    };
+    const restored = { ...state, agents: [restoredAgent] };
+    expect(runtimeCompleteNpcWork(restored, npcId, execution, evidence).accepted).toBe(false);
   });
   it("requires a shopping intention and rejects repeated purchases", () => {
     const offers = [{ id: "food", category: "food", price: 100, available: true }] as const;
