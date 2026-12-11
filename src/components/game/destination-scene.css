@@ -275,18 +275,19 @@
   }
 }
 
-/* Dark glass look, piloted on the Osun High Court. The same tokens as the neighbourhood HUD.
-   Scoped by data-venue so other venues keep their light styling until they are reviewed. */
+/* Light glass look for venue scenes: white translucent pills with dark text.
+   Scoped by data-venue so only venue scenes use these tokens. */
 .destination-scene[data-venue] {
-  --scene-hud-surface: rgb(24 37 54 / 86%);
-  --scene-hud-edge: rgb(210 229 250 / 28%);
-  --scene-hud-text: #f5f8fc;
-  --scene-hud-muted: #c4d1df;
-  --card: #182536;
-  --popover: #182536;
-  --background: #111c2c;
-  --house-control-surface: #1e2e44;
-  --accent: #26395a;
+  --scene-hud-surface: rgb(255 255 255 / 88%);
+  --scene-hud-edge: rgb(29 26 23 / 12%);
+  --scene-hud-text: #1d1a17;
+  --scene-hud-muted: #5b534c;
+  --scene-hud-gold: #8a4b00;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --background: #f6f1ea;
+  --house-control-surface: #fbf8f4;
+  --accent: #fff1d6;
   --foreground: var(--scene-hud-text);
   --brand-ink: var(--scene-hud-text);
   --muted-foreground: var(--scene-hud-muted);
@@ -299,8 +300,8 @@
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
   box-shadow:
-    0 5px 18px rgb(0 0 0 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
+    0 5px 18px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 70%);
   backdrop-filter: blur(10px);
 }
 
@@ -335,8 +336,8 @@
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
   box-shadow:
-    0 5px 18px rgb(0 0 0 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
+    0 5px 18px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 70%);
   backdrop-filter: blur(10px);
   pointer-events: auto;
 }
@@ -379,7 +380,7 @@
   padding: 0 9px;
   border-color: #bba46b;
   border-radius: 13px;
-  color: var(--scene-hud-gold, #ffda83);
+  color: var(--scene-hud-gold);
   font-size: clamp(11px, 2.7vw, 16px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -403,7 +404,7 @@
   border: 1px solid var(--scene-hud-edge);
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
 }
 
@@ -429,7 +430,7 @@
   border-radius: 18px;
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
   text-align: left;
 }
@@ -495,7 +496,7 @@
   height: 54px;
   border-color: var(--scene-hud-edge);
   background: var(--scene-hud-surface);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
   > .gbb:not(.is-open)
@@ -507,7 +508,7 @@
   > .gbb:not(.is-open)
   .gbb-link.gbb-active {
   color: var(--scene-hud-text);
-  background: rgb(206 225 244 / 22%);
+  background: rgb(29 26 23 / 8%);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
   .game-camera-shortcut {
@@ -519,7 +520,7 @@
   border-radius: 13px;
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
 }
 
