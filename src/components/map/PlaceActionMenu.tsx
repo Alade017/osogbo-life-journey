@@ -16,6 +16,18 @@ export type PlaceActionResult = {
   game_time?: { hour: number; minute: number; day: number };
 };
 
+/** Picks a card icon from the activity's name, since activities do not carry one. */
+function activityIcon(label: string): string {
+  const text = label.toLowerCase();
+  if (/chop|jollof|food|eat|meal|suya|rice|soup|kitchen/.test(text)) return "🍛";
+  if (/drink|bar|beer|juice|tea|coffee/.test(text)) return "🍺";
+  if (/work|job|shift|shop|sell|trade/.test(text)) return "💼";
+  if (/court|legal|judge|case/.test(text)) return "⚖️";
+  if (/party|dance|music|fun|game|play/.test(text)) return "🎉";
+  if (/gym|sport|run|exercise|swim/.test(text)) return "🏃";
+  return "✨";
+}
+
 /** A timed venue activity that is running for this player. */
 export type PlaceTimer = {
   landmark_id: string;
@@ -141,29 +153,51 @@ export function PlaceActionMenu({
               : money.min < 0
                 ? `Earn ${formatMapNaira(Math.abs(money.max))}–${formatMapNaira(Math.abs(money.min))}`
                 : `Costs ${formatMapNaira(money.min)}–${formatMapNaira(money.max)}`;
+          const hourLabel =
+            hours?.open === true
+              ? "Within hours"
+              : hours?.open === false
+                ? "Outside hours"
+                : "Hours unverified";
+          const priceLabel =
+            money.min === 0 && money.max === 0
+              ? "Free"
+              : money.min < 0
+                ? `+${formatMapNaira(Math.abs(money.max))}`
+                : money.min === money.max
+                  ? formatMapNaira(money.min)
+                  : `${formatMapNaira(money.min)}–${formatMapNaira(money.max)}`;
+          const hunger = action.needs_effects?.hunger_satisfaction ?? 0;
           return (
             <li key={action.id}>
               <button
                 type="button"
-                className="place-action-option"
+                className="place-action-option activity-card"
                 aria-pressed={selected?.id === action.id}
                 onClick={() => setSelected(action.id)}
               >
-                <span>
-                  {action.label}
-                  {action.verify && <small> · Proposed activity</small>}
+                <span className="activity-card-top">
+                  <span className="activity-card-icon" aria-hidden="true">
+                    {activityIcon(action.label)}
+                  </span>
+                  <span className="activity-card-time">
+                    <Clock3 size={12} aria-hidden="true" />
+                    {formatGameMinutesWait(action.time_cost_minutes)}
+                  </span>
                 </span>
-                <small>
-                  {hours ? mapActivityHours(hours.start, hours.end) : "Hours unverified"} ·{" "}
-                  {hours?.open === true
-                    ? "Within hours"
-                    : hours?.open === false
-                      ? "Outside hours"
-                      : "Schedule unverified"}
-                </small>
-                <small>
-                  {text} · {formatGameMinutesWait(action.time_cost_minutes)}
-                </small>
+                <span className="activity-card-price">{priceLabel}</span>
+                <span className="activity-card-title">
+                  {action.label}
+                  {action.verify && <small> · Proposed</small>}
+                </span>
+                <small className="activity-card-hours">{hourLabel}</small>
+                <span className="activity-card-effects">
+                  <em>
+                    Mood {action.mood_effect > 0 ? "+" : ""}
+                    {action.mood_effect}
+                  </em>
+                  {hunger > 0 && <em>Hunger +{hunger}</em>}
+                </span>
               </button>
             </li>
           );
