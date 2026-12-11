@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
+import type { NpcBudget } from "@/game/npc-population-economy";
 import {
   advancePopulationRuntime,
   createPopulationRuntime,
@@ -10,7 +11,11 @@ import {
 /** Opt-in bridge for a future mounted population controller. No additional timer or server call.
  * Keep disabled until access and performed-activity adapters are available.
  */
-export function usePopulationRuntime(inputs: PopulationRuntimeInputs, enabled: boolean) {
+export function usePopulationRuntime(
+  inputs: PopulationRuntimeInputs,
+  enabled: boolean,
+  persistedBudgets?: readonly NpcBudget[],
+) {
   const clock = useOptionalGameTime();
   const time = clock?.simulation.gameTime;
   const characterId = clock?.simulation.character.id;
