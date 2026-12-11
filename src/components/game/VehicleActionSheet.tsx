@@ -1,5 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
+import { Clock3 } from "lucide-react";
 import { formatNaira } from "@/lib/game";
 import { usePrimeRideSales } from "@/components/game/use-prime-ride-sales";
 
@@ -16,6 +17,59 @@ type Props = {
   onToggleInspect: () => void;
   onRetryModel: () => void;
 };
+
+/** Effects every showroom action currently has on the player; the car itself has none in the data yet. */
+const NO_EFFECTS = ["Mood +0", "Health +0"];
+
+/** One action card, laid out like the venue activity cards: icon, time, price, title and effect chips. */
+function VehicleCard({
+  icon,
+  time,
+  price,
+  title,
+  effects = NO_EFFECTS,
+  disabled = false,
+  pressed,
+  onClick,
+}: {
+  icon: string;
+  time: string;
+  price: string;
+  title: string;
+  effects?: string[];
+  disabled?: boolean;
+  pressed?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="vehicle-card"
+        disabled={disabled}
+        aria-pressed={pressed}
+        onClick={onClick}
+      >
+        <span className="vehicle-card-top">
+          <span className="vehicle-card-icon" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="vehicle-card-time">
+            <Clock3 size={12} aria-hidden="true" />
+            {time}
+          </span>
+        </span>
+        <span className="vehicle-card-price">{price}</span>
+        <span className="vehicle-card-title">{title}</span>
+        <span className="vehicle-card-effects">
+          {effects.map((effect) => (
+            <em key={effect}>{effect}</em>
+          ))}
+        </span>
+      </button>
+    </li>
+  );
+}
 
 /** Bottom sheet opened by tapping a car in PrimeRide: details, buy, inspect and a test drive. */
 export function VehicleActionSheet({
@@ -92,85 +146,68 @@ export function VehicleActionSheet({
             </header>
             {catalogueError && <p role="alert">The showroom price list could not load.</p>}
 
-            <div className="place-action-menu">
-              <ul className="map-sheet-list">
-                {confirming && car && canAfford ? (
-                  <>
-                    <li>
-                      <button
-                        type="button"
-                        className="place-action-option"
-                        disabled={buy.isPending}
-                        onClick={() => {
-                          buy.mutate(car.model_id);
-                          setConfirming(false);
-                        }}
-                      >
-                        <span>Confirm purchase</span>
-                        <small>{formatNaira(car.price)}</small>
-                      </button>
-                    </li>
-                    <li>
-                      <button
-                        type="button"
-                        className="place-action-option"
-                        onClick={() => setConfirming(false)}
-                      >
-                        <span>Cancel</span>
-                      </button>
-                    </li>
-                  </>
-                ) : (
-                  <li>
-                    <button
-                      type="button"
-                      className="place-action-option"
-                      disabled={!car || !canAfford || !characterId || buy.isPending}
-                      onClick={() => setConfirming(true)}
-                    >
-                      <span>{buyLabel}</span>
-                      <small>
-                        {car ? formatNaira(car.price) : "—"}
-                        {owned > 0 ? ` · Owned: ${owned}` : ""}
-                      </small>
-                    </button>
-                  </li>
-                )}
-                <li>
-                  <button
-                    type="button"
-                    className="place-action-option"
-                    aria-pressed={inspecting}
-                    disabled={modelStatus !== "ready" && !inspecting}
-                    onClick={onToggleInspect}
-                  >
-                    <span>{inspecting ? "Return to character" : "Inspect"}</span>
-                    <small>
-                      {modelStatus === "ready"
-                        ? "Free · 3D view"
-                        : modelStatus === "failed"
-                          ? "Model unavailable"
-                          : "Loading model…"}
-                    </small>
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    className="place-action-option"
-                    disabled={driveEndsAt !== null}
+            <ul className="vehicle-card-grid">
+              {confirming && car && canAfford ? (
+                <>
+                  <VehicleCard
+                    icon="✅"
+                    time="Instant"
+                    price={formatNaira(car.price)}
+                    title={buy.isPending ? "Buying…" : "Confirm purchase"}
+                    disabled={buy.isPending}
                     onClick={() => {
-                      setDriveNote("");
-                      setSecondsLeft(TEST_DRIVE_SECONDS);
-                      setDriveEndsAt(Date.now() + TEST_DRIVE_SECONDS * 1000);
+                      buy.mutate(car.model_id);
+                      setConfirming(false);
                     }}
-                  >
-                    <span>{driveEndsAt !== null ? `Driving… ${secondsLeft}s` : "Test drive"}</span>
-                    <small>Free · {TEST_DRIVE_SECONDS}s</small>
-                  </button>
-                </li>
-              </ul>
-            </div>
+                  />
+                  <VehicleCard
+                    icon="↩︎"
+                    time="Now"
+                    price="No charge"
+                    title="Cancel"
+                    onClick={() => setConfirming(false)}
+                  />
+                </>
+              ) : (
+                <VehicleCard
+                  icon="🔑"
+                  time="Instant"
+                  price={car ? formatNaira(car.price) : "—"}
+                  title={buyLabel}
+                  disabled={!car || !canAfford || !characterId || buy.isPending}
+                  onClick={() => setConfirming(true)}
+                />
+              )}
+              <VehicleCard
+                icon="🔍"
+                time="Instant"
+                price="Free"
+                title={
+                  inspecting
+                    ? "Return to character"
+                    : modelStatus === "ready"
+                      ? "Inspect 3D"
+                      : modelStatus === "failed"
+                        ? "Model unavailable"
+                        : "Loading model…"
+                }
+                pressed={inspecting}
+                disabled={modelStatus !== "ready" && !inspecting}
+                onClick={onToggleInspect}
+              />
+              <VehicleCard
+                icon="🏁"
+                time={driveEndsAt !== null ? `${secondsLeft}s` : `${TEST_DRIVE_SECONDS}s`}
+                price="Free"
+                title={driveEndsAt !== null ? "Driving…" : "Test drive"}
+                disabled={driveEndsAt !== null}
+                onClick={() => {
+                  setDriveNote("");
+                  setSecondsLeft(TEST_DRIVE_SECONDS);
+                  setDriveEndsAt(Date.now() + TEST_DRIVE_SECONDS * 1000);
+                }}
+              />
+            </ul>
 
             {driveNote && <p role="status">{driveNote}</p>}
             {modelStatus === "failed" && (
