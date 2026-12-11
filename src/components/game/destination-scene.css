@@ -275,13 +275,38 @@
   }
 }
 
-/* Venue scenes use the home screen styling: the app's light theme tokens, with the HUD
-   pills taking the same card, border and text colours as the home dashboard. */
+/* Venue scenes use the home screen styling by default: the app's light theme tokens, with the
+   HUD pills taking the home card, border and text colours. Dark styling applies only when the
+   player picks dark mode, which sets data-theme="dark" on the page. */
 .destination-scene[data-venue] {
   --scene-hud-surface: var(--card);
   --scene-hud-edge: var(--border);
   --scene-hud-text: var(--foreground);
   --scene-hud-muted: var(--muted-foreground);
+  --scene-hud-wallet-bg: var(--primary);
+  --scene-hud-wallet-text: var(--primary-foreground);
+  --scene-hud-wallet-edge: var(--primary);
+  --scene-hud-active: rgb(29 26 23 / 8%);
+}
+:root[data-theme="dark"] .destination-scene[data-venue],
+.destination-scene[data-venue][data-theme="dark"] {
+  --scene-hud-surface: rgb(24 37 54 / 86%);
+  --scene-hud-edge: rgb(210 229 250 / 28%);
+  --scene-hud-text: #f5f8fc;
+  --scene-hud-muted: #c4d1df;
+  --scene-hud-wallet-bg: rgb(24 37 54 / 86%);
+  --scene-hud-wallet-text: #ffda83;
+  --scene-hud-wallet-edge: #bba46b;
+  --scene-hud-active: rgb(206 225 244 / 22%);
+  --card: #182536;
+  --popover: #182536;
+  --background: #111c2c;
+  --house-control-surface: #1e2e44;
+  --accent: #26395a;
+  --foreground: var(--scene-hud-text);
+  --brand-ink: var(--scene-hud-text);
+  --muted-foreground: var(--scene-hud-muted);
+  --border: var(--scene-hud-edge);
 }
 .destination-scene[data-venue] > section > header,
 .destination-scene[data-venue] [data-venue-controls],
@@ -368,10 +393,10 @@
   min-height: 44px;
   max-width: 46vw;
   padding: 0 9px;
-  border-color: var(--primary);
+  border-color: var(--scene-hud-wallet-edge);
   border-radius: 13px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--scene-hud-wallet-bg);
+  color: var(--scene-hud-wallet-text);
   font-size: clamp(11px, 2.7vw, 16px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -499,7 +524,7 @@
   > .gbb:not(.is-open)
   .gbb-link.gbb-active {
   color: var(--scene-hud-text);
-  background: rgb(29 26 23 / 8%);
+  background: var(--scene-hud-active);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
   .game-camera-shortcut {
