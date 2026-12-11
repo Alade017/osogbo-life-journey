@@ -46,6 +46,7 @@ export type NpcHousePurchaseResult = Readonly<{
     | "unavailable-property"
     | "property-already-owned"
     | "household-already-owns-property"
+    | "household-district-mismatch"
     | "insufficient-funds"
     | null;
   budgets: readonly NpcBudget[];
