@@ -25,9 +25,9 @@ export function usePopulationRuntime(inputs: PopulationRuntimeInputs, enabled: b
     setState((previous) =>
       previous?.characterId === characterId
         ? advancePopulationRuntime(previous, time, inputs)
-        : createPopulationRuntime(characterId, time),
+        : createPopulationRuntime(characterId, time, undefined, persistedBudgets),
     );
-  }, [enabled, characterId, time, ready, inputs]);
+  }, [enabled, characterId, time, ready, inputs, persistedBudgets]);
   const dispatch = useCallback(
     (command: (current: PopulationRuntime) => PopulationRuntime) => {
       if (!enabled || !ready || !characterId) return;
