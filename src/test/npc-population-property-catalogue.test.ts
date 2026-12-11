@@ -77,9 +77,10 @@ describe("NPC residential property catalogue", () => {
       { districtId: "oke-fia", area: OKE_FIA_AREA },
     ]);
     expect(records).toHaveLength(15);
+    expect(npcHousePurchaseOffers(records)).toHaveLength(15);
     expect(records.every((record) =>
       record.houseTypeId === "duplex" &&
-      record.purchasePriceMinor === null &&
+      record.purchasePriceMinor === 1_820_000 &&
       record.available
     )).toBe(true);
     expect(new Set(records.map((record) => record.lotId)).size).toBe(15);
