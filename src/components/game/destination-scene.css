@@ -275,23 +275,13 @@
   }
 }
 
-/* Light glass look for venue scenes: white translucent pills with dark text.
-   Scoped by data-venue so only venue scenes use these tokens. */
+/* Venue scenes use the home screen styling: the app's light theme tokens, with the HUD
+   pills taking the same card, border and text colours as the home dashboard. */
 .destination-scene[data-venue] {
-  --scene-hud-surface: rgb(255 255 255 / 88%);
-  --scene-hud-edge: rgb(29 26 23 / 12%);
-  --scene-hud-text: #1d1a17;
-  --scene-hud-muted: #5b534c;
-  --scene-hud-gold: #8a4b00;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --background: #f6f1ea;
-  --house-control-surface: #fbf8f4;
-  --accent: #fff1d6;
-  --foreground: var(--scene-hud-text);
-  --brand-ink: var(--scene-hud-text);
-  --muted-foreground: var(--scene-hud-muted);
-  --border: var(--scene-hud-edge);
+  --scene-hud-surface: var(--card);
+  --scene-hud-edge: var(--border);
+  --scene-hud-text: var(--foreground);
+  --scene-hud-muted: var(--muted-foreground);
 }
 .destination-scene[data-venue] > section > header,
 .destination-scene[data-venue] [data-venue-controls],
@@ -378,9 +368,10 @@
   min-height: 44px;
   max-width: 46vw;
   padding: 0 9px;
-  border-color: #bba46b;
+  border-color: var(--primary);
   border-radius: 13px;
-  color: var(--scene-hud-gold);
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-size: clamp(11px, 2.7vw, 16px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
