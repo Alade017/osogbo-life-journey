@@ -20,12 +20,18 @@ import {
   neighborhoodCompoundSourcesForLocations,
   type NpcNeighborhoodResidenceAllocation,
 } from "@/game/npc-population-neighborhood-residences";
+import {
+  npcHousePurchaseOffers,
+  npcResidentialInventoryFromNeighborhoodAreas,
+} from "@/game/npc-population-property-catalogue";
+import type { NpcHousePurchaseOffer } from "@/game/npc-population-housing";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
   householdState: NpcHouseholdState;
   householdRepository: NpcHouseholdRepository | null;
   residentialNeighborhoodAllocation: NpcNeighborhoodResidenceAllocation;
+  residentialPropertyOffers: readonly NpcHousePurchaseOffer[];
   roadAccess: readonly PopulationRoadAccess[];
   /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
@@ -75,6 +81,12 @@ export function NpcPopulationProvider({
     const sources = neighborhoodCompoundSourcesForLocations(activeLocations);
     return allocateNpcHouseholdsToNeighborhoodCompounds(householdState, sources);
   }, [householdState, locations]);
+  // Build NPC-only offers from explicit metadata on live neighborhood areas.
+  const residentialPropertyOffers = useMemo(() => {
+    const activeLocations = (locations ?? []).filter(isPlayableLocationRecord);
+    const sources = neighborhoodCompoundSourcesForLocations(activeLocations);
+    return npcHousePurchaseOffers(npcResidentialInventoryFromNeighborhoodAreas(sources));
+  }, [locations]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
@@ -99,6 +111,7 @@ export function NpcPopulationProvider({
       householdState,
       householdRepository,
       residentialNeighborhoodAllocation,
+      residentialPropertyOffers,
       roadAccess,
       dispatch,
       isActive: inputs.isActive,
@@ -109,6 +122,7 @@ export function NpcPopulationProvider({
       householdState,
       householdRepository,
       residentialNeighborhoodAllocation,
+      residentialPropertyOffers,
       roadAccess,
       dispatch,
       inputs,
