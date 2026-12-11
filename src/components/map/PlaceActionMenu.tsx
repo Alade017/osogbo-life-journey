@@ -1,3 +1,4 @@
+import { activityIcon } from "@/lib/activity-icon";
 import { mapActivityHours, type MapSchedule } from "@/lib/map-schedule";
 import { useEffect, useRef, useState } from "react";
 import { Check, Clock3, Coins, Heart } from "lucide-react";
@@ -23,18 +24,6 @@ function fixedPriceLabel(money: { min: number; max: number }): string {
   return amount < 0 ? `+${formatMapNaira(Math.abs(amount))}` : formatMapNaira(amount);
 }
 
-/** Picks a card icon from the activity's name, since activities do not carry one. */
-function activityIcon(label: string): string {
-  const text = label.toLowerCase();
-  if (/chop|jollof|food|eat|meal|suya|rice|soup|kitchen/.test(text)) return "🍛";
-  if (/drink|bar|beer|juice|tea|coffee/.test(text)) return "🍺";
-  if (/work|job|shift|shop|sell|trade/.test(text)) return "💼";
-  if (/court|legal|judge|case/.test(text)) return "⚖️";
-  if (/party|dance|music|fun|game|play/.test(text)) return "🎉";
-  if (/gym|sport|run|exercise|swim/.test(text)) return "🏃";
-  return "✨";
-}
-
 /** A timed venue activity that is running for this player. */
 export type PlaceTimer = {
   landmark_id: string;
@@ -43,6 +32,7 @@ export type PlaceTimer = {
   ends_at: string;
 };
 
+/** The countdown itself is the ring on the scene; here the player can only cancel. */
 function TimedActivityBanner({
   timer,
   onCancel,
@@ -52,19 +42,11 @@ function TimedActivityBanner({
   onCancel: () => void;
   cancelPending: boolean;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const remaining = Math.max(0, Math.ceil((Date.parse(timer.ends_at) - now) / 1000));
   return (
     <div className="place-action-timer" role="status">
-      <span>
-        {timer.label} · {formatCountdown(remaining)} left
-      </span>
+      <span className="sr-only">{timer.label} is in progress</span>
       <button type="button" disabled={cancelPending} onClick={onCancel}>
-        Cancel
+        Cancel activity
       </button>
     </div>
   );
