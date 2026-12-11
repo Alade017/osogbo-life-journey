@@ -30,6 +30,7 @@ import {
 } from "@/game/showroom-navigation";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { getShowroomModels } from "@/data/showroom-models";
+import { VehicleActionSheet } from "@/components/game/VehicleActionSheet";
 import { showroomDestinations } from "@/data/showroom-destinations";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
@@ -96,6 +97,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
   const product = station === null ? undefined : models[station];
   const canInspect = !!product && assets[product.id] === "ready";
   const inspecting = inspection && canInspect;
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const style =
@@ -315,6 +317,7 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
     if (crossing.current || climbing || upstairs || !inside || !model) return;
     walk(navigation.approach(current(), index), () => {
       setStation(index);
+      setSheetOpen(true);
       setMessage("Vehicle display reached.");
     });
   }
@@ -475,42 +478,30 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
               {label}
             </button>
           ))}
-        {inside && station !== null && !walker.walking && !sceneFailed && (
-          <div className="flex flex-wrap items-center gap-2" aria-label="Vehicle interactions">
-            <span className="text-sm font-medium capitalize">{models[station]?.label}</span>
-            {canInspect ? (
-              <button
-                type="button"
-                aria-pressed={inspecting}
-                onClick={() => setInspection((value) => !value)}
-                className="rounded-full border border-edge px-3 py-1.5 text-sm"
-              >
-                {inspecting ? "Return to character" : "Inspect vehicle"}
-              </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span role="status" className="text-xs">
-                  {product && assets[product.id] === "failed"
-                    ? "Model unavailable."
-                    : "Loading model…"}
-                </span>
-                {product && assets[product.id] === "failed" && (
-                  <button
-                    type="button"
-                    className="rounded-full border border-edge px-3 py-1.5 text-sm"
-                    onClick={() => {
-                      clearFailedShowroomAsset(product.url);
-                      retryAsset(product.id);
-                    }}
-                  >
-                    Retry model
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
       </div>
+      {product && station !== null && (
+        <VehicleActionSheet
+          open={sheetOpen}
+          onOpenChange={(next) => {
+            setSheetOpen(next);
+            if (!next) setInspection(false);
+          }}
+          model={{ id: product.id, label: product.label }}
+          modelStatus={
+            assets[product.id] === "ready"
+              ? "ready"
+              : assets[product.id] === "failed"
+                ? "failed"
+                : "loading"
+          }
+          inspecting={inspecting}
+          onToggleInspect={() => setInspection((value) => !value)}
+          onRetryModel={() => {
+            clearFailedShowroomAsset(product.url);
+            retryAsset(product.id);
+          }}
+        />
+      )}
     </section>
   );
 }

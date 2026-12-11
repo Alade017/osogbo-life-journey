@@ -91,7 +91,7 @@ describe("location venue scene", () => {
           />
         </QueryClientProvider>,
       );
-      expect(await screen.findByRole("heading", { name: "Osun High Court" })).toBeVisible();
+      expect(await screen.findByRole("region", { name: "Osun High Court" })).toBeVisible();
       // Movement now happens by tapping the 3D scene (objects show a ring, a floor double tap
       // opens activities), so the old waypoint buttons are gone.
       expect(

@@ -33,6 +33,7 @@ import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { pageMeta } from "@/lib/seo";
 import { destinationSceneRoute } from "@/lib/destination-scene-route";
 import "@/components/game/destination-scene.css";
+import { VenueStatusBar } from "@/components/game/VenueStatusBar";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/game/ui";
 import { TravelPanel } from "@/components/game/TravelPanel";
@@ -50,7 +51,6 @@ import {
 } from "@/lib/transport-service";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { useOwnsCar } from "@/hooks/use-owns-car";
-import { PrimeRideSalesPanel } from "@/components/game/PrimeRideSalesPanel";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
@@ -421,6 +421,7 @@ function LocationPage() {
     return (
       <div ref={destinationFrame} className="destination-scene">
         <h1 className="sr-only">{artCraftGallery.name}</h1>
+        <VenueStatusBar name={artCraftGallery.name} />
         <LocationVenueScene
           slug={artCraftGallery.slug}
           locationName={artCraftGallery.name}
@@ -479,6 +480,7 @@ function LocationPage() {
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
       <h1 className="sr-only">{destinationName}</h1>
+      {isHere && <VenueStatusBar name={destinationName} />}
       {isHere ? (
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
@@ -555,7 +557,6 @@ function LocationPage() {
       )}
 
       <div className={isHere ? "destination-services-body" : "space-y-4"}>
-        {isHere && slug === "car-dealership" && <PrimeRideSalesPanel />}
         {isHere && (
           <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
             {hasBankService && (
