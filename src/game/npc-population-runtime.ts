@@ -118,12 +118,14 @@ export function createPopulationRuntime(
   characterId: string,
   time: GameTime,
   population = NPC_POPULATION,
+  persistedBudgets?: readonly NpcBudget[],
 ): PopulationRuntime {
+  const budgetsByNpcId = new Map((persistedBudgets ?? []).map((budget) => [budget.npcId, budget]));
   return {
     characterId,
     time: { ...time },
     agents: population.flatMap((identity) => {
-      const budget = initialNpcBudget(identity);
+      const budget = budgetsByNpcId.get(identity.id) ?? initialNpcBudget(identity);
       if (!budget) return [];
       const needs = initialNpcNeeds(identity);
       return [
