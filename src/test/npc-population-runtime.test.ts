@@ -19,6 +19,23 @@ describe("population runtime", () => {
     expect(state.agents).toHaveLength(489);
     expect(new Set(state.agents.map((agent) => agent.identity.id)).size).toBe(489);
   });
+  it("hydrates NPC budgets from the household persistence snapshot", () => {
+    const initial = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const first = initial.agents[0]!;
+    const persistedBudgets = initial.agents.map((agent) =>
+      agent.identity.id === first.identity.id
+        ? { ...agent.budget, cash: agent.budget.cash + 12_345 }
+        : agent.budget,
+    );
+    const restored = createPopulationRuntime(
+      "player",
+      INITIAL_GAME_TIME,
+      undefined,
+      persistedBudgets,
+    );
+    expect(restored.agents[0]!.budget.cash).toBe(first.budget.cash + 12_345);
+  });
+  
   it("updates needs and intentions without inventing payments or activity completion", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const next = advancePopulationRuntime(state, advanceGameTime(state.time, 15), inputs);
