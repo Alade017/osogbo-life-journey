@@ -277,8 +277,7 @@
 
 /* Dark glass look, piloted on the Osun High Court. The same tokens as the neighbourhood HUD.
    Scoped by data-venue so other venues keep their light styling until they are reviewed. */
-.destination-scene[data-venue],
-.destination-sheet[data-venue] {
+.destination-scene[data-venue] {
   --scene-hud-surface: rgb(24 37 54 / 86%);
   --scene-hud-edge: rgb(210 229 250 / 28%);
   --scene-hud-text: #f5f8fc;
@@ -553,4 +552,20 @@
   color: var(--foreground);
   font-size: 1.25rem;
   line-height: 1;
+}
+
+/* Venue sheets stay light. Remove the outer outline and the box around the cards. */
+.destination-sheet.venue-activities-sheet {
+  border: 0;
+  box-shadow: 0 -8px 28px rgb(0 0 0 / 18%);
+}
+.destination-sheet.venue-activities-sheet .place-action-menu {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Keep the last card clear of the bottom edge and the phone's home indicator. */
+.destination-sheet.venue-activities-sheet .destination-body {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }

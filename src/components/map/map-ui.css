@@ -800,9 +800,9 @@
   justify-content: center;
   width: 100%;
   min-width: 0;
-  min-height: 64px;
-  gap: 0.2rem;
-  padding: 0.65rem 0.8rem;
+  min-height: 96px;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--house-control-surface, var(--popover));
@@ -815,7 +815,7 @@
 }
 .place-action-menu .map-sheet-list li > button.place-action-option > span {
   color: var(--brand-ink);
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   font-weight: 750;
 }
 .place-action-menu .map-sheet-list li > button.place-action-option small {
@@ -1605,4 +1605,10 @@
 /* Venue and vehicle action cards sit two to a row, as in the reference sheets. */
 .place-action-menu .map-sheet-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+/* An odd last card spans the full row, so the grid never leaves a gap. */
+.place-action-menu .map-sheet-list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
