@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
@@ -62,10 +62,10 @@ export function NpcPopulationProvider({
       return null;
     }
   }, []);
-  const householdState = useMemo(() => {
+  const [householdState, setHouseholdState] = useState<NpcHouseholdState>(() => {
     const stored = householdRepository?.load();
     return stored ?? createDefaultNpcHouseholdState(NPC_POPULATION);
-  }, [householdRepository]);
+  });
   useEffect(() => {
     if (!householdRepository || householdRepository.load()) return;
     try {
@@ -104,7 +104,26 @@ export function NpcPopulationProvider({
         }),
     };
   }, [locations]);
-  const { runtime, dispatch } = usePopulationRuntime(inputs, locations !== undefined);
+  const { runtime, dispatch } = usePopulationRuntime(
+    inputs,
+    locations !== undefined,
+    householdState.npcBudgets,
+  );
+  // Persist only balance changes, not every clock tick or runtime position update.
+  // The repository remains the storage boundary; unavailable storage leaves the
+  // current session usable without claiming cross-device persistence.
+  useEffect(() => {
+    if (!runtime) return;
+    const npcBudgets = runtime.agents.map((agent) => agent.budget);
+    if (JSON.stringify(householdState.npcBudgets) === JSON.stringify(npcBudgets)) return;
+    const next = { ...householdState, npcBudgets };
+    setHouseholdState(next);
+    try {
+      householdRepository?.save(next);
+    } catch {
+      // Keep the in-memory balances; a later database adapter can replace this repository.
+    }
+  }, [runtime, householdState, householdRepository]);
   const value = useMemo(
     () => ({
       runtime,
