@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isNpcResidentialInventoryRecord,
   npcHousePurchaseOffers,
+  npcResidentialInventoryFromNeighborhoodAreas,
 } from "@/game/npc-population-property-catalogue";
 
 describe("NPC residential property catalogue", () => {
@@ -41,6 +42,33 @@ describe("NPC residential property catalogue", () => {
       lotId: "", districtId: "oke-baale", houseTypeId: "duplex",
       purchasePriceMinor: 100, available: true,
     })).toBe(false);
+  });
+
+  it("reads only explicit NPC property metadata from eligible neighborhood compounds", () => {
+    const records = npcResidentialInventoryFromNeighborhoodAreas([{
+      districtId: "oke-baale",
+      area: {
+        slug: "oke-baale-residential", name: "Oke-Baale", objects: [], style: {
+          ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
+          verticalRoad: { x: 0, width: 0 }, horizontalRoad: { y: 0, height: 0 },
+        },
+        obstacles: [
+          { id: "typed-duplex", kind: "compound", residentialOwnership: "assignable",
+            x: 1, y: 1, width: 20, height: 20,
+            npcResidentialProperty: { houseTypeId: "duplex", purchasePriceMinor: 900_000, available: true } },
+          { id: "generic-compound", kind: "compound", residentialOwnership: "assignable",
+            x: 2, y: 2, width: 20, height: 20 },
+          { id: "protected-house", kind: "compound", residentialOwnership: "protected",
+            x: 3, y: 3, width: 20, height: 20,
+            npcResidentialProperty: { houseTypeId: "bungalow", purchasePriceMinor: 500_000, available: true } },
+        ],
+      },
+    }]);
+    expect(records).toEqual([{
+      lotId: "neighborhood-residence:oke-baale-residential:typed-duplex",
+      districtId: "oke-baale", houseTypeId: "duplex",
+      purchasePriceMinor: 900_000, available: true,
+    }]);
   });
 
   it("deduplicates lot IDs and returns deterministic district/lot order", () => {
