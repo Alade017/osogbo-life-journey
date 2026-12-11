@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OKE_FIA_AREA } from "@/game/neighborhood-model";
 import {
   isNpcResidentialInventoryRecord,
   npcHousePurchaseOffers,
@@ -69,6 +70,19 @@ describe("NPC residential property catalogue", () => {
       districtId: "oke-baale", houseTypeId: "duplex",
       purchasePriceMinor: 900_000, available: true,
     }]);
+  });
+
+  it("uses the fifteen authored Oke-Fia duplex plots without inventing prices", () => {
+    const records = npcResidentialInventoryFromNeighborhoodAreas([
+      { districtId: "oke-fia", area: OKE_FIA_AREA },
+    ]);
+    expect(records).toHaveLength(15);
+    expect(records.every((record) =>
+      record.houseTypeId === "duplex" &&
+      record.purchasePriceMinor === null &&
+      record.available
+    )).toBe(true);
+    expect(new Set(records.map((record) => record.lotId)).size).toBe(15);
   });
 
   it("deduplicates lot IDs and returns deterministic district/lot order", () => {
