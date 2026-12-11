@@ -61,6 +61,12 @@ export type NeighborhoodObstacle = {
   visualManaged?: boolean;
   /** Only explicitly generated, unclaimed compounds may be allocated to NPC households. */
   residentialOwnership?: "assignable" | "protected";
+  /** Authored NPC property data. Generic compound geometry is not a house-type or price source. */
+  npcResidentialProperty?: {
+    houseTypeId: "single-room" | "studio-flat" | "mini-flat" | "bungalow" | "duplex";
+    purchasePriceMinor: number | null;
+    available: boolean;
+  };
   x: number;
   y: number;
   width: number;
