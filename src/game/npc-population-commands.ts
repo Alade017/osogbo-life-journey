@@ -145,9 +145,22 @@ export function runtimeCompleteNpcWork(
     evidence.completedMinute !== now ||
     !Number.isSafeInteger(evidence.requiredMinutes) ||
     evidence.requiredMinutes <= 0 ||
-    now - execution.startedAt < evidence.requiredMinutes
+    now - execution.startedAt < evidence.requiredMinutes ||
+    !agent.lastVenueCompletion ||
+    agent.lastVenueCompletion.activity !== "work" ||
+    !samePopulationScene(agent.lastVenueCompletion.scene, execution.scene) ||
+    agent.lastVenueCompletion.fixtureId !== execution.assignment.fixtureId ||
+    agent.lastVenueCompletion.completedMinute !== now ||
+    agent.lastVenueCompletion.verifiedMinutes < evidence.requiredMinutes ||
+    agent.lastVenueCompletion.id !== JSON.stringify([
+      npcId,
+      execution.scene.landmarkId,
+      execution.assignment.fixtureId,
+      "work",
+      execution.startedAt,
+    ])
   )
-    return reject(state, "Work completion not confirmed.");
+    return reject(state, "Work completion not confirmed by the venue observer.");
   const id = JSON.stringify([
     "work",
     npcId,
