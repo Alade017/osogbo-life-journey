@@ -667,3 +667,54 @@
 .destination-sheet.venue-activities-sheet .destination-body {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
+
+/* Venue scenes: no big panel over the room. Walk, floor and stop controls become small pills,
+   and the status line becomes a small pill above them. */
+.destination-scene[data-venue] [data-venue-controls] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(calc(100% - 2 * var(--destination-gutter)), 26rem);
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.destination-scene[data-venue] [data-venue-controls] > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+}
+.destination-scene[data-venue] [data-venue-controls] > [role="status"] {
+  width: fit-content;
+  margin: 0 0 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.destination-scene[data-venue] [data-venue-controls] > [role="status"]:empty {
+  display: none;
+}
+.destination-scene[data-venue] [data-venue-controls] button {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.destination-scene[data-venue] [data-venue-controls] button:disabled {
+  opacity: 0.5;
+}
