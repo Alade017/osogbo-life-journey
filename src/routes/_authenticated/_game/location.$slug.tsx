@@ -30,6 +30,7 @@ import { useEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
 import { GraduationCap, Utensils } from "lucide-react";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
+import { parseAppTheme } from "@/lib/app-theme";
 import { pageMeta } from "@/lib/seo";
 import { destinationSceneRoute } from "@/lib/destination-scene-route";
 import "@/components/game/destination-scene.css";
@@ -105,6 +106,7 @@ function LocationPage() {
   const queryClient = useQueryClient();
   const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
   const { data: character } = useQuery(q.character());
+  const { data: profile } = useQuery(q.profile());
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: wallet } = useQuery(q.wallet());
   const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
@@ -477,6 +479,7 @@ function LocationPage() {
     <div
       ref={destinationFrame}
       data-venue={isHere ? slug : undefined}
+      data-theme={isHere ? parseAppTheme(profile?.app_theme) : undefined}
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
       <h1 className="sr-only">{destinationName}</h1>

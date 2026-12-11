@@ -5532,6 +5532,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          app_theme: string;
           app_tile_style: string;
           message_theme: string;
           created_at: string;
@@ -5546,6 +5547,7 @@ export type Database = {
           username: string | null;
         };
         Insert: {
+          app_theme?: string;
           app_tile_style?: string;
           message_theme?: string;
           created_at?: string;
@@ -5560,6 +5562,7 @@ export type Database = {
           username?: string | null;
         };
         Update: {
+          app_theme?: string;
           app_tile_style?: string;
           message_theme?: string;
           created_at?: string;
@@ -7013,6 +7016,7 @@ export type Database = {
         Returns: Json;
       };
       get_social_groups_overview: { Args: never; Returns: Json };
+      set_my_app_theme: { Args: { p_theme: string }; Returns: Json };
       set_my_app_tile_style: { Args: { p_style: string }; Returns: Json };
       my_property_sale_quotes: { Args: never; Returns: Json };
       sell_property_to_npc: {
