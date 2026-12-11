@@ -9,6 +9,7 @@ import {
   findNpcResidentialCompound,
   NPC_HOUSEHOLD_CAPACITY,
   NPC_HOUSEHOLD_STORAGE_KEY,
+  LEGACY_NPC_HOUSEHOLD_STORAGE_KEY,
   validateNpcHouseholdState,
   type NpcHouseholdStorage,
 } from "@/game/npc-population-households";
@@ -31,6 +32,7 @@ describe("frontend NPC household registry", () => {
     expect(assignments).toHaveLength(generated.length);
     expect(new Set(assignments).size).toBe(generated.length);
     expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
+    expect(state.ownedProperties).toEqual([]);
     expect(state.compounds).toHaveLength(state.households.length);
     expect(state.compounds.every((compound) => compound.placement === "unplaced" && compound.scene === null)).toBe(true);
     expect(state.compounds.every((compound) => compound.residenceIds.length === 1)).toBe(true);
@@ -126,6 +128,52 @@ describe("frontend NPC household registry", () => {
     local.save(state);
     expect(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
     expect(local.load()).toEqual(state);
+  });
+
+
+  it("migrates valid v3 household data to v4 without changing household assignments", () => {
+    const original = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const { ownedProperties: _ownedProperties, ...v3State } = original;
+    const legacy = { ...v3State, schemaVersion: 3 };
+    const storage = memoryStorage();
+    storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
+
+    const repository = createLocalNpcHouseholdRepository(storage, NPC_POPULATION);
+    const migrated = repository.load();
+
+    expect(migrated).not.toBeNull();
+    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.households).toEqual(original.households);
+    expect(migrated?.compounds).toEqual(original.compounds);
+    expect(migrated?.residences).toEqual(original.residences);
+    expect(migrated?.ownedProperties).toEqual([]);
+    expect(JSON.parse(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)!).schemaVersion).toBe(4);
+    expect(storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it("validates NPC-owned properties against household and lot ownership", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const household = state.households[0]!;
+    const property = {
+      id: "npc-property:lot-1",
+      ownerType: "npc-household" as const,
+      householdId: household.id,
+      lotId: "lot-1",
+      districtId: household.districtId,
+      houseTypeId: "duplex" as const,
+      purchasePriceMinor: 1_820_000,
+      purchasedAtMinute: 120,
+    };
+    expect(validateNpcHouseholdState({ ...state, ownedProperties: [property] }, NPC_POPULATION)).toBe(true);
+    expect(validateNpcHouseholdState({
+      ...state, ownedProperties: [{ ...property, districtId: "not-the-household-district" }],
+    }, NPC_POPULATION)).toBe(false);
+    expect(validateNpcHouseholdState({
+      ...state, ownedProperties: [property, { ...property, id: "another-id" }],
+    }, NPC_POPULATION)).toBe(false);
+    expect(validateNpcHouseholdState({
+      ...state, ownedProperties: [{ ...property, householdId: "missing-household" }],
+    }, NPC_POPULATION)).toBe(false);
   });
 
   it("fails closed for malformed or incompatible stored data", () => {
