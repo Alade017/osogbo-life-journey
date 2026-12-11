@@ -1,0 +1,59 @@
+import {
+  NPC_PURCHASABLE_HOUSE_TYPES,
+  type NpcHousePurchaseOffer,
+  type NpcPurchasableHouseType,
+} from "./npc-population-housing";
+
+/**
+ * Explicit residential inventory supplied by authored game-world data.
+ * Geometry is deliberately absent: a generic compound footprint cannot establish
+ * its building type, availability or purchase price.
+ */
+export type NpcResidentialInventoryRecord = Readonly<{
+  lotId: string;
+  districtId: string;
+  houseTypeId: NpcPurchasableHouseType;
+  purchasePriceMinor: number | null;
+  available: boolean;
+}>;
+
+const HOUSE_TYPES = new Set<string>(NPC_PURCHASABLE_HOUSE_TYPES);
+
+/** Reject malformed records rather than silently repairing authored property data. */
+export function isNpcResidentialInventoryRecord(
+  value: unknown,
+): value is NpcResidentialInventoryRecord {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return typeof record.lotId === "string" && record.lotId.trim().length > 0 &&
+    typeof record.districtId === "string" && record.districtId.trim().length > 0 &&
+    typeof record.houseTypeId === "string" && HOUSE_TYPES.has(record.houseTypeId) &&
+    (record.purchasePriceMinor === null ||
+      (Number.isSafeInteger(record.purchasePriceMinor) && (record.purchasePriceMinor as number) > 0)) &&
+    typeof record.available === "boolean";
+}
+
+/**
+ * Convert authored NPC-only inventory into purchase offers.
+ * Missing or invalid metadata is excluded; no player listings, rents or footprint
+ * dimensions are used as fallback values.
+ */
+export function npcHousePurchaseOffers(
+  records: readonly unknown[],
+): readonly NpcHousePurchaseOffer[] {
+  const seenLotIds = new Set<string>();
+  const offers: NpcHousePurchaseOffer[] = [];
+  for (const record of records) {
+    if (!isNpcResidentialInventoryRecord(record) || seenLotIds.has(record.lotId)) continue;
+    seenLotIds.add(record.lotId);
+    offers.push({
+      lotId: record.lotId,
+      districtId: record.districtId,
+      houseTypeId: record.houseTypeId,
+      purchasePriceMinor: record.purchasePriceMinor,
+      available: record.available,
+    });
+  }
+  return offers.sort((a, b) => a.districtId.localeCompare(b.districtId) ||
+    a.lotId.localeCompare(b.lotId));
+}
