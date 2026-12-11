@@ -39,19 +39,13 @@ P = dict(
 
 # ---------------- Area definitions ----------------
 # Layout comes from scripts/blender/layouts/<slug>.json (exported from the game's TypeScript).
-# Only visual decor is authored here: house styles per plot and the lamps, benches, bins,
-# poles, palms and district labels. None of it is collision data.
+# Visual house styles are exported from the same TypeScript compound metadata used by the game.
+# Other decor (lamps, benches, bins, poles, palms and district labels) remains authored here.
 LAYOUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layouts")
 
 DECOR = {
     "oke-fia": dict(
         prefix="hvq_", out="hillview-quarter.glb",
-        houses={
-            "ne": "duplex", "se": "duplex", "sw": "duplex",
-            "n-east": "duplex", "n-far": "duplex", "s-east": "duplex", "s-far": "duplex",
-            "c-w": "duplex", "c-mid": "duplex", "c-east": "duplex", "c-far": "duplex",
-            "d-w": "duplex", "d-mid": "duplex", "d-east": "duplex", "d-far": "duplex",
-        },
         benches=[],
         bins=[],
         poles=[],
@@ -62,7 +56,6 @@ DECOR = {
     ),
     "city-centre": dict(
         prefix="olj_", out="olaiya.glb",
-        houses={},  # Olaiya has no housing plots: its places are drawn from the layout's places list
         benches=[(2.0, 5.0)],
         bins=[(-21.0, 9.0), (3.0, -1.0)],
         poles=[],  # no utility poles in the market street: the redesign keeps the view open
@@ -84,7 +77,10 @@ def load_area(slug):
     for key in ("benches", "bins", "poles", "palms", "lamps", "features"):
         layout[key] = d[key]
     for lot in layout["lots"]:
-        lot["house"] = d["houses"][lot["id"]]  # every plot needs a house style
+        house_type = lot.get("house_type_id")
+        if not isinstance(house_type, str) or not house_type:
+            raise ValueError(f"{slug} lot {lot['id']} has no exported house_type_id")
+        lot["house"] = house_type
     layout["trees"] = [tuple(t) for t in layout["trees"]]
     return layout
 
