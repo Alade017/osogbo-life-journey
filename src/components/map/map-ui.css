@@ -1601,3 +1601,8 @@
     width: 100%;
   }
 }
+
+/* Venue and vehicle action cards sit two to a row, as in the reference sheets. */
+.place-action-menu .map-sheet-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
