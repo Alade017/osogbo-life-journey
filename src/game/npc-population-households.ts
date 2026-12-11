@@ -1,7 +1,9 @@
 import type { PopulationIdentity } from "./npc-population";
+import { NPC_PURCHASABLE_HOUSE_TYPES, type NpcOwnedProperty } from "./npc-population-housing";
 
-export const NPC_HOUSEHOLD_SCHEMA_VERSION = 3;
-export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
+export const NPC_HOUSEHOLD_SCHEMA_VERSION = 4;
+export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v4";
+export const LEGACY_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
 export const NPC_HOUSEHOLD_CAPACITY = 4;
 
 export type NpcHousehold = Readonly<{
@@ -37,6 +39,8 @@ export type NpcHouseholdState = Readonly<{
   compounds: readonly NpcResidentialCompound[];
   households: readonly NpcHousehold[];
   residences: readonly NpcResidence[];
+  /** NPC household purchases only; never player-owned property records. */
+  ownedProperties: readonly NpcOwnedProperty[];
 }>;
 
 /** Storage boundary: replace this adapter with a database-backed implementation later.
@@ -105,7 +109,7 @@ export function createDefaultNpcHouseholdState(
       });
     }
   }
-  return { schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION, compounds, households, residences };
+  return { schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION, compounds, households, residences, ownedProperties: [] };
 }
 
 export function validateNpcHouseholdState(
@@ -114,7 +118,7 @@ export function validateNpcHouseholdState(
 ): state is NpcHouseholdState {
   if (!isRecord(state) || state.schemaVersion !== NPC_HOUSEHOLD_SCHEMA_VERSION ||
       !Array.isArray(state.compounds) || !Array.isArray(state.households) ||
-      !Array.isArray(state.residences)) return false;
+      !Array.isArray(state.residences) || !Array.isArray(state.ownedProperties)) return false;
 
   const expected = generatedResidents(population);
   const expectedById = new Map(expected.map((identity) => [identity.id, identity]));
@@ -182,6 +186,33 @@ export function validateNpcHouseholdState(
   if (residencesById.size !== householdIds.size ||
       compoundById.size !== householdIds.size ||
       assignedNpcIds.size !== expectedById.size) return false;
+
+  const householdById = new Map(
+    (state.households as NpcHousehold[]).map((household) => [household.id, household]),
+  );
+  const propertyIds = new Set<string>();
+  const propertyLotIds = new Set<string>();
+  const propertyHouseholdIds = new Set<string>();
+  const houseTypes = new Set<string>(NPC_PURCHASABLE_HOUSE_TYPES);
+  for (const raw of state.ownedProperties) {
+    if (!isRecord(raw) || typeof raw.id !== "string" || !raw.id.trim() ||
+        raw.ownerType !== "npc-household" ||
+        typeof raw.householdId !== "string" ||
+        typeof raw.lotId !== "string" || !raw.lotId.trim() ||
+        typeof raw.districtId !== "string" ||
+        typeof raw.houseTypeId !== "string" || !houseTypes.has(raw.houseTypeId) ||
+        !Number.isSafeInteger(raw.purchasePriceMinor) || (raw.purchasePriceMinor as number) <= 0 ||
+        !Number.isSafeInteger(raw.purchasedAtMinute) || (raw.purchasedAtMinute as number) < 0 ||
+        propertyIds.has(raw.id) || propertyLotIds.has(raw.lotId) ||
+        propertyHouseholdIds.has(raw.householdId)) return false;
+    const household = householdById.get(raw.householdId);
+    // Relocation is not implemented; a household may only own a property in its home district.
+    if (!household || household.districtId !== raw.districtId) return false;
+    propertyIds.add(raw.id);
+    propertyLotIds.add(raw.lotId);
+    propertyHouseholdIds.add(raw.householdId);
+  }
+
   return expectedById.size === 0 || [...expectedById.keys()].every((id) => assignedNpcIds.has(id));
 }
 
@@ -202,10 +233,33 @@ export function createLocalNpcHouseholdRepository(
   return {
     load() {
       try {
-        const raw = storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed: unknown = JSON.parse(raw);
-        return validateNpcHouseholdState(parsed, population) ? parsed : null;
+        const current = storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY);
+        if (current) {
+          const parsed: unknown = JSON.parse(current);
+          return validateNpcHouseholdState(parsed, population) ? parsed : null;
+        }
+
+        const legacy = storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY);
+        if (!legacy) return null;
+        const parsed: unknown = JSON.parse(legacy);
+        if (!isRecord(parsed) || parsed.schemaVersion !== 3 ||
+            !Array.isArray(parsed.compounds) || !Array.isArray(parsed.households) ||
+            !Array.isArray(parsed.residences)) return null;
+
+        // v3 had no owned-property field. Preserve all assignments and add an empty
+        // NPC-only ownership collection; never infer purchases from old residence data.
+        const migrated = {
+          ...parsed,
+          schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION,
+          ownedProperties: [],
+        };
+        if (!validateNpcHouseholdState(migrated, population)) return null;
+        try {
+          storage.setItem(NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(migrated));
+        } catch {
+          // The migrated state remains usable in memory if browser storage is read-only.
+        }
+        return migrated;
       } catch {
         return null;
       }
