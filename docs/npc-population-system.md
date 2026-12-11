@@ -246,3 +246,11 @@ The existing housing catalogue sets the duplex weekly rent to 35,000 minor units
 
 
 The NPC population context now exposes residentialPropertyOffers, generated from the same active NeighborhoodArea sources used for household compound allocation. It includes only explicit npcResidentialProperty metadata and does not read player listings, player wallets or rental leases. The 1,820,000 value is aligned with the existing 52-week property-price rule in migration 0065_owned_homes_marketplace.sql; it is not a runtime-derived estimate.
+
+## NPC-22 — Persistent NPC household property ownership contract
+
+The browser household repository now uses schema v4 and includes an ownedProperties collection for NPC-household purchases. Valid schema-v3 household saves are migrated by preserving their household, compound and residence assignments and adding an empty ownership collection. The migrated state is written under the v4 storage key; the v3 key is retained as a recovery copy. Malformed or incompatible data fails closed.
+
+Owned-property validation requires a real household owner, matching home district, one of the five supported physical house types, a positive integer purchase price, a valid purchase minute, and unique property IDs, lot IDs and household ownership. Cross-district ownership is rejected until household relocation exists. This is frontend browser-profile persistence only; it is not server persistence or multiplayer synchronization.
+
+This stage does not execute purchases, connect runtime budgets, or mark a logical residence as a physical owned home. The existing planning-only runtime guard remains unchanged. No player property records, database schema, migrations, or backend writes are involved. Migration and validation tests were added but have not been executed; typecheck, lint and build have not been run.
