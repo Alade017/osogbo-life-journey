@@ -10,6 +10,7 @@ import {
   NPC_HOUSEHOLD_CAPACITY,
   NPC_HOUSEHOLD_STORAGE_KEY,
   LEGACY_NPC_HOUSEHOLD_STORAGE_KEY,
+  LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY,
   validateNpcHouseholdState,
   type NpcHouseholdStorage,
 } from "@/game/npc-population-households";
@@ -33,6 +34,8 @@ describe("frontend NPC household registry", () => {
     expect(new Set(assignments).size).toBe(generated.length);
     expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
     expect(state.ownedProperties).toEqual([]);
+    expect(state.npcBudgets).toHaveLength(generated.length);
+    expect(state.npcBudgets.every((budget) => budget.income === 0 && budget.expenses === 0)).toBe(true);
     expect(state.compounds).toHaveLength(state.households.length);
     expect(state.compounds.every((compound) => compound.placement === "unplaced" && compound.scene === null)).toBe(true);
     expect(state.compounds.every((compound) => compound.residenceIds.length === 1)).toBe(true);
@@ -131,24 +134,73 @@ describe("frontend NPC household registry", () => {
   });
 
 
-  it("migrates valid v3 household data to v4 without changing household assignments", () => {
+  it("migrates valid v3 household data to v5 without changing household assignments", () => {
     const original = createDefaultNpcHouseholdState(NPC_POPULATION);
-    const { ownedProperties: _ownedProperties, ...v3State } = original;
+    const { ownedProperties: _ownedProperties, npcBudgets: _npcBudgets, ...v3State } = original;
     const legacy = { ...v3State, schemaVersion: 3 };
     const storage = memoryStorage();
-    storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
+    storage.setItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
 
     const repository = createLocalNpcHouseholdRepository(storage, NPC_POPULATION);
     const migrated = repository.load();
 
     expect(migrated).not.toBeNull();
-    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.households).toEqual(original.households);
     expect(migrated?.compounds).toEqual(original.compounds);
     expect(migrated?.residences).toEqual(original.residences);
     expect(migrated?.ownedProperties).toEqual([]);
-    expect(JSON.parse(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)!).schemaVersion).toBe(4);
+    expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
+    expect(JSON.parse(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)!).schemaVersion).toBe(5);
+    expect(storage.getItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+  });
+
+ 
+  it("migrates v4 property ownership and household assignments while seeding NPC budgets", () => {
+    const original = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const household = original.households[0]!;
+    const property = {
+      id: "npc-property:legacy-lot",
+      ownerType: "npc-household" as const,
+      householdId: household.id,
+      lotId: "legacy-lot",
+      districtId: household.districtId,
+      houseTypeId: "duplex" as const,
+      purchasePriceMinor: 1_820_000,
+      purchasedAtMinute: 120,
+    };
+    const { npcBudgets: _npcBudgets, ...withoutBudgets } = {
+      ...original,
+      ownedProperties: [property],
+    };
+    const legacy = { ...withoutBudgets, schemaVersion: 4 };
+    const storage = memoryStorage();
+    storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
+    const migrated = createLocalNpcHouseholdRepository(storage, NPC_POPULATION).load();
+
+    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.households).toEqual(original.households);
+    expect(migrated?.ownedProperties).toEqual([property]);
+    expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
     expect(storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it("rejects incomplete, duplicated, or invalid persisted NPC budgets", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    expect(validateNpcHouseholdState({
+      ...state,
+      npcBudgets: state.npcBudgets.slice(1),
+    }, NPC_POPULATION)).toBe(false);
+    expect(validateNpcHouseholdState({
+      ...state,
+      npcBudgets: [state.npcBudgets[0], state.npcBudgets[0], ...state.npcBudgets.slice(2)],
+    }, NPC_POPULATION)).toBe(false);
+    expect(validateNpcHouseholdState({
+      ...state,
+      npcBudgets: state.npcBudgets.map((budget, index) =>
+        index === 0 ? { ...budget, cash: -1 } : budget,
+      ),
+    }, NPC_POPULATION)).toBe(false);
   });
 
   it("validates NPC-owned properties against household and lot ownership", () => {
