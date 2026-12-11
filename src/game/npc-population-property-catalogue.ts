@@ -1,3 +1,4 @@
+import type { NeighborhoodArea } from "./neighborhood-model";
 import {
   NPC_PURCHASABLE_HOUSE_TYPES,
   type NpcHousePurchaseOffer,
@@ -31,6 +32,32 @@ export function isNpcResidentialInventoryRecord(
     (record.purchasePriceMinor === null ||
       (Number.isSafeInteger(record.purchasePriceMinor) && (record.purchasePriceMinor as number) > 0)) &&
     typeof record.available === "boolean";
+}
+
+/**
+ * Read only explicitly typed NPC residential lots from live neighborhood areas.
+ * Generic generated compounds and protected/player-managed buildings are ignored.
+ */
+export function npcResidentialInventoryFromNeighborhoodAreas(
+  sources: readonly { districtId: string; area: NeighborhoodArea }[],
+): readonly NpcResidentialInventoryRecord[] {
+  const records: NpcResidentialInventoryRecord[] = [];
+  for (const source of sources) {
+    if (!source.districtId || !source.area.slug) continue;
+    for (const obstacle of source.area.obstacles ?? []) {
+      const property = obstacle.npcResidentialProperty;
+      if (obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable" ||
+          obstacle.visualManaged || !property) continue;
+      records.push({
+        lotId: `neighborhood-residence:${source.area.slug}:${obstacle.id}`,
+        districtId: source.districtId,
+        houseTypeId: property.houseTypeId,
+        purchasePriceMinor: property.purchasePriceMinor,
+        available: property.available,
+      });
+    }
+  }
+  return records;
 }
 
 /**
