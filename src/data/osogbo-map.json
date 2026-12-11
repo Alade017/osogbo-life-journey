@@ -84,25 +84,6 @@
               "verify": true
             },
             {
-              "id": "oja-oba-market-sell-goods",
-              "label": "Sell goods",
-              "description": "Spend time at oja oba market in a fictional game activity.",
-              "time_cost_minutes": 30,
-              "money_minor": {
-                "min": -375,
-                "max": -375
-              },
-              "mood_effect": 2,
-              "needs_effects": {},
-              "requirement": "Needs a market job",
-              "open_hours": {
-                "start": 8,
-                "end": 18
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
               "id": "oja-oba-market-haggle",
               "label": "Haggle",
               "description": "Spend time at oja oba market in a fictional game activity.",
