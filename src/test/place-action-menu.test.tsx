@@ -23,7 +23,7 @@ describe("place action menu", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Buy food/ }));
-    expect(screen.getAllByText(/₦250–₦450/)).toHaveLength(2);
+    expect(screen.getAllByText(/₦350/)).toHaveLength(2);
     expect(screen.getAllByText(/02:00/)).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Do activity" }));
     expect(onRun).toHaveBeenCalledWith(action.id);

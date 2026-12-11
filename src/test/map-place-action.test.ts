@@ -50,7 +50,7 @@ describe("map place actions", () => {
       requestId,
       findMapPlaceAction("oja-oba-market", "oja-oba-market-buy-food")!.action,
     );
-    expect(perform.mock.calls[0]![4].money_minor).toEqual({ min: 250, max: 450 });
+    expect(perform.mock.calls[0]![4].money_minor).toEqual({ min: 350, max: 350 });
   });
 
   it.each(["sunrise-health-post", "central-mosque", "osogbo-school-of-art", "town-market"])(

@@ -16,6 +16,13 @@ export type PlaceActionResult = {
   game_time?: { hour: number; minute: number; day: number };
 };
 
+/** Activities have one fixed price: a cost shows as "₦350", an earning as "+₦375". */
+function fixedPriceLabel(money: { min: number; max: number }): string {
+  if (money.min === 0 && money.max === 0) return "Free";
+  const amount = money.min === money.max ? money.min : money.max;
+  return amount < 0 ? `+${formatMapNaira(Math.abs(amount))}` : formatMapNaira(amount);
+}
+
 /** Picks a card icon from the activity's name, since activities do not carry one. */
 function activityIcon(label: string): string {
   const text = label.toLowerCase();
@@ -147,26 +154,13 @@ export function PlaceActionMenu({
         {actions.map((action) => {
           const hours = schedule?.actions.find((a) => a.id === action.id);
           const money = action.money_minor;
-          const text =
-            money.min === 0 && money.max === 0
-              ? "No cost"
-              : money.min < 0
-                ? `Earn ${formatMapNaira(Math.abs(money.max))}–${formatMapNaira(Math.abs(money.min))}`
-                : `Costs ${formatMapNaira(money.min)}–${formatMapNaira(money.max)}`;
           const hourLabel =
             hours?.open === true
               ? "Within hours"
               : hours?.open === false
                 ? "Outside hours"
                 : "Hours unverified";
-          const priceLabel =
-            money.min === 0 && money.max === 0
-              ? "Free"
-              : money.min < 0
-                ? `+${formatMapNaira(Math.abs(money.max))}`
-                : money.min === money.max
-                  ? formatMapNaira(money.min)
-                  : `${formatMapNaira(money.min)}–${formatMapNaira(money.max)}`;
+          const priceLabel = fixedPriceLabel(money);
           const hunger = action.needs_effects?.hunger_satisfaction ?? 0;
           return (
             <li key={action.id}>
@@ -216,12 +210,7 @@ export function PlaceActionMenu({
             <Clock3 size={15} /> {formatGameMinutesWait(selected.time_cost_minutes)}
           </p>
           <p>
-            <Coins size={15} />{" "}
-            {selected.money_minor.min === 0 && selected.money_minor.max === 0
-              ? "No cost"
-              : selected.money_minor.min < 0
-                ? `Earn ${formatMapNaira(Math.abs(selected.money_minor.max))}–${formatMapNaira(Math.abs(selected.money_minor.min))}`
-                : `Costs ${formatMapNaira(selected.money_minor.min)}–${formatMapNaira(selected.money_minor.max)}`}
+            <Coins size={15} /> {fixedPriceLabel(selected.money_minor)}
           </p>
           <p>
             <Heart size={15} /> Mood effect: {selected.mood_effect > 0 ? "+" : ""}
