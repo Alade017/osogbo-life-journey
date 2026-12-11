@@ -1,9 +1,11 @@
 import type { PopulationIdentity } from "./npc-population";
 import { NPC_PURCHASABLE_HOUSE_TYPES, type NpcOwnedProperty } from "./npc-population-housing";
+import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
 
-export const NPC_HOUSEHOLD_SCHEMA_VERSION = 4;
-export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v4";
-export const LEGACY_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
+export const NPC_HOUSEHOLD_SCHEMA_VERSION = 5;
+export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v5";
+export const LEGACY_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v4";
+export const LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
 export const NPC_HOUSEHOLD_CAPACITY = 4;
 
 export type NpcHousehold = Readonly<{
@@ -41,6 +43,8 @@ export type NpcHouseholdState = Readonly<{
   residences: readonly NpcResidence[];
   /** NPC household purchases only; never player-owned property records. */
   ownedProperties: readonly NpcOwnedProperty[];
+  /** NPC-only starting balances and transaction high-water marks. */
+  npcBudgets: readonly NpcBudget[];
 }>;
 
 /** Storage boundary: replace this adapter with a database-backed implementation later.
@@ -109,7 +113,17 @@ export function createDefaultNpcHouseholdState(
       });
     }
   }
-  return { schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION, compounds, households, residences, ownedProperties: [] };
+  return {
+    schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION,
+    compounds,
+    households,
+    residences,
+    ownedProperties: [],
+    npcBudgets: generatedResidents(population).flatMap((identity) => {
+      const budget = initialNpcBudget(identity);
+      return budget ? [budget] : [];
+    }),
+  };
 }
 
 export function validateNpcHouseholdState(
@@ -118,7 +132,8 @@ export function validateNpcHouseholdState(
 ): state is NpcHouseholdState {
   if (!isRecord(state) || state.schemaVersion !== NPC_HOUSEHOLD_SCHEMA_VERSION ||
       !Array.isArray(state.compounds) || !Array.isArray(state.households) ||
-      !Array.isArray(state.residences) || !Array.isArray(state.ownedProperties)) return false;
+      !Array.isArray(state.residences) || !Array.isArray(state.ownedProperties) ||
+      !Array.isArray(state.npcBudgets)) return false;
 
   const expected = generatedResidents(population);
   const expectedById = new Map(expected.map((identity) => [identity.id, identity]));
@@ -213,6 +228,23 @@ export function validateNpcHouseholdState(
     propertyHouseholdIds.add(raw.householdId);
   }
 
+  const budgetNpcIds = new Set<string>();
+  for (const raw of state.npcBudgets) {
+    if (!isRecord(raw) || typeof raw.npcId !== "string" || !expectedById.has(raw.npcId) ||
+        ![raw.cash, raw.savings, raw.income, raw.expenses].every(
+          (value) => Number.isSafeInteger(value) && (value as number) >= 0,
+        ) ||
+        !Number.isSafeInteger(raw.lastMinute) || (raw.lastMinute as number) < -1 ||
+        !Array.isArray(raw.eventIdsAtLastMinute) ||
+        raw.eventIdsAtLastMinute.some((id) => typeof id !== "string" || !id.trim()) ||
+        new Set(raw.eventIdsAtLastMinute).size !== raw.eventIdsAtLastMinute.length ||
+        ((raw.lastMinute as number) === -1 && raw.eventIdsAtLastMinute.length > 0) ||
+        budgetNpcIds.has(raw.npcId)) return false;
+    budgetNpcIds.add(raw.npcId);
+  }
+  if (budgetNpcIds.size !== expectedById.size ||
+      [...expectedById.keys()].some((id) => !budgetNpcIds.has(id))) return false;
+
   return expectedById.size === 0 || [...expectedById.keys()].every((id) => assignedNpcIds.has(id));
 }
 
@@ -239,19 +271,26 @@ export function createLocalNpcHouseholdRepository(
           return validateNpcHouseholdState(parsed, population) ? parsed : null;
         }
 
-        const legacy = storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacyV4 = storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacyV3 = legacyV4 ? null : storage.getItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacy = legacyV4 ?? legacyV3;
         if (!legacy) return null;
         const parsed: unknown = JSON.parse(legacy);
-        if (!isRecord(parsed) || parsed.schemaVersion !== 3 ||
+        const expectedLegacyVersion = legacyV4 ? 4 : 3;
+        if (!isRecord(parsed) || parsed.schemaVersion !== expectedLegacyVersion ||
             !Array.isArray(parsed.compounds) || !Array.isArray(parsed.households) ||
             !Array.isArray(parsed.residences)) return null;
 
-        // v3 had no owned-property field. Preserve all assignments and add an empty
-        // NPC-only ownership collection; never infer purchases from old residence data.
+        // v3/v4 saves had no durable NPC budgets. Seed the same provisional balances
+        // the runtime previously generated, without treating them as earned income.
         const migrated = {
           ...parsed,
           schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION,
-          ownedProperties: [],
+          ownedProperties: Array.isArray(parsed.ownedProperties) ? parsed.ownedProperties : [],
+          npcBudgets: generatedResidents(population).flatMap((identity) => {
+            const budget = initialNpcBudget(identity);
+            return budget ? [budget] : [];
+          }),
         };
         if (!validateNpcHouseholdState(migrated, population)) return null;
         try {
