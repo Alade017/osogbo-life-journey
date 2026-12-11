@@ -42,6 +42,7 @@
       "z": -19.25,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": 1
     },
     {
@@ -50,6 +51,7 @@
       "z": -3.25,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -58,6 +60,7 @@
       "z": -3.25,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -66,6 +69,7 @@
       "z": -19.25,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": 1
     },
     {
@@ -74,6 +78,7 @@
       "z": -19.25,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": 1
     },
     {
@@ -82,6 +87,7 @@
       "z": -3.25,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -90,6 +96,7 @@
       "z": -3.25,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -98,6 +105,7 @@
       "z": 3.55,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -106,6 +114,7 @@
       "z": 3.55,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -114,6 +123,7 @@
       "z": 3.55,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -122,6 +132,7 @@
       "z": 3.55,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -130,6 +141,7 @@
       "z": 15,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -138,6 +150,7 @@
       "z": 15,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -146,6 +159,7 @@
       "z": 15,
       "w": 8,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     },
     {
@@ -154,6 +168,7 @@
       "z": 15,
       "w": 11,
       "d": 6.5,
+      "house_type_id": "duplex",
       "side": -1
     }
   ],
