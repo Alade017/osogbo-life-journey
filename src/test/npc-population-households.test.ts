@@ -122,15 +122,21 @@ describe("frontend NPC household registry", () => {
 
   it("persists through a repository contract without coupling callers to localStorage", () => {
     const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const persisted = {
+      ...state,
+      npcBudgets: state.npcBudgets.map((budget, index) =>
+        index === 0 ? { ...budget, cash: budget.cash + 500, lastMinute: 45, eventIdsAtLastMinute: ["fixture-event"] } : budget,
+      ),
+    };
     const memory = createMemoryNpcHouseholdRepository();
-    memory.save(state);
-    expect(memory.load()).toEqual(state);
+    memory.save(persisted);
+    expect(memory.load()).toEqual(persisted);
 
     const storage = memoryStorage();
     const local = createLocalNpcHouseholdRepository(storage, NPC_POPULATION);
-    local.save(state);
+    local.save(persisted);
     expect(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
-    expect(local.load()).toEqual(state);
+    expect(local.load()).toEqual(persisted);
   });
 
 
