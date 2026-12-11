@@ -75,7 +75,11 @@ export function layoutJson(area: NeighborhoodArea) {
     lots: named("compound").map((o) => {
       const f = footprint(o, slug, origin);
       // Plots face the avenue (the first arterial): side +1 is the plot north of it, -1 south.
-      return { ...f, side: f.z < avenueZ ? 1 : -1 };
+      return {
+        ...f,
+        ...(o.npcResidentialProperty ? { house_type_id: o.npcResidentialProperty.houseTypeId } : {}),
+        side: f.z < avenueZ ? 1 : -1,
+      };
     }),
     shop: single("shop"),
     kiosk: single("kiosk"),
