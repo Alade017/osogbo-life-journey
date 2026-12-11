@@ -14,7 +14,11 @@ type Props = {
   model: VehicleModel;
   modelStatus: "loading" | "ready" | "failed";
   inspecting: boolean;
-  onToggleInspect: () => void;
+  onStartInspect: () => void;
+  /** Closes the sheet after an action without ending the inspection. */
+  onActionClose: () => void;
+  /** Shows test drive progress in the scene while the sheet is closed. */
+  onDriveStatus?: (text: string) => void;
   onRetryModel: () => void;
 };
 
@@ -78,7 +82,9 @@ export function VehicleActionSheet({
   model,
   modelStatus,
   inspecting,
-  onToggleInspect,
+  onStartInspect,
+  onActionClose,
+  onDriveStatus,
   onRetryModel,
 }: Props) {
   const { cars, catalogueError, ownedCount, balance, characterId, buy } = usePrimeRideSales();
@@ -92,12 +98,23 @@ export function VehicleActionSheet({
   const [secondsLeft, setSecondsLeft] = useState(TEST_DRIVE_SECONDS);
   const [driveNote, setDriveNote] = useState("");
 
-  // Start each car with a clean sheet, and cancel a test drive when the sheet closes.
+  // Each time the sheet opens, start from the purchase step. A test drive keeps running
+  // after the sheet closes, and it is only reset when a different car is shown.
   useEffect(() => {
     setConfirming(false);
+  }, [open]);
+  useEffect(() => {
     setDriveEndsAt(null);
     setDriveNote("");
-  }, [model.id, open]);
+  }, [model.id]);
+
+  // The scene's status line follows the test drive, so it can be seen with the sheet closed.
+  useEffect(() => {
+    if (driveEndsAt !== null) onDriveStatus?.(`Test drive: ${secondsLeft}s left`);
+  }, [driveEndsAt, secondsLeft, onDriveStatus]);
+  useEffect(() => {
+    if (driveNote) onDriveStatus?.(driveNote);
+  }, [driveNote, onDriveStatus]);
 
   useEffect(() => {
     if (driveEndsAt === null) return;
@@ -158,6 +175,7 @@ export function VehicleActionSheet({
                     onClick={() => {
                       buy.mutate(car.model_id);
                       setConfirming(false);
+                      onActionClose();
                     }}
                   />
                   <VehicleCard
@@ -184,7 +202,7 @@ export function VehicleActionSheet({
                 price="Free"
                 title={
                   inspecting
-                    ? "Return to character"
+                    ? "Inspecting"
                     : modelStatus === "ready"
                       ? "Inspect 3D"
                       : modelStatus === "failed"
@@ -192,8 +210,11 @@ export function VehicleActionSheet({
                         : "Loading model…"
                 }
                 pressed={inspecting}
-                disabled={modelStatus !== "ready" && !inspecting}
-                onClick={onToggleInspect}
+                disabled={inspecting || (modelStatus !== "ready" && !inspecting)}
+                onClick={() => {
+                  onStartInspect();
+                  onActionClose();
+                }}
               />
               <VehicleCard
                 icon="🏁"
@@ -205,6 +226,7 @@ export function VehicleActionSheet({
                   setDriveNote("");
                   setSecondsLeft(TEST_DRIVE_SECONDS);
                   setDriveEndsAt(Date.now() + TEST_DRIVE_SECONDS * 1000);
+                  onActionClose();
                 }}
               />
             </ul>

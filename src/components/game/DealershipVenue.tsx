@@ -495,7 +495,9 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
                 : "loading"
           }
           inspecting={inspecting}
-          onToggleInspect={() => setInspection((value) => !value)}
+          onStartInspect={() => setInspection(true)}
+          onActionClose={() => setSheetOpen(false)}
+          onDriveStatus={setMessage}
           onRetryModel={() => {
             clearFailedShowroomAsset(product.url);
             retryAsset(product.id);
