@@ -25,9 +25,10 @@ import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
+import { requestMapTimedCommand } from "@/lib/map-api";
 import { GraduationCap, Utensils } from "lucide-react";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { parseAppTheme } from "@/lib/app-theme";
@@ -110,6 +111,15 @@ function LocationPage() {
   const { data: character } = useQuery(q.character());
   const { data: profile } = useQuery(q.profile());
   const runningActivity = parsePlaceTimer(character?.map_timed_action);
+  const cancelActivity = useMutation({
+    mutationFn: () => {
+      const accountId = character?.user_id;
+      if (!accountId) throw new Error("Player account is not ready.");
+      return requestMapTimedCommand("cancel", accountId);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: q.character().queryKey }),
+    onError: () => toast.error("The activity could not be cancelled. Please try again."),
+  });
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: wallet } = useQuery(q.wallet());
   const { data: places, isPending: placesPending, isError: placesFailed } = useQuery(q.places());
@@ -486,7 +496,13 @@ function LocationPage() {
       className={isHere ? "destination-scene" : "-mx-3 space-y-4 px-3 py-4 md:-mx-4 md:px-4"}
     >
       <h1 className="sr-only">{destinationName}</h1>
-      {isHere && runningActivity && <ActionTimerRing timer={runningActivity} />}
+      {isHere && runningActivity && (
+        <ActionTimerRing
+          timer={runningActivity}
+          cancelling={cancelActivity.isPending}
+          onCancel={() => cancelActivity.mutate()}
+        />
+      )}
       {isHere && <VenueStatusBar name={destinationName} />}
       {isHere ? (
         <LocationVenueScene

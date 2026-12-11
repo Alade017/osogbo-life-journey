@@ -2782,32 +2782,7 @@
   }
 }
 
-.home-task-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0;
-}
-.home-task-options button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--card);
-  color: var(--foreground);
-  text-align: left;
-}
-.home-task-options button[aria-pressed="true"] {
-  border-color: var(--primary);
-  background: var(--muted);
-}
-.home-task-options small {
-  opacity: 0.7;
-  white-space: nowrap;
-}
+/* Task options are cards; see the Home task cards rules further down. */
 
 /* Placement mode: shown while moving a furniture item on the grid. */
 .house-placement-bar {
@@ -3655,4 +3630,89 @@ button.house-task-status-action:disabled {
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Home task cards: the same layout as the venue activity cards. */
+.home-accessory-panel .home-task-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-accessory-panel .home-task-card {
+  display: flex;
+  min-width: 0;
+  min-height: 176px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  cursor: pointer;
+}
+.home-accessory-panel .home-task-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.home-accessory-panel .home-task-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.home-accessory-panel .home-task-card-top {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.home-accessory-panel .home-task-card-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.home-accessory-panel .home-task-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--muted, #f1efec);
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home-accessory-panel .home-task-card-price {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.home-accessory-panel .home-task-card-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.home-accessory-panel .home-task-card-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.home-accessory-panel .home-task-card-effects em {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--brand-ink, var(--foreground));
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
 }

@@ -752,6 +752,14 @@
   box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   pointer-events: none;
 }
+.destination-scene[data-venue] .action-timer-ring.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+}
+.destination-scene[data-venue] .action-timer-ring.is-armed .action-timer-progress {
+  stroke: #b42318;
+}
 .destination-scene[data-venue] .action-timer-ring svg {
   position: absolute;
   inset: 0;
