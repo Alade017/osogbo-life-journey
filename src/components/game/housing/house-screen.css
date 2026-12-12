@@ -3716,3 +3716,75 @@ button.house-task-status-action:disabled {
   font-style: normal;
   font-weight: 700;
 }
+
+/* Running house activity: the shared timer ring, under the location pill at the top left.
+   Mirrors the venue ring in destination-scene.css. */
+.house-timer-ring {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 36;
+  width: 72px;
+  height: 72px;
+}
+.house-timer-ring .action-timer-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
+  pointer-events: none;
+}
+.house-timer-ring .action-timer-ring.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.house-timer-ring .action-timer-ring:disabled {
+  opacity: 0.6;
+}
+.house-timer-ring .action-timer-ring.is-armed .action-timer-progress {
+  stroke: #b42318;
+}
+.house-timer-ring .action-timer-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.house-timer-ring .action-timer-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+.house-timer-ring .action-timer-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear;
+}
+.house-timer-ring .action-timer-icon {
+  position: relative;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.house-timer-ring .action-timer-time {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.66rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
