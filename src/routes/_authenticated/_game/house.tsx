@@ -87,6 +87,8 @@ const ENTRY_STOP_DEPTH = 1.25;
 import { foodDeliveryService } from "@/lib/food-delivery-service";
 import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
 import { formatCountdown } from "@/lib/time-policy";
+import { TimerRing } from "@/components/game/TimerRing";
+import { TASK_ICONS } from "@/lib/home-task-icons";
 import { HousingReliefPanel } from "@/components/game/housing/HousingReliefPanel";
 import { housingReliefQueryKey } from "@/lib/housing-relief-client";
 import { canonicalHomeOptions } from "@/lib/living-cost-service";
@@ -2103,34 +2105,28 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           />
         )}
         {activeSleep && (
-          <button
-            type="button"
-            className="house-task-status house-task-status-action"
-            aria-label={`Asleep, ${sleepRemaining} seconds left. Tap to cancel sleep.`}
-            disabled={isOffline || !gameTime.ready || gameTime.busy}
-            onClick={() => void cancelSleep()}
-          >
-            <ProgressRing percent={sleepProgress} label={`${sleepRemaining}s`} />
-            <div className="house-task-status-copy">
-              <strong>Asleep</strong>
-              <span>{sleepRemaining}s left · tap to cancel</span>
-            </div>
-          </button>
+          <div className="house-timer-ring">
+            <TimerRing
+              icon={TASK_ICONS.sleep ?? "🛏️"}
+              label="Asleep"
+              time={`${sleepRemaining}s`}
+              progress={1 - sleepProgress / 100}
+              onCancel={() => void cancelSleep()}
+              cancelling={isOffline || !gameTime.ready || gameTime.busy}
+            />
+          </div>
         )}
         {timedPillShown && (
-          <button
-            type="button"
-            className="house-task-status house-task-status-action"
-            aria-label={`${ACTION_CATALOG[timedActivity.actionId].name}, ${timedCountdown} left. Tap to cancel.`}
-            disabled={startingTask || gameTime.busy || cancellingTask}
-            onClick={() => void cancelTask()}
-          >
-            <ProgressRing percent={timedPercent} label={timedCountdown} />
-            <div className="house-task-status-copy">
-              <strong>{ACTION_CATALOG[timedActivity.actionId].name}</strong>
-              <span>{timedCountdown} left · tap to cancel</span>
-            </div>
-          </button>
+          <div className="house-timer-ring">
+            <TimerRing
+              icon={TASK_ICONS[timedActivity.actionId] ?? "✨"}
+              label={ACTION_CATALOG[timedActivity.actionId].name}
+              time={timedCountdown}
+              progress={1 - timedPercent / 100}
+              onCancel={() => void cancelTask()}
+              cancelling={startingTask || gameTime.busy || cancellingTask}
+            />
+          </div>
         )}
         {(activeSleep ||
           (!timedPillShown &&
@@ -2286,28 +2282,3 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
 }
 
 /** Circular progress with the seconds left shown in the middle. */
-function ProgressRing({ percent, label }: { percent: number; label: string }) {
-  const radius = 12;
-  const circumference = 2 * Math.PI * radius;
-  const value = Math.max(0, Math.min(100, percent));
-  return (
-    <span
-      className="house-ring"
-      role="img"
-      aria-label={`${Math.round(value)}% done, ${label} left`}
-    >
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle className="house-ring-track" cx="16" cy="16" r={radius} />
-        <circle
-          className="house-ring-value"
-          cx="16"
-          cy="16"
-          r={radius}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - value / 100)}
-        />
-      </svg>
-      <span className="house-ring-label">{label}</span>
-    </span>
-  );
-}

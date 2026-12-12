@@ -11,18 +11,7 @@ import {
 import type { HousePlacement } from "./HouseRoomScene";
 import { DEFAULT_MEAL_ID, MEALS, MEAL_TIERS } from "@/lib/cooking-menu";
 import "@/components/ui/bottom-sheet.css";
-
-/** Icon for each home task card. */
-const TASK_ICONS: Partial<Record<LifeActionId, string>> = {
-  sleep: "🛏️",
-  relax_sofa: "🛋️",
-  cook: "🍳",
-  shower: "🚿",
-  toilet: "🚽",
-  study_computer: "💻",
-  watch_tv: "📺",
-  tend_plant: "🪴",
-};
+import { TASK_ICONS } from "@/lib/home-task-icons";
 
 function taskPriceLabel(cost: number) {
   return cost === 0
