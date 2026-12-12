@@ -15,7 +15,15 @@ import {
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
-import { DoubleSide, Plane, Vector3, PerspectiveCamera, type Group } from "three";
+import {
+  DoubleSide,
+  Plane,
+  Raycaster,
+  Vector2,
+  Vector3,
+  PerspectiveCamera,
+  type Group,
+} from "three";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { FoodDelivery } from "@/lib/food-delivery-service";
 import { homeFurnitureLabel } from "@/lib/home-furniture-label";
@@ -2037,6 +2045,33 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
   return null;
 }
 
+/* TEMP DEBUG: reports the first 3D object hit by each canvas click. Remove before merge. */
+function TapProbe() {
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const scene = useThree((state) => state.scene);
+  useEffect(() => {
+    const raycaster = new Raycaster();
+    const onClick = (event: MouseEvent) => {
+      const rect = gl.domElement.getBoundingClientRect();
+      const ndc = new Vector2(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      const first = hits[0];
+      const label = first
+        ? `${first.object.type}${first.object.name ? `:${first.object.name}` : ""} d=${first.distance.toFixed(2)}`
+        : "none";
+      window.dispatchEvent(new CustomEvent("house-tap-probe", { detail: label }));
+    };
+    gl.domElement.addEventListener("click", onClick);
+    return () => gl.domElement.removeEventListener("click", onClick);
+  }, [gl, camera, scene]);
+  return null;
+}
+
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
@@ -2485,6 +2520,7 @@ export function HouseRoom3D({
                 />
               ))}
             <OcclusionFade target={cameraFocus} />
+            <TapProbe />
             <WorldCamera
               width={followedActor ? followWidth : width}
               depth={followedActor ? followDepth : depth}

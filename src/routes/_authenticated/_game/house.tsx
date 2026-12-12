@@ -770,6 +770,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   });
   const [visualFloor, setVisualFloor] = useState<0 | 1 | null>(null);
   const activeFloor = visualFloor ?? (stairs ? movement.floor : 0);
+  /* TEMP DEBUG: last 3D object hit by a canvas click. Remove before merge. */
+  const [tapProbe, setTapProbe] = useState("-");
+  useEffect(() => {
+    const onProbe = (event: Event) => setTapProbe(String((event as CustomEvent).detail));
+    window.addEventListener("house-tap-probe", onProbe);
+    return () => window.removeEventListener("house-tap-probe", onProbe);
+  }, []);
   const [climbingStairs, setClimbingStairs] = useState(false);
   const roomViews = serverState?.house
     ? houseRoomViews(serverState.house.house_type_id, roomWidth, roomDepth, activeFloor)
@@ -1990,7 +1997,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         {`busy=${String(taskBusy)} walk=${walkingTask ?? "-"} start=${String(startingTask)} cancel=${String(cancellingTask)}
 door=${String(doorSequence)} stairs=${String(climbingStairs)} timed=${timedActivity?.actionId ?? "-"}
 inside=${String(isInsideHome)} editing=${String(editing)} selected=${selectedPlacement?.item_id ?? "-"}
-rearrange=${String(rearrange.isPending)} outside=${outside.kind ?? "-"}`}
+rearrange=${String(rearrange.isPending)} outside=${outside.kind ?? "-"}
+hit=${tapProbe}`}
       </pre>
       <section
         className={`house-room-card${house.status === "overdue" ? " room-overdue" : ""}${activeSleep ? " is-sleeping" : ""}`}
