@@ -12,6 +12,28 @@ import type { HousePlacement } from "./HouseRoomScene";
 import { DEFAULT_MEAL_ID, MEALS, MEAL_TIERS } from "@/lib/cooking-menu";
 import "@/components/ui/bottom-sheet.css";
 
+/** Icon for each home task card. */
+const TASK_ICONS: Partial<Record<LifeActionId, string>> = {
+  sleep: "🛏️",
+  relax_sofa: "🛋️",
+  cook: "🍳",
+  shower: "🚿",
+  toilet: "🚽",
+  study_computer: "💻",
+  watch_tv: "📺",
+  tend_plant: "🪴",
+};
+
+function taskPriceLabel(cost: number) {
+  return cost === 0
+    ? "Free"
+    : new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 0,
+      }).format(cost);
+}
+
 export function HomeAccessoryPanel({
   placement,
   disabledReason,
@@ -84,36 +106,47 @@ export function HomeAccessoryPanel({
         </button>
       </header>
       <div className="home-task-options" role="group" aria-label="Accessory tasks">
-        {choices.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={actionId === id}
-            disabled={working}
-            onClick={() => {
-              setChosenAction(id);
-              setConfirmed(false);
-            }}
-          >
-            {ACTION_CATALOG[id].name}
-            <small>{homeTaskSeconds(id)}s</small>
-          </button>
-        ))}
-      </div>
-      <div className="home-accessory-facts">
-        <span>
-          <Clock3 size={14} />
-          {homeTaskSeconds(actionId)}s
-        </span>
-        <span>
-          {action.cost === 0
-            ? "Free"
-            : new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-                maximumFractionDigits: 0,
-              }).format(action.cost)}
-        </span>
+        {choices.map((id) => {
+          const option = ACTION_CATALOG[id];
+          const chosen = actionId === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="home-task-card"
+              aria-pressed={chosen}
+              disabled={working}
+              onClick={() => {
+                setChosenAction(id);
+                setConfirmed(false);
+              }}
+            >
+              <span className="home-task-card-top">
+                <span className="home-task-card-icon" aria-hidden="true">
+                  {TASK_ICONS[id] ?? "✨"}
+                </span>
+                <span className="home-task-card-time">
+                  <Clock3 size={12} aria-hidden="true" />
+                  {homeTaskSeconds(id)}s
+                </span>
+              </span>
+              <span className="home-task-card-price">{taskPriceLabel(option.cost)}</span>
+              <span className="home-task-card-title">{option.name}</span>
+              <span className="home-task-card-effects">
+                {Object.entries(option.needs)
+                  .filter(([, value]) => (value ?? 0) > 0)
+                  .map(([need]) => (
+                    <em key={need}>+{NEED_RULES[need as NeedName].label}</em>
+                  ))}
+                {option.skill && option.skillXp > 0 && (
+                  <em>
+                    +{option.skillXp} {option.skill} XP
+                  </em>
+                )}
+              </span>
+            </button>
+          );
+        })}
       </div>
       {cooking && (
         <div className="home-meal-groups" role="radiogroup" aria-label="Meal preference">
@@ -166,19 +199,6 @@ export function HomeAccessoryPanel({
           ))}
         </div>
       )}
-      <div className="home-task-benefits" aria-label="Activity benefits">
-        {Object.entries(action.needs).map(([need, value]) => (
-          <span key={need}>
-            {value! > 0 ? "+" : ""}
-            {value} {NEED_RULES[need as NeedName].label}
-          </span>
-        ))}
-        {action.skill && action.skillXp > 0 && (
-          <span>
-            +{action.skillXp} {action.skill} XP
-          </span>
-        )}
-      </div>
       {cooking && (
         <p className="home-meal-note">All meal choices have the time and benefits shown above.</p>
       )}

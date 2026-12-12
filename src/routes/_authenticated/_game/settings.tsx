@@ -11,6 +11,7 @@ import {
   Music2,
   ShieldCheck,
   LayoutGrid,
+  Moon,
   Sparkles,
   Eye,
   UserRound,
@@ -23,6 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { q, rpc } from "@/lib/game";
 import { parseAppTileStyle, type AppTileStyle } from "@/lib/app-tile-style";
+import { parseAppTheme, type AppTheme } from "@/lib/app-theme";
 import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -151,6 +153,15 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
     onError: (e) => toast.error(e.message),
   });
 
+  const setAppTheme = useMutation({
+    mutationFn: (theme: AppTheme) => rpc.setMyAppTheme(theme),
+    onSuccess: async () => {
+      flash("app_theme");
+      await qc.invalidateQueries({ queryKey: q.profile().queryKey });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   const setFriendVisits = useMutation({
     mutationFn: (allow: boolean) => rpc.setHomeVisitAccess(allow),
     onSuccess: async () => {
@@ -269,6 +280,40 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
       </>
 
       <>
+        <Section
+          id="sx-appearance"
+          icon={Moon}
+          title="Appearance"
+          description="Choose light or dark for venue scenes. This follows your account to any device."
+          footer={<SavedPill show={saved === "app_theme"} />}
+        >
+          <div
+            className="sx-tile-choices"
+            role="radiogroup"
+            aria-label="Venue scene theme"
+            aria-busy={setAppTheme.isPending}
+          >
+            {(["light", "dark"] as const).map((theme) => {
+              const selected = parseAppTheme(profile.app_theme) === theme;
+              return (
+                <button
+                  key={theme}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className="sx-tile-choice"
+                  disabled={setAppTheme.isPending}
+                  onClick={() => {
+                    if (!selected) setAppTheme.mutate(theme);
+                  }}
+                >
+                  <span className={`sx-tile-sample sx-tile-sample-${theme}`} aria-hidden="true" />
+                  <span>{theme === "light" ? "Light" : "Dark"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
         <Section
           id="sx-tiles"
           icon={LayoutGrid}

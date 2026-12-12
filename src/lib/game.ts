@@ -645,6 +645,8 @@ export const rpc = {
 
   setMyAppTileStyle: async (style: "rounded" | "circle") =>
     unwrap(await supabase.rpc("set_my_app_tile_style", { p_style: style })),
+  setMyAppTheme: async (theme: "light" | "dark") =>
+    unwrap(await supabase.rpc("set_my_app_theme", { p_theme: theme })),
   updateMySettings: async (patch: {
     displayName?: string | undefined;
     musicEnabled?: boolean | undefined;

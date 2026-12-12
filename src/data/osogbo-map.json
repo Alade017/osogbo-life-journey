@@ -68,33 +68,14 @@
               "description": "Spend time at oja oba market in a fictional game activity.",
               "time_cost_minutes": 20,
               "money_minor": {
-                "min": 250,
-                "max": 450
+                "min": 350,
+                "max": 350
               },
               "mood_effect": 1,
               "needs_effects": {
                 "hunger_satisfaction": 25
               },
               "requirement": "Travel here first",
-              "open_hours": {
-                "start": 8,
-                "end": 18
-              },
-              "cooldown_game_minutes": 30,
-              "verify": true
-            },
-            {
-              "id": "oja-oba-market-sell-goods",
-              "label": "Sell goods",
-              "description": "Spend time at oja oba market in a fictional game activity.",
-              "time_cost_minutes": 30,
-              "money_minor": {
-                "min": -600,
-                "max": -150
-              },
-              "mood_effect": 2,
-              "needs_effects": {},
-              "requirement": "Needs a market job",
               "open_hours": {
                 "start": 8,
                 "end": 18

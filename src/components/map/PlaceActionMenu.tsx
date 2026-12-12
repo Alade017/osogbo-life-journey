@@ -1,3 +1,4 @@
+import { activityIcon } from "@/lib/activity-icon";
 import { mapActivityHours, type MapSchedule } from "@/lib/map-schedule";
 import { useEffect, useRef, useState } from "react";
 import { Check, Clock3, Coins, Heart } from "lucide-react";
@@ -16,6 +17,13 @@ export type PlaceActionResult = {
   game_time?: { hour: number; minute: number; day: number };
 };
 
+/** Activities have one fixed price: a cost shows as "₦350", an earning as "+₦375". */
+function fixedPriceLabel(money: { min: number; max: number }): string {
+  if (money.min === 0 && money.max === 0) return "Free";
+  const amount = money.min === money.max ? money.min : money.max;
+  return amount < 0 ? `+${formatMapNaira(Math.abs(amount))}` : formatMapNaira(amount);
+}
+
 /** A timed venue activity that is running for this player. */
 export type PlaceTimer = {
   landmark_id: string;
@@ -24,6 +32,7 @@ export type PlaceTimer = {
   ends_at: string;
 };
 
+/** The countdown itself is the ring on the scene; here the player can only cancel. */
 function TimedActivityBanner({
   timer,
   onCancel,
@@ -33,19 +42,11 @@ function TimedActivityBanner({
   onCancel: () => void;
   cancelPending: boolean;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const remaining = Math.max(0, Math.ceil((Date.parse(timer.ends_at) - now) / 1000));
   return (
     <div className="place-action-timer" role="status">
-      <span>
-        {timer.label} · {formatCountdown(remaining)} left
-      </span>
+      <span className="sr-only">{timer.label} is in progress</span>
       <button type="button" disabled={cancelPending} onClick={onCancel}>
-        Cancel
+        Cancel activity
       </button>
     </div>
   );
@@ -135,35 +136,44 @@ export function PlaceActionMenu({
         {actions.map((action) => {
           const hours = schedule?.actions.find((a) => a.id === action.id);
           const money = action.money_minor;
-          const text =
-            money.min === 0 && money.max === 0
-              ? "No cost"
-              : money.min < 0
-                ? `Earn ${formatMapNaira(Math.abs(money.max))}–${formatMapNaira(Math.abs(money.min))}`
-                : `Costs ${formatMapNaira(money.min)}–${formatMapNaira(money.max)}`;
+          const hourLabel =
+            hours?.open === true
+              ? "Within hours"
+              : hours?.open === false
+                ? "Outside hours"
+                : "Hours unverified";
+          const priceLabel = fixedPriceLabel(money);
+          const hunger = action.needs_effects?.hunger_satisfaction ?? 0;
           return (
             <li key={action.id}>
               <button
                 type="button"
-                className="place-action-option"
+                className="place-action-option activity-card"
                 aria-pressed={selected?.id === action.id}
                 onClick={() => setSelected(action.id)}
               >
-                <span>
-                  {action.label}
-                  {action.verify && <small> · Proposed activity</small>}
+                <span className="activity-card-top">
+                  <span className="activity-card-icon" aria-hidden="true">
+                    {activityIcon(action.label)}
+                  </span>
+                  <span className="activity-card-time">
+                    <Clock3 size={12} aria-hidden="true" />
+                    {formatGameMinutesWait(action.time_cost_minutes)}
+                  </span>
                 </span>
-                <small>
-                  {hours ? mapActivityHours(hours.start, hours.end) : "Hours unverified"} ·{" "}
-                  {hours?.open === true
-                    ? "Within hours"
-                    : hours?.open === false
-                      ? "Outside hours"
-                      : "Schedule unverified"}
-                </small>
-                <small>
-                  {text} · {formatGameMinutesWait(action.time_cost_minutes)}
-                </small>
+                <span className="activity-card-price">{priceLabel}</span>
+                <span className="activity-card-title">
+                  {action.label}
+                  {action.verify && <small> · Proposed</small>}
+                </span>
+                <small className="activity-card-hours">{hourLabel}</small>
+                <span className="activity-card-effects">
+                  <em>
+                    Mood {action.mood_effect > 0 ? "+" : ""}
+                    {action.mood_effect}
+                  </em>
+                  {hunger > 0 && <em>Hunger +{hunger}</em>}
+                </span>
               </button>
             </li>
           );
@@ -182,12 +192,7 @@ export function PlaceActionMenu({
             <Clock3 size={15} /> {formatGameMinutesWait(selected.time_cost_minutes)}
           </p>
           <p>
-            <Coins size={15} />{" "}
-            {selected.money_minor.min === 0 && selected.money_minor.max === 0
-              ? "No cost"
-              : selected.money_minor.min < 0
-                ? `Earn ${formatMapNaira(Math.abs(selected.money_minor.max))}–${formatMapNaira(Math.abs(selected.money_minor.min))}`
-                : `Costs ${formatMapNaira(selected.money_minor.min)}–${formatMapNaira(selected.money_minor.max)}`}
+            <Coins size={15} /> {fixedPriceLabel(selected.money_minor)}
           </p>
           <p>
             <Heart size={15} /> Mood effect: {selected.mood_effect > 0 ? "+" : ""}

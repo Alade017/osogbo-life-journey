@@ -1607,3 +1607,113 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
 }
+
+/* Activity cards: icon, time pill, price, title and effect chips, as on the vehicle sheet. */
+.place-action-menu .map-sheet-list li > button.activity-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 176px;
+  padding: 14px;
+  border: 1px solid #ece6e1;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1d1a17;
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+.place-action-menu .map-sheet-list li > button.activity-card[aria-pressed="true"] {
+  border-color: #d97706;
+  box-shadow: inset 0 0 0 1px #d97706;
+}
+.place-action-menu .map-sheet-list li > button.activity-card:hover {
+  background: #fffaf4;
+}
+.activity-card-top {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.activity-card-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fdf1e3;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.activity-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f1efec;
+  color: #5b534c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.activity-card-price {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #1d1a17;
+}
+.activity-card-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+  color: #1d1a17;
+}
+.place-action-menu .activity-card-title small,
+.place-action-menu .activity-card-hours {
+  opacity: 0.7;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b625b;
+}
+.activity-card-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.activity-card-effects em {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fde9c8;
+  color: #8a4b00;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Card text colours are pinned here so older list rules cannot recolour the time pill or price. */
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-time {
+  color: #5b534c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-price,
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-title {
+  color: #1d1a17;
+  font-size: inherit;
+}
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-price {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.place-action-menu .map-sheet-list li > button.activity-card .activity-card-effects em {
+  color: #8a4b00;
+}

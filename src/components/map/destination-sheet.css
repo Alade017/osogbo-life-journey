@@ -444,7 +444,7 @@
   }
   /* Activity lists are long; give them room on phones and let the body scroll. */
   .destination-sheet.venue-activities-sheet {
-    height: min(72dvh, 640px);
+    height: clamp(50dvh, 58dvh, 65dvh);
   }
   .destination-header {
     padding: 16px 16px 12px;
@@ -513,4 +513,20 @@
   .destination-option {
     transition: none;
   }
+}
+
+/* Venue action sheets take 50% to 65% of the viewport on every screen size.
+   Long lists scroll inside the sheet, with the scrollbar hidden. */
+.destination-sheet.venue-activities-sheet {
+  height: clamp(50dvh, 58dvh, 65dvh);
+  max-height: 65dvh;
+}
+.destination-sheet.venue-activities-sheet .destination-body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.destination-sheet.venue-activities-sheet .destination-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

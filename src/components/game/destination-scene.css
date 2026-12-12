@@ -275,13 +275,29 @@
   }
 }
 
-/* Dark glass look, piloted on the Osun High Court. The same tokens as the neighbourhood HUD.
-   Scoped by data-venue so other venues keep their light styling until they are reviewed. */
+/* Venue scenes use the home screen styling by default: the app's light theme tokens, with the
+   HUD pills taking the home card, border and text colours. Dark styling applies only when the
+   player picks dark mode, which sets data-theme="dark" on the page. */
 .destination-scene[data-venue] {
+  --scene-hud-surface: var(--card);
+  --scene-hud-edge: var(--border);
+  --scene-hud-text: var(--foreground);
+  --scene-hud-muted: var(--muted-foreground);
+  --scene-hud-wallet-bg: var(--primary);
+  --scene-hud-wallet-text: var(--primary-foreground);
+  --scene-hud-wallet-edge: var(--primary);
+  --scene-hud-active: rgb(29 26 23 / 8%);
+}
+:root[data-theme="dark"] .destination-scene[data-venue],
+.destination-scene[data-venue][data-theme="dark"] {
   --scene-hud-surface: rgb(24 37 54 / 86%);
   --scene-hud-edge: rgb(210 229 250 / 28%);
   --scene-hud-text: #f5f8fc;
   --scene-hud-muted: #c4d1df;
+  --scene-hud-wallet-bg: rgb(24 37 54 / 86%);
+  --scene-hud-wallet-text: #ffda83;
+  --scene-hud-wallet-edge: #bba46b;
+  --scene-hud-active: rgb(206 225 244 / 22%);
   --card: #182536;
   --popover: #182536;
   --background: #111c2c;
@@ -299,8 +315,8 @@
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
   box-shadow:
-    0 5px 18px rgb(0 0 0 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
+    0 5px 18px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 70%);
   backdrop-filter: blur(10px);
 }
 
@@ -335,8 +351,8 @@
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
   box-shadow:
-    0 5px 18px rgb(0 0 0 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
+    0 5px 18px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 70%);
   backdrop-filter: blur(10px);
   pointer-events: auto;
 }
@@ -377,9 +393,10 @@
   min-height: 44px;
   max-width: 46vw;
   padding: 0 9px;
-  border-color: #bba46b;
+  border-color: var(--scene-hud-wallet-edge);
   border-radius: 13px;
-  color: var(--scene-hud-gold, #ffda83);
+  background: var(--scene-hud-wallet-bg);
+  color: var(--scene-hud-wallet-text);
   font-size: clamp(11px, 2.7vw, 16px);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -403,7 +420,7 @@
   border: 1px solid var(--scene-hud-edge);
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
 }
 
@@ -429,7 +446,7 @@
   border-radius: 18px;
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
   text-align: left;
 }
@@ -495,7 +512,7 @@
   height: 54px;
   border-color: var(--scene-hud-edge);
   background: var(--scene-hud-surface);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
   > .gbb:not(.is-open)
@@ -507,7 +524,7 @@
   > .gbb:not(.is-open)
   .gbb-link.gbb-active {
   color: var(--scene-hud-text);
-  background: rgb(206 225 244 / 22%);
+  background: var(--scene-hud-active);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
   .game-camera-shortcut {
@@ -519,7 +536,7 @@
   border-radius: 13px;
   background: var(--scene-hud-surface);
   color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
   backdrop-filter: blur(10px);
 }
 
@@ -666,4 +683,118 @@
 /* Keep the last card clear of the bottom edge and the phone's home indicator. */
 .destination-sheet.venue-activities-sheet .destination-body {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Venue scenes: no big panel over the room. Walk, floor and stop controls become small pills,
+   and the status line becomes a small pill above them. */
+.destination-scene[data-venue] [data-venue-controls] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(calc(100% - 2 * var(--destination-gutter)), 26rem);
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.destination-scene[data-venue] [data-venue-controls] > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+}
+.destination-scene[data-venue] [data-venue-controls] > [role="status"] {
+  width: fit-content;
+  margin: 0 0 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.destination-scene[data-venue] [data-venue-controls] > [role="status"]:empty {
+  display: none;
+}
+.destination-scene[data-venue] [data-venue-controls] button {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.destination-scene[data-venue] [data-venue-controls] button:disabled {
+  opacity: 0.5;
+}
+
+/* Running activity: an icon inside a ring that empties as the time runs out.
+   It sits just below the location pill at the top left of a venue scene. */
+.destination-scene[data-venue] .action-timer-ring {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + var(--destination-top, 0px) + 58px);
+  left: max(var(--destination-gutter), env(safe-area-inset-left));
+  z-index: 36;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
+  pointer-events: none;
+}
+.destination-scene[data-venue] .action-timer-ring.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+}
+.destination-scene[data-venue] .action-timer-ring.is-armed .action-timer-progress {
+  stroke: #b42318;
+}
+.destination-scene[data-venue] .action-timer-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.destination-scene[data-venue] .action-timer-track {
+  fill: none;
+  stroke: var(--scene-hud-edge);
+  stroke-width: 5;
+}
+.destination-scene[data-venue] .action-timer-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear;
+}
+.destination-scene[data-venue] .action-timer-icon {
+  position: relative;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.destination-scene[data-venue] .action-timer-time {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  color: var(--scene-hud-text);
+  font-size: 0.66rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

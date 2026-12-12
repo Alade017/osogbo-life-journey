@@ -1681,8 +1681,8 @@
           "description": "Help travellers with their bags at the terminal for a small fee.",
           "time_cost_minutes": 40,
           "money_minor": {
-            "min": -400,
-            "max": -300
+            "min": -350,
+            "max": -350
           },
           "mood_effect": 1,
           "requirement": "Travel here first",
