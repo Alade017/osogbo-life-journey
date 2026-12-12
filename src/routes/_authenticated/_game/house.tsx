@@ -1985,6 +1985,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </button>
         )}
       </div>
+      {/* TEMP DEBUG: which gate is blocking taps. Remove before merge. */}
+      <pre className="house-debug-taps" data-testid="house-debug-taps" aria-hidden="true">
+        {`busy=${String(taskBusy)} walk=${walkingTask ?? "-"} start=${String(startingTask)} cancel=${String(cancellingTask)}
+door=${String(doorSequence)} stairs=${String(climbingStairs)} timed=${timedActivity?.actionId ?? "-"}
+inside=${String(isInsideHome)} editing=${String(editing)} selected=${selectedPlacement?.item_id ?? "-"}
+rearrange=${String(rearrange.isPending)} outside=${outside.kind ?? "-"}`}
+      </pre>
       <section
         className={`house-room-card${house.status === "overdue" ? " room-overdue" : ""}${activeSleep ? " is-sleeping" : ""}`}
         aria-label={`${house.house_type.label} room`}
@@ -1997,6 +2004,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             rearrange.isPending ||
             outside.kind !== null ||
             (!editing && (!isInsideHome || !!selectedPlacement))
+          }
+          placementTapBlocked={
+            rearrange.isPending || outside.kind !== null || (!editing && !isInsideHome)
           }
           selectedPlacementId={!editing ? (selectedPlacement?.id ?? null) : null}
           houseTypeId={house.house_type_id}
@@ -2048,7 +2058,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onMove={() => {}}
           onMovePosition={requestMoveToPosition}
           onSelectPlacement={(placement) => {
-            if (taskBusy) return;
             if (!editing && placement.art_key === DRAWER_ART_KEY) {
               setSelectedPlacement(null);
               setDrawerError(null);

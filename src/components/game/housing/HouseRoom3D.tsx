@@ -1899,6 +1899,7 @@ function SlotObject({
   editMode,
   moveEnabled,
   inputBlocked,
+  placementTapBlocked,
   dragPreview,
   activeSlotType,
   onSelectPlacement,
@@ -1916,6 +1917,7 @@ function SlotObject({
   editMode: boolean;
   moveEnabled: boolean;
   inputBlocked: boolean;
+  placementTapBlocked: boolean;
   dragPreview: DragPreview | null;
   activeSlotType: string | null;
   onSelectPlacement: Props["onSelectPlacement"];
@@ -1967,7 +1969,7 @@ function SlotObject({
           {...hoverProps}
           onClick={(event) => {
             event.stopPropagation();
-            if (event.delta <= 4 && !inputBlocked && !suppressClick(placement))
+            if (event.delta <= 4 && !placementTapBlocked && !suppressClick(placement))
               onSelectPlacement(placement);
           }}
         >
@@ -2032,6 +2034,7 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
+  placementTapBlocked = false,
   lightOn = true,
   wallsClosed = null,
   doorOpen = false,
@@ -2066,7 +2069,7 @@ export function HouseRoom3D({
   onMovePosition,
   draftMove = null,
   onDraftMove,
-}: Props & { inputBlocked?: boolean }) {
+}: Props & { inputBlocked?: boolean; placementTapBlocked?: boolean }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
     const camera = new PerspectiveCamera(42, 1, 0.1, 80);
@@ -2426,6 +2429,7 @@ export function HouseRoom3D({
                     editMode={editMode}
                     moveEnabled={moveEnabled}
                     inputBlocked={inputBlocked}
+                    placementTapBlocked={placementTapBlocked}
                     dragPreview={activePreview}
                     activeSlotType={
                       activePreview
@@ -2457,6 +2461,7 @@ export function HouseRoom3D({
                   editMode={editMode}
                   moveEnabled={moveEnabled}
                   inputBlocked={inputBlocked}
+                  placementTapBlocked={placementTapBlocked}
                   dragPreview={activePreview}
                   activeSlotType={
                     activePreview
