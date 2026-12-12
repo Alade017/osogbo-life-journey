@@ -1899,6 +1899,7 @@ function SlotObject({
   editMode,
   moveEnabled,
   inputBlocked,
+  placementTapBlocked,
   dragPreview,
   activeSlotType,
   onSelectPlacement,
@@ -1916,6 +1917,7 @@ function SlotObject({
   editMode: boolean;
   moveEnabled: boolean;
   inputBlocked: boolean;
+  placementTapBlocked: boolean;
   dragPreview: DragPreview | null;
   activeSlotType: string | null;
   onSelectPlacement: Props["onSelectPlacement"];
@@ -1967,7 +1969,7 @@ function SlotObject({
           {...hoverProps}
           onClick={(event) => {
             event.stopPropagation();
-            if (event.delta <= 4 && !inputBlocked && !suppressClick(placement))
+            if (event.delta <= 4 && !placementTapBlocked && !suppressClick(placement))
               onSelectPlacement(placement);
           }}
         >
@@ -1975,6 +1977,12 @@ function SlotObject({
             rotation={[0, (-(placement.rotation_deg ?? 0) * Math.PI) / 180, 0]}
             scale={WORLD_SCALE.furniture}
           >
+            {/* Invisible tap target covering the whole piece. Taps bubble up to the
+                furniture's onClick, so the sheet opens even where the drawn parts are thin. */}
+            <mesh position={[0, 0.55, 0]}>
+              <boxGeometry args={[1.1, 1.1, 1.1]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+            </mesh>
             <FurnitureFallback
               artKey={safeArtKey ?? undefined}
               slotType={slot.slot_type}
@@ -2032,6 +2040,7 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
+  placementTapBlocked = false,
   lightOn = true,
   wallsClosed = null,
   doorOpen = false,
@@ -2066,7 +2075,7 @@ export function HouseRoom3D({
   onMovePosition,
   draftMove = null,
   onDraftMove,
-}: Props & { inputBlocked?: boolean }) {
+}: Props & { inputBlocked?: boolean; placementTapBlocked?: boolean }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
     const camera = new PerspectiveCamera(42, 1, 0.1, 80);
@@ -2426,6 +2435,7 @@ export function HouseRoom3D({
                     editMode={editMode}
                     moveEnabled={moveEnabled}
                     inputBlocked={inputBlocked}
+                    placementTapBlocked={placementTapBlocked}
                     dragPreview={activePreview}
                     activeSlotType={
                       activePreview
@@ -2441,20 +2451,6 @@ export function HouseRoom3D({
                     onDragCancel={onDragCancel}
                     suppressClick={suppressClick}
                   />
-                  {!editMode && selectedPlacementId === placement.id && (
-                    <Html
-                      position={[x, WORLD_SCALE.door * 0.8, z]}
-                      center
-                      portal={overlayHost}
-                      zIndexRange={[9, 0]}
-                      style={{ pointerEvents: "none" }}
-                    >
-                      <div className="home-world-selection">
-                        <strong>{homeFurnitureLabel(placement.item_id)}</strong>
-                        <span>Choose an action</span>
-                      </div>
-                    </Html>
-                  )}
                 </group>
               );
             })}
@@ -2471,6 +2467,7 @@ export function HouseRoom3D({
                   editMode={editMode}
                   moveEnabled={moveEnabled}
                   inputBlocked={inputBlocked}
+                  placementTapBlocked={placementTapBlocked}
                   dragPreview={activePreview}
                   activeSlotType={
                     activePreview
