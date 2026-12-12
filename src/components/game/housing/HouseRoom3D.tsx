@@ -2441,20 +2441,6 @@ export function HouseRoom3D({
                     onDragCancel={onDragCancel}
                     suppressClick={suppressClick}
                   />
-                  {!editMode && selectedPlacementId === placement.id && (
-                    <Html
-                      position={[x, WORLD_SCALE.door * 0.8, z]}
-                      center
-                      portal={overlayHost}
-                      zIndexRange={[9, 0]}
-                      style={{ pointerEvents: "none" }}
-                    >
-                      <div className="home-world-selection">
-                        <strong>{homeFurnitureLabel(placement.item_id)}</strong>
-                        <span>Choose an action</span>
-                      </div>
-                    </Html>
-                  )}
                 </group>
               );
             })}
