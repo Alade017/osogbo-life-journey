@@ -1977,6 +1977,12 @@ function SlotObject({
             rotation={[0, (-(placement.rotation_deg ?? 0) * Math.PI) / 180, 0]}
             scale={WORLD_SCALE.furniture}
           >
+            {/* Invisible tap target covering the whole piece. Taps bubble up to the
+                furniture's onClick, so the sheet opens even where the drawn parts are thin. */}
+            <mesh position={[0, 0.55, 0]}>
+              <boxGeometry args={[1.1, 1.1, 1.1]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+            </mesh>
             <FurnitureFallback
               artKey={safeArtKey ?? undefined}
               slotType={slot.slot_type}
