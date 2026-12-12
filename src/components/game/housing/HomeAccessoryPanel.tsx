@@ -83,11 +83,7 @@ export function HomeAccessoryPanel({
     }
   };
   return (
-    <section
-      className="home-accessory-panel app-bottom-sheet"
-      role="region"
-      aria-label={`${accessoryLabel} action`}
-    >
+    <section className="home-accessory-panel" role="region" aria-label={`${accessoryLabel} action`}>
       <header className="home-accessory-heading">
         <span className="home-accessory-icon">
           {cooking ? <CookingPot size={25} /> : <Sparkles size={25} />}

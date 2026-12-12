@@ -3716,3 +3716,14 @@ button.house-task-status-action:disabled {
   font-style: normal;
   font-weight: 700;
 }
+
+/* Furniture and accessory panels use the venue bottom sheet: light, 50% to 65% of the screen,
+   hidden scrollbar. The panels sit inside the sheet, so they need no outline or fixed position. */
+.destination-sheet.home-furniture-sheet .home-furniture-panel,
+.destination-sheet.home-furniture-sheet .home-accessory-panel {
+  position: static;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  max-height: none;
+}
