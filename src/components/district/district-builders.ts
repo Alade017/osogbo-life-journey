@@ -577,7 +577,7 @@ export function streetParts(
         color: GUTTER,
         yaw: frame.yaw,
       });
-      const kerbOffset = edge - sign * 1.2; // kerb lane, inside the road edge
+      const kerbOffset = edge - sign * 1.6; // leaves clearance for full-width PrimeRide vehicles
       if (road.kind === "street") {
         // Two parked private cars and a keke tricycle along each side of a residential street.
         [-90, 40].forEach((s) => {
