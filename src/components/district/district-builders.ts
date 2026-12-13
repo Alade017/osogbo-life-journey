@@ -386,17 +386,11 @@ export function marketParts(rect: DistrictRect, index: number): Part[] {
 }
 
 /** A parking strip: asphalt and white bay lines; private cars use PrimeRide GLB placements. */
-export function parkingParts(rect: DistrictRect, index: number, privateCars: DistrictVehiclePlacement[]): Part[] {
+export function parkingParts(rect: DistrictRect): Part[] {
   const { x, z, w, d } = rect;
   const parts: Part[] = [box([x, 0.05, z], [w, 0.1, d], ASPHALT)];
   for (const k of [-1, 0, 1]) {
     parts.push(box([x + k * (w / 4), 0.12, z], [0.15, 0.02, d - 1], LINE));
-  }
-  // Alternate strips hold a parked Korope minibus or a pair of private cars.
-  if (index % 2 === 0) {
-    parts.push(...busParts(x, z, 0));
-  } else {
-    privateCars.push([x - 3.2, z, 0], [x + 3.2, z, 0]);
   }
   return parts;
 }
@@ -421,48 +415,6 @@ export function shrubParts(rect: DistrictRect, index: number): Part[] {
     });
   });
   return parts;
-}
-
-/**
- * A Korope/Korope-style yellow minibus built from parts: a rounded-looking body with a roof cap,
- * dark windscreen and side windows, a green stripe, headlights and four wheels. Local +x is the
- * front; `yaw` turns the bus to match its road.
- */
-export function busParts(bx: number, bz: number, yaw: number, body = KOROPE_YELLOW): Part[] {
-  const cos = Math.cos(yaw);
-  const sin = Math.sin(yaw);
-  const at = (lx: number, ly: number, lz: number): Vec3 => [
-    bx + lx * cos + lz * sin,
-    ly,
-    bz - lx * sin + lz * cos,
-  ];
-  const part = (
-    kind: GeoKind,
-    lx: number,
-    ly: number,
-    lz: number,
-    scale: Vec3,
-    color: string,
-    pitch = 0,
-  ): Part => ({ kind, position: at(lx, ly, lz), scale, color, yaw, pitch });
-
-  return [
-    part("box", 0, 1.2, 0, [4.6, 1.4, 1.9], body),
-    part("box", 0, 2.0, 0, [4.3, 0.25, 1.8], TRIM),
-    part("box", 2.33, 1.45, 0, [0.08, 0.9, 1.6], GLASS),
-    part("box", 2.36, 0.95, 0.6, [0.05, 0.2, 0.35], "#fff6d5"),
-    part("box", 2.36, 0.95, -0.6, [0.05, 0.2, 0.35], "#fff6d5"),
-    part("box", -2.32, 0.95, 0.6, [0.05, 0.2, 0.35], TAIL_LIGHT),
-    part("box", -2.32, 0.95, -0.6, [0.05, 0.2, 0.35], TAIL_LIGHT),
-    part("box", -0.2, 1.45, 0.96, [3.2, 0.6, 0.04], GLASS),
-    part("box", -0.2, 1.45, -0.96, [3.2, 0.6, 0.04], GLASS),
-    part("box", 0, 0.9, 0.97, [4.5, 0.14, 0.03], "#43845c"),
-    part("box", 0, 0.9, -0.97, [4.5, 0.14, 0.03], "#43845c"),
-    part("cylinder", 1.5, 0.42, 1.0, [0.42, 0.22, 0.42], TYRE, Math.PI / 2),
-    part("cylinder", 1.5, 0.42, -1.0, [0.42, 0.22, 0.42], TYRE, Math.PI / 2),
-    part("cylinder", -1.5, 0.42, 1.0, [0.42, 0.22, 0.42], TYRE, Math.PI / 2),
-    part("cylinder", -1.5, 0.42, -1.0, [0.42, 0.22, 0.42], TYRE, Math.PI / 2),
-  ];
 }
 
 /**
@@ -507,46 +459,6 @@ export function shelterParts(cx: number, cz: number, alongX: boolean): Part[] {
   ];
 }
 
-/** Local-frame helper: positions parts relative to a centre, rotated by yaw about Y. */
-function localFrame(cx: number, cz: number, yaw: number) {
-  const cos = Math.cos(yaw);
-  const sin = Math.sin(yaw);
-  return (lx: number, ly: number, lz: number): Vec3 => [
-    cx + lx * cos + lz * sin,
-    ly,
-    cz - lx * sin + lz * cos,
-  ];
-}
-
-/** A Keke Napep three-wheeler: a body, a canopy and three wheels, built in code. */
-export function kekeParts(cx: number, cz: number, yaw: number, body: string): Part[] {
-  const at = localFrame(cx, cz, yaw);
-  const part = (
-    kind: GeoKind,
-    lx: number,
-    ly: number,
-    lz: number,
-    scale: Vec3,
-    color: string,
-    pitch = 0,
-  ): Part => ({
-    kind,
-    position: at(lx, ly, lz),
-    scale,
-    color,
-    yaw,
-    pitch,
-  });
-  return [
-    part("box", 0, 0.7, 0, [1.9, 0.6, 1.3], body),
-    part("box", -0.3, 1.5, 0, [1.4, 0.1, 1.5], TRIM),
-    part("box", -0.3, 1.1, 0.7, [1.4, 0.8, 0.05], TRIM),
-    part("cylinder", 0.9, 0.3, 0, [0.3, 0.14, 0.3], TYRE, Math.PI / 2),
-    part("cylinder", -0.7, 0.3, 0.6, [0.3, 0.14, 0.3], TYRE, Math.PI / 2),
-    part("cylinder", -0.7, 0.3, -0.6, [0.3, 0.14, 0.3], TYRE, Math.PI / 2),
-  ];
-}
-
 /** A waste bin on a sidewalk. */
 export function binParts(x: number, z: number): Part[] {
   return [box([x, 0.5, z], [0.9, 1.0, 0.9], "#2e6b3d")];
@@ -556,14 +468,10 @@ export function binParts(x: number, z: number): Part[] {
  * Road furniture for the whole district: gutters, parked cars on the kerb, keke tricycles, bus
  * shelters, kerbside bins and zebra crossings at every junction.
  */
-export function streetParts(
-  layout: DistrictLayout,
-  privateCars: DistrictVehiclePlacement[],
-  kekes: DistrictVehiclePlacement[],
-): Part[] {
+export function streetParts(layout: DistrictLayout): Part[] {
   const parts: Part[] = [];
   const size = layout.sizeM;
-  layout.roads.forEach((road, roadIndex) => {
+  layout.roads.forEach((road) => {
     const frame = roadFrame(road);
     const half = road.widthM / 2;
     for (const sign of [-1, 1]) {
@@ -576,16 +484,7 @@ export function streetParts(
         color: GUTTER,
         yaw: frame.yaw,
       });
-      const kerbOffset = edge - sign * 1.6; // leaves clearance for full-width PrimeRide vehicles
       if (road.kind === "street") {
-        // Two parked private cars and a keke tricycle along each side of a residential street.
-        [-90, 40].forEach((s) => {
-          const point = frame.point(s, kerbOffset);
-          privateCars.push([point.x, point.z, frame.yaw]);
-        });
-        const kekeS = -20 + roadIndex * 13;
-        const kekePoint = frame.point(kekeS, kerbOffset);
-        kekes.push([kekePoint.x, kekePoint.z, frame.yaw]);
         // Kerbside bins on the sidewalk.
         const binS = 60 - roadIndex * 17;
         const binPoint = frame.point(binS, edge + sign * 2.0);
@@ -655,13 +554,8 @@ export function shopSigns(layout: DistrictLayout): ShopSign[] {
   return signs;
 }
 
-export type DistrictVehiclePlacement = [x: number, z: number, rotation?: number];
-
 export interface DistrictParts {
   buildings: Part[];
-  vehicles: Part[];
-  privateCars: DistrictVehiclePlacement[];
-  kekes: DistrictVehiclePlacement[];
   spares: Part[];
   trees: Part[];
   street: Part[];
@@ -679,35 +573,19 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
     .filter((place) => place.kind !== "kiosk" && place.id !== "olaiya-transit")
     .forEach((place, i) => buildings.push(...shopParts(place, i + corners.length)));
 
-  const vehicles: Part[] = [];
-  for (const road of layout.roads) {
-    if (road.kind !== "arterial") continue;
-    const frame = roadFrame(road);
-    [-100, -20, 60].forEach((s, k) => {
-      const body = k === 1 ? "#43845c" : KOROPE_YELLOW;
-      const point = frame.point(s, 3.4);
-      vehicles.push(...busParts(point.x, point.z, frame.yaw, body));
-    });
-  }
-
-  const privateCars: DistrictVehiclePlacement[] = [];
-  const kekes: DistrictVehiclePlacement[] = [];
   const spares: Part[] = [];
   layout.yards.forEach((yard, i) => {
     if (yard.kind === "market") spares.push(...marketParts(yard, i));
-    else if (yard.kind === "parking") spares.push(...parkingParts(yard, i, privateCars));
+    else if (yard.kind === "parking") spares.push(...parkingParts(yard));
     else if (yard.kind === "shrub") spares.push(...shrubParts(yard, i));
     else if (yard.kind === "grass") spares.push(...grassParts(yard, i));
   });
 
   return {
     buildings,
-    vehicles,
     spares,
-    privateCars,
-    kekes,
     trees: treeParts(layout.trees),
-    street: streetParts(layout, privateCars, kekes),
+    street: streetParts(layout),
     signs: shopSigns(layout),
   };
 }
