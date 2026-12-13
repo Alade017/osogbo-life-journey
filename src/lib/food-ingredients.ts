@@ -84,7 +84,7 @@ export const RECIPES: Record<
     { ingredient: "vegetable-oil", quantity: 1 },
     { ingredient: "scotch-pepper", quantity: 1 },
   ],
-  jollof: [
+  jollof_rice: [
     { ingredient: "rice", quantity: 1 },
     { ingredient: "tomatoes", quantity: 1 },
     { ingredient: "onions", quantity: 1 },
@@ -181,7 +181,7 @@ export const RECIPES: Record<
     { ingredient: "vegetable-oil", quantity: 1 },
     { ingredient: "maize", quantity: 1 },
   ],
-  "small-chops": [
+  "small-chops-platter": [
     { ingredient: "wheat-flour", quantity: 1 },
     { ingredient: "chicken", quantity: 1 },
     { ingredient: "vegetable-oil", quantity: 1 },

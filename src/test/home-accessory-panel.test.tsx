@@ -1,8 +1,26 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { HomeAccessoryPanel } from "@/components/game/housing/HomeAccessoryPanel";
 import { ACTION_CATALOG } from "@/lib/life-simulation";
 import { homeTaskSeconds } from "@/lib/home-furniture-actions";
+import { type ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+const render = (ui: ReactElement) =>
+  baseRender(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+vi.mock("@/lib/game", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/game")>();
+  const { MEALS } = await import("@/lib/cooking-menu");
+  return {
+    ...actual,
+    fetchFoodRecipes: async () =>
+      MEALS.map((meal) => ({
+        meal_slug: meal.id,
+        lines: [{ ingredient: "rice", quantity: 1 }],
+        servings: 1,
+      })),
+    fetchKitchenStock: async () => ({ rice: 5 }),
+  };
+});
 
 afterEach(cleanup);
 const placement = {
@@ -71,7 +89,9 @@ it("labels a shower action explicitly and confirms the synced needs update", asy
 it("cooks another meal without closing the panel and clears the previous confirmation", async () => {
   const p = props();
   render(<HomeAccessoryPanel {...p} />);
-  fireEvent.click(screen.getByRole("button", { name: "Cook Jollof rice" }));
+  const cook = screen.getByRole("button", { name: "Cook Jollof rice" });
+  await waitFor(() => expect(cook).toBeEnabled());
+  fireEvent.click(cook);
   expect(await screen.findByRole("button", { name: "Cook Jollof rice again" })).toBeEnabled();
   fireEvent.click(screen.getByRole("radio", { name: "Akara & ogi" }));
   expect(screen.queryByText(/Needs updated/)).not.toBeInTheDocument();
@@ -90,6 +110,7 @@ it("blocks rapid duplicate requests before the parent reports pending", async ()
   );
   render(<HomeAccessoryPanel {...p} />);
   const button = screen.getByRole("button", { name: "Cook Jollof rice" });
+  await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
   fireEvent.click(button);
   expect(p.onUse).toHaveBeenCalledOnce();

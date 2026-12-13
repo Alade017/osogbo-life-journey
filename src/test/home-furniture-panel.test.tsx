@@ -1,7 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render as baseRender, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { HomeFurniturePanel } from "@/components/game/housing/HomeFurniturePanel";
 import { ACTION_CATALOG } from "@/lib/life-simulation";
+import { type ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+const render = (ui: ReactElement) =>
+  baseRender(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 afterEach(cleanup);
 

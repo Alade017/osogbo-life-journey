@@ -31,7 +31,7 @@ type Props = {
   pending: boolean;
   error: string;
   onClose: () => void;
-  onUse: (action: LifeActionId) => Promise<boolean>;
+  onUse: (action: LifeActionId, meal?: string) => Promise<boolean>;
   onMove: () => void;
   onStore: () => Promise<void>;
 };

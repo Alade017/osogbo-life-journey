@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Clock3, CookingPot, Sparkles, X } from "lucide-react";
 import { homeFurnitureActions, homeTaskSeconds } from "@/lib/home-furniture-actions";
-import { formatNaira } from "@/lib/game";
+import { fetchFoodRecipes, fetchKitchenStock, formatNaira } from "@/lib/game";
+import { planCooking } from "@/lib/food-recipe-engine";
 import {
   ACTION_CATALOG,
   NEED_RULES,
@@ -47,7 +49,7 @@ export function HomeAccessoryPanel({
   pending: boolean;
   error: string;
   onClose: () => void;
-  onUse: (action: LifeActionId) => Promise<boolean>;
+  onUse: (action: LifeActionId, meal?: string) => Promise<boolean>;
 }) {
   const [meal, setMeal] = useState<string>(DEFAULT_MEAL_ID);
   const [confirmed, setConfirmed] = useState(false);
@@ -57,10 +59,37 @@ export function HomeAccessoryPanel({
   const choices = homeFurnitureActions(placement.item_id);
   const [chosenAction, setChosenAction] = useState<LifeActionId | null>(null);
   const actionId = chosenAction ?? choices[0];
+  const hasStove = choices.includes("cook");
+  const recipes = useQuery({
+    queryKey: ["food-recipes"],
+    queryFn: fetchFoodRecipes,
+    enabled: hasStove,
+  });
+  const kitchen = useQuery({
+    queryKey: ["food-kitchen"],
+    queryFn: fetchKitchenStock,
+    enabled: hasStove,
+  });
   if (!actionId) return null;
   const action = ACTION_CATALOG[actionId];
   const cooking = actionId === "cook";
-  const noticeText = error || disabledReason || "";
+  const recipe = recipes.data?.find((item) => item.meal_slug === meal);
+  const cookPlan =
+    cooking && recipe && kitchen.data ? planCooking(recipe.lines, kitchen.data, 1) : null;
+  const cookBlock = !cooking
+    ? null
+    : recipes.isError || kitchen.isError
+      ? "Your kitchen could not be checked. Try again shortly."
+      : !recipe || !kitchen.data
+        ? "Checking your kitchen…"
+        : cookPlan && !cookPlan.ok
+          ? `Missing: ${cookPlan.missing
+              .map(
+                (item) => `${item.ingredient.replaceAll("-", " ")} (${item.have}/${item.needed})`,
+              )
+              .join(", ")}`
+          : null;
+  const noticeText = error || disabledReason || cookBlock || "";
   const selected = MEALS.find((item) => item.id === meal)!;
   const actionLabel = cooking ? `Cook ${selected.name}` : action.name;
   const accessoryLabel = cooking
@@ -71,12 +100,12 @@ export function HomeAccessoryPanel({
         ? "Bed"
         : placement.item_id.replaceAll("-", " ");
   const runAccessory = async () => {
-    if (inFlight.current || pending || disabledReason) return;
+    if (inFlight.current || pending || disabledReason || cookBlock) return;
     inFlight.current = true;
     setSubmitting(true);
     setConfirmed(false);
     try {
-      if (await onUse(actionId)) setConfirmed(true);
+      if (await (cooking ? onUse(actionId, meal) : onUse(actionId))) setConfirmed(true);
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -218,7 +247,7 @@ export function HomeAccessoryPanel({
       <button
         type="button"
         className={`home-task-start${working ? " is-pending" : ""}`}
-        disabled={!!disabledReason || working}
+        disabled={!!disabledReason || !!cookBlock || working}
         aria-busy={working}
         onClick={() => void runAccessory()}
       >

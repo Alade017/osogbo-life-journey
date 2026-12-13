@@ -123,20 +123,54 @@ export type FridgeRow = {
   expires_at: string | null;
   item: { name: string; slug: string; effects: Json } | null;
 };
+type LooseQuery<T> = PromiseLike<LooseResult<T[]>> & {
+  eq: (column: string, value: string) => PromiseLike<LooseResult<T[]>>;
+};
 const looseSupabase = supabase as unknown as {
   rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<LooseResult<unknown>>;
   from: (table: string) => {
-    select: (columns: string) => {
-      eq: (column: string, value: string) => PromiseLike<LooseResult<FridgeRow[]>>;
-    };
+    select: <T>(columns: string) => LooseQuery<T>;
   };
 };
+
+export type FoodRecipeRow = {
+  meal_slug: string;
+  lines: { ingredient: string; quantity: number; optional?: boolean }[];
+  servings: number;
+};
+
+/** Every cooking recipe, read from the database so the client and server share one list. */
+export async function fetchFoodRecipes(): Promise<FoodRecipeRow[]> {
+  const res = await looseSupabase
+    .from("food_recipes")
+    .select<FoodRecipeRow>("meal_slug, lines, servings");
+  return unwrap({ data: res.data ?? [], error: res.error });
+}
+
+/** Ingredients the player holds outside the fridge, counted by item slug. */
+export async function fetchKitchenStock(): Promise<Record<string, number>> {
+  const res = await looseSupabase.from("food_stock").select<{
+    quantity: number;
+    expires_at: string | null;
+    storage_location: string;
+    item: { slug: string } | null;
+  }>("quantity, expires_at, storage_location, item:inventory_items(slug)");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  const now = Date.now();
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    if (row.storage_location === "fridge" || !row.item) continue;
+    if (row.expires_at !== null && Date.parse(row.expires_at) <= now) continue;
+    counts[row.item.slug] = (counts[row.item.slug] ?? 0) + row.quantity;
+  }
+  return counts;
+}
 
 /** Finished dishes in the player's fridge that have not expired yet. */
 export async function fetchFridgeMeals(): Promise<FridgeRow[]> {
   const res = await looseSupabase
     .from("food_stock")
-    .select("id, quantity, expires_at, item:inventory_items(name, slug, effects)")
+    .select<FridgeRow>("id, quantity, expires_at, item:inventory_items(name, slug, effects)")
     .eq("storage_location", "fridge");
   const rows = unwrap({ data: res.data ?? [], error: res.error });
   const now = Date.now();

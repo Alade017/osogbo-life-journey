@@ -121,6 +121,47 @@ import "@/components/game/housing/house-room-view.css";
 /** Seconds of sleep for a full rest. */
 const SLEEP_FULL_REST_SECONDS = 120;
 
+// The meal chosen for a cook is kept against its timed request, so it survives a reload.
+const cookMealKey = (requestId: string) => `house-cook-meal:${requestId}`;
+function rememberCookMeal(requestId: string, meal: string) {
+  try {
+    window.sessionStorage.setItem(cookMealKey(requestId), meal);
+  } catch {
+    // Storage can be unavailable; the cook still runs, but its meal cannot be stored.
+  }
+}
+function forgetCookMeal(requestId: string) {
+  try {
+    window.sessionStorage.removeItem(cookMealKey(requestId));
+  } catch {
+    // Nothing to clear when storage is unavailable.
+  }
+}
+function readCookMeal(requestId: string): string | null {
+  try {
+    return window.sessionStorage.getItem(cookMealKey(requestId));
+  } catch {
+    return null;
+  }
+}
+
+/** Once a cook finishes, stores the chosen dish in the fridge. */
+async function storeFinishedMeal(requestId: string) {
+  const meal = readCookMeal(requestId);
+  if (!meal) {
+    toast.error("The cook finished, but no meal was recorded, so nothing was stored.");
+    return;
+  }
+  try {
+    const result = await rpc.cookMeal({ mealSlug: meal, servings: 1, requestId });
+    toast.success(`Cooked ${result.meal.replaceAll("-", " ")} and stored it in the fridge.`);
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "The meal could not be stored.");
+  } finally {
+    forgetCookMeal(requestId);
+  }
+}
+
 export const Route = createFileRoute("/_authenticated/_game/house")({
   head: () => pageMeta("Your home", "Visit your home, place furniture, and choose an outfit."),
   component: HousePage,
@@ -1443,7 +1484,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftMove, draftPlacement, draftOccupied]);
 
-  const interactWithPlacement = async (placement: HousePlacement, choice?: LifeActionId) => {
+  const interactWithPlacement = async (
+    placement: HousePlacement,
+    choice?: LifeActionId,
+    meal?: string,
+  ) => {
     const action = choice ?? homeFurnitureAction(placement.item_id);
     if (
       !action ||
@@ -1483,8 +1528,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       if (!arrived || version !== interactionVersion.current) return false;
       setStartingTask(true);
       setWalkingTask(null);
-      const error = await gameTime.start(action, crypto.randomUUID());
-      if (error) throw new Error(error);
+      const requestId = crypto.randomUUID();
+      if (action === "cook" && meal) rememberCookMeal(requestId, meal);
+      const error = await gameTime.start(action, requestId);
+      if (error) {
+        forgetCookMeal(requestId);
+        throw new Error(error);
+      }
       return true;
     } catch (error) {
       const message =
@@ -1614,7 +1664,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       if (error) {
         setActivityError(error);
         autoCompleting.current = null;
-      } else toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
+      } else {
+        toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
+        if (timedActivity.actionId === "cook") void storeFinishedMeal(timedActivity.requestId);
+      }
     });
   }, [timedActivity, taskTiming, isOffline, gameTime, cancellingTask]);
   const cancelTask = async () => {
@@ -2212,7 +2265,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             pending={!!usingPlacementId || actionMutation.isPending}
             error={activityError || apiError}
             onClose={() => setSelectedPlacement(null)}
-            onUse={(action) => interactWithPlacement(selectedPlacement, action)}
+            onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
             onMove={() => startMove(selectedPlacement, true)}
             onStore={async () => {
               if (
