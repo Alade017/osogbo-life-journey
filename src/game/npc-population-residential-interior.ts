@@ -5,6 +5,11 @@ import { NPC_PURCHASABLE_HOUSE_TYPES } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE, houseDoorThreshold, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
+import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
+import type { GroundRect } from "@/game/neighborhood-geometry";
+import { neighborhoodAssignableCompoundGateApproach } from "@/game/neighborhood-geometry";
+import type { NpcNeighborhoodResidenceAssignment } from "./npc-population-neighborhood-residences";
+import type { NpcOwnedProperty } from "./npc-population-housing";
 
 type AuthoredHomeSlot = Readonly<{
   id: string;
@@ -204,12 +209,6 @@ export function npcResidentialRestStationForFixture(args: {
     },
   });
 }
-
-import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
-import type { GroundRect } from "@/game/neighborhood-geometry";
-import { neighborhoodAssignableCompoundGateApproach } from "@/game/neighborhood-geometry";
-import type { NpcNeighborhoodResidenceAssignment } from "./npc-population-neighborhood-residences";
-import type { NpcOwnedProperty } from "./npc-population-housing";
 
 export type NpcResidentialPortal = Readonly<{
   residenceId: string;
