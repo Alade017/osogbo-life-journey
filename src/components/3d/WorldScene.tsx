@@ -539,7 +539,7 @@ export function WorldVehicles({
   physicalScale = false,
   models = WORLD_VEHICLE_MODELS,
 }: {
-  positions: readonly [number, number, number?][];
+  positions: readonly (readonly [number, number, number?])[];
   /** Legacy scene footprint; ignored when physicalScale is enabled. */
   size?: number;
   /** Render the GLB at its authored metre dimensions instead of fitting a legacy footprint. */
