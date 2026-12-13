@@ -31,7 +31,7 @@ describe("live dining observation",()=>{
     expect(clearDiningMealProgress(first,npc.identity.id,"mount").agents[0]?.diningMealProgress).toBeUndefined();
   });
   it("rejects a venue execution from an earlier eating decision",()=>{
-    const staleExecution={...execution,startedAt:minute-1};
+    const staleExecution={...execution,decisionMinute:minute-1};
     const staleAgent={...agent,venueExecution:staleExecution};
     const staleState={...base,agents:[staleAgent]};
     const result=observeDiningMeal(staleState,staleExecution,
