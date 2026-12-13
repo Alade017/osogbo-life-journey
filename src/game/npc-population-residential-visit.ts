@@ -80,7 +80,7 @@ export function applyNpcResidentialVisitCommand(
   state: PopulationRuntime,
   command: NpcResidentialVisitCommand,
 ): PopulationRuntime {
-  if (!validMinute(command.minute) || command.minute > runtimeMinute(state.time)) return state;
+  if (!validMinute(command.minute) || command.minute !== runtimeMinute(state.time)) return state;
   const agent = state.agents.find((item) => item.identity.id === command.npcId);
   if (!agent || agent.identity.source !== "generated") return state;
   const visit = agent.residentialVisit;
@@ -115,7 +115,8 @@ export function applyNpcResidentialVisitCommand(
         !visit ||
         visit.phase !== "entering" ||
         !samePortal(visit, command.portal) ||
-        command.mountedResidenceId !== command.portal.residenceId
+        command.mountedResidenceId !== command.portal.residenceId ||
+        !command.portal.restStation.authorizedNpcIds.includes(agent.identity.id)
       ) return state;
       return updateAgent(state, agent, {
         ...visit,
