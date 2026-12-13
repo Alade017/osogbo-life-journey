@@ -191,7 +191,7 @@ export function roomObstacles(
       wall: true,
     })),
     ...placements
-      .filter((p) => !p.art_key.startsWith("wall-art"))
+      .filter((p) => (p.floor ?? 0) === floor && !p.art_key.startsWith("wall-art"))
       .map((p) => furnitureObstacle(p, slots, width, depth)),
   ];
 }
