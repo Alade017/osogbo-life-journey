@@ -538,6 +538,7 @@ export function WorldVehicles({
   colorOffset = 0,
   physicalScale = false,
   models = WORLD_VEHICLE_MODELS,
+  enabled = false,
 }: {
   positions: readonly (readonly [number, number, number?])[];
   /** Legacy scene footprint; ignored when physicalScale is enabled. */
@@ -548,7 +549,10 @@ export function WorldVehicles({
   models?: readonly WorldVehicleModelId[];
   /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
+  /** Must only be enabled for a vehicle selected from an authoritative owner/inventory record. */
+  enabled?: boolean;
 }) {
+  if (!enabled) return null;
   const targetLength = physicalScale ? undefined : Math.max(0.1, size * 0.82);
 
   return (
