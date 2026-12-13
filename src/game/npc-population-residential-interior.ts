@@ -3,6 +3,8 @@ import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
 import { NPC_PURCHASABLE_HOUSE_TYPES } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
+import { HOUSE_ROOM_SIZE, houseDoorThreshold, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
+import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
 
 type AuthoredHomeSlot = Readonly<{
   id: string;
@@ -120,4 +122,59 @@ export function npcResidentialRestStation(args: {
     anchor: [geometry.anchor[0], geometry.anchor[1], geometry.anchor[2]],
     facing: geometry.facing,
   };
+}
+
+/**
+ * Resolves a fixture against the same room geometry and collision pathfinder used by HouseRoom3D.
+ * The returned approach is a reachable standing point beside the actual bed/seat footprint.
+ */
+export function npcResidentialRestStationForFixture(args: {
+  layout: NpcResidentialInteriorLayout;
+  fixtureId: string;
+  scene: PopulationDestination;
+  authorizedNpcIds: readonly string[];
+}): ResidentialRestStation | null {
+  const { layout, fixtureId, scene, authorizedNpcIds } = args;
+  const fixture = layout.fixtures.find((item) => item.id === fixtureId);
+  const slot = fixture && layout.slots.find((item) => item.id === fixture.slotId);
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  const placement = layout.placements.find((item) => item.id === fixtureId);
+  if (!fixture || !slot || !dimensions || !placement) return null;
+  const [width, depth] = dimensions;
+  const [x, , z] = roomPercentToPosition(slot.x, slot.y, width, depth);
+  const obstacles = roomObstacles(layout.houseTypeId, width, depth, [...layout.placements], [...layout.slots], 0);
+  const footprint = furnitureObstacle(placement, [...layout.slots], width, depth);
+  const start = houseDoorThreshold(layout.houseTypeId, width, depth);
+  const candidates = [
+    [footprint.x, footprint.z + footprint.d / 2 + 0.55],
+    [footprint.x + footprint.w / 2 + 0.55, footprint.z],
+    [footprint.x, footprint.z - footprint.d / 2 - 0.55],
+    [footprint.x - footprint.w / 2 - 0.55, footprint.z],
+  ] as const;
+  const routes = candidates.flatMap(([approachX, approachZ]) => {
+    const route = findRoomPath(start, [approachX, 0.06, approachZ], width, depth, obstacles);
+    const endpoint = route?.at(-1);
+    if (!route?.length || !endpoint ||
+        Math.hypot(endpoint[0] - approachX, endpoint[2] - approachZ) > 0.35) return [];
+    const distance = route.reduce((total, point, index) => {
+      const previous = index === 0 ? start : route[index - 1]!;
+      return total + Math.hypot(point[0] - previous[0], point[2] - previous[2]);
+    }, 0);
+    return [{ endpoint, distance }];
+  }).sort((a, b) => a.distance - b.distance);
+  const selected = routes[0];
+  if (!selected) return null;
+  return npcResidentialRestStation({
+    layout,
+    fixtureId,
+    scene,
+    authorizedNpcIds,
+    geometry: {
+      approach: [selected.endpoint[0], selected.endpoint[2]],
+      // HouseRoom3D positions its resident's hip at floor level for bed/sitting task poses.
+      anchor: [x, 0.06, z],
+      // WorldCharacter's default south-facing yaw is zero radians.
+      facing: 0,
+    },
+  });
 }
