@@ -21,7 +21,7 @@ export function sameExecutionIntent(agent:PopulationAgent,decision:NpcDecision|u
     target.districtId === "olaiya" &&
     !target.locationSlug &&
     !target.landmarkId;
-  const ownershipMatches = owner ? same(owner,target!) : localBukaOwner;
+  const ownershipMatches = !!target && (owner ? same(owner,target) : localBukaOwner);
   return !!previous&&!!decision&&!!old&&!!target&&ownershipMatches&&!location?.journey&&
     reaction!=="safety"&&reaction!=="closure"&&previous.activity===decision.activity&&
     previous.reason===decision.reason&&previous.startedAt===decision.startedAt&&previous.place===decision.place&&
