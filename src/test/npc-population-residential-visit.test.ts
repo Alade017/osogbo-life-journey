@@ -99,7 +99,7 @@ describe("NPC residential visit transitions", () => {
     expect(stillInside).toBe(exiting);
 
     const outside = applyNpcResidentialVisitCommand(exiting, {
-      kind: "confirm-exit", npcId, portal, minute, atCourtyardApproach: true,
+      kind: "confirm-exit", npcId, portal, minute, outsideGate: true,
     });
     expect(outside.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit)
       .toBeUndefined();
