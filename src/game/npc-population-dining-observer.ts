@@ -31,7 +31,7 @@ export function observeDiningMeal(
   const now=(state.time.day-1)*1440+state.time.hour*60+state.time.minute;
   if(!agent || agent.identity.source!=="generated" ||
     !current || current.activity!=="eat" || current.startedAt===null ||
-    decision?.activity!=="eat" || current.startedAt!==decision.startedAt ||
+    decision?.activity!=="eat" || current.decisionMinute!==decision.startedAt ||
     !sameVenueExecution(current,execution) || observation.minute!==now ||
     agent.reaction==="safety" || agent.reaction==="closure" || !observation.session ||
     !observation.stationAvailable || !observation.position.every(Number.isFinite) ||
