@@ -16,27 +16,30 @@ vi.mock("@/lib/game", () => ({
   },
   rpc: { useInventoryItem: (id: string) => state.consume(id) },
   useGameAction: (fn: (id: string) => void) => ({ isPending: false, mutate: fn }),
+  fetchFridgeMeals: async () => [],
 }));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => ({
     data:
       queryKey[0] === "character"
         ? { id: state.actor }
-        : [
-            {
-              id: "owned-meal",
-              character_id: "owner",
-              quantity: 1,
-              item: {
-                category: "food",
-                icon: "",
-                slug: "meal",
-                name: "Owned meal",
-                usable: true,
-                effects: { time_minutes: 5, stat_changes: { hunger: -20 } },
+        : queryKey[0] === "food-fridge"
+          ? []
+          : [
+              {
+                id: "owned-meal",
+                character_id: "owner",
+                quantity: 1,
+                item: {
+                  category: "food",
+                  icon: "",
+                  slug: "meal",
+                  name: "Owned meal",
+                  usable: true,
+                  effects: { time_minutes: 5, stat_changes: { hunger: -20 } },
+                },
               },
-            },
-          ],
+            ],
     isLoading: false,
     isError: false,
   }),

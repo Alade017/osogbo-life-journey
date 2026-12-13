@@ -112,6 +112,37 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+/**
+ * Typed view of the food functions and table added after the generated Supabase types
+ * were last committed. Keeps the generated types file untouched.
+ */
+type LooseResult<T> = { data: T | null; error: { message: string } | null };
+export type FridgeRow = {
+  id: string;
+  quantity: number;
+  expires_at: string | null;
+  item: { name: string; slug: string; effects: Json } | null;
+};
+const looseSupabase = supabase as unknown as {
+  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<LooseResult<unknown>>;
+  from: (table: string) => {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => PromiseLike<LooseResult<FridgeRow[]>>;
+    };
+  };
+};
+
+/** Finished dishes in the player's fridge that have not expired yet. */
+export async function fetchFridgeMeals(): Promise<FridgeRow[]> {
+  const res = await looseSupabase
+    .from("food_stock")
+    .select("id, quantity, expires_at, item:inventory_items(name, slug, effects)")
+    .eq("storage_location", "fridge");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  const now = Date.now();
+  return rows.filter((row) => row.expires_at === null || Date.parse(row.expires_at) > now);
+}
+
 function parseBankAccount(value: Json): BankAccount | null {
   if (value === null) return null;
   if (typeof value !== "object" || Array.isArray(value)) {
@@ -631,6 +662,29 @@ export const rpc = {
         p_request_id: args.requestId,
       }),
     ) as Json,
+  cookMeal: async (args: { mealSlug: string; servings: number; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("cook_meal", {
+        p_meal_slug: args.mealSlug,
+        p_servings: args.servings,
+        p_request_id: args.requestId,
+      }),
+    ) as { meal: string; servings: number; storage: string; expires_in_hours: number },
+  eatFridgeMeal: async (args: { stockId: string; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("eat_fridge_meal", {
+        p_stock_id: args.stockId,
+        p_request_id: args.requestId,
+      }),
+    ) as {
+      item: string;
+      category: string;
+      time_minutes: number;
+      health: number;
+      energy: number;
+      hunger: number;
+      thirst: number;
+    },
   saveMyHome: async (payload: Json, expectedRevision: number) =>
     unwrap(
       await supabase.rpc("save_my_home", {
