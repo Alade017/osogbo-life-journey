@@ -4,6 +4,7 @@ import {
   npcResidentialInteriorLayout,
   npcResidentialRestStation,
   npcResidentialRestStationForFixture,
+  npcResidentialPortalForAssignment,
 } from "@/game/npc-population-residential-interior";
 
 const scene = {
@@ -153,7 +154,6 @@ describe("NPC residential interior adapter", () => {
   });
 
   it("creates a portal only for the exact purchased lot and reachable ground-floor home", async () => {
-    const { npcResidentialPortalForAssignment } = await import("@/game/npc-population-residential-interior");
     const layout = npcResidentialInteriorLayout({
       residenceId: "residence-portal",
       districtId: "olaiya",
