@@ -54,6 +54,7 @@ type PopulationContextValue = Readonly<{
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
+  transitionResidentialVisit: (command: NpcResidentialVisitCommand) => void;
 }>;
 const PopulationContext = createContext<PopulationContextValue | null>(null);
 
@@ -188,6 +189,11 @@ export function NpcPopulationProvider({
     inputs,
     locations !== undefined,
     householdState.npcBudgets,
+  );
+  const transitionResidentialVisit = useCallback(
+    (command: NpcResidentialVisitCommand) =>
+      dispatch((current) => applyNpcResidentialVisitCommand(current, command)),
+    [dispatch],
   );
   // Persist only balance changes, not every clock tick or runtime position update.
   // The repository remains the storage boundary; unavailable storage leaves the
