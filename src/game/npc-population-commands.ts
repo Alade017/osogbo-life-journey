@@ -260,3 +260,55 @@ export function runtimeNpcFoodPurchase(
     }),
   };
 }
+
+
+/**
+ * NPC PrimeRide purchase command. It requires confirmed presence inside the
+ * actual dealership scene and an active catalogue offer. The resulting
+ * ownership remains local simulation state, separate from player ownership.
+ */
+export function runtimeNpcVehiclePurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  scene: PopulationDestination,
+  offer: NpcPrimeRideOffer,
+  purchaseId: string,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  if (
+    !agent ||
+    !purchaseId.trim() ||
+    scene.kind !== "venue" ||
+    scene.locationSlug !== "car-dealership" ||
+    !agent.location ||
+    agent.location.journey ||
+    !agent.destination ||
+    !samePopulationScene(agent.location.endpoint.destination, scene) ||
+    !samePopulationScene(agent.destination, scene) ||
+    agent.effectiveDecision?.activity !== "shop" ||
+    agent.reaction === "safety" ||
+    agent.reaction === "closure"
+  )
+    return reject(state, "PrimeRide purchase access not confirmed.");
+
+  const id = JSON.stringify(["vehicle-purchase", purchaseId]);
+  if (agent.completedEconomyIds.includes(id))
+    return reject(state, "Vehicle purchase already recorded.");
+
+  const result = purchaseNpcPrimeRideVehicle(agent.identity, agent.budget, offer, {
+    id,
+    minute: minute(state),
+  });
+  if (!result.accepted) return reject(state, result.reason);
+
+  return {
+    accepted: true,
+    message: "NPC PrimeRide vehicle purchase recorded.",
+    state: replace(state, {
+      ...agent,
+      budget: result.budget,
+      ownedVehicles: [...agent.ownedVehicles, result.vehicle],
+      completedEconomyIds: [...agent.completedEconomyIds, id],
+    }),
+  };
+}
