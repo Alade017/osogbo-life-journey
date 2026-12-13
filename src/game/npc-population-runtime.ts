@@ -19,13 +19,18 @@ import {
   type NpcActivityIntent,
 } from "./npc-population-needs";
 import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
-import type { SimulatedNpcVehicle } from "./npc-population-vehicles";
+import {
+  isNpcPrimeRideOfferAffordable,
+  type NpcPrimeRideOffer,
+  type SimulatedNpcVehicle,
+} from "./npc-population-vehicles";
 import {
   initialPopulationRelationship,
   type PopulationRelationship,
 } from "./npc-population-social";
 import {
   resolvePopulationDestination,
+  populationPrimeRideDestination,
   type PopulationDestination,
 } from "./npc-population-movement";
 import {
@@ -103,6 +108,8 @@ export type PopulationRuntimeInputs = Readonly<{
   environmentAt: (time: GameTime) => PopulationEnvironment;
   /** Must represent a confirmed executed activity, not merely an intention. */
   performedActivity?: (agent: PopulationAgent, time: GameTime) => NpcActivityIntent | null;
+  /** Current active PrimeRide catalogue snapshot; omitted offers never create a purchase target. */
+  primeRideOffers?: readonly NpcPrimeRideOffer[];
 }>;
 const minute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 const MAX_CATCHUP = 60;
@@ -187,7 +194,20 @@ function updateAgent(
     return { ...interruptPopulationExecution(agent), needs, decision, effectiveDecision: undefined, location, destination: null };
   // Exclude closed locations before selection so another active facility can be considered.
   const available = (slug: string) => inputs.isActive(slug) && !environment.closedLocationSlugs.has(slug);
-  const requested = resolvePopulationDestination(agent.identity, decision, available);
+  const alreadyBoughtDuringDecision = agent.ownedVehicles.some(
+    (vehicle) => vehicle.purchasedAtMinute >= decision.startedAt,
+  );
+  const affordableVehicleOffer =
+    decision.activity === "shop" && !alreadyBoughtDuringDecision
+      ? inputs.primeRideOffers
+          ?.filter((offer) => isNpcPrimeRideOfferAffordable(agent.budget, offer))
+          .sort((a, b) => a.price - b.price || a.model_id.localeCompare(b.model_id))[0]
+      : undefined;
+  const requested =
+    affordableVehicleOffer
+      ? (populationPrimeRideDestination(available) ??
+        resolvePopulationDestination(agent.identity, decision, available))
+      : resolvePopulationDestination(agent.identity, decision, available);
   const reaction = populationEnvironmentReaction({
     npc: agent.identity,
     decision,
