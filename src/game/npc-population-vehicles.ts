@@ -53,6 +53,23 @@ export type NpcVehiclePurchaseResult =
         | "insufficient-funds";
     };
 
+/** Whether a generated NPC can afford an active PrimeRide offer without spending essentials. */
+export function isNpcPrimeRideOfferAffordable(
+  budget: NpcBudget,
+  offer: NpcPrimeRideOffer,
+): boolean {
+  return (
+    offer.is_active &&
+    offer.model_id.trim().length > 0 &&
+    offer.name.trim().length > 0 &&
+    PRIME_RIDE_MODEL_IDS.has(offer.model_id) &&
+    Number.isSafeInteger(offer.price) &&
+    offer.price > 0 &&
+    Number.isSafeInteger(budget.cash) &&
+    budget.cash - offer.price >= npcEssentialReserve()
+  );
+}
+
 /**
  * Applies a PrimeRide purchase to the generated NPC's local simulation budget.
  * The caller must supply a current catalogue offer; this function never
