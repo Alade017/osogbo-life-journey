@@ -79,7 +79,7 @@ insert into public.food_recipes (meal_slug, lines, servings) values
   ('party-jollof', '[{"ingredient":"rice","quantity":1},{"ingredient":"tomatoes","quantity":1},{"ingredient":"onions","quantity":1},{"ingredient":"chicken","quantity":1},{"ingredient":"curry-powder","quantity":1},{"ingredient":"thyme","quantity":1},{"ingredient":"bay-leaf","quantity":1},{"ingredient":"seasoning-cubes","quantity":1},{"ingredient":"vegetable-oil","quantity":1}]', 1),
   ('moin-moin', '[{"ingredient":"cowpea","quantity":1},{"ingredient":"scotch-pepper","quantity":1},{"ingredient":"onions","quantity":1},{"ingredient":"palm-oil","quantity":1},{"ingredient":"eggs","quantity":1},{"ingredient":"ground-crayfish","quantity":1}]', 1),
   ('akara-ogi', '[{"ingredient":"cowpea","quantity":1},{"ingredient":"onions","quantity":1},{"ingredient":"scotch-pepper","quantity":1},{"ingredient":"vegetable-oil","quantity":1},{"ingredient":"maize","quantity":1}]', 1),
-  ('small-chops', '[{"ingredient":"wheat-flour","quantity":1},{"ingredient":"chicken","quantity":1},{"ingredient":"vegetable-oil","quantity":1},{"ingredient":"seasoning-cubes","quantity":1},{"ingredient":"curry-powder","quantity":1}]', 1),
+  ('small-chops-platter', '[{"ingredient":"wheat-flour","quantity":1},{"ingredient":"chicken","quantity":1},{"ingredient":"vegetable-oil","quantity":1},{"ingredient":"seasoning-cubes","quantity":1},{"ingredient":"curry-powder","quantity":1}]', 1),
   ('chin-chin', '[{"ingredient":"wheat-flour","quantity":1},{"ingredient":"sugar","quantity":1},{"ingredient":"eggs","quantity":1},{"ingredient":"nutmeg","quantity":1},{"ingredient":"vegetable-oil","quantity":1}]', 1)
 on conflict (meal_slug) do update set lines = excluded.lines, servings = excluded.servings;
 
