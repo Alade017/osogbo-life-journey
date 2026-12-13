@@ -142,4 +142,47 @@ describe("NPC residential visit transitions", () => {
       kind: "confirm-entry", npcId, portal, minute: minute - 1, interiorReady: true,
     })).toBe(entering);
   });
+
+  it("can cancel before crossing the doorway and can finish entry after an intent interruption", () => {
+    const { state, portal, npcId, minute } = fixture();
+    const entering = applyNpcResidentialVisitCommand(state, {
+      kind: "begin-entry", npcId, portal, minute, atCourtyardApproach: true,
+    });
+    const cancelled = applyNpcResidentialVisitCommand(entering, {
+      kind: "cancel-entry", npcId, portal, minute, atCourtyardApproach: true,
+    });
+    expect(cancelled.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit)
+      .toBeUndefined();
+
+    const enteringAgain = applyNpcResidentialVisitCommand(state, {
+      kind: "begin-entry", npcId, portal, minute, atCourtyardApproach: true,
+    });
+    const interrupted = {
+      ...enteringAgain,
+      agents: enteringAgain.agents.map((agent) => agent.identity.id === npcId
+        ? {
+            ...agent,
+            effectiveDecision: {
+              activity: "work" as const,
+              place: "work" as const,
+              reason: "schedule" as const,
+              startedAt: minute + 1,
+            },
+          }
+        : agent),
+    };
+    const inside = applyNpcResidentialVisitCommand(interrupted, {
+      kind: "confirm-entry", npcId, portal, minute, interiorReady: true,
+    });
+    expect(inside.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit?.phase)
+      .toBe("inside");
+    const exiting = applyNpcResidentialVisitCommand(inside, {
+      kind: "begin-exit", npcId, portal, minute, atInteriorThreshold: true,
+    });
+    const outside = applyNpcResidentialVisitCommand(exiting, {
+      kind: "confirm-exit", npcId, portal, minute, outsideGate: true,
+    });
+    expect(outside.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit)
+      .toBeUndefined();
+  });
 });
