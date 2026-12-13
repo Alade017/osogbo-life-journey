@@ -75,4 +75,24 @@ describe("Fuel & Go round trip", () => {
     expect(legs?.[3]?.target).toEqual(martFixtures.find((item) => item.id === "checkout")?.approach);
     expect(legs?.at(-1)?.target).toEqual(FUEL_AND_GO.spawn);
   });
+  it("rejects stale or non-generated checkout meal observations", () => {
+    const wrongLeg = {
+      ...takeawayAgent,
+      fuelMartVisit: { ...takeawayAgent.fuelMartVisit!, leg: 4 },
+    };
+    const wrongLegState = { ...base, agents: [wrongLeg] };
+    expect(observeFuelMartTakeawayMeal(wrongLegState, generated.identity.id, now - 5, now, true)).toBe(wrongLegState);
+
+    const wrongPosition = {
+      ...takeawayAgent,
+      fuelMartVisit: { ...takeawayAgent.fuelMartVisit!, position: FUEL_AND_GO.spawn },
+    };
+    const wrongPositionState = { ...base, agents: [wrongPosition] };
+    expect(observeFuelMartTakeawayMeal(wrongPositionState, generated.identity.id, now - 5, now, true)).toBe(wrongPositionState);
+
+    const authored = { ...takeawayAgent, identity: { ...takeawayAgent.identity, source: "social" as const } };
+    const authoredState = { ...base, agents: [authored] };
+    expect(observeFuelMartTakeawayMeal(authoredState, generated.identity.id, now - 5, now, true)).toBe(authoredState);
+  });
+
 });
