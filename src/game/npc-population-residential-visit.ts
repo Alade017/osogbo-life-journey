@@ -98,7 +98,7 @@ export function applyNpcResidentialVisitCommand(
         districtId: command.portal.districtId,
         sceneSlug: command.portal.sceneSlug,
         obstacleId: command.portal.obstacleId,
-        houseTypeId: command.portal.restStation.id.split(":")[0] ?? "",
+        houseTypeId: command.portal.houseTypeId,
         floor: 0,
         phase: "entering",
         decisionMinute: agent.effectiveDecision.startedAt,
