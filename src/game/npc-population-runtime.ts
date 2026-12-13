@@ -19,6 +19,7 @@ import {
   type NpcActivityIntent,
 } from "./npc-population-needs";
 import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
+import type { SimulatedNpcVehicle } from "./npc-population-vehicles";
 import {
   initialPopulationRelationship,
   type PopulationRelationship,
@@ -49,6 +50,8 @@ export type PopulationAgent = Readonly<{
   destination: PopulationDestination | null;
   reaction: ReturnType<typeof populationEnvironmentReaction>["reason"];
   budget: NpcBudget;
+  /** Local simulated PrimeRide ownership; never server-authoritative spawn proof. */
+  ownedVehicles: readonly SimulatedNpcVehicle[];
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
   /** A completed meal is independent of purchase receipts. */
@@ -122,6 +125,7 @@ export function createPopulationRuntime(
           identity,
           needs,
           budget,
+          ownedVehicles: [],
           completedEconomyIds: [],
           foodInventory: [],
           completedMealIds: [],
