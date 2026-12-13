@@ -59,8 +59,6 @@ export const CRATE_TONES = ["#b8854a", "#d9a441", "#43845c"] as const;
 export const FOLIAGE_TONES = ["#3f7d45", "#5f9a4f", "#2f6b3d", "#7a9a3c", "#4d8a5a"] as const;
 export const FLOWER_TONES = ["#d8456a", "#f2c230", "#e07ab0", "#f7f1df"] as const;
 const SOIL = "#5c4330";
-const TAIL_LIGHT = "#c62828";
-export const KOROPE_YELLOW = "#f2c230";
 const GLASS = "#2e4c5c";
 const TRIM = "#f4efe2";
 const TIMBER = "#6b4a36";
@@ -465,13 +463,12 @@ export function binParts(x: number, z: number): Part[] {
 }
 
 /**
- * Road furniture for the whole district: gutters, parked cars on the kerb, keke tricycles, bus
- * shelters, kerbside bins and zebra crossings at every junction.
+ * Road furniture for the whole district: gutters, bus shelters, kerbside bins and zebra crossings.
  */
 export function streetParts(layout: DistrictLayout): Part[] {
   const parts: Part[] = [];
   const size = layout.sizeM;
-  layout.roads.forEach((road) => {
+  layout.roads.forEach((road, roadIndex) => {
     const frame = roadFrame(road);
     const half = road.widthM / 2;
     for (const sign of [-1, 1]) {
