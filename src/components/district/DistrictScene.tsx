@@ -329,6 +329,7 @@ export function DistrictScene({
       <InstancedParts parts={parts.spares} />
       {/* Private cars use the authored PrimeRide vehicle models at metre scale. */}
       <WorldVehicles positions={parts.privateCars} physicalScale />
+      <WorldVehicles positions={parts.kekes} models={["keke"]} physicalScale />
       {/* Gutters, keke tricycles, bus shelters, bins and zebra crossings. */}
       <InstancedParts parts={parts.street} />
       <ShopSigns signs={parts.signs} />
