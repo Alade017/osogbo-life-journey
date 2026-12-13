@@ -167,6 +167,15 @@ export async function fetchKitchenStock(): Promise<Record<string, number>> {
   return counts;
 }
 
+/** Cooks that were chosen on the server but not yet eaten (for example, the app closed mid-cook). */
+export async function fetchPendingCookMeals(): Promise<{ requestId: string }[]> {
+  const res = await looseSupabase
+    .from("cook_meal_choices")
+    .select<{ request_id: string; eaten_at: string | null }>("request_id, eaten_at");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  return rows.filter((row) => row.eaten_at === null).map((row) => ({ requestId: row.request_id }));
+}
+
 /** Finished dishes in the player's fridge that have not expired yet. */
 export async function fetchFridgeMeals(): Promise<FridgeRow[]> {
   const res = await looseSupabase
@@ -697,7 +706,20 @@ export const rpc = {
         p_request_id: args.requestId,
       }),
     ) as Json,
-  cookMeal: async (args: { mealSlug: string; servings: number; requestId: string }) =>
+  chooseCookMeal: async (args: { mealSlug: string; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("set_cook_meal_choice", {
+        p_meal_slug: args.mealSlug,
+        p_request_id: args.requestId,
+      }),
+    ),
+  discardCookMeal: async (requestId: string) =>
+    unwrap(
+      await looseSupabase.rpc("discard_cook_meal_choice", {
+        p_request_id: requestId,
+      }),
+    ),
+  cookMeal: async (args: { mealSlug: string | null; servings: number; requestId: string }) =>
     unwrap(
       await looseSupabase.rpc("cook_meal", {
         p_meal_slug: args.mealSlug,
