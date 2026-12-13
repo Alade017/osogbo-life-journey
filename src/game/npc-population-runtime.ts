@@ -1,6 +1,7 @@
 import { renewIncompleteRecovery } from "./npc-population-recovery-retry";
 import { interruptPopulationExecution, sameExecutionIntent } from "./npc-population-interruption";
 import type { SocialRecoveryProgress, NpcPeerRelationships } from "./npc-population-social-recovery";
+import type { NpcResidentialVisit } from "./npc-population-residential-visit";
 import type { MedicalVisitProgress } from "./npc-population-medical";
 import type { SanitationProgress } from "./npc-population-sanitation";
 import type { ResidentialRestProgress } from "./npc-population-rest-observer";
@@ -58,6 +59,8 @@ export type PopulationAgent = Readonly<{
   completedCookingIds?: readonly string[] | undefined;
   diningMealProgress?: DiningMealProgress | undefined;
   residentialRestProgress?: ResidentialRestProgress | undefined;
+  /** Confirmed ownership of a mounted NPC residential interior; cleared only after exterior exit. */
+  residentialVisit?: NpcResidentialVisit | undefined;
   sanitationProgress?: SanitationProgress | undefined;
   medicalVisitProgress?: MedicalVisitProgress | undefined;
   completedMedicalIds?: readonly string[] | undefined;
