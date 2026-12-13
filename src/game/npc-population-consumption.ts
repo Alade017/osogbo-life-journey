@@ -38,7 +38,7 @@ export function runtimeConsumeNpcMeal(
     agent?.bukaVisit?.area === "hall" &&
     !!venueExecution &&
     venueExecution.activity === "eat" &&
-    venueExecution.startedAt !== null &&
+    venueExecution.startedAt === evidence.decisionMinute &&
     samePopulationScene(venueExecution.scene, evidence.scene) &&
     evidence.fixtureId === venueExecution.assignment.fixtureId &&
     !!evidencePosition &&
