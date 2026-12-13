@@ -7,7 +7,6 @@ import {
   CookingPot,
   Flower2,
   Monitor,
-  Package,
   ShowerHead,
   Sparkles,
   Toilet,
@@ -15,17 +14,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { formatNaira } from "@/lib/game";
 import { homeFurnitureActions, homeTaskSeconds } from "@/lib/home-furniture-actions";
 import { homeFurnitureLabel } from "@/lib/home-furniture-label";
-import {
-  ACTION_CATALOG,
-  NEED_RULES,
-  type LifeActionId,
-  type NeedName,
-} from "@/lib/life-simulation";
+import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
 import type { HousePlacement } from "./HouseRoomScene";
 import { HomeCookRecipes } from "./HomeCookRecipes";
+import { ActionEffects } from "./action-card-parts";
+import { actionCostLabel, effectsOf } from "./action-card-data";
 import "@/components/ui/bottom-sheet.css";
 
 type Props = {
@@ -58,10 +53,6 @@ const ACTION_ICONS: Partial<Record<LifeActionId, LucideIcon>> = {
   prune_plant: Flower2,
 };
 
-function costLabel(cost: number) {
-  return cost > 0 ? formatNaira(cost) : "Free";
-}
-
 /** Furniture sheet: lists every action for this furniture at once. Cook opens its recipe list here. */
 export function HomeFurniturePanel({
   placement,
@@ -82,7 +73,6 @@ export function HomeFurniturePanel({
   const label = homeFurnitureLabel(placement.item_id);
   const actions = homeFurnitureActions(placement.item_id);
   const working = pending || starting;
-  const ItemIcon = actions[0] ? (ACTION_ICONS[actions[0]] ?? Package) : Package;
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -125,109 +115,94 @@ export function HomeFurniturePanel({
   };
 
   return (
-    <>
-      <section
-        ref={panel}
-        className="home-furniture-panel app-bottom-sheet"
-        role="region"
-        aria-label={`${label} actions`}
-        aria-busy={working}
-        tabIndex={-1}
-      >
-        <header className="home-furniture-heading">
-          <span className="home-furniture-icon">
-            <ItemIcon size={28} aria-hidden="true" />
-          </span>
-          <div className="home-furniture-title">
-            <h2>{label}</h2>
-            <p>
-              {homeFurnitureLabel(placement.category)} · {roomLabel}
-            </p>
-            {!disabledReason && actions.length > 0 && (
-              <span className="home-furniture-availability">Walk to use</span>
-            )}
-          </div>
-          <button
-            ref={closeButton}
-            type="button"
-            className="home-furniture-close"
-            aria-label="Close furniture actions"
-            onClick={onClose}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </header>
-
-        <div className="home-furniture-body">
-          {view === "cook" && (
-            <>
-              <button
-                type="button"
-                className="home-furniture-back"
-                onClick={() => setView("actions")}
-              >
-                <ArrowLeft size={16} aria-hidden="true" /> All actions
-              </button>
-              <p className="home-furniture-eyebrow">Choose a recipe</p>
-              <HomeCookRecipes
-                disabledReason={disabledReason}
-                pending={working}
-                onCook={(meal) => void run("cook", meal)}
-              />
-            </>
-          )}
-          {view === "actions" && (
-            <>
-              <p className="home-furniture-eyebrow">Available actions</p>
-              {actions.length === 0 && (
-                <p className="home-task-notice" role="status">
-                  Nothing to do with this yet.
-                </p>
-              )}
-              <div className="home-furniture-actions">
-                {actions.map((id) => {
-                  const option = ACTION_CATALOG[id];
-                  const Icon = ACTION_ICONS[id] ?? Sparkles;
-                  const needs = Object.entries(option.needs)
-                    .filter(([, value]) => (value ?? 0) > 0)
-                    .map(([need]) => `+${NEED_RULES[need as NeedName].label}`)
-                    .join(" ");
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      disabled={!!disabledReason || working}
-                      onClick={() => (id === "cook" ? setView("cook") : void run(id))}
-                    >
-                      <Icon size={27} aria-hidden="true" />
-                      <span>
-                        <strong>{option.name}</strong>
-                        <small>
-                          <Clock3 size={11} aria-hidden="true" /> {homeTaskSeconds(id)}s ·{" "}
-                          {costLabel(option.cost)}
-                          {needs ? ` · ${needs}` : ""}
-                        </small>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-          {(disabledReason || error) && (
-            <p className="home-task-notice" role={error ? "alert" : "status"}>
-              {error || disabledReason}
-            </p>
-          )}
+    <section
+      ref={panel}
+      className="home-furniture-panel app-bottom-sheet"
+      role="region"
+      aria-label={`${label} actions`}
+      aria-busy={working}
+      tabIndex={-1}
+    >
+      <header className="home-furniture-heading">
+        <div className="home-furniture-title">
+          <h2>{label}</h2>
+          <p>
+            {homeFurnitureLabel(placement.category)} · {roomLabel}
+          </p>
         </div>
-      </section>
-      <aside className="home-selection-toast" aria-label="Selected furniture">
-        <ItemIcon size={27} aria-hidden="true" />
-        <span>
-          <strong>{label} selected</strong>
-          <small>Choose an action to continue.</small>
-        </span>
-      </aside>
-    </>
+        <button
+          ref={closeButton}
+          type="button"
+          className="home-furniture-close"
+          aria-label="Close furniture actions"
+          onClick={onClose}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="home-furniture-body">
+        {view === "cook" && (
+          <>
+            <button
+              type="button"
+              className="home-furniture-back"
+              onClick={() => setView("actions")}
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> All actions
+            </button>
+            <p className="home-furniture-eyebrow">Choose a recipe</p>
+            <HomeCookRecipes
+              disabledReason={disabledReason}
+              pending={working}
+              onCook={(meal) => void run("cook", meal)}
+            />
+          </>
+        )}
+        {view === "actions" && (
+          <>
+            <p className="home-furniture-eyebrow">Available actions</p>
+            {actions.length === 0 && (
+              <p className="home-task-notice" role="status">
+                Nothing to do with this yet.
+              </p>
+            )}
+            <div className="home-action-grid">
+              {actions.map((id) => {
+                const option = ACTION_CATALOG[id];
+                const Icon = ACTION_ICONS[id] ?? Sparkles;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className="home-action-card"
+                    disabled={!!disabledReason || working}
+                    onClick={() => (id === "cook" ? setView("cook") : void run(id))}
+                  >
+                    <span className="home-action-top">
+                      <span className="home-action-icon">
+                        <Icon size={22} aria-hidden="true" />
+                      </span>
+                      <span className="home-action-time">
+                        <Clock3 size={12} aria-hidden="true" />
+                        {homeTaskSeconds(id)}s
+                      </span>
+                    </span>
+                    <span className="home-action-price">{actionCostLabel(option.cost)}</span>
+                    <span className="home-action-name">{option.name}</span>
+                    <ActionEffects effects={effectsOf(option.needs)} />
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        {(disabledReason || error) && (
+          <p className="home-task-notice" role={error ? "alert" : "status"}>
+            {error || disabledReason}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
