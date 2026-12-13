@@ -45,7 +45,7 @@ export type HouseRoomRendererProps = {
   actorSpawnKey?: string;
   actorPosition?: [number, number, number];
   actorFacing?: string;
-  taskPose?: "sit" | "wash" | "cook" | "collect" | "stretch";
+  taskPose?: "sit" | "wash" | "cook" | "collect" | "stretch" | "sleep" | "rest" | "lie_down" | "wake";
   onWalk?: (point: [number, number, number]) => void;
   onCollectPackage?: (id: string) => void;
   activityRequestId?: string | null;
