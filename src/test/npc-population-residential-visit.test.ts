@@ -94,7 +94,7 @@ describe("NPC residential visit transitions", () => {
       .toBe("exiting");
 
     const stillInside = applyNpcResidentialVisitCommand(exiting, {
-      kind: "confirm-exit", npcId, portal, minute, atCourtyardApproach: false,
+      kind: "confirm-exit", npcId, portal, minute, outsideGate: false,
     });
     expect(stillInside).toBe(exiting);
 
