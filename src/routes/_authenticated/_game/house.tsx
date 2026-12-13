@@ -35,7 +35,7 @@ import {
 } from "@/components/game/housing/house-arrangement-guide";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
@@ -96,7 +96,7 @@ import { Avatar } from "@/components/game/Avatar";
 import type { Appearance } from "@/game/avatar-appearance";
 import housingData from "@/data/housing.json";
 import { avatarAnimationForActivity } from "@/game/character-animation";
-import { fetchPendingCookMeals, formatNaira, q, rpc } from "@/lib/game";
+import { fetchPendingCookMeals, formatNaira, q, rpc, type MealAction } from "@/lib/game";
 import { EQUIPMENT_REFRESH_EVENT } from "@/lib/equipment-service";
 import { publicWornEquipment } from "@/game/wearable-outfits";
 import {
@@ -126,16 +126,43 @@ const SLEEP_FULL_REST_SECONDS = 120;
  * The chosen meal is stored on the server when the cook starts, so this works after a reload.
  * If the cook cannot be eaten (for example, ingredients are missing), its choice is discarded.
  */
-async function eatFinishedMeal(requestId: string) {
+async function eatFinishedMeal(requestId: string, kind: MealAction) {
   try {
-    const result = await rpc.cookMeal({ mealSlug: null, servings: 1, requestId });
-    toast.success(
-      `Cooked and ate ${result.meal.replaceAll("-", " ")}. Hunger ${result.hunger}, energy ${result.energy}.`,
-    );
+    if (kind === "eat") {
+      const result = await rpc.eatReadyMeal(requestId);
+      toast.success(
+        `Ate ${result.meal.replaceAll("-", " ")}. Hunger ${result.hunger}, energy ${result.energy}.`,
+      );
+    } else {
+      const result = await rpc.cookMeal({ mealSlug: null, servings: 1, requestId });
+      toast.success(
+        `Cooked and ate ${result.meal.replaceAll("-", " ")}. Hunger ${result.hunger}, energy ${result.energy}.`,
+      );
+    }
   } catch (error) {
     toast.error(error instanceof Error ? error.message : "The meal could not be stored.");
     void rpc.discardCookMeal(requestId).catch(() => undefined);
   }
+}
+
+/** Sheets mount into a host beside the body, so they layer above the bottom navigation. */
+function useSheetHost(): HTMLElement | null {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const element = document.createElement("div");
+    element.className = "game-shell city-game navigation-redesign home-hud home-sheet-host";
+    document.body.appendChild(element);
+    setHost(element);
+    return () => {
+      element.remove();
+    };
+  }, []);
+  return host;
+}
+
+function SheetPortal({ children }: { children: ReactNode }) {
+  const host = useSheetHost();
+  return host ? createPortal(children, host) : null;
 }
 
 export const Route = createFileRoute("/_authenticated/_game/house")({
@@ -798,11 +825,16 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [cancellingTask, setCancellingTask] = useState(false);
   const autoCompleting = useRef<string | null>(null);
   const eatingCooks = useRef(new Set<string>());
-  const eatCookOnce = (requestId: string) => {
-    if (eatingCooks.current.has(requestId)) return;
-    eatingCooks.current.add(requestId);
-    void eatFinishedMeal(requestId);
-  };
+  const eatCookOnce = useCallback(
+    (requestId: string, kind: MealAction) => {
+      if (eatingCooks.current.has(requestId)) return;
+      eatingCooks.current.add(requestId);
+      void eatFinishedMeal(requestId, kind).then(() =>
+        queryClient.invalidateQueries({ queryKey: ["food-fridge"] }),
+      );
+    },
+    [queryClient],
+  );
   const [clockNow, setClockNow] = useState(Date.now());
   const floorPlacements = scenePlacements.filter((item) => (item.floor ?? 0) === activeFloor);
   const obstacles = roomObstacles(
@@ -1513,13 +1545,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setStartingTask(true);
       setWalkingTask(null);
       const requestId = crypto.randomUUID();
-      if (action === "cook") {
-        if (!meal) throw new Error("Choose a recipe before cooking.");
-        await rpc.chooseCookMeal({ mealSlug: meal, requestId });
+      if (action === "cook" || action === "eat") {
+        if (!meal) {
+          throw new Error(
+            action === "cook" ? "Choose a recipe before cooking." : "Choose a ready meal to eat.",
+          );
+        }
+        await rpc.chooseCookMeal({ mealSlug: meal, requestId, action });
       }
       const error = await gameTime.start(action, requestId);
       if (error) {
-        if (action === "cook") void rpc.discardCookMeal(requestId).catch(() => undefined);
+        if (action === "cook" || action === "eat")
+          void rpc.discardCookMeal(requestId).catch(() => undefined);
         throw new Error(error);
       }
       return true;
@@ -1653,10 +1690,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         autoCompleting.current = null;
       } else {
         toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
-        if (timedActivity.actionId === "cook") eatCookOnce(timedActivity.requestId);
+        if (timedActivity.actionId === "cook" || timedActivity.actionId === "eat")
+          eatCookOnce(timedActivity.requestId, timedActivity.actionId);
       }
     });
-  }, [timedActivity, taskTiming, isOffline, gameTime, cancellingTask]);
+  }, [timedActivity, taskTiming, isOffline, gameTime, cancellingTask, eatCookOnce]);
   // Finished cooks that were not eaten yet (for example, the app closed before the timer ended)
   // are eaten once the game is ready and no timed activity is running.
   useEffect(() => {
@@ -1665,13 +1703,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     void fetchPendingCookMeals()
       .then((pending) => {
         if (cancelled) return;
-        for (const { requestId } of pending) eatCookOnce(requestId);
+        for (const { requestId, action } of pending) eatCookOnce(requestId, action);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [gameTime.ready, gameTime.busy, startingTask, timedActivity, isOffline]);
+  }, [gameTime.ready, gameTime.busy, startingTask, timedActivity, isOffline, eatCookOnce]);
   const cancelTask = async () => {
     if (startingTask || gameTime.busy || cancellingTask) return;
     interactionVersion.current++;
@@ -1683,7 +1721,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     try {
       const error = await gameTime.interrupt(timedActivity.requestId);
       if (error) setActivityError(error);
-      else if (timedActivity.actionId === "cook") {
+      else if (timedActivity.actionId === "cook" || timedActivity.actionId === "eat") {
         void rpc.discardCookMeal(timedActivity.requestId).catch(() => undefined);
       }
     } finally {
@@ -2274,38 +2312,43 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           document.body,
         )}
       {!editing && selectedPlacement?.item_id === "fridge" && (
-        <HomeFridgePanel
-          key={selectedPlacement.id}
-          roomLabel={selectedRoomLabel}
-          onClose={() => setSelectedPlacement(null)}
-        />
+        <SheetPortal>
+          <HomeFridgePanel
+            key={selectedPlacement.id}
+            roomLabel={selectedRoomLabel}
+            onClose={() => setSelectedPlacement(null)}
+          />
+        </SheetPortal>
       )}
       {!editing &&
         !taskBusy &&
         selectedPlacement &&
         selectedPlacement.item_id !== "character-wardrobe" &&
         selectedPlacement.item_id !== "fridge" && (
-          <HomeFurniturePanel
-            key={selectedPlacement.id}
-            placement={selectedPlacement}
-            roomLabel={selectedRoomLabel}
-            disabledReason={
-              isOffline
-                ? "Reconnect to use this accessory."
-                : houseOverdue
-                  ? "Pay overdue rent before changing or using this home."
-                  : !isInsideHome
-                    ? "Enter your home to use this accessory."
-                    : !gameTime.ready
-                      ? "Connecting your character…"
-                      : (powerCutMessage(selectedPlacement.item_id) ??
-                        (gameTime.busy ? "Finish your current activity first." : null))
-            }
-            pending={!!usingPlacementId || actionMutation.isPending}
-            error={activityError || apiError}
-            onClose={() => setSelectedPlacement(null)}
-            onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
-          />
+          <SheetPortal>
+            <HomeFurniturePanel
+              key={selectedPlacement.id}
+              placement={selectedPlacement}
+              roomLabel={selectedRoomLabel}
+              disabledReason={
+                isOffline
+                  ? "Reconnect to use this accessory."
+                  : houseOverdue
+                    ? "Pay overdue rent before changing or using this home."
+                    : !isInsideHome
+                      ? "Enter your home to use this accessory."
+                      : !gameTime.ready
+                        ? "Connecting your character…"
+                        : (powerCutMessage(selectedPlacement.item_id) ??
+                          (gameTime.busy ? "Finish your current activity first." : null))
+              }
+              pending={!!usingPlacementId || actionMutation.isPending}
+              error={activityError || apiError}
+              onClose={() => setSelectedPlacement(null)}
+              diningTable={placements.some((placement) => placement.art_key === "dining-table")}
+              onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
+            />
+          </SheetPortal>
         )}
 
       {editing && (

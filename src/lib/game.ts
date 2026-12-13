@@ -117,6 +117,9 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
  * were last committed. Keeps the generated types file untouched.
  */
 type LooseResult<T> = { data: T | null; error: { message: string } | null };
+/** A timed meal: cook makes a recipe, eat uses a ready meal from the fridge. */
+export type MealAction = "cook" | "eat";
+
 export type FridgeRow = {
   id: string;
   quantity: number;
@@ -167,13 +170,19 @@ export async function fetchKitchenStock(): Promise<Record<string, number>> {
   return counts;
 }
 
-/** Cooks that were chosen on the server but not yet eaten (for example, the app closed mid-cook). */
-export async function fetchPendingCookMeals(): Promise<{ requestId: string }[]> {
+/** Cooks and meals chosen on the server but not yet eaten (for example, the app closed mid-timer). */
+export async function fetchPendingCookMeals(): Promise<
+  { requestId: string; action: MealAction }[]
+> {
   const res = await looseSupabase
     .from("cook_meal_choices")
-    .select<{ request_id: string; eaten_at: string | null }>("request_id, eaten_at");
+    .select<{ request_id: string; action: MealAction; eaten_at: string | null }>(
+      "request_id, action, eaten_at",
+    );
   const rows = unwrap({ data: res.data ?? [], error: res.error });
-  return rows.filter((row) => row.eaten_at === null).map((row) => ({ requestId: row.request_id }));
+  return rows
+    .filter((row) => row.eaten_at === null)
+    .map((row) => ({ requestId: row.request_id, action: row.action }));
 }
 
 /** Finished dishes in the player's fridge that have not expired yet. */
@@ -706,13 +715,22 @@ export const rpc = {
         p_request_id: args.requestId,
       }),
     ) as Json,
-  chooseCookMeal: async (args: { mealSlug: string; requestId: string }) =>
+  chooseCookMeal: async (args: { mealSlug: string; requestId: string; action?: MealAction }) =>
     unwrap(
       await looseSupabase.rpc("set_cook_meal_choice", {
         p_meal_slug: args.mealSlug,
         p_request_id: args.requestId,
+        p_action: args.action ?? "cook",
       }),
     ),
+  eatReadyMeal: async (requestId: string) =>
+    unwrap(await looseSupabase.rpc("eat_ready_meal", { p_request_id: requestId })) as {
+      meal: string;
+      health: number;
+      energy: number;
+      hunger: number;
+      thirst: number;
+    },
   discardCookMeal: async (requestId: string) =>
     unwrap(
       await looseSupabase.rpc("discard_cook_meal_choice", {

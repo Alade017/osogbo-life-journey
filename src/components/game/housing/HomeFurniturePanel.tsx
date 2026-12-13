@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Armchair,
   ArrowLeft,
@@ -21,6 +22,8 @@ import { homeFurnitureLabel } from "@/lib/home-furniture-label";
 import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
 import type { HousePlacement } from "./HouseRoomScene";
 import { HomeCookRecipes } from "./HomeCookRecipes";
+import { fetchFridgeMeals } from "@/lib/game";
+import { isReadyFood } from "./fridge-sheet-data";
 import { ActionEffects } from "./action-card-parts";
 import { actionCostLabel, effectsOf } from "./action-card-data";
 import "@/components/ui/bottom-sheet.css";
@@ -31,6 +34,7 @@ type Props = {
   disabledReason: string | null;
   pending: boolean;
   error: string;
+  diningTable: boolean;
   onClose: () => void;
   onUse: (action: LifeActionId, meal?: string) => Promise<boolean>;
 };
@@ -66,10 +70,13 @@ export function HomeFurniturePanel({
   disabledReason,
   pending,
   error,
+  diningTable,
   onClose,
   onUse,
 }: Props) {
-  const [view, setView] = useState<"actions" | "cook">("actions");
+  const [view, setView] = useState<"actions" | "cook" | "eat">("actions");
+  const fridge = useQuery({ queryKey: ["food-fridge"], queryFn: fetchFridgeMeals });
+  const readyMeals = (fridge.data ?? []).filter(isReadyFood);
   const inFlight = useRef(false);
   const [starting, setStarting] = useState(false);
   const panel = useRef<HTMLElement>(null);
@@ -165,12 +172,50 @@ export function HomeFurniturePanel({
             />
           </>
         )}
+        {view === "eat" && (
+          <>
+            <button
+              type="button"
+              className="home-furniture-back"
+              onClick={() => setView("actions")}
+            >
+              <ArrowLeft size={16} aria-hidden="true" /> All actions
+            </button>
+            <p className="home-furniture-eyebrow">Choose a ready meal</p>
+            <p className="home-fridge-note">
+              {diningTable ? "+5 fun from your dining table." : "Buy a dining table for +5 fun."}
+            </p>
+            <ul className="home-fridge-list">
+              {readyMeals.map((row) => (
+                <li key={row.id} className="home-fridge-row">
+                  <span className="home-fridge-name">
+                    {row.item?.name ?? "Meal"}
+                    <span className="home-fridge-qty"> × {row.quantity}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="home-eat-button"
+                    disabled={!!disabledReason || working || !row.item}
+                    onClick={() => row.item && void run("eat", row.item.slug)}
+                  >
+                    Eat
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {view === "actions" && (
           <>
             <p className="home-furniture-eyebrow">Available actions</p>
             {actions.length === 0 && (
               <p className="home-task-notice" role="status">
                 Nothing to do with this yet.
+              </p>
+            )}
+            {actions.includes("eat") && readyMeals.length === 0 && (
+              <p className="home-task-notice" role="status">
+                Cook or buy a ready meal first.
               </p>
             )}
             <div className="home-action-grid">
@@ -182,8 +227,14 @@ export function HomeFurniturePanel({
                     key={id}
                     type="button"
                     className="home-action-card"
-                    disabled={!!disabledReason || working}
-                    onClick={() => (id === "cook" ? setView("cook") : void run(id))}
+                    disabled={
+                      !!disabledReason || working || (id === "eat" && readyMeals.length === 0)
+                    }
+                    onClick={() => {
+                      if (id === "cook") setView("cook");
+                      else if (id === "eat") setView("eat");
+                      else void run(id);
+                    }}
                   >
                     <span className="home-action-top">
                       <span className="home-action-icon">
