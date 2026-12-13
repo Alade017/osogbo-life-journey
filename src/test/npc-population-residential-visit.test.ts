@@ -72,12 +72,12 @@ describe("NPC residential visit transitions", () => {
       .toMatchObject({ phase: "entering", residenceId: portal.residenceId, floor: 0 });
 
     const notReady = applyNpcResidentialVisitCommand(entering, {
-      kind: "confirm-entry", npcId, portal, minute, interiorReady: false,
+      kind: "confirm-entry", npcId, portal, minute, mountedResidenceId: "another-residence",
     });
     expect(notReady).toBe(entering);
 
     const inside = applyNpcResidentialVisitCommand(entering, {
-      kind: "confirm-entry", npcId, portal, minute, interiorReady: true,
+      kind: "confirm-entry", npcId, portal, minute, mountedResidenceId: portal.residenceId,
     });
     expect(inside.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit)
       .toMatchObject({ phase: "inside", enteredMinute: minute });
@@ -136,10 +136,10 @@ describe("NPC residential visit transitions", () => {
     });
     const wrongPortal = { ...portal, lotId: "another-lot" };
     expect(applyNpcResidentialVisitCommand(entering, {
-      kind: "confirm-entry", npcId, portal: wrongPortal, minute, interiorReady: true,
+      kind: "confirm-entry", npcId, portal: wrongPortal, minute, mountedResidenceId: portal.residenceId,
     })).toBe(entering);
     expect(applyNpcResidentialVisitCommand(entering, {
-      kind: "confirm-entry", npcId, portal, minute: minute - 1, interiorReady: true,
+      kind: "confirm-entry", npcId, portal, minute: minute - 1, mountedResidenceId: portal.residenceId,
     })).toBe(entering);
   });
 
@@ -172,7 +172,7 @@ describe("NPC residential visit transitions", () => {
         : agent),
     };
     const inside = applyNpcResidentialVisitCommand(interrupted, {
-      kind: "confirm-entry", npcId, portal, minute, interiorReady: true,
+      kind: "confirm-entry", npcId, portal, minute, mountedResidenceId: portal.residenceId,
     });
     expect(inside.agents.find((agent) => agent.identity.id === npcId)?.residentialVisit?.phase)
       .toBe("inside");
