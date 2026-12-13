@@ -670,6 +670,8 @@
   padding: 16px;
   overflow: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-furniture-eyebrow {
   margin: 0 0 12px 4px;
@@ -757,6 +759,15 @@
   box-shadow: none;
   backdrop-filter: none;
   animation: none;
+}
+/* The task panel sits inside the furniture sheet: it must not scroll or show its own handle. */
+.game-shell.city-game.navigation-redesign.home-hud .home-furniture-panel .home-accessory-panel {
+  overflow: visible;
+}
+.game-shell.city-game.navigation-redesign.home-hud
+  .home-furniture-panel
+  .home-accessory-panel::before {
+  display: none;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-furniture-panel .home-accessory-heading {
   display: none;
