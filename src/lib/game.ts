@@ -159,7 +159,8 @@ export async function fetchKitchenStock(): Promise<Record<string, number>> {
   const now = Date.now();
   const counts: Record<string, number> = {};
   for (const row of rows) {
-    if (row.storage_location === "fridge" || !row.item) continue;
+    // Cooking draws from kitchen and fridge stock alike, so both are counted.
+    if (!row.item) continue;
     if (row.expires_at !== null && Date.parse(row.expires_at) <= now) continue;
     counts[row.item.slug] = (counts[row.item.slug] ?? 0) + row.quantity;
   }

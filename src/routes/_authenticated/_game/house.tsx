@@ -2148,6 +2148,31 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
               ) : null}
             </div>
           )}
+        {!editing &&
+          isInsideHome &&
+          !!serverState?.house &&
+          !houseOverdue &&
+          !placements.some((placement) => placement.item_id === "fridge") && (
+            <section className="house-fridge-prompt" aria-label="Fridge needed">
+              <div>
+                <strong>Buy a fridge</strong>
+                <p>Fresh food needs a fridge. Without one you can only buy shelf-stable food.</p>
+              </div>
+              <button
+                type="button"
+                disabled={isOffline || actionMutation.isPending || taskBusy}
+                onClick={() => {
+                  movement.cancel();
+                  setSelectedPlacement(null);
+                  setDraftMove(null);
+                  setCatalogueOpen(true);
+                  setEditing(true);
+                }}
+              >
+                Open shop
+              </button>
+            </section>
+          )}
         {isInsideHome && (
           <HomeFoodDeliveryPanel
             deliveries={deliveries.data ?? []}
