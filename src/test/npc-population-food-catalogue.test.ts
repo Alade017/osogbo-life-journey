@@ -36,6 +36,29 @@ describe("NPC food catalogue and inventory", () => {
     expect(populationFoodOffers(agent, access, [raw], "groceries", 8)[0]?.preparation).toBe("ingredient");
   });
 
+  it("allows food purchase for an NPC physically owned by the verified Buka zone", () => {
+    const bukaScene = { kind: "district", districtId: "olaiya", locationSlug: null, landmarkId: null } as const;
+    const bukaAccess: PopulationFoodShopAccess = {
+      facility: { id: "olaiya-buka", label: "Buka", destination: bukaScene, zoneId: "zone-buka-stall",
+        purposes: ["dine", "ready-to-eat"], requiresCatalogue: true },
+      locationId: "location", shopIds: ["shop"],
+    };
+    const resident = {
+      ...npc,
+      destination: bukaScene,
+      location: undefined,
+      bukaVisit: { area: "hall" as const, position: [0, 0] as const, decisionMinute: 480 },
+      effectiveDecision: { activity: "eat", place: "home", reason: "schedule", startedAt: 480 } as const,
+    };
+    const residentState = { ...base, agents: [resident] };
+    const bought = runtimeNpcFoodPurchase(residentState, npc.identity.id, bukaAccess, [row], "dine", "buka-meal", {
+      facilityId: "olaiya-buka", minute: 480, arrived: true, stationAvailable: true,
+    });
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]?.foodInventory?.[0]?.quantity).toBe(2);
+    expect(bought.state.agents[0]?.needs).toBe(npc.needs);
+  });
+
   it("atomically debits NPC cash and stores food without changing hunger or player state", () => {
     const buy = (current: typeof state | ReturnType<typeof runtimeNpcFoodPurchase>["state"], id: string) =>
       runtimeNpcFoodPurchase(current, npc.identity.id, access, [row], "dine", id, evidence);
