@@ -529,8 +529,9 @@ function PrimeRideVehicleAsset({
 }
 
 /**
- * PrimeRide's authored GLB vehicles replace the former block-built car meshes.
- * Existing placement sizes are retained as target lengths, preserving each scene's layout.
+ * PrimeRide GLB renderer retained for the forthcoming ownership-driven vehicle layer.
+ * Disabled by default: scenery placements must never create vehicles without an owner record.
+ * Enable only when positions and model selection come from authoritative player/NPC ownership.
  */
 export function WorldVehicles({
   positions,
