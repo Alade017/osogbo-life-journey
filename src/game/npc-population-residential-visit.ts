@@ -18,7 +18,7 @@ export type NpcResidentialVisit = Readonly<{
 
 export type NpcResidentialVisitCommand =
   | { kind: "begin-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean }
-  | { kind: "confirm-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; interiorReady: boolean }
+  | { kind: "confirm-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; mountedResidenceId: string }
   | { kind: "cancel-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean }
   | { kind: "begin-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atInteriorThreshold: boolean }
   | { kind: "confirm-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; outsideGate: boolean };
@@ -115,7 +115,7 @@ export function applyNpcResidentialVisitCommand(
         !visit ||
         visit.phase !== "entering" ||
         !samePortal(visit, command.portal) ||
-        !command.interiorReady
+        command.mountedResidenceId !== command.portal.residenceId
       ) return state;
       return updateAgent(state, agent, {
         ...visit,
