@@ -30,7 +30,8 @@ export function observeDiningMeal(
   const agent=state.agents.find(a=>a.identity.id===npcId), current=agent?.venueExecution, decision=agent?.effectiveDecision;
   const now=(state.time.day-1)*1440+state.time.hour*60+state.time.minute;
   if(!agent || !current || current.activity!=="eat" || current.startedAt===null ||
-    decision?.activity!=="eat" || !sameVenueExecution(current,execution) || observation.minute!==now ||
+    decision?.activity!=="eat" || current.startedAt!==decision.startedAt ||
+    !sameVenueExecution(current,execution) || observation.minute!==now ||
     agent.reaction==="safety" || agent.reaction==="closure" || !observation.session ||
     !observation.stationAvailable || !observation.position.every(Number.isFinite) ||
     Math.hypot(observation.position[0]-current.assignment.target[0],observation.position[1]-current.assignment.target[1])>0.15 ||
