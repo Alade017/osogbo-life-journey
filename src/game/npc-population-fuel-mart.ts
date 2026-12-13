@@ -71,7 +71,7 @@ export function observeFuelMartTakeawayMeal(
   });
   if (!agent || !visit?.takingMeal || visit.decisionMinute !== decisionMinute ||
       !scene || scene.kind !== "venue" || scene.locationSlug !== "fuel-and-go" ||
-      !samePopulationScene(agent.destination ?? scene, scene) ||
+      !agent.destination || !samePopulationScene(agent.destination, scene) ||
       agent.location?.journey || agent.effectiveDecision?.activity !== "eat" ||
       agent.effectiveDecision.startedAt !== decisionMinute ||
       agent.reaction === "safety" || agent.reaction === "closure" ||
@@ -144,15 +144,34 @@ export function recordFuelMartCheckpoint(
   const nextLeg = complete ? advanceFoodAccessLeg(legs!, leg, position, doorOpen) : leg;
   if (complete && nextLeg === leg) return state;
   let next = state;
-  if (leg === 3 && complete && access && agent.effectiveDecision?.startedAt === decisionMinute &&
-      !agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0)) {
+  if (leg === 3 && complete && agent.effectiveDecision?.startedAt === decisionMinute) {
     const checkout = martFixtures.find((item) => item.id === "checkout");
-    if (checkout && Math.hypot(position[0]-checkout.approach[0], position[1]-checkout.approach[1]) <= 0.15) {
+    const atCheckout = !!checkout &&
+      Math.hypot(position[0]-checkout.approach[0], position[1]-checkout.approach[1]) <= 0.15;
+    if (atCheckout && access &&
+        !agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0)) {
       next = runtimeNpcFoodPurchase(state, npcId, access, rows, "ready-to-eat",
         JSON.stringify([npcId, "meal", decisionMinute]), {
           facilityId: access.facility.id, minute: (state.time.day-1)*1440+state.time.hour*60+state.time.minute,
           arrived: true, stationAvailable: true,
         }).state;
+    }
+    const stockedAgent = next.agents.find((item) => item.identity.id === npcId);
+    const hasMeal = stockedAgent?.foodInventory?.some((item) =>
+      item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+      !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) &&
+      item.mealEffect.durationMinutes >= 1 && item.mealEffect.durationMinutes <= 60 &&
+      Number.isInteger(item.mealEffect.hungerRestore) && item.mealEffect.hungerRestore > 0 &&
+      item.mealEffect.hungerRestore <= 100);
+    if (atCheckout && hasMeal) {
+      return {
+        ...next,
+        agents: next.agents.map((item) => item.identity.id !== npcId || !item.fuelMartVisit ? item : {
+          ...item,
+          fuelMartVisit: { ...item.fuelMartVisit, takingMeal: true, mealProgress: undefined, position },
+          venuePosition: position,
+        }),
+      };
     }
   }
   const finished = nextLeg === legs!.length;
