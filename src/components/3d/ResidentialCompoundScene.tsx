@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useEffect, useRef } from "react";
 import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
-import { Clone, useGLTF } from "@react-three/drei";
-import { WorldMaterial } from "./WorldScene";
+import { useGLTF } from "@react-three/drei";
+import { PrimeRideVehicleAsset, WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
 import {
   RESIDENTIAL_COMPOUND,
@@ -163,10 +163,9 @@ function DryingArea() {
 }
 /** The owned car, loaded from the same GLB the showroom uses, facing out of the garage. */
 function ParkedCar({ modelId }: { modelId: string }) {
-  const { scene } = useGLTF(`/models/showrooms/${modelId}.glb`);
   return (
     <group rotation={[0, Math.PI / 2, 0]}>
-      <Clone object={scene} />
+      <PrimeRideVehicleAsset modelId={modelId} />
     </group>
   );
 }
