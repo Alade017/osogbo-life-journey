@@ -41,8 +41,8 @@ body:has(.home-hud .home-tools-menu[open]) .game-camera-shortcut {
   pointer-events: none;
 }
 
-/* The wardrobe sheet covers the camera's spot on the home screen, so hide the camera while it is open. */
-body:has(.pi-look-sheet) .game-camera-shortcut {
+/* The wardrobe and furniture sheets cover the camera's spot on the home screen, so hide the camera while open. */
+body:has(.pi-look-sheet, .home-furniture-panel) .game-camera-shortcut {
   opacity: 0;
   pointer-events: none;
 }
