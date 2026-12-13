@@ -35,6 +35,7 @@ import {
   type NpcResidentialInteriorLayout,
   type NpcResidentialPortal,
 } from "@/game/npc-population-residential-interior";
+import { applyNpcResidentialVisitCommand, type NpcResidentialVisitCommand } from "@/game/npc-population-residential-visit";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
