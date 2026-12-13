@@ -476,23 +476,15 @@ function TrafficLightSignal({
     </group>
   );
 }
-const WORLD_VEHICLE_MODELS = [
-  "civic-1998",
-  "corolla-2000",
-  "prado-2024",
-  "hilux-2022",
-] as const;
-
-type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number];
-
 type VehicleDimensions = { length: number; width: number; height: number };
 
 /** PrimeRide GLBs use metres, with vehicle length along local +Z and the origin at ground centre. */
-function PrimeRideVehicleAsset({
+export function PrimeRideVehicleAsset({
   modelId,
   targetLength,
 }: {
-  modelId: WorldVehicleModelId;
+  /** Must come from a confirmed PrimeRide ownership record or catalogue entry. */
+  modelId: string;
   targetLength?: number;
 }) {
   const url = `/models/showrooms/${modelId}.glb`;
@@ -538,7 +530,7 @@ export function WorldVehicles({
   size = 5.4,
   colorOffset = 0,
   physicalScale = false,
-  models = WORLD_VEHICLE_MODELS,
+  models = [],
   enabled = false,
 }: {
   positions: readonly (readonly [number, number, number?])[];
@@ -547,7 +539,7 @@ export function WorldVehicles({
   /** Render the GLB at its authored metre dimensions instead of fitting a legacy footprint. */
   physicalScale?: boolean;
   /** Optional model pool for owned-vehicle variants. */
-  models?: readonly WorldVehicleModelId[];
+  models?: readonly string[];
   /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
   /** Must only be enabled for a vehicle selected from an authoritative owner/inventory record. */
@@ -559,8 +551,8 @@ export function WorldVehicles({
   return (
     <>
       {positions.map(([x, z, rotation = 0], index) => {
-        const modelPool = models.length > 0 ? models : WORLD_VEHICLE_MODELS;
-        const modelId = modelPool[(index + colorOffset) % modelPool.length] ?? WORLD_VEHICLE_MODELS[0];
+        const modelId = models[index + colorOffset];
+        if (!modelId) return null;
         return (
           <group
             key={`primeride-vehicle-${index}`}
