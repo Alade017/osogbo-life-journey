@@ -12,6 +12,7 @@ import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
+import { NotificationBanner } from "@/components/game/NotificationBanner";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
 import { DailyFinanceRecap } from "@/components/game/DailyFinanceRecap";
@@ -373,6 +374,7 @@ function GameLayout() {
                 />
               </div>
               <NotificationsPopup />
+              <NotificationBanner />
               <HousingChooser
                 open={housingOpen}
                 pending={housingPending || (housingRequested && housingSource === "profile")}
