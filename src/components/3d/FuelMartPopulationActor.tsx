@@ -98,6 +98,6 @@ export function FuelMartPopulationActor({ agent, access, playerPosition, playerI
   const [start] = useState(() => visit?.position ?? [0,0]);
   if (!visit || !leg) return null;
   return <group ref={group} position={[start[0],0.06,start[1]]} visible={playerInside ? start[1] < -4 : start[1] >= -4}>
-    <PopulationNpcBody npc={agent.identity} moving={ready && moving} activity={visit.takingMeal ? "eat" : "idle"} />
+    <PopulationNpcBody npc={agent.identity} moving={ready && moving && !visit.takingMeal} activity={visit.takingMeal ? "eat" : "idle"} />
   </group>;
 }
