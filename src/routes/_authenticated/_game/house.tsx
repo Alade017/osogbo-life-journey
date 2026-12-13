@@ -35,7 +35,7 @@ import {
 } from "@/components/game/housing/house-arrangement-guide";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
@@ -143,6 +143,26 @@ async function eatFinishedMeal(requestId: string, kind: MealAction) {
     toast.error(error instanceof Error ? error.message : "The meal could not be stored.");
     void rpc.discardCookMeal(requestId).catch(() => undefined);
   }
+}
+
+/** Sheets mount into a host beside the body, so they layer above the bottom navigation. */
+function useSheetHost(): HTMLElement | null {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const element = document.createElement("div");
+    element.className = "game-shell city-game navigation-redesign home-hud home-sheet-host";
+    document.body.appendChild(element);
+    setHost(element);
+    return () => {
+      element.remove();
+    };
+  }, []);
+  return host;
+}
+
+function SheetPortal({ children }: { children: ReactNode }) {
+  const host = useSheetHost();
+  return host ? createPortal(children, host) : null;
 }
 
 export const Route = createFileRoute("/_authenticated/_game/house")({
@@ -2292,39 +2312,43 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           document.body,
         )}
       {!editing && selectedPlacement?.item_id === "fridge" && (
-        <HomeFridgePanel
-          key={selectedPlacement.id}
-          roomLabel={selectedRoomLabel}
-          onClose={() => setSelectedPlacement(null)}
-        />
+        <SheetPortal>
+          <HomeFridgePanel
+            key={selectedPlacement.id}
+            roomLabel={selectedRoomLabel}
+            onClose={() => setSelectedPlacement(null)}
+          />
+        </SheetPortal>
       )}
       {!editing &&
         !taskBusy &&
         selectedPlacement &&
         selectedPlacement.item_id !== "character-wardrobe" &&
         selectedPlacement.item_id !== "fridge" && (
-          <HomeFurniturePanel
-            key={selectedPlacement.id}
-            placement={selectedPlacement}
-            roomLabel={selectedRoomLabel}
-            disabledReason={
-              isOffline
-                ? "Reconnect to use this accessory."
-                : houseOverdue
-                  ? "Pay overdue rent before changing or using this home."
-                  : !isInsideHome
-                    ? "Enter your home to use this accessory."
-                    : !gameTime.ready
-                      ? "Connecting your character…"
-                      : (powerCutMessage(selectedPlacement.item_id) ??
-                        (gameTime.busy ? "Finish your current activity first." : null))
-            }
-            pending={!!usingPlacementId || actionMutation.isPending}
-            error={activityError || apiError}
-            onClose={() => setSelectedPlacement(null)}
-            diningTable={placements.some((placement) => placement.art_key === "dining-table")}
-            onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
-          />
+          <SheetPortal>
+            <HomeFurniturePanel
+              key={selectedPlacement.id}
+              placement={selectedPlacement}
+              roomLabel={selectedRoomLabel}
+              disabledReason={
+                isOffline
+                  ? "Reconnect to use this accessory."
+                  : houseOverdue
+                    ? "Pay overdue rent before changing or using this home."
+                    : !isInsideHome
+                      ? "Enter your home to use this accessory."
+                      : !gameTime.ready
+                        ? "Connecting your character…"
+                        : (powerCutMessage(selectedPlacement.item_id) ??
+                          (gameTime.busy ? "Finish your current activity first." : null))
+              }
+              pending={!!usingPlacementId || actionMutation.isPending}
+              error={activityError || apiError}
+              onClose={() => setSelectedPlacement(null)}
+              diningTable={placements.some((placement) => placement.art_key === "dining-table")}
+              onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
+            />
+          </SheetPortal>
         )}
 
       {editing && (
