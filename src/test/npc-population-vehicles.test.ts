@@ -4,7 +4,11 @@ import {
   initialNpcBudget,
   npcEssentialReserve,
 } from "@/game/npc-population-economy";
-import { purchaseNpcPrimeRideVehicle } from "@/game/npc-population-vehicles";
+import {
+  isNpcPrimeRideOfferAffordable,
+  purchaseNpcPrimeRideVehicle,
+} from "@/game/npc-population-vehicles";
+import { populationPrimeRideDestination } from "@/game/npc-population-movement";
 
 const npc = NPC_POPULATION.find((entry) => entry.source === "generated")!;
 const budget = initialNpcBudget(npc)!;
@@ -17,6 +21,24 @@ const offer = {
 const transaction = { id: "npc-car-purchase-1", minute: 480 } as const;
 
 describe("NPC PrimeRide vehicle purchases", () => {
+  it("uses the active PrimeRide catalogue and authored dealership location for purchase planning", () => {
+    expect(isNpcPrimeRideOfferAffordable(budget, offer)).toBe(true);
+    expect(
+      isNpcPrimeRideOfferAffordable(
+        { ...budget, cash: npcEssentialReserve() + offer.price - 1 },
+        offer,
+      ),
+    ).toBe(false);
+    expect(
+      isNpcPrimeRideOfferAffordable(budget, { ...offer, model_id: "korope" }),
+    ).toBe(false);
+    expect(populationPrimeRideDestination(() => true)).toMatchObject({
+      kind: "venue",
+      locationSlug: "car-dealership",
+    });
+    expect(populationPrimeRideDestination(() => false)).toBeNull();
+  });
+
   it("debits simulated cash and returns a separate NPC ownership record", () => {
     const result = purchaseNpcPrimeRideVehicle(npc, budget, offer, transaction);
 
