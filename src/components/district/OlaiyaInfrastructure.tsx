@@ -11,7 +11,6 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
   const flyoverRoad = layout.roads.find((road) => road.id === "gbongan-osogbo-road");
   const flyoverYaw = flyoverRoad ? roadFrame(flyoverRoad).yaw : -0.42;
 
-
   return (
     <group>
       {/* Ground-level roundabout: asphalt circulation ring and a raised planted centre island. */}
@@ -54,7 +53,7 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
         ))}
       </group>
 
-      {/* Dedicated commuter terminal south of the interchange: separate Korope and Keke bays. */}
+      {/* Dedicated commuter terminal south of the interchange: reserved commercial transport bays. */}
       <group position={[0, 0, 140]}>
         <mesh position={[0, 0.08, 0]} receiveShadow>
           <boxGeometry args={[88, 0.16, 52]} />
