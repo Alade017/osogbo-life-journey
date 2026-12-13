@@ -151,4 +151,82 @@ describe("NPC residential interior adapter", () => {
       geometry: { ...base.geometry, anchor: [Number.NaN, 0, 0] },
     })).toBeNull();
   });
+
+  it("creates a portal only for the exact purchased lot and reachable ground-floor home", async () => {
+    const { npcResidentialPortalForAssignment } = await import("@/game/npc-population-residential-interior");
+    const layout = npcResidentialInteriorLayout({
+      residenceId: "residence-portal",
+      districtId: "olaiya",
+      houseTypeId: "single-room",
+    })!;
+    const assignment = {
+      ownerType: "npc-household" as const,
+      districtId: "olaiya",
+      sceneSlug: "olaiya-scene",
+      obstacleId: "compound-1",
+      lotId: "neighborhood-residence:olaiya-scene:compound-1",
+      householdId: "household-1",
+      residenceId: "residence-portal",
+      compoundId: "compound-1",
+      memberNpcIds: ["resident-1"],
+    };
+    const property = {
+      id: "property-1",
+      ownerType: "npc-household" as const,
+      householdId: "household-1",
+      lotId: assignment.lotId,
+      districtId: "olaiya",
+      houseTypeId: "single-room" as const,
+      purchasePriceMinor: 100,
+      purchasedAtMinute: 1,
+    };
+    const obstacle = {
+      id: "compound-1",
+      kind: "compound" as const,
+      residentialOwnership: "assignable" as const,
+      x: 100,
+      y: 100,
+      width: 80,
+      height: 60,
+    };
+    const base = {
+      assignment,
+      property,
+      obstacle,
+      layout,
+      areaBounds: { left: 0, top: 0, width: 300, height: 300 },
+      neighborhoodUnit: 1,
+    };
+
+    const portal = npcResidentialPortalForAssignment(base);
+    expect(portal).not.toBeNull();
+    expect(portal).toMatchObject({
+      residenceId: assignment.residenceId,
+      householdId: assignment.householdId,
+      lotId: assignment.lotId,
+      districtId: assignment.districtId,
+      sceneSlug: assignment.sceneSlug,
+      obstacleId: obstacle.id,
+      floor: 0,
+      restStation: { residenceId: assignment.residenceId },
+    });
+    expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
+
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      property: { ...property, lotId: "another-lot" },
+    })).toBeNull();
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      obstacle: { ...obstacle, residentialOwnership: "protected" },
+    })).toBeNull();
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      areaBounds: { left: 0, top: 0, width: 10, height: 10 },
+    })).toBeNull();
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      assignment: { ...assignment, districtId: "another-district" },
+    })).toBeNull();
+  });
 });
