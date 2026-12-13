@@ -31,7 +31,7 @@ export function purchaseAtOjaObaGroceryStall(
   const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
   if (!agent || agent.identity.source !== "generated" ||
       !current || current.startedAt === null || current.activity !== "shop" ||
-      decision?.activity !== "shop" || current.startedAt !== decision.startedAt ||
+      decision?.activity !== "shop" || current.decisionMinute !== decision.startedAt ||
       observedMinute !== now || current.scene.locationSlug !== "oja-oba" ||
       !sameVenueExecution(current, execution)) return state;
   const slug = ojaObaGroceryShopSlug(current.assignment.fixtureId);
