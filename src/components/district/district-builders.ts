@@ -90,7 +90,6 @@ const STEEL = "#9aa3ad";
 const GLASS_LIGHT = "#9fc2cc";
 const GUTTER = "#4a4740";
 const KEKE_TONES = ["#e3b542", "#43845c"] as const;
-const CAR_TONES = ["#c94b36", "#f7f1df", "#276b9a", "#43845c"] as const;
 
 /** Deterministic pseudo-random value in [0, 1) from an integer seed. */
 function unitHash(n: number): number {
@@ -387,8 +386,8 @@ export function marketParts(rect: DistrictRect, index: number): Part[] {
   return parts;
 }
 
-/** A parking strip: asphalt, white bay lines, and a parked minibus on every other strip. */
-export function parkingParts(rect: DistrictRect, index: number): Part[] {
+/** A parking strip: asphalt and white bay lines; private cars use PrimeRide GLB placements. */
+export function parkingParts(rect: DistrictRect, index: number, privateCars: DistrictVehiclePlacement[]): Part[] {
   const { x, z, w, d } = rect;
   const parts: Part[] = [box([x, 0.05, z], [w, 0.1, d], ASPHALT)];
   for (const k of [-1, 0, 1]) {
@@ -398,41 +397,9 @@ export function parkingParts(rect: DistrictRect, index: number): Part[] {
   if (index % 2 === 0) {
     parts.push(...busParts(x, z, 0));
   } else {
-    parts.push(...carParts(x - 3.2, z, 0, "#c94b36"));
-    parts.push(...carParts(x + 3.2, z, 0, "#f7f1df"));
+    privateCars.push([x - 3.2, z, 0], [x + 3.2, z, 0]);
   }
   return parts;
-}
-
-/** A small private saloon car in code: body, cabin with glass, four wheels and lights. */
-export function carParts(cx: number, cz: number, yaw: number, body: string): Part[] {
-  const cos = Math.cos(yaw);
-  const sin = Math.sin(yaw);
-  const at = (lx: number, ly: number, lz: number): Vec3 => [
-    cx + lx * cos + lz * sin,
-    ly,
-    cz - lx * sin + lz * cos,
-  ];
-  const part = (
-    kind: GeoKind,
-    lx: number,
-    ly: number,
-    lz: number,
-    scale: Vec3,
-    color: string,
-    pitch = 0,
-  ): Part => ({ kind, position: at(lx, ly, lz), scale, color, yaw, pitch });
-  return [
-    part("box", 0, 0.75, 0, [3.9, 0.7, 1.7], body),
-    part("box", -0.2, 1.3, 0, [2.2, 0.6, 1.5], body),
-    part("box", -0.2, 1.3, 0, [2.0, 0.5, 1.56], GLASS),
-    part("cylinder", 1.3, 0.36, 0.75, [0.36, 0.2, 0.36], TYRE, Math.PI / 2),
-    part("cylinder", 1.3, 0.36, -0.75, [0.36, 0.2, 0.36], TYRE, Math.PI / 2),
-    part("cylinder", -1.3, 0.36, 0.75, [0.36, 0.2, 0.36], TYRE, Math.PI / 2),
-    part("cylinder", -1.3, 0.36, -0.75, [0.36, 0.2, 0.36], TYRE, Math.PI / 2),
-    part("box", 1.96, 0.7, 0.5, [0.05, 0.16, 0.3], "#fff6d5"),
-    part("box", 1.96, 0.7, -0.5, [0.05, 0.16, 0.3], "#fff6d5"),
-  ];
 }
 
 /** A shrub bed: four rounded bushes of mixed greens. */
@@ -590,7 +557,7 @@ export function binParts(x: number, z: number): Part[] {
  * Road furniture for the whole district: gutters, parked cars on the kerb, keke tricycles, bus
  * shelters, kerbside bins and zebra crossings at every junction.
  */
-export function streetParts(layout: DistrictLayout): Part[] {
+export function streetParts(layout: DistrictLayout, privateCars: DistrictVehiclePlacement[]): Part[] {
   const parts: Part[] = [];
   const size = layout.sizeM;
   layout.roads.forEach((road, roadIndex) => {
@@ -609,11 +576,9 @@ export function streetParts(layout: DistrictLayout): Part[] {
       const kerbOffset = edge - sign * 1.2; // kerb lane, inside the road edge
       if (road.kind === "street") {
         // Two parked private cars and a keke tricycle along each side of a residential street.
-        [-90, 40].forEach((s, k) => {
-          const colour =
-            CAR_TONES[(roadIndex * 2 + k + (sign > 0 ? 1 : 0)) % CAR_TONES.length] ?? CAR_TONES[0];
+        [-90, 40].forEach((s) => {
           const point = frame.point(s, kerbOffset);
-          parts.push(...carParts(point.x, point.z, frame.yaw, colour));
+          privateCars.push([point.x, point.z, frame.yaw]);
         });
         const kekeS = -20 + roadIndex * 13;
         const kekePoint = frame.point(kekeS, kerbOffset);
@@ -694,9 +659,12 @@ export function shopSigns(layout: DistrictLayout): ShopSign[] {
   return signs;
 }
 
+export type DistrictVehiclePlacement = [x: number, z: number, rotation?: number];
+
 export interface DistrictParts {
   buildings: Part[];
   vehicles: Part[];
+  privateCars: DistrictVehiclePlacement[];
   spares: Part[];
   trees: Part[];
   street: Part[];
@@ -725,10 +693,11 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
     });
   }
 
+  const privateCars: DistrictVehiclePlacement[] = [];
   const spares: Part[] = [];
   layout.yards.forEach((yard, i) => {
     if (yard.kind === "market") spares.push(...marketParts(yard, i));
-    else if (yard.kind === "parking") spares.push(...parkingParts(yard, i));
+    else if (yard.kind === "parking") spares.push(...parkingParts(yard, i, privateCars));
     else if (yard.kind === "shrub") spares.push(...shrubParts(yard, i));
     else if (yard.kind === "grass") spares.push(...grassParts(yard, i));
   });
@@ -737,8 +706,9 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
     buildings,
     vehicles,
     spares,
+    privateCars,
     trees: treeParts(layout.trees),
-    street: streetParts(layout),
+    street: streetParts(layout, privateCars),
     signs: shopSigns(layout),
   };
 }
