@@ -41,8 +41,8 @@ export function FuelMartPopulationActor({ agent, access, playerPosition, playerI
     if (!ready || !runtime || !visit?.takingMeal) return;
     const minute = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
     const player = playerPosition.current;
-    const stationAvailable = !player ||
-      Math.hypot(visit.position[0] - player[0], visit.position[1] - player[2]) >= 0.8;
+    const stationAvailable = !playerCrossing && (!player ||
+      Math.hypot(visit.position[0] - player[0], visit.position[1] - player[2]) >= 0.8);
     population?.dispatch((current) =>
       observeFuelMartTakeawayMeal(current, agent.identity.id, visit.decisionMinute, minute, stationAvailable),
     );
@@ -53,6 +53,7 @@ export function FuelMartPopulationActor({ agent, access, playerPosition, playerI
     population?.runtime?.time.minute,
     population?.dispatch,
     playerPosition,
+    playerCrossing,
     ready,
     visit?.takingMeal,
     visit?.decisionMinute,
