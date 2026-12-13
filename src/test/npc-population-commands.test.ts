@@ -5,6 +5,7 @@ import {
   runtimeSocialAction,
   runtimeCompleteNpcWork,
   runtimeNpcPurchase,
+  runtimeNpcVehiclePurchase,
 } from "@/game/npc-population-commands";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 
@@ -67,6 +68,71 @@ describe("population commands", () => {
         npcId,
         execution,
         { ...evidence, completedMinute: 485 },
+      ).accepted,
+    ).toBe(false);
+  });
+
+  it("records PrimeRide ownership only for an NPC physically shopping at the dealership", () => {
+    const dealership = {
+      kind: "venue",
+      districtId: "olaiya",
+      locationSlug: "car-dealership",
+      landmarkId: "car-dealership",
+    } as const;
+    const shopper = {
+      ...agent,
+      location: {
+        endpoint: { destination: dealership, accessCell: [0, 0] as const },
+        journey: null,
+      },
+      destination: dealership,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const },
+      reaction: "routine" as const,
+    };
+    const dealershipState = { ...base, agents: [shopper] };
+    const offer = {
+      model_id: "civic-1998",
+      name: "Honda Civic",
+      price: 1_000,
+      is_active: true,
+    } as const;
+
+    const bought = runtimeNpcVehiclePurchase(
+      dealershipState,
+      npcId,
+      dealership,
+      offer,
+      "vehicle-order-1",
+    );
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]!.ownedVehicles).toHaveLength(1);
+    expect(bought.state.agents[0]!.ownedVehicles[0]!.modelId).toBe("civic-1998");
+    expect(bought.state.agents[0]!.budget.cash).toBe(shopper.budget.cash - offer.price);
+    expect(
+      runtimeNpcVehiclePurchase(
+        bought.state,
+        npcId,
+        dealership,
+        offer,
+        "vehicle-order-1",
+      ).accepted,
+    ).toBe(false);
+    expect(
+      runtimeNpcVehiclePurchase(
+        dealershipState,
+        npcId,
+        scene,
+        offer,
+        "vehicle-order-2",
+      ).accepted,
+    ).toBe(false);
+    expect(
+      runtimeNpcVehiclePurchase(
+        dealershipState,
+        npcId,
+        dealership,
+        { ...offer, model_id: "korope" },
+        "vehicle-order-3",
       ).accepted,
     ).toBe(false);
   });
