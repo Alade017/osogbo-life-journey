@@ -25,6 +25,7 @@ import {
   npcResidentialInventoryFromNeighborhoodAreas,
 } from "@/game/npc-population-property-catalogue";
 import type { NpcHousePurchaseOffer } from "@/game/npc-population-housing";
+import type { ResidentialRestStation } from "@/game/npc-population-residential-rest";
 import {
   npcResidentialInteriorLayout,
   npcResidentialRestStationForFixture,
@@ -40,7 +41,7 @@ type PopulationContextValue = Readonly<{
     assignment: NpcNeighborhoodResidenceAllocation["assignments"][number];
     property: NpcHouseholdState["ownedProperties"][number];
     layout: NpcResidentialInteriorLayout;
-    stations: readonly import("@/game/npc-population-residential-rest").ResidentialRestStation[];
+    stations: readonly ResidentialRestStation[];
   }>[];
   residentialPropertyOffers: readonly NpcHousePurchaseOffer[];
   roadAccess: readonly PopulationRoadAccess[];
