@@ -18,6 +18,22 @@ export type PopulationDestination = Readonly<{
   kind: "district" | "venue";
 }>;
 type Landmark = (typeof town.landmarks)[number];
+/** Resolve the dealership from authored town data; never invent its district or landmark ID. */
+export function populationPrimeRideDestination(
+  isActive: (slug: string) => boolean,
+): PopulationDestination | null {
+  const dealership = town.landmarks.find(
+    (landmark) => landmark.locationSlug === "car-dealership",
+  );
+  if (!dealership?.locationSlug || !isActive(dealership.locationSlug)) return null;
+  return {
+    kind: "venue",
+    districtId: dealership.districtId,
+    locationSlug: dealership.locationSlug,
+    landmarkId: dealership.id,
+  };
+}
+
 type PopulationPlaceCandidate = Pick<Landmark, "id" | "districtId"> & { locationSlug: string };
 
 function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Landmark): boolean {
