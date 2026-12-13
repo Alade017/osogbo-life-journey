@@ -7,7 +7,7 @@ const base=createPopulationRuntime("player",INITIAL_GAME_TIME);
 const npc=base.agents.find((item)=>item.identity.source==="generated")!;
 const scene={kind:"venue",districtId:"riverside",locationSlug:"food-court",landmarkId:"food-court"} as const;
 const minute=(base.time.day-1)*1440+base.time.hour*60+base.time.minute;
-const execution:PopulationVenueExecution={scene,activity:"eat",startedAt:minute,assignment:{
+const execution:PopulationVenueExecution={scene,activity:"eat",startedAt:minute,decisionMinute:minute,assignment:{
   npcId:npc.identity.id,fixtureId:"table",task:{label:"Dine",motion:"Idle",fixtureKinds:["table"]},route:[[0,0]],target:[0,0]}};
 const agent={...npc,destination:scene,location:{endpoint:{destination:scene,accessCell:[0,0] as const},journey:null},
   effectiveDecision:{activity:"eat",place:"home",reason:"schedule",startedAt:minute} as const,venueExecution:execution,
