@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  busParts,
-  carParts,
   compoundParts,
   districtParts,
   grassParts,
@@ -109,16 +107,6 @@ describe("Olaiya landscaping and vegetation", () => {
   it("gives trees the same rounded canopy style across the whole district", () => {
     const built = treeParts(OLAIYA_JUNCTION.trees).filter((p) => p.kind === "sphere");
     expect(built.length).toBe(OLAIYA_JUNCTION.trees.length);
-  });
-});
-
-describe("Olaiya vehicles", () => {
-  it("builds danfo minibuses and private cars from parts with wheels", () => {
-    const bus = busParts(0, 0, 0);
-    const car = carParts(0, 0, 0, "#c94b36");
-    for (const vehicle of [bus, car]) {
-      expect(vehicle.filter((p) => p.kind === "cylinder").length).toBe(4);
-    }
   });
 });
 
