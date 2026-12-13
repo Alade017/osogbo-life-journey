@@ -5,10 +5,13 @@ import { ACTION_CATALOG } from "@/lib/life-simulation";
 import { type ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const fridge = vi.hoisted(() => ({ rows: [] as unknown[] }));
+
 vi.mock("@/lib/game", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/game")>()),
   fetchFoodRecipes: vi.fn(async () => []),
   fetchKitchenStock: vi.fn(async () => ({})),
+  fetchFridgeMeals: vi.fn(async () => fridge.rows),
 }));
 
 const render = (ui: ReactElement) =>
@@ -29,9 +32,19 @@ const television = {
 
 const stove = { ...television, id: "stove-1", item_id: "stove", slot: "kitchen" };
 
+const diningChair = { ...television, id: "chair-1", item_id: "dining-chair", slot: "dining" };
+
+const jollofRow = {
+  id: "d1",
+  quantity: 2,
+  expires_at: null,
+  item: { name: "Jollof rice", slug: "jollof_rice", effects: { stat_changes: { hunger: 35 } } },
+};
+
 const props = (placement = television) => ({
   placement,
   roomLabel: "Living room",
+  diningTable: false,
   disabledReason: null as string | null,
   pending: false,
   error: "",
@@ -75,4 +88,24 @@ it("opens the recipe list from Cook and returns to all actions", async () => {
   expect(screen.queryByText("Available actions")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /All actions/i }));
   expect(screen.getByText("Available actions")).toBeVisible();
+});
+
+it("disables eat until a ready meal is in the fridge", async () => {
+  fridge.rows = [];
+  render(<HomeFurniturePanel {...props(diningChair)} />);
+  const eat = await screen.findByRole("button", { name: new RegExp(ACTION_CATALOG.eat.name) });
+  expect(eat).toBeDisabled();
+  expect(screen.getByText("Cook or buy a ready meal first.")).toBeVisible();
+});
+
+it("eats a chosen ready meal from the fridge at the dining chair", async () => {
+  fridge.rows = [jollofRow];
+  const onUse = vi.fn(async () => true);
+  render(<HomeFurniturePanel {...props(diningChair)} onUse={onUse} />);
+  const eat = await screen.findByRole("button", { name: new RegExp(ACTION_CATALOG.eat.name) });
+  await waitFor(() => expect(eat).toBeEnabled());
+  fireEvent.click(eat);
+  expect(screen.getByText("Buy a dining table for +5 fun.")).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "Eat" }));
+  expect(onUse).toHaveBeenCalledWith("eat", "jollof_rice");
 });
