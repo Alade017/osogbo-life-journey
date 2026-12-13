@@ -18,6 +18,7 @@ import { SceneHtml as Html } from "@/components/3d/SceneHtml";
 import {
   DoubleSide,
   Plane,
+  Object3D,
   Raycaster,
   Vector2,
   Vector3,
@@ -1967,6 +1968,7 @@ function SlotObject({
     >
       {placement ? (
         <group
+          name={`furniture:${placement.item_id}`}
           onPointerDown={(event) => {
             if (!inputBlocked && editMode && moveEnabled && event.button === 0 && event.isPrimary)
               onDragStart(placement, event);
@@ -2061,8 +2063,10 @@ function TapProbe() {
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(scene.children, true);
       const first = hits[0];
+      let owner: Object3D | null = first?.object ?? null;
+      while (owner && !owner.name) owner = owner.parent;
       const label = first
-        ? `${first.object.type}${first.object.name ? `:${first.object.name}` : ""} d=${first.distance.toFixed(2)}`
+        ? `${first.object.type} owner=${owner?.name || "-"} d=${first.distance.toFixed(2)}`
         : "none";
       window.dispatchEvent(new CustomEvent("house-tap-probe", { detail: label }));
     };
