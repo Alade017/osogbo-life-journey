@@ -199,7 +199,7 @@ export function CharacterCustomizeSheet({ onClose }: { onClose: () => void }) {
               aria-pressed={category === id}
               onClick={() => chooseCategory(id)}
             >
-              <Icon size={20} aria-hidden="true" />
+              <Icon size={16} aria-hidden="true" />
               <span>{label}</span>
             </button>
           ))}
