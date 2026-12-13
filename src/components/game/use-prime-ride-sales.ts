@@ -8,15 +8,10 @@ import { OWNED_VEHICLES_QUERY_KEY, ownedVehicleModelIds } from "@/lib/vehicle-se
 
 export type ForSale = { model_id: string; name: string; category: string; price: number };
 
-/** PrimeRide's price list, the player's owned cars and the purchase call (server-authoritative). */
-export function usePrimeRideSales() {
-  const queryClient = useQueryClient();
-  const { data: character } = useQuery(q.character());
-  const { data: wallet } = useQuery(q.wallet());
-  const characterId = character?.id;
-
-  const catalogue = useQuery({
-    queryKey: ["dealershipVehicles"],
+/** Shared read-only active catalogue query for the player shop and NPC simulation. */
+export function primeRideCatalogueQuery() {
+  return {
+    queryKey: ["dealershipVehicles"] as const,
     queryFn: async (): Promise<ForSale[]> => {
       const { data, error } = await supabase
         .from("dealership_vehicles")
@@ -27,7 +22,16 @@ export function usePrimeRideSales() {
       return data ?? [];
     },
     staleTime: 60_000,
-  });
+  };
+}
+
+/** PrimeRide's price list, the player's owned cars and the purchase call (server-authoritative). */
+export function usePrimeRideSales() {
+  const queryClient = useQueryClient();
+  const { data: character } = useQuery(q.character());
+  const { data: wallet } = useQuery(q.wallet());
+  const characterId = character?.id;
+  const catalogue = useQuery(primeRideCatalogueQuery());
 
   const owned = useQuery({
     queryKey: [OWNED_VEHICLES_QUERY_KEY, characterId],
