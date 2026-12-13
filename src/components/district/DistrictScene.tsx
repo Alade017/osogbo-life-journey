@@ -4,6 +4,7 @@ import {
   WorldRoads,
   WorldSidewalks,
   WorldStreetLights,
+  WorldVehicles,
   type WorldInstance,
 } from "@/components/3d/WorldScene";
 import { WORLD_SCALE } from "@/components/3d/world-theme";
@@ -322,11 +323,13 @@ export function DistrictScene({
       <WorldStreetLights positions={lampPositions(layout)} size={STREET_SIZE} />
       {/* Houses and shop blocks: varied walls, roofs, windows, awnings and signboards. */}
       <InstancedParts parts={parts.buildings} castShadow />
-      {/* Shaped yellow danfo minibuses (cab, windscreen, wheels, headlights). */}
+      {/* Existing Korope minibuses remain on their mapped routes. */}
       <InstancedParts parts={parts.vehicles} />
       {/* Market pitches with umbrellas and crates, parking bays, and shrub beds. */}
       <InstancedParts parts={parts.spares} />
-      {/* Gutters, parked cars, keke tricycles, bus shelters, bins and zebra crossings. */}
+      {/* Private cars use the authored PrimeRide vehicle models at metre scale. */}
+      <WorldVehicles positions={parts.privateCars} physicalScale />
+      {/* Gutters, keke tricycles, bus shelters, bins and zebra crossings. */}
       <InstancedParts parts={parts.street} />
       <ShopSigns signs={parts.signs} />
       {STALL_COLORS.map((color, c) => {
