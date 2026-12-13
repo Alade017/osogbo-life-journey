@@ -143,7 +143,7 @@ export function furnitureObstacle(
   const footprints: Record<string, readonly [number, number]> = {
     bed: [1.45, 2.1],
     sofa: [1.8, 0.85],
-    "sofa-2": [1.8, 0.85],
+    "three-seater-sofa": [2.2, 0.85],
     seat: [1.8, 0.85],
     plant: [0.45, 0.45],
     light: [0.42, 0.42],

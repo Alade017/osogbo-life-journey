@@ -1,11 +1,22 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as baseRender, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { HomeFurniturePanel } from "@/components/game/housing/HomeFurniturePanel";
 import { ACTION_CATALOG } from "@/lib/life-simulation";
+import { type ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+vi.mock("@/lib/game", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/game")>()),
+  fetchFoodRecipes: vi.fn(async () => []),
+  fetchKitchenStock: vi.fn(async () => ({})),
+}));
+
+const render = (ui: ReactElement) =>
+  baseRender(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 afterEach(cleanup);
 
-const placement = {
+const television = {
   id: "tv-1",
   item_id: "television",
   slot: "living-room",
@@ -16,97 +27,52 @@ const placement = {
   rotation_deg: 90,
 };
 
-const props = () => ({
+const stove = { ...television, id: "stove-1", item_id: "stove", slot: "kitchen" };
+
+const props = (placement = television) => ({
   placement,
   roomLabel: "Living room",
-  disabledReason: null,
+  disabledReason: null as string | null,
   pending: false,
   error: "",
   onClose: vi.fn(),
   onUse: vi.fn(async () => true),
-  onMove: vi.fn(),
-  onStore: vi.fn(async () => {}),
 });
 
-it("routes configured tasks through the existing activity callback", async () => {
+it("lists every action for the furniture at once, without Inspect, Move or Store", () => {
+  render(<HomeFurniturePanel {...props()} />);
+  expect(
+    screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.watch_tv.name) }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.educational_tv.name) }),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: /inspect/i })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^move$/i })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^store$/i })).toBeNull();
+  expect(screen.queryByText(/Choose an activity/i)).toBeNull();
+});
+
+it("starts the chosen action directly with a single argument", async () => {
   const p = props();
   render(<HomeFurniturePanel {...p} />);
-  fireEvent.click(screen.getByRole("button", { name: /Watch.*Choose an activity/i }));
-  expect(p.onUse).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: ACTION_CATALOG.watch_tv.name }));
-  expect(p.onUse).toHaveBeenCalledWith("watch_tv");
-  expect(await screen.findByText(/Needs updated/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.watch_tv.name) }));
+  await waitFor(() => expect(p.onUse).toHaveBeenCalledWith("watch_tv"));
 });
 
-it("passes Move to placement mode without starting a furniture activity", () => {
-  const p = props();
-  render(<HomeFurniturePanel {...p} />);
-  fireEvent.click(screen.getByRole("button", { name: /Move.*Pick a new spot/ }));
-  expect(p.onMove).toHaveBeenCalledOnce();
-  expect(p.onUse).not.toHaveBeenCalled();
-  expect(p.onStore).not.toHaveBeenCalled();
+it("disables every action when the player cannot use the furniture", () => {
+  render(<HomeFurniturePanel {...props()} disabledReason="Finish your current task first." />);
+  expect(
+    screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.watch_tv.name) }),
+  ).toBeDisabled();
+  expect(screen.getByText("Finish your current task first.")).toBeVisible();
 });
 
-it("confirms storage and blocks rapid duplicate saves until the request settles", async () => {
-  const p = props();
-  let finish!: () => void;
-  p.onStore = vi.fn(
-    () =>
-      new Promise<void>((resolve) => {
-        finish = resolve;
-      }),
-  );
-  render(<HomeFurniturePanel {...p} />);
-  fireEvent.click(screen.getByRole("button", { name: /Store.*Return to inventory/ }));
-  expect(p.onStore).not.toHaveBeenCalled();
-  const confirm = screen.getByRole("button", { name: "Confirm store" });
-  fireEvent.click(confirm);
-  fireEvent.click(confirm);
-  expect(p.onStore).toHaveBeenCalledOnce();
-  expect(confirm).toBeDisabled();
-  await act(async () => finish());
-  expect(screen.getByRole("button", { name: "Confirm store" })).toBeEnabled();
-});
-
-it("shows a failed store without claiming success and permits a retry", async () => {
-  const p = props();
-  p.onStore = vi.fn(async () => {
-    throw new Error("Reconnect before saving.");
-  });
-  render(<HomeFurniturePanel {...p} />);
-  fireEvent.click(screen.getByRole("button", { name: /Store.*Return to inventory/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Confirm store" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Reconnect before saving.");
-  expect(screen.getByRole("button", { name: "Confirm store" })).toBeEnabled();
-});
-
-it("allows inspection while offline, but blocks mutations and activities", () => {
-  const p = props();
-  render(<HomeFurniturePanel {...p} disabledReason="Reconnect to use this accessory." />);
-  expect(screen.getByRole("button", { name: /Move.*Pick a new spot/ })).toBeDisabled();
-  expect(screen.getByRole("button", { name: /Store.*Return to inventory/ })).toBeDisabled();
-  fireEvent.click(screen.getByRole("button", { name: /Inspect.*Look closer/ }));
-  expect(screen.getByText("90°")).toBeVisible();
-  expect(screen.getByText("Ground floor")).toBeVisible();
-  expect(screen.getByRole("status")).toHaveTextContent("Reconnect");
-  expect(p.onUse).not.toHaveBeenCalled();
-});
-
-it("offers inspect and rearrangement for decorative items without inventing an activity", () => {
-  const p = props();
-  render(<HomeFurniturePanel {...p} placement={{ ...placement, item_id: "wall-art-landscape" }} />);
-  expect(screen.getByRole("button", { name: /Decoration.*Inspect or rearrange/ })).toBeDisabled();
-  expect(screen.getByRole("button", { name: /Move.*Pick a new spot/ })).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", { name: /Inspect.*Look closer/ }));
-  expect(screen.getByRole("heading", { name: "Wall Art Landscape" })).toBeVisible();
-});
-
-it("supports Escape and shared HUD dismissal", () => {
-  const p = props();
-  render(<HomeFurniturePanel {...p} />);
-  expect(screen.getByRole("button", { name: "Close furniture actions" })).toHaveFocus();
-  fireEvent.keyDown(window, { key: "Escape" });
-  expect(p.onClose).toHaveBeenCalledOnce();
-  window.dispatchEvent(new Event("osogbo-hud-dismiss-panels"));
-  expect(p.onClose).toHaveBeenCalledTimes(2);
+it("opens the recipe list from Cook and returns to all actions", async () => {
+  render(<HomeFurniturePanel {...props(stove)} />);
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.cook.name) }));
+  expect(await screen.findByText("Choose a recipe")).toBeVisible();
+  expect(screen.queryByText("Available actions")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /All actions/i }));
+  expect(screen.getByText("Available actions")).toBeVisible();
 });

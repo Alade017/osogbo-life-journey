@@ -49,7 +49,6 @@ export function PhoneBankTransferPanel({ bankBalance, online, hasAccount }: Prop
               result.fee > 0 ? ` Transfer fee ${formatNaira(result.fee)}.` : ""
             }`,
       });
-      toast.success("Transfer confirmed by the game server.");
     },
     onError: (err) => {
       setNotice({

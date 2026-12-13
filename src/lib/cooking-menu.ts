@@ -10,12 +10,11 @@ export const MEAL_TIERS: { id: MealTier; label: string }[] = [
 ];
 
 export const MEALS = [
-  { id: "bread-tea", tier: "street", name: "Bread & tea", symbol: "🍞" },
   { id: "ojojo", tier: "street", name: "Ojojo", symbol: "🍌" },
   { id: "kokoro", tier: "street", name: "Kokoro", symbol: "🍠" },
   { id: "boiled-plantain-egg", tier: "street", name: "Boiled plantain & egg", symbol: "🍳" },
   { id: "fried-dodo", tier: "street", name: "Fried dodo", symbol: "🍌" },
-  { id: "jollof", tier: "home", name: "Jollof rice", symbol: "🍚" },
+  { id: "jollof_rice", tier: "home", name: "Jollof rice", symbol: "🍚" },
   { id: "ewa-agoyin", tier: "home", name: "Ewa agoyin", symbol: "🫘" },
   { id: "eba-ewedu", tier: "home", name: "Eba & ewedu", symbol: "🥬" },
   { id: "amala-gbegiri", tier: "home", name: "Amala & gbegiri", symbol: "🥣" },
@@ -27,8 +26,8 @@ export const MEALS = [
   { id: "party-jollof", tier: "party", name: "Party jollof", symbol: "🔥" },
   { id: "moin-moin", tier: "party", name: "Moin moin", symbol: "🫔" },
   { id: "akara-ogi", tier: "party", name: "Akara & ogi", symbol: "🧆" },
-  { id: "small-chops", tier: "party", name: "Small chops platter", symbol: "🥟" },
+  { id: "small-chops-platter", tier: "party", name: "Small chops platter", symbol: "🥟" },
   { id: "chin-chin", tier: "party", name: "Chin chin", symbol: "🍪" },
 ] as const;
 
-export const DEFAULT_MEAL_ID = "jollof";
+export const DEFAULT_MEAL_ID = "jollof_rice";

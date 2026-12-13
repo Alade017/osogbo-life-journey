@@ -57,12 +57,6 @@ export const RECIPES: Record<
   (typeof MEALS)[number]["id"],
   readonly { ingredient: IngredientId; quantity: number }[]
 > = {
-  "bread-tea": [
-    { ingredient: "bread", quantity: 1 },
-    { ingredient: "tea-leaves", quantity: 1 },
-    { ingredient: "milk", quantity: 1 },
-    { ingredient: "sugar", quantity: 1 },
-  ],
   ojojo: [
     { ingredient: "yam-flour", quantity: 1 },
     { ingredient: "scotch-pepper", quantity: 1 },
@@ -84,7 +78,7 @@ export const RECIPES: Record<
     { ingredient: "vegetable-oil", quantity: 1 },
     { ingredient: "scotch-pepper", quantity: 1 },
   ],
-  jollof: [
+  jollof_rice: [
     { ingredient: "rice", quantity: 1 },
     { ingredient: "tomatoes", quantity: 1 },
     { ingredient: "onions", quantity: 1 },
@@ -181,7 +175,7 @@ export const RECIPES: Record<
     { ingredient: "vegetable-oil", quantity: 1 },
     { ingredient: "maize", quantity: 1 },
   ],
-  "small-chops": [
+  "small-chops-platter": [
     { ingredient: "wheat-flour", quantity: 1 },
     { ingredient: "chicken", quantity: 1 },
     { ingredient: "vegetable-oil", quantity: 1 },

@@ -112,6 +112,81 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+/**
+ * Typed view of the food functions and table added after the generated Supabase types
+ * were last committed. Keeps the generated types file untouched.
+ */
+type LooseResult<T> = { data: T | null; error: { message: string } | null };
+export type FridgeRow = {
+  id: string;
+  quantity: number;
+  expires_at: string | null;
+  item: { name: string; slug: string; effects: Json } | null;
+};
+type LooseQuery<T> = PromiseLike<LooseResult<T[]>> & {
+  eq: (column: string, value: string) => PromiseLike<LooseResult<T[]>>;
+};
+const looseSupabase = supabase as unknown as {
+  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<LooseResult<unknown>>;
+  from: (table: string) => {
+    select: <T>(columns: string) => LooseQuery<T>;
+  };
+};
+
+export type FoodRecipeRow = {
+  meal_slug: string;
+  lines: { ingredient: string; quantity: number; optional?: boolean }[];
+  servings: number;
+};
+
+/** Every cooking recipe, read from the database so the client and server share one list. */
+export async function fetchFoodRecipes(): Promise<FoodRecipeRow[]> {
+  const res = await looseSupabase
+    .from("food_recipes")
+    .select<FoodRecipeRow>("meal_slug, lines, servings");
+  return unwrap({ data: res.data ?? [], error: res.error });
+}
+
+/** Ingredients the player holds outside the fridge, counted by item slug. */
+export async function fetchKitchenStock(): Promise<Record<string, number>> {
+  const res = await looseSupabase.from("food_stock").select<{
+    quantity: number;
+    expires_at: string | null;
+    storage_location: string;
+    item: { slug: string } | null;
+  }>("quantity, expires_at, storage_location, item:inventory_items(slug)");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  const now = Date.now();
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    // Cooking draws from kitchen and fridge stock alike, so both are counted.
+    if (!row.item) continue;
+    if (row.expires_at !== null && Date.parse(row.expires_at) <= now) continue;
+    counts[row.item.slug] = (counts[row.item.slug] ?? 0) + row.quantity;
+  }
+  return counts;
+}
+
+/** Cooks that were chosen on the server but not yet eaten (for example, the app closed mid-cook). */
+export async function fetchPendingCookMeals(): Promise<{ requestId: string }[]> {
+  const res = await looseSupabase
+    .from("cook_meal_choices")
+    .select<{ request_id: string; eaten_at: string | null }>("request_id, eaten_at");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  return rows.filter((row) => row.eaten_at === null).map((row) => ({ requestId: row.request_id }));
+}
+
+/** Finished dishes in the player's fridge that have not expired yet. */
+export async function fetchFridgeMeals(): Promise<FridgeRow[]> {
+  const res = await looseSupabase
+    .from("food_stock")
+    .select<FridgeRow>("id, quantity, expires_at, item:inventory_items(name, slug, effects)")
+    .eq("storage_location", "fridge");
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  const now = Date.now();
+  return rows.filter((row) => row.expires_at === null || Date.parse(row.expires_at) > now);
+}
+
 function parseBankAccount(value: Json): BankAccount | null {
   if (value === null) return null;
   if (typeof value !== "object" || Array.isArray(value)) {
@@ -631,6 +706,49 @@ export const rpc = {
         p_request_id: args.requestId,
       }),
     ) as Json,
+  chooseCookMeal: async (args: { mealSlug: string; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("set_cook_meal_choice", {
+        p_meal_slug: args.mealSlug,
+        p_request_id: args.requestId,
+      }),
+    ),
+  discardCookMeal: async (requestId: string) =>
+    unwrap(
+      await looseSupabase.rpc("discard_cook_meal_choice", {
+        p_request_id: requestId,
+      }),
+    ),
+  cookMeal: async (args: { mealSlug: string | null; servings: number; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("cook_meal", {
+        p_meal_slug: args.mealSlug,
+        p_servings: args.servings,
+        p_request_id: args.requestId,
+      }),
+    ) as {
+      meal: string;
+      servings: number;
+      health: number;
+      energy: number;
+      hunger: number;
+      thirst: number;
+    },
+  eatFridgeMeal: async (args: { stockId: string; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("eat_fridge_meal", {
+        p_stock_id: args.stockId,
+        p_request_id: args.requestId,
+      }),
+    ) as {
+      item: string;
+      category: string;
+      time_minutes: number;
+      health: number;
+      energy: number;
+      hunger: number;
+      thirst: number;
+    },
   saveMyHome: async (payload: Json, expectedRevision: number) =>
     unwrap(
       await supabase.rpc("save_my_home", {

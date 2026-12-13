@@ -56,7 +56,6 @@ import {
   houseRoomViews,
   roomViewContains,
 } from "@/components/game/housing/house-room-contract";
-import { HouseEditSheets } from "@/components/game/housing/HouseEditSheets";
 import { HouseCatalogue } from "@/components/game/housing/HouseCatalogue";
 import { HomeFoodDeliveryPanel } from "@/components/game/housing/HomeFoodDeliveryPanel";
 import type {
@@ -66,6 +65,7 @@ import type {
   HouseSlot,
 } from "@/components/game/housing/HouseRoomScene";
 import { HomeFurniturePanel } from "@/components/game/housing/HomeFurniturePanel";
+import { HomeFridgePanel } from "@/components/game/housing/HomeFridgePanel";
 import { CharacterCustomizeSheet } from "@/components/game/CharacterCustomizeSheet";
 import { HomeToolsMenu } from "@/components/game/housing/HomeToolsMenu";
 import { DrawerSheet } from "@/components/game/housing/DrawerSheet";
@@ -96,7 +96,7 @@ import { Avatar } from "@/components/game/Avatar";
 import type { Appearance } from "@/game/avatar-appearance";
 import housingData from "@/data/housing.json";
 import { avatarAnimationForActivity } from "@/game/character-animation";
-import { formatNaira, q, rpc } from "@/lib/game";
+import { fetchPendingCookMeals, formatNaira, q, rpc } from "@/lib/game";
 import { EQUIPMENT_REFRESH_EVENT } from "@/lib/equipment-service";
 import { publicWornEquipment } from "@/game/wearable-outfits";
 import {
@@ -120,6 +120,23 @@ import "@/components/game/housing/house-room-view.css";
 
 /** Seconds of sleep for a full rest. */
 const SLEEP_FULL_REST_SECONDS = 120;
+
+/**
+ * Once a cook finishes, the dish is eaten straight away and its effects are applied.
+ * The chosen meal is stored on the server when the cook starts, so this works after a reload.
+ * If the cook cannot be eaten (for example, ingredients are missing), its choice is discarded.
+ */
+async function eatFinishedMeal(requestId: string) {
+  try {
+    const result = await rpc.cookMeal({ mealSlug: null, servings: 1, requestId });
+    toast.success(
+      `Cooked and ate ${result.meal.replaceAll("-", " ")}. Hunger ${result.hunger}, energy ${result.energy}.`,
+    );
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : "The meal could not be stored.");
+    void rpc.discardCookMeal(requestId).catch(() => undefined);
+  }
+}
 
 export const Route = createFileRoute("/_authenticated/_game/house")({
   head: () => pageMeta("Your home", "Visit your home, place furniture, and choose an outfit."),
@@ -530,7 +547,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const houseTypeId = serverState?.house?.house_type_id;
   // Overdue homes are read-only on the server, so the page keeps them read-only too.
   const houseOverdue = serverState?.house?.status === "overdue";
-  const singleRoom = (serverState?.house?.house_type.bedrooms ?? 1) <= 1;
   const roomLayout = houseTypes.find((entry) => entry.id === houseTypeId);
   const slots = useMemo(() => {
     const local = roomLayout?.home_slots ?? [];
@@ -781,6 +797,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const [collectingPackage, setCollectingPackage] = useState(false);
   const [cancellingTask, setCancellingTask] = useState(false);
   const autoCompleting = useRef<string | null>(null);
+  const eatingCooks = useRef(new Set<string>());
+  const eatCookOnce = (requestId: string) => {
+    if (eatingCooks.current.has(requestId)) return;
+    eatingCooks.current.add(requestId);
+    void eatFinishedMeal(requestId);
+  };
   const [clockNow, setClockNow] = useState(Date.now());
   const floorPlacements = scenePlacements.filter((item) => (item.floor ?? 0) === activeFloor);
   const obstacles = roomObstacles(
@@ -1396,7 +1418,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     setDraftMove({ placementId: placed.id, x: placed.x ?? 50, y: placed.y ?? 50 });
     setPendingPlace(null);
   }, [pendingPlace, scenePlacements]);
-  const cancelMove = () => setDraftMove(null);
+  const cancelMove = () => {
+    setDraftMove(null);
+    setSelectedPlacement(null);
+  };
   const placeMove = () => {
     if (!draftMove || !draftPlacement || draftOccupied) return;
     requestMoveToPosition(draftPlacement, draftMove.x, draftMove.y);
@@ -1443,7 +1468,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftMove, draftPlacement, draftOccupied]);
 
-  const interactWithPlacement = async (placement: HousePlacement, choice?: LifeActionId) => {
+  const interactWithPlacement = async (
+    placement: HousePlacement,
+    choice?: LifeActionId,
+    meal?: string,
+  ) => {
     const action = choice ?? homeFurnitureAction(placement.item_id);
     if (
       !action ||
@@ -1483,8 +1512,16 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       if (!arrived || version !== interactionVersion.current) return false;
       setStartingTask(true);
       setWalkingTask(null);
-      const error = await gameTime.start(action, crypto.randomUUID());
-      if (error) throw new Error(error);
+      const requestId = crypto.randomUUID();
+      if (action === "cook") {
+        if (!meal) throw new Error("Choose a recipe before cooking.");
+        await rpc.chooseCookMeal({ mealSlug: meal, requestId });
+      }
+      const error = await gameTime.start(action, requestId);
+      if (error) {
+        if (action === "cook") void rpc.discardCookMeal(requestId).catch(() => undefined);
+        throw new Error(error);
+      }
       return true;
     } catch (error) {
       const message =
@@ -1614,9 +1651,27 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       if (error) {
         setActivityError(error);
         autoCompleting.current = null;
-      } else toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
+      } else {
+        toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
+        if (timedActivity.actionId === "cook") eatCookOnce(timedActivity.requestId);
+      }
     });
   }, [timedActivity, taskTiming, isOffline, gameTime, cancellingTask]);
+  // Finished cooks that were not eaten yet (for example, the app closed before the timer ended)
+  // are eaten once the game is ready and no timed activity is running.
+  useEffect(() => {
+    if (isOffline || !gameTime.ready || gameTime.busy || startingTask || timedActivity) return;
+    let cancelled = false;
+    void fetchPendingCookMeals()
+      .then((pending) => {
+        if (cancelled) return;
+        for (const { requestId } of pending) eatCookOnce(requestId);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [gameTime.ready, gameTime.busy, startingTask, timedActivity, isOffline]);
   const cancelTask = async () => {
     if (startingTask || gameTime.busy || cancellingTask) return;
     interactionVersion.current++;
@@ -1628,6 +1683,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     try {
       const error = await gameTime.interrupt(timedActivity.requestId);
       if (error) setActivityError(error);
+      else if (timedActivity.actionId === "cook") {
+        void rpc.discardCookMeal(timedActivity.requestId).catch(() => undefined);
+      }
     } finally {
       setCancellingTask(false);
     }
@@ -2059,7 +2117,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
               setSelectedPlacement((current) => (current?.id === placement.id ? null : placement));
               return;
             }
-            setSelectedPlacement(placement);
+            // In shop mode a tap picks the item up straight away: Turn, Move, Store, Place or Cancel.
+            startMove(placement);
           }}
           onSelectSlot={() => undefined}
         />
@@ -2090,6 +2149,31 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 <p role="status">The home sleep update is needed before the bed can be used.</p>
               ) : null}
             </div>
+          )}
+        {!editing &&
+          isInsideHome &&
+          !!serverState?.house &&
+          !houseOverdue &&
+          !placements.some((placement) => placement.item_id === "fridge") && (
+            <section className="house-fridge-prompt" aria-label="Fridge needed">
+              <div>
+                <strong>Buy a fridge</strong>
+                <p>Fresh food needs a fridge. Without one you can only buy shelf-stable food.</p>
+              </div>
+              <button
+                type="button"
+                disabled={isOffline || actionMutation.isPending || taskBusy}
+                onClick={() => {
+                  movement.cancel();
+                  setSelectedPlacement(null);
+                  setDraftMove(null);
+                  setCatalogueOpen(true);
+                  setEditing(true);
+                }}
+              >
+                Open shop
+              </button>
+            </section>
           )}
         {isInsideHome && (
           <HomeFoodDeliveryPanel
@@ -2189,10 +2273,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </div>,
           document.body,
         )}
+      {!editing && selectedPlacement?.item_id === "fridge" && (
+        <HomeFridgePanel
+          key={selectedPlacement.id}
+          roomLabel={selectedRoomLabel}
+          onClose={() => setSelectedPlacement(null)}
+        />
+      )}
       {!editing &&
         !taskBusy &&
         selectedPlacement &&
-        selectedPlacement.item_id !== "character-wardrobe" && (
+        selectedPlacement.item_id !== "character-wardrobe" &&
+        selectedPlacement.item_id !== "fridge" && (
           <HomeFurniturePanel
             key={selectedPlacement.id}
             placement={selectedPlacement}
@@ -2212,22 +2304,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             pending={!!usingPlacementId || actionMutation.isPending}
             error={activityError || apiError}
             onClose={() => setSelectedPlacement(null)}
-            onUse={(action) => interactWithPlacement(selectedPlacement, action)}
-            onMove={() => startMove(selectedPlacement, true)}
-            onStore={async () => {
-              if (
-                isOffline ||
-                actionMutation.isPending ||
-                taskBusy ||
-                houseOverdue ||
-                !isInsideHome ||
-                !gameTime.ready ||
-                gameTime.busy ||
-                interactionLock.current
-              )
-                return;
-              await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
-            }}
+            onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
           />
         )}
 
@@ -2257,18 +2334,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           }}
         />
       )}
-      {editing && selectedPlacement && !draftMove && (
-        <HouseEditSheets
-          offline={isOffline}
-          pending={actionMutation.isPending}
-          selectedPlacement={selectedPlacement}
-          singleRoom={singleRoom}
-          onDeselect={() => setSelectedPlacement(null)}
-          onRotate={requestRotate}
-          onRemove={(placement) => requestAction({ action: "remove", slot: placement.slot })}
-          onStartMove={startMove}
-        />
-      )}
       {editing && draftPlacement && (
         <HousePlacementBar
           itemName={draftPlacement.item_id.replaceAll("-", " ")}
@@ -2277,6 +2342,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onRotate={turnDraft}
           onCancel={cancelMove}
           onPlace={placeMove}
+          onStore={() => {
+            requestAction({ action: "remove", slot: draftPlacement.slot });
+            setDraftMove(null);
+            setSelectedPlacement(null);
+          }}
           guideHint={guide?.hint}
           warnings={arrangementNotes}
         />
