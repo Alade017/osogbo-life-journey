@@ -56,6 +56,17 @@ describe("NPC PrimeRide vehicle purchases", () => {
     expect(budget.cash).not.toBe(result.budget.cash);
   });
 
+  it("can use savings while retaining the full essential cash reserve", () => {
+    const reserve = npcEssentialReserve();
+    const funded = { ...budget, cash: reserve, savings: offer.price };
+    expect(isNpcPrimeRideOfferAffordable(funded, offer)).toBe(true);
+    const result = purchaseNpcPrimeRideVehicle(npc, funded, offer, transaction);
+    expect(result.accepted).toBe(true);
+    if (!result.accepted) return;
+    expect(result.budget.cash).toBe(reserve);
+    expect(result.budget.savings).toBe(0);
+  });
+
   it("rejects inactive offers and vehicles outside PrimeRide's car catalogue", () => {
     expect(
       purchaseNpcPrimeRideVehicle(npc, budget, { ...offer, is_active: false }, transaction)
