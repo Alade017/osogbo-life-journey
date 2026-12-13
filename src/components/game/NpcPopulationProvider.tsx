@@ -25,12 +25,21 @@ import {
   npcResidentialInventoryFromNeighborhoodAreas,
 } from "@/game/npc-population-property-catalogue";
 import type { NpcHousePurchaseOffer } from "@/game/npc-population-housing";
+import {
+  npcResidentialInteriorLayout,
+  type NpcResidentialInteriorLayout,
+} from "@/game/npc-population-residential-interior";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
   householdState: NpcHouseholdState;
   householdRepository: NpcHouseholdRepository | null;
   residentialNeighborhoodAllocation: NpcNeighborhoodResidenceAllocation;
+  residentialInteriorLayouts: readonly Readonly<{
+    assignment: NpcNeighborhoodResidenceAllocation["assignments"][number];
+    property: NpcHouseholdState["ownedProperties"][number];
+    layout: NpcResidentialInteriorLayout;
+  }>[];
   residentialPropertyOffers: readonly NpcHousePurchaseOffer[];
   roadAccess: readonly PopulationRoadAccess[];
   /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
@@ -81,6 +90,22 @@ export function NpcPopulationProvider({
     const sources = neighborhoodCompoundSourcesForLocations(activeLocations);
     return allocateNpcHouseholdsToNeighborhoodCompounds(householdState, sources);
   }, [householdState, locations]);
+  // Interior layouts exist only when an NPC household owns the exact assigned live lot.
+  // Unowned compounds, player-managed homes and stale property records do not grant entry.
+  const residentialInteriorLayouts = useMemo(() => {
+    const propertiesByLot = new Map(householdState.ownedProperties.map((property) => [property.lotId, property]));
+    return residentialNeighborhoodAllocation.assignments.flatMap((assignment) => {
+      const property = propertiesByLot.get(assignment.lotId);
+      if (!property || property.householdId !== assignment.householdId || property.districtId !== assignment.districtId)
+        return [];
+      const layout = npcResidentialInteriorLayout({
+        residenceId: assignment.residenceId,
+        districtId: assignment.districtId,
+        houseTypeId: property.houseTypeId,
+      });
+      return layout ? [{ assignment, property, layout }] : [];
+    });
+  }, [householdState.ownedProperties, residentialNeighborhoodAllocation]);
   // Build NPC-only offers from explicit metadata on live neighborhood areas.
   const residentialPropertyOffers = useMemo(() => {
     const activeLocations = (locations ?? []).filter(isPlayableLocationRecord);
@@ -130,6 +155,7 @@ export function NpcPopulationProvider({
       householdState,
       householdRepository,
       residentialNeighborhoodAllocation,
+      residentialInteriorLayouts,
       residentialPropertyOffers,
       roadAccess,
       dispatch,
@@ -141,6 +167,7 @@ export function NpcPopulationProvider({
       householdState,
       householdRepository,
       residentialNeighborhoodAllocation,
+      residentialInteriorLayouts,
       residentialPropertyOffers,
       roadAccess,
       dispatch,
