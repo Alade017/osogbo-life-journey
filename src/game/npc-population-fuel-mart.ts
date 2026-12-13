@@ -60,6 +60,9 @@ export function observeFuelMartTakeawayMeal(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const visit = agent?.fuelMartVisit;
   const scene = agent?.location?.endpoint.destination;
+  const checkout = martFixtures.find((item) => item.id === "checkout");
+  const atCheckout = !!checkout && !!visit &&
+    Math.hypot(visit.position[0] - checkout.approach[0], visit.position[1] - checkout.approach[1]) <= 0.15;
   const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
   const exitLeg = Math.max(0, (fuelMartVisitLegs()?.length ?? 3) - 3);
   const leave = (current: PopulationRuntime): PopulationRuntime => ({
@@ -69,7 +72,9 @@ export function observeFuelMartTakeawayMeal(
       fuelMartVisit: { leg: exitLeg, waypoint: 0, position: visit?.position ?? FUEL_AND_GO.shop, decisionMinute },
     }),
   });
-  if (!agent || !visit?.takingMeal || visit.decisionMinute !== decisionMinute ||
+  if (!agent || agent.identity.source !== "generated" ||
+      !visit?.takingMeal || visit.leg !== 3 || !atCheckout ||
+      visit.decisionMinute !== decisionMinute ||
       !scene || scene.kind !== "venue" || scene.locationSlug !== "fuel-and-go" ||
       !agent.destination || !samePopulationScene(agent.destination, scene) ||
       agent.location?.journey || observedMinute !== now || !Number.isSafeInteger(observedMinute))
