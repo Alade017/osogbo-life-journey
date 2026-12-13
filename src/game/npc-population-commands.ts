@@ -14,6 +14,10 @@ import {
   type NpcEconomyEvent,
   type NpcPurchaseOffer,
 } from "./npc-population-economy";
+import {
+  purchaseNpcPrimeRideVehicle,
+  type NpcPrimeRideOffer,
+} from "./npc-population-vehicles";
 
 export type PopulationCommandResult = Readonly<{
   state: PopulationRuntime;
