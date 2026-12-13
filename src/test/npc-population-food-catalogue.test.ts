@@ -73,4 +73,55 @@ describe("NPC food catalogue and inventory", () => {
     expect(second.state.agents[0]?.foodInventory?.[0]?.quantity).toBe(4);
     expect(buy(second.state, "third").state).toBe(second.state);
   });
+  it("rejects purchases from authored identities and stale Buka visits", () => {
+    const bukaScene = { kind: "district", districtId: "olaiya", locationSlug: null, landmarkId: null } as const;
+    const bukaAccess: PopulationFoodShopAccess = {
+      facility: { id: "olaiya-buka", label: "Buka", destination: bukaScene, zoneId: "zone-buka-stall",
+        purposes: ["dine", "ready-to-eat"], requiresCatalogue: true },
+      locationId: "location", shopIds: ["shop"],
+    };
+    const resident = {
+      ...npc,
+      destination: bukaScene,
+      location: undefined,
+      bukaVisit: { area: "hall" as const, position: [0, 0] as const, decisionMinute: 480 },
+      effectiveDecision: { activity: "eat", place: "home", reason: "schedule", startedAt: 480 } as const,
+    };
+    const authored = { ...resident, identity: { ...resident.identity, source: "authored" as const } };
+    const authoredState = { ...base, agents: [authored] };
+    const authoredPurchase = runtimeNpcFoodPurchase(authoredState, npc.identity.id, bukaAccess, [row], "dine", "authored-buka", {
+      facilityId: "olaiya-buka", minute: 480, arrived: true, stationAvailable: true,
+    });
+    expect(authoredPurchase.accepted).toBe(false);
+    expect(authoredPurchase.state).toBe(authoredState);
+
+    const stale = { ...resident, bukaVisit: { ...resident.bukaVisit, decisionMinute: 479 } };
+    const staleState = { ...base, agents: [stale] };
+    const stalePurchase = runtimeNpcFoodPurchase(staleState, npc.identity.id, bukaAccess, [row], "dine", "stale-buka", {
+      facilityId: "olaiya-buka", minute: 480, arrived: true, stationAvailable: true,
+    });
+    expect(stalePurchase.accepted).toBe(false);
+    expect(stalePurchase.state).toBe(staleState);
+  });
+
+  it("requires the Fuel & Go checkout visit before accepting a takeaway purchase", () => {
+    const fuelScene = { kind: "venue", districtId: "olaiya", locationSlug: "fuel-and-go", landmarkId: "fuel-and-go" } as const;
+    const fuelAccess: PopulationFoodShopAccess = {
+      facility: { id: "fuel-and-go", label: "Fuel & Go", destination: fuelScene, zoneId: null,
+        purposes: ["ready-to-eat"], requiresCatalogue: true },
+      locationId: "location", shopIds: ["shop"],
+    };
+    const fuelAgent = {
+      ...agent,
+      destination: fuelScene,
+      location: { endpoint: { destination: fuelScene, accessCell: [0, 0] as const }, journey: null },
+    };
+    const fuelState = { ...base, agents: [fuelAgent] };
+    const rejected = runtimeNpcFoodPurchase(fuelState, npc.identity.id, fuelAccess, [row], "ready-to-eat", "fuel-without-checkout", {
+      facilityId: "fuel-and-go", minute: 480, arrived: true, stationAvailable: true,
+    });
+    expect(rejected.accepted).toBe(false);
+    expect(rejected.state).toBe(fuelState);
+  });
+
 });
