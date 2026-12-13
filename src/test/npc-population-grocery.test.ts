@@ -28,7 +28,7 @@ describe("Oja-Oba grocery purchase execution", () => {
     scene,
     activity: "shop",
     startedAt: minute - 1,
-    decisionMinute: minute,
+    decisionMinute: minute - 1,
     assignment: {
       npcId: generated.identity.id,
       fixtureId: "produce-0",
