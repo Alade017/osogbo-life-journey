@@ -204,3 +204,122 @@ export function npcResidentialRestStationForFixture(args: {
     },
   });
 }
+
+import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
+import type { GroundRect } from "@/game/neighborhood-geometry";
+import { neighborhoodAssignableCompoundGateApproach } from "@/game/neighborhood-geometry";
+import type { NpcNeighborhoodResidenceAssignment } from "./npc-population-neighborhood-residences";
+import type { NpcOwnedProperty } from "./npc-population-housing";
+
+export type NpcResidentialPortal = Readonly<{
+  residenceId: string;
+  householdId: string;
+  lotId: string;
+  districtId: string;
+  sceneSlug: string;
+  obstacleId: string;
+  /** Gate crossing point in authored neighborhood-area coordinates. */
+  gate: Readonly<{ x: number; y: number }>;
+  /** Safe courtyard approach behind the rendered gate, in area coordinates. */
+  courtyardApproach: Readonly<{ x: number; y: number }>;
+  /** Interior door threshold in the house renderer's local X/Y/Z coordinates. */
+  interiorThreshold: readonly [number, number, number];
+  floor: 0;
+  restStation: ResidentialRestStation;
+}>;
+
+const insideBounds = (point: Readonly<{ x: number; y: number }>, bounds: GroundRect) =>
+  point.x >= bounds.left &&
+  point.x <= bounds.left + bounds.width &&
+  point.y >= bounds.top &&
+  point.y <= bounds.top + bounds.height;
+
+/**
+ * Creates a portal only when the assigned household owns this exact rendered compound,
+ * its south gate is supplied by the shared compound geometry, and a ground-floor fixture
+ * is reachable from the authored house doorway. Coordinates remain in their own scene spaces.
+ */
+export function npcResidentialPortalForAssignment(args: {
+  assignment: NpcNeighborhoodResidenceAssignment;
+  property: NpcOwnedProperty;
+  obstacle: NeighborhoodObstacle;
+  layout: NpcResidentialInteriorLayout;
+  areaBounds: GroundRect;
+  neighborhoodUnit: number;
+}): NpcResidentialPortal | null {
+  const { assignment, property, obstacle, layout, areaBounds, neighborhoodUnit } = args;
+  const members = assignment.memberNpcIds;
+  if (
+    assignment.ownerType !== "npc-household" ||
+    !assignment.residenceId.trim() ||
+    !assignment.householdId.trim() ||
+    !assignment.districtId.trim() ||
+    !assignment.sceneSlug.trim() ||
+    !assignment.obstacleId.trim() ||
+    assignment.lotId !== `neighborhood-residence:${assignment.sceneSlug}:${assignment.obstacleId}` ||
+    property.ownerType !== "npc-household" ||
+    property.householdId !== assignment.householdId ||
+    property.lotId !== assignment.lotId ||
+    property.districtId !== assignment.districtId ||
+    property.houseTypeId !== layout.houseTypeId ||
+    layout.residenceId !== assignment.residenceId ||
+    layout.districtId !== assignment.districtId ||
+    obstacle.id !== assignment.obstacleId ||
+    obstacle.kind !== "compound" ||
+    obstacle.residentialOwnership !== "assignable" ||
+    obstacle.visualManaged ||
+    ![obstacle.x, obstacle.y, obstacle.width, obstacle.height].every(Number.isFinite) ||
+    obstacle.width <= 0 ||
+    obstacle.height <= 0 ||
+    ![areaBounds.left, areaBounds.top, areaBounds.width, areaBounds.height].every(Number.isFinite) ||
+    areaBounds.width <= 0 ||
+    areaBounds.height <= 0 ||
+    !Number.isFinite(neighborhoodUnit) ||
+    neighborhoodUnit <= 0 ||
+    members.length === 0 ||
+    members.some((id) => !id.trim()) ||
+    new Set(members).size !== members.length
+  ) return null;
+
+  // This is the same geometry function used to route NPCs through the visible compound gate.
+  const courtyardApproach = neighborhoodAssignableCompoundGateApproach(obstacle, neighborhoodUnit);
+  const gate = { x: obstacle.x, y: obstacle.y + obstacle.height / 2 };
+  if (
+    !courtyardApproach ||
+    !insideBounds(gate, areaBounds) ||
+    !insideBounds(courtyardApproach, areaBounds)
+  ) return null;
+
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  if (!dimensions) return null;
+  const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
+  if (!interiorThreshold.every(Number.isFinite)) return null;
+  const scene: PopulationDestination = {
+    kind: "district",
+    districtId: assignment.districtId,
+    locationSlug: null,
+    landmarkId: null,
+  };
+  const bed = layout.fixtures.find((fixture) => fixture.kind === "bed");
+  const restStation = bed && npcResidentialRestStationForFixture({
+    layout,
+    fixtureId: bed.id,
+    scene,
+    authorizedNpcIds: members,
+  });
+  if (!restStation || restStation.residenceId !== assignment.residenceId) return null;
+
+  return {
+    residenceId: assignment.residenceId,
+    householdId: assignment.householdId,
+    lotId: assignment.lotId,
+    districtId: assignment.districtId,
+    sceneSlug: assignment.sceneSlug,
+    obstacleId: assignment.obstacleId,
+    gate,
+    courtyardApproach,
+    interiorThreshold,
+    floor: 0,
+    restStation,
+  };
+}
