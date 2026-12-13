@@ -6,6 +6,7 @@ describe("district PrimeRide vehicle placements", () => {
   it("uses authored vehicle placements for private roadside and parking cars", () => {
     const parts = districtParts(OLAIYA_JUNCTION);
     expect(parts.privateCars.length).toBeGreaterThan(0);
+    expect(parts.kekes.length).toBeGreaterThan(0);
     for (const [x, z, rotation = 0] of parts.privateCars) {
       expect(Number.isFinite(x)).toBe(true);
       expect(Number.isFinite(z)).toBe(true);
