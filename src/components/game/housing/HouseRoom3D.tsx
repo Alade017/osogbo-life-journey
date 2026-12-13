@@ -15,16 +15,7 @@ import {
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { SceneHtml as Html } from "@/components/3d/SceneHtml";
-import {
-  DoubleSide,
-  Plane,
-  Object3D,
-  Raycaster,
-  Vector2,
-  Vector3,
-  PerspectiveCamera,
-  type Group,
-} from "three";
+import { DoubleSide, Plane, Vector3, PerspectiveCamera, type Group } from "three";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { FoodDelivery } from "@/lib/food-delivery-service";
 import { homeFurnitureLabel } from "@/lib/home-furniture-label";
@@ -1908,7 +1899,6 @@ function SlotObject({
   editMode,
   moveEnabled,
   inputBlocked,
-  placementTapBlocked,
   dragPreview,
   activeSlotType,
   onSelectPlacement,
@@ -1926,7 +1916,6 @@ function SlotObject({
   editMode: boolean;
   moveEnabled: boolean;
   inputBlocked: boolean;
-  placementTapBlocked: boolean;
   dragPreview: DragPreview | null;
   activeSlotType: string | null;
   onSelectPlacement: Props["onSelectPlacement"];
@@ -1968,7 +1957,6 @@ function SlotObject({
     >
       {placement ? (
         <group
-          name={`furniture:${placement.item_id}`}
           onPointerDown={(event) => {
             if (!inputBlocked && editMode && moveEnabled && event.button === 0 && event.isPrimary)
               onDragStart(placement, event);
@@ -1979,7 +1967,7 @@ function SlotObject({
           {...hoverProps}
           onClick={(event) => {
             event.stopPropagation();
-            if (event.delta <= 4 && !placementTapBlocked && !suppressClick(placement))
+            if (event.delta <= 4 && !inputBlocked && !suppressClick(placement))
               onSelectPlacement(placement);
           }}
         >
@@ -1987,12 +1975,6 @@ function SlotObject({
             rotation={[0, (-(placement.rotation_deg ?? 0) * Math.PI) / 180, 0]}
             scale={WORLD_SCALE.furniture}
           >
-            {/* Invisible tap target covering the whole piece. Taps bubble up to the
-                furniture's onClick, so the sheet opens even where the drawn parts are thin. */}
-            <mesh position={[0, 0.55, 0]}>
-              <boxGeometry args={[1.1, 1.1, 1.1]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
-            </mesh>
             <FurnitureFallback
               artKey={safeArtKey ?? undefined}
               slotType={slot.slot_type}
@@ -2047,39 +2029,9 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
   return null;
 }
 
-/* TEMP DEBUG: reports the first 3D object hit by each canvas click. Remove before merge. */
-function TapProbe() {
-  const gl = useThree((state) => state.gl);
-  const camera = useThree((state) => state.camera);
-  const scene = useThree((state) => state.scene);
-  useEffect(() => {
-    const raycaster = new Raycaster();
-    const onClick = (event: MouseEvent) => {
-      const rect = gl.domElement.getBoundingClientRect();
-      const ndc = new Vector2(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
-      const first = hits[0];
-      let owner: Object3D | null = first?.object ?? null;
-      while (owner && !owner.name) owner = owner.parent;
-      const label = first
-        ? `${first.object.type} owner=${owner?.name || "-"} d=${first.distance.toFixed(2)}`
-        : "none";
-      window.dispatchEvent(new CustomEvent("house-tap-probe", { detail: label }));
-    };
-    gl.domElement.addEventListener("click", onClick);
-    return () => gl.domElement.removeEventListener("click", onClick);
-  }, [gl, camera, scene]);
-  return null;
-}
-
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
-  placementTapBlocked = false,
   lightOn = true,
   wallsClosed = null,
   doorOpen = false,
@@ -2114,7 +2066,7 @@ export function HouseRoom3D({
   onMovePosition,
   draftMove = null,
   onDraftMove,
-}: Props & { inputBlocked?: boolean; placementTapBlocked?: boolean }) {
+}: Props & { inputBlocked?: boolean }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
     const camera = new PerspectiveCamera(42, 1, 0.1, 80);
@@ -2474,7 +2426,6 @@ export function HouseRoom3D({
                     editMode={editMode}
                     moveEnabled={moveEnabled}
                     inputBlocked={inputBlocked}
-                    placementTapBlocked={placementTapBlocked}
                     dragPreview={activePreview}
                     activeSlotType={
                       activePreview
@@ -2490,6 +2441,20 @@ export function HouseRoom3D({
                     onDragCancel={onDragCancel}
                     suppressClick={suppressClick}
                   />
+                  {!editMode && selectedPlacementId === placement.id && (
+                    <Html
+                      position={[x, WORLD_SCALE.door * 0.8, z]}
+                      center
+                      portal={overlayHost}
+                      zIndexRange={[9, 0]}
+                      style={{ pointerEvents: "none" }}
+                    >
+                      <div className="home-world-selection">
+                        <strong>{homeFurnitureLabel(placement.item_id)}</strong>
+                        <span>Choose an action</span>
+                      </div>
+                    </Html>
+                  )}
                 </group>
               );
             })}
@@ -2506,7 +2471,6 @@ export function HouseRoom3D({
                   editMode={editMode}
                   moveEnabled={moveEnabled}
                   inputBlocked={inputBlocked}
-                  placementTapBlocked={placementTapBlocked}
                   dragPreview={activePreview}
                   activeSlotType={
                     activePreview
@@ -2524,7 +2488,6 @@ export function HouseRoom3D({
                 />
               ))}
             <OcclusionFade target={cameraFocus} />
-            <TapProbe />
             <WorldCamera
               width={followedActor ? followWidth : width}
               depth={followedActor ? followDepth : depth}

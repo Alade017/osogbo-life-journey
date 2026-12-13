@@ -85,9 +85,8 @@ function RoomControls(props: HouseRoomRendererProps & { inputBlocked: boolean })
 
 export function HouseRoomRenderer({
   inputBlocked = false,
-  placementTapBlocked = false,
   ...props
-}: HouseRoomRendererProps & { inputBlocked?: boolean; placementTapBlocked?: boolean }) {
+}: HouseRoomRendererProps & { inputBlocked?: boolean }) {
   return (
     <Suspense
       fallback={
@@ -103,7 +102,7 @@ export function HouseRoomRenderer({
         resetKey={`r3f:${props.houseTypeId}`}
         fallback={<RoomControls {...props} inputBlocked={inputBlocked} />}
       >
-        <R3FRoom {...props} inputBlocked={inputBlocked} placementTapBlocked={placementTapBlocked} />
+        <R3FRoom {...props} inputBlocked={inputBlocked} />
       </RendererBoundary>
     </Suspense>
   );

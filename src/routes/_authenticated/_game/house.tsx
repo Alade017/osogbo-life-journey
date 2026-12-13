@@ -770,13 +770,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   });
   const [visualFloor, setVisualFloor] = useState<0 | 1 | null>(null);
   const activeFloor = visualFloor ?? (stairs ? movement.floor : 0);
-  /* TEMP DEBUG: last 3D object hit by a canvas click. Remove before merge. */
-  const [tapProbe, setTapProbe] = useState("-");
-  useEffect(() => {
-    const onProbe = (event: Event) => setTapProbe(String((event as CustomEvent).detail));
-    window.addEventListener("house-tap-probe", onProbe);
-    return () => window.removeEventListener("house-tap-probe", onProbe);
-  }, []);
   const [climbingStairs, setClimbingStairs] = useState(false);
   const roomViews = serverState?.house
     ? houseRoomViews(serverState.house.house_type_id, roomWidth, roomDepth, activeFloor)
@@ -1992,14 +1985,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </button>
         )}
       </div>
-      {/* TEMP DEBUG: which gate is blocking taps. Remove before merge. */}
-      <pre className="house-debug-taps" data-testid="house-debug-taps" aria-hidden="true">
-        {`busy=${String(taskBusy)} walk=${walkingTask ?? "-"} start=${String(startingTask)} cancel=${String(cancellingTask)}
-door=${String(doorSequence)} stairs=${String(climbingStairs)} timed=${timedActivity?.actionId ?? "-"}
-inside=${String(isInsideHome)} editing=${String(editing)} selected=${selectedPlacement?.item_id ?? "-"}
-rearrange=${String(rearrange.isPending)} outside=${outside.kind ?? "-"}
-hit=${tapProbe}`}
-      </pre>
       <section
         className={`house-room-card${house.status === "overdue" ? " room-overdue" : ""}${activeSleep ? " is-sleeping" : ""}`}
         aria-label={`${house.house_type.label} room`}
@@ -2012,9 +1997,6 @@ hit=${tapProbe}`}
             rearrange.isPending ||
             outside.kind !== null ||
             (!editing && (!isInsideHome || !!selectedPlacement))
-          }
-          placementTapBlocked={
-            rearrange.isPending || outside.kind !== null || (!editing && !isInsideHome)
           }
           selectedPlacementId={!editing ? (selectedPlacement?.id ?? null) : null}
           houseTypeId={house.house_type_id}
@@ -2066,6 +2048,7 @@ hit=${tapProbe}`}
           onMove={() => {}}
           onMovePosition={requestMoveToPosition}
           onSelectPlacement={(placement) => {
+            if (taskBusy) return;
             if (!editing && placement.art_key === DRAWER_ART_KEY) {
               setSelectedPlacement(null);
               setDrawerError(null);
@@ -2206,44 +2189,47 @@ hit=${tapProbe}`}
           </div>,
           document.body,
         )}
-      {!editing && selectedPlacement && selectedPlacement.item_id !== "character-wardrobe" && (
-        <HomeFurniturePanel
-          key={selectedPlacement.id}
-          placement={selectedPlacement}
-          roomLabel={selectedRoomLabel}
-          disabledReason={
-            isOffline
-              ? "Reconnect to use this accessory."
-              : houseOverdue
-                ? "Pay overdue rent before changing or using this home."
-                : !isInsideHome
-                  ? "Enter your home to use this accessory."
-                  : !gameTime.ready
-                    ? "Connecting your character…"
-                    : (powerCutMessage(selectedPlacement.item_id) ??
-                      (gameTime.busy || taskBusy ? "Finish your current activity first." : null))
-          }
-          pending={!!usingPlacementId || actionMutation.isPending}
-          error={activityError || apiError}
-          onClose={() => setSelectedPlacement(null)}
-          onUse={(action) => interactWithPlacement(selectedPlacement, action)}
-          onMove={() => startMove(selectedPlacement, true)}
-          onStore={async () => {
-            if (
-              isOffline ||
-              actionMutation.isPending ||
-              taskBusy ||
-              houseOverdue ||
-              !isInsideHome ||
-              !gameTime.ready ||
-              gameTime.busy ||
-              interactionLock.current
-            )
-              return;
-            await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
-          }}
-        />
-      )}
+      {!editing &&
+        !taskBusy &&
+        selectedPlacement &&
+        selectedPlacement.item_id !== "character-wardrobe" && (
+          <HomeFurniturePanel
+            key={selectedPlacement.id}
+            placement={selectedPlacement}
+            roomLabel={selectedRoomLabel}
+            disabledReason={
+              isOffline
+                ? "Reconnect to use this accessory."
+                : houseOverdue
+                  ? "Pay overdue rent before changing or using this home."
+                  : !isInsideHome
+                    ? "Enter your home to use this accessory."
+                    : !gameTime.ready
+                      ? "Connecting your character…"
+                      : (powerCutMessage(selectedPlacement.item_id) ??
+                        (gameTime.busy ? "Finish your current activity first." : null))
+            }
+            pending={!!usingPlacementId || actionMutation.isPending}
+            error={activityError || apiError}
+            onClose={() => setSelectedPlacement(null)}
+            onUse={(action) => interactWithPlacement(selectedPlacement, action)}
+            onMove={() => startMove(selectedPlacement, true)}
+            onStore={async () => {
+              if (
+                isOffline ||
+                actionMutation.isPending ||
+                taskBusy ||
+                houseOverdue ||
+                !isInsideHome ||
+                !gameTime.ready ||
+                gameTime.busy ||
+                interactionLock.current
+              )
+                return;
+              await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
+            }}
+          />
+        )}
 
       {editing && (
         <HouseCatalogue
