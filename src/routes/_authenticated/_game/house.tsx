@@ -572,7 +572,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const houseTypeId = serverState?.house?.house_type_id;
   // Overdue homes are read-only on the server, so the page keeps them read-only too.
   const houseOverdue = serverState?.house?.status === "overdue";
-  const singleRoom = (serverState?.house?.house_type.bedrooms ?? 1) <= 1;
   const roomLayout = houseTypes.find((entry) => entry.id === houseTypeId);
   const slots = useMemo(() => {
     const local = roomLayout?.home_slots ?? [];
