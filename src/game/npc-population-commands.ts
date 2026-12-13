@@ -248,11 +248,22 @@ export function runtimeNpcFoodPurchase(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const scene = access.facility.destination;
   const now = minute(state);
+  const ownsBukaZone =
+    access.facility.zoneId === "zone-buka-stall" &&
+    agent?.bukaVisit?.area === "hall" &&
+    scene.kind === "district" &&
+    scene.districtId === "olaiya" &&
+    !scene.locationSlug &&
+    !scene.landmarkId;
+  const ownsScene =
+    !!agent &&
+    (ownsBukaZone ||
+      (!!agent.location &&
+        !agent.location.journey &&
+        samePopulationScene(agent.location.endpoint.destination, scene)));
   if (!agent || !purchaseId.trim() || !evidence.arrived || !evidence.stationAvailable ||
       evidence.facilityId !== access.facility.id || evidence.minute !== now ||
-      !agent.location || agent.location.journey || !agent.destination ||
-      !samePopulationScene(agent.location.endpoint.destination, scene) ||
-      !samePopulationScene(agent.destination, scene) ||
+      !ownsScene || !agent.destination || !samePopulationScene(agent.destination, scene) ||
       (agent.effectiveDecision?.activity !== "eat" && agent.effectiveDecision?.activity !== "shop") ||
       (purpose === "groceries" && agent.effectiveDecision?.activity !== "shop") ||
       agent.reaction === "safety" || agent.reaction === "closure") return reject(state, "Food purchase access not confirmed.");
