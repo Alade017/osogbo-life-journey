@@ -228,6 +228,25 @@ export type NpcResidentialPortal = Readonly<{
   restStation: ResidentialRestStation;
 }>;
 
+/**
+ * Minimum outer plot dimensions for a full-scale authored house plus boundary walls and
+ * a usable south-facing courtyard. These are metres, not neighborhood-area coordinates.
+ */
+export function npcResidentialPlotRequirements(houseTypeId: string): Readonly<{
+  width: number;
+  depth: number;
+}> | null {
+  const dimensions = HOUSE_ROOM_SIZE[houseTypeId];
+  if (!ALLOWED_HOME_TYPES.has(houseTypeId) || !dimensions) return null;
+  const [width, depth] = dimensions;
+  const boundaryWallAllowance = 0.4;
+  const courtyardDepth = 1.5;
+  return {
+    width: width + boundaryWallAllowance,
+    depth: depth + boundaryWallAllowance + courtyardDepth,
+  };
+}
+
 const insideBounds = (point: Readonly<{ x: number; y: number }>, bounds: GroundRect) =>
   point.x >= bounds.left &&
   point.x <= bounds.left + bounds.width &&
@@ -296,7 +315,13 @@ export function npcResidentialPortalForAssignment(args: {
   ) return null;
 
   const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
-  if (!dimensions) return null;
+  const plotRequirements = npcResidentialPlotRequirements(layout.houseTypeId);
+  if (
+    !dimensions ||
+    !plotRequirements ||
+    obstacle.width * neighborhoodUnit < plotRequirements.width ||
+    obstacle.height * neighborhoodUnit < plotRequirements.depth
+  ) return null;
   const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
   if (!interiorThreshold.every(Number.isFinite)) return null;
   const scene: PopulationDestination = {
