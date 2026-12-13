@@ -1,4 +1,5 @@
 import type { NeighborhoodArea } from "./neighborhood-model";
+import { npcResidentialPlotRequirements } from "./npc-population-residential-interior";
 import {
   NPC_PURCHASABLE_HOUSE_TYPES,
   type NpcHousePurchaseOffer,
@@ -40,7 +41,9 @@ export function isNpcResidentialInventoryRecord(
  */
 export function npcResidentialInventoryFromNeighborhoodAreas(
   sources: readonly { districtId: string; area: NeighborhoodArea }[],
+  neighborhoodUnit: number,
 ): readonly NpcResidentialInventoryRecord[] {
+  if (!Number.isFinite(neighborhoodUnit) || neighborhoodUnit <= 0) return [];
   const records: NpcResidentialInventoryRecord[] = [];
   for (const source of sources) {
     if (!source.districtId || !source.area.slug) continue;
@@ -48,6 +51,12 @@ export function npcResidentialInventoryFromNeighborhoodAreas(
       const property = obstacle.npcResidentialProperty;
       if (obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable" ||
           obstacle.visualManaged || !property) continue;
+      const requiredPlot = npcResidentialPlotRequirements(property.houseTypeId);
+      if (
+        !requiredPlot ||
+        obstacle.width * neighborhoodUnit < requiredPlot.width ||
+        obstacle.height * neighborhoodUnit < requiredPlot.depth
+      ) continue;
       records.push({
         lotId: `neighborhood-residence:${source.area.slug}:${obstacle.id}`,
         districtId: source.districtId,
