@@ -3,7 +3,9 @@ import {
   Armchair,
   ArrowLeft,
   BedDouble,
+  BookOpen,
   Clock3,
+  Dumbbell,
   CookingPot,
   Flower2,
   Monitor,
@@ -51,6 +53,10 @@ const ACTION_ICONS: Partial<Record<LifeActionId, LucideIcon>> = {
   educational_tv: TvMinimal,
   tend_plant: Flower2,
   prune_plant: Flower2,
+  lift_weights: Dumbbell,
+  stretch_yoga: Sparkles,
+  rest_ottoman: Armchair,
+  read_lamp: BookOpen,
 };
 
 /** Furniture sheet: lists every action for this furniture at once. Cook opens its recipe list here. */

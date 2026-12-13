@@ -540,6 +540,15 @@ export function FurnitureFallback({
         : rawKind === "starter-light"
           ? "light"
           : rawKind;
+  // Two-seat sofas keep their dimensions; sofa-2 is the three-seater.
+  const sofaSeats = kind === "sofa-2" ? 3 : 2;
+  const sofaWidth = sofaSeats === 3 ? 2.1 : 1.2;
+  const sofaSpacing = sofaWidth / sofaSeats;
+  const sofaSeatX = Array.from(
+    { length: sofaSeats },
+    (_, i) => (i - (sofaSeats - 1) / 2) * sofaSpacing,
+  );
+  const sofaCushionW = sofaSpacing - 0.04;
   if (kind === "bed")
     return (
       <group scale={[singleBed ? 1 : 1.2, 1, 1.45]}>
@@ -610,7 +619,7 @@ export function FurnitureFallback({
         <RoundedBox
           castShadow
           receiveShadow
-          args={[1.2, 0.3, 0.62]}
+          args={[sofaWidth, 0.3, 0.62]}
           radius={0.09}
           smoothness={4}
           position={[0, 0.2, 0]}
@@ -620,14 +629,14 @@ export function FurnitureFallback({
         <RoundedBox
           castShadow
           receiveShadow
-          args={[1.2, 0.5, 0.18]}
+          args={[sofaWidth, 0.5, 0.18]}
           radius={0.08}
           smoothness={4}
           position={[0, 0.5, -0.24]}
         >
           <meshStandardMaterial color={FURNITURE_COLOURS.sofaFrame} roughness={0.85} />
         </RoundedBox>
-        {[-0.6, 0.6].map((x) => (
+        {[-sofaWidth / 2, sofaWidth / 2].map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
@@ -640,12 +649,12 @@ export function FurnitureFallback({
             <meshStandardMaterial color={FURNITURE_COLOURS.sofaFrame} roughness={0.85} />
           </RoundedBox>
         ))}
-        {[-0.3, 0.3].map((x) => (
+        {sofaSeatX.map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
             key={`sofa-seat-${x}`}
-            args={[0.56, 0.12, 0.44]}
+            args={[sofaCushionW, 0.12, 0.44]}
             radius={0.05}
             smoothness={4}
             position={[x, 0.4, 0.06]}
@@ -653,12 +662,12 @@ export function FurnitureFallback({
             <meshStandardMaterial color={FURNITURE_COLOURS.sofaCushion} roughness={0.9} />
           </RoundedBox>
         ))}
-        {[-0.3, 0.3].map((x) => (
+        {sofaSeatX.map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
             key={`sofa-back-${x}`}
-            args={[0.56, 0.36, 0.14]}
+            args={[sofaCushionW, 0.36, 0.14]}
             radius={0.06}
             smoothness={4}
             position={[x, 0.58, -0.17]}

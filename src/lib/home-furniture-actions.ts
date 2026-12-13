@@ -17,6 +17,14 @@ export const HOME_FURNITURE_ACTIONS = {
   "rain-shower": "shower",
   "study-computer": "study_computer",
   "potted-fern": "tend_plant",
+  "sofa-2": "relax_sofa",
+  treadmill: "exercise",
+  dumbbells: "lift_weights",
+  "multi-gym-machine": "lift_weights",
+  "yoga-mat": "stretch_yoga",
+  "ottoman-basic": "rest_ottoman",
+  "bedside-lamp": "read_lamp",
+  "floor-lamp": "read_lamp",
 } as const satisfies Record<string, LifeActionId>;
 
 export type HomeFurnitureId = keyof typeof HOME_FURNITURE_ACTIONS;
@@ -42,6 +50,14 @@ export const HOME_FURNITURE_NEEDS: Partial<Record<HomeFurnitureId, string>> = {
   "two-burner-cooker": "Hunger",
   "rain-shower": "Hygiene",
   "potted-fern": "Fun",
+  "sofa-2": "Fun",
+  treadmill: "Energy",
+  dumbbells: "Energy",
+  "multi-gym-machine": "Energy",
+  "yoga-mat": "Energy",
+  "ottoman-basic": "Fun",
+  "bedside-lamp": "Fun",
+  "floor-lamp": "Fun",
 };
 
 export function homeFurnitureNeed(itemId: string): string | null {

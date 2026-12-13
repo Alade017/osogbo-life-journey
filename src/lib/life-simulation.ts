@@ -35,7 +35,11 @@ export type LifeActionId =
   | "study"
   | "exercise"
   | "socialize"
-  | "travel";
+  | "travel"
+  | "lift_weights"
+  | "stretch_yoga"
+  | "rest_ottoman"
+  | "read_lamp";
 export type ActivityAnimation =
   | "eating"
   | "cooking"
@@ -358,6 +362,61 @@ const ACTION_LIST: LifeAction[] = [
     skillXp: 0,
     animation: "walking",
     outcome: "You arrived at your destination.",
+  },
+  {
+    id: "lift_weights",
+    name: "Lift weights",
+    durationMinutes: 20,
+    requiredLocation: "home",
+    requiredFurniture: "dumbbells",
+    cost: 0,
+    reward: 0,
+    needs: { energy: -10, fun: 4, hygiene: -6 },
+    skill: "fitness",
+    skillXp: 4,
+    animation: "exercising",
+    outcome: "You finished a set of weights.",
+  },
+  {
+    id: "stretch_yoga",
+    name: "Stretch on the yoga mat",
+    durationMinutes: 10,
+    requiredLocation: "home",
+    requiredFurniture: "yoga-mat",
+    cost: 0,
+    reward: 0,
+    needs: { energy: 4, fun: 4, hygiene: -2 },
+    skill: "fitness",
+    skillXp: 2,
+    animation: "exercising",
+    outcome: "You stretched out and feel looser.",
+  },
+  {
+    id: "rest_ottoman",
+    name: "Rest on the ottoman",
+    durationMinutes: 10,
+    requiredLocation: "home",
+    requiredFurniture: "ottoman",
+    cost: 0,
+    reward: 0,
+    needs: { energy: 3, fun: 4 },
+    skillXp: 0,
+    animation: "watching",
+    outcome: "You took a restful break.",
+  },
+  {
+    id: "read_lamp",
+    name: "Read by the lamp",
+    durationMinutes: 30,
+    requiredLocation: "home",
+    requiredFurniture: "lamp",
+    cost: 0,
+    reward: 0,
+    needs: { fun: 5 },
+    skill: "learning",
+    skillXp: 4,
+    animation: "studying",
+    outcome: "You finished a chapter.",
   },
 ];
 export const ACTION_CATALOG: Readonly<Record<LifeActionId, LifeAction>> = Object.freeze(
