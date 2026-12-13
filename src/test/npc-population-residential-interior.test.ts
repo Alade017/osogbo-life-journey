@@ -3,6 +3,7 @@ import { NPC_PURCHASABLE_HOUSE_TYPES } from "@/game/npc-population-housing";
 import {
   npcResidentialInteriorLayout,
   npcResidentialRestStation,
+  npcResidentialRestStationForFixture,
 } from "@/game/npc-population-residential-interior";
 
 const scene = {
@@ -89,6 +90,30 @@ describe("NPC residential interior adapter", () => {
       authorizedNpcIds: ["resident-1"],
       geometry,
     })).toMatchObject({ kind: "seat", access: "shared" });
+  });
+
+  it("derives a reachable rest approach from the authored house floorplan", () => {
+    const layout = npcResidentialInteriorLayout({
+      residenceId: "residence-approach",
+      districtId: "olaiya",
+      houseTypeId: "single-room",
+    })!;
+    const bed = layout.fixtures.find((fixture) => fixture.kind === "bed")!;
+    const station = npcResidentialRestStationForFixture({
+      layout,
+      fixtureId: bed.id,
+      scene,
+      authorizedNpcIds: ["resident-1"],
+    });
+    expect(station).not.toBeNull();
+    expect(station).toMatchObject({
+      residenceId: layout.residenceId,
+      kind: "bed",
+      access: "private",
+      authorizedNpcIds: ["resident-1"],
+    });
+    expect(station?.approach.every(Number.isFinite)).toBe(true);
+    expect(station?.anchor.every(Number.isFinite)).toBe(true);
   });
 
   it("rejects mismatched districts, unknown fixtures, duplicate authorization and invalid geometry", () => {
