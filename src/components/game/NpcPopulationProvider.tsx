@@ -167,7 +167,9 @@ export function NpcPopulationProvider({
   const residentialPropertyOffers = useMemo(() => {
     const activeLocations = (locations ?? []).filter(isPlayableLocationRecord);
     const sources = neighborhoodCompoundSourcesForLocations(activeLocations);
-    return npcHousePurchaseOffers(npcResidentialInventoryFromNeighborhoodAreas(sources));
+    return npcHousePurchaseOffers(
+      npcResidentialInventoryFromNeighborhoodAreas(sources, WORLD_SCALE.neighborhoodUnit),
+    );
   }, [locations]);
   const inputs = useMemo<PopulationRuntimeInputs>(() => {
     const active = new Set(
