@@ -1,8 +1,56 @@
 import { describe, expect, it } from "vitest";
-import { fuelMartVisitLegs } from "@/game/npc-population-fuel-mart";
+import { fuelMartVisitLegs, observeFuelMartTakeawayMeal } from "@/game/npc-population-fuel-mart";
+import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { FUEL_AND_GO, martFixtures } from "@/game/fuel-and-go-lot";
 
+const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
+const generated = base.agents.find((item) => item.identity.source === "generated")!;
+const scene = { kind: "venue", districtId: "olaiya", locationSlug: "fuel-and-go", landmarkId: "fuel-and-go" } as const;
+const checkout = martFixtures.find((item) => item.id === "checkout")!.approach;
+const meal = { itemId: "snack-meal", name: "Ready meal", quantity: 1, preparation: "consumable" as const,
+  mealEffect: { hungerRestore: 30, durationMinutes: 3 } };
+const now = (base.time.day - 1) * 1440 + base.time.hour * 60 + base.time.minute;
+const takeawayAgent = {
+  ...generated,
+  destination: scene,
+  location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
+  effectiveDecision: { activity: "eat", place: "work", reason: "schedule", startedAt: now - 5 } as const,
+  needs: { ...generated.needs, hunger: 20 },
+  foodInventory: [meal],
+  fuelMartVisit: { leg: 3, waypoint: 0, position: checkout, decisionMinute: now - 5, takingMeal: true },
+};
+const takeawayState = { ...base, agents: [takeawayAgent] };
+
 describe("Fuel & Go round trip", () => {
+  it("consumes a takeaway meal only after its uninterrupted duration and then starts the exit route", () => {
+    let state = takeawayState;
+    for (let elapsed = 0; elapsed <= 3; elapsed += 1) {
+      if (elapsed > 0) state = { ...state, time: advanceGameTime(state.time, 1) };
+      const minute = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+      state = observeFuelMartTakeawayMeal(state, generated.identity.id, now - 5, minute, true);
+    }
+    const updated = state.agents[0]!;
+    expect(updated.foodInventory).toEqual([]);
+    expect(updated.needs.hunger).toBe(50);
+    expect(updated.fuelMartVisit?.takingMeal).toBeUndefined();
+    expect(updated.fuelMartVisit?.leg).toBe(4);
+  });
+
+  it("restarts takeaway duration after the checkout is interrupted", () => {
+    const first = observeFuelMartTakeawayMeal(takeawayState, generated.identity.id, now - 5, now, true);
+    const interruptedState = { ...first, time: advanceGameTime(first.time, 1) };
+    const interruptedMinute = (interruptedState.time.day - 1) * 1440 + interruptedState.time.hour * 60 + interruptedState.time.minute;
+    const interrupted = observeFuelMartTakeawayMeal(interruptedState, generated.identity.id, now - 5, interruptedMinute, false);
+    expect(interrupted.agents[0]?.fuelMartVisit?.mealProgress).toBeUndefined();
+    const resumedState = { ...interrupted, time: advanceGameTime(interrupted.time, 1) };
+    const resumedMinute = (resumedState.time.day - 1) * 1440 + resumedState.time.hour * 60 + resumedState.time.minute;
+    const resumed = observeFuelMartTakeawayMeal(resumedState, generated.identity.id, now - 5, resumedMinute, true);
+    expect(resumed.agents[0]?.foodInventory).toEqual([meal]);
+    expect(resumed.agents[0]?.needs.hunger).toBe(20);
+    expect(resumed.agents[0]?.fuelMartVisit?.mealProgress?.startedMinute).toBe(resumedMinute);
+  });
+
   it("includes both doorway crossings, checkout and return to the authored spawn", () => {
     const legs = fuelMartVisitLegs();
     expect(legs).not.toBeNull();
