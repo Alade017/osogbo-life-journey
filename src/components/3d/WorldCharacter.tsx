@@ -18,7 +18,16 @@ import {
 import { WORN_ITEM_MODELS } from "./world-item-models";
 import { WORN_ATTACHMENTS } from "./worn-accessories";
 
-export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
+export type TaskPose =
+  | "sit"
+  | "wash"
+  | "cook"
+  | "collect"
+  | "stretch"
+  | "sleep"
+  | "rest"
+  | "lie_down"
+  | "wake";
 
 const blend = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
 
