@@ -26,6 +26,8 @@ describe("population emergency interruption",()=>{
     expect(sameExecutionIntent(agent,{...decision,startedAt:now+1},scene,agent.location,"routine")).toBe(false);
     expect(sameExecutionIntent(agent,decision,scene,agent.location,"safety")).toBe(false);
     expect(sameExecutionIntent(agent,decision,scene,null,"routine")).toBe(false);
+    // A missing target with an existing owner must fail closed without dereferencing null.
+    expect(sameExecutionIntent(agent,undefined,null,agent.location,"safety")).toBe(false);
   });
   it("interrupts a meal on critical health and preserves previously earned state",()=>{
     const state={...base,agents:[{...agent,needs:{...agent.needs,health:10}}]};
