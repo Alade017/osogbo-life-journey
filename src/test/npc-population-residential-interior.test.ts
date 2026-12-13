@@ -171,7 +171,7 @@ describe("NPC residential interior adapter", () => {
       memberNpcIds: ["resident-1"],
     };
     const property = {
-      id: "property-1",
+      id: "npc-property:neighborhood-residence:olaiya-scene:compound-1",
       ownerType: "npc-household" as const,
       householdId: "household-1",
       lotId: assignment.lotId,
