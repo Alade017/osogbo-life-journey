@@ -10,7 +10,6 @@ export const MEAL_TIERS: { id: MealTier; label: string }[] = [
 ];
 
 export const MEALS = [
-  { id: "bread-tea", tier: "street", name: "Bread & tea", symbol: "🍞" },
   { id: "ojojo", tier: "street", name: "Ojojo", symbol: "🍌" },
   { id: "kokoro", tier: "street", name: "Kokoro", symbol: "🍠" },
   { id: "boiled-plantain-egg", tier: "street", name: "Boiled plantain & egg", symbol: "🍳" },

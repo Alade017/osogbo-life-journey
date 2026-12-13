@@ -57,12 +57,6 @@ export const RECIPES: Record<
   (typeof MEALS)[number]["id"],
   readonly { ingredient: IngredientId; quantity: number }[]
 > = {
-  "bread-tea": [
-    { ingredient: "bread", quantity: 1 },
-    { ingredient: "tea-leaves", quantity: 1 },
-    { ingredient: "milk", quantity: 1 },
-    { ingredient: "sugar", quantity: 1 },
-  ],
   ojojo: [
     { ingredient: "yam-flour", quantity: 1 },
     { ingredient: "scotch-pepper", quantity: 1 },

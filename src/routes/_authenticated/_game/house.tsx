@@ -2266,21 +2266,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             error={activityError || apiError}
             onClose={() => setSelectedPlacement(null)}
             onUse={(action, meal) => interactWithPlacement(selectedPlacement, action, meal)}
-            onMove={() => startMove(selectedPlacement, true)}
-            onStore={async () => {
-              if (
-                isOffline ||
-                actionMutation.isPending ||
-                taskBusy ||
-                houseOverdue ||
-                !isInsideHome ||
-                !gameTime.ready ||
-                gameTime.busy ||
-                interactionLock.current
-              )
-                return;
-              await actionMutation.mutateAsync({ action: "remove", slot: selectedPlacement.slot });
-            }}
           />
         )}
 

@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Archive,
   Armchair,
   ArrowLeft,
   BedDouble,
-  ChevronRight,
+  Clock3,
   CookingPot,
   Flower2,
   Monitor,
-  Move,
   Package,
   ShowerHead,
   Sparkles,
@@ -17,11 +15,17 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { homeFurnitureAction } from "@/lib/home-furniture-actions";
+import { formatNaira } from "@/lib/game";
+import { homeFurnitureActions, homeTaskSeconds } from "@/lib/home-furniture-actions";
 import { homeFurnitureLabel } from "@/lib/home-furniture-label";
-import { ACTION_CATALOG, type LifeActionId } from "@/lib/life-simulation";
+import {
+  ACTION_CATALOG,
+  NEED_RULES,
+  type LifeActionId,
+  type NeedName,
+} from "@/lib/life-simulation";
 import type { HousePlacement } from "./HouseRoomScene";
-import { HomeAccessoryPanel } from "./HomeAccessoryPanel";
+import { HomeCookRecipes } from "./HomeCookRecipes";
 import "@/components/ui/bottom-sheet.css";
 
 type Props = {
@@ -32,22 +36,33 @@ type Props = {
   error: string;
   onClose: () => void;
   onUse: (action: LifeActionId, meal?: string) => Promise<boolean>;
-  onMove: () => void;
-  onStore: () => Promise<void>;
 };
 
-const FURNITURE_ICONS: Partial<Record<LifeActionId, LucideIcon>> = {
+const ACTION_ICONS: Partial<Record<LifeActionId, LucideIcon>> = {
   sleep: BedDouble,
+  nap: BedDouble,
+  read_bed: BedDouble,
   relax_sofa: Armchair,
+  stretch_sofa: Armchair,
   cook: CookingPot,
+  eat: CookingPot,
   shower: ShowerHead,
+  wash_hands: ShowerHead,
   toilet: Toilet,
+  clean_toilet: Toilet,
   study_computer: Monitor,
+  browse_computer: Monitor,
   watch_tv: TvMinimal,
+  educational_tv: TvMinimal,
   tend_plant: Flower2,
+  prune_plant: Flower2,
 };
 
-/** Selection overview; activity configuration retains the existing authoritative task panel. */
+function costLabel(cost: number) {
+  return cost > 0 ? formatNaira(cost) : "Free";
+}
+
+/** Furniture sheet: lists every action for this furniture at once. Cook opens its recipe list here. */
 export function HomeFurniturePanel({
   placement,
   roomLabel,
@@ -56,22 +71,18 @@ export function HomeFurniturePanel({
   error,
   onClose,
   onUse,
-  onMove,
-  onStore,
 }: Props) {
-  const [view, setView] = useState<"overview" | "activity" | "inspect" | "store">("overview");
-  const [saving, setSaving] = useState(false);
-  const [storeError, setStoreError] = useState("");
+  const [view, setView] = useState<"actions" | "cook">("actions");
   const inFlight = useRef(false);
+  const [starting, setStarting] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const label = homeFurnitureLabel(placement.item_id);
-  const primary = homeFurnitureAction(placement.item_id);
-  const action = primary ? ACTION_CATALOG[primary] : null;
-  const ItemIcon = primary ? (FURNITURE_ICONS[primary] ?? Package) : Package;
-  const working = pending || saving;
+  const actions = homeFurnitureActions(placement.item_id);
+  const working = pending || starting;
+  const ItemIcon = actions[0] ? (ACTION_ICONS[actions[0]] ?? Package) : Package;
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -97,22 +108,19 @@ export function HomeFurniturePanel({
   }, []);
 
   useEffect(() => {
-    // Focus remains inside this non-modal region after changing its content.
-    if (view !== "overview") panel.current?.focus({ preventScroll: true });
+    if (view !== "actions") panel.current?.focus({ preventScroll: true });
   }, [view]);
 
-  const storeItem = async () => {
+  const run = async (action: LifeActionId, meal?: string) => {
     if (inFlight.current || pending || disabledReason) return;
     inFlight.current = true;
-    setSaving(true);
-    setStoreError("");
+    setStarting(true);
     try {
-      await onStore();
-    } catch (failure) {
-      setStoreError(failure instanceof Error ? failure.message : "The item could not be stored.");
+      const started = await (meal === undefined ? onUse(action) : onUse(action, meal));
+      if (started) setView("actions");
     } finally {
       inFlight.current = false;
-      setSaving(false);
+      setStarting(false);
     }
   };
 
@@ -135,7 +143,7 @@ export function HomeFurniturePanel({
             <p>
               {homeFurnitureLabel(placement.category)} · {roomLabel}
             </p>
-            {!disabledReason && primary && (
+            {!disabledReason && actions.length > 0 && (
               <span className="home-furniture-availability">Walk to use</span>
             )}
           </div>
@@ -151,116 +159,64 @@ export function HomeFurniturePanel({
         </header>
 
         <div className="home-furniture-body">
-          {view !== "overview" && (
-            <button
-              type="button"
-              className="home-furniture-back"
-              onClick={() => setView("overview")}
-            >
-              <ArrowLeft size={16} aria-hidden="true" /> All actions
-            </button>
+          {view === "cook" && (
+            <>
+              <button
+                type="button"
+                className="home-furniture-back"
+                onClick={() => setView("actions")}
+              >
+                <ArrowLeft size={16} aria-hidden="true" /> All actions
+              </button>
+              <p className="home-furniture-eyebrow">Choose a recipe</p>
+              <HomeCookRecipes
+                disabledReason={disabledReason}
+                pending={working}
+                onCook={(meal) => void run("cook", meal)}
+              />
+            </>
           )}
-          {view === "overview" && (
+          {view === "actions" && (
             <>
               <p className="home-furniture-eyebrow">Available actions</p>
+              {actions.length === 0 && (
+                <p className="home-task-notice" role="status">
+                  Nothing to do with this yet.
+                </p>
+              )}
               <div className="home-furniture-actions">
-                <button
-                  type="button"
-                  disabled={!primary || !!disabledReason || working}
-                  onClick={() => setView("activity")}
-                >
-                  <ItemIcon size={27} aria-hidden="true" />
-                  <span>
-                    <strong>{action?.name ?? "Decoration"}</strong>
-                    <small>{primary ? "Choose an activity" : "Inspect or rearrange"}</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => setView("inspect")}>
-                  <Sparkles size={27} aria-hidden="true" />
-                  <span>
-                    <strong>Inspect</strong>
-                    <small>Look closer</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-                <button type="button" disabled={!!disabledReason || working} onClick={onMove}>
-                  <Move size={27} aria-hidden="true" />
-                  <span>
-                    <strong>Move</strong>
-                    <small>Pick a new spot</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  disabled={!!disabledReason || working}
-                  onClick={() => setView("store")}
-                >
-                  <Archive size={27} aria-hidden="true" />
-                  <span>
-                    <strong>Store</strong>
-                    <small>Return to inventory</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
+                {actions.map((id) => {
+                  const option = ACTION_CATALOG[id];
+                  const Icon = ACTION_ICONS[id] ?? Sparkles;
+                  const needs = Object.entries(option.needs)
+                    .filter(([, value]) => (value ?? 0) > 0)
+                    .map(([need]) => `+${NEED_RULES[need as NeedName].label}`)
+                    .join(" ");
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={!!disabledReason || working}
+                      onClick={() => (id === "cook" ? setView("cook") : void run(id))}
+                    >
+                      <Icon size={27} aria-hidden="true" />
+                      <span>
+                        <strong>{option.name}</strong>
+                        <small>
+                          <Clock3 size={11} aria-hidden="true" /> {homeTaskSeconds(id)}s ·{" "}
+                          {costLabel(option.cost)}
+                          {needs ? ` · ${needs}` : ""}
+                        </small>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
-          {view === "activity" && (
-            <HomeAccessoryPanel
-              placement={placement}
-              disabledReason={disabledReason}
-              pending={pending}
-              error={error}
-              onClose={() => setView("overview")}
-              onUse={onUse}
-            />
-          )}
-          {view === "inspect" && (
-            <dl className="home-furniture-details">
-              <div>
-                <dt>Item</dt>
-                <dd>{label}</dd>
-              </div>
-              <div>
-                <dt>Room</dt>
-                <dd>{roomLabel}</dd>
-              </div>
-              <div>
-                <dt>Floor</dt>
-                <dd>{placement.floor === 1 ? "Upstairs" : "Ground floor"}</dd>
-              </div>
-              <div>
-                <dt>Rotation</dt>
-                <dd>{Math.round(placement.rotation_deg ?? 0)}°</dd>
-              </div>
-              <div>
-                <dt>Use</dt>
-                <dd>{action?.name ?? "Decoration"}</dd>
-              </div>
-            </dl>
-          )}
-          {view === "store" && (
-            <div className="home-furniture-store">
-              <p>Store {label}? It will return to your inventory.</p>
-              <div>
-                <button type="button" disabled={working} onClick={() => setView("overview")}>
-                  Keep item
-                </button>
-                <button
-                  type="button"
-                  disabled={!!disabledReason || working}
-                  onClick={() => void storeItem()}
-                >
-                  {working ? "Storing…" : "Confirm store"}
-                </button>
-              </div>
-            </div>
-          )}
-          {view !== "activity" && (disabledReason || error || storeError) && (
-            <p className="home-task-notice" role={error || storeError ? "alert" : "status"}>
-              {storeError || error || disabledReason}
+          {(disabledReason || error) && (
+            <p className="home-task-notice" role={error ? "alert" : "status"}>
+              {error || disabledReason}
             </p>
           )}
         </div>
