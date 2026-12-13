@@ -5,7 +5,7 @@ import { populationFoodOffers, type PopulationFoodCatalogueRow, type PopulationF
 import { runtimeNpcFoodPurchase } from "@/game/npc-population-commands";
 
 const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
-const npc = base.agents[0]!;
+const npc = base.agents.find((item) => item.identity.source === "generated")!;
 const scene = { kind: "venue", districtId: "riverside", locationSlug: "food-court", landmarkId: "food-court" } as const;
 const access: PopulationFoodShopAccess = {
   facility: { id: "food-court", label: "Test food court", destination: scene, zoneId: null,
@@ -87,7 +87,7 @@ describe("NPC food catalogue and inventory", () => {
       bukaVisit: { area: "hall" as const, position: [0, 0] as const, decisionMinute: 480 },
       effectiveDecision: { activity: "eat", place: "home", reason: "schedule", startedAt: 480 } as const,
     };
-    const authored = { ...resident, identity: { ...resident.identity, source: "authored" as const } };
+    const authored = { ...resident, identity: { ...resident.identity, source: "social" as const } };
     const authoredState = { ...base, agents: [authored] };
     const authoredPurchase = runtimeNpcFoodPurchase(authoredState, npc.identity.id, bukaAccess, [row], "dine", "authored-buka", {
       facilityId: "olaiya-buka", minute: 480, arrived: true, stationAvailable: true,
