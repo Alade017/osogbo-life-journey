@@ -65,6 +65,7 @@ import type {
   HouseSlot,
 } from "@/components/game/housing/HouseRoomScene";
 import { HomeFurniturePanel } from "@/components/game/housing/HomeFurniturePanel";
+import { HomeFridgePanel } from "@/components/game/housing/HomeFridgePanel";
 import { CharacterCustomizeSheet } from "@/components/game/CharacterCustomizeSheet";
 import { HomeToolsMenu } from "@/components/game/housing/HomeToolsMenu";
 import { DrawerSheet } from "@/components/game/housing/DrawerSheet";
@@ -2272,10 +2273,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </div>,
           document.body,
         )}
+      {!editing && selectedPlacement?.item_id === "fridge" && (
+        <HomeFridgePanel
+          key={selectedPlacement.id}
+          roomLabel={selectedRoomLabel}
+          onClose={() => setSelectedPlacement(null)}
+        />
+      )}
       {!editing &&
         !taskBusy &&
         selectedPlacement &&
-        selectedPlacement.item_id !== "character-wardrobe" && (
+        selectedPlacement.item_id !== "character-wardrobe" &&
+        selectedPlacement.item_id !== "fridge" && (
           <HomeFurniturePanel
             key={selectedPlacement.id}
             placement={selectedPlacement}

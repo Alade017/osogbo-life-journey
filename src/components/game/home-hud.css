@@ -1726,3 +1726,54 @@
   backdrop-filter: none;
   transform: none;
 }
+
+/* Fridge sheet: ready food on top, food stuffs below. */
+.home-fridge-section {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.home-fridge-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-fridge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--elevation-card);
+}
+.home-fridge-name {
+  font-size: 15px;
+  font-weight: 750;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-fridge-qty {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.home-fridge-expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.home-fridge-soon {
+  border-color: var(--warning);
+}
+.home-fridge-soon .home-fridge-expiry {
+  color: var(--warning);
+  font-weight: 700;
+}
