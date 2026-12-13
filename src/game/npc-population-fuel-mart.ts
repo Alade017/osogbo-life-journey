@@ -4,6 +4,7 @@ import { resolvePopulationDestination } from "./npc-population-movement";
 import { decideNpcActivity } from "./npc-population-needs";
 import { samePopulationScene } from "./npc-population-scene";
 import { runtimeNpcFoodPurchase } from "./npc-population-commands";
+import { runtimeConsumeNpcMeal } from "./npc-population-consumption";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationFoodShopAccess, PopulationFoodCatalogueRow } from "./npc-population-food-catalogue";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
@@ -46,6 +47,80 @@ export function initializeFuelMartPopulation(
     } : item) };
   }
   return state;
+}
+
+/** Observe take-away eating only while the NPC remains at the authored checkout. */
+export function observeFuelMartTakeawayMeal(
+  state: PopulationRuntime,
+  npcId: string,
+  decisionMinute: number,
+  observedMinute: number,
+  stationAvailable: boolean,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const visit = agent?.fuelMartVisit;
+  const scene = agent?.location?.endpoint.destination;
+  const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+  const exitLeg = Math.max(0, (fuelMartVisitLegs()?.length ?? 3) - 3);
+  const leave = (current: PopulationRuntime): PopulationRuntime => ({
+    ...current,
+    agents: current.agents.map((item) => item.identity.id !== npcId || !item.fuelMartVisit ? item : {
+      ...item,
+      fuelMartVisit: { leg: exitLeg, waypoint: 0, position: visit?.position ?? FUEL_AND_GO.shop, decisionMinute },
+    }),
+  });
+  if (!agent || !visit?.takingMeal || visit.decisionMinute !== decisionMinute ||
+      !scene || scene.kind !== "venue" || scene.locationSlug !== "fuel-and-go" ||
+      !samePopulationScene(agent.destination ?? scene, scene) ||
+      agent.location?.journey || agent.effectiveDecision?.activity !== "eat" ||
+      agent.effectiveDecision.startedAt !== decisionMinute ||
+      agent.reaction === "safety" || agent.reaction === "closure" ||
+      observedMinute !== now || !Number.isSafeInteger(observedMinute))
+    return state;
+  const meal = agent.foodInventory?.find((item) =>
+    item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
+    !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) &&
+    item.mealEffect.durationMinutes >= 1 && item.mealEffect.durationMinutes <= 60 &&
+    Number.isInteger(item.mealEffect.hungerRestore) && item.mealEffect.hungerRestore > 0 &&
+    item.mealEffect.hungerRestore <= 100);
+  if (!meal?.mealEffect) return leave(state);
+  if (!stationAvailable) {
+    return {
+      ...state,
+      agents: state.agents.map((item) => item !== agent ? item : {
+        ...item, fuelMartVisit: { ...visit, mealProgress: undefined },
+      }),
+    };
+  }
+  const previous = visit.mealProgress;
+  if (previous?.itemId === meal.itemId && previous.lastMinute === now) return state;
+  const startedMinute = previous?.itemId === meal.itemId && previous.lastMinute === now - 1
+    ? previous.startedMinute
+    : now;
+  if (now - startedMinute < meal.mealEffect.durationMinutes) {
+    return {
+      ...state,
+      agents: state.agents.map((item) => item !== agent ? item : {
+        ...item, fuelMartVisit: { ...visit, mealProgress: { itemId: meal.itemId, startedMinute, lastMinute: now } },
+      }),
+    };
+  }
+  const consumed = runtimeConsumeNpcMeal(state, npcId, {
+    scene,
+    itemId: meal.itemId,
+    decisionMinute,
+    startedMinute,
+    completedMinute: now,
+    verifiedMinutes: now - startedMinute,
+    completed: true,
+    stationAvailable: true,
+  });
+  return consumed.accepted ? leave(consumed.state) : {
+    ...state,
+    agents: state.agents.map((item) => item !== agent ? item : {
+      ...item, fuelMartVisit: { ...visit, mealProgress: undefined },
+    }),
+  };
 }
 
 /** Publish actual actor checkpoints only. Checkout is leg 3, followed by return
