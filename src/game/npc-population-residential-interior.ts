@@ -58,9 +58,17 @@ export function npcResidentialInteriorLayout(args: {
   const seen = new Set<string>();
 
   for (const authored of definition.home_slots) {
-    if (!authored || typeof authored.id !== "string" || !authored.id.trim() ||
-        !Number.isFinite(authored.x) || !Number.isFinite(authored.y) ||
-        (authored.z !== undefined && !Number.isFinite(authored.z)) || seen.has(authored.id)) continue;
+    if (
+      !authored ||
+      typeof authored.id !== "string" ||
+      !authored.id.trim() ||
+      typeof authored.slot_type !== "string" ||
+      !authored.slot_type.trim() ||
+      !Number.isFinite(authored.x) ||
+      !Number.isFinite(authored.y) ||
+      (authored.z !== undefined && !Number.isFinite(authored.z)) ||
+      seen.has(authored.id)
+    ) continue;
     seen.add(authored.id);
     const slot: HouseSlot = {
       id: authored.id,
@@ -105,11 +113,19 @@ export function npcResidentialRestStation(args: {
 }): ResidentialRestStation | null {
   const { layout, fixtureId, scene, authorizedNpcIds, geometry } = args;
   const fixture = layout.fixtures.find((item) => item.id === fixtureId);
-  const uniqueAuthorized = [...new Set(authorizedNpcIds.filter((id) => typeof id === "string" && id.trim()))];
-  if (!fixture || scene.kind !== "district" || scene.districtId !== layout.districtId ||
-      uniqueAuthorized.length === 0 || uniqueAuthorized.length !== authorizedNpcIds.length ||
-      !geometry.approach.every(Number.isFinite) || !geometry.anchor.every(Number.isFinite) ||
-      !Number.isFinite(geometry.facing)) return null;
+  const uniqueAuthorized = [
+    ...new Set(authorizedNpcIds.filter((id) => typeof id === "string" && id.trim())),
+  ];
+  if (
+    !fixture ||
+    scene.kind !== "district" ||
+    scene.districtId !== layout.districtId ||
+    uniqueAuthorized.length === 0 ||
+    uniqueAuthorized.length !== authorizedNpcIds.length ||
+    !geometry.approach.every(Number.isFinite) ||
+    !geometry.anchor.every(Number.isFinite) ||
+    !Number.isFinite(geometry.facing)
+  ) return null;
 
   return {
     id: fixture.id,
@@ -142,7 +158,14 @@ export function npcResidentialRestStationForFixture(args: {
   if (!fixture || !slot || !dimensions || !placement) return null;
   const [width, depth] = dimensions;
   const [x, , z] = roomPercentToPosition(slot.x, slot.y, width, depth);
-  const obstacles = roomObstacles(layout.houseTypeId, width, depth, [...layout.placements], [...layout.slots], 0);
+  const obstacles = roomObstacles(
+    layout.houseTypeId,
+    width,
+    depth,
+    [...layout.placements],
+    [...layout.slots],
+    0,
+  );
   const footprint = furnitureObstacle(placement, [...layout.slots], width, depth);
   const start = houseDoorThreshold(layout.houseTypeId, width, depth);
   const candidates = [
@@ -154,8 +177,11 @@ export function npcResidentialRestStationForFixture(args: {
   const routes = candidates.flatMap(([approachX, approachZ]) => {
     const route = findRoomPath(start, [approachX, 0.06, approachZ], width, depth, obstacles);
     const endpoint = route?.at(-1);
-    if (!route?.length || !endpoint ||
-        Math.hypot(endpoint[0] - approachX, endpoint[2] - approachZ) > 0.35) return [];
+    if (
+      !route?.length ||
+      !endpoint ||
+      Math.hypot(endpoint[0] - approachX, endpoint[2] - approachZ) > 0.35
+    ) return [];
     const distance = route.reduce((total, point, index) => {
       const previous = index === 0 ? start : route[index - 1]!;
       return total + Math.hypot(point[0] - previous[0], point[2] - previous[2]);
