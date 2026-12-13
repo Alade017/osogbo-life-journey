@@ -96,11 +96,16 @@ export function NpcPopulationProvider({
   // Interior layouts exist only when an NPC household owns the exact assigned live lot.
   // Unowned compounds, player-managed homes and stale property records do not grant entry.
   const residentialInteriorLayouts = useMemo(() => {
-    const propertiesByLot = new Map(householdState.ownedProperties.map((property) => [property.lotId, property]));
+    const propertiesByLot = new Map(
+      householdState.ownedProperties.map((property) => [property.lotId, property]),
+    );
     return residentialNeighborhoodAllocation.assignments.flatMap((assignment) => {
       const property = propertiesByLot.get(assignment.lotId);
-      if (!property || property.householdId !== assignment.householdId || property.districtId !== assignment.districtId)
-        return [];
+      if (
+        !property ||
+        property.householdId !== assignment.householdId ||
+        property.districtId !== assignment.districtId
+      ) return [];
       const layout = npcResidentialInteriorLayout({
         residenceId: assignment.residenceId,
         districtId: assignment.districtId,
