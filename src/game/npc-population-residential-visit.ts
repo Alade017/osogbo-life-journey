@@ -22,7 +22,7 @@ export type NpcResidentialVisitCommand =
   | { kind: "begin-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atInteriorThreshold: boolean }
   | { kind: "confirm-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean };
 
-const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;
+const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;\nconst runtimeMinute = (time: PopulationRuntime["time"]) =>\n  (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 const samePortal = (visit: NpcResidentialVisit, portal: NpcResidentialPortal) =>
   visit.residenceId === portal.residenceId &&
   visit.householdId === portal.householdId &&
@@ -76,7 +76,7 @@ export function applyNpcResidentialVisitCommand(
   state: PopulationRuntime,
   command: NpcResidentialVisitCommand,
 ): PopulationRuntime {
-  if (!validMinute(command.minute)) return state;
+  if (!validMinute(command.minute) || command.minute > runtimeMinute(state.time)) return state;
   const agent = state.agents.find((item) => item.identity.id === command.npcId);
   if (!agent || agent.identity.source !== "generated") return state;
   const visit = agent.residentialVisit;
