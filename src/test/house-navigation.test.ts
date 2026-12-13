@@ -41,4 +41,17 @@ it("will not interact through a wall when the other room is inaccessible", () =>
       true,
     ),
   ).toBeNull();
+
+  it("keeps furniture obstacles on their authored floor", () => {
+    const placements = [
+      { id: "ground-bed", item_id: "starter-bed", art_key: "starter-bed", slot_type: "bed", category: "furniture", slot: "ground-bed", x: 20, y: 25, floor: 0 },
+      { id: "upper-bed", item_id: "starter-bed", art_key: "starter-bed", slot_type: "bed", category: "furniture", slot: "upper-bed", x: 80, y: 75, floor: 1 },
+    ];
+    const ground = roomObstacles("duplex", 12, 9, placements, []);
+    const upper = roomObstacles("duplex", 12, 9, placements, [], 1);
+    expect(ground.some((obstacle) => obstacle.x < 0)).toBe(true);
+    expect(ground.some((obstacle) => obstacle.x > 0)).toBe(false);
+    expect(upper.some((obstacle) => obstacle.x > 0)).toBe(true);
+    expect(upper.some((obstacle) => obstacle.x < 0)).toBe(false);
+  });
 });
