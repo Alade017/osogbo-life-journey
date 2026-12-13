@@ -69,6 +69,7 @@ export function isNpcPrimeRideOfferAffordable(
     Number.isSafeInteger(budget.cash) &&
     budget.cash >= npcEssentialReserve() &&
     Number.isSafeInteger(budget.savings) &&
+    budget.savings >= 0 &&
     Number.isSafeInteger(totalFunds) &&
     totalFunds - npcEssentialReserve() >= offer.price
   );
