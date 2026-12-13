@@ -8,6 +8,8 @@ import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-popu
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
 import { closedVenueSlugs } from "@/game/venue-trading-hours";
+import { NEIGHBORHOOD_SIZE } from "@/game/neighborhood-model";
+import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { NPC_POPULATION } from "@/game/npc-population";
 import {
   createBrowserNpcHouseholdRepository,
@@ -29,7 +31,9 @@ import type { ResidentialRestStation } from "@/game/npc-population-residential-r
 import {
   npcResidentialInteriorLayout,
   npcResidentialRestStationForFixture,
+  npcResidentialPortalForAssignment,
   type NpcResidentialInteriorLayout,
+  type NpcResidentialPortal,
 } from "@/game/npc-population-residential-interior";
 
 type PopulationContextValue = Readonly<{
@@ -37,6 +41,7 @@ type PopulationContextValue = Readonly<{
   householdState: NpcHouseholdState;
   householdRepository: NpcHouseholdRepository | null;
   residentialNeighborhoodAllocation: NpcNeighborhoodResidenceAllocation;
+  residentialPortals: readonly NpcResidentialPortal[];
   residentialInteriorLayouts: readonly Readonly<{
     assignment: NpcNeighborhoodResidenceAllocation["assignments"][number];
     property: NpcHouseholdState["ownedProperties"][number];
@@ -130,6 +135,32 @@ export function NpcPopulationProvider({
       return [{ assignment, property, layout, stations }];
     });
   }, [householdState.ownedProperties, residentialNeighborhoodAllocation]);
+  // A portal is exposed only when the matching property, rendered compound, bounds,
+  // and reachable ground-floor interior all validate against the same authored scene.
+  const residentialPortals = useMemo(() => {
+    const activeLocations = (locations ?? []).filter(isPlayableLocationRecord);
+    const sources = neighborhoodCompoundSourcesForLocations(activeLocations);
+    const sourceBySlug = new Map(sources.map((source) => [source.area.slug, source]));
+    return residentialInteriorLayouts.flatMap(({ assignment, property, layout }) => {
+      const source = sourceBySlug.get(assignment.sceneSlug);
+      const obstacle = source?.area.obstacles?.find((item) => item.id === assignment.obstacleId);
+      if (!source || !obstacle) return [];
+      const portal = npcResidentialPortalForAssignment({
+        assignment,
+        property,
+        obstacle,
+        layout,
+        areaBounds: {
+          left: 0,
+          top: 0,
+          width: NEIGHBORHOOD_SIZE.width,
+          height: NEIGHBORHOOD_SIZE.height,
+        },
+        neighborhoodUnit: WORLD_SCALE.neighborhoodUnit,
+      });
+      return portal ? [portal] : [];
+    });
+  }, [locations, residentialInteriorLayouts]);
   // Build NPC-only offers from explicit metadata on live neighborhood areas.
   const residentialPropertyOffers = useMemo(() => {
     const activeLocations = (locations ?? []).filter(isPlayableLocationRecord);
@@ -180,6 +211,7 @@ export function NpcPopulationProvider({
       householdRepository,
       residentialNeighborhoodAllocation,
       residentialInteriorLayouts,
+      residentialPortals,
       residentialPropertyOffers,
       roadAccess,
       dispatch,
@@ -192,6 +224,7 @@ export function NpcPopulationProvider({
       householdRepository,
       residentialNeighborhoodAllocation,
       residentialInteriorLayouts,
+      residentialPortals,
       residentialPropertyOffers,
       roadAccess,
       dispatch,
