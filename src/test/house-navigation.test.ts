@@ -49,9 +49,9 @@ it("will not interact through a wall when the other room is inaccessible", () =>
     ];
     const ground = roomObstacles("duplex", 12, 9, placements, []);
     const upper = roomObstacles("duplex", 12, 9, placements, [], 1);
-    expect(ground.some((obstacle) => obstacle.x < 0)).toBe(true);
-    expect(ground.some((obstacle) => obstacle.x > 0)).toBe(false);
-    expect(upper.some((obstacle) => obstacle.x > 0)).toBe(true);
-    expect(upper.some((obstacle) => obstacle.x < 0)).toBe(false);
+    expect(ground.some((obstacle) => obstacle.x === -3.6 && obstacle.z === -2.25)).toBe(true);
+    expect(ground.some((obstacle) => obstacle.x === 3.6 && obstacle.z === 2.25)).toBe(false);
+    expect(upper.some((obstacle) => obstacle.x === 3.6 && obstacle.z === 2.25)).toBe(true);
+    expect(upper.some((obstacle) => obstacle.x === -3.6 && obstacle.z === -2.25)).toBe(false);
   });
 });
