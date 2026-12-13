@@ -66,7 +66,9 @@ export function isNpcPrimeRideOfferAffordable(
     Number.isSafeInteger(offer.price) &&
     offer.price > 0 &&
     Number.isSafeInteger(budget.cash) &&
-    budget.cash - offer.price >= npcEssentialReserve()
+    Number.isSafeInteger(budget.savings) &&
+    budget.cash >= npcEssentialReserve() &&
+    budget.cash + budget.savings - npcEssentialReserve() >= offer.price
   );
 }
 
@@ -115,10 +117,14 @@ export function purchaseNpcPrimeRideVehicle(
   if (!Number.isSafeInteger(offer.price) || offer.price <= 0)
     return reject("invalid-price");
 
-  const remainingCash = budget.cash - offer.price;
-  if (remainingCash < npcEssentialReserve()) {
-    return reject(budget.cash < offer.price ? "insufficient-funds" : "protect-essential-funds");
-  }
+  const reserve = npcEssentialReserve();
+  if (budget.cash < reserve) return reject("protect-essential-funds");
+  const spendableCash = budget.cash - reserve;
+  const cashContribution = Math.min(offer.price, spendableCash);
+  const savingsContribution = offer.price - cashContribution;
+  if (savingsContribution > budget.savings) return reject("insufficient-funds");
+  const remainingCash = budget.cash - cashContribution;
+  const remainingSavings = budget.savings - savingsContribution;
   const expenses = budget.expenses + offer.price;
   if (!Number.isSafeInteger(expenses)) return reject("invalid-budget");
 
@@ -128,6 +134,7 @@ export function purchaseNpcPrimeRideVehicle(
     budget: {
       ...budget,
       cash: remainingCash,
+      savings: remainingSavings,
       expenses,
       lastMinute: transaction.minute,
       eventIdsAtLastMinute:
