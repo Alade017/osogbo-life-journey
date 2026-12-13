@@ -1,6 +1,4 @@
 import { getShowroomModels } from "@/data/showroom-models";
-import type { NpcVehicleOwnershipRecord } from "@/lib/npc-vehicle-ownership";
-
 const PRIME_RIDE_MODEL_IDS = new Set(
   getShowroomModels("car-dealership").map((model) => model.id),
 );
@@ -12,8 +10,6 @@ export type NpcVehiclePurchaseInput = {
   vehiclePrice: number;
   /** Optional minimum cash the NPC must retain after the purchase. */
   minimumRemainingFunds?: number;
-  /** Ownership supplied by the authoritative economy/ownership layer. */
-  ownedVehicles: readonly Pick<NpcVehicleOwnershipRecord, "modelId">[];
 };
 
 export type NpcVehiclePurchaseDecision =
