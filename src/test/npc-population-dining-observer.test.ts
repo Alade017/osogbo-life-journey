@@ -4,7 +4,7 @@ import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { observeDiningMeal, clearDiningMealProgress } from "@/game/npc-population-dining-observer";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 const base=createPopulationRuntime("player",INITIAL_GAME_TIME);
-const npc=base.agents[0]!;
+const npc=base.agents.find((item)=>item.identity.source==="generated")!;
 const scene={kind:"venue",districtId:"riverside",locationSlug:"food-court",landmarkId:"food-court"} as const;
 const minute=(base.time.day-1)*1440+base.time.hour*60+base.time.minute;
 const execution:PopulationVenueExecution={scene,activity:"eat",startedAt:minute,assignment:{
@@ -30,4 +30,14 @@ describe("live dining observation",()=>{
     expect(observe(first,1,"mount",false).agents[0]?.diningMealProgress).toBeUndefined();
     expect(clearDiningMealProgress(first,npc.identity.id,"mount").agents[0]?.diningMealProgress).toBeUndefined();
   });
+  it("rejects a venue execution from an earlier eating decision",()=>{
+    const staleExecution={...execution,startedAt:minute-1};
+    const staleAgent={...agent,venueExecution:staleExecution};
+    const staleState={...base,agents:[staleAgent]};
+    const result=observeDiningMeal(staleState,staleExecution,
+      {session:"stale",minute,position:[0,0],stationAvailable:true},null,undefined);
+    expect(result.agents[0]?.foodInventory?.[0]?.quantity).toBe(2);
+    expect(result.agents[0]?.diningMealProgress).toBeUndefined();
+  });
+
 });
