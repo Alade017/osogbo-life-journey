@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { roadFrame, type DistrictLayout } from "@/game/districts/district-layout";
 import { InstancedParts } from "@/components/district/district-kit";
-import { busParts, kekeParts } from "@/components/district/district-builders";
+import { WorldVehicles } from "@/components/3d/WorldScene";
+import { busParts } from "@/components/district/district-builders";
 
 const ASPHALT = "#555b60";
 const CONCRETE = "#b9ad96";
@@ -17,11 +18,10 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
       ...busParts(-24, 16, 0, "#e3b542"),
       ...busParts(0, 16, 0, "#43845c"),
       ...busParts(24, 16, 0, "#e3b542"),
-      ...kekeParts(-29, -16, Math.PI, "#e3b542"),
-      ...kekeParts(29, -16, Math.PI, "#43845c"),
     ],
     [],
   );
+  const transitKekes = [[-29, -16, Math.PI], [29, -16, Math.PI]] as const;
 
   return (
     <group>
@@ -94,6 +94,7 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
           </group>
         ))}
         <InstancedParts parts={transitVehicles} />
+        <WorldVehicles positions={transitKekes} models={["keke"]} physicalScale />
       </group>
     </group>
   );
