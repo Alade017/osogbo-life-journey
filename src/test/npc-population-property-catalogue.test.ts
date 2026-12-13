@@ -26,7 +26,7 @@ describe("NPC residential property catalogue", () => {
       houseTypeId: "bungalow",
       purchasePriceMinor: null,
       available: true,
-    }]);
+    }], 1);
     expect(offer?.purchasePriceMinor).toBeNull();
   });
 
@@ -64,26 +64,20 @@ describe("NPC residential property catalogue", () => {
             npcResidentialProperty: { houseTypeId: "bungalow", purchasePriceMinor: 500_000, available: true } },
         ],
       },
-    }]);
+    }], 1);
     expect(records).toEqual([{
       lotId: "neighborhood-residence:oke-baale-residential:typed-duplex",
       districtId: "oke-baale", houseTypeId: "duplex",
       purchasePriceMinor: 900_000, available: true,
-    }]);
+    }], 1);
   });
 
-  it("uses the fifteen authored Oke-Fia duplex plots without inventing prices", () => {
+  it("does not offer undersized Oke-Fia plots for full-scale duplex interiors", () => {
     const records = npcResidentialInventoryFromNeighborhoodAreas([
       { districtId: "oke-fia", area: OKE_FIA_AREA },
-    ]);
-    expect(records).toHaveLength(15);
-    expect(npcHousePurchaseOffers(records)).toHaveLength(15);
-    expect(records.every((record) =>
-      record.houseTypeId === "duplex" &&
-      record.purchasePriceMinor === 1_820_000 &&
-      record.available
-    )).toBe(true);
-    expect(new Set(records.map((record) => record.lotId)).size).toBe(15);
+    ], 0.0375);
+    expect(records).toEqual([]);
+    expect(npcHousePurchaseOffers(records)).toEqual([]);
   });
 
   it("deduplicates lot IDs and returns deterministic district/lot order", () => {
