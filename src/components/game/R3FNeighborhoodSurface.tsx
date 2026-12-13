@@ -74,7 +74,6 @@ import {
   type WorldInstance,
 } from "../3d/WorldScene";
 import { ZoneNpcs } from "@/components/3d/ZoneNpcs";
-import { StreetLife } from "@/components/3d/StreetLife";
 import {
   ambientPauseMs,
   ambientResidentRoster,
@@ -103,7 +102,6 @@ import {
   streetLightSpots,
   utilityRuns,
   treeVisualProfile,
-  trafficCars,
   type DressingRect,
 } from "@/game/neighborhood-dressing";
 
@@ -795,10 +793,6 @@ export function R3FNeighborhoodSurface({
     };
   }, [dressing, point, unit]);
   const streetSize = WORLD_SCALE.neighborhoodStreetCell;
-  const traffic = useMemo(
-    () => trafficCars(area, bounds),
-    [area, bounds.left, bounds.top, bounds.width, bounds.height],
-  );
   const lookRange = CHARACTER_MOTION.lookRange * WORLD_SCALE.character;
   const scenePoints = useMemo(
     () =>
@@ -1010,13 +1004,6 @@ export function R3FNeighborhoodSurface({
           <WorldSidewalks sidewalks={street.sidewalks} curbs={street.curbs} />
           <WorldStreetLights positions={street.lights} size={streetSize * 0.78} illumination={lighting.lamps} />
           <NeighborhoodUtilities runs={street.utilities} />
-          {!overview && traffic.length > 0 && (
-            <StreetLife
-              cars={traffic}
-              people={[]}
-              toWorld={point}
-            />
-          )}
           {nearbyStreetLights.map(([x, z]) => (
             <pointLight key={`street-light:${x}:${z}`} position={[x + streetSize * 0.78 * 0.34, streetSize * 0.78 * 1.35 * 0.88, z]} color="#ffd59c" intensity={lighting.lamps * 38} distance={12} decay={2} />
           ))}
