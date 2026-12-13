@@ -67,7 +67,14 @@ export type PopulationAgent = Readonly<{
   lastVerifiedRestEnergyMinute?: number | undefined;
   groceryVisit?: GroceryVisit | undefined;
   /** Persistent local Fuel & Go route checkpoint, separate from player movement. */
-  fuelMartVisit?: Readonly<{ leg: number; waypoint: number; position: readonly [number, number]; decisionMinute: number }> | undefined;
+  fuelMartVisit?: Readonly<{
+    leg: number;
+    waypoint: number;
+    position: readonly [number, number];
+    decisionMinute: number;
+    takingMeal?: boolean | undefined;
+    mealProgress?: Readonly<{ itemId: string; startedMinute: number; lastMinute: number }> | undefined;
+  }> | undefined;
   venueExecution?: PopulationVenueExecution | undefined;
   lastVenueCompletion?: VenueActivityCompletion | undefined;
   /** High-water mark prevents charging the same game minute twice across scene sessions. */
