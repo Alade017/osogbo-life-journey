@@ -1,8 +1,5 @@
-import { useMemo } from "react";
 import { roadFrame, type DistrictLayout } from "@/game/districts/district-layout";
 import { InstancedParts } from "@/components/district/district-kit";
-import { WorldVehicles } from "@/components/3d/WorldScene";
-import { busParts } from "@/components/district/district-builders";
 
 const ASPHALT = "#555b60";
 const CONCRETE = "#b9ad96";
@@ -13,15 +10,7 @@ const RAIL = "#aab2b8";
 export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
   const flyoverRoad = layout.roads.find((road) => road.id === "gbongan-osogbo-road");
   const flyoverYaw = flyoverRoad ? roadFrame(flyoverRoad).yaw : -0.42;
-  const transitVehicles = useMemo(
-    () => [
-      ...busParts(-24, 16, 0, "#e3b542"),
-      ...busParts(0, 16, 0, "#43845c"),
-      ...busParts(24, 16, 0, "#e3b542"),
-    ],
-    [],
-  );
-  const transitKekes = [[-29, -16, Math.PI], [29, -16, Math.PI]] as const;
+
 
   return (
     <group>
@@ -93,8 +82,6 @@ export function OlaiyaInfrastructure({ layout }: { layout: DistrictLayout }) {
             </mesh>
           </group>
         ))}
-        <InstancedParts parts={transitVehicles} />
-        <WorldVehicles positions={transitKekes} models={["keke"]} physicalScale />
       </group>
     </group>
   );
