@@ -7,6 +7,7 @@ import { PopulationNpcBody } from "./PopulationNpcBody";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import {
   bukaDoors,
+  bukaLocation,
   bukaSpawn,
   canWalkInBuka,
   routeInBuka,
@@ -26,7 +27,6 @@ import {
 import { recordPopulationVenueArrival } from "@/game/npc-population-placement";
 import { bukaDiningFixtures, bukaPopulationAccess } from "@/game/npc-population-food-local-access";
 import { populationFoodFacilities } from "@/game/npc-population-food";
-import { bukaLocation } from "@/game/buka-compound";
 
 const speed = 1.35;
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
