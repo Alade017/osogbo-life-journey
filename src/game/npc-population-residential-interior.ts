@@ -258,6 +258,11 @@ export function npcResidentialPortalForAssignment(args: {
     !assignment.obstacleId.trim() ||
     assignment.lotId !== `neighborhood-residence:${assignment.sceneSlug}:${assignment.obstacleId}` ||
     property.ownerType !== "npc-household" ||
+    property.id !== `npc-property:${assignment.lotId}` ||
+    !Number.isSafeInteger(property.purchasePriceMinor) ||
+    property.purchasePriceMinor <= 0 ||
+    !Number.isSafeInteger(property.purchasedAtMinute) ||
+    property.purchasedAtMinute < 0 ||
     property.householdId !== assignment.householdId ||
     property.lotId !== assignment.lotId ||
     property.districtId !== assignment.districtId ||
