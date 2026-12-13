@@ -295,7 +295,7 @@ export function runtimeNpcVehiclePurchase(
   )
     return reject(state, "PrimeRide purchase access not confirmed.");
 
-  const id = JSON.stringify(["vehicle-purchase", purchaseId]);
+  const id = JSON.stringify(["vehicle-purchase", npcId, purchaseId]);
   if (agent.completedEconomyIds.includes(id))
     return reject(state, "Vehicle purchase already recorded.");
 
