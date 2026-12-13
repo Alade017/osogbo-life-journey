@@ -27,6 +27,7 @@ import {
 import type { NpcHousePurchaseOffer } from "@/game/npc-population-housing";
 import {
   npcResidentialInteriorLayout,
+  npcResidentialRestStationForFixture,
   type NpcResidentialInteriorLayout,
 } from "@/game/npc-population-residential-interior";
 
@@ -39,6 +40,7 @@ type PopulationContextValue = Readonly<{
     assignment: NpcNeighborhoodResidenceAllocation["assignments"][number];
     property: NpcHouseholdState["ownedProperties"][number];
     layout: NpcResidentialInteriorLayout;
+    stations: readonly import("@/game/npc-population-residential-rest").ResidentialRestStation[];
   }>[];
   residentialPropertyOffers: readonly NpcHousePurchaseOffer[];
   roadAccess: readonly PopulationRoadAccess[];
@@ -103,7 +105,23 @@ export function NpcPopulationProvider({
         districtId: assignment.districtId,
         houseTypeId: property.houseTypeId,
       });
-      return layout ? [{ assignment, property, layout }] : [];
+      if (!layout) return [];
+      const scene = {
+        kind: "district" as const,
+        districtId: assignment.districtId,
+        locationSlug: null,
+        landmarkId: null,
+      };
+      const stations = layout.fixtures.flatMap((fixture) => {
+        const station = npcResidentialRestStationForFixture({
+          layout,
+          fixtureId: fixture.id,
+          scene,
+          authorizedNpcIds: assignment.memberNpcIds,
+        });
+        return station ? [station] : [];
+      });
+      return [{ assignment, property, layout, stations }];
     });
   }, [householdState.ownedProperties, residentialNeighborhoodAllocation]);
   // Build NPC-only offers from explicit metadata on live neighborhood areas.
