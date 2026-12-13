@@ -557,7 +557,11 @@ export function binParts(x: number, z: number): Part[] {
  * Road furniture for the whole district: gutters, parked cars on the kerb, keke tricycles, bus
  * shelters, kerbside bins and zebra crossings at every junction.
  */
-export function streetParts(layout: DistrictLayout, privateCars: DistrictVehiclePlacement[]): Part[] {
+export function streetParts(
+  layout: DistrictLayout,
+  privateCars: DistrictVehiclePlacement[],
+  kekes: DistrictVehiclePlacement[],
+): Part[] {
   const parts: Part[] = [];
   const size = layout.sizeM;
   layout.roads.forEach((road, roadIndex) => {
@@ -582,14 +586,7 @@ export function streetParts(layout: DistrictLayout, privateCars: DistrictVehicle
         });
         const kekeS = -20 + roadIndex * 13;
         const kekePoint = frame.point(kekeS, kerbOffset);
-        parts.push(
-          ...kekeParts(
-            kekePoint.x,
-            kekePoint.z,
-            frame.yaw,
-            KEKE_TONES[(roadIndex + (sign > 0 ? 1 : 0)) % KEKE_TONES.length] ?? KEKE_TONES[0],
-          ),
-        );
+        kekes.push([kekePoint.x, kekePoint.z, frame.yaw]);
         // Kerbside bins on the sidewalk.
         const binS = 60 - roadIndex * 17;
         const binPoint = frame.point(binS, edge + sign * 2.0);
@@ -665,6 +662,7 @@ export interface DistrictParts {
   buildings: Part[];
   vehicles: Part[];
   privateCars: DistrictVehiclePlacement[];
+  kekes: DistrictVehiclePlacement[];
   spares: Part[];
   trees: Part[];
   street: Part[];
@@ -694,6 +692,7 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
   }
 
   const privateCars: DistrictVehiclePlacement[] = [];
+  const kekes: DistrictVehiclePlacement[] = [];
   const spares: Part[] = [];
   layout.yards.forEach((yard, i) => {
     if (yard.kind === "market") spares.push(...marketParts(yard, i));
@@ -707,8 +706,9 @@ export function districtParts(layout: DistrictLayout): DistrictParts {
     vehicles,
     spares,
     privateCars,
+    kekes,
     trees: treeParts(layout.trees),
-    street: streetParts(layout, privateCars),
+    street: streetParts(layout, privateCars, kekes),
     signs: shopSigns(layout),
   };
 }
