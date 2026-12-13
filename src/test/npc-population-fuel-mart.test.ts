@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fuelMartVisitLegs, observeFuelMartTakeawayMeal } from "@/game/npc-population-fuel-mart";
+import { fuelMartVisitLegs, observeFuelMartTakeawayMeal, recordFuelMartCheckpoint } from "@/game/npc-population-fuel-mart";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { FUEL_AND_GO, martFixtures } from "@/game/fuel-and-go-lot";
@@ -23,6 +23,23 @@ const takeawayAgent = {
 const takeawayState = { ...base, agents: [takeawayAgent] };
 
 describe("Fuel & Go round trip", () => {
+  it("holds the NPC at checkout when a valid takeaway meal is available", () => {
+    const legs = fuelMartVisitLegs()!;
+    const checkoutWaypoint = legs[3]!.route.length - 1;
+    const atCheckout = {
+      ...takeawayAgent,
+      fuelMartVisit: {
+        leg: 3, waypoint: checkoutWaypoint, position: checkout, decisionMinute: now - 5,
+      },
+    };
+    const state = { ...base, agents: [atCheckout] };
+    const updated = recordFuelMartCheckpoint(
+      state, generated.identity.id, now - 5, 3, checkoutWaypoint, checkout, true, null, [],
+    );
+    expect(updated.agents[0]?.fuelMartVisit?.takingMeal).toBe(true);
+    expect(updated.agents[0]?.fuelMartVisit?.leg).toBe(3);
+  });
+
   it("consumes a takeaway meal only after its uninterrupted duration and then starts the exit route", () => {
     let state = takeawayState;
     for (let elapsed = 0; elapsed <= 3; elapsed += 1) {
