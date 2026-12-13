@@ -58,6 +58,7 @@ export function isNpcPrimeRideOfferAffordable(
   budget: NpcBudget,
   offer: NpcPrimeRideOffer,
 ): boolean {
+  const totalFunds = budget.cash + budget.savings;
   return (
     offer.is_active &&
     offer.model_id.trim().length > 0 &&
@@ -66,9 +67,10 @@ export function isNpcPrimeRideOfferAffordable(
     Number.isSafeInteger(offer.price) &&
     offer.price > 0 &&
     Number.isSafeInteger(budget.cash) &&
-    Number.isSafeInteger(budget.savings) &&
     budget.cash >= npcEssentialReserve() &&
-    budget.cash + budget.savings - npcEssentialReserve() >= offer.price
+    Number.isSafeInteger(budget.savings) &&
+    Number.isSafeInteger(totalFunds) &&
+    totalFunds - npcEssentialReserve() >= offer.price
   );
 }
 
