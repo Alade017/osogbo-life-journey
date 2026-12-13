@@ -88,7 +88,6 @@ export function PhoneBankApp() {
 
   const deposit = useGameAction(rpc.depositCash, {
     onSuccess: () => {
-      toast.success("Cash successfully deposited to your Osun Bank account.");
       setAmount("");
       setTab("overview");
       setTransferNeedsRefresh(false);
@@ -105,7 +104,6 @@ export function PhoneBankApp() {
 
   const withdraw = useGameAction(rpc.withdrawCash, {
     onSuccess: () => {
-      toast.success("Cash successfully withdrawn to your wallet.");
       setAmount("");
       setTab("overview");
       setTransferNeedsRefresh(false);
