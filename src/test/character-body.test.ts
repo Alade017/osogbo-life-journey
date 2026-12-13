@@ -16,6 +16,10 @@ const MOTIONS: PoseMotion[] = [
   "Cook",
   "Collect",
   "Stretch",
+  "Sleep",
+  "Rest",
+  "LieDown",
+  "Wake",
   "Dance",
 ];
 
@@ -38,6 +42,13 @@ describe("motionFor", () => {
     expect(motionFor("idle", true, "sit")).toBe("Sit");
     expect(motionFor("work", false, "cook")).toBe("Cook");
     expect(motionFor("idle", false, "stretch")).toBe("Stretch");
+  });
+
+  it("maps residential rest and sleep task poses to their dedicated animations", () => {
+    expect(motionFor("idle", false, "sleep")).toBe("Sleep");
+    expect(motionFor("idle", false, "rest")).toBe("Rest");
+    expect(motionFor("idle", false, "lie_down")).toBe("LieDown");
+    expect(motionFor("idle", false, "wake")).toBe("Wake");
   });
 });
 
