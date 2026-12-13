@@ -20,7 +20,7 @@ export type NpcResidentialVisitCommand =
   | { kind: "begin-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean }
   | { kind: "confirm-entry"; npcId: string; portal: NpcResidentialPortal; minute: number; interiorReady: boolean }
   | { kind: "begin-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atInteriorThreshold: boolean }
-  | { kind: "confirm-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean };
+  | { kind: "confirm-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; outsideGate: boolean };
 
 const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;
 const runtimeMinute = (time: PopulationRuntime["time"]) =>
@@ -114,9 +114,7 @@ export function applyNpcResidentialVisitCommand(
         !visit ||
         visit.phase !== "entering" ||
         !samePortal(visit, command.portal) ||
-        !command.interiorReady ||
-        !canStartEntry(agent, command.portal) ||
-        agent.effectiveDecision?.startedAt !== visit.decisionMinute
+        !command.interiorReady
       ) return state;
       return updateAgent(state, agent, {
         ...visit,
@@ -143,7 +141,7 @@ export function applyNpcResidentialVisitCommand(
         !visit ||
         visit.phase !== "exiting" ||
         !samePortal(visit, command.portal) ||
-        !command.atCourtyardApproach
+        !command.outsideGate
       ) return state;
       return updateAgent(state, agent, undefined);
     }
