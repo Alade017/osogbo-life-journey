@@ -40,4 +40,13 @@ describe("live dining observation",()=>{
     expect(result.agents[0]?.diningMealProgress).toBeUndefined();
   });
 
+  it("does not start generated-resident dining for authored social NPCs",()=>{
+    const authored={...agent,identity:{...agent.identity,source:"social" as const}};
+    const authoredState={...base,agents:[authored]};
+    const result=observeDiningMeal(authoredState,execution,
+      {session:"authored",minute,position:[0,0],stationAvailable:true},null,undefined);
+    expect(result.agents[0]?.foodInventory?.[0]?.quantity).toBe(2);
+    expect(result.agents[0]?.diningMealProgress).toBeUndefined();
+  });
+
 });
