@@ -24,7 +24,9 @@ import {
   observeDiningMeal,
 } from "@/game/npc-population-dining-observer";
 import { recordPopulationVenueArrival } from "@/game/npc-population-placement";
-import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
+import { bukaDiningFixtures, bukaPopulationAccess } from "@/game/npc-population-food-local-access";
+import { populationFoodFacilities } from "@/game/npc-population-food";
+import { bukaLocation } from "@/game/buka-compound";
 
 const speed = 1.35;
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -45,6 +47,15 @@ export function BukaPopulationActor({
     ? (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute
     : undefined;
   const ready = clock?.ready === true && !clock.simulation.paused;
+  const bukaFoodAccess = useMemo(() => {
+    if (!population?.foodCatalogue) return null;
+    const facility = populationFoodFacilities(population.isActive).find(
+      (item) => item.zoneId === "zone-buka-stall" && item.id === "olaiya-buka",
+    );
+    return facility
+      ? bukaPopulationAccess(facility, bukaLocation.id, population.foodCatalogue)?.shopAccess ?? null
+      : null;
+  }, [population?.foodCatalogue, population?.isActive]);
 
   useEffect(() => {
     if (!ready || !runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
@@ -180,7 +191,7 @@ export function BukaPopulationActor({
         current,
         execution,
         { session: mountId, minute, position: point, stationAvailable: clear },
-        null,
+        bukaFoodAccess,
         population?.foodCatalogue,
       ),
     );
@@ -192,6 +203,7 @@ export function BukaPopulationActor({
     mountId,
     playerPosition,
     population?.foodCatalogue,
+    bukaFoodAccess,
     ready,
     visit?.area,
     visit?.position[0],
