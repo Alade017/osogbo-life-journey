@@ -5,6 +5,7 @@ import {
   npcResidentialRestStation,
   npcResidentialRestStationForFixture,
   npcResidentialPortalForAssignment,
+  npcResidentialPlotRequirements,
 } from "@/game/npc-population-residential-interior";
 
 const scene = {
@@ -153,6 +154,22 @@ describe("NPC residential interior adapter", () => {
     })).toBeNull();
   });
 
+  it("calculates full-scale plot envelopes for every purchasable house type", () => {
+    expect(npcResidentialPlotRequirements("single-room")).toEqual({
+      width: 7.2,
+      depth: 7.2,
+    });
+    expect(npcResidentialPlotRequirements("bungalow")).toEqual({
+      width: 14.4,
+      depth: 13.1,
+    });
+    expect(npcResidentialPlotRequirements("duplex")).toEqual({
+      width: 14.4,
+      depth: 13.1,
+    });
+    expect(npcResidentialPlotRequirements("unknown-house")).toBeNull();
+  });
+
   it("creates a portal only for the exact purchased lot and reachable ground-floor home", async () => {
     const layout = npcResidentialInteriorLayout({
       residenceId: "residence-portal",
@@ -211,6 +228,18 @@ describe("NPC residential interior adapter", () => {
       restStation: { residenceId: assignment.residenceId },
     });
     expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
+
+    // Existing generated district compounds are substantially smaller than the authored
+    // full-scale house plus courtyard and must not expose a residential portal.
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      obstacle: { ...obstacle, width: 138, height: 82 },
+      neighborhoodUnit: 0.0375,
+    })).toBeNull();
+    expect(npcResidentialPortalForAssignment({
+      ...base,
+      obstacle: { ...obstacle, width: 80, height: 6 },
+    })).toBeNull();
 
     expect(npcResidentialPortalForAssignment({
       ...base,
