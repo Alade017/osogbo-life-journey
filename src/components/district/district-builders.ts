@@ -89,7 +89,6 @@ const GATE_W = 3;
 const STEEL = "#9aa3ad";
 const GLASS_LIGHT = "#9fc2cc";
 const GUTTER = "#4a4740";
-const KEKE_TONES = ["#e3b542", "#43845c"] as const;
 
 /** Deterministic pseudo-random value in [0, 1) from an integer seed. */
 function unitHash(n: number): number {
