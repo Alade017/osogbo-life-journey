@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ojaObaGroceryShopSlug } from "@/game/npc-population-grocery";
 import { ojaObaSectors, ojaObaStalls } from "@/game/oja-oba-market";
+import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { purchaseAtOjaObaGroceryStall } from "@/game/npc-population-grocery";
+import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 
 describe("Oja-Oba grocery storefront binding", () => {
   it("maps only real food stalls to their existing shop identifiers", () => {
@@ -11,5 +15,50 @@ describe("Oja-Oba grocery storefront binding", () => {
       );
     }
     expect(ojaObaGroceryShopSlug("unregistered-stall")).toBeNull();
+  });
+});
+
+
+describe("Oja-Oba grocery purchase execution", () => {
+  const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
+  const generated = base.agents.find((agent) => agent.identity.source === "generated")!;
+  const minute = (base.time.day - 1) * 1440 + base.time.hour * 60 + base.time.minute;
+  const scene = { kind: "venue", districtId: "oja-oba", locationSlug: "oja-oba", landmarkId: "oja-oba-market" } as const;
+  const execution: PopulationVenueExecution = {
+    scene,
+    activity: "shop",
+    startedAt: minute - 1,
+    decisionMinute: minute,
+    assignment: {
+      npcId: generated.identity.id,
+      fixtureId: "produce-0",
+      task: { label: "Shop", motion: "Idle", fixtureKinds: ["counter"] },
+      route: [[0, 0]],
+      target: ojaObaStalls.find((stall) => stall.id === "produce-0")!.approach,
+    },
+  };
+  const resident = {
+    ...generated,
+    destination: scene,
+    location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
+    effectiveDecision: { activity: "shop", place: "market", reason: "schedule", startedAt: minute } as const,
+    venueExecution: execution,
+  };
+  const state = { ...base, agents: [resident] };
+
+  it("rejects an execution that started under an earlier shop decision", () => {
+    expect(purchaseAtOjaObaGroceryStall(
+      state, execution, "location", [], execution.assignment.target, true, minute,
+    )).toBe(state);
+  });
+
+  it("rejects authored social NPCs from the generated grocery purchase adapter", () => {
+    const authored = { ...resident, identity: { ...resident.identity, source: "social" as const } };
+    const authoredState = { ...base, agents: [authored] };
+    const authoredExecution = { ...execution, assignment: { ...execution.assignment, npcId: authored.identity.id } };
+    const result = purchaseAtOjaObaGroceryStall(
+      authoredState, authoredExecution, "location", [], execution.assignment.target, true, minute,
+    );
+    expect(result).toBe(authoredState);
   });
 });
