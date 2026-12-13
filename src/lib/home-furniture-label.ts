@@ -1,5 +1,5 @@
 const LABEL_OVERRIDES: Record<string, string> = {
-  "sofa-2": "Three-seater sofa",
+  "three-seater-sofa": "Three-seater sofa",
 };
 
 /** Display a catalogue identifier without inventing a separate item name or gameplay state. */

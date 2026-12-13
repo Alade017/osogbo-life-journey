@@ -17,11 +17,11 @@ describe("home furniture actions", () => {
     expect(homeFurnitureAction("bedside-lamp")).toBe("read_lamp");
     expect(homeFurnitureAction("floor-lamp")).toBe("read_lamp");
     expect(homeFurnitureAction("treadmill")).toBe("exercise");
-    expect(homeFurnitureAction("sofa-2")).toBe("relax_sofa");
+    expect(homeFurnitureAction("three-seater-sofa")).toBe("relax_sofa");
   });
 
   it("lists the sofa stretch alongside relax for the three-seater", () => {
-    expect(homeFurnitureActions("sofa-2")).toEqual(["relax_sofa", "stretch_sofa"]);
+    expect(homeFurnitureActions("three-seater-sofa")).toEqual(["relax_sofa", "stretch_sofa"]);
   });
 
   it("gives every mapped action a catalogue entry, and the new items a need", () => {
@@ -29,7 +29,7 @@ describe("home furniture actions", () => {
       expect(ACTION_CATALOG[action], `${item} -> ${action}`).toBeDefined();
     }
     for (const item of [
-      "sofa-2",
+      "three-seater-sofa",
       "treadmill",
       "dumbbells",
       "multi-gym-machine",
@@ -43,7 +43,7 @@ describe("home furniture actions", () => {
   });
 
   it("names the three-seater sofa", () => {
-    expect(homeFurnitureLabel("sofa-2")).toBe("Three-seater sofa");
+    expect(homeFurnitureLabel("three-seater-sofa")).toBe("Three-seater sofa");
     expect(homeFurnitureLabel("dining-chair")).toBe("Dining Chair");
   });
 });

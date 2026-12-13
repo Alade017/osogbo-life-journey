@@ -540,8 +540,8 @@ export function FurnitureFallback({
         : rawKind === "starter-light"
           ? "light"
           : rawKind;
-  // Two-seat sofas keep their dimensions; sofa-2 is the three-seater.
-  const sofaSeats = kind === "sofa-2" ? 3 : 2;
+  // Two-seat sofas keep their dimensions; the three-seater sofa uses its own id.
+  const sofaSeats = kind === "three-seater-sofa" ? 3 : 2;
   const sofaWidth = sofaSeats === 3 ? 2.1 : 1.2;
   const sofaSpacing = sofaWidth / sofaSeats;
   const sofaSeatX = Array.from(
@@ -613,7 +613,7 @@ export function FurnitureFallback({
         ))}
       </group>
     );
-  if (["sofa", "sofa-2", "seat"].includes(kind))
+  if (["sofa", "three-seater-sofa", "seat"].includes(kind))
     return (
       <group>
         <RoundedBox
