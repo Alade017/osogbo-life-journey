@@ -26,7 +26,7 @@ describe("NPC residential property catalogue", () => {
       houseTypeId: "bungalow",
       purchasePriceMinor: null,
       available: true,
-    }], 1);
+    }]);
     expect(offer?.purchasePriceMinor).toBeNull();
   });
 
@@ -69,7 +69,7 @@ describe("NPC residential property catalogue", () => {
       lotId: "neighborhood-residence:oke-baale-residential:typed-duplex",
       districtId: "oke-baale", houseTypeId: "duplex",
       purchasePriceMinor: 900_000, available: true,
-    }], 1);
+    }]);
   });
 
   it("does not offer undersized Oke-Fia plots for full-scale duplex interiors", () => {
