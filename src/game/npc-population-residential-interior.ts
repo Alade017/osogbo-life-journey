@@ -217,6 +217,7 @@ export type NpcResidentialPortal = Readonly<{
   districtId: string;
   sceneSlug: string;
   obstacleId: string;
+  houseTypeId: string;
   /** Gate crossing point in authored neighborhood-area coordinates. */
   gate: Readonly<{ x: number; y: number }>;
   /** Safe courtyard approach behind the rendered gate, in area coordinates. */
@@ -315,6 +316,7 @@ export function npcResidentialPortalForAssignment(args: {
     districtId: assignment.districtId,
     sceneSlug: assignment.sceneSlug,
     obstacleId: assignment.obstacleId,
+    houseTypeId: layout.houseTypeId,
     gate,
     courtyardApproach,
     interiorThreshold,
