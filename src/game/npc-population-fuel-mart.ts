@@ -72,11 +72,12 @@ export function observeFuelMartTakeawayMeal(
   if (!agent || !visit?.takingMeal || visit.decisionMinute !== decisionMinute ||
       !scene || scene.kind !== "venue" || scene.locationSlug !== "fuel-and-go" ||
       !agent.destination || !samePopulationScene(agent.destination, scene) ||
-      agent.location?.journey || agent.effectiveDecision?.activity !== "eat" ||
-      agent.effectiveDecision.startedAt !== decisionMinute ||
-      agent.reaction === "safety" || agent.reaction === "closure" ||
-      observedMinute !== now || !Number.isSafeInteger(observedMinute))
+      agent.location?.journey || observedMinute !== now || !Number.isSafeInteger(observedMinute))
     return state;
+  if (agent.effectiveDecision?.activity !== "eat" ||
+      agent.effectiveDecision.startedAt !== decisionMinute ||
+      agent.reaction === "safety" || agent.reaction === "closure")
+    return leave(state);
   const meal = agent.foodInventory?.find((item) =>
     item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
     !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) &&
