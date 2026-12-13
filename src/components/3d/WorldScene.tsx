@@ -483,7 +483,7 @@ const WORLD_VEHICLE_MODELS = [
   "hilux-2022",
 ] as const;
 
-type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number];
+type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number] | "keke";
 
 type VehicleDimensions = { length: number; width: number; height: number };
 
@@ -537,12 +537,15 @@ export function WorldVehicles({
   size = 5.4,
   colorOffset = 0,
   physicalScale = false,
+  models = WORLD_VEHICLE_MODELS,
 }: {
   positions: readonly [number, number, number?][];
   /** Legacy scene footprint; ignored when physicalScale is enabled. */
   size?: number;
   /** Render the GLB at its authored metre dimensions instead of fitting a legacy footprint. */
   physicalScale?: boolean;
+  /** Optional model pool for dedicated transport types such as Keke. */
+  models?: readonly WorldVehicleModelId[];
   /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
 }) {
@@ -551,9 +554,8 @@ export function WorldVehicles({
   return (
     <>
       {positions.map(([x, z, rotation = 0], index) => {
-        const modelId =
-          WORLD_VEHICLE_MODELS[(index + colorOffset) % WORLD_VEHICLE_MODELS.length] ??
-          WORLD_VEHICLE_MODELS[0];
+        const modelPool = models.length > 0 ? models : WORLD_VEHICLE_MODELS;
+        const modelId = modelPool[(index + colorOffset) % modelPool.length] ?? WORLD_VEHICLE_MODELS[0];
         return (
           <group
             key={`primeride-vehicle-${index}`}
