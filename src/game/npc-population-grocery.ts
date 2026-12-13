@@ -28,8 +28,11 @@ export function purchaseAtOjaObaGroceryStall(
   const agent = state.agents.find((item) => item.identity.id === execution.assignment.npcId);
   const current = agent?.venueExecution;
   const decision = agent?.effectiveDecision;
-  if (!agent || !current || current.startedAt === null || current.activity !== "shop" ||
-      decision?.activity !== "shop" || current.scene.locationSlug !== "oja-oba" ||
+  const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+  if (!agent || agent.identity.source !== "generated" ||
+      !current || current.startedAt === null || current.activity !== "shop" ||
+      decision?.activity !== "shop" || current.startedAt !== decision.startedAt ||
+      observedMinute !== now || current.scene.locationSlug !== "oja-oba" ||
       !sameVenueExecution(current, execution)) return state;
   const slug = ojaObaGroceryShopSlug(current.assignment.fixtureId);
   if (!slug) return state;
