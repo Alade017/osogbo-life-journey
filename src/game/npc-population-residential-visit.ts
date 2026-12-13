@@ -22,7 +22,9 @@ export type NpcResidentialVisitCommand =
   | { kind: "begin-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atInteriorThreshold: boolean }
   | { kind: "confirm-exit"; npcId: string; portal: NpcResidentialPortal; minute: number; atCourtyardApproach: boolean };
 
-const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;\nconst runtimeMinute = (time: PopulationRuntime["time"]) =>\n  (time.day - 1) * 1440 + time.hour * 60 + time.minute;
+const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;
+const runtimeMinute = (time: PopulationRuntime["time"]) =>
+  (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 const samePortal = (visit: NpcResidentialVisit, portal: NpcResidentialPortal) =>
   visit.residenceId === portal.residenceId &&
   visit.householdId === portal.householdId &&
@@ -30,6 +32,7 @@ const samePortal = (visit: NpcResidentialVisit, portal: NpcResidentialPortal) =>
   visit.districtId === portal.districtId &&
   visit.sceneSlug === portal.sceneSlug &&
   visit.obstacleId === portal.obstacleId &&
+  visit.houseTypeId === portal.houseTypeId &&
   visit.floor === portal.floor;
 const homeActivity = (agent: PopulationAgent) =>
   agent.effectiveDecision?.place === "home" &&
