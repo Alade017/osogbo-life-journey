@@ -56,7 +56,6 @@ import {
   houseRoomViews,
   roomViewContains,
 } from "@/components/game/housing/house-room-contract";
-import { HouseEditSheets } from "@/components/game/housing/HouseEditSheets";
 import { HouseCatalogue } from "@/components/game/housing/HouseCatalogue";
 import { HomeFoodDeliveryPanel } from "@/components/game/housing/HomeFoodDeliveryPanel";
 import type {
@@ -145,8 +144,8 @@ function readCookMeal(requestId: string): string | null {
   }
 }
 
-/** Once a cook finishes, stores the chosen dish in the fridge. */
-async function storeFinishedMeal(requestId: string) {
+/** Once a cook finishes, the dish is eaten straight away and its effects are applied. */
+async function eatFinishedMeal(requestId: string) {
   const meal = readCookMeal(requestId);
   if (!meal) {
     toast.error("The cook finished, but no meal was recorded, so nothing was stored.");
@@ -154,7 +153,9 @@ async function storeFinishedMeal(requestId: string) {
   }
   try {
     const result = await rpc.cookMeal({ mealSlug: meal, servings: 1, requestId });
-    toast.success(`Cooked ${result.meal.replaceAll("-", " ")} and stored it in the fridge.`);
+    toast.success(
+      `Cooked and ate ${result.meal.replaceAll("-", " ")}. Hunger ${result.hunger}, energy ${result.energy}.`,
+    );
   } catch (error) {
     toast.error(error instanceof Error ? error.message : "The meal could not be stored.");
   } finally {
@@ -1437,7 +1438,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     setDraftMove({ placementId: placed.id, x: placed.x ?? 50, y: placed.y ?? 50 });
     setPendingPlace(null);
   }, [pendingPlace, scenePlacements]);
-  const cancelMove = () => setDraftMove(null);
+  const cancelMove = () => {
+    setDraftMove(null);
+    setSelectedPlacement(null);
+  };
   const placeMove = () => {
     if (!draftMove || !draftPlacement || draftOccupied) return;
     requestMoveToPosition(draftPlacement, draftMove.x, draftMove.y);
@@ -1666,7 +1670,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         autoCompleting.current = null;
       } else {
         toast.success(ACTION_CATALOG[timedActivity.actionId].outcome);
-        if (timedActivity.actionId === "cook") void storeFinishedMeal(timedActivity.requestId);
+        if (timedActivity.actionId === "cook") void eatFinishedMeal(timedActivity.requestId);
       }
     });
   }, [timedActivity, taskTiming, isOffline, gameTime, cancellingTask]);
@@ -2112,7 +2116,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
               setSelectedPlacement((current) => (current?.id === placement.id ? null : placement));
               return;
             }
-            setSelectedPlacement(placement);
+            // In shop mode a tap picks the item up straight away: Turn, Move, Store, Place or Cancel.
+            startMove(placement);
           }}
           onSelectSlot={() => undefined}
         />
@@ -2295,18 +2300,6 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           }}
         />
       )}
-      {editing && selectedPlacement && !draftMove && (
-        <HouseEditSheets
-          offline={isOffline}
-          pending={actionMutation.isPending}
-          selectedPlacement={selectedPlacement}
-          singleRoom={singleRoom}
-          onDeselect={() => setSelectedPlacement(null)}
-          onRotate={requestRotate}
-          onRemove={(placement) => requestAction({ action: "remove", slot: placement.slot })}
-          onStartMove={startMove}
-        />
-      )}
       {editing && draftPlacement && (
         <HousePlacementBar
           itemName={draftPlacement.item_id.replaceAll("-", " ")}
@@ -2315,6 +2308,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           onRotate={turnDraft}
           onCancel={cancelMove}
           onPlace={placeMove}
+          onStore={() => {
+            requestAction({ action: "remove", slot: draftPlacement.slot });
+            setDraftMove(null);
+            setSelectedPlacement(null);
+          }}
           guideHint={guide?.hint}
           warnings={arrangementNotes}
         />

@@ -2533,15 +2533,14 @@ export function HouseRoom3D({
           ))}
         </div>
       )}
-      {editMode && (
+      {/* While an item is held, the placement bar gives the instructions instead. */}
+      {editMode && (dragPreview || !draftMove) && (
         <div className="house-3d-arrange-hint" role="status">
           {dragPreview
             ? "Release to set the spot"
-            : draftMove
-              ? "Drag the item to a grid cell, then press Place"
-              : moveEnabled
-                ? "Drag accessories anywhere on the floor"
-                : "Finish saving before moving another accessory"}
+            : moveEnabled
+              ? "Tap an accessory to move it"
+              : "Finish saving before moving another accessory"}
         </div>
       )}
     </div>

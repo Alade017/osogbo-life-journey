@@ -208,7 +208,7 @@ const ACTION_LIST: LifeAction[] = [
     requiredFurniture: "stove",
     cost: 0,
     reward: 0,
-    needs: { hunger: 25, fun: 5 },
+    needs: { fun: 5 },
     skill: "cooking",
     skillXp: 8,
     animation: "cooking",

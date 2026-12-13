@@ -703,7 +703,14 @@ export const rpc = {
         p_servings: args.servings,
         p_request_id: args.requestId,
       }),
-    ) as { meal: string; servings: number; storage: string; expires_in_hours: number },
+    ) as {
+      meal: string;
+      servings: number;
+      health: number;
+      energy: number;
+      hunger: number;
+      thirst: number;
+    },
   eatFridgeMeal: async (args: { stockId: string; requestId: string }) =>
     unwrap(
       await looseSupabase.rpc("eat_fridge_meal", {
