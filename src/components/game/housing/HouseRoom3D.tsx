@@ -2029,6 +2029,14 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
   return null;
 }
 
+export type HouseRoom3DProps = Props & {
+  inputBlocked?: boolean;
+  /** Render only the R3F scene tree inside a caller-owned Canvas. */
+  canvasContentOnly?: boolean;
+  /** DOM portal host supplied by the caller when canvasContentOnly is enabled. */
+  overlayHostRef?: RefObject<HTMLDivElement>;
+};
+
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
@@ -2066,7 +2074,9 @@ export function HouseRoom3D({
   onMovePosition,
   draftMove = null,
   onDraftMove,
-}: Props & { inputBlocked?: boolean }) {
+  canvasContentOnly = false,
+  overlayHostRef,
+}: HouseRoom3DProps) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
     const camera = new PerspectiveCamera(42, 1, 0.1, 80);
@@ -2107,7 +2117,8 @@ export function HouseRoom3D({
     : null;
   const activePreview = dragPreview ?? draftPreview;
   const dragPointer = useRef<DragPointer | null>(null);
-  const overlayHost = useRef<HTMLDivElement>(null!);
+  const localOverlayHost = useRef<HTMLDivElement>(null!);
+  const overlayHost = overlayHostRef ?? localOverlayHost;
   const suppressClickId = useRef<string | null>(null);
   const floorPoint = (event: ThreeEvent<PointerEvent>) =>
     event.ray.intersectPlane(FLOOR_PLANE, new Vector3());
@@ -2214,27 +2225,7 @@ export function HouseRoom3D({
   );
   const previousWaiting = useRef<WaitingCourier[]>([]);
   useEffect(() => {
-    const stillWaiting = new Set(waitingCouriers.map((item) => item.delivery.id));
-    const left = previousWaiting.current.filter((item) => !stillWaiting.has(item.delivery.id));
-    if (left.length)
-      setDeparting((current) => [
-        ...current,
-        ...left.filter((item) => !current.some((c) => c.delivery.id === item.delivery.id)),
-      ]);
-    previousWaiting.current = waitingCouriers;
-  }, [waitingCouriers]);
-  return (
-    <div className="house-3d-scene" aria-label={`${houseTypeId.replaceAll("-", " ")} 3D room`}>
-      <WorldCanvas
-        onSceneError={() => onSceneAvailability?.(false)}
-        style={{ touchAction: "none" }}
-        frameloop="demand"
-        dpr={[1, Math.min(1.25, quality.maxDpr)]}
-        shadows="percentage"
-        camera={sceneCamera}
-        gl={{ antialias: false, powerPreference: "low-power" }}
-      >
-        <ScreenCaptureBridge />
+    const stillWaiting = new Set(wa  const worldContent = (
         <RoomOverlayContext.Provider value={overlayHost}>
           <FirstRoomFrame notify={onSceneAvailability} />
           <FurniturePaletteContext.Provider
@@ -2504,6 +2495,21 @@ export function HouseRoom3D({
             />
           </FurniturePaletteContext.Provider>
         </RoomOverlayContext.Provider>
+  );
+  if (canvasContentOnly) return worldContent;
+  return (
+    <div className="house-3d-scene" aria-label={`${houseTypeId.replaceAll("-", " ")} 3D room`}>
+      <WorldCanvas
+        onSceneError={() => onSceneAvailability?.(false)}
+        style={{ touchAction: "none" }}
+        frameloop="demand"
+        dpr={[1, Math.min(1.25, quality.maxDpr)]}
+        shadows="percentage"
+        camera={sceneCamera}
+        gl={{ antialias: false, powerPreference: "low-power" }}
+      >
+        <ScreenCaptureBridge />
+        {worldContent}
       </WorldCanvas>
       {openDelivery && (
         <PackageCard
@@ -2535,6 +2541,18 @@ export function HouseRoom3D({
       )}
       {editMode && (
         <div className="house-3d-arrange-hint" role="status">
+          {dragPreview
+            ? "Release to set the spot"
+            : draftMove
+              ? "Drag the item to a grid cell, then press Place"
+              : moveEnabled
+                ? "Drag accessories anywhere on the floor"
+                : "Finish saving before moving another accessory"}
+        </div>
+      )}
+
+    </div>
+  );ssName="house-3d-arrange-hint" role="status">
           {dragPreview
             ? "Release to set the spot"
             : draftMove
