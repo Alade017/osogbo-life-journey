@@ -483,7 +483,7 @@ const WORLD_VEHICLE_MODELS = [
   "hilux-2022",
 ] as const;
 
-type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number] | "keke";
+type WorldVehicleModelId = (typeof WORLD_VEHICLE_MODELS)[number];
 
 type VehicleDimensions = { length: number; width: number; height: number };
 
@@ -544,7 +544,7 @@ export function WorldVehicles({
   size?: number;
   /** Render the GLB at its authored metre dimensions instead of fitting a legacy footprint. */
   physicalScale?: boolean;
-  /** Optional model pool for dedicated transport types such as Keke. */
+  /** Optional model pool for owned-vehicle variants. */
   models?: readonly WorldVehicleModelId[];
   /** Keeps model selection stable while allowing adjacent groups to vary. */
   colorOffset?: number;
