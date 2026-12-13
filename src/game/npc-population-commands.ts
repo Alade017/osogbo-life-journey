@@ -248,25 +248,36 @@ export function runtimeNpcFoodPurchase(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const scene = access.facility.destination;
   const now = minute(state);
+  const decision = agent?.effectiveDecision;
   const ownsBukaZone =
     access.facility.zoneId === "zone-buka-stall" &&
     agent?.bukaVisit?.area === "hall" &&
+    agent.bukaVisit.decisionMinute === decision?.startedAt &&
     scene.kind === "district" &&
     scene.districtId === "olaiya" &&
     !scene.locationSlug &&
     !scene.landmarkId;
+  const ownsFuelMartCheckout =
+    scene.kind !== "venue" || scene.locationSlug !== "fuel-and-go" ||
+    (!!agent?.fuelMartVisit &&
+      agent.fuelMartVisit.leg === 3 &&
+      !agent.fuelMartVisit.takingMeal &&
+      agent.fuelMartVisit.decisionMinute === decision?.startedAt);
   const ownsScene =
     !!agent &&
     (ownsBukaZone ||
       (!!agent.location &&
         !agent.location.journey &&
         samePopulationScene(agent.location.endpoint.destination, scene)));
-  if (!agent || !purchaseId.trim() || !evidence.arrived || !evidence.stationAvailable ||
+  if (!agent || agent.identity.source !== "generated" ||
+      !purchaseId.trim() || !evidence.arrived || !evidence.stationAvailable ||
       evidence.facilityId !== access.facility.id || evidence.minute !== now ||
-      !ownsScene || !agent.destination || !samePopulationScene(agent.destination, scene) ||
-      (agent.effectiveDecision?.activity !== "eat" && agent.effectiveDecision?.activity !== "shop") ||
-      (purpose === "groceries" && agent.effectiveDecision?.activity !== "shop") ||
-      agent.reaction === "safety" || agent.reaction === "closure") return reject(state, "Food purchase access not confirmed.");
+      !ownsScene || !ownsFuelMartCheckout ||
+      !agent.destination || !samePopulationScene(agent.destination, scene) ||
+      (decision?.activity !== "eat" && decision?.activity !== "shop") ||
+      (purpose === "groceries" && decision?.activity !== "shop") ||
+      agent.reaction === "safety" || agent.reaction === "closure")
+    return reject(state, "Food purchase access not confirmed.");
   const id = JSON.stringify(["food-purchase", purchaseId]);
   if (agent.completedEconomyIds.includes(id)) return reject(state, "Food purchase already recorded.");
   const offer = populationFoodOffers(agent, access, rows, purpose, state.time.hour)[0];
