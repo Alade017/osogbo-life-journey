@@ -4,7 +4,7 @@ import type { Group } from "three";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
-import { fuelMartVisitLegs, recordFuelMartCheckpoint } from "@/game/npc-population-fuel-mart";
+import { fuelMartVisitLegs, observeFuelMartTakeawayMeal, recordFuelMartCheckpoint } from "@/game/npc-population-fuel-mart";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
 import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 
@@ -36,9 +36,32 @@ export function FuelMartPopulationActor({ agent, access, playerPosition, playerI
     return () => onDoor(false);
   }, [doorRequested, onDoor, invalidate]);
   useEffect(() => { invalidate(); }, [invalidate, visit, ready, playerCrossing]);
+  useEffect(() => {
+    const runtime = population?.runtime;
+    if (!ready || !runtime || !visit?.takingMeal) return;
+    const minute = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
+    const player = playerPosition.current;
+    const stationAvailable = !player ||
+      Math.hypot(visit.position[0] - player[0], visit.position[1] - player[2]) >= 0.8;
+    population?.dispatch((current) =>
+      observeFuelMartTakeawayMeal(current, agent.identity.id, visit.decisionMinute, minute, stationAvailable),
+    );
+  }, [
+    agent.identity.id,
+    population?.runtime?.time.day,
+    population?.runtime?.time.hour,
+    population?.runtime?.time.minute,
+    population?.dispatch,
+    playerPosition,
+    ready,
+    visit?.takingMeal,
+    visit?.decisionMinute,
+    visit?.position[0],
+    visit?.position[1],
+  ]);
   useFrame((state, delta) => {
     const node = group.current;
-    if (!node || !visit || !leg || !ready) return;
+    if (!node || !visit || !leg || !ready || visit.takingMeal) return;
     const key = visit.leg + ":" + visit.waypoint;
     if (pending.current === key) return;
     const target = leg.route[visit.waypoint];
