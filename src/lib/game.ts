@@ -153,7 +153,7 @@ export async function fetchFoodRecipes(): Promise<FoodRecipeRow[]> {
   return unwrap({ data: res.data ?? [], error: res.error });
 }
 
-/** Ingredients the player holds outside the fridge, counted by item slug. */
+/** Unexpired ingredients in kitchen and fridge storage, counted by item slug for recipe checks. */
 export async function fetchKitchenStock(): Promise<Record<string, number>> {
   const res = await looseSupabase.from("food_stock").select<{
     quantity: number;
