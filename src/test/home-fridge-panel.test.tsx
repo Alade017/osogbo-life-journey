@@ -145,7 +145,9 @@ describe("HomeFridgePanel", () => {
     const move = await screen.findByRole("button", { name: "Move 1 Beans to fridge" });
     fireEvent.click(move);
     await screen.findByRole("alert");
-    const firstRequestId = transferFoodStock.mock.calls[0][0].requestId as string;
+    const firstCall = transferFoodStock.mock.calls[0]?.[0] as { requestId: string } | undefined;
+    expect(firstCall?.requestId).toEqual(expect.any(String));
+    const firstRequestId = firstCall!.requestId;
 
     transferFoodStock.mockResolvedValueOnce({
       item: "Beans",
@@ -155,7 +157,8 @@ describe("HomeFridgePanel", () => {
     });
     fireEvent.click(move);
     await waitFor(() => expect(transferFoodStock).toHaveBeenCalledTimes(2));
-    expect(transferFoodStock.mock.calls[1][0].requestId).toBe(firstRequestId);
+    const retryCall = transferFoodStock.mock.calls[1]?.[0] as { requestId: string } | undefined;
+    expect(retryCall?.requestId).toBe(firstRequestId);
   });
 
   it("prevents expired food from being moved", async () => {
