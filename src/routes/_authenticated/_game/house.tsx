@@ -2312,6 +2312,19 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           <HomeFridgePanel
             key={selectedPlacement.id}
             roomLabel={selectedRoomLabel}
+            disabledReason={
+              isOffline
+                ? "Reconnect to manage food storage."
+                : houseOverdue
+                  ? "Pay overdue rent before managing food storage."
+                  : !isInsideHome
+                    ? "Enter your home to manage food storage."
+                    : !gameTime.ready
+                      ? "Connecting your character…"
+                      : gameTime.busy
+                        ? "Finish your current activity first."
+                        : null
+            }
             onClose={() => setSelectedPlacement(null)}
           />
         </SheetPortal>
