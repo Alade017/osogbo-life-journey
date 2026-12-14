@@ -126,6 +126,9 @@ export type FridgeRow = {
   expires_at: string | null;
   item: { name: string; slug: string; effects: Json } | null;
 };
+export type FoodStorageRow = FridgeRow & {
+  storage_location: "fridge" | "kitchen";
+};
 type LooseQuery<T> = PromiseLike<LooseResult<T[]>> & {
   eq: (column: string, value: string) => PromiseLike<LooseResult<T[]>>;
 };
@@ -194,6 +197,19 @@ export async function fetchFridgeMeals(): Promise<FridgeRow[]> {
   const rows = unwrap({ data: res.data ?? [], error: res.error });
   const now = Date.now();
   return rows.filter((row) => row.expires_at === null || Date.parse(row.expires_at) > now);
+}
+
+/** All food batches in the two home storage locations, including expired batches for visibility. */
+export async function fetchHomeFoodStorage(): Promise<FoodStorageRow[]> {
+  const res = await looseSupabase
+    .from("food_stock")
+    .select<FoodStorageRow>(
+      "id, quantity, expires_at, storage_location, item:inventory_items(name, slug, effects)",
+    );
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  return rows.filter(
+    (row) => row.storage_location === "fridge" || row.storage_location === "kitchen",
+  );
 }
 
 function parseBankAccount(value: Json): BankAccount | null {
@@ -766,6 +782,26 @@ export const rpc = {
       energy: number;
       hunger: number;
       thirst: number;
+    },
+  transferFoodStock: async (args: {
+    stockId: string;
+    targetLocation: "fridge" | "kitchen";
+    quantity: number;
+    requestId: string;
+  }) =>
+    unwrap(
+      await looseSupabase.rpc("transfer_food_stock", {
+        p_stock_id: args.stockId,
+        p_target_location: args.targetLocation,
+        p_quantity: args.quantity,
+        p_request_id: args.requestId,
+      }),
+    ) as {
+      item: string;
+      quantity: number;
+      from: string;
+      to: string;
+      expires_at: string | null;
     },
   saveMyHome: async (payload: Json, expectedRevision: number) =>
     unwrap(
