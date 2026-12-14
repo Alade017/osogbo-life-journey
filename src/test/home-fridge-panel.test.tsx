@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FoodStorageRow, FridgeRow } from "@/lib/game";
 import { HomeFridgePanel } from "@/components/game/housing/HomeFridgePanel";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/game/housing/fridge-sheet-data";
 
 const { transferFoodStock } = vi.hoisted(() => ({ transferFoodStock: vi.fn() }));
+beforeEach(() => transferFoodStock.mockReset());
 let rows: FridgeRow[] = [];
 let storageRows: FoodStorageRow[] = [];
 
