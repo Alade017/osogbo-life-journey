@@ -128,7 +128,7 @@ begin
     end if;
     remaining_seconds := case
       when stock.expires_at is null then null
-      else greatest(1, pg_catalog.ceil(pg_catalog.extract(epoch from (stock.expires_at - pg_catalog.now())))::integer)
+      else greatest(1, pg_catalog.ceil(extract(epoch from (stock.expires_at - pg_catalog.now())))::integer)
     end;
     next_expiry := null;
   else
