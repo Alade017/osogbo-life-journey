@@ -7,8 +7,8 @@ import {
   type DepotStops,
 } from "./wholesale-depot";
 
-export const HARDWARE_DEPOT_SLUG = "town-market-hardware-depot";
-export const HARDWARE_DEPOT_LOCATION = "town-market";
+export const HARDWARE_DEPOT_SLUG = "hardware-depot";
+export const HARDWARE_DEPOT_LOCATION = "city-centre";
 export const HARDWARE_DEPOT_NAME = "Osun Household & Hardware Depot";
 
 export const hardwareDepot = {

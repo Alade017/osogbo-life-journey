@@ -20,7 +20,7 @@ export function LocationActivities({
   const [playerQuery, setPlayerQuery] = useState("");
   const [targetId, setTargetId] = useState("");
   const [details, setDetails] = useState("");
-  const isCourt = slug === "osogbo-high-court";
+  const isCourt = slug === "civic-court";
   const players = useQuery({
     queryKey: ["locationCasePlayers", playerQuery],
     queryFn: () => searchPlayerProfiles(playerQuery),

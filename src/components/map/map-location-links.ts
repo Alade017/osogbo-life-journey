@@ -38,6 +38,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "olaiya-central": "city-centre",
   "olaiya-fuel-pumps": null,
   "olaiya-mini-mart": null,
+  "hardware-depot": null,
   "olaiya-vulcanizer": null,
   "olaiya-atm": null,
   "olaiya-bank-lobby": null,

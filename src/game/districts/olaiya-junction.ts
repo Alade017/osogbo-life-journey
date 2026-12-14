@@ -8,7 +8,7 @@ import {
   type DistrictRoad,
 } from "./district-layout.ts";
 
-// Olaiya Junction: a 400 m square district around the market crossroads. The 14 town-map
+// Olaiya Junction: a 400 m square district around the market crossroads. The 15 town-map
 // places stand on the two market rows, with their access points on the road in front of them.
 
 const SIZE_M = 400;
@@ -70,6 +70,7 @@ const places: readonly DistrictPlace[] = [
   rowPlace("olaiya-barber", "Beauty Salon & Spa", "shop", 40, "south", 10),
   rowPlace("olaiya-pos", "FastCash POS & Airtime Kiosk", "kiosk", 80, "south", 5, 5),
   rowPlace("olaiya-accessory", "Iya Adire Style & Accessories", "shop", 150, "south", 10),
+  rowPlace("hardware-depot", "Osun Household & Hardware Depot", "shop", 110, "south", 10),
   {
     id: "olaiya-transit",
     label: "Keke Napep & Korope Loading Stand",

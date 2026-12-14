@@ -179,6 +179,15 @@
       "label": "Iya Adire Style & Accessories"
     },
     {
+      "id": "hardware-depot",
+      "x": 14.25,
+      "z": -5.6,
+      "w": 3.75,
+      "d": 3.75,
+      "kind": "shop",
+      "label": "Osun Household & Hardware Depot"
+    },
+    {
       "id": "olaiya-transit",
       "x": -8.45,
       "z": 5.25,

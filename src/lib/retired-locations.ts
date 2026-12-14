@@ -7,6 +7,10 @@ const retiredLocationSlugs = [
   "shrine-garden-park",
   "osun-festival-grounds",
   "okada-stand",
+  "aiyegbaju-market",
+  "osogbo-bank-district",
+  "osogbo-high-court",
+  "cultural-district",
 ];
 const retiredLandmarkIds = ["osogbo-school-of-art", "town-market"];
 

@@ -105,16 +105,6 @@ export const OSOGBO_WORLD_NODES = {
     ],
     entryLoops: ["study", "work", "social"],
   },
-  "cultural-district": {
-    slug: "cultural-district",
-    name: nameFor("cultural-district"),
-    category: "recreation",
-    anchor: { x: 0.69, y: 0.07 },
-    world: { x: 2, y: 2 },
-    neighbors: ["oke-baale", "city-centre"],
-    jobContracts: [],
-    entryLoops: ["explore", "social"],
-  },
   stadium: {
     slug: "stadium",
     name: nameFor("stadium"),
@@ -167,7 +157,7 @@ export const OSOGBO_WORLD_NODES = {
     category: "recreation",
     anchor: { x: 0.48, y: 0.06 },
     world: { x: 6.72, y: 0.72 },
-    neighbors: ["cultural-district", "government-area"],
+    neighbors: ["government-area"],
     jobContracts: [],
     entryLoops: ["explore", "social"],
   },
@@ -308,11 +298,6 @@ export const WORLD_LOCATION_NODES: Record<
     districtId: "ogo-oluwa",
     position: { x: 9, y: 6 },
     entrance: { x: 8, y: 6 },
-  },
-  "cultural-district": {
-    districtId: "riverside",
-    position: { x: 1, y: 2 },
-    entrance: { x: 2, y: 2 },
   },
   "rural-outskirts": {
     districtId: "oke-baale",

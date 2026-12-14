@@ -1980,6 +1980,23 @@
       "availabilityReason": "Olaiya place in the town map."
     },
     {
+      "id": "hardware-depot",
+      "label": "Osun Household & Hardware Depot",
+      "category": "shop",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3625,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 33,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Household and hardware depot in Olaiya Junction."
+    },
+    {
       "id": "olaiya-mini-mart",
       "label": "Fuel & Go Mini-Mart",
       "category": "food",

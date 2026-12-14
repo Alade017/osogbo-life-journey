@@ -22,13 +22,12 @@ const newRelationship: Relationship = {
 
 describe("NPC routine and social simulation", () => {
   it("follows distinct work schedules and selects a home fallback when a venue is unavailable", () => {
-    const lookup = (slug: string) =>
-      ["residential", "oja-oba", "aiyegbaju-market"].includes(slug) ? slug : null;
+    const lookup = (slug: string) => (["residential", "oja-oba"].includes(slug) ? slug : null);
     const adeola = NPC_CATALOG.find((npc) => npc.id === "npc-adeola")!;
     const atWork = npcActivityAt(adeola, { ...INITIAL_GAME_TIME, hour: 9 }, lookup);
     const atNight = npcActivityAt(adeola, { ...INITIAL_GAME_TIME, hour: 2 }, lookup);
     expect(atWork).toMatchObject({
-      destinationSlug: "aiyegbaju-market",
+      destinationSlug: "oja-oba",
       destination: "work",
       label: "selling produce",
       available: true,
@@ -45,7 +44,7 @@ describe("NPC routine and social simulation", () => {
   it("places fictional residents at the court, mall, and park during their work shifts", () => {
     const lookup = (slug: string) => slug;
     for (const [id, slug] of [
-      ["npc-sade", "osogbo-high-court"],
+      ["npc-sade", "civic-court"],
       ["npc-kunle", "osun-mall"],
       ["npc-bisola", "mandela-freedom-park"],
     ]) {
@@ -58,7 +57,7 @@ describe("NPC routine and social simulation", () => {
 
   it("sends NPCs with outdoor routines indoors during rain", () => {
     const lookup = (slug: string) =>
-      slug === "residential" || slug === "cultural-district" ? slug : null;
+      slug === "residential" || slug === "neighborhood-play-park" ? slug : null;
     const tunde = NPC_CATALOG.find((npc) => npc.id === "npc-tunde")!;
     const rainyPark = npcActivityAt(tunde, { ...INITIAL_GAME_TIME, hour: 18 }, lookup, "rainy");
     expect(rainyPark).toMatchObject({

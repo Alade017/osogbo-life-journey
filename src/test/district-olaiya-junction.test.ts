@@ -25,9 +25,9 @@ describe("Olaiya Junction district", () => {
     expect(DISTRICT_SLUGS).toHaveLength(10);
   });
 
-  it("keeps all 14 town-map places, each with a unique id", () => {
-    expect(layout.places).toHaveLength(14);
-    expect(new Set(layout.places.map((place) => place.id)).size).toBe(14);
+  it("keeps all 15 town-map places, each with a unique id", () => {
+    expect(layout.places).toHaveLength(15);
+    expect(new Set(layout.places.map((place) => place.id)).size).toBe(15);
   });
 
   it("keeps every place, door and lot inside the district", () => {

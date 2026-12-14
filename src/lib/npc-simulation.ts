@@ -51,10 +51,10 @@ export const NPC_CATALOG: NpcDefinition[] = [
     id: "npc-adeola",
     name: "Adeola Akinyemi",
     role: "Market trader",
-    occupation: "Sells fresh produce at Aiyegbaju Market",
+    occupation: "Sells fresh produce at Oja-Oba Market",
     personality: "warm",
     homeSlug: "residential",
-    workSlug: "aiyegbaju-market",
+    workSlug: "oja-oba",
     interests: ["cooking", "family", "market stories"],
     topics: ["The best pepper stalls", "Sunday cooking", "A busy market morning"],
     routine: [
@@ -142,7 +142,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     occupation: "Helps visitors find the right public counter",
     personality: "thoughtful",
     homeSlug: "residential",
-    workSlug: "osogbo-high-court",
+    workSlug: "civic-court",
     interests: ["public service", "local history", "reading"],
     topics: ["How court records are organized", "Public service careers", "A quiet afternoon book"],
     routine: [
@@ -173,7 +173,7 @@ export function npcActivityAt(
       : kind === "market"
         ? "oja-oba"
         : kind === "park"
-          ? "cultural-district"
+          ? "neighborhood-play-park"
           : npc.homeSlug;
   const missing = !weatherFallback && !locationBySlug(requested);
   const destinationSlug = weatherFallback || missing ? npc.homeSlug : requested;

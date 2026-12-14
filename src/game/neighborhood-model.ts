@@ -266,6 +266,16 @@ const OLAIYA_PLACES = [
     access: { x: 1060, y: OLAIYA_SOUTH },
   },
   {
+    id: "hardware-depot",
+    label: "Osun Household & Hardware Depot",
+    kind: "shop",
+    x: 1180,
+    y: 450,
+    width: 100,
+    height: 100,
+    access: { x: 1180, y: OLAIYA_SOUTH },
+  },
+  {
     id: "olaiya-transit",
     label: "Keke Napep & Korope Loading Stand",
     kind: "landmark",
