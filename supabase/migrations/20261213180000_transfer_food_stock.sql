@@ -26,7 +26,7 @@ begin
   end if;
   if p_request_id is null then raise exception 'A transfer request ID is required'; end if;
   if p_stock_id is null then raise exception 'Choose a food item to move'; end if;
-  if p_target_location not in ('fridge', 'kitchen') then
+  if p_target_location is null or p_target_location not in ('fridge', 'kitchen') then
     raise exception 'Choose fridge or kitchen storage';
   end if;
   if p_quantity is null or p_quantity < 1 or p_quantity > 99 then
