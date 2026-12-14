@@ -84,7 +84,6 @@ export function homeFurnitureActions(itemId: string): LifeActionId[] {
   if (!primary) return [];
   const alternatives: Partial<Record<LifeActionId, LifeActionId[]>> = {
     sleep: ["nap", "read_bed"],
-    cook: ["eat"],
     shower: ["wash_hands"],
     toilet: ["clean_toilet"],
     study_computer: ["browse_computer"],

@@ -2307,11 +2307,26 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </div>,
           document.body,
         )}
-      {!editing && selectedPlacement?.item_id === "fridge" && (
+      {!editing && (selectedPlacement?.item_id === "fridge" || selectedPlacement?.item_id === "deep-freezer") && (
         <SheetPortal>
           <HomeFridgePanel
             key={selectedPlacement.id}
             roomLabel={selectedRoomLabel}
+            hasFridge={placements.some((placement) => placement.item_id === "fridge")}
+            hasFreezer={placements.some((placement) => placement.item_id === "deep-freezer")}
+            disabledReason={
+              isOffline
+                ? "Reconnect to manage food storage."
+                : houseOverdue
+                  ? "Pay overdue rent before managing food storage."
+                  : !isInsideHome
+                    ? "Enter your home to manage food storage."
+                    : !gameTime.ready
+                      ? "Connecting your character…"
+                      : gameTime.busy
+                        ? "Finish your current activity first."
+                        : null
+            }
             onClose={() => setSelectedPlacement(null)}
           />
         </SheetPortal>
@@ -2320,7 +2335,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         !taskBusy &&
         selectedPlacement &&
         selectedPlacement.item_id !== "character-wardrobe" &&
-        selectedPlacement.item_id !== "fridge" && (
+        selectedPlacement.item_id !== "fridge" &&
+        selectedPlacement.item_id !== "deep-freezer" && (
           <SheetPortal>
             <HomeFurniturePanel
               key={selectedPlacement.id}

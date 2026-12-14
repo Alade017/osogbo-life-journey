@@ -1754,6 +1754,29 @@
   color: var(--foreground);
   box-shadow: var(--elevation-card);
 }
+/* Food storage rows keep the item, expiry and transfer action readable on narrow screens. */
+.home-food-storage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+}
+.home-food-storage-row .home-fridge-name {
+  grid-column: 1;
+}
+.home-food-storage-row .home-fridge-expiry {
+  grid-column: 2;
+}
+.home-food-storage-row .home-eat-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.home-food-storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
 .home-fridge-name {
   font-size: 15px;
   font-weight: 750;
