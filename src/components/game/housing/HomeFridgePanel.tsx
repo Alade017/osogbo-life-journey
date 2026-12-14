@@ -126,6 +126,7 @@ function StorageLine({ row, now, moving, busy, disabled, hasFreezer, hasFridge, 
   const name = row.item?.name ?? "Unknown item";
   const normalTarget = frozen ? (hasFridge ? "fridge" : "kitchen") : row.storage_location === "fridge" ? "kitchen" : "fridge";
   const canFreeze = !frozen && hasFreezer;
+  const canMoveNormally = frozen || row.storage_location === "fridge" || hasFridge;
   const frozenLabel = row.frozen_remaining_seconds == null
     ? "Frozen · no expiry"
     : `Frozen · ${formatRemaining(row.frozen_remaining_seconds)} left`;
@@ -133,10 +134,10 @@ function StorageLine({ row, now, moving, busy, disabled, hasFreezer, hasFridge, 
     <span className="home-fridge-name">{name}<span className="home-fridge-qty"> × {row.quantity}</span></span>
     <span className="home-fridge-expiry"><Clock3 size={12} aria-hidden="true" /> {frozen ? frozenLabel : expiryLabel(row, now)}</span>
     <div className="home-food-storage-actions">
-      <button type="button" className="home-eat-button" aria-label={`${frozen ? "Thaw" : "Move"} 1 ${name} to ${normalTarget}`}
+      {canMoveNormally && <button type="button" className="home-eat-button" aria-label={`${frozen ? "Thaw" : "Move"} 1 ${name} to ${normalTarget}`}
         disabled={busy || disabled || expired || !row.item} onClick={() => onMove(normalTarget)}>
         {moving ? "Moving…" : frozen ? `Thaw 1 to ${normalTarget}` : `Move 1 to ${normalTarget}`}
-      </button>
+      </button>}
       {canFreeze && <button type="button" className="home-eat-button" aria-label={`Freeze 1 ${name}`}
         disabled={busy || disabled || expired || !row.item} onClick={() => onMove("freezer")}>
         <Snowflake size={13} aria-hidden="true" /> Freeze 1
