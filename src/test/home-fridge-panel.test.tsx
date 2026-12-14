@@ -1,7 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import type { FridgeRow } from "@/lib/game";
+import type { FoodStorageRow, FridgeRow } from "@/lib/game";
 import { HomeFridgePanel } from "@/components/game/housing/HomeFridgePanel";
 import {
   expiryLabel,
@@ -10,11 +10,18 @@ import {
   splitFridgeRows,
 } from "@/components/game/housing/fridge-sheet-data";
 
+const { transferFoodStock } = vi.hoisted(() => ({ transferFoodStock: vi.fn() }));
 let rows: FridgeRow[] = [];
+let storageRows: FoodStorageRow[] = [];
 
 vi.mock("@/lib/game", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/game")>();
-  return { ...actual, fetchFridgeMeals: vi.fn(async () => rows) };
+  return {
+    ...actual,
+    fetchFridgeMeals: vi.fn(async () => rows),
+    fetchHomeFoodStorage: vi.fn(async () => storageRows),
+    rpc: { ...actual.rpc, transferFoodStock },
+  };
 });
 
 const HOUR = 60 * 60 * 1000;
@@ -82,29 +89,67 @@ describe("HomeFridgePanel", () => {
     );
   }
 
-  it("shows ready food above food stuffs and marks soon-expiring items", async () => {
+  function storageRow(
+    id: string,
+    name: string,
+    location: "fridge" | "kitchen",
+    expiresInMs: number | null = 24 * HOUR,
+    base = Date.now(),
+  ): FoodStorageRow {
+    return {
+      ...row(id, name, expiresInMs, false, base),
+      storage_location: location,
+    };
+  }
+
+  it("shows fridge and kitchen batches with expiry information", async () => {
     const now = Date.now();
-    rows = [
-      row("1", "Bread", 2 * HOUR, false, now),
-      row("2", "Jollof rice", 40 * HOUR, true, now),
-      row("3", "Tea", 5 * 24 * HOUR, false, now),
+    storageRows = [
+      storageRow("1", "Bread", "fridge", 2 * HOUR, now),
+      storageRow("2", "Rice", "kitchen", null, now),
     ];
     renderPanel();
 
-    const ready = await screen.findByRole("region", { name: "Ready food" });
-    expect(within(ready).getByText("Jollof rice")).toBeVisible();
-    const stuffs = screen.getByRole("region", { name: "Food stuffs" });
-    expect(within(stuffs).getByText("Bread")).toBeVisible();
-    expect(within(stuffs).getByText("Tea")).toBeVisible();
-
-    const soon = within(stuffs).getByText("Bread").closest("li");
-    expect(soon).toHaveClass("home-fridge-soon");
-    expect(within(stuffs).getByText("Tea").closest("li")).not.toHaveClass("home-fridge-soon");
+    const fridge = await screen.findByRole("region", { name: "In the fridge" });
+    const kitchen = screen.getByRole("region", { name: "Kitchen storage" });
+    expect(within(fridge).getByText("Bread")).toBeVisible();
+    expect(within(kitchen).getByText("Rice")).toBeVisible();
+    expect(within(fridge).getByRole("button", { name: "Move 1 Bread to kitchen" })).toBeEnabled();
+    expect(within(kitchen).getByRole("button", { name: "Move 1 Rice to fridge" })).toBeEnabled();
+    expect(within(fridge).getByText("Expires in 2 h")).toBeVisible();
   });
 
-  it("shows an empty message when the fridge has nothing in it", async () => {
-    rows = [];
+  it("moves one unit to the fridge through the server RPC", async () => {
+    storageRows = [storageRow("rice-stock", "Rice", "kitchen", null)];
+    transferFoodStock.mockResolvedValue({ item: "Rice", quantity: 1, from: "kitchen", to: "fridge" });
     renderPanel();
-    expect(await screen.findByText(/Your fridge is empty/)).toBeVisible();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Move 1 Rice to fridge" }));
+    await waitFor(() =>
+      expect(transferFoodStock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          stockId: "rice-stock",
+          targetLocation: "fridge",
+          quantity: 1,
+          requestId: expect.any(String),
+        }),
+      ),
+    );
+  });
+
+  it("prevents expired food from being moved", async () => {
+    storageRows = [storageRow("expired", "Milk", "fridge", -HOUR)];
+    renderPanel();
+
+    expect(
+      await screen.findByRole("button", { name: "Move 1 Milk to kitchen" }),
+    ).toBeDisabled();
+    expect(screen.getByText("Expired")).toBeVisible();
+  });
+
+  it("shows an empty message when both home storage locations are empty", async () => {
+    storageRows = [];
+    renderPanel();
+    expect(await screen.findByText(/Your food storage is empty/)).toBeVisible();
   });
 });
