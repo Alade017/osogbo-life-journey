@@ -15,6 +15,7 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
   const storage = useQuery({ queryKey: ["food-home-storage"], queryFn: fetchHomeFoodStorage });
   const queryClient = useQueryClient();
   const closeButton = useRef<HTMLButtonElement>(null);
+  const requestIds = useRef(new Map<string, string>());
   const onCloseRef = useRef(onClose);
   const [movingId, setMovingId] = useState<string | null>(null);
   const [transferError, setTransferError] = useState("");
@@ -49,18 +50,28 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
   const kitchenRows = rows.filter((row) => row.storage_location === "kitchen");
 
   const moveOne = async (row: FoodStorageRow) => {
-    if (movingId || !row.item || (row.expires_at !== null && Date.parse(row.expires_at) <= Date.now())) {
+    if (
+      movingId ||
+      !row.item ||
+      (row.expires_at !== null && Date.parse(row.expires_at) <= Date.now())
+    ) {
       return;
     }
     setMovingId(row.id);
     setTransferError("");
+    const requestId =
+      requestIds.current.get(row.id) ??
+      globalThis.crypto?.randomUUID?.() ??
+      `${Date.now()}-${Math.random()}`;
+    requestIds.current.set(row.id, requestId);
     try {
       await rpc.transferFoodStock({
         stockId: row.id,
         targetLocation: row.storage_location === "fridge" ? "kitchen" : "fridge",
         quantity: 1,
-        requestId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+        requestId,
       });
+      requestIds.current.delete(row.id);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["food-home-storage"] }),
         queryClient.invalidateQueries({ queryKey: ["food-fridge"] }),
@@ -176,7 +187,13 @@ function StorageLine({
   const name = row.item?.name ?? "Unknown item";
 
   return (
-    <li className={soon ? "home-fridge-row home-food-storage-row home-fridge-soon" : "home-fridge-row home-food-storage-row"}>
+    <li
+      className={
+        soon
+          ? "home-fridge-row home-food-storage-row home-fridge-soon"
+          : "home-fridge-row home-food-storage-row"
+      }
+    >
       <span className="home-fridge-name">
         {name}
         <span className="home-fridge-qty"> × {row.quantity}</span>
