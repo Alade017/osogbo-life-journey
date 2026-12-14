@@ -74,7 +74,7 @@ export function HomeFridgePanel({ roomLabel, disabledReason, onClose }: Props) {
         requestId,
       });
       requestIds.current.delete(row.id);
-      await Promise.all([
+      await Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: ["food-home-storage"] }),
         queryClient.invalidateQueries({ queryKey: ["food-fridge"] }),
         queryClient.invalidateQueries({ queryKey: ["food-kitchen"] }),
