@@ -137,6 +137,27 @@ describe("HomeFridgePanel", () => {
     );
   });
 
+  it("reuses the same request ID when a transfer is retried after an ambiguous failure", async () => {
+    storageRows = [storageRow("retry-stock", "Beans", "kitchen", null)];
+    transferFoodStock.mockRejectedValueOnce(new Error("Network response was interrupted"));
+    renderPanel();
+
+    const move = await screen.findByRole("button", { name: "Move 1 Beans to fridge" });
+    fireEvent.click(move);
+    await screen.findByRole("alert");
+    const firstRequestId = transferFoodStock.mock.calls[0][0].requestId as string;
+
+    transferFoodStock.mockResolvedValueOnce({
+      item: "Beans",
+      quantity: 1,
+      from: "kitchen",
+      to: "fridge",
+    });
+    fireEvent.click(move);
+    await waitFor(() => expect(transferFoodStock).toHaveBeenCalledTimes(2));
+    expect(transferFoodStock.mock.calls[1][0].requestId).toBe(firstRequestId);
+  });
+
   it("prevents expired food from being moved", async () => {
     storageRows = [storageRow("expired", "Milk", "fridge", -HOUR)];
     renderPanel();
