@@ -188,7 +188,7 @@ grant execute on function public.transfer_food_stock(uuid, text, integer, uuid) 
 
 -- Frozen stock is preserved inventory, not a recipe ingredient until thawed.
 create or replace function public.cook_meal(p_meal_slug text, p_servings integer, p_request_id uuid)
-returns jsonb language plpgsql security definer set search_path = '' as $
+returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := auth.uid();
   cid uuid := public._my_character_id();
@@ -280,6 +280,6 @@ begin
     values (cid, p_request_id, 'cook_meal', out_result);
   return out_result;
 end
-$;
+$$;
 
 commit;
