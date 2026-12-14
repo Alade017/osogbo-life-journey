@@ -53,7 +53,7 @@ begin
     join public.house_placements hp on hp.player_house_id = h.id
     where h.player_id = uid
       and h.player_property_id = player.inside_home_property_id
-      and h.status in ('active', 'overdue')
+      and h.status = 'active'
       and hp.item_id = 'fridge'
   ) then
     raise exception 'Enter a home with a placed fridge to manage food storage';
