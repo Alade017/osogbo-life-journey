@@ -84,7 +84,7 @@ describe("HomeFridgePanel", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
       <QueryClientProvider client={client}>
-        <HomeFridgePanel roomLabel="Kitchen" onClose={() => {}} />
+        <HomeFridgePanel roomLabel="Kitchen" disabledReason={null} onClose={() => {}} />
       </QueryClientProvider>,
     );
   }
@@ -166,6 +166,23 @@ describe("HomeFridgePanel", () => {
       await screen.findByRole("button", { name: "Move 1 Milk to kitchen" }),
     ).toBeDisabled();
     expect(screen.getByText("Expired")).toBeVisible();
+  });
+
+  it("disables storage transfers when home access is restricted", async () => {
+    storageRows = [storageRow("rice", "Rice", "kitchen", null)];
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <HomeFridgePanel
+          roomLabel="Kitchen"
+          disabledReason="Pay overdue rent before managing food storage."
+          onClose={() => {}}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByRole("button", { name: "Move 1 Rice to fridge" })).toBeDisabled();
+    expect(screen.getByText("Pay overdue rent before managing food storage.")).toBeVisible();
   });
 
   it("shows an empty message when both home storage locations are empty", async () => {
