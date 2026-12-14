@@ -19,6 +19,10 @@ alter table public.food_stock
     or (storage_location = 'freezer' and frozen_remaining_seconds > 0)
   );
 
+alter table public.food_stock
+  add constraint food_stock_frozen_expiry_check
+  check (storage_location <> 'freezer' or expires_at is null);
+
 create or replace function public.transfer_food_stock(
   p_stock_id uuid,
   p_target_location text,
