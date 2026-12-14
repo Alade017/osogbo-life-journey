@@ -185,4 +185,101 @@ $$;
 revoke all on function public.transfer_food_stock(uuid, text, integer, uuid) from public, anon;
 grant execute on function public.transfer_food_stock(uuid, text, integer, uuid) to authenticated;
 
+
+-- Frozen stock is preserved inventory, not a recipe ingredient until thawed.
+create or replace function public.cook_meal(p_meal_slug text, p_servings integer, p_request_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $
+declare
+  uid uuid := auth.uid();
+  cid uuid := public._my_character_id();
+  rec public.food_recipes%rowtype;
+  line jsonb;
+  batch record;
+  ing text;
+  sources text[];
+  need integer;
+  left_need integer;
+  have integer;
+  take integer;
+  dish_id uuid;
+  missing jsonb := '[]'::jsonb;
+  out_result jsonb;
+begin
+  if uid is null or cid is null then raise exception 'Sign in and create a character first'; end if;
+  if p_request_id is null then raise exception 'Cooking request ID is required'; end if;
+  if p_servings is null or p_servings < 1 or p_servings > 10 then raise exception 'Choose 1 to 10 servings'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(cid::text || p_request_id::text, 0));
+  select er.result into out_result from public.economy_request_results er
+    where er.character_id = cid and er.request_id = p_request_id and er.operation = 'cook_meal';
+  if found then return out_result; end if;
+  perform 1 from public.characters where id = cid and user_id = uid for update;
+  if not found then raise exception 'Character not found'; end if;
+  select * into rec from public.food_recipes where meal_slug = p_meal_slug;
+  if not found then raise exception 'Unknown recipe'; end if;
+  select i.id into dish_id from public.inventory_items i where i.slug = p_meal_slug and i.usable;
+  if not found then raise exception 'Unknown dish'; end if;
+
+  -- Check every required line before consuming anything.
+  for line in select v.value from jsonb_array_elements(rec.lines) as v(value) loop
+    if coalesce((line->>'optional')::boolean, false) then continue; end if;
+    ing := line->>'ingredient';
+    need := (line->>'quantity')::integer * p_servings;
+    sources := case when ing = 'fish' then array['fish', 'fresh_catfish'] else array[ing] end;
+    select coalesce(sum(fs.quantity), 0) into have
+      from public.food_stock fs join public.inventory_items i on i.id = fs.item_id
+      where fs.character_id = cid and i.slug = any(sources)
+        and fs.storage_location in ('kitchen', 'fridge')
+        and (fs.expires_at is null or fs.expires_at > now());
+    if have < need then
+      missing := missing || jsonb_build_object('ingredient', ing, 'needed', need, 'have', have);
+    end if;
+  end loop;
+  if jsonb_array_length(missing) > 0 then
+    raise exception 'Missing ingredients: %', missing::text;
+  end if;
+
+  -- Consume: required lines first, then optional lines, soonest-expiring batch first.
+  for line in
+    select v.value from jsonb_array_elements(rec.lines) with ordinality as v(value, n)
+    order by coalesce((v.value->>'optional')::boolean, false), v.n
+  loop
+    ing := line->>'ingredient';
+    left_need := (line->>'quantity')::integer * p_servings;
+    sources := case when ing = 'fish' then array['fish', 'fresh_catfish'] else array[ing] end;
+    for batch in
+      select fs.id, fs.quantity
+      from public.food_stock fs join public.inventory_items i on i.id = fs.item_id
+      where fs.character_id = cid and i.slug = any(sources)
+        and fs.storage_location in ('kitchen', 'fridge')
+        and (fs.expires_at is null or fs.expires_at > now())
+      order by fs.expires_at asc nulls last, fs.created_at, fs.id
+      for update of fs
+    loop
+      exit when left_need = 0;
+      take := least(batch.quantity, left_need);
+      if take = batch.quantity then
+        delete from public.food_stock where id = batch.id;
+      else
+        update public.food_stock set quantity = quantity - take where id = batch.id;
+      end if;
+      left_need := left_need - take;
+    end loop;
+  end loop;
+
+  -- Add the finished dish to the fridge, where it keeps for two days.
+  insert into public.food_stock (character_id, item_id, storage_location, quantity, expires_at)
+  values (cid, dish_id, 'fridge', p_servings * rec.servings, now() + interval '2 days');
+
+  out_result := jsonb_build_object(
+    'meal', p_meal_slug,
+    'servings', p_servings * rec.servings,
+    'storage', 'fridge',
+    'expires_in_hours', 48
+  );
+  insert into public.economy_request_results (character_id, request_id, operation, result)
+    values (cid, p_request_id, 'cook_meal', out_result);
+  return out_result;
+end
+$;
+
 commit;
