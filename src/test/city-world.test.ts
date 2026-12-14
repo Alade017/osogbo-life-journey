@@ -61,7 +61,7 @@ describe("fictional city world model", () => {
         "harvest-tech-hub",
         "old-town-library",
         "east-transit-terminal",
-        "neighborhood-play-park",
+        "freedom-park",
         "state-hospital",
         "student-district",
       ].sort(),
@@ -143,14 +143,14 @@ describe("fictional city world model", () => {
       "harvest-tech-hub",
       "old-town-library",
       "east-transit-terminal",
-      "neighborhood-play-park",
+      "freedom-park",
     ]) {
       expect(mapLocationSlugs.has(slug)).toBe(true);
       expect(OSOGBO_WORLD_NODES[slug as keyof typeof OSOGBO_WORLD_NODES]).toBeDefined();
       expect(cityEntranceForLocation(slug).x).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxX);
       expect(cityEntranceForLocation(slug).y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
-    expect(cityDistrictForLocation("neighborhood-play-park")).toBe("oke-fia");
+    expect(cityDistrictForLocation("freedom-park")).toBe("oke-fia");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({
         slug: "oke-fia",

@@ -7,7 +7,7 @@ import {
 import { RETIRED_LOCATION_SLUGS } from "@/lib/retired-locations";
 import { uniosunCampus } from "@/game/uniosun-campus";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
-import { pulsePlayPark } from "@/game/pulse-play-park";
+import { freedomPark } from "@/game/freedom-park";
 import { getBusinessOverview, executeBusinessCommand } from "@/lib/business-service";
 import { getAdvertisingMarket } from "@/lib/advertising-service";
 // Client-side data access for OSUN LIFE.
@@ -484,8 +484,7 @@ export const q = {
               tagline: uniosunCampus.description,
               description: uniosunCampus.description,
             };
-          if (location.slug === pulsePlayPark.slug)
-            return { ...location, name: pulsePlayPark.name };
+          if (location.slug === freedomPark.slug) return { ...location, name: freedomPark.name };
           const name = displayNameForLocation(location);
           return name === location.name ? location : { ...location, name };
         }),
@@ -560,7 +559,7 @@ export const q = {
             .not("latitude", "is", null)
             .not("longitude", "is", null);
         const displayNames = [
-          pulsePlayPark,
+          freedomPark,
           OLAIYA_LOCATION,
           uniosunCampus,
           osunHighCourt,

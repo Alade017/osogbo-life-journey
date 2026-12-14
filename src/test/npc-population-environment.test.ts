@@ -25,8 +25,8 @@ const environment: PopulationEnvironment = {
 const destination = {
   kind: "venue",
   districtId: "riverside",
-  locationSlug: "neighborhood-play-park",
-  landmarkId: "neighborhood-play-park",
+  locationSlug: "freedom-park",
+  landmarkId: "freedom-park",
 } as const;
 const args = {
   npc,
@@ -70,9 +70,9 @@ describe("NPC environmental reactions", () => {
       id: "festival",
       title: "Festival",
       description: "Community event",
-      locationSlug: "neighborhood-play-park",
+      locationSlug: "freedom-park",
       locationName: "Park",
-      landmarkId: "neighborhood-play-park",
+      landmarkId: "freedom-park",
       districtId: "riverside",
       startsAt: "2026-01-01T00:00:00Z",
       endsAt: "2026-01-02T00:00:00Z",

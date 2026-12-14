@@ -16,7 +16,7 @@ import {
   HARDWARE_DEPOT_SLUG,
 } from "@/game/hardware-depot";
 import { ELECTRONICS_DEPOT_SLUG, ELECTRONICS_DEPOT_TAGLINE } from "@/game/electronics-depot";
-import { pulsePlayPark } from "@/game/pulse-play-park";
+import { freedomPark } from "@/game/freedom-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { RIVERSIDE_FOOD_COURT_SLUG } from "@/game/riverside-food-court";
@@ -216,7 +216,7 @@ function LocationPage() {
     sceneSlug === SALON_TAILOR_SLUG ||
     slug === "sports-ground" ||
     slug === EAST_TRANSIT_TERMINAL_SLUG ||
-    slug === pulsePlayPark.slug ||
+    slug === freedomPark.slug ||
     slug === osunHighCourt.slug ||
     slug === COMMUNITY_EVENT_CENTRE_SLUG ||
     slug === ELECTRONICS_WORLD_SLUG;

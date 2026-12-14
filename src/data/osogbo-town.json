@@ -588,7 +588,7 @@
         "buildingType": "transport"
       },
       {
-        "placeId": "neighborhood-play-park",
+        "placeId": "freedom-park",
         "x": 17,
         "z": 13,
         "buildingType": "sport"
@@ -1696,11 +1696,11 @@
       ]
     },
     {
-      "id": "neighborhood-play-park",
-      "label": "Pulse Play Park",
+      "id": "freedom-park",
+      "label": "Freedom Park",
       "category": "sport",
       "districtId": "oke-fia",
-      "locationSlug": "neighborhood-play-park",
+      "locationSlug": "freedom-park",
       "x": 688,
       "y": 442,
       "verify": false,
@@ -1711,7 +1711,7 @@
       "buildingType": "sport",
       "actions": [
         {
-          "id": "neighborhood-play-park-football",
+          "id": "freedom-park-football",
           "label": "Play football with neighbours",
           "description": "Join a casual match with the people in the park.",
           "time_cost_minutes": 45,

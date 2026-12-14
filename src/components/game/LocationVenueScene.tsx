@@ -55,7 +55,7 @@ const ArtCraftGalleryVenue = lazy(venueSceneLoaders.artCraftGallery);
 const UniosunCampusVenue = lazy(venueSceneLoaders.uniosunCampus);
 const OkeBaaleHqVenue = lazy(venueSceneLoaders.civicHq);
 const ElectronicsWorldVenue = lazy(venueSceneLoaders.electronicsWorld);
-const PulsePlayParkVenue = lazy(venueSceneLoaders.pulsePlayPark);
+const FreedomParkVenue = lazy(venueSceneLoaders.freedomPark);
 const FireRescueHqVenue = lazy(venueSceneLoaders.fireRescueHq);
 const OsunHighCourtVenue = lazy(venueSceneLoaders.osunHighCourt);
 const HardwareDepotVenue = lazy(venueSceneLoaders.hardwareDepot);
@@ -1600,18 +1600,18 @@ function OpenLocationVenueScene(props: {
     );
   }
 
-  if (sceneKind === "pulsePlayPark" && props.immersive) {
+  if (sceneKind === "freedomPark" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
             <WorldLoadingIndicator
-              title="Opening Pulse Play Park"
+              title="Opening Freedom Park"
               detail="Preparing the park grounds…"
             />
           }
         >
-          <PulsePlayParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+          <FreedomParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
         </Suspense>
       </VenueSceneBoundary>
     );

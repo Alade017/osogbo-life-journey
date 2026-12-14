@@ -1,8 +1,8 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
-export const pulsePlayPark = {
-  slug: "neighborhood-play-park" as const,
-  name: "Pulse Play Park",
+export const freedomPark = {
+  slug: "freedom-park" as const,
+  name: "Freedom Park",
   spawn: [0, 13] as WalkPoint,
   doorZ: -6,
   outsideDoor: [7, -5] as WalkPoint,

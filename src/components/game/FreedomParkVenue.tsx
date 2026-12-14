@@ -3,18 +3,18 @@ import { useCivicProject } from "@/hooks/use-civic-project";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
-import { PulsePlayParkCamera, PulsePlayParkScene } from "@/components/3d/PulsePlayParkScene";
+import { FreedomParkCamera, FreedomParkScene } from "@/components/3d/FreedomParkScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { Button } from "@/components/ui/button";
 import { useVenueMovement } from "@/hooks/use-house-movement";
 import {
-  pulsePlayPark,
+  freedomPark,
   routeInPark,
   parkStops,
   type ParkArea,
   type ParkStop,
-} from "@/game/pulse-play-park";
+} from "@/game/freedom-park";
 import type { Appearance } from "@/game/avatar-appearance";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
@@ -24,7 +24,7 @@ import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.04, z];
 
-export function PulsePlayParkVenue({
+export function FreedomParkVenue({
   locationName,
   onOpenActivities,
 }: {
@@ -32,7 +32,7 @@ export function PulsePlayParkVenue({
   onOpenActivities?: (() => void) | undefined;
 }) {
   const { data: character } = useQuery(q.character());
-  const civicProject = useCivicProject(character?.id, pulsePlayPark.slug);
+  const civicProject = useCivicProject(character?.id, freedomPark.slug);
   const { data: equipment } = useQuery(q.equipment());
   const rawAppearance = character?.appearance;
   const appearance = useMemo(
@@ -44,7 +44,7 @@ export function PulsePlayParkVenue({
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new PerspectiveCamera(45, 1, 0.1, 220), []);
-  const walker = useVenueMovement(pulsePlayPark.slug, worldPoint(pulsePlayPark.spawn), 3.6);
+  const walker = useVenueMovement(freedomPark.slug, worldPoint(freedomPark.spawn), 3.6);
   const [area, setArea] = useState<ParkArea>("grounds");
   const [doorOpen, setDoorOpen] = useState(false);
   const [crossing, setCrossing] = useState(false);
@@ -71,8 +71,8 @@ export function PulsePlayParkVenue({
   async function crossDoor() {
     if (doorBusy.current) return;
     const outside = area === "grounds";
-    const approach = outside ? pulsePlayPark.outsideDoor : pulsePlayPark.insideDoor;
-    const destination = outside ? pulsePlayPark.insideDoor : pulsePlayPark.outsideDoor;
+    const approach = outside ? freedomPark.outsideDoor : freedomPark.insideDoor;
+    const destination = outside ? freedomPark.insideDoor : freedomPark.outsideDoor;
     const [x, , z] = walker.positionRef.current;
     const route = routeInPark(area, [x, z], approach);
     if (!route) {
@@ -116,18 +116,18 @@ export function PulsePlayParkVenue({
             frameloop="demand"
             dpr={[1, 1.5]}
             gl={{ antialias: false, powerPreference: "low-power" }}
-            aria-label={inside ? "Pulse Play Park pavilion" : "Pulse Play Park grounds"}
+            aria-label={inside ? "Freedom Park pavilion" : "Freedom Park grounds"}
             onSceneError={markFailed}
             fallback={<p>The 3D park is unavailable on this device.</p>}
           >
             <color attach="background" args={["#e2e8d5"]} />
             <hemisphereLight args={["#fff5e2", "#7d8076", 1.85]} />
             <directionalLight position={[8, 16, 6]} intensity={2.1} color="#ffe9c8" />
-            <PulsePlayParkCamera area={area} player={walker.position} />
+            <FreedomParkCamera area={area} player={walker.position} />
             {civicProject && area === "grounds" && (
               <CivicWorksSign at={[-8.5, 0, 11.65]} text="PARK UPKEEP" />
             )}
-            <PulsePlayParkScene
+            <FreedomParkScene
               area={area}
               doorOpen={doorOpen}
               onDoor={() => void crossDoor()}

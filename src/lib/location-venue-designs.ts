@@ -1236,8 +1236,8 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "neighborhood-play-park": {
-    name: "Pulse Play Park",
+  "freedom-park": {
+    name: "Freedom Park",
     description:
       "An outdoor recreation park with timber play towers, a splash pad, football pitch and a snack pavilion.",
     floorColor: "#91a47e",

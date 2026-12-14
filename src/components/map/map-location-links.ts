@@ -29,7 +29,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "fish-market": "fish-market",
   "mosque-square": "osogbo-central-mosque",
   "east-transit-terminal": "east-transit-terminal",
-  "neighborhood-play-park": "neighborhood-play-park",
+  "freedom-park": "freedom-park",
   "oja-oba-market": "oja-oba",
   "ataoja-police-station": "government-area",
   "oke-baale-local-government-hq": "oke-baale",

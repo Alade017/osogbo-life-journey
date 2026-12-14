@@ -111,8 +111,8 @@ describe("east map destination migration", () => {
         is_available: true,
       },
       {
-        slug: "neighborhood-play-park",
-        landmark_id: "neighborhood-play-park",
+        slug: "freedom-park",
+        landmark_id: "freedom-park",
         district_id: "east-gate",
         is_available: true,
       },

@@ -41,7 +41,7 @@ const HEALTH_TASKS = new Set<VenueSceneKind>(["clinic", "healthcare", "specialis
 const RECREATION = new Set<VenueSceneKind>([
   "sportsGround",
   "stadium",
-  "pulsePlayPark",
+  "freedomPark",
   "cinema",
   "nightclub",
 ]);

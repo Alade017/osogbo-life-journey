@@ -187,7 +187,7 @@ export const OSOGBO_WORLD_NODES = {
     category: "water_nature",
     anchor: { x: 0.92, y: 0.66 },
     world: { x: 13, y: 11 },
-    neighbors: ["airport-terminal", "stadium", "harvest-tech-hub", "neighborhood-play-park"],
+    neighbors: ["airport-terminal", "stadium", "harvest-tech-hub", "freedom-park"],
     jobContracts: ["farm_assistant"],
     entryLoops: ["work", "explore", "social"],
   },
@@ -242,7 +242,7 @@ export const OSOGBO_WORLD_NODES = {
     category: "education",
     anchor: { x: 1, y: 0.4375 },
     world: { x: 20, y: 7 },
-    neighbors: ["harvest-tech-hub", "neighborhood-play-park"],
+    neighbors: ["harvest-tech-hub", "freedom-park"],
     jobContracts: [],
     entryLoops: ["study", "social"],
   },
@@ -256,9 +256,9 @@ export const OSOGBO_WORLD_NODES = {
     jobContracts: [],
     entryLoops: ["travel", "work", "social"],
   },
-  "neighborhood-play-park": {
-    slug: "neighborhood-play-park",
-    name: nameFor("neighborhood-play-park"),
+  "freedom-park": {
+    slug: "freedom-park",
+    name: nameFor("freedom-park"),
     category: "recreation",
     anchor: { x: 0.96, y: 0.9 },
     world: { x: 20, y: 15 },
@@ -339,7 +339,7 @@ export const WORLD_LOCATION_NODES: Record<
     position: { x: 18, y: 4 },
     entrance: { x: 18, y: 5 },
   },
-  "neighborhood-play-park": {
+  "freedom-park": {
     districtId: "oke-fia",
     position: { x: 20, y: 15 },
     entrance: { x: 19, y: 15 },

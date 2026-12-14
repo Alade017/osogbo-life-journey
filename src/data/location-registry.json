@@ -121,8 +121,8 @@
       "source": "202610170012_fictional_town_map_venues.sql"
     },
     {
-      "slug": "neighborhood-play-park",
-      "name": "Pulse Play Park",
+      "slug": "freedom-park",
+      "name": "Freedom Park",
       "category": "recreation",
       "canvas_x": 0.98,
       "canvas_y": 0.94,

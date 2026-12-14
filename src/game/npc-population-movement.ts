@@ -27,7 +27,7 @@ function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Land
       return landmark.category === "market";
     case "park":
       return (
-        landmark.id === "neighborhood-play-park" ||
+        landmark.id === "freedom-park" ||
         landmark.id === "sports-ground" ||
         landmark.id === "shrine-garden-park"
       );

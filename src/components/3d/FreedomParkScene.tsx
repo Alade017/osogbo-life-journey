@@ -8,10 +8,10 @@ import {
   parkStops,
   parkTrees,
   restroomWalls,
-  pulsePlayPark,
+  freedomPark,
   type ParkArea,
   type ParkStop,
-} from "@/game/pulse-play-park";
+} from "@/game/freedom-park";
 import type { WalkPoint } from "@/game/grid-walk-path";
 
 type Point = [number, number, number];
@@ -86,7 +86,7 @@ function Roof({ at, width, depth }: { at: Point; width: number; depth: number })
 
 function PavilionDoor({ open, onDoor }: { open: boolean; onDoor: () => void }) {
   return (
-    <group position={[f.pavilion.x, 0, pulsePlayPark.doorZ]} onClick={tap(onDoor)}>
+    <group position={[f.pavilion.x, 0, freedomPark.doorZ]} onClick={tap(onDoor)}>
       <Box at={[0, 2.33, 0]} size={[2.52, 0.18, 0.25]} color={green} />
       {[-1, 1].map((side) => (
         <group key={side} position={[side * (open ? 1.78 : 0.57), 1.08, 0]}>
@@ -144,7 +144,7 @@ function Grounds({ onVisit }: { onVisit: (stop: ParkStop) => void }) {
       ))}
       <Box at={[0, 3.25, 12.6]} size={[6.4, 0.94, 0.55]} color={timber} />
       <Box at={[0, 3.25, 12.9]} size={[5.3, 0.68, 0.08]} color={green} />
-      <CanvasLabel text="PULSE PLAY PARK" position={[0, 3.25, 12.95]} fontSize={0.74} />
+      <CanvasLabel text="FREEDOM PARK" position={[0, 3.25, 12.95]} fontSize={0.74} />
       <WorldTrees
         positions={parkTrees.map((position, index) => ({
           position,
@@ -348,7 +348,7 @@ function Pavilion({ onVisit }: { onVisit: (stop: ParkStop) => void }) {
   );
 }
 
-export function PulsePlayParkScene({
+export function FreedomParkScene({
   area,
   doorOpen,
   onDoor,
@@ -380,7 +380,7 @@ export function PulsePlayParkScene({
   );
 }
 
-export function PulsePlayParkCamera({ area, player }: { area: ParkArea; player: Point }) {
+export function FreedomParkCamera({ area, player }: { area: ParkArea; player: Point }) {
   const focus = useRef(new Vector3());
   const target = useRef(new Vector3());
   const eye = useRef(new Vector3());
