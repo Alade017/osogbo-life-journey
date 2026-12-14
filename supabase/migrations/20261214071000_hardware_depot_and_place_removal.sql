@@ -55,9 +55,9 @@ update public.stall_suppliers
   where slug = 'town-market-hardware-depot';
 
 -- Remove the map entries for Town market and Mosaic Market. Their rows stay, so history keeps its links.
-update public.map_landmarks ml
+update public.map_landmarks
   set is_available = false
-  where ml.location_id in (select id from public.locations where slug in ('town-market', 'aiyegbaju-market'));
+  where id in ('town-market', 'olaiya-market');
 
 update public.locations
   set is_active = false, job_contract_slugs = '{}'
