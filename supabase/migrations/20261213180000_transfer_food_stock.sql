@@ -20,6 +20,7 @@ declare
   item public.inventory_items%rowtype;
   result jsonb;
   source_location text;
+  home_id uuid;
 begin
   if uid is null or cid is null then
     raise exception 'Sign in and create a character first';
@@ -47,16 +48,21 @@ begin
   for update;
   if not found then raise exception 'Character not found'; end if;
 
-  if player.inside_home_property_id is null or not exists (
-    select 1
-    from public.player_houses h
-    join public.house_placements hp on hp.player_house_id = h.id
-    where h.player_id = uid
-      and h.player_property_id = player.inside_home_property_id
-      and h.status = 'active'
-      and hp.item_id = 'fridge'
-  ) then
+  if player.inside_home_property_id is null then
     raise exception 'Enter a home with a placed fridge to manage food storage';
+  end if;
+
+  select h.id into home_id
+  from public.player_houses h
+  join public.house_placements hp on hp.player_house_id = h.id
+  where h.player_id = uid
+    and h.player_property_id = player.inside_home_property_id
+    and h.status = 'active'
+    and hp.item_id = 'fridge'
+  limit 1
+  for share of h, hp;
+  if not found then
+    raise exception 'Enter an active home with a placed fridge to manage food storage';
   end if;
 
   select * into stock
