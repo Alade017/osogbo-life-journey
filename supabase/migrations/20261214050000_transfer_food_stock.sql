@@ -10,7 +10,7 @@ create or replace function public.transfer_food_stock(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   uid uuid := auth.uid();
