@@ -7,11 +7,12 @@ import "@/components/ui/bottom-sheet.css";
 
 type Props = {
   roomLabel: string;
+  disabledReason: string | null;
   onClose: () => void;
 };
 
 /** Home food storage sheet: move food between the kitchen and a placed fridge. */
-export function HomeFridgePanel({ roomLabel, onClose }: Props) {
+export function HomeFridgePanel({ roomLabel, disabledReason, onClose }: Props) {
   const storage = useQuery({ queryKey: ["food-home-storage"], queryFn: fetchHomeFoodStorage });
   const queryClient = useQueryClient();
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -52,6 +53,7 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
   const moveOne = async (row: FoodStorageRow) => {
     if (
       movingId ||
+      disabledReason ||
       !row.item ||
       (row.expires_at !== null && Date.parse(row.expires_at) <= Date.now())
     ) {
@@ -88,7 +90,7 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
     <section
       className="home-furniture-panel app-bottom-sheet home-fridge-panel"
       role="region"
-      aria-label="Fridge"
+      aria-label="Food storage"
       aria-busy={storage.isLoading || !!movingId}
       tabIndex={-1}
     >
@@ -123,6 +125,7 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
             Your food storage is empty. Buy ingredients from a shop or cook a meal first.
           </p>
         )}
+        {disabledReason && <p className="home-task-notice" role="status">{disabledReason}</p>}
         {transferError && <p className="home-task-notice" role="alert">{transferError}</p>}
 
         {fridgeRows.length > 0 && (
@@ -205,7 +208,7 @@ function StorageLine({
         type="button"
         className="home-eat-button"
         aria-label={`Move 1 ${name} to ${target}`}
-        disabled={busy || expired || !row.item}
+        disabled={busy || !!disabledReason || expired || !row.item}
         onClick={onMove}
       >
         {moving ? "Moving…" : `Move 1 to ${target}`}
