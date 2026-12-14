@@ -85,7 +85,7 @@ describe("HomeFridgePanel", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
       <QueryClientProvider client={client}>
-        <HomeFridgePanel roomLabel="Kitchen" disabledReason={null} onClose={() => {}} />
+        <HomeFridgePanel roomLabel="Kitchen" disabledReason={null} hasFreezer={true} hasFridge={true} onClose={() => {}} />
       </QueryClientProvider>,
     );
   }
@@ -93,13 +93,14 @@ describe("HomeFridgePanel", () => {
   function storageRow(
     id: string,
     name: string,
-    location: "fridge" | "kitchen",
+    location: "fridge" | "kitchen" | "freezer",
     expiresInMs: number | null = 24 * HOUR,
     base = Date.now(),
   ): FoodStorageRow {
     return {
       ...row(id, name, expiresInMs, false, base),
       storage_location: location,
+      frozen_remaining_seconds: location === "freezer" ? (expiresInMs === null ? null : Math.ceil(expiresInMs / 1000)) : null,
     };
   }
 
@@ -180,6 +181,8 @@ describe("HomeFridgePanel", () => {
         <HomeFridgePanel
           roomLabel="Kitchen"
           disabledReason="Pay overdue rent before managing food storage."
+          hasFreezer={true}
+          hasFridge={true}
           onClose={() => {}}
         />
       </QueryClientProvider>,
@@ -193,5 +196,28 @@ describe("HomeFridgePanel", () => {
     storageRows = [];
     renderPanel();
     expect(await screen.findByText(/Your food storage is empty/)).toBeVisible();
+  });
+
+  it("freezes eligible food through the existing transfer RPC", async () => {
+    storageRows = [storageRow("milk", "Milk", "kitchen", 2 * HOUR)];
+    transferFoodStock.mockResolvedValue({ item: "Milk", quantity: 1, from: "kitchen", to: "freezer" });
+    renderPanel();
+    fireEvent.click(await screen.findByRole("button", { name: "Freeze 1 Milk" }));
+    await waitFor(() => expect(transferFoodStock).toHaveBeenCalledWith(expect.objectContaining({
+      stockId: "milk", targetLocation: "freezer", quantity: 1, requestId: expect.any(String),
+    })));
+  });
+
+  it("shows frozen remaining shelf life and offers thawing", async () => {
+    storageRows = [storageRow("frozen-milk", "Milk", "freezer", 2 * HOUR)];
+    renderPanel();
+    expect(await screen.findByText("Frozen · 2h left")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Thaw 1 Milk to fridge" })).toBeEnabled();
+  });
+
+  it("never offers freezing for expired food", async () => {
+    storageRows = [storageRow("old-milk", "Milk", "kitchen", -HOUR)];
+    renderPanel();
+    expect(await screen.findByRole("button", { name: "Freeze 1 Milk" })).toBeDisabled();
   });
 });
