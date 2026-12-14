@@ -176,7 +176,7 @@ function StorageLine({
   const name = row.item?.name ?? "Unknown item";
 
   return (
-    <li className={soon ? "home-fridge-row home-fridge-soon" : "home-fridge-row"}>
+    <li className={soon ? "home-fridge-row home-food-storage-row home-fridge-soon" : "home-fridge-row home-food-storage-row"}>
       <span className="home-fridge-name">
         {name}
         <span className="home-fridge-qty"> × {row.quantity}</span>
