@@ -11,8 +11,8 @@ describe("district spotlight", () => {
 
   it.each([
     ["community-clinic", "Isale-Aro"],
-    ["state-hospital", "Oke-Baale"],
-    ["general-hospital", "Riverside (Osun Grove Axis)"],
+    ["osun-specialist-hospital", "Oke-Baale"],
+    ["osun-veterinary-clinic", "Riverside (Osun Grove Axis)"],
     ["community-pharmacy", "Oja-Oba"],
     ["neighborhood-play-park", "Oke-Fia"],
   ])("shows the approved district for %s", (slug, name) => {

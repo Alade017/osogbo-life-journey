@@ -1,5 +1,5 @@
-/** Keep the original server location identity for travel, jobs and saved characters. */
+/** Specialist hospital: the location slug matches its town-map name. */
 export const specialistHospital = {
-  slug: "state-hospital",
+  slug: "osun-specialist-hospital",
   name: "Osun Specialist Hospital",
 };

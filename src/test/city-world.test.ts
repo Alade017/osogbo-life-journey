@@ -38,8 +38,8 @@ describe("fictional city world model", () => {
       expect(node.world.y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
     expect(OSOGBO_WORLD_NODES["old-garage"].jobContracts).toContain("driver_rider");
-    expect(OSOGBO_WORLD_NODES["government-area"].entryLoops).toContain("work");
-    expect(OSOGBO_WORLD_NODES["state-hospital"].entryLoops).toContain("recover");
+    expect(OSOGBO_WORLD_NODES["ataoja-police-station"].entryLoops).toContain("work");
+    expect(OSOGBO_WORLD_NODES["osun-specialist-hospital"].entryLoops).toContain("recover");
   });
 
   it("keeps every published location ID stable", () => {
@@ -47,7 +47,7 @@ describe("fictional city world model", () => {
       [
         "airport-terminal",
         "city-centre",
-        "government-area",
+        "ataoja-police-station",
         "industrial-area",
         "isale-osun",
         "oja-oba",
@@ -61,7 +61,7 @@ describe("fictional city world model", () => {
         "old-town-library",
         "east-transit-terminal",
         "neighborhood-play-park",
-        "state-hospital",
+        "osun-specialist-hospital",
         "student-district",
       ].sort(),
     );

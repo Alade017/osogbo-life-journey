@@ -6,7 +6,7 @@
 export const DISTRICT_FEATURES: Readonly<Record<string, readonly string[]>> = {
   "bola-ige-secretariat": ["public services", "civil service"],
   "business-district": ["Offices", "Co-working", "Interviews"],
-  "state-hospital": ["healthcare", "recovery"],
+  "osun-specialist-hospital": ["healthcare", "recovery"],
   "rural-outskirts": ["Farming", "Fishing", "Village life"],
   "mandela-freedom-park": ["walks", "community events"],
   "oke-fia": ["Eateries", "Small shops", "Gym"],

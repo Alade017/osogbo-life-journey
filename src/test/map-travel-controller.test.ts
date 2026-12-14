@@ -34,7 +34,7 @@ beforeEach(() => {
   arrival.mockClear();
   network.locations
     .mockReset()
-    .mockResolvedValue([{ id: "destination", slug: "general-hospital" }]);
+    .mockResolvedValue([{ id: "destination", slug: "osun-veterinary-clinic" }]);
   network.home.mockReset().mockResolvedValue({
     playerPropertyId: "home",
     propertyId: "property",
@@ -92,7 +92,7 @@ describe("map travel transaction controller", () => {
     });
     expect(network.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
-      params: { slug: "general-hospital" },
+      params: { slug: "osun-veterinary-clinic" },
     });
     expect(result.current.state.phase).toBe("arrived");
     expect(arrival).toHaveBeenCalledOnce();
@@ -168,7 +168,7 @@ it("travels to the selected destination when a stale home flag has no current ho
   });
   expect(network.navigate).toHaveBeenCalledExactlyOnceWith({
     to: "/location/$slug",
-    params: { slug: "general-hospital" },
+    params: { slug: "osun-veterinary-clinic" },
   });
   expect(peekPendingDepartureFromHome()).toBeNull();
   expect(result.current.state.phase).toBe("arrived");
@@ -186,7 +186,7 @@ it("does not divert a trip to a different saved home", async () => {
   });
   expect(network.navigate).toHaveBeenCalledExactlyOnceWith({
     to: "/location/$slug",
-    params: { slug: "general-hospital" },
+    params: { slug: "osun-veterinary-clinic" },
   });
   expect(network.travel).toHaveBeenCalledOnce();
 });
@@ -222,7 +222,7 @@ it("refreshes cached home data before handing off a departure", async () => {
   expect(network.home).toHaveBeenCalledOnce();
   expect(network.navigate).toHaveBeenCalledExactlyOnceWith({
     to: "/location/$slug",
-    params: { slug: "general-hospital" },
+    params: { slug: "osun-veterinary-clinic" },
   });
 });
 it("ignores a home check that completes after the map unmounts", async () => {
@@ -261,7 +261,7 @@ it("retries a missing destination route without charging for travel again", asyn
   expect(network.travel).toHaveBeenCalledOnce();
   expect(network.navigate).toHaveBeenCalledWith({
     to: "/location/$slug",
-    params: { slug: "general-hospital" },
+    params: { slug: "osun-veterinary-clinic" },
   });
 });
 it("does not open the selected scene before the server confirms arrival", async () => {

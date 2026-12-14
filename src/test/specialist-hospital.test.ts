@@ -14,17 +14,17 @@ import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links"
 
 describe("Osun Specialist Hospital", () => {
   it("uses the existing hospital route and keeps the veterinary clinic separate", () => {
-    expect(MAP_LANDMARK_LOCATION_SLUG["state-hospital"]).toBe("state-hospital");
-    expect(townAnchorForSlug("state-hospital")).toBeNull();
+    expect(MAP_LANDMARK_LOCATION_SLUG["state-hospital"]).toBe("osun-specialist-hospital");
+    expect(townAnchorForSlug("osun-specialist-hospital")).toBeNull();
     expect(townData.landmarks.find(({ id }) => id === "state-hospital")).toMatchObject({
       label: "Osun Specialist Hospital",
-      locationSlug: "state-hospital",
+      locationSlug: "osun-specialist-hospital",
       districtId: "oke-baale",
     });
-    const design = getLocationVenueDesign("state-hospital", "Green Cross Clinic");
+    const design = getLocationVenueDesign("osun-specialist-hospital", "Green Cross Clinic");
     expect(design.name).toBe("Osun Specialist Hospital");
-    expect(resolveVenueScene("state-hospital", design)).toBe("specialistHospital");
-    expect(resolveVenueScene("general-hospital", design)).toBe("veterinaryClinic");
+    expect(resolveVenueScene("osun-specialist-hospital", design)).toBe("specialistHospital");
+    expect(resolveVenueScene("osun-veterinary-clinic", design)).toBe("veterinaryClinic");
   });
 
   it("has clear forecourt routes around the ambulance and parking", () => {

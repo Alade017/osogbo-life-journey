@@ -193,12 +193,12 @@ function renderDashboard(
         level_required: 1,
         metadata: { available_transport_modes: ["walking", "danfo"] },
       },
-      ...(currentSlug === "government-area"
+      ...(currentSlug === "ataoja-police-station"
         ? []
         : [
             {
               id: "destination-government-area",
-              slug: "government-area",
+              slug: "ataoja-police-station",
               name: "Civic Services District",
               travel_fare: 100,
               travel_minutes: 8,
@@ -392,7 +392,7 @@ describe("isometric town map", () => {
     await vi.waitFor(() =>
       expect(testState.navigate).toHaveBeenCalledWith({
         to: "/location/$slug",
-        params: { slug: "government-area" },
+        params: { slug: "ataoja-police-station" },
         search: { landmark: "ataoja-police-station" },
       }),
     );
@@ -400,12 +400,12 @@ describe("isometric town map", () => {
   });
 
   it("allows entering Ataoja without paying again when already at the district", async () => {
-    renderDashboard("government-area");
+    renderDashboard("ataoja-police-station");
     openPlace("Ataoja Police Station");
     fireEvent.click(await screen.findByRole("button", { name: "Enter station" }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
-      params: { slug: "government-area" },
+      params: { slug: "ataoja-police-station" },
       search: { landmark: "ataoja-police-station" },
     });
     expect(testState.travelToLocation).not.toHaveBeenCalled();

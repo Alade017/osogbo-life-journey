@@ -1,7 +1,7 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
 export const ATAOJA_STATION_LANDMARK = "ataoja-police-station";
-export const ATAOJA_STATION_DISTRICT = "government-area";
+export const ATAOJA_STATION_DISTRICT = "ataoja-police-station";
 export const ATAOJA_STATION_NAME = "Ataoja Police Station";
 
 export function ataojaArrivalSearch(

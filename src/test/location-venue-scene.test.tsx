@@ -62,7 +62,11 @@ describe("location venue scene", () => {
     client.setQueryData(["equipment"], []);
     render(
       <QueryClientProvider client={client}>
-        <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />
+        <LocationVenueScene
+          slug="osun-veterinary-clinic"
+          locationName="General Hospital"
+          immersive
+        />
       </QueryClientProvider>,
     );
     expect(await screen.findByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();

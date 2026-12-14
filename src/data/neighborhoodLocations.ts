@@ -344,7 +344,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
     summary: "Osogbo's central trading square & wholesale produce stalls.",
   },
   {
-    id: "government-area",
+    id: "ataoja-police-station",
     landmarkId: "civic-court",
     name: "Civic Services",
     directionLabel: "North · 5 min ride",
@@ -360,7 +360,7 @@ export const SURROUNDING_CITY_DISTRICTS: readonly SurroundingDistrictNode[] = [
     summary: "Regional motor park & commercial transport corridor.",
   },
   {
-    id: "state-hospital",
+    id: "osun-specialist-hospital",
     landmarkId: "state-hospital-gate",
     name: specialistHospital.name,
     directionLabel: "South · 7 min ride",

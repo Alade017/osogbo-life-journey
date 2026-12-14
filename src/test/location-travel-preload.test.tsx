@@ -303,7 +303,7 @@ it("opens confirmed district streets without asking the player to walk there aga
 });
 
 it("opens Ataoja only after arrival at the shared district with the station selected", () => {
-  state.slug = "government-area";
+  state.slug = "ataoja-police-station";
   state.landmark = "ataoja-police-station";
   state.currentLocationId = "destination";
   show();
@@ -312,7 +312,7 @@ it("opens Ataoja only after arrival at the shared district with the station sele
 });
 
 it("keeps the default district arrival when no station was selected", () => {
-  state.slug = "government-area";
+  state.slug = "ataoja-police-station";
   state.currentLocationId = "destination";
   show();
   expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
@@ -320,7 +320,7 @@ it("keeps the default district arrival when no station was selected", () => {
 });
 
 it("does not show the scene before the server confirms station arrival", () => {
-  state.slug = "government-area";
+  state.slug = "ataoja-police-station";
   state.landmark = "ataoja-police-station";
   show();
   expect(screen.queryByTestId("venue-scene")).not.toBeInTheDocument();
