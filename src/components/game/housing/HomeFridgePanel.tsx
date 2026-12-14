@@ -135,7 +135,7 @@ function StorageLine({ row, now, moving, busy, disabled, hasFreezer, hasFridge, 
     <span className="home-fridge-expiry"><Clock3 size={12} aria-hidden="true" /> {frozen ? frozenLabel : expiryLabel(row, now)}</span>
     <div className="home-food-storage-actions">
       {canMoveNormally && <button type="button" className="home-eat-button" aria-label={`${frozen ? "Thaw" : "Move"} 1 ${name} to ${normalTarget}`}
-        disabled={busy || disabled || expired || !row.item} onClick={() => onMove(normalTarget)}>
+        disabled={busy || disabled || expired || !row.item || (frozen && !hasFreezer)} onClick={() => onMove(normalTarget)}>
         {moving ? "Moving…" : frozen ? `Thaw 1 to ${normalTarget}` : `Move 1 to ${normalTarget}`}
       </button>}
       {canFreeze && <button type="button" className="home-eat-button" aria-label={`Freeze 1 ${name}`}
