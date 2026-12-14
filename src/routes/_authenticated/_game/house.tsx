@@ -2307,11 +2307,13 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           </div>,
           document.body,
         )}
-      {!editing && selectedPlacement?.item_id === "fridge" && (
+      {!editing && (selectedPlacement?.item_id === "fridge" || selectedPlacement?.item_id === "deep-freezer") && (
         <SheetPortal>
           <HomeFridgePanel
             key={selectedPlacement.id}
             roomLabel={selectedRoomLabel}
+            hasFridge={placements.some((placement) => placement.item_id === "fridge")}
+            hasFreezer={placements.some((placement) => placement.item_id === "deep-freezer")}
             disabledReason={
               isOffline
                 ? "Reconnect to manage food storage."
@@ -2333,7 +2335,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
         !taskBusy &&
         selectedPlacement &&
         selectedPlacement.item_id !== "character-wardrobe" &&
-        selectedPlacement.item_id !== "fridge" && (
+        selectedPlacement.item_id !== "fridge" &&
+        selectedPlacement.item_id !== "deep-freezer" && (
           <SheetPortal>
             <HomeFurniturePanel
               key={selectedPlacement.id}
