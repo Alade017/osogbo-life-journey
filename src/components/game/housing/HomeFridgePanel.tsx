@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock3, X } from "lucide-react";
-import { fetchFridgeMeals, type FridgeRow } from "@/lib/game";
-import { expiryLabel, isExpiringSoon, splitFridgeRows } from "./fridge-sheet-data";
+import { fetchHomeFoodStorage, rpc, type FoodStorageRow } from "@/lib/game";
+import { expiryLabel, isExpiringSoon } from "./fridge-sheet-data";
 import "@/components/ui/bottom-sheet.css";
 
 type Props = {
@@ -10,11 +10,14 @@ type Props = {
   onClose: () => void;
 };
 
-/** Fridge sheet: finished meals on top, fresh food stuffs below. Read-only; cooking draws on it. */
+/** Home food storage sheet: move food between the kitchen and a placed fridge. */
 export function HomeFridgePanel({ roomLabel, onClose }: Props) {
-  const fridge = useQuery({ queryKey: ["food-fridge"], queryFn: fetchFridgeMeals });
+  const storage = useQuery({ queryKey: ["food-home-storage"], queryFn: fetchHomeFoodStorage });
+  const queryClient = useQueryClient();
   const closeButton = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
+  const [movingId, setMovingId] = useState<string | null>(null);
+  const [transferError, setTransferError] = useState("");
   onCloseRef.current = onClose;
 
   useEffect(() => {
@@ -41,27 +44,53 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
   }, []);
 
   const now = Date.now();
-  const rows: FridgeRow[] = fridge.data ?? [];
-  const { readyFood, foodStuffs } = splitFridgeRows(rows);
+  const rows: FoodStorageRow[] = storage.data ?? [];
+  const fridgeRows = rows.filter((row) => row.storage_location === "fridge");
+  const kitchenRows = rows.filter((row) => row.storage_location === "kitchen");
+
+  const moveOne = async (row: FoodStorageRow) => {
+    if (movingId || !row.item || (row.expires_at !== null && Date.parse(row.expires_at) <= Date.now())) {
+      return;
+    }
+    setMovingId(row.id);
+    setTransferError("");
+    try {
+      await rpc.transferFoodStock({
+        stockId: row.id,
+        targetLocation: row.storage_location === "fridge" ? "kitchen" : "fridge",
+        quantity: 1,
+        requestId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["food-home-storage"] }),
+        queryClient.invalidateQueries({ queryKey: ["food-fridge"] }),
+        queryClient.invalidateQueries({ queryKey: ["food-kitchen"] }),
+      ]);
+    } catch (error) {
+      setTransferError(error instanceof Error ? error.message : "Food could not be moved.");
+    } finally {
+      setMovingId(null);
+    }
+  };
 
   return (
     <section
       className="home-furniture-panel app-bottom-sheet home-fridge-panel"
       role="region"
       aria-label="Fridge"
-      aria-busy={fridge.isLoading}
+      aria-busy={storage.isLoading || !!movingId}
       tabIndex={-1}
     >
       <header className="home-furniture-heading">
         <div className="home-furniture-title">
-          <h2>Fridge</h2>
-          <p>{roomLabel}</p>
+          <h2>Food storage</h2>
+          <p>{roomLabel} · Fridge and kitchen</p>
         </div>
         <button
           ref={closeButton}
           type="button"
           className="home-furniture-close"
-          aria-label="Close fridge"
+          aria-label="Close food storage"
           onClick={onClose}
         >
           <X size={20} aria-hidden="true" />
@@ -69,46 +98,57 @@ export function HomeFridgePanel({ roomLabel, onClose }: Props) {
       </header>
 
       <div className="home-furniture-body">
-        {fridge.isLoading && (
-          <p className="home-task-notice" role="status">
-            Loading your fridge…
-          </p>
+        {storage.isLoading && (
+          <p className="home-task-notice" role="status">Loading your food storage…</p>
         )}
-        {fridge.isError && (
+        {storage.isError && (
           <div className="home-task-notice" role="alert">
-            <p>Your fridge could not be loaded.</p>
-            <button type="button" onClick={() => void fridge.refetch()}>
-              Try again
-            </button>
+            <p>Your food storage could not be loaded.</p>
+            <button type="button" onClick={() => void storage.refetch()}>Try again</button>
           </div>
         )}
-        {!fridge.isLoading && !fridge.isError && rows.length === 0 && (
+        {!storage.isLoading && !storage.isError && rows.length === 0 && (
           <p className="home-task-notice" role="status">
-            Your fridge is empty. Buy fresh food from a shop to keep it here.
+            Your food storage is empty. Buy ingredients from a shop or cook a meal first.
           </p>
         )}
+        {transferError && <p className="home-task-notice" role="alert">{transferError}</p>}
 
-        {readyFood.length > 0 && (
-          <FridgeSection title="Ready food">
-            {readyFood.map((row) => (
-              <FridgeLine key={row.id} row={row} now={now} />
+        {fridgeRows.length > 0 && (
+          <StorageSection title="In the fridge">
+            {fridgeRows.map((row) => (
+              <StorageLine
+                key={row.id}
+                row={row}
+                now={now}
+                moving={movingId === row.id}
+                busy={!!movingId}
+                onMove={() => void moveOne(row)}
+              />
             ))}
-          </FridgeSection>
+          </StorageSection>
         )}
 
-        {foodStuffs.length > 0 && (
-          <FridgeSection title="Food stuffs">
-            {foodStuffs.map((row) => (
-              <FridgeLine key={row.id} row={row} now={now} />
+        {kitchenRows.length > 0 && (
+          <StorageSection title="Kitchen storage">
+            {kitchenRows.map((row) => (
+              <StorageLine
+                key={row.id}
+                row={row}
+                now={now}
+                moving={movingId === row.id}
+                busy={!!movingId}
+                onMove={() => void moveOne(row)}
+              />
             ))}
-          </FridgeSection>
+          </StorageSection>
         )}
       </div>
     </section>
   );
 }
 
-function FridgeSection({ title, children }: { title: string; children: ReactNode }) {
+function StorageSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="home-fridge-section" aria-label={title}>
       <p className="home-furniture-eyebrow">{title}</p>
@@ -117,17 +157,42 @@ function FridgeSection({ title, children }: { title: string; children: ReactNode
   );
 }
 
-function FridgeLine({ row, now }: { row: FridgeRow; now: number }) {
+function StorageLine({
+  row,
+  now,
+  moving,
+  busy,
+  onMove,
+}: {
+  row: FoodStorageRow;
+  now: number;
+  moving: boolean;
+  busy: boolean;
+  onMove: () => void;
+}) {
+  const expired = row.expires_at !== null && Date.parse(row.expires_at) <= now;
   const soon = isExpiringSoon(row, now);
+  const target = row.storage_location === "fridge" ? "kitchen" : "fridge";
+  const name = row.item?.name ?? "Unknown item";
+
   return (
     <li className={soon ? "home-fridge-row home-fridge-soon" : "home-fridge-row"}>
       <span className="home-fridge-name">
-        {row.item?.name ?? "Unknown item"}
+        {name}
         <span className="home-fridge-qty"> × {row.quantity}</span>
       </span>
       <span className="home-fridge-expiry">
         <Clock3 size={12} aria-hidden="true" /> {expiryLabel(row, now)}
       </span>
+      <button
+        type="button"
+        className="home-eat-button"
+        aria-label={`Move 1 ${name} to ${target}`}
+        disabled={busy || expired || !row.item}
+        onClick={onMove}
+      >
+        {moving ? "Moving…" : `Move 1 to ${target}`}
+      </button>
     </li>
   );
 }
