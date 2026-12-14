@@ -127,7 +127,8 @@ export type FridgeRow = {
   item: { name: string; slug: string; effects: Json } | null;
 };
 export type FoodStorageRow = FridgeRow & {
-  storage_location: "fridge" | "kitchen";
+  storage_location: "fridge" | "kitchen" | "freezer";
+  frozen_remaining_seconds: number | null;
 };
 type LooseQuery<T> = PromiseLike<LooseResult<T[]>> & {
   eq: (column: string, value: string) => PromiseLike<LooseResult<T[]>>;
@@ -204,11 +205,11 @@ export async function fetchHomeFoodStorage(): Promise<FoodStorageRow[]> {
   const res = await looseSupabase
     .from("food_stock")
     .select<FoodStorageRow>(
-      "id, quantity, expires_at, storage_location, item:inventory_items(name, slug, effects)",
+      "id, quantity, expires_at, storage_location, frozen_remaining_seconds, item:inventory_items(name, slug, effects)",
     );
   const rows = unwrap({ data: res.data ?? [], error: res.error });
   return rows.filter(
-    (row) => row.storage_location === "fridge" || row.storage_location === "kitchen",
+    (row) => row.storage_location === "fridge" || row.storage_location === "kitchen" || row.storage_location === "freezer",
   );
 }
 
@@ -785,7 +786,7 @@ export const rpc = {
     },
   transferFoodStock: async (args: {
     stockId: string;
-    targetLocation: "fridge" | "kitchen";
+    targetLocation: "fridge" | "kitchen" | "freezer";
     quantity: number;
     requestId: string;
   }) =>
