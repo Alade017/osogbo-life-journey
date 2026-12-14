@@ -98,7 +98,15 @@ import { Avatar } from "@/components/game/Avatar";
 import type { Appearance } from "@/game/avatar-appearance";
 import housingData from "@/data/housing.json";
 import { avatarAnimationForActivity } from "@/game/character-animation";
-import { fetchPendingCookMeals, formatNaira, q, rpc, type MealAction } from "@/lib/game";
+import {
+  fetchPendingCookMeals,
+  fetchStartedRequestIds,
+  formatNaira,
+  q,
+  rpc,
+  splitPendingCookMeals,
+  type MealAction,
+} from "@/lib/game";
 import { EQUIPMENT_REFRESH_EVENT } from "@/lib/equipment-service";
 import { publicWornEquipment } from "@/game/wearable-outfits";
 import {
@@ -1703,9 +1711,15 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     if (isOffline || !gameTime.ready || gameTime.busy || startingTask || timedActivity) return;
     let cancelled = false;
     void fetchPendingCookMeals()
-      .then((pending) => {
+      .then(async (pending) => {
+        if (cancelled || pending.length === 0) return;
+        const started = await fetchStartedRequestIds(pending.map((row) => row.requestId));
         if (cancelled) return;
-        for (const { requestId, action } of pending) eatCookOnce(requestId, action);
+        const { toEat, toDiscard } = splitPendingCookMeals(pending, started);
+        for (const { requestId, action } of toEat) eatCookOnce(requestId, action);
+        for (const requestId of toDiscard) {
+          void rpc.discardCookMeal(requestId).catch(() => undefined);
+        }
       })
       .catch(() => undefined);
     return () => {
