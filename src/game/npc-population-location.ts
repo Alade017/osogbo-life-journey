@@ -71,6 +71,9 @@ export function advancePopulationLocation(
     }
     return state;
   }
+  // A venue-owned actor must leave through its scene portal before world routing.
+  // Its interior coordinates are not interchangeable with the exterior road cell.
+  if (state.endpoint.destination.kind === "venue") return state;
   if (
     !desired ||
     sameDestination(state.endpoint.destination, desired) ||
