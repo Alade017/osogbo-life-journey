@@ -73,7 +73,7 @@ export function advancePopulationLocation(
           (target.kind === "district" && access.portalFor?.(desired) &&
             sameDestination(access.portalFor(desired)!.exterior.destination, target)))
       )
-        return { ...state, journey: null };
+        return { ...state, journey: null, pendingPortal: null };
     }
     return state;
   }
