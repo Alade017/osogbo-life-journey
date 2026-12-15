@@ -36,6 +36,15 @@ export function confirmPopulationPortalEntry(args: {
     return null;
   if (location.journey && populationJourneyAt(location.journey, args.time).phase !== "arrived")
     return null;
+  if (
+    location.journey &&
+    (!location.pendingPortal ||
+      !samePopulationScene(location.pendingPortal.interior, portal.interior) ||
+      !samePopulationScene(location.pendingPortal.exterior.destination, portal.exterior.destination) ||
+      location.pendingPortal.exterior.accessCell[0] !== portal.exterior.accessCell[0] ||
+      location.pendingPortal.exterior.accessCell[1] !== portal.exterior.accessCell[1])
+  )
+    return null;
   const endpoint = location.journey?.destination ?? location.endpoint;
   if (
     !samePopulationScene(endpoint.destination, portal.exterior.destination) ||
@@ -48,6 +57,7 @@ export function confirmPopulationPortalEntry(args: {
   return {
     endpoint: { destination: portal.interior, accessCell: endpoint.accessCell },
     journey: null,
+    pendingPortal: null,
   };
 }
 
@@ -63,5 +73,5 @@ export function confirmPopulationPortalExit(
     Math.hypot(position[0] - portal.exit[0], position[1] - portal.exit[1]) > 0.15
   )
     return null;
-  return { endpoint: portal.exterior, journey: null };
+  return { endpoint: portal.exterior, journey: null, pendingPortal: null };
 }
