@@ -11,6 +11,7 @@ import {
   type PopulationJourney,
   type PopulationTravelMode,
 } from "./npc-population-travel";
+import type { PopulationScenePortal } from "./npc-population-portal";
 import type { RouteCell } from "./town-route";
 
 export type PopulationLocation = Readonly<{
@@ -19,7 +20,10 @@ export type PopulationLocation = Readonly<{
 }>;
 export type PopulationAccess = Readonly<{
   rows: readonly string[];
+  /** Direct world endpoint for district destinations. */
   endpointFor: (destination: PopulationDestination) => JourneyEndpoint | null;
+  /** Venue destinations travel to a verified exterior endpoint, then cross this portal. */
+  portalFor?: (destination: PopulationDestination) => PopulationScenePortal | null;
   modesFor: (
     origin: JourneyEndpoint,
     destination: JourneyEndpoint,
@@ -38,9 +42,9 @@ const allowed = (destination: PopulationDestination, environment: PopulationEnvi
   !environment.unsafeDistrictIds.has(destination.districtId) &&
   (!destination.locationSlug || !environment.closedLocationSlugs.has(destination.locationSlug));
 
-/** One journey per identity. Never infer a physical entrance from a district centroid.
- * An already departed journey retains ownership until arrival, even if the desired task changes.
- * A closure discovered in transit prevents activity execution, not physical arrival.
+/** One journey per identity. Venue travel terminates at a verified exterior endpoint;
+ * scene ownership changes only through the matching portal command. An arrived journey
+ * remains pending until that command consumes it, preventing a new route from replacing it.
  */
 export function advancePopulationLocation(
   npcId: string,
@@ -52,13 +56,16 @@ export function advancePopulationLocation(
 ): PopulationLocation {
   if (state.journey) {
     const view = populationJourneyAt(state.journey, time);
-    if (view.phase === "arrived") return { endpoint: state.journey.destination, journey: null };
+    if (view.phase === "arrived" || view.phase === "disembarking") return state;
     if (view.phase === "waiting" || view.phase === "boarding") {
+      const target = state.journey.destination.destination;
       if (
         !desired ||
-        !sameDestination(desired, state.journey.destination.destination) ||
         !allowed(state.endpoint.destination, environment) ||
-        !allowed(desired, environment)
+        !allowed(desired, environment) ||
+        !(sameDestination(desired, target) ||
+          (target.kind === "district" && access.portalFor?.(desired) &&
+            sameDestination(access.portalFor(desired)!.exterior.destination, target)))
       )
         return { ...state, journey: null };
     }
@@ -71,8 +78,12 @@ export function advancePopulationLocation(
     !allowed(desired, environment)
   )
     return state;
-  const endpoint = access.endpointFor(desired);
-  if (!endpoint || !sameDestination(endpoint.destination, desired)) return state;
+
+  const portal = desired.kind === "venue" ? access.portalFor?.(desired) ?? null : null;
+  if (desired.kind === "venue" && (!portal || !sameDestination(portal.interior, desired))) return state;
+  const endpoint = portal ? portal.exterior : access.endpointFor(desired);
+  if (!endpoint || (!portal && !sameDestination(endpoint.destination, desired))) return state;
+
   const modes = access.modesFor(state.endpoint, endpoint);
   for (const mode of modes) {
     const pedestrianRoute =
