@@ -17,6 +17,8 @@ import type { RouteCell } from "./town-route";
 export type PopulationLocation = Readonly<{
   endpoint: JourneyEndpoint;
   journey: PopulationJourney | null;
+  /** Portal reserved for the current venue-bound journey; null for direct district travel. */
+  pendingPortal?: PopulationScenePortal | null;
 }>;
 export type PopulationAccess = Readonly<{
   rows: readonly string[];
@@ -56,7 +58,11 @@ export function advancePopulationLocation(
 ): PopulationLocation {
   if (state.journey) {
     const view = populationJourneyAt(state.journey, time);
-    if (view.phase === "arrived" || view.phase === "disembarking") return state;
+    if (view.phase === "arrived") {
+      if (state.pendingPortal) return state;
+      return { endpoint: state.journey.destination, journey: null, pendingPortal: null };
+    }
+    if (view.phase === "disembarking") return state;
     if (view.phase === "waiting" || view.phase === "boarding") {
       const target = state.journey.destination.destination;
       if (
@@ -104,6 +110,7 @@ export function advancePopulationLocation(
     if (journey)
       return {
         ...state,
+        pendingPortal: portal,
         journey: {
           ...journey,
           travelMinutes: populationWeatherTravelMinutes(
