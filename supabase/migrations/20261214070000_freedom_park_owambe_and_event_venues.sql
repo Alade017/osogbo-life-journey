@@ -104,7 +104,7 @@ set location_id = null
 where id = 'neighborhood-play-park';
 
 insert into public.map_landmarks (id, district_id, location_id, min_age, is_available, created_at)
-select 'freedom-park', district_id,
+select 'freedom-park', 'oke-fia',
        (select id from public.locations where slug = 'freedom-park'),
        min_age, is_available, created_at
 from public.map_landmarks
@@ -137,7 +137,51 @@ where landmark_id = 'neighborhood-play-park';
 delete from public.map_landmarks
 where id = 'neighborhood-play-park';
 
--- 7. Guard: fail the migration if any of the above did not land.
+-- Freedom Park is live: landmark available, action active.
+update public.map_landmarks
+set is_available = true
+where id = 'freedom-park';
+
+update public.map_landmark_actions
+set is_active = true
+where landmark_id = 'freedom-park';
+
+-- 7. Retire the east-gate district. Oke-Fia is the correct district for these
+--    places (the client already aliases east-gate to oke-fia). Move every
+--    reference first, then drop the district row. Distance rows that touch
+--    east-gate are removed; oke-fia's own distances are kept.
+update public.map_landmarks
+set district_id = 'oke-fia'
+where district_id = 'east-gate';
+
+update public.map_location_districts
+set district_id = 'oke-fia'
+where district_id = 'east-gate';
+
+update public.characters
+set map_district_id = 'oke-fia'
+where map_district_id = 'east-gate';
+
+update public.map_travels
+set from_district_id = 'oke-fia'
+where from_district_id = 'east-gate';
+
+update public.map_travels
+set to_district_id = 'oke-fia'
+where to_district_id = 'east-gate';
+
+update public.city_event_occurrences
+set district_id = 'oke-fia'
+where district_id = 'east-gate';
+
+delete from public.map_district_distances
+where from_district_id = 'east-gate'
+   or to_district_id = 'east-gate';
+
+delete from public.map_districts
+where id = 'east-gate';
+
+-- 8. Guard: fail the migration if any of the above did not land.
 do $$
 begin
   if exists (select 1 from public.map_landmarks where id = 'neighborhood-play-park')
@@ -147,6 +191,10 @@ begin
      or exists (select 1 from public.city_event_occurrences where landmark_id = 'town-market')
      or exists (select 1 from public.city_event_catalog where landmark_id = 'town-market')
      or (select count(*) from public.city_event_catalog) <> 7
+     or exists (select 1 from public.map_districts where id = 'east-gate')
+     or exists (select 1 from public.map_landmarks where district_id = 'east-gate')
+     or not exists (select 1 from public.map_landmarks where id = 'freedom-park' and district_id = 'oke-fia' and is_available)
+     or exists (select 1 from public.map_landmark_actions where landmark_id = 'freedom-park' and id = 'freedom-park-football' and not is_active)
      or exists (select 1 from public.party_venues pv join public.locations l on l.id = pv.location_id
                 where l.slug = 'central-church' and pv.venue_kind <> 'event_center')
   then
