@@ -34,18 +34,19 @@ export function confirmPopulationPortalEntry(args: {
       environment.closedLocationSlugs.has(portal.interior.locationSlug))
   )
     return null;
-  if (location.journey && populationJourneyAt(location.journey, args.time).phase !== "arrived")
+  // Entry is only valid after a real world journey reaches the reserved exterior.
+  // A matching endpoint without a journey is not proof that an actor physically arrived.
+  if (!location.journey || populationJourneyAt(location.journey, args.time).phase !== "arrived")
     return null;
   if (
-    location.journey &&
-    (!location.pendingPortal ||
-      !samePopulationScene(location.pendingPortal.interior, portal.interior) ||
+    !location.pendingPortal ||
+    (!samePopulationScene(location.pendingPortal.interior, portal.interior) ||
       !samePopulationScene(location.pendingPortal.exterior.destination, portal.exterior.destination) ||
       location.pendingPortal.exterior.accessCell[0] !== portal.exterior.accessCell[0] ||
       location.pendingPortal.exterior.accessCell[1] !== portal.exterior.accessCell[1])
   )
     return null;
-  const endpoint = location.journey?.destination ?? location.endpoint;
+  const endpoint = location.journey.destination;
   if (
     !samePopulationScene(endpoint.destination, portal.exterior.destination) ||
     endpoint.accessCell[0] !== portal.exterior.accessCell[0] ||
