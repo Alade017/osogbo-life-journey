@@ -59,7 +59,12 @@ export function advancePopulationLocation(
   if (state.journey) {
     const view = populationJourneyAt(state.journey, time);
     if (view.phase === "arrived") {
-      if (state.pendingPortal) return state;
+      if (state.pendingPortal) {
+        const interior = state.pendingPortal.interior;
+        if (!desired || !sameDestination(desired, interior) || !allowed(interior, environment))
+          return { endpoint: state.journey.destination, journey: null, pendingPortal: null };
+        return state;
+      }
       return { endpoint: state.journey.destination, journey: null, pendingPortal: null };
     }
     if (view.phase === "disembarking") return state;
