@@ -64,7 +64,7 @@ export function FreedomParkVenue({
     setStatus("");
     if ((await walker.walk(route.map(worldPoint))) && stop) {
       setStatus(stop.label);
-      if (stop.id === "football") onOpenActivities?.();
+      if (stop.id === "playground") onOpenActivities?.();
     }
   }
 

@@ -1711,9 +1711,9 @@
       "buildingType": "sport",
       "actions": [
         {
-          "id": "freedom-park-football",
-          "label": "Play football with neighbours",
-          "description": "Join a casual match with the people in the park.",
+          "id": "freedom-park-play",
+          "label": "Play at the playground",
+          "description": "Have fun on the swings, slides and play equipment.",
           "time_cost_minutes": 45,
           "money_minor": {
             "min": 0,

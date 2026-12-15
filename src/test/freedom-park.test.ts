@@ -11,10 +11,10 @@ import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { resolveVenueScene } from "@/lib/venue-scene-resolver";
 
 describe("Freedom Park", () => {
-  it("uses the new name on the existing map destination and retains football", () => {
+  it("uses the new name on the existing map destination with a playground action", () => {
     const landmark = town.landmarks.find((place) => place.locationSlug === freedomPark.slug);
     expect(landmark?.label).toBe(freedomPark.name);
-    expect(landmark?.actions?.some((action) => action.id === "freedom-park-football")).toBe(true);
+    expect(landmark?.actions?.some((action) => action.id === "freedom-park-play")).toBe(true);
     const venue = getLocationVenueDesign(freedomPark.slug, "");
     expect(venue.name).toBe(freedomPark.name);
     expect(resolveVenueScene(freedomPark.slug, venue)).toBe("freedomPark");

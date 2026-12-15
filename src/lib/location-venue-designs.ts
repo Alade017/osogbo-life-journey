@@ -1239,7 +1239,7 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
   "freedom-park": {
     name: "Freedom Park",
     description:
-      "An outdoor recreation park with timber play towers, a splash pad, football pitch and a snack pavilion.",
+      "An outdoor recreation park with timber play towers, a splash pad and a snack pavilion.",
     floorColor: "#91a47e",
     wallColor: "#d7e0cb",
     accentColor: "#5b8154",

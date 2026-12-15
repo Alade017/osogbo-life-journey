@@ -128,7 +128,7 @@ function Tower({ x, tall, onVisit }: { x: number; tall: boolean; onVisit: () => 
 }
 
 function Grounds({ onVisit }: { onVisit: (stop: ParkStop) => void }) {
-  const [playground, swings, splash, seating, football] = parkStops.grounds;
+  const [playground, swings, splash, seating] = parkStops.grounds;
   return (
     <>
       <Box at={[0, -0.2, -0.75]} size={[31, 0.37, 32]} color="#829759" />
@@ -243,27 +243,6 @@ function Grounds({ onVisit }: { onVisit: (stop: ParkStop) => void }) {
         />
         <Box at={[0, 0.37, 0.8]} size={[3.4, 0.65, 0.85]} color={green} />
         <Box at={[0, 0.71, 1.16]} size={[3.4, 0.62, 0.11]} color={sage} />
-      </group>
-      <group position={[f.pitch.x, 0, f.pitch.z]} onClick={tap(() => onVisit(football))}>
-        <Box at={[0, 0.018, 0]} size={[10, 0.05, 6]} color="#5f873e" />
-        {[-2.55, 2.55].map((z) => (
-          <Box key={z} at={[0, 0.053, z]} size={[8.9, 0.014, 0.06]} color={cream} />
-        ))}
-        {[-4.45, 0, 4.45].map((x) => (
-          <Box key={x} at={[x, 0.053, 0]} size={[0.06, 0.014, 5.16]} color={cream} />
-        ))}
-        <mesh position={[0, 0.064, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.83, 0.88, 28]} />
-          <meshBasicMaterial color={cream} />
-        </mesh>
-        {[-4.6, 4.6].map((x) => (
-          <group key={x} position={[x, 0, 0]}>
-            <Box at={[0, 1.05, 0]} size={[0.08, 0.08, 2]} color={cream} />
-            {[-0.96, 0.96].map((z) => (
-              <Box key={z} at={[0, 0.53, z]} size={[0.08, 1.05, 0.08]} color={cream} />
-            ))}
-          </group>
-        ))}
       </group>
       <Box at={[7, 1.31, -11.55]} size={[13, 2.62, 8.9]} color={timber} />
       <Box at={[7, 2.75, -10.8]} size={[13, 0.35, 10.4]} color={green} />

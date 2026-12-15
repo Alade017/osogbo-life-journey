@@ -14,7 +14,6 @@ export const parkFeatures = {
   swings: { x: 8, z: 2, width: 5, depth: 4 },
   splash: { x: -5.5, z: 6, width: 6, depth: 5.5 },
   pergola: { x: 11.5, z: 10, width: 4, depth: 3 },
-  pitch: { x: -9, z: -11.5, width: 10, depth: 6 },
   pavilion: { x: 7, z: -11, width: 13, depth: 10 },
   counter: { x: 3.75, z: -12.7, width: 4, depth: 1.4 },
   lounge: { x: 10.7, z: -9.8, width: 3.2, depth: 3.2 },
@@ -49,7 +48,6 @@ export const parkStops = {
     { id: "swings", label: "Swings", point: [4.5, 2] },
     { id: "splash", label: "Splash pad", point: [-1.5, 6] },
     { id: "seating", label: "Shaded seating", point: [8.5, 10] },
-    { id: "football", label: "Football pitch", point: [-3, -11.5] },
   ],
   pavilion: [
     { id: "snack-bar", label: "Snack bar", point: [4, -11] },
@@ -67,14 +65,6 @@ const groundsObstacles = [
   { x: 11.5, z: 10.8, width: 3.4, depth: 0.85 },
   ...parkTrees.map(([x, z]) => ({ x, z, width: 2.1, depth: 1.5 })),
   ...[-9, 9].map((x) => ({ x, z: 12.65, width: 9.4, depth: 0.52 })),
-  ...[-4.6, 4.6].flatMap((x) =>
-    [-0.96, 0.96].map((z) => ({
-      x: parkFeatures.pitch.x + x,
-      z: parkFeatures.pitch.z + z,
-      width: 0.08,
-      depth: 0.08,
-    })),
-  ),
   ...[-1.75, 1.75].flatMap((x) =>
     [-1.25, 1.25].map((z) => ({
       x: 11.5 + x,
