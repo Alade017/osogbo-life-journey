@@ -55,7 +55,9 @@ export function NpcPopulationProvider({
     );
     const closedLocationSlugs = closedVenueSlugs(active, tradingHour);
     return {
-      planningOnly: false,
+      // Scene access and performed-activity adapters are not mounted yet.
+      // Keep needs and rewards frozen rather than simulating unobserved activity.
+      planningOnly: true,
       isActive: (slug) => active.has(slug),
       primeRideOffers: active.has("car-dealership") ? primeRideOffers : undefined,
       environmentAt: (time) =>
