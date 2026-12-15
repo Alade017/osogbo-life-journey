@@ -60,14 +60,30 @@ values
 -- Generate the next two weeks of occurrences for the new and moved events.
 select public._ensure_city_event_occurrences(now());
 
--- 4. Party venues. The Community Event Centre hosts player parties. Its hours
---    are enforced by the owambe events and client trading hours, because
---    party_venues only stores hours for club venues. Town market stops hosting.
+-- 4. Party venues. The Community Event Centre hosts player parties, open
+--    14:00-23:00. Event centres may now store hours as well as clubs.
+--    Town market stops hosting.
+alter table public.party_venues drop constraint party_venues_schedule_check;
+alter table public.party_venues add constraint party_venues_schedule_check
+  check (
+    (venue_kind = 'club'
+      and opening_hour is not null and closing_hour is not null
+      and opening_hour between 0 and 23 and closing_hour between 0 and 23
+      and opening_hour <> closing_hour)
+    or
+    (venue_kind = 'event_center'
+      and ((opening_hour is null and closing_hour is null)
+        or (opening_hour is not null and closing_hour is not null
+          and opening_hour between 0 and 23 and closing_hour between 0 and 23
+          and opening_hour <> closing_hour)))
+  );
+
 insert into public.party_venues (location_id, venue_kind, is_active, opening_hour, closing_hour)
-select l.id, 'event_center', true, null, null
+select l.id, 'event_center', true, 14, 23
 from public.locations l
 where l.slug = 'central-church'
-on conflict (location_id) do update set is_active = true;
+on conflict (location_id) do update
+  set is_active = true, venue_kind = 'event_center', opening_hour = 14, closing_hour = 23;
 
 update public.party_venues pv
 set is_active = false
