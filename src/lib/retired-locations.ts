@@ -7,8 +7,18 @@ const retiredLocationSlugs = [
   "shrine-garden-park",
   "osun-festival-grounds",
   "okada-stand",
+  "osogbo-grand-mosque",
+  "oke-fia-community-church",
+  "ogo-oluwa",
 ];
-const retiredLandmarkIds = ["osogbo-school-of-art", "town-market"];
+const retiredLandmarkIds = [
+  "osogbo-school-of-art",
+  "town-market",
+  "ogo-oluwa-worship",
+  "ogo-oluwa-sports-ground",
+  "oke-fia-sports-ground",
+  "oke-baale-junction",
+];
 
 export function isRetiredLandmark(id: string) {
   return retiredLandmarkIds.includes(id) || isRetiredLocation(id);
