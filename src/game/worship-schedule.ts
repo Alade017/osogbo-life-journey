@@ -35,7 +35,6 @@ const CHURCH_PRAYERS: readonly WorshipPrayer[] = [
 
 export const WORSHIP_PRAYERS: Readonly<Record<string, readonly WorshipPrayer[]>> = {
   "osogbo-central-mosque": MOSQUE_PRAYERS,
-  "osogbo-grand-mosque": MOSQUE_PRAYERS,
   "oke-fia-community-church": CHURCH_PRAYERS,
 };
 

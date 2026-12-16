@@ -18,7 +18,6 @@ export const DISTRICT_FEATURES: Readonly<Record<string, readonly string[]>> = {
   "aiyegbaju-market": ["market stalls", "trader work", "social visits"],
   "old-garage": ["Motor park", "Workshops", "Spare parts"],
   "osogbo-central-mosque": ["worship", "community"],
-  "osogbo-grand-mosque": ["worship", "community"],
   "oke-fia-community-church": ["worship", "community"],
   "airport-terminal": ["regional travel"],
   "isale-osun": ["retail", "services"],

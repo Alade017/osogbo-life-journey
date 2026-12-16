@@ -342,24 +342,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "osogbo-grand-mosque": {
-    scene: "worship",
-    name: "Osogbo Grand Mosque",
-    description: "A wide prayer hall with pillared aisles and a gold-trimmed mihrab.",
-    floorColor: "#cfc0a0",
-    wallColor: "#efe5cc",
-    accentColor: "#c9a13b",
-    fixtures: [
-      fixture(
-        "prayer-mats",
-        "Prayer mats",
-        "Kneel on a mat and pray facing the mihrab.",
-        "seat",
-        0,
-        5,
-      ),
-    ],
-  },
   "oke-fia-community-church": {
     scene: "worship",
     name: "Oke-Fia Community Church",

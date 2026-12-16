@@ -103,97 +103,6 @@
               "verify": true
             }
           ]
-        },
-        {
-          "id": "osogbo-grand-mosque",
-          "label": "Osogbo Grand Mosque",
-          "category": "worship",
-          "x": 205,
-          "y": 245,
-          "isoCell": {
-            "col": 2.3,
-            "row": 0.65
-          },
-          "source": "Public landmark name supplied by the player; position is hand-placed gameplay art",
-          "verify": true,
-          "actions": [
-            {
-              "id": "osogbo-grand-mosque-community-gathering",
-              "label": "Attend a community gathering",
-              "description": "Join a fictional community gathering.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 7,
-                "end": 22
-              },
-              "cooldown_game_minutes": 20,
-              "verify": true
-            },
-            {
-              "id": "osogbo-grand-mosque-greet-neighbours",
-              "label": "Greet neighbours",
-              "description": "Meet fictional neighbours in the game.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 7,
-                "end": 22
-              },
-              "cooldown_game_minutes": 20,
-              "verify": true
-            },
-            {
-              "id": "osogbo-grand-mosque-community-help",
-              "label": "Ask about community help",
-              "description": "Ask a fictional community helper for guidance.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 7,
-                "end": 22
-              },
-              "cooldown_game_minutes": 20,
-              "verify": true
-            },
-            {
-              "id": "osogbo-grand-mosque-quiet-moment",
-              "label": "Take a quiet moment",
-              "description": "Spend a short quiet moment in the game.",
-              "time_cost_minutes": 15,
-              "money_minor": {
-                "min": 0,
-                "max": 0
-              },
-              "mood_effect": 1,
-              "needs_effects": {},
-              "requirement": "Travel here first",
-              "open_hours": {
-                "start": 7,
-                "end": 22
-              },
-              "cooldown_game_minutes": 20,
-              "verify": true
-            }
-          ]
         }
       ],
       "height": 0,
@@ -241,23 +150,6 @@
           },
           "facade_slot": "front",
           "verify": false
-        },
-        {
-          "id": "building-osogbo-grand-mosque",
-          "landmark_id": "osogbo-grand-mosque",
-          "name": "Osogbo Grand Mosque",
-          "category": "worship",
-          "position": {
-            "col": 2.3,
-            "row": 0.65
-          },
-          "footprint": {
-            "width": 1.15,
-            "depth": 1
-          },
-          "facade_slot": "front",
-          "verify": true,
-          "short_name": "Grand mosque"
         }
       ],
       "props": [
