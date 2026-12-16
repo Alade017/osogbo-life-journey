@@ -27,7 +27,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "youth-arts-centre": "youth-arts-centre",
   "post-office": "post-office",
   "fish-market": "fish-market",
-  "mosque-square": "osogbo-central-mosque",
+  "osogbo-central-mosque": "osogbo-central-mosque",
   "east-transit-terminal": "east-transit-terminal",
   "freedom-park": "freedom-park",
   "oja-oba-market": "oja-oba",

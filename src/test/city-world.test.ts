@@ -84,11 +84,11 @@ describe("fictional city world model", () => {
   );
 
   it("keeps Oja-Oba Mosque linked to its own destination", () => {
-    expect(townData.landmarks.find(({ id }) => id === "mosque-square")).toMatchObject({
+    expect(townData.landmarks.find(({ id }) => id === "osogbo-central-mosque")).toMatchObject({
       label: "Oja-Oba Mosque",
       locationSlug: "osogbo-central-mosque",
     });
-    expect(MAP_LANDMARK_LOCATION_SLUG["mosque-square"]).toBe("osogbo-central-mosque");
+    expect(MAP_LANDMARK_LOCATION_SLUG["osogbo-central-mosque"]).toBe("osogbo-central-mosque");
   });
 
   it("projects stable world coordinates into an isometric scene", () => {

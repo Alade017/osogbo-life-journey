@@ -118,7 +118,7 @@ it("uses a north-up geographic layout without changing route identities", () => 
   expect(district("oke-baale").x).toBeGreaterThan(district("oja-oba").x);
   expect(district("riverside").z).toBeGreaterThan(district("oja-oba").z);
   expect(district("abere-ring-road").z).toBeGreaterThan(district("ogo-oluwa").z);
-  const mosque = town.landmarks.find(({ id }) => id === "mosque-square")!;
+  const mosque = town.landmarks.find(({ id }) => id === "osogbo-central-mosque")!;
   expect(mosque.locationSlug).toBe("osogbo-central-mosque");
   expect(atlasLandmarkPosition(mosque.id, mosque.grid)).not.toEqual(mosque.grid);
 });

@@ -1158,32 +1158,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture("post-seats", "Waiting bench", "A short waiting bench.", "bench", 2.7, 0.8),
     ],
   },
-  "mosque-square": {
-    name: "Mosque Square courtyard",
-    description: "An open courtyard with shaded seating and a planted edge.",
-    floorColor: "#c8c4ae",
-    wallColor: "#e4e0d0",
-    accentColor: "#829477",
-    fixtures: [
-      fixture("mosque-seating", "Courtyard seating", "A shaded place to sit.", "bench", -2.7, 0.8),
-      fixture(
-        "mosque-planter",
-        "Garden edge",
-        "A low planted courtyard border.",
-        "planter",
-        2.7,
-        0.8,
-      ),
-      fixture(
-        "mosque-information",
-        "Community information",
-        "A simple visitor information stand.",
-        "display",
-        0,
-        -1.4,
-      ),
-    ],
-  },
   "east-transit-terminal": {
     name: "East Transit Terminal",
     description:

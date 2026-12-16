@@ -32,7 +32,9 @@ describe("landmark building variants", () => {
   });
 
   it("uses a mosque silhouette for the Oja-Oba Mosque", () => {
-    const mosque = town.grid.buildings.find((building) => building.placeId === "mosque-square");
+    const mosque = town.grid.buildings.find(
+      (building) => building.placeId === "osogbo-central-mosque",
+    );
 
     expect(mosque?.buildingType).toBe("mosque");
     expect(getLandmarkBuildingVariant(mosque?.buildingType)).toBe("mosque");

@@ -576,7 +576,7 @@
         "buildingType": "services"
       },
       {
-        "placeId": "mosque-square",
+        "placeId": "osogbo-central-mosque",
         "x": 27,
         "z": 2,
         "buildingType": "mosque"
@@ -1626,7 +1626,7 @@
       ]
     },
     {
-      "id": "mosque-square",
+      "id": "osogbo-central-mosque",
       "label": "Oja-Oba Mosque",
       "category": "worship",
       "districtId": "oja-oba",
