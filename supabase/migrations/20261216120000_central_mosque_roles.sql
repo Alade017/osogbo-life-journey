@@ -1,5 +1,5 @@
 -- The mosque landmark becomes osogbo-central-mosque, matching its location.
--- The retired central-mosque landmark, location and its job are removed.
+-- The retired central-mosque landmark and its job are removed; its location is switched off.
 -- Two NPCs (imam and mosque attendant) are added to the central mosque.
 
 -- 1. Rename the mosque landmark (its primary key), keeping its location.
@@ -15,7 +15,8 @@ delete from public.map_landmarks where id = 'mosque-square';
 delete from public.jobs where location_id = (select id from public.locations where slug = 'central-mosque');
 delete from public.map_landmarks where id = 'central-mosque';
 delete from public.map_location_districts where location_id = (select id from public.locations where slug = 'central-mosque');
-delete from public.locations where slug = 'central-mosque';
+-- The location stays as a switched-off row: players' visit history references it.
+update public.locations set is_active = false where slug = 'central-mosque';
 
 -- 3. Imam and mosque attendant at the central mosque.
 insert into public.npc_definitions (id, name, role, personality, home_location_id, work_location_id, interests, topics, routine)
@@ -54,7 +55,7 @@ values
 do $$
 begin
   if exists (select 1 from public.map_landmarks where id in ('mosque-square', 'central-mosque'))
-     or exists (select 1 from public.locations where slug = 'central-mosque')
+     or exists (select 1 from public.locations where slug = 'central-mosque' and is_active)
      or not exists (select 1 from public.map_landmarks where id = 'osogbo-central-mosque' and is_available)
      or (select count(*) from public.npc_definitions where work_location_id = (select id from public.locations where slug = 'osogbo-central-mosque')) < 2
   then raise exception 'Central mosque roles migration guard failed'; end if;
