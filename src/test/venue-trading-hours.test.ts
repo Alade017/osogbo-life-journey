@@ -28,10 +28,16 @@ describe("venue trading hours", () => {
       expect(venueIsOpen(slug, 21)).toBe(true);
       expect(venueIsOpen(slug, 22)).toBe(false);
     }
-    for (const slug of ["central-church", "sports-ground"]) {
+    for (const slug of ["sports-ground"]) {
       expect(venueIsOpen(slug, 22)).toBe(true);
       expect(venueIsOpen(slug, 23)).toBe(false);
     }
+  });
+
+  it("keeps the Community Event Centre open every day from 8 AM to midnight", () => {
+    expect(venueIsOpen("central-church", 7)).toBe(false);
+    expect(venueIsOpen("central-church", 8)).toBe(true);
+    expect(venueIsOpen("central-church", 23)).toBe(true);
   });
 
   it("refuses entry before opening", () => {

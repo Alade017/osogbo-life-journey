@@ -312,7 +312,6 @@ function HostForm({
   const [eventType, setEventType] = useState<PartyEventType>("owambe_party");
   const [asoEbiColour, setAsoEbiColour] = useState("");
   const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
   // The database needs at least one requirement. Every event sends this default; no UI for it.
   const requirements: HostRequirementInput[] = [
     { kind: "guest", item_or_role: "friends", quantity: 2 },
@@ -325,15 +324,7 @@ function HostForm({
       toast.error(problem);
       return;
     }
-    const end = new Date(endsAt);
-    if (
-      Number.isNaN(end.getTime()) ||
-      end <= start ||
-      end.getTime() > start.getTime() + 8 * 3600_000
-    ) {
-      toast.error("The closing time must be after the start and at most 8 hours later.");
-      return;
-    }
+    const end = new Date(start.getTime() + DEFAULT_EVENT_HOURS * 3600_000);
     host.mutate({
       locationId,
       title,
@@ -428,11 +419,6 @@ function HostForm({
                 }`}
                 onClick={() => {
                   setStartsAt(value);
-                  setEndsAt(
-                    localInputValue(
-                      new Date(option.start.getTime() + DEFAULT_EVENT_HOURS * 3600_000),
-                    ),
-                  );
                 }}
               >
                 {option.label}
@@ -441,35 +427,21 @@ function HostForm({
           })}
         </div>
         <label className="grid gap-1 text-sm">
-          Or pick a date and time (within 24 hours)
+          Or pick a date and time (within 24 hours, 3-hour bookings)
           <input
             type="datetime-local"
             className="min-h-11 rounded-lg border border-border bg-card px-3"
             value={startsAt}
             onChange={(e) => {
               setStartsAt(e.target.value);
-              const start = new Date(e.target.value);
-              if (!Number.isNaN(start.getTime()))
-                setEndsAt(
-                  localInputValue(new Date(start.getTime() + DEFAULT_EVENT_HOURS * 3600_000)),
-                );
             }}
           />
         </label>
       </fieldset>
-      <label className="grid gap-1 text-sm">
-        Closes (up to 8 hours after the start)
-        <input
-          type="datetime-local"
-          className="min-h-11 rounded-lg border border-border bg-card px-3"
-          value={endsAt}
-          onChange={(e) => setEndsAt(e.target.value)}
-        />
-      </label>
       <button
         type="submit"
         className="min-h-11 rounded-full bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-50"
-        disabled={host.isPending || !title || !startsAt || !endsAt || !asoEbiColour.trim()}
+        disabled={host.isPending || !title || !startsAt || !asoEbiColour.trim()}
       >
         Schedule event
       </button>
