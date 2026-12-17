@@ -7,6 +7,7 @@ import {
   runtimeNpcPurchase,
   runtimeNpcVehiclePurchase,
   runtimeNpcHousePurchase,
+  assignPopulationResidentialHomes,
 } from "@/game/npc-population-commands";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 
@@ -71,6 +72,31 @@ describe("population commands", () => {
         { ...evidence, completedMinute: 485 },
       ).accepted,
     ).toBe(false);
+  });
+
+  it("assigns only generated residents to verified same-district compounds and is idempotent", () => {
+    const generated = base.agents.find((item) => item.identity.source === "generated")!;
+    const districtId = generated.identity.homeDistrictId!;
+    const assignment = {
+      npcId: generated.identity.id,
+      compoundId: `${districtId}:district-scene:compound-a`,
+      sceneSlug: "district-scene",
+      districtId,
+      approach: { x: 12, y: 18 },
+    } as const;
+    const assigned = assignPopulationResidentialHomes(base, [assignment]);
+    const resident = assigned.agents.find((item) => item.identity.id === generated.identity.id)!;
+    expect(resident.residentialHome).toEqual(assignment);
+    expect(resident.ownedHome).toBeNull();
+    expect(assignPopulationResidentialHomes(assigned, [assignment])).toBe(assigned);
+    expect(assignPopulationResidentialHomes(base, [{
+      ...assignment,
+      districtId: "not-a-district" as typeof districtId,
+    }])).toBe(base);
+    expect(assignPopulationResidentialHomes(base, [{
+      ...assignment,
+      npcId: worker.identity.id,
+    }])).toBe(base);
   });
 
   it("records PrimeRide ownership only for an NPC physically shopping at the dealership", () => {
