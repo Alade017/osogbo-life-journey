@@ -1,6 +1,6 @@
 import town from "@/data/osogbo-town.json";
 import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
-import type { PopulationDistrictId } from "./npc-population";
+import { populationSeed, type PopulationDistrictId, type PopulationIdentity } from "./npc-population";
 
 /**
  * A residential compound is a footprint already present in a district scene.
@@ -96,5 +96,73 @@ export function residentialCompoundsForArea(
       roadsideApproach: roadsideApproach(area, obstacle),
       houseTypeId: null,
     }];
+  });
+}
+
+
+export type ResidentialHomeAssignment = Readonly<{
+  npcId: string;
+  compoundId: string;
+  sceneSlug: string;
+  districtId: PopulationDistrictId;
+  approach: Readonly<{ x: number; y: number }>;
+}>;
+
+/**
+ * Plans stable NPC-to-compound associations only where the existing scene pathfinder
+ * confirms a complete route from an authored NPC anchor to the roadside approach.
+ * This does not claim a door, interior, tenancy, or live scene ownership.
+ */
+export function planResidentialHomeAssignments(
+  identities: readonly PopulationIdentity[],
+  area: NeighborhoodArea,
+  route: (from: Readonly<{ x: number; y: number }>, to: Readonly<{ x: number; y: number }>) =>
+    readonly Readonly<{ x: number; y: number }>[] | null,
+): readonly ResidentialHomeAssignment[] {
+  if (!area.districtId || !districtIds.has(area.districtId)) return [];
+  const anchors = (area.objects ?? [])
+    .filter((object) => object.kind === "npc")
+    .map(({ x, y }) => ({ x, y }))
+    .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  if (!anchors.length) return [];
+
+  const reachable = residentialCompoundsForArea(area).flatMap((compound) => {
+    const target = compound.roadsideApproach;
+    if (!target) return [];
+    const verified = anchors.flatMap((anchor) => {
+      const path = route(anchor, target);
+      if (!path?.length || !path.every((point) =>
+        Number.isFinite(point.x) && Number.isFinite(point.y))) return [];
+      const end = path[path.length - 1]!;
+      if (Math.hypot(end.x - target.x, end.y - target.y) > 0.15) return [];
+      const distance = path.reduce((total, point, index) => {
+        const previous = path[index - 1] ?? anchor;
+        return total + Math.hypot(point.x - previous.x, point.y - previous.y);
+      }, 0);
+      return [{ distance }];
+    }).sort((a, b) => a.distance - b.distance);
+    return verified.length ? [{ compound, distance: verified[0]!.distance }] : [];
+  }).sort((a, b) => a.compound.id.localeCompare(b.compound.id));
+
+  if (!reachable.length) return [];
+  const residents = identities
+    .filter((identity) =>
+      identity.source === "generated" &&
+      identity.homeDistrictId === area.districtId,
+    )
+    .slice()
+    .sort((a, b) =>
+      populationSeed(a.id) - populationSeed(b.id) || a.id.localeCompare(b.id),
+    );
+
+  return residents.map((identity, index) => {
+    const compound = reachable[index % reachable.length]!.compound;
+    return {
+      npcId: identity.id,
+      compoundId: compound.id,
+      sceneSlug: compound.sceneSlug,
+      districtId: compound.districtId,
+      approach: compound.roadsideApproach!,
+    };
   });
 }
