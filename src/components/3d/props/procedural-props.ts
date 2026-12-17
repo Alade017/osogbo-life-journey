@@ -291,6 +291,7 @@ export function bankTowerParts({
 export function compoundParts(
   { width, depth }: { width: number; depth: number },
   familyResidence = false,
+  interiorActive = false,
 ): PropPart[] {
   const wallT = 0.2;
   const wallH = 1.8;
@@ -344,16 +345,20 @@ export function compoundParts(
           part("wall", new BoxGeometry(0.12, houseH, houseD), {
             at: [houseW / 2 - 0.06, houseH / 2, houseZ],
           }),
-          ...([-1, 1] as const).map((side) => {
-            const doorwayWidth = NPC_RESIDENTIAL_DOORWAY_WIDTH;
-            const panelWidth = (houseW - doorwayWidth) / 2;
-            return part("wall", new BoxGeometry(panelWidth, houseH, 0.12), {
-              at: [side * (doorwayWidth / 2 + panelWidth / 2), houseH / 2, houseZ + houseD / 2],
-            });
-          }),
-          part("concrete", new BoxGeometry(NPC_RESIDENTIAL_DOORWAY_WIDTH, 0.12, 0.12), {
-            at: [0, houseH - 0.06, houseZ + houseD / 2],
-          }),
+          ...(!interiorActive
+            ? [
+                ...([-1, 1] as const).map((side) => {
+                  const doorwayWidth = NPC_RESIDENTIAL_DOORWAY_WIDTH;
+                  const panelWidth = (houseW - doorwayWidth) / 2;
+                  return part("wall", new BoxGeometry(panelWidth, houseH, 0.12), {
+                    at: [side * (doorwayWidth / 2 + panelWidth / 2), houseH / 2, houseZ + houseD / 2],
+                  });
+                }),
+                part("concrete", new BoxGeometry(NPC_RESIDENTIAL_DOORWAY_WIDTH, 0.12, 0.12), {
+                  at: [0, houseH - 0.06, houseZ + houseD / 2],
+                }),
+              ]
+            : []),
         ]
       : [part("wall", new BoxGeometry(houseW, houseH, houseD), { at: [0, houseH / 2, houseZ] })]),
     part("concrete", new BoxGeometry(houseW + 0.3, 0.1, 0.5), {
@@ -368,22 +373,26 @@ export function compoundParts(
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [houseW / 2 + 0.1, 1.15, houseZ + houseD / 2 + 0.45],
     }),
-    // Pitched roof of rusted sheet: two slopes meeting at a ridge.
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
-      at: [0, houseH + rise / 2, houseZ + run / 2],
-      rotation: [angle, 0, 0],
-    }),
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
-      at: [0, houseH + rise / 2, houseZ - run / 2],
-      rotation: [-angle, 0, 0],
-    }),
+    // Remove the roof while an NPC is inside so the cutaway interior is visible.
+    ...(!interiorActive
+      ? [
+          part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+            at: [0, houseH + rise / 2, houseZ + run / 2],
+            rotation: [angle, 0, 0],
+          }),
+          part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+            at: [0, houseH + rise / 2, houseZ - run / 2],
+            rotation: [-angle, 0, 0],
+          }),
+        ]
+      : []),
     // Water drum beside the wall.
     part("metal", new CylinderGeometry(0.25, 0.25, 0.8, 10), {
       at: [width * 0.36, 0.4, -depth / 2 + wallT + 0.3],
     }),
   ];
 
-  if (familyResidence) {
+  if (familyResidence && !interiorActive) {
     // Reserved household plots receive a more finished facade while retaining the same
     // authored compound footprint, gate opening, roof and collision dimensions.
     const front = houseZ + houseD / 2 + 0.04;
