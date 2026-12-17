@@ -54,7 +54,7 @@ export function observeResidentialRest(
   const now = minute(state);
   if (!agent || agent.identity.source !== "generated" ||
       !visit || visit.phase !== "inside" || visit.residenceId !== planned.residenceId ||
-      visit.sceneSlug !== planned.scene.districtId && planned.scene.kind === "district" ||
+      (planned.scene.kind === "district" && visit.districtId !== planned.scene.districtId) ||
       !agent.location || agent.location.journey ||
       !agent.destination || !samePopulationScene(agent.location.endpoint.destination, planned.scene) ||
       !samePopulationScene(agent.destination, planned.scene) || !samePopulationScene(station.scene, planned.scene) ||
