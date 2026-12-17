@@ -51,7 +51,9 @@ export function npcResidentialInventoryFromNeighborhoodAreas(
     for (const obstacle of source.area.obstacles ?? []) {
       const property = obstacle.npcResidentialProperty;
       if (obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable" ||
-          obstacle.visualManaged || !property) continue;
+          obstacle.visualManaged || !property ||
+          typeof property.houseTypeId !== "string" ||
+          !(NPC_PURCHASABLE_HOUSE_TYPES as readonly string[]).includes(property.houseTypeId)) continue;
       // NPCs use one compact generic residence; the authored legacy house type is not
       // used to size or render an NPC home. Its metadata still supplies lot price/availability.
       const requiredPlot = npcResidentialPlotRequirements(NPC_STANDARD_RESIDENCE_TYPE);
