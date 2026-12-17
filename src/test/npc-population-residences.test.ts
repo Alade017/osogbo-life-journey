@@ -10,6 +10,7 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       name: "Community Clinic neighbourhood",
       objects: [],
+      roads: [{ id: "residential-road", axis: "vertical", offset: 120, width: 24, type: "street" }],
       obstacles: [
         { id: "district-house-12", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
         { id: "unclassified", kind: "compound", x: 320, y: 160, width: 40, height: 40 },
@@ -29,10 +30,29 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       sceneSlug: "community-clinic",
       obstacleId: "district-house-12",
-      entrance: null,
+      roadsideApproach: { x: 204, y: 160 },
       houseTypeId: null,
     });
     expect(residentialCompoundsForArea(area)).toEqual(first);
+  });
+
+  it("leaves the roadside approach absent when no road graph is authored", () => {
+    const area: NeighborhoodArea = {
+      slug: "no-road-access",
+      districtId: "isale-aro",
+      name: "No road access",
+      objects: [],
+      roads: [],
+      obstacles: [
+        { id: "isolated-home", kind: "compound", residential: true, x: 100, y: 100, width: 48, height: 38 },
+      ],
+      style: {
+        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
+        verticalRoad: { x: 320, width: 72 },
+        horizontalRoad: { y: 300, height: 72 },
+      },
+    };
+    expect(residentialCompoundsForArea(area)[0]?.roadsideApproach).toBeNull();
   });
 
   it("does not infer a district for a location without authored district metadata", () => {
