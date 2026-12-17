@@ -51,6 +51,7 @@ export function neighborhoodObstacleFootprint(object: {
 export function neighborhoodAssignableCompoundFootprints(
   object: { x: number; y: number; width: number; height: number },
   unit: number,
+  houseDimensions?: readonly [number, number],
 ): GroundRect[] {
   if (
     ![object.x, object.y, object.width, object.height, unit].every(Number.isFinite) ||
@@ -62,8 +63,14 @@ export function neighborhoodAssignableCompoundFootprints(
   const wall = 0.2 / unit;
   const gate = Math.min(1.2 / unit, object.width * 0.35);
   const side = (object.width - gate) / 2;
-  const houseWidth = Math.max(0.1, object.width - 0.4 / unit);
-  const houseDepth = Math.max(0.1, object.height - 1.9 / unit);
+  const houseWidth = Math.max(
+    0.1,
+    (houseDimensions?.[0] ?? (object.width * unit - 0.4)) / unit,
+  );
+  const houseDepth = Math.max(
+    0.1,
+    (houseDimensions?.[1] ?? (object.height * unit - 1.9)) / unit,
+  );
   const houseY = -object.height / 2 + wall + houseDepth / 2 + 0.05 / unit;
   const rect = (cx: number, cy: number, width: number, height: number): GroundRect => ({
     left: object.x + cx - width / 2,
@@ -103,6 +110,7 @@ export function neighborhoodAssignableCompoundFootprints(
 export function neighborhoodAssignableCompoundGateApproach(
   object: { x: number; y: number; width: number; height: number },
   unit: number,
+  houseDimensions?: readonly [number, number],
 ): { x: number; y: number } | null {
   if (
     ![object.x, object.y, object.width, object.height, unit].every(Number.isFinite) ||
@@ -110,7 +118,10 @@ export function neighborhoodAssignableCompoundGateApproach(
   ) return null;
 
   const wall = 0.2 / unit;
-  const houseDepth = Math.max(0.1, object.height - 1.9 / unit);
+  const houseDepth = Math.max(
+    0.1,
+    (houseDimensions?.[1] ?? (object.height * unit - 1.9)) / unit,
+  );
   const houseFront = -object.height / 2 + wall + houseDepth + 0.05 / unit;
   const courtyardCenter = (houseFront + object.height / 2) / 2;
   return { x: object.x, y: object.y + courtyardCenter };
