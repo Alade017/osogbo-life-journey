@@ -15,10 +15,56 @@ import {
   type NpcPurchaseOffer,
 } from "./npc-population-economy";
 import { purchaseNpcHouse, type NpcHouseOffer } from "./npc-population-housing";
+import type { ResidentialHomeAssignment } from "./npc-population-residences";
 import {
   purchaseNpcPrimeRideVehicle,
   type NpcPrimeRideOffer,
 } from "./npc-population-vehicles";
+
+/**
+ * Applies only pathfinder-verified residential compound associations.
+ * This is not property ownership, tenancy, or proof of interior access.
+ */
+export function assignPopulationResidentialHomes(
+  state: PopulationRuntime,
+  assignments: readonly ResidentialHomeAssignment[],
+): PopulationRuntime {
+  if (!assignments.length) return state;
+  const byNpc = new Map(state.agents.map((agent) => [agent.identity.id, agent]));
+  const updates = new Map<string, ResidentialHomeAssignment>();
+  for (const assignment of assignments) {
+    const agent = byNpc.get(assignment.npcId);
+    if (
+      !agent ||
+      agent.identity.source !== "generated" ||
+      !assignment.npcId.trim() ||
+      !assignment.compoundId.trim() ||
+      !assignment.sceneSlug.trim() ||
+      assignment.districtId !== agent.identity.homeDistrictId ||
+      ![assignment.approach.x, assignment.approach.y].every(Number.isFinite)
+    ) continue;
+    if (agent.residentialHome) {
+      const current = agent.residentialHome;
+      if (
+        current.compoundId === assignment.compoundId &&
+        current.sceneSlug === assignment.sceneSlug &&
+        current.districtId === assignment.districtId &&
+        current.approach.x === assignment.approach.x &&
+        current.approach.y === assignment.approach.y
+      ) continue;
+      continue;
+    }
+    updates.set(agent.identity.id, assignment);
+  }
+  if (!updates.size) return state;
+  return {
+    ...state,
+    agents: state.agents.map((agent) => {
+      const residentialHome = updates.get(agent.identity.id);
+      return residentialHome ? { ...agent, residentialHome } : agent;
+    }),
+  };
+}
 
 export type PopulationCommandResult = Readonly<{
   state: PopulationRuntime;
