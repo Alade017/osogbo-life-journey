@@ -316,7 +316,8 @@ export function runtimeNpcVehiclePurchase(
     }),
   };
 }
-\n
+
+
 /** NPC-only home purchase. The scene adapter must confirm the exact listing arrival. */
 export function runtimeNpcHousePurchase(
   state: PopulationRuntime,
