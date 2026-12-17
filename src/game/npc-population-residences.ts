@@ -1,5 +1,6 @@
 import town from "@/data/osogbo-town.json";
 import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
+import { NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE } from "./neighborhood-npc-layout";
 import { populationSeed, type PopulationDistrictId, type PopulationIdentity } from "./npc-population";
 
 /**
@@ -60,8 +61,8 @@ function roadsideApproach(
 
     const side = road.offset < (vertical ? obstacle.x : obstacle.y) ? -1 : 1;
     const point = vertical
-      ? { x: obstacle.x + side * (obstacle.width / 2 + 12), y: obstacle.y }
-      : { x: obstacle.x, y: obstacle.y + side * (obstacle.height / 2 + 12) };
+      ? { x: obstacle.x + side * (obstacle.width / 2 + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2), y: obstacle.y }
+      : { x: obstacle.x, y: obstacle.y + side * (obstacle.height / 2 + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2) };
     if (![point.x, point.y].every(Number.isFinite)) return [];
     if ((area.obstacles ?? []).some((other) => other.id !== obstacle.id && containsPoint(other, point)))
       return [];
