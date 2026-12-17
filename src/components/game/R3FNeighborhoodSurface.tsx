@@ -1591,7 +1591,7 @@ export function R3FNeighborhoodSurface({
                 overlayHostRef={overlayHost}
                 externalSceneEnvironment
               />
-              {residentialRestActors
+              {!overview && residentialRestActors
                 .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
                 .map(({ agent, assignment }) => (
                   <ResidentialRestActor
