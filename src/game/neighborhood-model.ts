@@ -57,6 +57,8 @@ export type NeighborhoodObstacle = {
     | "sign"
     | "landmark";
   label?: string;
+  /** Marks a compound as a residential home rather than a decorative or unclassified compound. */
+  residential?: boolean;
   /** When true, rendered by modular zone components instead of generic WorldHouse/WorldStreetFurniture. */
   visualManaged?: boolean;
   x: number;
