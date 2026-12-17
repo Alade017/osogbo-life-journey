@@ -258,6 +258,7 @@ export function houseDoorThreshold(
 export function houseRearDoorCenter(houseTypeId: string, width: number): number {
   if (houseTypeId === "bungalow") return -width * 0.25;
   if (houseTypeId === "studio-flat") return studioBlueprint(width, 1).entranceX;
+  if (houseTypeId === "npc-standard") return 0;
   return FOUR_ROOM_HOME_TYPES.includes(houseTypeId) ? -width * 0.25 : width * 0.22;
 }
 
