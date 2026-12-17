@@ -1047,7 +1047,7 @@ export function R3FNeighborhoodSurface({
         ...(footprint.clearance === undefined ? {} : { clearance: footprint.clearance * unit }),
       };
     });
-  }, [area, point, unit, npcResidenceObstacleIds]);
+  }, [area, point, unit, npcResidenceObstacleIds, residentialRoomViews, activeResidentialObstacleIds]);
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
