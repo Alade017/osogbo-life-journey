@@ -20,7 +20,7 @@ describe("NPC residential compound collision", () => {
   it("keeps the rendered south-facing house doorway open in the collision footprint", () => {
     const compound = { x: 100, y: 100, width: 5.6, height: 5.7 };
     const unit = 1;
-    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit);
+    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, [5.2, 3.8], true);
     const houseDepth = compound.height - 1.9;
     const houseCenterY = -compound.height / 2 + 0.2 + houseDepth / 2 + 0.05;
     const doorwayWallY = compound.y + houseCenterY + houseDepth / 2 - 0.1;
@@ -49,7 +49,8 @@ describe("NPC residential compound collision", () => {
       height: 5.7 / unit,
     };
     const dimensions = [5.2, 3.8] as const;
-    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, dimensions);
+    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, dimensions, true);
+    const closedFootprints = neighborhoodAssignableCompoundFootprints(compound, unit, dimensions);
     const courtyard = neighborhoodAssignableCompoundGateApproach(compound, unit, dimensions);
     expect(courtyard).not.toBeNull();
     const houseFront = -compound.height / 2 + 0.2 / unit + dimensions[1] / unit + 0.05 / unit;
@@ -65,5 +66,14 @@ describe("NPC residential compound collision", () => {
     );
     expect(route).not.toBeNull();
     expect(route?.at(-1)).toEqual(interiorThreshold);
+    expect(neighborhoodNpcPathWithFallback(
+      courtyard!,
+      interiorThreshold,
+      closedFootprints,
+      { left: 0, top: 0, width: 400, height: 400 },
+      [],
+      12,
+      22,
+    )).toBeNull();
   });
 });
