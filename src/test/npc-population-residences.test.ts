@@ -33,7 +33,7 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       sceneSlug: "community-clinic",
       obstacleId: "district-house-12",
-      roadsideApproach: { x: 204, y: 160 },
+      roadsideApproach: { x: 180, y: 160 },
       houseTypeId: null,
     });
     expect(residentialCompoundsForArea(area)).toEqual(first);
@@ -65,7 +65,7 @@ describe("district residential compound registry", () => {
       roads: [{ id: "residential-road", axis: "vertical", offset: 120, width: 24, type: "street" }],
       obstacles: [
         { id: "home", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
-        { id: "blocking-wall", kind: "wall", x: 204, y: 160, width: 20, height: 40 },
+        { id: "blocking-wall", kind: "wall", x: 180, y: 160, width: 20, height: 40 },
       ],
       style,
     };
