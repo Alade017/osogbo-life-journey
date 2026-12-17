@@ -1021,11 +1021,19 @@ export function R3FNeighborhoodSurface({
         localX,
         localZ,
       });
+    const now = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
+    const stationOwners = new Map<string, string>();
+    for (const agent of runtime.agents) {
+      const progress = agent.residentialRestProgress;
+      if (progress && progress.lastMinute >= now - 1) {
+        stationOwners.set(`${progress.residenceId}:${progress.stationId}`, agent.identity.id);
+      }
+    }
     for (const portal of population.residentialPortals) {
       if (portal.sceneSlug !== area.slug) continue;
       const obstacle = area.obstacles?.find((item) => item.id === portal.obstacleId);
       if (!obstacle) continue;
-      for (const npcId of portal.restStation.authorizedNpcIds) {
+      for (const npcId of [...portal.restStation.authorizedNpcIds].sort()) {
         const agent = runtime.agents.find((item) => item.identity.id === npcId);
         if (!agent) continue;
         const visit = agent.residentialVisit;
@@ -1054,19 +1062,33 @@ export function R3FNeighborhoodSurface({
               const residence = population.residentialInteriorLayouts.find(
                 (entry) => entry.assignment.residenceId === portal.residenceId,
               );
-              station = residence?.stations.find((candidate) =>
+              const eligibleStations = (residence?.stations ?? []).filter((candidate) =>
                 candidate.authorizedNpcIds.includes(npcId) &&
                 (activity === "sleep"
                   ? candidate.kind === "bed" && candidate.access === "private"
                   : candidate.kind === "seat"),
-              ) ?? null;
-              if (!station) continue;
-              stage = "rest";
-              const restTarget = localToArea(
-                portal, obstacle, station.approach[0], station.approach[1],
               );
-              if (!restTarget) continue;
-              target = restTarget;
+              station = eligibleStations.find((candidate) => {
+                const owner = stationOwners.get(`${candidate.residenceId}:${candidate.id}`);
+                return !owner || owner === npcId;
+              }) ?? null;
+              stage = "rest";
+              if (station) {
+                stationOwners.set(`${station.residenceId}:${station.id}`, npcId);
+                const restTarget = localToArea(
+                  portal, obstacle, station.approach[0], station.approach[1],
+                );
+                if (!restTarget) continue;
+                target = restTarget;
+              } else {
+                // No free compatible fixture: wait inside by the doorway rather than
+                // reusing another resident's bed/seat or wandering outside the house.
+                const thresholdTarget = localToArea(
+                  portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+                );
+                if (!thresholdTarget) continue;
+                target = thresholdTarget;
+              }
             } else {
               // Other home activities need their own verified fixture adapters; do not
               // send wash/eat/toilet intentions to a bed or claim they were performed.
@@ -1111,14 +1133,22 @@ export function R3FNeighborhoodSurface({
       const arrivalKey = `${station.residenceId}:${station.id}:${decision.activity}:${decision.startedAt}`;
       if (residentialRestArrivals[npcId] !== arrivalKey) continue;
       const reservedStationIds = new Set(
-        runtime.agents
-          .filter((other) =>
-            other.identity.id !== npcId &&
-            other.residentialRestProgress?.lastMinute !== undefined &&
-            other.residentialRestProgress.lastMinute >= now - 1,
-          )
-          .map((other) => other.residentialRestProgress?.stationId)
-          .filter((id): id is string => Boolean(id)),
+        [
+          ...runtime.agents
+            .filter((other) =>
+              other.identity.id !== npcId &&
+              other.residentialRestProgress?.residenceId === station.residenceId &&
+              other.residentialRestProgress.lastMinute !== undefined &&
+              other.residentialRestProgress.lastMinute >= now - 1,
+            )
+            .map((other) => other.residentialRestProgress?.stationId),
+          ...[...npcResidentialNavigation.entries()]
+            .filter(([otherId, other]) =>
+              otherId !== npcId &&
+              other.station?.residenceId === station.residenceId,
+            )
+            .map(([, other]) => other.station?.id),
+        ].filter((id): id is string => Boolean(id)),
       );
       const assignment = planResidentialRest({
         agent,
