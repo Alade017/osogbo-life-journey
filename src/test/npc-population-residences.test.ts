@@ -11,8 +11,9 @@ describe("district residential compound registry", () => {
       name: "Community Clinic neighbourhood",
       objects: [],
       obstacles: [
-        { id: "town-plot-12-8", kind: "compound", x: 240, y: 160, width: 72, height: 72 },
-        { id: "invalid", kind: "compound", x: Number.NaN, y: 0, width: 40, height: 40 },
+        { id: "district-house-12", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
+        { id: "unclassified", kind: "compound", x: 320, y: 160, width: 40, height: 40 },
+        { id: "invalid", kind: "compound", residential: true, x: Number.NaN, y: 0, width: 40, height: 40 },
         { id: "street-tree", kind: "tree", x: 320, y: 220, width: 20, height: 20 },
       ],
       style: {
@@ -24,10 +25,10 @@ describe("district residential compound registry", () => {
     const first = residentialCompoundsForArea(area);
     expect(first).toHaveLength(1);
     expect(first[0]).toMatchObject({
-      id: "isale-aro:community-clinic:town-plot-12-8",
+      id: "isale-aro:community-clinic:district-house-12",
       districtId: "isale-aro",
       sceneSlug: "community-clinic",
-      obstacleId: "town-plot-12-8",
+      obstacleId: "district-house-12",
       entrance: null,
       houseTypeId: null,
     });
