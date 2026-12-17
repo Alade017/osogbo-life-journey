@@ -1,5 +1,9 @@
 import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
-import { NPC_RESIDENTIAL_DOORWAY_WIDTH } from "@/game/neighborhood-geometry";
+import {
+  NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS,
+  NPC_RESIDENTIAL_DOORWAY_WIDTH,
+  NPC_RESIDENTIAL_HOUSE_REAR_INSET,
+} from "@/game/neighborhood-geometry";
 import {
   BoxGeometry,
   BufferGeometry,
@@ -295,7 +299,7 @@ export function compoundParts(
   interiorActive = false,
   houseDimensions: readonly [number, number] = HOUSE_ROOM_SIZE["npc-standard"]!,
 ): PropPart[] {
-  const wallT = 0.2;
+  const wallT = NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS;
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
   const side = (width - gate) / 2;
@@ -305,7 +309,7 @@ export function compoundParts(
   const houseW = familyResidence ? houseDimensions[0] : width * 0.72;
   const houseD = familyResidence ? houseDimensions[1] : depth * 0.5;
   const houseH = 2.6;
-  const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
+  const houseZ = -depth / 2 + wallT + houseD / 2 + NPC_RESIDENTIAL_HOUSE_REAR_INSET;
   const run = houseD / 2 + 0.08;
   const rise = 0.6;
   const slope = Math.hypot(run, rise);
