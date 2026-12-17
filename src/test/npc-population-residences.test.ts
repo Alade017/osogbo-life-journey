@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { residentialCompoundsForArea } from "@/game/npc-population-residences";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { townAnchorForSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
 
 describe("district residential compound registry", () => {
   it("exposes existing compound footprints with stable district-scoped identities", () => {
@@ -49,4 +50,29 @@ describe("district residential compound registry", () => {
     };
     expect(residentialCompoundsForArea(area)).toEqual([]);
   });
+  it("carries the town map's district identity into the generated neighbourhood", () => {
+    const anchor = townAnchorForSlug("community-clinic");
+    expect(anchor?.districtId).toBe("isale-aro");
+    expect(anchor).not.toBeNull();
+    expect(townNeighborhoodArea(anchor!).districtId).toBe("isale-aro");
+  });
+
+  it("rejects an unknown district instead of treating it as a real district", () => {
+    const area: NeighborhoodArea = {
+      slug: "bad-district",
+      districtId: "not-a-real-district",
+      name: "Invalid district",
+      objects: [],
+      obstacles: [
+        { id: "compound-1", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
+      ],
+      style: {
+        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
+        verticalRoad: { x: 320, width: 72 },
+        horizontalRoad: { y: 300, height: 72 },
+      },
+    };
+    expect(residentialCompoundsForArea(area)).toEqual([]);
+  });
+
 });
