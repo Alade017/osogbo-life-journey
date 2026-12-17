@@ -99,8 +99,9 @@ export function NpcPopulationProvider({
       isActive: inputs.isActive,
       foodCatalogue,
       primeRideOffers,
+      houseOffers,
     }),
-    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers],
+    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
