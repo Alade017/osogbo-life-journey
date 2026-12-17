@@ -847,20 +847,20 @@ export function R3FNeighborhoodSurface({
     ),
     [area.slug, population?.residentialNeighborhoodAllocation],
   );
+  // Residents are sent to a home approach only when the exact owned lot has a
+  // validated residential portal and a reachable ground-floor rest station.
+  // A household allocation by itself is not proof that a usable home entrance exists.
   const npcResidenceTargets = useMemo(() => {
     const targets = new Map<string, NpcPoint>();
-    const obstacles = new Map((area.obstacles ?? []).map((obstacle) => [obstacle.id, obstacle]));
-    for (const assignment of population?.residentialNeighborhoodAllocation.assignments ?? []) {
-      if (assignment.sceneSlug !== area.slug) continue;
-      const obstacle = obstacles.get(assignment.obstacleId);
-      if (!obstacle || obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable")
-        continue;
-      const approach = neighborhoodAssignableCompoundGateApproach(obstacle, unit);
-      if (!approach) continue;
-      for (const npcId of assignment.memberNpcIds) targets.set(npcId, approach);
+    for (const portal of population?.residentialPortals ?? []) {
+      if (portal.sceneSlug !== area.slug) continue;
+      const approach = point(portal.courtyardApproach.x, portal.courtyardApproach.y);
+      for (const npcId of portal.restStation.authorizedNpcIds) {
+        targets.set(npcId, { x: approach[0], y: approach[2] });
+      }
     }
     return targets;
-  }, [area.obstacles, area.slug, population?.residentialNeighborhoodAllocation, unit]);
+  }, [area.slug, point, population?.residentialPortals]);
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
