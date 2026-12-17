@@ -366,9 +366,24 @@ export function compoundParts(
     part("concrete", new BoxGeometry(houseW + 0.3, 0.1, 0.5), {
       at: [0, 0.05, houseZ + houseD / 2 + 0.25],
     }),
-    ...(!familyResidence
-      ? [part("door", new BoxGeometry(0.55, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] })]
-      : []),
+    ...(familyResidence
+      ? [
+          part(
+            "door",
+            new BoxGeometry(NPC_RESIDENTIAL_DOORWAY_WIDTH, 1.6, 0.05),
+            interiorActive
+              ? {
+                  at: [
+                    -NPC_RESIDENTIAL_DOORWAY_WIDTH / 2,
+                    0.8,
+                    houseZ + houseD / 2 - NPC_RESIDENTIAL_DOORWAY_WIDTH / 2,
+                  ],
+                  rotation: [0, Math.PI / 2, 0],
+                }
+              : { at: [0, 0.8, houseZ + houseD / 2 + 0.01] },
+          ),
+        ]
+      : [part("door", new BoxGeometry(0.55, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] })]),
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [-houseW / 2 - 0.1, 1.15, houseZ + houseD / 2 + 0.45],
     }),
