@@ -189,7 +189,7 @@ describe("NPC residential interior adapter", () => {
     const layout = npcResidentialInteriorLayout({
       residenceId: "residence-portal",
       districtId: "olaiya",
-      houseTypeId: "single-room",
+      houseTypeId: "npc-standard",
     })!;
     const assignment = {
       ownerType: "npc-household" as const,
@@ -208,7 +208,7 @@ describe("NPC residential interior adapter", () => {
       householdId: "household-1",
       lotId: assignment.lotId,
       districtId: "olaiya",
-      houseTypeId: "single-room" as const,
+      houseTypeId: "npc-standard" as const,
       purchasePriceMinor: 100,
       purchasedAtMinute: 1,
     };
@@ -218,8 +218,8 @@ describe("NPC residential interior adapter", () => {
       residentialOwnership: "assignable" as const,
       x: 100,
       y: 100,
-      width: 80,
-      height: 60,
+      width: 5.6,
+      height: 5.7,
     };
     const base = {
       assignment,
@@ -243,6 +243,16 @@ describe("NPC residential interior adapter", () => {
       restStation: { residenceId: assignment.residenceId },
     });
     expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
+    expect(portal?.exteriorDoorway).toMatchObject({ x: obstacle.x, width: 1.12 });
+    expect(portal?.roomTransform.rotationY).toBe(Math.PI);
+    // A 180° Y rotation maps the room's rear threshold to a point 0.6 m inside
+    // the south-facing exterior doorway, rather than leaving a disconnected entrance.
+    expect(
+      (portal?.roomTransform.position[2] ?? 0) - (portal?.interiorThreshold[2] ?? 0),
+    ).toBeCloseTo((portal?.exteriorDoorway.y ?? 0) - obstacle.y - 0.6, 5);
+    expect(
+      (portal?.roomTransform.position[0] ?? 0) - (portal?.interiorThreshold[0] ?? 0),
+    ).toBeCloseTo(0, 5);
 
     // Existing generated district compounds are substantially smaller than the authored
     // full-scale house plus courtyard and must not expose a residential portal.
