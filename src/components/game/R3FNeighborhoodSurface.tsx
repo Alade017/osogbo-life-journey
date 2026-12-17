@@ -987,6 +987,7 @@ export function R3FNeighborhoodSurface({
               obstacle,
               unit,
               HOUSE_ROOM_SIZE["npc-standard"],
+              activeResidentialObstacleIds.has(obstacle.id),
             )
           : [neighborhoodObstacleFootprint(obstacle)],
       ),
