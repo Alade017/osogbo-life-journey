@@ -316,3 +316,51 @@ export function runtimeNpcVehiclePurchase(
     }),
   };
 }
+\n
+/** NPC-only home purchase. The scene adapter must confirm the exact listing arrival. */
+export function runtimeNpcHousePurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  offer: NpcHouseOffer,
+  purchaseId: string,
+  evidence: Readonly<{ propertyId: string; districtId: string; minute: number; arrived: boolean }>,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const now = minute(state);
+  const destination = agent?.location?.endpoint.destination;
+  if (
+    !agent ||
+    !purchaseId.trim() ||
+    !evidence.arrived ||
+    evidence.propertyId !== offer.propertyId ||
+    evidence.districtId !== offer.districtId ||
+    evidence.minute !== now ||
+    !agent.location ||
+    agent.location.journey ||
+    destination?.kind !== "district" ||
+    destination.districtId !== offer.districtId ||
+    agent.destination?.kind !== "district" ||
+    agent.destination.districtId !== offer.districtId ||
+    agent.effectiveDecision?.activity !== "shop" ||
+    agent.reaction === "safety" ||
+    agent.reaction === "closure"
+  ) return reject(state, "Home purchase access not confirmed.");
+
+  const id = JSON.stringify(["home-purchase", npcId, purchaseId]);
+  if (agent.completedEconomyIds.includes(id)) return reject(state, "Home purchase already recorded.");
+  const result = purchaseNpcHouse(agent.identity, agent.budget, agent.ownedHome, offer, {
+    id,
+    minute: now,
+  });
+  if (!result.accepted || !result.home) return reject(state, result.reason ?? "Home purchase rejected.");
+  return {
+    accepted: true,
+    message: "NPC home purchase recorded.",
+    state: replace(state, {
+      ...agent,
+      budget: result.budget,
+      ownedHome: result.home,
+      completedEconomyIds: [...agent.completedEconomyIds, id],
+    }),
+  };
+}
