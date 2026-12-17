@@ -29,44 +29,52 @@ function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
     obstacle.height > 0;
 }
 
+function containsPoint(
+  obstacle: NeighborhoodObstacle,
+  point: Readonly<{ x: number; y: number }>,
+): boolean {
+  return Math.abs(point.x - obstacle.x) < obstacle.width / 2 &&
+    Math.abs(point.y - obstacle.y) < obstacle.height / 2;
+}
+
 /**
- * Exposes only explicitly authored residential compound footprints as stable, district-scoped
- * records. Decorative/unclassified compounds are excluded. No coordinates are converted between
- * scene systems and no unverified door is inferred.
+ * Returns a candidate beside a road segment that actually spans the compound's frontage.
+ * It rejects points inside another obstacle. This is still only a candidate: the scene
+ * pathfinder must validate reachability before assigning an NPC to the compound.
  */
 function roadsideApproach(
   area: NeighborhoodArea,
   obstacle: NeighborhoodObstacle,
 ): Readonly<{ x: number; y: number }> | null {
-  const candidates = (area.roads ?? []).map((road) => {
-    if (road.axis === "vertical") {
-      const side = road.offset < obstacle.x ? -1 : 1;
-      return {
-        point: {
-          x: obstacle.x + side * (obstacle.width / 2 + 12),
-          y: obstacle.y,
-        },
-        distance: Math.abs(road.offset - obstacle.x),
-      };
-    }
-    const side = road.offset < obstacle.y ? -1 : 1;
-    return {
-      point: {
-        x: obstacle.x,
-        y: obstacle.y + side * (obstacle.height / 2 + 12),
-      },
-      distance: Math.abs(road.offset - obstacle.y),
-    };
-  }).filter(({ point, distance }) =>
-    Number.isFinite(distance) && [point.x, point.y].every(Number.isFinite),
-  );
+  const candidates = (area.roads ?? []).flatMap((road) => {
+    const vertical = road.axis === "vertical";
+    const along = vertical ? obstacle.y : obstacle.x;
+    if (
+      (road.start !== undefined && along < road.start) ||
+      (road.end !== undefined && along > road.end)
+    ) return [];
+
+    const roadDistance = Math.abs((vertical ? obstacle.x : obstacle.y) - road.offset);
+    const edgeDistance = roadDistance - (vertical ? obstacle.width : obstacle.height) / 2;
+    if (!Number.isFinite(edgeDistance) || edgeDistance < road.width / 2) return [];
+
+    const side = road.offset < (vertical ? obstacle.x : obstacle.y) ? -1 : 1;
+    const point = vertical
+      ? { x: obstacle.x + side * (obstacle.width / 2 + 12), y: obstacle.y }
+      : { x: obstacle.x, y: obstacle.y + side * (obstacle.height / 2 + 12) };
+    if (![point.x, point.y].every(Number.isFinite)) return [];
+    if ((area.obstacles ?? []).some((other) => other.id !== obstacle.id && containsPoint(other, point)))
+      return [];
+    return [{ point, distance: Math.hypot(point.x - (vertical ? road.offset : obstacle.x), point.y - (vertical ? obstacle.y : road.offset)) }];
+  });
   candidates.sort((a, b) => a.distance - b.distance);
   return candidates[0]?.point ?? null;
 }
 
 /**
- * Exposes explicitly classified residential footprints. The roadside point is only a
- * deterministic navigation candidate, not proof of a door or a walkable entrance.
+ * Exposes only explicitly authored residential compound footprints as stable, district-scoped
+ * records. Decorative/unclassified compounds are excluded. No coordinates are converted between
+ * scene systems and no unverified door is inferred.
  */
 export function residentialCompoundsForArea(
   area: NeighborhoodArea,
