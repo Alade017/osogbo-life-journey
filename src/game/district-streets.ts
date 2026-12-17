@@ -186,6 +186,7 @@ export function addHouseBlocks(area: NeighborhoodArea): NeighborhoodArea {
     placed.push({
       id: `district-house-${index}`,
       kind: "compound",
+      residential: true,
       x: best.x,
       y: best.y,
       width: HOUSE_BLOCK.width,
