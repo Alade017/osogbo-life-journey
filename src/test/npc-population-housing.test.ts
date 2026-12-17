@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { NPC_POPULATION } from "@/game/npc-population";
 import { initialNpcBudget, npcEssentialReserve } from "@/game/npc-population-economy";
 import {
-  isNpcHouseOfferAffordable,\n  parseNpcHouseOffers,
+  isNpcHouseOfferAffordable,
+  parseNpcHouseOffers,
   purchaseNpcHouse,
   type NpcHouseOffer,
 } from "@/game/npc-population-housing";
