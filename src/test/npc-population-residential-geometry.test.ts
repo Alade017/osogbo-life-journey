@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   neighborhoodAssignableCompoundFootprints,
+  neighborhoodAssignableCompoundGateApproach,
   NPC_RESIDENTIAL_DOORWAY_WIDTH,
 } from "@/game/neighborhood-geometry";
+import { neighborhoodNpcPathWithFallback } from "@/game/neighborhood-npc-layout";
 
 const contains = (
   rect: { left: number; top: number; width: number; height: number },
@@ -35,5 +37,25 @@ describe("NPC residential compound collision", () => {
     expect(
       footprints.some((rect) => contains(rect, compound.x, compound.y)),
     ).toBe(false);
+    expect(footprints.every((rect) => rect.clearance === 4)).toBe(true);
+  });
+
+  it("finds a route from the courtyard through the authored house doorway", () => {
+    const compound = { x: 100, y: 100, width: 5.6, height: 5.7 };
+    const unit = 1;
+    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, [5.2, 3.8]);
+    const courtyard = neighborhoodAssignableCompoundGateApproach(compound, unit, [5.2, 3.8]);
+    expect(courtyard).not.toBeNull();
+    const route = neighborhoodNpcPathWithFallback(
+      courtyard!,
+      { x: compound.x, y: compound.y + 0.6 },
+      footprints,
+      { left: 0, top: 0, width: 300, height: 300 },
+      [],
+      0.25,
+      22,
+    );
+    expect(route).not.toBeNull();
+    expect(route?.at(-1)).toEqual({ x: compound.x, y: compound.y + 0.6 });
   });
 });
