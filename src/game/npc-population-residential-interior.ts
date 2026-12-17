@@ -405,3 +405,52 @@ export function npcResidentialPortalForAssignment(args: {
     restStation,
   };
 }
+
+
+/** Room-local furniture blockers reused by the neighborhood actor pathfinder while a home is open. */
+export function npcResidentialInteriorFurnitureObstacles(
+  layout: NpcResidentialInteriorLayout,
+): readonly Readonly<{ x: number; z: number; width: number; depth: number }>[] {
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  if (!dimensions) return [];
+  return roomObstacles(
+    layout.houseTypeId,
+    dimensions[0],
+    dimensions[1],
+    [...layout.placements],
+    [...layout.slots],
+    0,
+  )
+    .filter((obstacle) => !obstacle.wall)
+    .map((obstacle) => ({
+      x: obstacle.x,
+      z: obstacle.z,
+      width: obstacle.w,
+      depth: obstacle.d,
+    }));
+}
+
+/** Convert room-local X/Z into the authored neighborhood-area coordinate system. */
+export function npcResidentialRoomPointToArea(args: {
+  portal: NpcResidentialPortal;
+  obstacle: Readonly<{ x: number; y: number }>;
+  neighborhoodUnit: number;
+  localX: number;
+  localZ: number;
+}): Readonly<{ x: number; y: number }> | null {
+  const { portal, obstacle, neighborhoodUnit, localX, localZ } = args;
+  if (
+    !Number.isFinite(neighborhoodUnit) ||
+    neighborhoodUnit <= 0 ||
+    ![obstacle.x, obstacle.y, localX, localZ, ...portal.roomTransform.position].every(Number.isFinite)
+  ) return null;
+  const angle = portal.roomTransform.rotationY;
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+  const worldX = portal.roomTransform.position[0] + cosine * localX + sine * localZ;
+  const worldZ = portal.roomTransform.position[2] - sine * localX + cosine * localZ;
+  return {
+    x: obstacle.x + worldX / neighborhoodUnit,
+    y: obstacle.y + worldZ / neighborhoodUnit,
+  };
+}
