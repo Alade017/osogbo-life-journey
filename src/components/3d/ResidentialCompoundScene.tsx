@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
+import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 import {
   RESIDENTIAL_COMPOUND,
   RESIDENTIAL_GARAGE,
@@ -18,39 +19,39 @@ function Block({ at, size, tone = "wall" }: { at: Point; size: Point; tone?: Wor
     </mesh>
   );
 }
-function Frontage({ floors = 1, personal = false }: { floors?: number; personal?: boolean }) {
+function Frontage({ floors = 1, personal = false, width = 6.2, depth = 4.2 }: { floors?: number; personal?: boolean; width?: number; depth?: number }) {
   const floorHeight = 2.7,
     height = floors * floorHeight;
   return (
     <group>
-      <Block at={[0, 0.12, 0]} size={[6.2, 0.24, 4.2]} tone="concrete" />
-      <Block at={[0, height / 2 + 0.24, 0]} size={[6, height, 4]} />
+      <Block at={[0, 0.12, 0]} size={[width + 0.2, 0.24, depth + 0.2]} tone="concrete" />
+      <Block at={[0, height / 2 + 0.24, 0]} size={[width, height, depth]} />
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 1.55, height + 0.65, 0]} rotation={[0, 0, side * -0.2]}>
-          <Block at={[0, 0, 0]} size={[3.3, 0.14, 4.5]} tone="roof" />
+        <group key={side} position={[side * width * 0.25, height + 0.65, 0]} rotation={[0, 0, side * -0.2]}>
+          <Block at={[0, 0, 0]} size={[width * 0.55, 0.14, depth + 0.35]} tone="roof" />
         </group>
       ))}
-      <Block at={[0, height + 0.98, 0]} size={[0.12, 0.1, 4.5]} tone="roofLight" />
-      <Block at={[0, 1.3, 2.04]} size={[1.15, 2.1, 0.08]} tone={personal ? "indigo" : "door"} />
-      <Block at={[0.36, 1.25, 2.1]} size={[0.08, 0.12, 0.04]} tone="metal" />
+      <Block at={[0, height + 0.98, 0]} size={[0.12, 0.1, depth + 0.4]} tone="roofLight" />
+      <Block at={[0, 1.3, depth / 2 + 0.04]} size={[1.15, 2.1, 0.08]} tone={personal ? "indigo" : "door"} />
+      <Block at={[0.36, 1.25, depth / 2 + 0.1]} size={[0.08, 0.12, 0.04]} tone="metal" />
       {Array.from({ length: floors }, (_, floor) =>
         [-1, 1].map((side) => (
           <group key={floor + ":" + side}>
             <Block
-              at={[side * 1.85, floor * floorHeight + 1.65, 2.04]}
-              size={[1.3, 1.1, 0.08]}
+              at={[side * width * 0.3, floor * floorHeight + 1.65, depth / 2 + 0.04]}
+              size={[Math.min(1.6, width * 0.2), 1.1, 0.08]}
               tone="windowFrame"
             />
             <Block
-              at={[side * 1.85, floor * floorHeight + 1.65, 2.1]}
-              size={[1.05, 0.88, 0.04]}
+              at={[side * width * 0.3, floor * floorHeight + 1.65, depth / 2 + 0.1]}
+              size={[Math.min(1.35, width * 0.17), 0.88, 0.04]}
               tone="glass"
             />
           </group>
         )),
       )}
-      <Block at={[0, 2.5, 2.45]} size={[3.5, 0.14, 1.25]} tone="roofLight" />
-      <Block at={[0, 0.12, 2.55]} size={[2.1, 0.24, 1.1]} tone="concrete" />
+      <Block at={[0, 2.5, depth / 2 + 0.45]} size={[3.5, 0.14, 1.25]} tone="roofLight" />
+      <Block at={[0, 0.12, depth / 2 + 0.55]} size={[2.1, 0.24, 1.1]} tone="concrete" />
     </group>
   );
 }
@@ -202,13 +203,13 @@ export function ResidentialCompoundScene({
       </mesh>
       <Block at={[0, 0.025, 3]} size={[1.8, 0.05, 13]} tone="path" />
       <Block at={[0, 0.02, 0]} size={[11, 0.04, 4.2]} tone="sidewalk" />
-      <Block at={[0, 0.7, -9.8]} size={[20, 1.4, 0.15]} />
+      <Block at={[0, 0.7, -11.8]} size={[28, 1.4, 0.15]} />
       {[-1, 1].map((side) => (
         <group key={side}>
-          <Block at={[side * 9.8, 0.7, 0]} size={[0.15, 1.4, 20]} />
-          <Block at={[side * 5.8, 0.45, 9.8]} size={[8.2, 0.9, 0.15]} />
-          <Block at={[side * 1.7, 1.2, 9.8]} size={[0.25, 2.4, 0.25]} tone="concrete" />
-          <group position={[side * 1.7, 0, 9.8]} rotation={[0, (side * Math.PI) / 2, 0]}>
+          <Block at={[side * 13.8, 0.7, 0]} size={[0.15, 1.4, 24]} />
+          <Block at={[side * 7.8, 0.45, 11.8]} size={[12.4, 0.9, 0.15]} />
+          <Block at={[side * 1.7, 1.2, 11.8]} size={[0.25, 2.4, 0.25]} tone="concrete" />
+          <group position={[side * 1.7, 0, 11.8]} rotation={[0, (side * Math.PI) / 2, 0]}>
             <Block at={[-side * 0.8, 0.75, 0]} size={[1.6, 1.5, 0.08]} tone="metal" />
           </group>
         </group>
@@ -219,13 +220,13 @@ export function ResidentialCompoundScene({
         </group>
       ))}
       <group
-        position={[0, 0, -5]}
+        position={[0, 0, -4]}
         onClick={(event) => {
           event.stopPropagation();
           if (event.delta <= 5) onSelect("home-entry");
         }}
       >
-        <Frontage floors={home?.floors ?? 1} personal={!!home} />
+        <Frontage floors={home?.floors ?? 1} personal={!!home} width={home?.width ?? 6.2} depth={home?.depth ?? 4.2} />
       </group>
       {features.map((feature) => (
         <group

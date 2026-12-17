@@ -4,10 +4,11 @@ import {
   walkPathDistance,
   type WalkPoint,
 } from "./grid-walk-path";
+import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 import {
   RESIDENTIAL_COMPOUND,
   RESIDENTIAL_GARAGE,
-  COMPOUND_FEATURES,
+  compoundFeatures,
   type CompoundFeatureId,
 } from "./residential-compound";
 
@@ -18,66 +19,60 @@ const APPROACH_GAP = 0.55;
 
 type Obstacle = { x: number; z: number; width: number; depth: number };
 
-// Footprints follow the authored courtyard meshes in ResidentialCompoundScene.
-// Decorative walls are represented as solid obstacles; the front gate remains open.
-const OBSTACLES: readonly Obstacle[] = [
-  { x: 0, z: -9.8, width: 20, depth: 0.3 },
-  { x: -9.8, z: 0, width: 0.3, depth: 20 },
-  { x: 9.8, z: 0, width: 0.3, depth: 20 },
-  { x: -5.8, z: 9.8, width: 8.2, depth: 0.3 },
-  { x: 5.8, z: 9.8, width: 8.2, depth: 0.3 },
-  { x: -1.7, z: 9.8, width: 0.4, depth: 0.4 },
-  { x: 1.7, z: 9.8, width: 0.4, depth: 0.4 },
-  // Main private home frontage at z=-5.
-  { x: 0, z: -5, width: 6.2, depth: 4.2 },
-  // Two neighbouring private frontages, rotated by 90 degrees.
-  { x: -7, z: 0, width: 4.2, depth: 6.2 },
-  { x: 7, z: 0, width: 4.2, depth: 6.2 },
-  // Shared facilities and seating.
-  { x: -2.6, z: 1.3, width: 2.6, depth: 1.0 },
-  { x: -6.5, z: 6, width: 2.2, depth: 2.2 },
-  { x: 5.5, z: 6, width: 3.4, depth: 1.6 },
-  { x: 6.3, z: -6.2, width: 3.5, depth: 2.8 },
-  // The garage: walls on all sides but the courtyard-facing front.
-  {
-    x: RESIDENTIAL_GARAGE.x,
-    z: RESIDENTIAL_GARAGE.z,
-    width: RESIDENTIAL_GARAGE.width,
-    depth: RESIDENTIAL_GARAGE.depth,
-  },
-];
+export const RESIDENTIAL_COMPOUND_SPAWN: WalkPoint = [0, 6];
 
-export const RESIDENTIAL_COMPOUND_SPAWN: WalkPoint = [0, 4.4];
+/** Navigation footprints match the redesigned 28 × 24 m compound and selected player home. */
+export function residentialCompoundNavigation(homeTypeId?: string | null) {
+  const [homeWidth, homeDepth] = homeTypeId && HOUSE_ROOM_SIZE[homeTypeId]
+    ? HOUSE_ROOM_SIZE[homeTypeId]
+    : [6.2, 4.2];
+  const features = compoundFeatures(true, homeTypeId);
+  const obstacles: Obstacle[] = [
+    { x: 0, z: -HALF_DEPTH + 0.2, width: RESIDENTIAL_COMPOUND.width, depth: 0.3 },
+    { x: -HALF_WIDTH + 0.2, z: 0, width: 0.3, depth: RESIDENTIAL_COMPOUND.depth },
+    { x: HALF_WIDTH - 0.2, z: 0, width: 0.3, depth: RESIDENTIAL_COMPOUND.depth },
+    { x: -7.8, z: HALF_DEPTH - 0.2, width: 12.4, depth: 0.3 },
+    { x: 7.8, z: HALF_DEPTH - 0.2, width: 12.4, depth: 0.3 },
+    { x: -1.7, z: HALF_DEPTH - 0.2, width: 0.4, depth: 0.4 },
+    { x: 1.7, z: HALF_DEPTH - 0.2, width: 0.4, depth: 0.4 },
+    { x: 0, z: -4, width: homeWidth, depth: homeDepth },
+    { x: -10.5, z: -1.5, width: 4.2, depth: 6.2 },
+    { x: 10.5, z: -1.5, width: 4.2, depth: 6.2 },
+    { x: 0, z: 5.2, width: 2.6, depth: 1.0 },
+    { x: -10, z: 5.5, width: 2.2, depth: 2.2 },
+    { x: 10, z: 5.5, width: 3.4, depth: 1.6 },
+    { x: 10, z: -6.5, width: 3.5, depth: 2.8 },
+    {
+      x: RESIDENTIAL_GARAGE.x,
+      z: RESIDENTIAL_GARAGE.z,
+      width: RESIDENTIAL_GARAGE.width,
+      depth: RESIDENTIAL_GARAGE.depth,
+    },
+  ];
 
-export function residentialCompoundNavigation() {
   const canWalk = ([x, z]: WalkPoint) =>
     Number.isFinite(x) &&
     Number.isFinite(z) &&
     x > -HALF_WIDTH + CLEARANCE &&
     x < HALF_WIDTH - CLEARANCE &&
     z > -HALF_DEPTH + CLEARANCE &&
-    z < HALF_DEPTH + CLEARANCE &&
-    OBSTACLES.every(
+    z < HALF_DEPTH - CLEARANCE &&
+    obstacles.every(
       (obstacle) =>
         Math.abs(x - obstacle.x) > obstacle.width / 2 + CLEARANCE ||
         Math.abs(z - obstacle.z) > obstacle.depth / 2 + CLEARANCE,
     );
 
   const route = (from: WalkPoint, to: WalkPoint) => findGridWalkPath(from, to, canWalk);
-
   const nearest = (point: WalkPoint) => nearestWalkPoint(point, canWalk);
 
   function approach(from: WalkPoint, featureId: CompoundFeatureId): WalkPoint[] | null {
-    const feature = COMPOUND_FEATURES.find((item) => item.id === featureId);
+    const feature = features.find((item) => item.id === featureId);
     if (!feature) return null;
     const [x, z] = [feature.x, feature.z];
     const candidates: WalkPoint[] =
       featureId === "home-entry"
-        ? [
-            [0, -2.2],
-            [-1.8, -2.2],
-            [1.8, -2.2],
-          ]
+        ? [[x, z + 0.95], [x - 1.8, z + 0.95], [x + 1.8, z + 0.95]]
         : [
             [x, z + 1.6 + APPROACH_GAP],
             [x, z - 1.6 - APPROACH_GAP],

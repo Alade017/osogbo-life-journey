@@ -59,7 +59,7 @@ export function ResidentialCompoundVenue({
     queryFn: () => ownedVehicleModelIds(character!.id),
   });
   const ownedModelIds = ownedCars.data ?? [];
-  const features = compoundFeatures(home?.sharedFacilities ?? false);
+  const features = compoundFeatures(home?.sharedFacilities ?? false, home?.id);
   const [selected, setSelected] = useState<CompoundFeatureId>("courtyard");
   const [movementMessage, setMovementMessage] = useState(
     "Tap the courtyard to walk, or choose a facility.",
@@ -69,7 +69,7 @@ export function ResidentialCompoundVenue({
     0.06,
     RESIDENTIAL_COMPOUND_SPAWN[1],
   ]);
-  const navigation = useMemo(() => residentialCompoundNavigation(), []);
+  const navigation = useMemo(() => residentialCompoundNavigation(home?.id), [home?.id]);
   const movementRequest = useRef(0);
   const walkTo = useCallback(
     (point: readonly [number, number]) => {

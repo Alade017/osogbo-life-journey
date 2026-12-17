@@ -1,16 +1,17 @@
 import housing from "@/data/housing.json";
 import { residentialGarageLayout } from "./garage-layout";
 import { RESIDENTIAL_BOUNDS } from "./residential-compound-bounds";
+import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 
 /** Local presentation footprint; never used for tenancy, map positions or ownership. */
 export const RESIDENTIAL_COMPOUND = {
   width: RESIDENTIAL_BOUNDS.width,
   depth: RESIDENTIAL_BOUNDS.depth,
-  cameraWidth: 23,
-  cameraDepth: 23,
+  cameraWidth: 31,
+  cameraDepth: 27,
   privateFronts: [
-    { x: -7, z: 0, rotation: Math.PI / 2 },
-    { x: 7, z: 0, rotation: -Math.PI / 2 },
+    { x: -10.5, z: -1.5, rotation: Math.PI / 2 },
+    { x: 10.5, z: -1.5, rotation: -Math.PI / 2 },
   ],
 } as const;
 /** The owner's garage, sized from the car models and placed beside the home at the back left. */
@@ -20,29 +21,29 @@ export const COMPOUND_FEATURES = [
     id: "courtyard",
     label: "Courtyard seating",
     detail: "Shared outdoor seating beside the clear entrance path.",
-    x: -2.6,
-    z: 1.3,
+    x: 0,
+    z: 5.2,
   },
   {
     id: "water",
     label: "Water point",
     detail: "The compound water tank and tap. Inspecting this feature does not change needs.",
-    x: -6.5,
-    z: 6,
+    x: -10,
+    z: 5.5,
   },
   {
     id: "drying",
     label: "Drying area",
     detail: "A shared outdoor drying line. This inspection does not move or clean inventory items.",
-    x: 5.5,
-    z: 6,
+    x: 10,
+    z: 5.5,
   },
   {
     id: "gate",
     label: "Compound gate",
     detail: "The main pedestrian entrance to the courtyard.",
     x: 0,
-    z: 8.9,
+    z: 10.9,
   },
   {
     id: "home-entry",
@@ -64,8 +65,8 @@ export const COMPOUND_FEATURES = [
     label: "Shared wash area",
     detail:
       "Shared washing facilities for the room types configured to use them. Services remain in the existing home flow.",
-    x: 6.3,
-    z: -6.2,
+    x: 10,
+    z: -6.5,
     sharedOnly: true,
   },
 ] as const;
@@ -78,10 +79,16 @@ export function residentialHomePresentation(homeTypeId: string | null | undefine
         id: type.id,
         name: type.name,
         floors: type.floors,
+        width: HOUSE_ROOM_SIZE[type.id]?.[0] ?? 6.2,
+        depth: HOUSE_ROOM_SIZE[type.id]?.[1] ?? 4.2,
         sharedFacilities: type.shared_facilities,
       }
     : null;
 }
-export function compoundFeatures(sharedFacilities = false) {
-  return COMPOUND_FEATURES.filter((feature) => !("sharedOnly" in feature) || sharedFacilities);
+export function compoundFeatures(sharedFacilities = false, homeTypeId?: string | null) {
+  const depth = homeTypeId ? HOUSE_ROOM_SIZE[homeTypeId]?.[1] : undefined;
+  const homeEntryZ = depth ? -4 + depth / 2 + 0.2 : -1.1;
+  return COMPOUND_FEATURES
+    .filter((feature) => !("sharedOnly" in feature) || sharedFacilities)
+    .map((feature) => feature.id === "home-entry" ? { ...feature, z: homeEntryZ } : feature);
 }
