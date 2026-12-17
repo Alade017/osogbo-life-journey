@@ -6,6 +6,10 @@ import {
   selectPopulationRenderIds,
 } from "@/game/npc-population-render-budget";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import {
+  npcResidentialInteriorFurnitureObstacles,
+  npcResidentialRoomPointToArea,
+} from "@/game/npc-population-residential-interior";
 import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
@@ -927,17 +931,14 @@ export function R3FNeighborhoodSurface({
       obstacle: NonNullable<typeof area.obstacles>[number],
       localX: number,
       localZ: number,
-    ): NpcPoint => {
-      const angle = portal.roomTransform.rotationY;
-      const cosine = Math.cos(angle);
-      const sine = Math.sin(angle);
-      const worldX = portal.roomTransform.position[0] + cosine * localX + sine * localZ;
-      const worldZ = portal.roomTransform.position[2] - sine * localX + cosine * localZ;
-      return {
-        x: obstacle.x + worldX / unit,
-        y: obstacle.y + worldZ / unit,
-      };
-    };
+    ): NpcPoint | null =>
+      npcResidentialRoomPointToArea({
+        portal,
+        obstacle,
+        neighborhoodUnit: unit,
+        localX,
+        localZ,
+      });
     for (const portal of population.residentialPortals) {
       if (portal.sceneSlug !== area.slug) continue;
       const obstacle = area.obstacles?.find((item) => item.id === portal.obstacleId);
@@ -956,14 +957,26 @@ export function R3FNeighborhoodSurface({
           if (visit.residenceId !== portal.residenceId || visit.sceneSlug !== area.slug) continue;
           if (visit.phase === "entering") {
             stage = "entry-threshold";
-            target = localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
+            const thresholdTarget = localToArea(
+              portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+            );
+            if (!thresholdTarget) continue;
+            target = thresholdTarget;
           } else if (visit.phase === "inside") {
             if (populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) {
               stage = "rest";
-              target = localToArea(portal, obstacle, portal.restStation.approach[0], portal.restStation.approach[1]);
+              const restTarget = localToArea(
+                portal, obstacle, portal.restStation.approach[0], portal.restStation.approach[1],
+              );
+              if (!restTarget) continue;
+              target = restTarget;
             } else {
               stage = "exit-threshold";
-              target = localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
+              const thresholdTarget = localToArea(
+                portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+              );
+              if (!thresholdTarget) continue;
+              target = thresholdTarget;
             }
           } else {
             stage = "outside-gate";
@@ -980,6 +993,34 @@ export function R3FNeighborhoodSurface({
       ...area.objects
         .filter((object) => object.kind !== "npc" && !object.walkIn)
         .map(neighborhoodBuildingFootprint),
+      ...residentialRoomViews.flatMap((view) => {
+        const obstacle = area.obstacles?.find(
+          (item) => item.id === view.assignment.obstacleId,
+        );
+        if (!obstacle) return [];
+        const rotation = view.portal.roomTransform.rotationY;
+        const cosine = Math.abs(Math.cos(rotation));
+        const sine = Math.abs(Math.sin(rotation));
+        return npcResidentialInteriorFurnitureObstacles(view.layout).map((furniture) => {
+          const center = npcResidentialRoomPointToArea({
+            portal: view.portal,
+            obstacle,
+            neighborhoodUnit: unit,
+            localX: furniture.x,
+            localZ: furniture.z,
+          });
+          if (!center) return null;
+          const width = (furniture.width * cosine + furniture.depth * sine) / unit;
+          const height = (furniture.width * sine + furniture.depth * cosine) / unit;
+          return {
+            left: center.x - width / 2,
+            top: center.y - height / 2,
+            width,
+            height,
+            clearance: 0.2 / unit,
+          };
+        }).filter((footprint): footprint is NonNullable<typeof footprint> => footprint !== null);
+      }),
       ...(area.obstacles ?? []).flatMap((obstacle) =>
         obstacle.kind === "compound" &&
         obstacle.residentialOwnership === "assignable" &&
