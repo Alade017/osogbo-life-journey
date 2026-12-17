@@ -21,6 +21,7 @@ const districtIds = new Set<string>(town.districts.map((district) => district.id
 
 function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
   return obstacle.kind === "compound" &&
+    obstacle.residential === true &&
     obstacle.id.trim().length > 0 &&
     [obstacle.x, obstacle.y, obstacle.width, obstacle.height].every(Number.isFinite) &&
     obstacle.width > 0 &&
@@ -28,8 +29,9 @@ function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
 }
 
 /**
- * Exposes existing compound footprints as stable, district-scoped residential records.
- * No coordinates are converted between scene systems and no unverified door is inferred.
+ * Exposes only explicitly authored residential compound footprints as stable, district-scoped
+ * records. Decorative/unclassified compounds are excluded. No coordinates are converted between
+ * scene systems and no unverified door is inferred.
  */
 export function residentialCompoundsForArea(
   area: NeighborhoodArea,
