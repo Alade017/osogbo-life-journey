@@ -66,7 +66,7 @@ export function purchaseNpcHouse(
   if (transaction.minute < budget.lastMinute ||
       (transaction.minute === budget.lastMinute && budget.eventIdsAtLastMinute.includes(transaction.id)))
     return reject("Duplicate or stale purchase.");
-  if (!offer.active || offer.districtId !== npc.homeDistrictId && !npc.homeDistrictId)
+  if (!offer.active || offer.districtId !== npc.homeDistrictId)
     return reject("Property listing is not available to this NPC.");
   if (!isNpcHouseOfferAffordable(budget, offer, currentHome))
     return reject("NPC cannot afford this house upgrade.");
