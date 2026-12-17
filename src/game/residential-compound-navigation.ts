@@ -16,6 +16,7 @@ const HALF_WIDTH = RESIDENTIAL_COMPOUND.width / 2;
 const HALF_DEPTH = RESIDENTIAL_COMPOUND.depth / 2;
 const CLEARANCE = 0.32;
 const APPROACH_GAP = 0.55;
+const HOME_APPROACH_CORRIDOR_Z = 2.75;
 
 type Obstacle = { x: number; z: number; width: number; depth: number };
 
@@ -72,7 +73,11 @@ export function residentialCompoundNavigation(homeTypeId?: string | null) {
     const [x, z] = [feature.x, feature.z];
     const candidates: WalkPoint[] =
       featureId === "home-entry"
-        ? [[x, z + 0.95], [x - 1.8, z + 0.95], [x + 1.8, z + 0.95]]
+        ? [
+            [x, Math.max(z + 0.95, HOME_APPROACH_CORRIDOR_Z)],
+            [x - 1.8, Math.max(z + 0.95, HOME_APPROACH_CORRIDOR_Z)],
+            [x + 1.8, Math.max(z + 0.95, HOME_APPROACH_CORRIDOR_Z)],
+          ]
         : [
             [x, z + 1.6 + APPROACH_GAP],
             [x, z - 1.6 - APPROACH_GAP],
