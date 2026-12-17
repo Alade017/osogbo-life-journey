@@ -1,3 +1,4 @@
+import { NPC_RESIDENTIAL_DOORWAY_WIDTH } from "@/game/neighborhood-geometry";
 import {
   BoxGeometry,
   BufferGeometry,
@@ -344,13 +345,13 @@ export function compoundParts(
             at: [houseW / 2 - 0.06, houseH / 2, houseZ],
           }),
           ...([-1, 1] as const).map((side) => {
-            const doorwayWidth = 1.12;
+            const doorwayWidth = NPC_RESIDENTIAL_DOORWAY_WIDTH;
             const panelWidth = (houseW - doorwayWidth) / 2;
             return part("wall", new BoxGeometry(panelWidth, houseH, 0.12), {
               at: [side * (doorwayWidth / 2 + panelWidth / 2), houseH / 2, houseZ + houseD / 2],
             });
           }),
-          part("concrete", new BoxGeometry(1.12, 0.12, 0.12), {
+          part("concrete", new BoxGeometry(NPC_RESIDENTIAL_DOORWAY_WIDTH, 0.12, 0.12), {
             at: [0, houseH - 0.06, houseZ + houseD / 2],
           }),
         ]
