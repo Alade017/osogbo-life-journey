@@ -135,7 +135,7 @@ export function neighborhoodAssignableCompoundGateApproach(
     0.1,
     (houseDimensions?.[1] ?? (object.height * unit - 1.9)) / unit,
   );
-  const houseFront = -object.height / 2 + wall + houseDepth + 0.05 / unit;
+  const houseFront = -object.height / 2 + wall + houseDepth + NPC_RESIDENTIAL_HOUSE_REAR_INSET / unit;
   const courtyardCenter = (houseFront + object.height / 2) / 2;
   return { x: object.x, y: object.y + courtyardCenter };
 }
