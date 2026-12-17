@@ -1017,6 +1017,7 @@ export function R3FNeighborhoodSurface({
           movementBounds,
           [],
           (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * unit,
         );
       }),
     [area, point, movementObstacles, movementBounds, unit],
