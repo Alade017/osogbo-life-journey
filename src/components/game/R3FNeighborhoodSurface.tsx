@@ -1561,6 +1561,21 @@ export function R3FNeighborhoodSurface({
                 overlayHostRef={overlayHost}
                 externalSceneEnvironment
               />
+              {residentialRestActors
+                .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
+                .map(({ agent, assignment }) => (
+                  <ResidentialRestActor
+                    key={assignment.npcId}
+                    agent={agent}
+                    assignment={assignment}
+                    minute={population?.runtime
+                      ? (population.runtime.time.day - 1) * 1440 +
+                        population.runtime.time.hour * 60 + population.runtime.time.minute
+                      : 0}
+                    onObserve={observeResidentialRestActivity}
+                    onClear={clearResidentialRestActivity}
+                  />
+                ))}
             </group>
           ))}
           <WorldStreetFurniture
@@ -1749,7 +1764,7 @@ export function R3FNeighborhoodSurface({
                   <AmbientResidentActor
                   key={resident.id}
                   resident={resident}
-                  visible={visibleAmbientIds.has(resident.id)}
+                  visible={visibleAmbientIds.has(resident.id) && !restingResidentIds.has(resident.id)}
                   walkingEnabled={homeTarget !== null || populationNeighborhoodPresence(
                     population?.runtime ?? null,
                     resident.id,
@@ -1783,6 +1798,13 @@ export function R3FNeighborhoodSurface({
                         minute,
                         mountedResidenceId: navigation.portal.residenceId,
                       });
+                    } else if (navigation.stage === "rest" && navigation.station) {
+                      const agent = runtime.agents.find((item) => item.identity.id === resident.id);
+                      const decision = agent?.effectiveDecision;
+                      if (decision && (decision.activity === "sleep" || decision.activity === "rest")) {
+                        const key = `${navigation.station.residenceId}:${navigation.station.id}:${decision.activity}:${decision.startedAt}`;
+                        setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
+                      }
                     } else if (navigation.stage === "exit-threshold") {
                       population.transitionResidentialVisit({
                         kind: "begin-exit",
@@ -1798,6 +1820,11 @@ export function R3FNeighborhoodSurface({
                         portal: navigation.portal,
                         minute,
                         outsideGate: true,
+                      });
+                      setResidentialRestArrivals((current) => {
+                        const next = { ...current };
+                        delete next[resident.id];
+                        return next;
                       });
                     }
                   }}
