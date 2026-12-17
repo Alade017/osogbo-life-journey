@@ -3,6 +3,7 @@ import {
   neighborhoodAssignableCompoundFootprints,
   neighborhoodAssignableCompoundGateApproach,
   NPC_RESIDENTIAL_DOORWAY_WIDTH,
+  NPC_RESIDENTIAL_WALL_CLEARANCE,
 } from "@/game/neighborhood-geometry";
 import { neighborhoodNpcPathWithFallback } from "@/game/neighborhood-npc-layout";
 
@@ -37,7 +38,7 @@ describe("NPC residential compound collision", () => {
     expect(
       footprints.some((rect) => contains(rect, compound.x, compound.y)),
     ).toBe(false);
-    expect(footprints.every((rect) => rect.clearance === 4)).toBe(true);
+    expect(footprints.every((rect) => rect.clearance === NPC_RESIDENTIAL_WALL_CLEARANCE)).toBe(true);
   });
 
   it("finds a route from the courtyard through the authored house doorway", () => {
