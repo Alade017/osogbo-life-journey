@@ -8,6 +8,7 @@ import {
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
+import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 import {
   populationNeighborhoodOwnsActor,
   populationNeighborhoodPresence,
@@ -974,7 +975,11 @@ export function R3FNeighborhoodSurface({
         obstacle.kind === "compound" &&
         obstacle.residentialOwnership === "assignable" &&
         npcResidenceObstacleIds.has(obstacle.id)
-          ? neighborhoodAssignableCompoundFootprints(obstacle, unit)
+          ? neighborhoodAssignableCompoundFootprints(
+              obstacle,
+              unit,
+              HOUSE_ROOM_SIZE["npc-standard"],
+            )
           : [neighborhoodObstacleFootprint(obstacle)],
       ),
     ];
@@ -1116,6 +1121,7 @@ export function R3FNeighborhoodSurface({
             { width: o.width * unit, depth: o.height * unit },
             npcResidenceObstacleIds.has(o.id),
             activeResidentialObstacleIds.has(o.id),
+            HOUSE_ROOM_SIZE["npc-standard"],
           ),
         })),
     [area, point, unit, npcResidenceObstacleIds, activeResidentialObstacleIds],
