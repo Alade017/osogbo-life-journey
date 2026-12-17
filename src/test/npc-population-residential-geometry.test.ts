@@ -41,21 +41,29 @@ describe("NPC residential compound collision", () => {
   });
 
   it("finds a route from the courtyard through the authored house doorway", () => {
-    const compound = { x: 100, y: 100, width: 5.6, height: 5.7 };
-    const unit = 1;
-    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, [5.2, 3.8]);
-    const courtyard = neighborhoodAssignableCompoundGateApproach(compound, unit, [5.2, 3.8]);
+    const unit = 0.0375;
+    const compound = {
+      x: 150,
+      y: 150,
+      width: 5.6 / unit,
+      height: 5.7 / unit,
+    };
+    const dimensions = [5.2, 3.8] as const;
+    const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, dimensions);
+    const courtyard = neighborhoodAssignableCompoundGateApproach(compound, unit, dimensions);
     expect(courtyard).not.toBeNull();
+    const houseFront = -compound.height / 2 + 0.2 / unit + dimensions[1] / unit + 0.05 / unit;
+    const interiorThreshold = { x: compound.x, y: compound.y + houseFront - 0.6 / unit };
     const route = neighborhoodNpcPathWithFallback(
       courtyard!,
-      { x: compound.x, y: compound.y + 0.6 },
+      interiorThreshold,
       footprints,
-      { left: 0, top: 0, width: 300, height: 300 },
+      { left: 0, top: 0, width: 400, height: 400 },
       [],
-      0.25,
+      12,
       22,
     );
     expect(route).not.toBeNull();
-    expect(route?.at(-1)).toEqual({ x: compound.x, y: compound.y + 0.6 });
+    expect(route?.at(-1)).toEqual(interiorThreshold);
   });
 });
