@@ -937,6 +937,7 @@ export function R3FNeighborhoodSurface({
   const actorPositions = useRef(new Map<string, NpcPoint>());
   const actorRoutes = useRef(new Map<string, readonly NpcPoint[]>());
   const [residentialRestArrivals, setResidentialRestArrivals] = useState<Record<string, string>>({});
+  const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
   const movementBounds = useMemo(
     () => ({
       left: (-bounds.width * unit) / 2,
@@ -1165,9 +1166,13 @@ export function R3FNeighborhoodSurface({
     }
     return actors;
   }, [npcResidentialNavigation, population?.runtime, residentialRestArrivals]);
+  const renderedResidentialRestActors = useMemo(
+    () => residentialRestActors.filter((actor) => visibleAmbientIds.has(actor.agent.identity.id)),
+    [residentialRestActors, visibleAmbientIds],
+  );
   const restingResidentIds = useMemo(
-    () => new Set(residentialRestActors.map((actor) => actor.agent.identity.id)),
-    [residentialRestActors],
+    () => new Set(renderedResidentialRestActors.map((actor) => actor.agent.identity.id)),
+    [renderedResidentialRestActors],
   );
   const observeResidentialRestActivity = useCallback(
     (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => {
@@ -1290,7 +1295,6 @@ export function R3FNeighborhoodSurface({
   const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
-  const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
   const ambientFocus = selfPoint ? point(selfPoint.x, selfPoint.y) : null;
   const focusX = ambientFocus?.[0];
   const focusZ = ambientFocus?.[2];
@@ -1591,7 +1595,7 @@ export function R3FNeighborhoodSurface({
                 overlayHostRef={overlayHost}
                 externalSceneEnvironment
               />
-              {!overview && residentialRestActors
+              {!overview && renderedResidentialRestActors
                 .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
                 .map(({ agent, assignment }) => (
                   <ResidentialRestActor
