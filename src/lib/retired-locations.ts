@@ -18,6 +18,7 @@ const retiredLandmarkIds = [
   "ogo-oluwa-sports-ground",
   "oke-fia-sports-ground",
   "oke-baale-junction",
+  "eastside-produce-coop",
 ];
 
 export function isRetiredLandmark(id: string) {
