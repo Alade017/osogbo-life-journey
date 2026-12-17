@@ -9,6 +9,9 @@ const scene = { kind:"district", districtId:npc.identity.homeDistrictId ?? "test
 const start = (base.time.day-1)*1440 + base.time.hour*60 + base.time.minute;
 const agent = { ...npc, needs:{...npc.needs,energy:50}, destination:scene,
   location:{endpoint:{destination:scene,accessCell:[0,0] as const},journey:null},
+  residentialVisit:{residenceId:"test-home",householdId:"test-household",lotId:"test-lot",
+    districtId:scene.districtId,sceneSlug:"test-scene",obstacleId:"test-obstacle",houseTypeId:"npc-standard",
+    floor:0,phase:"inside" as const,decisionMinute:start,enteredMinute:start,lastTransitionMinute:start},
   effectiveDecision:{activity:"sleep",place:"home",reason:"schedule",startedAt:start} as const };
 const initial:PopulationRuntime = {...base,agents:[agent]};
 const assignment:ResidentialRestAssignment = {npcId:npc.identity.id,activity:"sleep",decisionMinute:start,route:[[1,1]],
@@ -43,6 +46,12 @@ describe("verified residential energy recovery",()=>{
     const cleared=clearResidentialRestProgress(second,npc.identity.id,"mount");
     const replay=observe(observe(cleared,0),1);
     expect(replay.agents[0]?.needs.energy).toBe(second.agents[0]?.needs.energy);
+  });
+  it("does not recover energy before entry is confirmed or after exit begins",()=>{
+    const entering:PopulationRuntime={...initial,agents:[{...agent,residentialVisit:{...agent.residentialVisit!,phase:"entering"}}]};
+    const exiting:PopulationRuntime={...initial,agents:[{...agent,residentialVisit:{...agent.residentialVisit!,phase:"exiting"}}]};
+    expect(observe(entering,1).agents[0]?.needs.energy).toBe(50);
+    expect(observe(exiting,1).agents[0]?.needs.energy).toBe(50);
   });
   it("uses the existing seated recovery rate and caps at 100",()=>{
     const rest:ResidentialRestAssignment={...assignment,activity:"rest",station:{...assignment.station,kind:"seat",access:"shared"}};
