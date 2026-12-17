@@ -3,11 +3,11 @@ import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
 import { NPC_PURCHASABLE_HOUSE_TYPES, NPC_STANDARD_RESIDENCE_TYPE } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
-import { HOUSE_ROOM_SIZE, houseDoorThreshold, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
+import { HOUSE_ROOM_SIZE, houseDoorThreshold, houseRearDoorCenter, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
 import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
 import type { GroundRect } from "@/game/neighborhood-geometry";
-import { neighborhoodAssignableCompoundGateApproach } from "@/game/neighborhood-geometry";
+import { neighborhoodAssignableCompoundGateApproach, NPC_RESIDENTIAL_DOORWAY_WIDTH } from "@/game/neighborhood-geometry";
 import type { NpcNeighborhoodResidenceAssignment } from "./npc-population-neighborhood-residences";
 import type { NpcOwnedProperty } from "./npc-population-housing";
 
@@ -228,8 +228,12 @@ export type NpcResidentialPortal = Readonly<{
   gate: Readonly<{ x: number; y: number }>;
   /** Safe courtyard approach behind the rendered gate, in area coordinates. */
   courtyardApproach: Readonly<{ x: number; y: number }>;
+  /** Door plane in authored neighborhood-area coordinates, on the south face of the house. */
+  exteriorDoorway: Readonly<{ x: number; y: number; width: number }>;
   /** Interior door threshold in the house renderer's local X/Y/Z coordinates. */
   interiorThreshold: readonly [number, number, number];
+  /** Room origin relative to the compound centre, in metres; Y rotation faces the room door south. */
+  roomTransform: Readonly<{ position: readonly [number, number, number]; rotationY: number }>;
   floor: 0;
   restStation: ResidentialRestStation;
 }>;
@@ -333,7 +337,29 @@ export function npcResidentialPortalForAssignment(args: {
     obstacle.height * neighborhoodUnit < plotRequirements.depth
   ) return null;
   const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
-  if (!interiorThreshold.every(Number.isFinite)) return null;
+  const houseDepth = obstacle.height * neighborhoodUnit - 1.9;
+  const houseFrontOffset = -obstacle.height / 2 + 0.2 / neighborhoodUnit +
+    houseDepth / neighborhoodUnit + 0.06 / neighborhoodUnit;
+  const exteriorDoorway = {
+    x: obstacle.x,
+    y: obstacle.y + houseFrontOffset,
+    width: NPC_RESIDENTIAL_DOORWAY_WIDTH / neighborhoodUnit,
+  };
+  // Rotate the room 180° so its rear entrance faces the compound's south-facing front door.
+  // The room's rear wall sits at +depth/2 after rotation; align it with the rendered house front.
+  const roomTransform = {
+    position: [
+      houseRearDoorCenter(layout.houseTypeId, dimensions[0]),
+      0,
+      houseFrontOffset * neighborhoodUnit - dimensions[1] / 2,
+    ] as const,
+    rotationY: Math.PI,
+  } as const;
+  if (
+    !interiorThreshold.every(Number.isFinite) ||
+    ![exteriorDoorway.x, exteriorDoorway.y, exteriorDoorway.width, ...roomTransform.position].every(Number.isFinite) ||
+    exteriorDoorway.width <= 0
+  ) return null;
   const scene: PopulationDestination = {
     kind: "district",
     districtId: assignment.districtId,
@@ -359,7 +385,9 @@ export function npcResidentialPortalForAssignment(args: {
     houseTypeId: layout.houseTypeId,
     gate,
     courtyardApproach,
+    exteriorDoorway,
     interiorThreshold,
+    roomTransform,
     floor: 0,
     restStation,
   };
