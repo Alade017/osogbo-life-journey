@@ -3,7 +3,8 @@ import { NEIGHBORHOOD_SCENE_BOUNDS } from "@/game/neighborhood-model";
 import type { NeighborhoodObject } from "@/game/neighborhood-model";
 
 const NPC_SLOT_SPACING = NEIGHBORHOOD_TILE_SIZE * 0.425;
-const NPC_CLEARANCE = 22;
+export const NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE = 22;
+const NPC_CLEARANCE = NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE;
 const NPC_SEPARATION = 42;
 const SCENE_MARGIN = NPC_SEPARATION / 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -54,14 +55,20 @@ function isInsideScene(point: NpcPoint, bounds: GroundRect): boolean {
   );
 }
 
-function overlapsFootprint(point: NpcPoint, footprints: readonly GroundRect[]): boolean {
-  return footprints.some(
-    (footprint) =>
-      point.x >= footprint.left - NPC_CLEARANCE &&
-      point.x <= footprint.left + footprint.width + NPC_CLEARANCE &&
-      point.y >= footprint.top - NPC_CLEARANCE &&
-      point.y <= footprint.top + footprint.height + NPC_CLEARANCE,
-  );
+function overlapsFootprint(
+  point: NpcPoint,
+  footprints: readonly GroundRect[],
+  defaultClearance = NPC_CLEARANCE,
+): boolean {
+  return footprints.some((footprint) => {
+    const clearance = footprint.clearance ?? defaultClearance;
+    return (
+      point.x >= footprint.left - clearance &&
+      point.x <= footprint.left + footprint.width + clearance &&
+      point.y >= footprint.top - clearance &&
+      point.y <= footprint.top + footprint.height + clearance
+    );
+  });
 }
 
 function overlapsNpc(point: NpcPoint, occupiedPoints: readonly NpcPoint[]): boolean {
@@ -224,6 +231,7 @@ function segmentIsClear(
   occupied: readonly GroundRect[],
   bounds: GroundRect,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
+  clearance = NPC_CLEARANCE,
 ): boolean {
   if (overlapsReservedPaths(from, to, reservedPaths)) return false;
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
@@ -234,7 +242,7 @@ function segmentIsClear(
       x: from.x + (to.x - from.x) * progress,
       y: from.y + (to.y - from.y) * progress,
     };
-    if (!isInsideScene(point, bounds) || overlapsFootprint(point, occupied)) return false;
+    if (!isInsideScene(point, bounds) || overlapsFootprint(point, occupied, clearance)) return false;
   }
   return true;
 }
@@ -255,11 +263,12 @@ export function neighborhoodNpcPathWithFallback(
   bounds: GroundRect = NEIGHBORHOOD_SCENE_BOUNDS,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
   gridSize = NPC_PATH_GRID,
+  clearance = NPC_CLEARANCE,
 ): NpcPoint[] | null {
   return (
-    neighborhoodNpcPath(start, destination, occupied, bounds, reservedPaths, gridSize) ??
+    neighborhoodNpcPath(start, destination, occupied, bounds, reservedPaths, gridSize, clearance) ??
     (reservedPaths.length > 0
-      ? neighborhoodNpcPath(start, destination, occupied, bounds, [], gridSize)
+      ? neighborhoodNpcPath(start, destination, occupied, bounds, [], gridSize, clearance)
       : null)
   );
 }
@@ -271,6 +280,7 @@ export function neighborhoodNpcPath(
   bounds: GroundRect = NEIGHBORHOOD_SCENE_BOUNDS,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
   gridSize = NPC_PATH_GRID,
+  clearance = NPC_CLEARANCE,
 ): NpcPoint[] | null {
   const cellSize = Math.max(0.25, gridSize);
   const toCell = (point: NpcPoint) => ({
@@ -288,15 +298,15 @@ export function neighborhoodNpcPath(
   const blocked = (x: number, y: number) => {
     if (x < 0 || y < 0 || x > maxX || y > maxY) return true;
     const point = toPoint({ x, y });
-    return overlapsFootprint(point, occupied);
+    return overlapsFootprint(point, occupied, clearance);
   };
   const sourcePoint = toPoint(source);
   const goalPoint = toPoint(goal);
   if (
     blocked(source.x, source.y) ||
     blocked(goal.x, goal.y) ||
-    !segmentIsClear(start, sourcePoint, occupied, bounds, reservedPaths) ||
-    !segmentIsClear(goalPoint, destination, occupied, bounds, reservedPaths)
+    !segmentIsClear(start, sourcePoint, occupied, bounds, reservedPaths, clearance) ||
+    !segmentIsClear(goalPoint, destination, occupied, bounds, reservedPaths, clearance)
   )
     return null;
 
@@ -337,7 +347,7 @@ export function neighborhoodNpcPath(
         (blocked(current.x + dx, current.y) || blocked(current.x, current.y + dy))
       )
         continue;
-      if (!segmentIsClear(toPoint(current), toPoint({ x, y }), occupied, bounds, reservedPaths))
+      if (!segmentIsClear(toPoint(current), toPoint({ x, y }), occupied, bounds, reservedPaths, clearance))
         continue;
       const nextCost = current.cost + (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
       if (nextCost >= (costs.get(key) ?? Number.POSITIVE_INFINITY)) continue;
@@ -388,6 +398,7 @@ export function neighborhoodNpcAvoidanceStep(
   occupied: readonly GroundRect[] = [],
   bounds?: GroundRect,
   avoidanceBias = 1,
+  obstacleClearance = minimumSeparation,
 ): NpcPoint {
   const dx = waypoint.x - current.x;
   const dy = waypoint.y - current.y;
@@ -429,10 +440,10 @@ export function neighborhoodNpcAvoidanceStep(
             point.y > bounds.top + bounds.height - minimumSeparation)) ||
         occupied.some(
           (rect) =>
-            point.x >= rect.left - minimumSeparation &&
-            point.x <= rect.left + rect.width + minimumSeparation &&
-            point.y >= rect.top - minimumSeparation &&
-            point.y <= rect.top + rect.height + minimumSeparation,
+            point.x >= rect.left - (rect.clearance ?? obstacleClearance) &&
+            point.x <= rect.left + rect.width + (rect.clearance ?? obstacleClearance) &&
+            point.y >= rect.top - (rect.clearance ?? obstacleClearance) &&
+            point.y <= rect.top + rect.height + (rect.clearance ?? obstacleClearance),
         )
       )
         return false;
