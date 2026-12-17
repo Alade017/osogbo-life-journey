@@ -195,6 +195,7 @@ function NeighborhoodNpcActor({
   onSelect,
   onArrive,
   onUnmount,
+  pathGridSize,
   showLabel = true,
   visible = true,
   retainPosition = false,
@@ -279,7 +280,7 @@ function NeighborhoodNpcActor({
         actorRoutes.current.delete(npc.id);
       }
     },
-    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey],
+    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey, pathGridSize],
   );
 
   useEffect(() => {
