@@ -12,6 +12,7 @@ import {
 } from "@/game/npc-population-residential-interior";
 import { populationAppearance } from "@/game/npc-population-appearance";
 import { planResidentialRest, type ResidentialRestAssignment } from "@/game/npc-population-residential-rest";
+import type { PopulationAgent } from "@/game/npc-population-runtime";
 import {
   clearResidentialRestProgress,
   observeResidentialRest,
@@ -491,9 +492,7 @@ function ResidentialRestActor({
   onObserve,
   onClear,
 }: {
-  agent: NonNullable<ReturnType<typeof useNpcPopulation>>["runtime"] extends infer Runtime
-    ? Runtime extends { agents: readonly (infer Agent)[] } ? Agent : never
-    : never;
+  agent: PopulationAgent;
   assignment: ResidentialRestAssignment;
   minute: number;
   onObserve: (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => void;
@@ -550,7 +549,7 @@ function ResidentialRestActor({
         gender={look.gender}
         position={[0, 0, 0]}
         facing="south"
-        animation={assignment.activity}
+        animation={assignment.activity === "sleep" ? "sleep" : "idle"}
         taskPose={assignment.activity}
       />
     </group>
@@ -1005,6 +1004,7 @@ export function R3FNeighborhoodSurface({
       portal: NonNullable<typeof population>["residentialPortals"][number];
       stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
       target: NpcPoint;
+      station: ResidentialRestAssignment["station"] | null;
     }>();
     const runtime = population?.runtime;
     if (!runtime) return targets;
@@ -1031,6 +1031,7 @@ export function R3FNeighborhoodSurface({
         const visit = agent.residentialVisit;
         let stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
         let target: NpcPoint;
+        let station: ResidentialRestAssignment["station"] | null = null;
         if (!visit) {
           if (!populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) continue;
           stage = "courtyard";
@@ -1045,14 +1046,30 @@ export function R3FNeighborhoodSurface({
             if (!thresholdTarget) continue;
             target = thresholdTarget;
           } else if (visit.phase === "inside") {
-            if (populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) {
+            const activity = agent.effectiveDecision?.activity;
+            if (
+              populationNeighborhoodHomeIntent(runtime, npcId, area.slug) &&
+              (activity === "sleep" || activity === "rest")
+            ) {
+              const residence = population.residentialInteriorLayouts.find(
+                (entry) => entry.assignment.residenceId === portal.residenceId,
+              );
+              station = residence?.stations.find((candidate) =>
+                candidate.authorizedNpcIds.includes(npcId) &&
+                (activity === "sleep"
+                  ? candidate.kind === "bed" && candidate.access === "private"
+                  : candidate.kind === "seat"),
+              ) ?? null;
+              if (!station) continue;
               stage = "rest";
               const restTarget = localToArea(
-                portal, obstacle, portal.restStation.approach[0], portal.restStation.approach[1],
+                portal, obstacle, station.approach[0], station.approach[1],
               );
               if (!restTarget) continue;
               target = restTarget;
             } else {
+              // Other home activities need their own verified fixture adapters; do not
+              // send wash/eat/toilet intentions to a bed or claim they were performed.
               stage = "exit-threshold";
               const thresholdTarget = localToArea(
                 portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
@@ -1065,11 +1082,75 @@ export function R3FNeighborhoodSurface({
             target = { x: portal.gate.x, y: portal.gate.y + 0.3 / unit };
           }
         }
-        targets.set(npcId, { portal, stage, target });
+        targets.set(npcId, { portal, stage, target, station });
       }
     }
     return targets;
-  }, [area.obstacles, area.slug, population?.residentialPortals, population?.runtime, unit]);
+  }, [
+    area.obstacles,
+    area.slug,
+    population?.residentialInteriorLayouts,
+    population?.residentialPortals,
+    population?.runtime,
+    unit,
+  ]);
+  const residentialRestActors = useMemo(() => {
+    const runtime = population?.runtime;
+    if (!runtime) return [];
+    const now = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
+    const actors: Array<{
+      agent: PopulationAgent;
+      assignment: ResidentialRestAssignment;
+    }> = [];
+    for (const [npcId, navigation] of npcResidentialNavigation) {
+      if (navigation.stage !== "rest" || !navigation.station) continue;
+      const agent = runtime.agents.find((item) => item.identity.id === npcId);
+      const decision = agent?.effectiveDecision;
+      if (!agent || !decision || (decision.activity !== "sleep" && decision.activity !== "rest")) continue;
+      const station = navigation.station;
+      const arrivalKey = `${station.residenceId}:${station.id}:${decision.activity}:${decision.startedAt}`;
+      if (residentialRestArrivals[npcId] !== arrivalKey) continue;
+      const reservedStationIds = new Set(
+        runtime.agents
+          .filter((other) =>
+            other.identity.id !== npcId &&
+            other.residentialRestProgress?.lastMinute !== undefined &&
+            other.residentialRestProgress.lastMinute >= now - 1,
+          )
+          .map((other) => other.residentialRestProgress?.stationId)
+          .filter((id): id is string => Boolean(id)),
+      );
+      const assignment = planResidentialRest({
+        agent,
+        scene: station.scene,
+        stations: [station],
+        position: station.approach,
+        reservedStationIds,
+        canWalk: (candidate) => candidate.every(Number.isFinite),
+        route: (from, to) =>
+          Math.hypot(from[0] - to[0], from[1] - to[1]) <= 0.15 ? [to] : null,
+      });
+      if (!assignment) continue;
+      actors.push({ agent, assignment });
+    }
+    return actors;
+  }, [npcResidentialNavigation, population?.runtime, residentialRestArrivals]);
+  const restingResidentIds = useMemo(
+    () => new Set(residentialRestActors.map((actor) => actor.agent.identity.id)),
+    [residentialRestActors],
+  );
+  const observeResidentialRestActivity = useCallback(
+    (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => {
+      population?.dispatch((current) => observeResidentialRest(current, assignment, observation));
+    },
+    [population?.dispatch],
+  );
+  const clearResidentialRestActivity = useCallback(
+    (npcId: string, session: string) => {
+      population?.dispatch((current) => clearResidentialRestProgress(current, npcId, session));
+    },
+    [population?.dispatch],
+  );
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
