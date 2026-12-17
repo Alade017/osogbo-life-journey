@@ -19,6 +19,7 @@ import {
   type NpcActivityIntent,
 } from "./npc-population-needs";
 import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
+import type { NpcOwnedHome } from "./npc-population-housing";
 import {
   isNpcPrimeRideOfferAffordable,
   type NpcPrimeRideOffer,
@@ -57,6 +58,8 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   /** Local simulated PrimeRide ownership; never server-authoritative spawn proof. */
   ownedVehicles: readonly SimulatedNpcVehicle[];
+  /** NPC-only local property ownership; never a player_properties record. */
+  ownedHome: NpcOwnedHome | null;
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
   /** A completed meal is independent of purchase receipts. */
@@ -133,6 +136,7 @@ export function createPopulationRuntime(
           needs,
           budget,
           ownedVehicles: [],
+          ownedHome: null,
           completedEconomyIds: [],
           foodInventory: [],
           completedMealIds: [],
