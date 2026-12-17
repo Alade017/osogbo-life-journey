@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
+import { supabase } from "@/integrations/supabase/client";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
 import type { NpcPrimeRideOffer } from "@/game/npc-population-vehicles";
+import { parseNpcHouseOffers, type NpcHouseOffer } from "@/game/npc-population-housing";
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
@@ -19,6 +21,8 @@ type PopulationContextValue = Readonly<{
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
   /** Active PrimeRide offers shared with NPC planning; never includes commercial fleets. */
   primeRideOffers: readonly NpcPrimeRideOffer[] | undefined;
+  /** Active priced residential listings from the existing property catalogue. */
+  houseOffers: readonly NpcHouseOffer[] | undefined;
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
 }>;
@@ -46,6 +50,25 @@ export function NpcPopulationProvider({
         : undefined,
     [primeRideCatalogue.data, primeRideCatalogue.isFetching, primeRideCatalogue.isSuccess],
   );
+  const houseCatalogue = useQuery({
+    queryKey: ["npcHousePurchaseOffers"],
+    enabled: locations !== undefined,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("game_properties")
+        .select("id,house_type_id,purchase_price,metadata")
+        .eq("is_active", true)
+        .not("purchase_price", "is", null)
+        .not("house_type_id", "is", null)
+        .order("purchase_price", { ascending: true });
+      if (error) throw error;
+      return parseNpcHouseOffers(data ?? []);
+    },
+  });
+  const houseOffers =
+    houseCatalogue.isSuccess && !houseCatalogue.isFetching
+      ? houseCatalogue.data
+      : undefined;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   // Venue hours follow real Lagos time, so NPCs leave and return on the same schedule as the venues.
   const { hour: tradingHour } = useTradingClock();
