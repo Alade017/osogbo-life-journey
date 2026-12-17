@@ -73,6 +73,7 @@ export function neighborhoodAssignableCompoundFootprints(
     (houseDimensions?.[1] ?? (object.height * unit - 1.9)) / unit,
   );
   const houseY = -object.height / 2 + wall + houseDepth / 2 + 0.05 / unit;
+  const doorwayWidth = NPC_RESIDENTIAL_DOORWAY_WIDTH / unit;
   const rect = (cx: number, cy: number, width: number, height: number): GroundRect => ({
     left: object.x + cx - width / 2,
     top: object.y + cy - height / 2,
@@ -97,15 +98,15 @@ export function neighborhoodAssignableCompoundFootprints(
     ...(doorOpen
       ? [
           rect(
-            -(NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4),
+            -(doorwayWidth / 2 + (houseWidth - doorwayWidth) / 4),
             houseY + houseDepth / 2 - wall / 2,
-            (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+            (houseWidth - doorwayWidth) / 2,
             wall,
           ),
           rect(
-            NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4,
+            doorwayWidth / 2 + (houseWidth - doorwayWidth) / 4,
             houseY + houseDepth / 2 - wall / 2,
-            (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+            (houseWidth - doorwayWidth) / 2,
             wall,
           ),
         ]
