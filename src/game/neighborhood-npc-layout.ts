@@ -3,7 +3,7 @@ import { NEIGHBORHOOD_SCENE_BOUNDS } from "@/game/neighborhood-model";
 import type { NeighborhoodObject } from "@/game/neighborhood-model";
 
 const NPC_SLOT_SPACING = NEIGHBORHOOD_TILE_SIZE * 0.425;
-const NPC_CLEARANCE = 22;
+export const NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE = 22;
 const NPC_SEPARATION = 42;
 const SCENE_MARGIN = NPC_SEPARATION / 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -57,10 +57,10 @@ function isInsideScene(point: NpcPoint, bounds: GroundRect): boolean {
 function overlapsFootprint(point: NpcPoint, footprints: readonly GroundRect[]): boolean {
   return footprints.some(
     (footprint) =>
-      point.x >= footprint.left - NPC_CLEARANCE &&
-      point.x <= footprint.left + footprint.width + NPC_CLEARANCE &&
-      point.y >= footprint.top - NPC_CLEARANCE &&
-      point.y <= footprint.top + footprint.height + NPC_CLEARANCE,
+      point.x >= footprint.left - NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
+      point.x <= footprint.left + footprint.width + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
+      point.y >= footprint.top - NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
+      point.y <= footprint.top + footprint.height + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
   );
 }
 
