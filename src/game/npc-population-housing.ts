@@ -1,3 +1,4 @@
+import town from "@/data/osogbo-town.json";
 import { HOUSING } from "./housing/eligibility";
 import type { PopulationDistrictId, PopulationIdentity } from "./npc-population";
 import { npcEssentialReserve, type NpcBudget } from "./npc-population-economy";
@@ -26,6 +27,41 @@ export type NpcHousePurchase = Readonly<{
 }>;
 
 const houseType = (id: string) => HOUSING.find((house) => house.id === id);
+const districtIds = new Set<string>(town.districts.map((district) => district.id));
+
+/** Normalize active listings from the existing property catalogue. */
+export function parseNpcHouseOffers(
+  rows: readonly Readonly<{
+    id: string;
+    house_type_id: string | null;
+    purchase_price: number | null;
+    metadata: unknown;
+  }>[],
+): readonly NpcHouseOffer[] {
+  return rows.flatMap((row) => {
+    if (
+      !row.house_type_id ||
+      !houseType(row.house_type_id) ||
+      !Number.isSafeInteger(row.purchase_price) ||
+      (row.purchase_price ?? 0) <= 0 ||
+      !row.id.trim() ||
+      !row.metadata ||
+      typeof row.metadata !== "object" ||
+      Array.isArray(row.metadata)
+    ) return [];
+    const metadata = row.metadata as Record<string, unknown>;
+    const rawDistrict = metadata["home_district"];
+    const districtId = rawDistrict === "city-centre" ? "olaiya" : rawDistrict;
+    if (typeof districtId !== "string" || !districtIds.has(districtId)) return [];
+    return [{
+      propertyId: row.id,
+      houseTypeId: row.house_type_id,
+      districtId: districtId as PopulationDistrictId,
+      purchasePrice: row.purchase_price!,
+      active: true,
+    }];
+  });
+}
 
 /** A purchase must come from an active, priced property listing backed by the shared house catalogue. */
 export function isNpcHouseOfferAffordable(
@@ -46,7 +82,7 @@ export function isNpcHouseOfferAffordable(
       nextType.floors <= currentType.floors &&
       nextType.bedrooms <= currentType.bedrooms)
   ) return false;
-  return budget.cash + budget.savings - npcEssentialReserve() >= offer.purchasePrice;
+  return budget.cash >= npcEssentialReserve() && budget.cash + budget.savings - npcEssentialReserve() >= offer.purchasePrice;
 }
 
 /** Pure local simulation purchase. It never writes player property or wallet records. */
