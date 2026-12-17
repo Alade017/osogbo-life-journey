@@ -69,6 +69,7 @@ import {
   neighborhoodNpcPathWithFallback,
   neighborhoodNpcReplanDelay,
   neighborhoodNpcReservationPath,
+  NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE,
   type NpcPoint,
 } from "@/game/neighborhood-npc-layout";
 import {
@@ -212,6 +213,7 @@ function NeighborhoodNpcActor({
   onSelect: () => void;
   onArrive: () => void;
   onUnmount?: (position: NpcPoint) => void;
+  pathGridSize?: number;
 }) {
   const group = useRef<Group>(null);
   const registeredIdentity = findPopulationNpc(npc.id);
@@ -261,7 +263,8 @@ function NeighborhoodNpcActor({
         occupiedFootprints,
         sceneBounds,
         reservations,
-        (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+        pathGridSize ?? (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+        NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * WORLD_SCALE.neighborhoodUnit,
       );
 
       route.current = next ?? [];
@@ -382,6 +385,7 @@ function NeighborhoodNpcActor({
         occupiedFootprints,
         sceneBounds,
         bias,
+        NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * WORLD_SCALE.neighborhoodUnit,
       );
       const moved = Math.hypot(next.x - current.x, next.y - current.y);
       if (moved > 0.0001) {
@@ -476,6 +480,7 @@ function AmbientResidentActor({
   walkingEnabled,
   homeTarget,
   onHomeArrive,
+  pathGridSize,
   resident,
   start,
   plan,
@@ -491,6 +496,7 @@ function AmbientResidentActor({
   walkingEnabled: boolean;
   homeTarget: NpcPoint | null;
   onHomeArrive?: () => void;
+  pathGridSize?: number;
   resident: AmbientResident;
   start: NpcPoint;
   onPositionConfirmed: (residentId: string, position: NpcPoint) => void;
@@ -592,6 +598,7 @@ function AmbientResidentActor({
       onSelect={() => {}}
       onArrive={onArrive}
       onUnmount={handleUnmount}
+      pathGridSize={pathGridSize}
     />
   );
 }
@@ -993,6 +1000,7 @@ export function R3FNeighborhoodSurface({
         top: center[2] - (footprint.height * unit) / 2,
         width: footprint.width * unit,
         height: footprint.height * unit,
+        ...(footprint.clearance === undefined ? {} : { clearance: footprint.clearance * unit }),
       };
     });
   }, [area, point, unit, npcResidenceObstacleIds]);
@@ -1540,6 +1548,7 @@ export function R3FNeighborhoodSurface({
                     area.slug,
                   )}
                   homeTarget={homeTarget}
+                  pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * 12 : undefined}
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
                     const runtime = population?.runtime;
