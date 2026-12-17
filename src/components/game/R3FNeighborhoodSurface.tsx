@@ -70,6 +70,7 @@ import {
   neighborhoodNpcReplanDelay,
   neighborhoodNpcReservationPath,
   NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE,
+  NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID,
   type NpcPoint,
 } from "@/game/neighborhood-npc-layout";
 import {
@@ -1551,7 +1552,7 @@ export function R3FNeighborhoodSurface({
                     area.slug,
                   )}
                   homeTarget={homeTarget}
-                  pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * 12 : undefined}
+                  pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID : undefined}
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
                     const runtime = population?.runtime;
