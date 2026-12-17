@@ -4,7 +4,7 @@ import {
   NPC_PURCHASABLE_HOUSE_TYPES,
   NPC_STANDARD_RESIDENCE_TYPE,
   type NpcHousePurchaseOffer,
-  type NpcPurchasableHouseType,
+  type NpcResidenceHouseType,
 } from "./npc-population-housing";
 
 /**
@@ -15,7 +15,7 @@ import {
 export type NpcResidentialInventoryRecord = Readonly<{
   lotId: string;
   districtId: string;
-  houseTypeId: NpcPurchasableHouseType;
+  houseTypeId: NpcResidenceHouseType;
   purchasePriceMinor: number | null;
   available: boolean;
 }>;
