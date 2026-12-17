@@ -21,6 +21,7 @@ type TownLandmark = {
   id: string;
   label: string;
   category: string;
+  districtId?: string;
   locationSlug?: string | null;
   grid?: TownCell;
   neighborhoodAnchor?: boolean;
@@ -461,6 +462,7 @@ export function townNeighborhoodArea(
 
   return {
     slug: anchorLandmark.locationSlug ?? anchorLandmark.id,
+    ...(anchorLandmark.districtId ? { districtId: anchorLandmark.districtId } : {}),
     name: displayName,
     objects,
     obstacles,
