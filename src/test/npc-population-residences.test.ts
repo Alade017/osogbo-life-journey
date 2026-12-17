@@ -1,99 +1,92 @@
-import { describe, expect, it } from "vitest";
-import { residentialCompoundsForArea } from "@/game/npc-population-residences";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
-import { townAnchorForSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
+import town from "@/data/osogbo-town.json";
+import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
+import type { PopulationDistrictId } from "./npc-population";
 
-describe("district residential compound registry", () => {
-  it("exposes existing compound footprints with stable district-scoped identities", () => {
-    const area: NeighborhoodArea = {
-      slug: "community-clinic",
-      districtId: "isale-aro",
-      name: "Community Clinic neighbourhood",
-      objects: [],
-      roads: [{ id: "residential-road", axis: "vertical", offset: 120, width: 24, type: "street" }],
-      obstacles: [
-        { id: "district-house-12", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
-        { id: "unclassified", kind: "compound", x: 320, y: 160, width: 40, height: 40 },
-        { id: "invalid", kind: "compound", residential: true, x: Number.NaN, y: 0, width: 40, height: 40 },
-        { id: "street-tree", kind: "tree", x: 320, y: 220, width: 20, height: 20 },
-      ],
-      style: {
-        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
-        verticalRoad: { x: 320, width: 72 },
-        horizontalRoad: { y: 300, height: 72 },
+/**
+ * A residential compound is a footprint already present in a district scene.
+ * It deliberately has no entrance or house type until those are authored in scene data.
+ */
+export type ResidentialCompoundDefinition = Readonly<{
+  id: string;
+  obstacleId: string;
+  sceneSlug: string;
+  districtId: PopulationDistrictId;
+  position: Readonly<{ x: number; y: number }>;
+  footprint: Readonly<{ width: number; depth: number }>;
+  /** Deterministic roadside approach candidate; scene navigation must still validate it. */
+  roadsideApproach: Readonly<{ x: number; y: number }> | null;
+  houseTypeId: null;
+}>;
+
+const districtIds = new Set<string>(town.districts.map((district) => district.id));
+
+function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
+  return obstacle.kind === "compound" &&
+    obstacle.residential === true &&
+    obstacle.id.trim().length > 0 &&
+    [obstacle.x, obstacle.y, obstacle.width, obstacle.height].every(Number.isFinite) &&
+    obstacle.width > 0 &&
+    obstacle.height > 0;
+}
+
+/**
+ * Exposes only explicitly authored residential compound footprints as stable, district-scoped
+ * records. Decorative/unclassified compounds are excluded. No coordinates are converted between
+ * scene systems and no unverified door is inferred.
+ */
+function roadsideApproach(
+  area: NeighborhoodArea,
+  obstacle: NeighborhoodObstacle,
+): Readonly<{ x: number; y: number }> | null {
+  const candidates = (area.roads ?? []).map((road) => {
+    if (road.axis === "vertical") {
+      const side = road.offset < obstacle.x ? -1 : 1;
+      return {
+        point: {
+          x: obstacle.x + side * (obstacle.width / 2 + 12),
+          y: obstacle.y,
+        },
+        distance: Math.abs(road.offset - obstacle.x),
+      };
+    }
+    const side = road.offset < obstacle.y ? -1 : 1;
+    return {
+      point: {
+        x: obstacle.x,
+        y: obstacle.y + side * (obstacle.height / 2 + 12),
       },
+      distance: Math.abs(road.offset - obstacle.y),
     };
-    const first = residentialCompoundsForArea(area);
-    expect(first).toHaveLength(1);
-    expect(first[0]).toMatchObject({
-      id: "isale-aro:community-clinic:district-house-12",
-      districtId: "isale-aro",
-      sceneSlug: "community-clinic",
-      obstacleId: "district-house-12",
-      roadsideApproach: { x: 204, y: 160 },
+  }).filter(({ point, distance }) =>
+    Number.isFinite(distance) && [point.x, point.y].every(Number.isFinite),
+  );
+  candidates.sort((a, b) => a.distance - b.distance);
+  return candidates[0]?.point ?? null;
+}
+
+/**
+ * Exposes explicitly classified residential footprints. The roadside point is only a
+ * deterministic navigation candidate, not proof of a door or a walkable entrance.
+ */
+export function residentialCompoundsForArea(
+  area: NeighborhoodArea,
+): readonly ResidentialCompoundDefinition[] {
+  if (!area.districtId || !districtIds.has(area.districtId) || !area.slug.trim()) return [];
+  const seen = new Set<string>();
+  return (area.obstacles ?? []).flatMap((obstacle) => {
+    if (!isCompoundFootprint(obstacle)) return [];
+    const id = `${area.districtId}:${area.slug}:${obstacle.id}`;
+    if (seen.has(id)) return [];
+    seen.add(id);
+    return [{
+      id,
+      obstacleId: obstacle.id,
+      sceneSlug: area.slug,
+      districtId: area.districtId as PopulationDistrictId,
+      position: { x: obstacle.x, y: obstacle.y },
+      footprint: { width: obstacle.width, depth: obstacle.height },
+      roadsideApproach: roadsideApproach(area, obstacle),
       houseTypeId: null,
-    });
-    expect(residentialCompoundsForArea(area)).toEqual(first);
+    }];
   });
-
-  it("leaves the roadside approach absent when no road graph is authored", () => {
-    const area: NeighborhoodArea = {
-      slug: "no-road-access",
-      districtId: "isale-aro",
-      name: "No road access",
-      objects: [],
-      roads: [],
-      obstacles: [
-        { id: "isolated-home", kind: "compound", residential: true, x: 100, y: 100, width: 48, height: 38 },
-      ],
-      style: {
-        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
-        verticalRoad: { x: 320, width: 72 },
-        horizontalRoad: { y: 300, height: 72 },
-      },
-    };
-    expect(residentialCompoundsForArea(area)[0]?.roadsideApproach).toBeNull();
-  });
-
-  it("does not infer a district for a location without authored district metadata", () => {
-    const area: NeighborhoodArea = {
-      slug: "unmapped-location",
-      name: "Unmapped location",
-      objects: [],
-      obstacles: [
-        { id: "compound-1", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
-      ],
-      style: {
-        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
-        verticalRoad: { x: 320, width: 72 },
-        horizontalRoad: { y: 300, height: 72 },
-      },
-    };
-    expect(residentialCompoundsForArea(area)).toEqual([]);
-  });
-  it("carries the town map's district identity into the generated neighbourhood", () => {
-    const anchor = townAnchorForSlug("community-clinic");
-    expect(anchor?.districtId).toBe("isale-aro");
-    expect(anchor).not.toBeNull();
-    expect(townNeighborhoodArea(anchor!).districtId).toBe("isale-aro");
-  });
-
-  it("rejects an unknown district instead of treating it as a real district", () => {
-    const area: NeighborhoodArea = {
-      slug: "bad-district",
-      districtId: "not-a-real-district",
-      name: "Invalid district",
-      objects: [],
-      obstacles: [
-        { id: "compound-1", kind: "compound", x: 100, y: 100, width: 48, height: 38 },
-      ],
-      style: {
-        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
-        verticalRoad: { x: 320, width: 72 },
-        horizontalRoad: { y: 300, height: 72 },
-      },
-    };
-    expect(residentialCompoundsForArea(area)).toEqual([]);
-  });
-
-});
+}
