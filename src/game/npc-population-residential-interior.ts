@@ -320,7 +320,10 @@ export function npcResidentialPortalForAssignment(args: {
   ) return null;
 
   // This is the same geometry function used to route NPCs through the visible compound gate.
-  const courtyardApproach = neighborhoodAssignableCompoundGateApproach(obstacle, neighborhoodUnit);
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  const courtyardApproach = dimensions
+    ? neighborhoodAssignableCompoundGateApproach(obstacle, neighborhoodUnit, dimensions)
+    : null;
   const gate = { x: obstacle.x, y: obstacle.y + obstacle.height / 2 };
   if (
     !courtyardApproach ||
@@ -328,7 +331,6 @@ export function npcResidentialPortalForAssignment(args: {
     !insideBounds(courtyardApproach, areaBounds)
   ) return null;
 
-  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
   const plotRequirements = npcResidentialPlotRequirements(layout.houseTypeId);
   if (
     !dimensions ||
@@ -337,7 +339,7 @@ export function npcResidentialPortalForAssignment(args: {
     obstacle.height * neighborhoodUnit < plotRequirements.depth
   ) return null;
   const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
-  const houseDepth = obstacle.height * neighborhoodUnit - 1.9;
+  const houseDepth = dimensions[1];
   const houseFrontOffset = -obstacle.height / 2 + 0.2 / neighborhoodUnit +
     houseDepth / neighborhoodUnit + 0.05 / neighborhoodUnit;
   const exteriorDoorway = {
