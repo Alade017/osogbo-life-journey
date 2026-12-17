@@ -6,6 +6,8 @@ import {
   selectPopulationRenderIds,
 } from "@/game/npc-population-render-budget";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
+import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
+import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import {
   populationNeighborhoodOwnsActor,
   populationNeighborhoodPresence,
@@ -109,6 +111,11 @@ import {
 import type { NeighborhoodArea, WorldPoint } from "@/game/neighborhood-model";
 import { dressingPartsFor } from "@/components/3d/props/dressing";
 import { NEIGHBORHOOD_CAMERA, WORLD_PALETTE, WORLD_SCALE } from "../3d/world-theme";
+
+const noopHousePlacement = (_placement: HousePlacement) => undefined;
+const noopHouseSlot = (_slot: HouseSlot) => undefined;
+const noopHouseMove = (_placement: HousePlacement, _slot: HouseSlot) => undefined;
+const noopHouseMovePosition = (_placement: HousePlacement, _x: number, _y: number) => undefined;
 import {
   trafficCarPoint,
   trafficCarRotation,
@@ -467,6 +474,7 @@ function AmbientResidentActor({
   visible,
   walkingEnabled,
   homeTarget,
+  onHomeArrive,
   resident,
   start,
   plan,
@@ -481,6 +489,7 @@ function AmbientResidentActor({
   visible: boolean;
   walkingEnabled: boolean;
   homeTarget: NpcPoint | null;
+  onHomeArrive?: () => void;
   resident: AmbientResident;
   start: NpcPoint;
   onPositionConfirmed: (residentId: string, position: NpcPoint) => void;
@@ -534,7 +543,11 @@ function AmbientResidentActor({
 
   const onArrive = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
-    if (!walkingEnabled || homeTargetKey) return;
+    if (!walkingEnabled) return;
+    if (homeTargetKey) {
+      onHomeArrive?.();
+      return;
+    }
     timer.current = setTimeout(
       () => {
         step.current += 1;
@@ -542,7 +555,7 @@ function AmbientResidentActor({
       },
       ambientPauseMs(resident.index, step.current),
     );
-  }, [homeTargetKey, plan, resident.index, walkingEnabled]);
+  }, [homeTargetKey, onHomeArrive, plan, resident.index, walkingEnabled]);
 
   const npc = useMemo<NeighborhoodNpcView>(
     () => ({
@@ -847,20 +860,111 @@ export function R3FNeighborhoodSurface({
     ),
     [area.slug, population?.residentialNeighborhoodAllocation],
   );
-  // Residents are sent to a home approach only when the exact owned lot has a
-  // validated residential portal and a reachable ground-floor rest station.
-  // A household allocation by itself is not proof that a usable home entrance exists.
-  const npcResidenceTargets = useMemo(() => {
-    const targets = new Map<string, NpcPoint>();
-    for (const portal of population?.residentialPortals ?? []) {
+  // Mount only interiors for residents with an active, authorized doorway visit.
+  // Rooms share this neighborhood Canvas; no nested Canvas or duplicate player character is created.
+  const residentialRoomViews = useMemo(() => {
+    const activeResidenceIds = new Set(
+      (population?.runtime?.agents ?? [])
+        .filter((agent) =>
+          agent.residentialVisit &&
+          agent.residentialVisit.sceneSlug === area.slug &&
+          ["entering", "inside", "exiting"].includes(agent.residentialVisit.phase),
+        )
+        .map((agent) => agent.residentialVisit!.residenceId),
+    );
+    return (population?.residentialInteriorLayouts ?? []).flatMap((entry) => {
+      if (!activeResidenceIds.has(entry.assignment.residenceId)) return [];
+      const portal = population?.residentialPortals.find(
+        (candidate) => candidate.residenceId === entry.assignment.residenceId,
+      );
+      const obstacle = area.obstacles?.find((item) => item.id === entry.assignment.obstacleId);
+      if (!portal || !obstacle || portal.sceneSlug !== area.slug) return [];
+      const center = point(obstacle.x, obstacle.y);
+      return [{
+        ...entry,
+        portal,
+        position: [
+          center[0] + portal.roomTransform.position[0],
+          portal.roomTransform.position[1],
+          center[2] + portal.roomTransform.position[2],
+        ] as [number, number, number],
+      }];
+    });
+  }, [
+    area.obstacles,
+    area.slug,
+    point,
+    population?.residentialInteriorLayouts,
+    population?.residentialPortals,
+    population?.runtime,
+  ]);
+  const activeResidentialObstacleIds = useMemo(
+    () => new Set(residentialRoomViews.map((view) => view.assignment.obstacleId)),
+    [residentialRoomViews],
+  );
+  // Resolve each resident's next physical step from its verified home portal.
+  // Area coordinates, neighborhood world metres and room-local coordinates stay separate.
+  const npcResidentialNavigation = useMemo(() => {
+    const targets = new Map<string, {
+      portal: NonNullable<typeof population>["residentialPortals"][number];
+      stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
+      target: NpcPoint;
+    }>();
+    const runtime = population?.runtime;
+    if (!runtime) return targets;
+    const localToArea = (
+      portal: (typeof population.residentialPortals)[number],
+      obstacle: NonNullable<typeof area.obstacles>[number],
+      localX: number,
+      localZ: number,
+    ): NpcPoint => {
+      const angle = portal.roomTransform.rotationY;
+      const cosine = Math.cos(angle);
+      const sine = Math.sin(angle);
+      const worldX = portal.roomTransform.position[0] + cosine * localX + sine * localZ;
+      const worldZ = portal.roomTransform.position[2] - sine * localX + cosine * localZ;
+      return {
+        x: obstacle.x + worldX / unit,
+        y: obstacle.y + worldZ / unit,
+      };
+    };
+    for (const portal of population.residentialPortals) {
       if (portal.sceneSlug !== area.slug) continue;
-      const approach = point(portal.courtyardApproach.x, portal.courtyardApproach.y);
+      const obstacle = area.obstacles?.find((item) => item.id === portal.obstacleId);
+      if (!obstacle) continue;
       for (const npcId of portal.restStation.authorizedNpcIds) {
-        targets.set(npcId, { x: approach[0], y: approach[2] });
+        const agent = runtime.agents.find((item) => item.identity.id === npcId);
+        if (!agent) continue;
+        const visit = agent.residentialVisit;
+        let stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
+        let target: NpcPoint;
+        if (!visit) {
+          if (!populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) continue;
+          stage = "courtyard";
+          target = portal.courtyardApproach;
+        } else {
+          if (visit.residenceId !== portal.residenceId || visit.sceneSlug !== area.slug) continue;
+          if (visit.phase === "entering") {
+            stage = "entry-threshold";
+            target = localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
+          } else if (visit.phase === "inside") {
+            if (populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) {
+              stage = "rest";
+              target = localToArea(portal, obstacle, portal.restStation.approach[0], portal.restStation.approach[1]);
+            } else {
+              stage = "exit-threshold";
+              target = localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
+            }
+          } else {
+            stage = "outside-gate";
+            target = { x: portal.gate.x, y: portal.gate.y + 0.3 / unit };
+          }
+        }
+        targets.set(npcId, { portal, stage, target });
       }
     }
     return targets;
-  }, [area.slug, point, population?.residentialPortals]);
+  }, [area.obstacles, area.slug, population?.residentialPortals, population?.runtime, unit]);
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
@@ -1011,9 +1115,10 @@ export function R3FNeighborhoodSurface({
           parts: compoundParts(
             { width: o.width * unit, depth: o.height * unit },
             npcResidenceObstacleIds.has(o.id),
+            activeResidentialObstacleIds.has(o.id),
           ),
         })),
-    [area, point, unit, npcResidenceObstacleIds],
+    [area, point, unit, npcResidenceObstacleIds, activeResidentialObstacleIds],
   );
   // Market umbrellas, jerrycans, tanks, vats and palms declared by the area; decorative only.
   const dressingSpots = useMemo(
@@ -1208,6 +1313,34 @@ export function R3FNeighborhoodSurface({
               position={[item.position[0], 0, item.position[2]]}
             />
           ))}
+          {residentialRoomViews.map((view) => (
+            <group
+              key={view.assignment.residenceId}
+              position={view.position}
+              rotation={[0, view.portal.roomTransform.rotationY, 0]}
+            >
+              <HouseRoom3D
+                inputBlocked
+                lightOn
+                wallsClosed={false}
+                doorOpen
+                houseTypeId={view.layout.houseTypeId}
+                accessoryBand="basic"
+                slots={[...view.layout.slots]}
+                placements={[...view.layout.placements]}
+                showCharacter={false}
+                editMode={false}
+                moveEnabled={false}
+                onSelectPlacement={noopHousePlacement}
+                onSelectSlot={noopHouseSlot}
+                onMove={noopHouseMove}
+                onMovePosition={noopHouseMovePosition}
+                canvasContentOnly
+                overlayHostRef={overlayHost}
+                externalSceneEnvironment
+              />
+            </group>
+          ))}
           <WorldStreetFurniture
             items={(area.obstacles ?? [])
               .filter(
@@ -1388,11 +1521,8 @@ export function R3FNeighborhoodSurface({
                 const start = saved?.sceneSlug === area.slug
                   ? { x: saved.x, y: saved.y }
                   : resident.start;
-                const homeTarget = populationNeighborhoodHomeIntent(
-                  population?.runtime ?? null,
-                  resident.id,
-                  area.slug,
-                ) ? npcResidenceTargets.get(resident.id) ?? null : null;
+                const homeNavigation = npcResidentialNavigation.get(resident.id) ?? null;
+                const homeTarget = homeNavigation?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -1404,6 +1534,50 @@ export function R3FNeighborhoodSurface({
                     area.slug,
                   )}
                   homeTarget={homeTarget}
+                  onHomeArrive={() => {
+                    const navigation = npcResidentialNavigation.get(resident.id);
+                    const runtime = population?.runtime;
+                    if (!navigation || !runtime || !population) return;
+                    const minute = (runtime.time.day - 1) * 1440 +
+                      runtime.time.hour * 60 + runtime.time.minute;
+                    if (navigation.stage === "courtyard") {
+                      population.transitionResidentialVisit({
+                        kind: "begin-entry",
+                        npcId: resident.id,
+                        portal: navigation.portal,
+                        minute,
+                        atCourtyardApproach: true,
+                      });
+                    } else if (navigation.stage === "entry-threshold") {
+                      const mounted = residentialRoomViews.some(
+                        (view) => view.assignment.residenceId === navigation.portal.residenceId,
+                      );
+                      if (!mounted) return;
+                      population.transitionResidentialVisit({
+                        kind: "confirm-entry",
+                        npcId: resident.id,
+                        portal: navigation.portal,
+                        minute,
+                        mountedResidenceId: navigation.portal.residenceId,
+                      });
+                    } else if (navigation.stage === "exit-threshold") {
+                      population.transitionResidentialVisit({
+                        kind: "begin-exit",
+                        npcId: resident.id,
+                        portal: navigation.portal,
+                        minute,
+                        atInteriorThreshold: true,
+                      });
+                    } else if (navigation.stage === "outside-gate") {
+                      population.transitionResidentialVisit({
+                        kind: "confirm-exit",
+                        npcId: resident.id,
+                        portal: navigation.portal,
+                        minute,
+                        outsideGate: true,
+                      });
+                    }
+                  }}
                   onPositionConfirmed={confirmedAmbientPosition}
                   start={start}
                   plan={ambientPlan}
