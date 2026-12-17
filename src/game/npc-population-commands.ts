@@ -14,6 +14,7 @@ import {
   type NpcEconomyEvent,
   type NpcPurchaseOffer,
 } from "./npc-population-economy";
+import { purchaseNpcHouse, type NpcHouseOffer } from "./npc-population-housing";
 import {
   purchaseNpcPrimeRideVehicle,
   type NpcPrimeRideOffer,
