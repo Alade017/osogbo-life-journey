@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { NPC_POPULATION } from "@/game/npc-population";
+import { initialNpcBudget, npcEssentialReserve } from "@/game/npc-population-economy";
+import {
+  isNpcHouseOfferAffordable,
+  purchaseNpcHouse,
+  type NpcHouseOffer,
+} from "@/game/npc-population-housing";
+
+const npc = NPC_POPULATION.find((item) => item.source === "generated" && item.homeDistrictId)!;
+const budget = initialNpcBudget(npc)!;
+const offer: NpcHouseOffer = {
+  propertyId: "listing-1",
+  houseTypeId: "bungalow",
+  districtId: npc.homeDistrictId!,
+  purchasePrice: 100_000,
+  active: true,
+};
+
+describe("NPC residential ownership", () => {
+  it("uses active listings and the shared house catalogue rather than a second house list", () => {
+    expect(isNpcHouseOfferAffordable(budget, offer)).toBe(false);
+    expect(isNpcHouseOfferAffordable({ ...budget, cash: 100_000 + npcEssentialReserve() }, offer)).toBe(true);
+    expect(isNpcHouseOfferAffordable(budget, { ...offer, active: false })).toBe(false);
+    expect(isNpcHouseOfferAffordable(budget, { ...offer, houseTypeId: "unknown" })).toBe(false);
+  });
+
+  it("purchases an affordable home locally while preserving essential cash", () => {
+    const funded = { ...budget, cash: 70_000, savings: 50_000 };
+    const result = purchaseNpcHouse(npc, funded, null, offer, { id: "home-buy-1", minute: 600 });
+    expect(result.accepted).toBe(true);
+    expect(result.home).toMatchObject({ propertyId: offer.propertyId, houseTypeId: offer.houseTypeId });
+    expect(result.budget.cash).toBeGreaterThanOrEqual(npcEssentialReserve());
+    expect(result.budget.cash + result.budget.savings).toBe(
+      funded.cash + funded.savings - offer.purchasePrice,
+    );
+  });
+
+  it("allows progression to a larger house but never sells or downgrades a home", () => {
+    const current = {
+      propertyId: "starter-home",
+      houseTypeId: "studio-flat",
+      districtId: npc.homeDistrictId!,
+      purchasePrice: 50_000,
+      purchasedAtMinute: 100,
+    };
+    expect(isNpcHouseOfferAffordable(
+      { ...budget, cash: 200_000 }, { ...offer, purchasePrice: 120_000 }, current,
+    )).toBe(true);
+    expect(isNpcHouseOfferAffordable(
+      { ...budget, cash: 200_000 }, { ...offer, houseTypeId: "single-room", purchasePrice: 120_000 }, current,
+    )).toBe(false);
+    const purchase = purchaseNpcHouse(
+      npc, { ...budget, cash: 200_000 }, current,
+      { ...offer, purchasePrice: 120_000 }, { id: "upgrade-1", minute: 700 },
+    );
+    expect(purchase.accepted).toBe(true);
+    expect(purchase.home?.propertyId).toBe("listing-1");
+    expect(purchase.home?.propertyId).not.toBe(current.propertyId);
+  });
+
+  it("rejects a duplicate transaction and does not mutate the previous state", () => {
+    const funded = { ...budget, cash: 200_000 };
+    const first = purchaseNpcHouse(npc, funded, null, offer, { id: "same-id", minute: 600 });
+    expect(first.accepted).toBe(true);
+    const duplicate = purchaseNpcHouse(
+      npc, first.budget, first.home, { ...offer, propertyId: "listing-2", purchasePrice: 150_000 },
+      { id: "same-id", minute: 600 },
+    );
+    expect(duplicate.accepted).toBe(false);
+    expect(duplicate.budget).toBe(first.budget);
+    expect(duplicate.home).toBe(first.home);
+  });
+
+  it("rejects a purchase outside the NPC's assigned home district", () => {
+    const otherDistrict = NPC_POPULATION.find(
+      (item) => item.source === "generated" && item.homeDistrictId !== npc.homeDistrictId,
+    )!.homeDistrictId!;
+    const result = purchaseNpcHouse(
+      npc, { ...budget, cash: 200_000 }, null,
+      { ...offer, districtId: otherDistrict }, { id: "wrong-district", minute: 600 },
+    );
+    expect(result.accepted).toBe(false);
+  });
+});
