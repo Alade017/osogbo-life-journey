@@ -2035,6 +2035,11 @@ export type HouseRoom3DProps = Props & {
   canvasContentOnly?: boolean;
   /** DOM portal host supplied by the caller when canvasContentOnly is enabled. */
   overlayHostRef?: RefObject<HTMLDivElement>;
+  /**
+   * Let the parent R3F scene own lighting and camera controls.
+   * Required when embedding this room inside a larger world scene.
+   */
+  externalSceneEnvironment?: boolean;
 };
 
 export function HouseRoom3D({
@@ -2076,6 +2081,7 @@ export function HouseRoom3D({
   onDraftMove,
   canvasContentOnly = false,
   overlayHostRef,
+  externalSceneEnvironment = false,
 }: HouseRoom3DProps) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
@@ -2249,7 +2255,9 @@ export function HouseRoom3D({
                   : DEFAULT_FURNITURE_STYLE
             }
           >
-            <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />
+            {!externalSceneEnvironment && (
+              <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />
+            )}
 
             <OsogboRoomPrototype
               houseTypeId={houseTypeId}
@@ -2488,20 +2496,22 @@ export function HouseRoom3D({
                 />
               ))}
             <OcclusionFade target={cameraFocus} />
-            <WorldCamera
-              width={followedActor ? followWidth : width}
-              depth={followedActor ? followDepth : depth}
-              stage
-              horizontalOrbit={!editMode}
-              orbitArc={Math.PI}
-              verticalOrbit={!editMode}
-              polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
-              target={cameraFocus}
-              distanceScale={0.94}
-              minZoom={0.82}
-              maxZoom={1.18}
-              enabled={!inputBlocked && !activePreview}
-            />
+            {!externalSceneEnvironment && (
+              <WorldCamera
+                width={followedActor ? followWidth : width}
+                depth={followedActor ? followDepth : depth}
+                stage
+                horizontalOrbit={!editMode}
+                orbitArc={Math.PI}
+                verticalOrbit={!editMode}
+                polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
+                target={cameraFocus}
+                distanceScale={0.94}
+                minZoom={0.82}
+                maxZoom={1.18}
+                enabled={!inputBlocked && !activePreview}
+              />
+            )}
           </FurniturePaletteContext.Provider>
   </RoomOverlayContext.Provider>
   );
