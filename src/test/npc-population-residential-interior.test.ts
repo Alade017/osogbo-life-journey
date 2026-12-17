@@ -6,6 +6,8 @@ import {
   npcResidentialRestStationForFixture,
   npcResidentialPortalForAssignment,
   npcResidentialPlotRequirements,
+  npcResidentialInteriorFurnitureObstacles,
+  npcResidentialRoomPointToArea,
 } from "@/game/npc-population-residential-interior";
 
 const scene = {
@@ -253,6 +255,19 @@ describe("NPC residential interior adapter", () => {
     expect(
       (portal?.roomTransform.position[0] ?? 0) - (portal?.interiorThreshold[0] ?? 0),
     ).toBeCloseTo(0, 5);
+    const transformedThreshold = portal && npcResidentialRoomPointToArea({
+      portal,
+      obstacle,
+      neighborhoodUnit: 1,
+      localX: portal.interiorThreshold[0],
+      localZ: portal.interiorThreshold[2],
+    });
+    expect(transformedThreshold?.x).toBeCloseTo(obstacle.x, 5);
+    expect(transformedThreshold?.y).toBeCloseTo(
+      (portal?.exteriorDoorway.y ?? 0) - 0.6,
+      5,
+    );
+    expect(npcResidentialInteriorFurnitureObstacles(layout).length).toBeGreaterThan(0);
 
     // Existing generated district compounds are substantially smaller than the authored
     // full-scale house plus courtyard and must not expose a residential portal.
