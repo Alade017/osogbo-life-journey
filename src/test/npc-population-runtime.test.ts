@@ -18,6 +18,7 @@ describe("population runtime", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME, buildNpcPopulation(500));
     expect(state.agents).toHaveLength(489);
     expect(new Set(state.agents.map((agent) => agent.identity.id)).size).toBe(489);
+    expect(state.agents.every((agent) => agent.residentialHome === null)).toBe(true);
   });
   it("updates needs and intentions without inventing payments or activity completion", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
