@@ -913,7 +913,7 @@ export function R3FNeighborhoodSurface({
     const runtime = population?.runtime;
     if (!runtime) return targets;
     const localToArea = (
-      portal: (typeof population.residentialPortals)[number],
+      portal: NonNullable<typeof population>["residentialPortals"][number],
       obstacle: NonNullable<typeof area.obstacles>[number],
       localX: number,
       localZ: number,
