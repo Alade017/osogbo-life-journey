@@ -4,8 +4,13 @@ import {
   neighborhoodAssignableCompoundGateApproach,
   NPC_RESIDENTIAL_DOORWAY_WIDTH,
   NPC_RESIDENTIAL_WALL_CLEARANCE,
+  NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS,
+  NPC_RESIDENTIAL_HOUSE_REAR_INSET,
 } from "@/game/neighborhood-geometry";
-import { neighborhoodNpcPathWithFallback } from "@/game/neighborhood-npc-layout";
+import {
+  neighborhoodNpcPathWithFallback,
+  NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID,
+} from "@/game/neighborhood-npc-layout";
 
 const contains = (
   rect: { left: number; top: number; width: number; height: number },
@@ -22,9 +27,9 @@ describe("NPC residential compound collision", () => {
     const compound = { x: 100, y: 100, width: 5.6, height: 5.7 };
     const unit = 1;
     const footprints = neighborhoodAssignableCompoundFootprints(compound, unit, [5.2, 3.8], true);
-    const houseDepth = compound.height - 1.9;
-    const houseCenterY = -compound.height / 2 + 0.2 + houseDepth / 2 + 0.05;
-    const doorwayWallY = compound.y + houseCenterY + houseDepth / 2 - 0.1;
+    const houseDepth = compound.height - (5.7 - 3.8);
+    const houseCenterY = -compound.height / 2 + NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS + houseDepth / 2 + NPC_RESIDENTIAL_HOUSE_REAR_INSET;
+    const doorwayWallY = compound.y + houseCenterY + houseDepth / 2 - NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS / 2;
 
     expect(footprints.length).toBe(10);
     expect(
@@ -54,7 +59,7 @@ describe("NPC residential compound collision", () => {
     const closedFootprints = neighborhoodAssignableCompoundFootprints(compound, unit, dimensions);
     const courtyard = neighborhoodAssignableCompoundGateApproach(compound, unit, dimensions);
     expect(courtyard).not.toBeNull();
-    const houseFront = -compound.height / 2 + 0.2 / unit + dimensions[1] / unit + 0.05 / unit;
+    const houseFront = -compound.height / 2 + NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS / unit + dimensions[1] / unit + NPC_RESIDENTIAL_HOUSE_REAR_INSET / unit;
     const interiorThreshold = { x: compound.x, y: compound.y + houseFront - 0.6 / unit };
     const route = neighborhoodNpcPathWithFallback(
       courtyard!,
@@ -62,7 +67,7 @@ describe("NPC residential compound collision", () => {
       footprints,
       { left: 0, top: 0, width: 400, height: 400 },
       [],
-      12,
+      NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID,
       22,
     );
     expect(route).not.toBeNull();
@@ -73,7 +78,7 @@ describe("NPC residential compound collision", () => {
       closedFootprints,
       { left: 0, top: 0, width: 400, height: 400 },
       [],
-      12,
+      NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID,
       22,
     )).toBeNull();
   });
