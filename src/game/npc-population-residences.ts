@@ -1,3 +1,4 @@
+import town from "@/data/osogbo-town.json";
 import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
 import type { PopulationDistrictId } from "./npc-population";
 
@@ -16,6 +17,8 @@ export type ResidentialCompoundDefinition = Readonly<{
   houseTypeId: null;
 }>;
 
+const districtIds = new Set<string>(town.districts.map((district) => district.id));
+
 function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
   return obstacle.kind === "compound" &&
     obstacle.id.trim().length > 0 &&
@@ -31,7 +34,7 @@ function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
 export function residentialCompoundsForArea(
   area: NeighborhoodArea,
 ): readonly ResidentialCompoundDefinition[] {
-  if (!area.districtId || !area.slug.trim()) return [];
+  if (!area.districtId || !districtIds.has(area.districtId) || !area.slug.trim()) return [];
   const seen = new Set<string>();
   return (area.obstacles ?? []).flatMap((obstacle) => {
     if (!isCompoundFootprint(obstacle)) return [];
