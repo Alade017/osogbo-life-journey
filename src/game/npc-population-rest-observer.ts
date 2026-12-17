@@ -50,8 +50,12 @@ export function observeResidentialRest(
   const decision = agent?.effectiveDecision;
   const station = observation.station;
   const planned = assignment.station;
+  const visit = agent?.residentialVisit;
   const now = minute(state);
-  if (!agent || agent.identity.source !== "generated" || !agent.location || agent.location.journey ||
+  if (!agent || agent.identity.source !== "generated" ||
+      !visit || visit.phase !== "inside" || visit.residenceId !== planned.residenceId ||
+      visit.sceneSlug !== planned.scene.districtId && planned.scene.kind === "district" ||
+      !agent.location || agent.location.journey ||
       !agent.destination || !samePopulationScene(agent.location.endpoint.destination, planned.scene) ||
       !samePopulationScene(agent.destination, planned.scene) || !samePopulationScene(station.scene, planned.scene) ||
       !decision || decision.activity !== assignment.activity || decision.startedAt !== assignment.decisionMinute ||
