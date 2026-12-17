@@ -7,7 +7,14 @@ import { HOUSE_ROOM_SIZE, houseDoorThreshold, houseRearDoorCenter, roomPercentTo
 import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
 import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
 import type { GroundRect } from "@/game/neighborhood-geometry";
-import { neighborhoodAssignableCompoundGateApproach, NPC_RESIDENTIAL_DOORWAY_WIDTH } from "@/game/neighborhood-geometry";
+import {
+  neighborhoodAssignableCompoundGateApproach,
+  NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS,
+  NPC_RESIDENTIAL_DOORWAY_WIDTH,
+  NPC_RESIDENTIAL_HOUSE_REAR_INSET,
+  NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE,
+  NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE,
+} from "@/game/neighborhood-geometry";
 import type { NpcNeighborhoodResidenceAssignment } from "./npc-population-neighborhood-residences";
 import type { NpcOwnedProperty } from "./npc-population-housing";
 
@@ -248,16 +255,18 @@ export function npcResidentialPlotRequirements(houseTypeId: string): Readonly<{
 }> | null {
   if (houseTypeId === NPC_STANDARD_RESIDENCE_TYPE) {
     // Compact NPC-only interior plus boundary walls and a small usable entry apron.
-    return { width: 5.6, depth: 5.7 };
+    const [width, depth] = HOUSE_ROOM_SIZE[NPC_STANDARD_RESIDENCE_TYPE]!;
+    return {
+      width: width + NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE,
+      depth: depth + NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE,
+    };
   }
   const dimensions = HOUSE_ROOM_SIZE[houseTypeId];
   if (!ALLOWED_HOME_TYPES.has(houseTypeId) || !dimensions) return null;
   const [width, depth] = dimensions;
-  const boundaryWallAllowance = 0.4;
-  const courtyardDepth = 1.5;
   return {
-    width: width + boundaryWallAllowance,
-    depth: depth + boundaryWallAllowance + courtyardDepth,
+    width: width + NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE,
+    depth: depth + NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE,
   };
 }
 
@@ -340,8 +349,10 @@ export function npcResidentialPortalForAssignment(args: {
   ) return null;
   const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
   const houseDepth = dimensions[1];
-  const houseFrontOffset = -obstacle.height / 2 + 0.2 / neighborhoodUnit +
-    houseDepth / neighborhoodUnit + 0.05 / neighborhoodUnit;
+  const houseFrontOffset = -obstacle.height / 2 +
+    NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS / neighborhoodUnit +
+    houseDepth / neighborhoodUnit +
+    NPC_RESIDENTIAL_HOUSE_REAR_INSET / neighborhoodUnit;
   const exteriorDoorway = {
     x: obstacle.x,
     y: obstacle.y + houseFrontOffset,
