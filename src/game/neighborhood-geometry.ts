@@ -42,8 +42,8 @@ export function neighborhoodObstacleFootprint(object: {
 
 /**
  * Collision pieces for a generated NPC residence. The compound perimeter keeps its
- * south-facing gate open, while the house remains solid: this enables yard access
- * without pretending that an interior or traversable front door exists yet.
+ * south-facing gate open, and the house uses wall segments around its real south-facing
+ * doorway so movement can pass through the same opening rendered by compoundParts().
  *
  * Dimensions are returned in neighborhood-area coordinates. `unit` is the
  * renderer's metres-per-area-unit scale, matching compoundParts().
