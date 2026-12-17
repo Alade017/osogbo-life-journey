@@ -96,6 +96,8 @@ export type NeighborhoodArea = {
     drivewayCutouts?: readonly { roadId: string; side: number; start: number; end: number }[];
   };
   slug: string;
+  /** District identity comes from the authored town landmark; location slugs are not district IDs. */
+  districtId?: string;
   dressing?: readonly NeighborhoodDressing[];
   name: string;
   objects: readonly NeighborhoodObject[];
