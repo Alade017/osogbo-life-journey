@@ -1,7 +1,7 @@
 /** Pure presentation/footprint contract shared by the 3D renderer and movement validation. */
 export const NEIGHBORHOOD_TILE_SIZE = 80;
 export const NPC_RESIDENTIAL_DOORWAY_WIDTH = 1.12;
-export const NPC_RESIDENTIAL_WALL_CLEARANCE = 4;
+export const NPC_RESIDENTIAL_WALL_CLEARANCE = 6;
 export const NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS = 0.2;
 export const NPC_RESIDENTIAL_HOUSE_REAR_INSET = 0.05;
 export const NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE = 0.4;
