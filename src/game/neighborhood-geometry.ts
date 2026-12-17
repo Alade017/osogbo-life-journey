@@ -52,6 +52,7 @@ export function neighborhoodAssignableCompoundFootprints(
   object: { x: number; y: number; width: number; height: number },
   unit: number,
   houseDimensions?: readonly [number, number],
+  doorOpen = false,
 ): GroundRect[] {
   if (
     ![object.x, object.y, object.width, object.height, unit].every(Number.isFinite) ||
@@ -88,22 +89,27 @@ export function neighborhoodAssignableCompoundFootprints(
     // Front boundary wall split around the actual rendered gate opening.
     rect(-(object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
     rect((object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
-    // Match the generic NPC shell and leave its south-facing doorway clear.
+    // Match the generic NPC shell. The front wall opens only while an authorized
+    // resident is in an active entry/inside/exit transition.
     rect(0, houseY - houseDepth / 2 + wall / 2, houseWidth, wall),
     rect(-houseWidth / 2 + wall / 2, houseY, wall, houseDepth),
     rect(houseWidth / 2 - wall / 2, houseY, wall, houseDepth),
-    rect(
-      -(NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4),
-      houseY + houseDepth / 2 - wall / 2,
-      (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
-      wall,
-    ),
-    rect(
-      NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4,
-      houseY + houseDepth / 2 - wall / 2,
-      (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
-      wall,
-    ),
+    ...(doorOpen
+      ? [
+          rect(
+            -(NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4),
+            houseY + houseDepth / 2 - wall / 2,
+            (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+            wall,
+          ),
+          rect(
+            NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4,
+            houseY + houseDepth / 2 - wall / 2,
+            (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+            wall,
+          ),
+        ]
+      : [rect(0, houseY + houseDepth / 2 - wall / 2, houseWidth, wall)]),
   ];
 }
 
