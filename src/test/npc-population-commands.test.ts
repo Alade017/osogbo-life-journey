@@ -6,6 +6,7 @@ import {
   runtimeCompleteNpcWork,
   runtimeNpcPurchase,
   runtimeNpcVehiclePurchase,
+  runtimeNpcHousePurchase,
 } from "@/game/npc-population-commands";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 
@@ -155,5 +156,49 @@ describe("population commands", () => {
     expect(
       runtimeNpcPurchase(bought.state, npcId, scene, offers, "food", "purchase-1").accepted,
     ).toBe(false);
+  });
+
+  it("records an NPC house purchase only after confirmed arrival in its assigned district", () => {
+    const districtId = worker.identity.homeDistrictId!;
+    const districtScene = {
+      kind: "district",
+      districtId,
+      locationSlug: null,
+      landmarkId: null,
+    } as const;
+    const resident = {
+      ...worker,
+      budget: { ...worker.budget, cash: 200_000 },
+      location: { endpoint: { destination: districtScene, accessCell: [0, 0] as const }, journey: null },
+      destination: districtScene,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const },
+      reaction: "routine" as const,
+    };
+    const residenceState = { ...base, agents: [resident] };
+    const offer = {
+      propertyId: "npc-home-listing-1",
+      houseTypeId: "bungalow",
+      districtId,
+      purchasePrice: 100_000,
+      active: true,
+    } as const;
+    const evidence = {
+      propertyId: offer.propertyId,
+      districtId,
+      minute: (base.time.day - 1) * 1440 + base.time.hour * 60 + base.time.minute,
+      arrived: true,
+    };
+    expect(runtimeNpcHousePurchase(residenceState, npcId, offer, "home-1", {
+      ...evidence, arrived: false,
+    }).accepted).toBe(false);
+    const purchased = runtimeNpcHousePurchase(residenceState, npcId, offer, "home-1", evidence);
+    expect(purchased.accepted).toBe(true);
+    expect(purchased.state.agents[0]!.ownedHome).toMatchObject({
+      propertyId: offer.propertyId,
+      houseTypeId: offer.houseTypeId,
+      districtId,
+    });
+    expect(purchased.state.agents[0]!.budget.cash).toBeLessThan(resident.budget.cash);
+    expect(runtimeNpcHousePurchase(purchased.state, npcId, offer, "home-1", evidence).accepted).toBe(false);
   });
 });
