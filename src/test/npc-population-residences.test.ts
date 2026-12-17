@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import town from "@/data/osogbo-town.json";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import { buildNpcPopulation } from "@/game/npc-population";
