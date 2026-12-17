@@ -19,7 +19,7 @@ const APPROACH_GAP = 0.55;
 
 type Obstacle = { x: number; z: number; width: number; depth: number };
 
-export const RESIDENTIAL_COMPOUND_SPAWN: WalkPoint = [0, 6];
+export const RESIDENTIAL_COMPOUND_SPAWN: WalkPoint = [0, 8];
 
 /** Navigation footprints match the redesigned 28 × 24 m compound and selected player home. */
 export function residentialCompoundNavigation(homeTypeId?: string | null) {
