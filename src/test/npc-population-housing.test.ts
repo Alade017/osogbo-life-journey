@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NPC_POPULATION } from "@/game/npc-population";
 import { initialNpcBudget, npcEssentialReserve } from "@/game/npc-population-economy";
 import {
-  isNpcHouseOfferAffordable,
+  isNpcHouseOfferAffordable,\n  parseNpcHouseOffers,
   purchaseNpcHouse,
   type NpcHouseOffer,
 } from "@/game/npc-population-housing";
@@ -18,6 +18,24 @@ const offer: NpcHouseOffer = {
 };
 
 describe("NPC residential ownership", () => {
+  it("parses only active district listings that map to the shared house catalogue", () => {
+    const parsed = parseNpcHouseOffers([
+      { id: "a", house_type_id: "bungalow", purchase_price: 100_000, metadata: { home_district: "city-centre" } },
+      { id: "b", house_type_id: "shared-room", purchase_price: 10_000, metadata: { home_district: "oja-oba" } },
+      { id: "c", house_type_id: "missing-type", purchase_price: 10_000, metadata: { home_district: "oja-oba" } },
+      { id: "d", house_type_id: "bungalow", purchase_price: null, metadata: { home_district: "oja-oba" } },
+      { id: "e", house_type_id: "bungalow", purchase_price: 10_000, metadata: { home_district: "unknown-district" } },
+    ]);
+    expect(parsed).toEqual([{
+      propertyId: "a",
+      houseTypeId: "bungalow",
+      districtId: "olaiya",
+      purchasePrice: 100_000,
+      active: true,
+    }]);
+  });
+
+
   it("uses active listings and the shared house catalogue rather than a second house list", () => {
     expect(isNpcHouseOfferAffordable(budget, offer)).toBe(false);
     expect(isNpcHouseOfferAffordable({ ...budget, cash: 100_000 + npcEssentialReserve() }, offer)).toBe(true);
