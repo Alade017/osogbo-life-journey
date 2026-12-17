@@ -295,8 +295,11 @@ export function compoundParts(
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
   const side = (width - gate) / 2;
-  const houseW = width * 0.72;
-  const houseD = depth * 0.5;
+  // NPC-owned plots are sized from the compact 5.2 × 3.8 m room plus
+  // 0.2 m boundary allowance and a 1.5 m entry courtyard. Keep the exterior
+  // shell aligned to that interior instead of drawing a smaller placeholder block.
+  const houseW = familyResidence ? Math.max(0.1, width - 0.4) : width * 0.72;
+  const houseD = familyResidence ? Math.max(0.1, depth - 1.9) : depth * 0.5;
   const houseH = 2.6;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
   const run = houseD / 2 + 0.08;
@@ -327,12 +330,37 @@ export function compoundParts(
     part("concrete", new BoxGeometry(wallT, 2.1, wallT), {
       at: [gate / 2, 1.05, depth / 2 - wallT / 2],
     }),
-    // House block, veranda slab and two timber posts.
-    part("wall", new BoxGeometry(houseW, houseH, houseD), { at: [0, houseH / 2, houseZ] }),
+    // The generic NPC residence has a real south-facing doorway aperture.
+    // Other compound shells retain their existing solid-block construction.
+    ...(familyResidence
+      ? [
+          part("wall", new BoxGeometry(houseW, houseH, 0.12), {
+            at: [0, houseH / 2, houseZ - houseD / 2],
+          }),
+          part("wall", new BoxGeometry(0.12, houseH, houseD), {
+            at: [-houseW / 2 + 0.06, houseH / 2, houseZ],
+          }),
+          part("wall", new BoxGeometry(0.12, houseH, houseD), {
+            at: [houseW / 2 - 0.06, houseH / 2, houseZ],
+          }),
+          ...([-1, 1] as const).map((side) => {
+            const doorwayWidth = 1.12;
+            const panelWidth = (houseW - doorwayWidth) / 2;
+            return part("wall", new BoxGeometry(panelWidth, houseH, 0.12), {
+              at: [side * (doorwayWidth / 2 + panelWidth / 2), houseH / 2, houseZ + houseD / 2],
+            });
+          }),
+          part("concrete", new BoxGeometry(1.12, 0.12, 0.12), {
+            at: [0, houseH - 0.06, houseZ + houseD / 2],
+          }),
+        ]
+      : [part("wall", new BoxGeometry(houseW, houseH, houseD), { at: [0, houseH / 2, houseZ] })]),
     part("concrete", new BoxGeometry(houseW + 0.3, 0.1, 0.5), {
       at: [0, 0.05, houseZ + houseD / 2 + 0.25],
     }),
-    part("door", new BoxGeometry(0.55, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] }),
+    ...(!familyResidence
+      ? [part("door", new BoxGeometry(0.55, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] })]
+      : []),
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [-houseW / 2 - 0.1, 1.15, houseZ + houseD / 2 + 0.45],
     }),
