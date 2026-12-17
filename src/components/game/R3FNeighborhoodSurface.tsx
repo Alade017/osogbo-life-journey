@@ -10,6 +10,13 @@ import {
   npcResidentialInteriorFurnitureObstacles,
   npcResidentialRoomPointToArea,
 } from "@/game/npc-population-residential-interior";
+import { populationAppearance } from "@/game/npc-population-appearance";
+import { planResidentialRest, type ResidentialRestAssignment } from "@/game/npc-population-residential-rest";
+import {
+  clearResidentialRestProgress,
+  observeResidentialRest,
+  type ResidentialRestObservation,
+} from "@/game/npc-population-rest-observer";
 import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
@@ -476,6 +483,80 @@ function NeighborhoodNpcActor({
   );
 }
 
+/** A mounted NPC actor whose actual room-local transform is sampled before rest is credited. */
+function ResidentialRestActor({
+  agent,
+  assignment,
+  minute,
+  onObserve,
+  onClear,
+}: {
+  agent: NonNullable<ReturnType<typeof useNpcPopulation>>["runtime"] extends infer Runtime
+    ? Runtime extends { agents: readonly (infer Agent)[] } ? Agent : never
+    : never;
+  assignment: ResidentialRestAssignment;
+  minute: number;
+  onObserve: (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => void;
+  onClear: (npcId: string, session: string) => void;
+}) {
+  const group = useRef<Group>(null!);
+  const reportedMinute = useRef<number | null>(null);
+  const { station } = assignment;
+  const session = `${station.residenceId}:${assignment.npcId}:${assignment.decisionMinute}:${station.id}`;
+  const look = useMemo(() => populationAppearance(agent.identity), [agent.identity]);
+  useEffect(
+    () => () => onClear(assignment.npcId, session),
+    [assignment.npcId, onClear, session],
+  );
+  useFrame(() => {
+    if (reportedMinute.current === minute || !group.current) return;
+    const actorPosition = group.current.position;
+    const actorFacing = group.current.rotation.y;
+    const anchor: [number, number, number] = [
+      actorPosition.x,
+      actorPosition.y,
+      actorPosition.z,
+    ];
+    if (
+      Math.hypot(
+        anchor[0] - station.anchor[0],
+        anchor[1] - station.anchor[1],
+        anchor[2] - station.anchor[2],
+      ) > 0.1 ||
+      !Number.isFinite(actorFacing)
+    ) return;
+    reportedMinute.current = minute;
+    onObserve(assignment, {
+      session,
+      minute,
+      station,
+      anchor,
+      facing: actorFacing,
+      pose: assignment.activity,
+      stationAvailable: true,
+      reservedForNpcId: assignment.npcId,
+      active: true,
+    });
+  });
+  return (
+    <group
+      ref={group}
+      position={[...station.anchor]}
+      rotation={[0, station.facing, 0]}
+    >
+      <WorldCharacter
+        name={agent.identity.name}
+        appearance={look.appearance}
+        gender={look.gender}
+        position={[0, 0, 0]}
+        facing="south"
+        animation={assignment.activity}
+        taskPose={assignment.activity}
+      />
+    </group>
+  );
+}
+
 /**
  * One ambient resident: walks between stops across the district, pauses, then walks on.
  * Shares the story NPCs' path planning and avoidance, so residents go around buildings,
@@ -856,6 +937,7 @@ export function R3FNeighborhoodSurface({
   );
   const actorPositions = useRef(new Map<string, NpcPoint>());
   const actorRoutes = useRef(new Map<string, readonly NpcPoint[]>());
+  const [residentialRestArrivals, setResidentialRestArrivals] = useState<Record<string, string>>({});
   const movementBounds = useMemo(
     () => ({
       left: (-bounds.width * unit) / 2,
