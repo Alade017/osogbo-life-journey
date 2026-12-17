@@ -285,10 +285,10 @@ export function PartyInvitations({ accountId, eventId }: { accountId: string; ev
         {rows.map((row) => (
           <li
             key={row.id}
-            className="grid min-w-0 gap-3 rounded-2xl border border-[#C9BBA0] bg-[#FBF7EF] p-4"
+            className="grid min-w-0 gap-3 rounded-2xl border border-border bg-card p-4"
             style={{ overflowWrap: "anywhere" }}
           >
-            <p className="text-xs font-bold uppercase tracking-widest text-[#8A4B1F]">
+            <p className="text-xs font-bold uppercase tracking-widest text-royal">
               {row.isGuest
                 ? "Confirmed guest"
                 : row.status === "pending"
@@ -298,19 +298,19 @@ export function PartyInvitations({ accountId, eventId }: { accountId: string; ev
             {(row.eventType || row.asoEbiColour) && (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 {row.eventType && (
-                  <span className="font-semibold uppercase tracking-wide text-[#8A4B1F]">
+                  <span className="font-semibold uppercase tracking-wide text-royal">
                     {PARTY_EVENT_TYPES.find((type) => type.id === row.eventType)?.label}
                   </span>
                 )}
                 {row.asoEbiColour && <span>Wear: {row.asoEbiColour}</span>}
               </p>
             )}
-            <h3 className="font-display text-xl font-semibold text-[#1B2A4A]">{row.title}</h3>
+            <h3 className="font-display text-xl font-semibold text-ink">{row.title}</h3>
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl bg-[#F4EBDD] p-2.5 font-semibold">
+              <div className="rounded-xl bg-cream p-2.5 font-semibold">
                 {eventId ? `Player: ${row.recipientName}` : `Host: ${row.hostName}`}
               </div>
-              <div className="rounded-xl bg-[#F4EBDD] p-2.5">
+              <div className="rounded-xl bg-cream p-2.5">
                 {eventTime(row.startsAt)} (Lagos) · {row.venue}
               </div>
             </div>
@@ -326,7 +326,7 @@ export function PartyInvitations({ accountId, eventId }: { accountId: string; ev
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  className="min-h-12 rounded-xl bg-[#8A4B1F] font-bold text-[#FBF7EF] disabled:opacity-50"
+                  className="min-h-12 rounded-xl bg-royal font-bold text-cream disabled:opacity-50"
                   disabled={!online || action.isPending || !!request.current}
                   onClick={() =>
                     submit({
@@ -341,7 +341,7 @@ export function PartyInvitations({ accountId, eventId }: { accountId: string; ev
                 </button>
                 <button
                   type="button"
-                  className="min-h-12 rounded-xl border border-[#1B2A4A] bg-transparent font-bold text-[#1B2A4A] disabled:opacity-50"
+                  className="min-h-12 rounded-xl border border-ink bg-transparent font-bold text-ink disabled:opacity-50"
                   disabled={!online || action.isPending || !!request.current}
                   onClick={() =>
                     submit({

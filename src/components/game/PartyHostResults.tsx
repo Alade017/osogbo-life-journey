@@ -52,7 +52,7 @@ export function PartyHostResults({ userId }: { userId: string }) {
       {results.data?.events.map((event) => (
         <article key={event.eventId} className="grid min-w-0 gap-1 border-t border-border pt-3">
           <h3 className="break-words font-semibold">{event.title}</h3>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#8A4B1F]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-royal">
             {phaseLabel(event.reason)}
           </p>
           <p className="text-sm">{event.guests} guest accounts</p>
