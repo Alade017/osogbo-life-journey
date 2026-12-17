@@ -291,6 +291,7 @@ export const OLAIYA_SPOTS: Readonly<
 
 export const CITY_CENTRE_AREA: NeighborhoodArea = {
   slug: "city-centre",
+  districtId: "olaiya",
   name: "Olaiya",
   objects: [
     { id: "home", name: "Olaiya homes", kind: "home", walkIn: true, x: 320, y: 300 },
@@ -361,6 +362,7 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
 /** A second, data-backed street layout for the seeded Oja-Oba Market destination. */
 export const OJA_OBA_AREA: NeighborhoodArea = {
   slug: "oja-oba",
+  districtId: "oja-oba",
   dressing: [
     { id: "market-umbrella-west", kind: "umbrella", x: 20, y: 150 },
     { id: "market-umbrella-north", kind: "umbrella", x: 20, y: 80 },
@@ -895,6 +897,7 @@ export const FUEL_AND_GO_AREA: NeighborhoodArea = {
  */
 export const OKE_FIA_AREA: NeighborhoodArea = {
   slug: "oke-fia",
+  districtId: "oke-fia",
   name: areaName("oke-fia"),
   objects: [
     { id: "home", name: "Oke-Fia homes", kind: "home", shopSlug: null, x: 600, y: 233 },
