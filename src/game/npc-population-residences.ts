@@ -13,7 +13,8 @@ export type ResidentialCompoundDefinition = Readonly<{
   districtId: PopulationDistrictId;
   position: Readonly<{ x: number; y: number }>;
   footprint: Readonly<{ width: number; depth: number }>;
-  entrance: null;
+  /** Deterministic roadside approach candidate; scene navigation must still validate it. */
+  roadsideApproach: Readonly<{ x: number; y: number }> | null;
   houseTypeId: null;
 }>;
 
@@ -33,6 +34,40 @@ function isCompoundFootprint(obstacle: NeighborhoodObstacle): boolean {
  * records. Decorative/unclassified compounds are excluded. No coordinates are converted between
  * scene systems and no unverified door is inferred.
  */
+function roadsideApproach(
+  area: NeighborhoodArea,
+  obstacle: NeighborhoodObstacle,
+): Readonly<{ x: number; y: number }> | null {
+  const candidates = (area.roads ?? []).map((road) => {
+    if (road.axis === "vertical") {
+      const side = road.offset < obstacle.x ? -1 : 1;
+      return {
+        point: {
+          x: obstacle.x + side * (obstacle.width / 2 + 12),
+          y: obstacle.y,
+        },
+        distance: Math.abs(road.offset - obstacle.x),
+      };
+    }
+    const side = road.offset < obstacle.y ? -1 : 1;
+    return {
+      point: {
+        x: obstacle.x,
+        y: obstacle.y + side * (obstacle.height / 2 + 12),
+      },
+      distance: Math.abs(road.offset - obstacle.y),
+    };
+  }).filter(({ point, distance }) =>
+    Number.isFinite(distance) && [point.x, point.y].every(Number.isFinite),
+  );
+  candidates.sort((a, b) => a.distance - b.distance);
+  return candidates[0]?.point ?? null;
+}
+
+/**
+ * Exposes explicitly classified residential footprints. The roadside point is only a
+ * deterministic navigation candidate, not proof of a door or a walkable entrance.
+ */
 export function residentialCompoundsForArea(
   area: NeighborhoodArea,
 ): readonly ResidentialCompoundDefinition[] {
@@ -50,7 +85,7 @@ export function residentialCompoundsForArea(
       districtId: area.districtId as PopulationDistrictId,
       position: { x: obstacle.x, y: obstacle.y },
       footprint: { width: obstacle.width, depth: obstacle.height },
-      entrance: null,
+      roadsideApproach: roadsideApproach(area, obstacle),
       houseTypeId: null,
     }];
   });
