@@ -14,6 +14,8 @@ import {
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
+import { planResidentialHomeAssignments } from "@/game/npc-population-residences";
+import { assignPopulationResidentialHomes } from "@/game/npc-population-commands";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { WORLD_RENDER_QUALITY } from "@/components/3d/render-quality";
@@ -835,6 +837,35 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
+  const populationIdentities = useMemo(
+    () => population?.runtime?.agents.map((agent) => agent.identity) ?? [],
+    [population?.runtime?.agents],
+  );
+  const residentialAssignments = useMemo(
+    () => planResidentialHomeAssignments(populationIdentities, area, (from, to) => {
+      const start = point(from.x, from.y);
+      const destination = point(to.x, to.y);
+      const path = neighborhoodNpcPathWithFallback(
+        { x: start[0], y: start[2] },
+        { x: destination[0], y: destination[2] },
+        movementObstacles,
+        movementBounds,
+        [],
+        (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+      );
+      return path?.map((waypoint) => ({
+        x: centerX + waypoint.x / unit,
+        y: centerZ + waypoint.y / unit,
+      })) ?? null;
+    }),
+    [populationIdentities, area, point, movementObstacles, movementBounds, unit, centerX, centerZ],
+  );
+  useEffect(() => {
+    if (overview || !population?.runtime || !residentialAssignments.length) return;
+    population.dispatch((current) =>
+      assignPopulationResidentialHomes(current, residentialAssignments),
+    );
+  }, [overview, population?.runtime, population?.dispatch, residentialAssignments]);
   const returningAgents = (population?.runtime?.agents ?? []).filter(
     (agent) =>
       agent.neighborhoodReturn?.sceneSlug === area.slug &&
