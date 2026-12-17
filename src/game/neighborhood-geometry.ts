@@ -84,8 +84,18 @@ export function neighborhoodAssignableCompoundFootprints(
     rect(0, houseY - houseDepth / 2 + wall / 2, houseWidth, wall),
     rect(-houseWidth / 2 + wall / 2, houseY, wall, houseDepth),
     rect(houseWidth / 2 - wall / 2, houseY, wall, houseDepth),
-    rect(-0.56 - (houseWidth - 1.12) / 4, houseY + houseDepth / 2 - wall / 2, (houseWidth - 1.12) / 2, wall),
-    rect(0.56 + (houseWidth - 1.12) / 4, houseY + houseDepth / 2 - wall / 2, (houseWidth - 1.12) / 2, wall),
+    rect(
+      -(NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4),
+      houseY + houseDepth / 2 - wall / 2,
+      (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+      wall,
+    ),
+    rect(
+      NPC_RESIDENTIAL_DOORWAY_WIDTH / 2 + (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 4,
+      houseY + houseDepth / 2 - wall / 2,
+      (houseWidth - NPC_RESIDENTIAL_DOORWAY_WIDTH) / 2,
+      wall,
+    ),
   ];
 }
 
