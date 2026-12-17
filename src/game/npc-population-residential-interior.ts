@@ -1,7 +1,7 @@
 import housing from "@/data/housing.json";
 import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
-import { NPC_PURCHASABLE_HOUSE_TYPES } from "./npc-population-housing";
+import { NPC_PURCHASABLE_HOUSE_TYPES, NPC_STANDARD_RESIDENCE_TYPE } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE, houseDoorThreshold, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
@@ -25,7 +25,7 @@ type AuthoredHousingType = Readonly<{
 }>;
 
 const HOUSING_TYPES = housing as readonly AuthoredHousingType[];
-const ALLOWED_HOME_TYPES = new Set<string>([...NPC_PURCHASABLE_HOUSE_TYPES, "shared-room"]);
+const ALLOWED_HOME_TYPES = new Set<string>([...NPC_PURCHASABLE_HOUSE_TYPES, "shared-room", NPC_STANDARD_RESIDENCE_TYPE]);
 
 export type NpcResidentialFixture = Readonly<{
   id: string;
@@ -55,14 +55,20 @@ export function npcResidentialInteriorLayout(args: {
   const { residenceId, districtId, houseTypeId } = args;
   if (!residenceId.trim() || !districtId.trim() || !ALLOWED_HOME_TYPES.has(houseTypeId)) return null;
   const definition = HOUSING_TYPES.find((entry) => entry.id === houseTypeId);
-  if (!definition || !Array.isArray(definition.home_slots)) return null;
+  const authoredSlots: readonly AuthoredHomeSlot[] = houseTypeId === NPC_STANDARD_RESIDENCE_TYPE
+    ? [
+        { id: "npc-standard-bed", slot_type: "bed", x: 34, y: 66 },
+        { id: "npc-standard-seat", slot_type: "seat", x: 70, y: 30 },
+      ]
+    : definition?.home_slots ?? [];
+  if (authoredSlots.length === 0) return null;
 
   const slots: HouseSlot[] = [];
   const placements: HousePlacement[] = [];
   const fixtures: NpcResidentialFixture[] = [];
   const seen = new Set<string>();
 
-  for (const authored of definition.home_slots) {
+  for (const authored of authoredSlots) {
     if (
       !authored ||
       typeof authored.id !== "string" ||
@@ -236,6 +242,10 @@ export function npcResidentialPlotRequirements(houseTypeId: string): Readonly<{
   width: number;
   depth: number;
 }> | null {
+  if (houseTypeId === NPC_STANDARD_RESIDENCE_TYPE) {
+    // Compact NPC-only interior plus boundary walls and a small usable entry apron.
+    return { width: 5.6, depth: 5.7 };
+  }
   const dimensions = HOUSE_ROOM_SIZE[houseTypeId];
   if (!ALLOWED_HOME_TYPES.has(houseTypeId) || !dimensions) return null;
   const [width, depth] = dimensions;

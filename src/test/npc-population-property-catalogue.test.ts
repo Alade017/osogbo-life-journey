@@ -67,17 +67,18 @@ describe("NPC residential property catalogue", () => {
     }], 1);
     expect(records).toEqual([{
       lotId: "neighborhood-residence:oke-baale-residential:typed-duplex",
-      districtId: "oke-baale", houseTypeId: "duplex",
+      districtId: "oke-baale", houseTypeId: "npc-standard",
       purchasePriceMinor: 900_000, available: true,
     }]);
   });
 
-  it("does not offer undersized Oke-Fia plots for full-scale duplex interiors", () => {
+  it("offers Oke-Fia plots using the compact generic NPC residence rather than duplex dimensions", () => {
     const records = npcResidentialInventoryFromNeighborhoodAreas([
       { districtId: "oke-fia", area: OKE_FIA_AREA },
     ], 0.0375);
-    expect(records).toEqual([]);
-    expect(npcHousePurchaseOffers(records)).toEqual([]);
+    expect(records).toHaveLength(15);
+    expect(records.every((record) => record.houseTypeId === "npc-standard")).toBe(true);
+    expect(npcHousePurchaseOffers(records)).toHaveLength(15);
   });
 
   it("deduplicates lot IDs and returns deterministic district/lot order", () => {

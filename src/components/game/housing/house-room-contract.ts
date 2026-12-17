@@ -70,6 +70,7 @@ export const HOUSE_ROOM_SIZE: Record<string, readonly [number, number]> = {
   "mini-flat": [9.9, 7.5],
   bungalow: [14, 11.2],
   duplex: [14, 11.2],
+  "npc-standard": [5.2, 3.8],
 };
 export const HOUSE_ACCESSORY_TIER: Record<string, number> = {
   basic: 1,

@@ -36,6 +36,20 @@ describe("NPC residential interior adapter", () => {
     }
   });
 
+  it("builds the compact NPC template without depending on the player housing catalogue", () => {
+    const layout = npcResidentialInteriorLayout({
+      residenceId: "generic-residence", districtId: "oke-fia", houseTypeId: "npc-standard",
+    });
+    expect(layout?.houseTypeId).toBe("npc-standard");
+    expect(layout?.fixtures.map((fixture) => fixture.kind)).toEqual(["bed", "seat"]);
+    expect(layout?.placements.map((placement) => placement.item_id)).toEqual(["starter-bed", "starter-seat"]);
+    const bed = layout?.fixtures.find((fixture) => fixture.kind === "bed");
+    expect(layout && bed && npcResidentialRestStationForFixture({
+      layout, fixtureId: bed.id,
+      scene: { ...scene, districtId: "oke-fia" }, authorizedNpcIds: ["resident-1"],
+    })).not.toBeNull();
+  });
+
   it("supports the existing shared-room accommodation without treating it as a purchasable house type", () => {
     const layout = npcResidentialInteriorLayout({
       residenceId: "shared-accommodation",
@@ -167,6 +181,7 @@ describe("NPC residential interior adapter", () => {
       width: 14.4,
       depth: 13.1,
     });
+    expect(npcResidentialPlotRequirements("npc-standard")).toEqual({ width: 5.6, depth: 5.7 });
     expect(npcResidentialPlotRequirements("unknown-house")).toBeNull();
   });
 

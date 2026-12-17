@@ -2,6 +2,7 @@ import type { NeighborhoodArea } from "./neighborhood-model";
 import { npcResidentialPlotRequirements } from "./npc-population-residential-interior";
 import {
   NPC_PURCHASABLE_HOUSE_TYPES,
+  NPC_STANDARD_RESIDENCE_TYPE,
   type NpcHousePurchaseOffer,
   type NpcPurchasableHouseType,
 } from "./npc-population-housing";
@@ -19,7 +20,7 @@ export type NpcResidentialInventoryRecord = Readonly<{
   available: boolean;
 }>;
 
-const HOUSE_TYPES = new Set<string>(NPC_PURCHASABLE_HOUSE_TYPES);
+const HOUSE_TYPES = new Set<string>([...NPC_PURCHASABLE_HOUSE_TYPES, NPC_STANDARD_RESIDENCE_TYPE]);
 
 /** Reject malformed records rather than silently repairing authored property data. */
 export function isNpcResidentialInventoryRecord(
@@ -51,7 +52,9 @@ export function npcResidentialInventoryFromNeighborhoodAreas(
       const property = obstacle.npcResidentialProperty;
       if (obstacle.kind !== "compound" || obstacle.residentialOwnership !== "assignable" ||
           obstacle.visualManaged || !property) continue;
-      const requiredPlot = npcResidentialPlotRequirements(property.houseTypeId);
+      // NPCs use one compact generic residence; the authored legacy house type is not
+      // used to size or render an NPC home. Its metadata still supplies lot price/availability.
+      const requiredPlot = npcResidentialPlotRequirements(NPC_STANDARD_RESIDENCE_TYPE);
       if (
         !requiredPlot ||
         obstacle.width * neighborhoodUnit < requiredPlot.width ||
@@ -60,7 +63,7 @@ export function npcResidentialInventoryFromNeighborhoodAreas(
       records.push({
         lotId: `neighborhood-residence:${source.area.slug}:${obstacle.id}`,
         districtId: source.districtId,
-        houseTypeId: property.houseTypeId,
+        houseTypeId: NPC_STANDARD_RESIDENCE_TYPE,
         purchasePriceMinor: property.purchasePriceMinor,
         available: property.available,
       });

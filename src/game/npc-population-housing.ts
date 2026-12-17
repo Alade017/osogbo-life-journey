@@ -12,10 +12,14 @@ export const NPC_PURCHASABLE_HOUSE_TYPES = [
 
 export type NpcPurchasableHouseType = (typeof NPC_PURCHASABLE_HOUSE_TYPES)[number];
 
+/** NPC-owned properties use a compact shared template, independent of player house models. */
+export const NPC_STANDARD_RESIDENCE_TYPE = "npc-standard" as const;
+export type NpcResidenceHouseType = NpcPurchasableHouseType | typeof NPC_STANDARD_RESIDENCE_TYPE;
+
 export type NpcHousePurchaseOffer = Readonly<{
   lotId: string;
   districtId: string;
-  houseTypeId: NpcPurchasableHouseType;
+  houseTypeId: NpcResidenceHouseType;
   /** Explicit catalogue value in the game's minor currency unit; never derived from rent. */
   purchasePriceMinor: number | null;
   available: boolean;
@@ -60,7 +64,8 @@ export const EMPTY_NPC_HOUSING_STATE: NpcHousingState = Object.freeze({
 });
 
 const validAmount = (amount: number) => Number.isSafeInteger(amount) && amount > 0;
-const isHouseType = (value: string): value is NpcPurchasableHouseType =>
+const isHouseType = (value: string): value is NpcResidenceHouseType =>
+  value === NPC_STANDARD_RESIDENCE_TYPE ||
   (NPC_PURCHASABLE_HOUSE_TYPES as readonly string[]).includes(value);
 
 /**
