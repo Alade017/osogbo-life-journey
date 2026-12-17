@@ -339,7 +339,7 @@ export function npcResidentialPortalForAssignment(args: {
   const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
   const houseDepth = obstacle.height * neighborhoodUnit - 1.9;
   const houseFrontOffset = -obstacle.height / 2 + 0.2 / neighborhoodUnit +
-    houseDepth / neighborhoodUnit + 0.06 / neighborhoodUnit;
+    houseDepth / neighborhoodUnit + 0.05 / neighborhoodUnit;
   const exteriorDoorway = {
     x: obstacle.x,
     y: obstacle.y + houseFrontOffset,
