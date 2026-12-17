@@ -1,6 +1,11 @@
 /** Pure presentation/footprint contract shared by the 3D renderer and movement validation. */
 export const NEIGHBORHOOD_TILE_SIZE = 80;
 export const NPC_RESIDENTIAL_DOORWAY_WIDTH = 1.12;
+export const NPC_RESIDENTIAL_WALL_CLEARANCE = 4;
+export const NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS = 0.2;
+export const NPC_RESIDENTIAL_HOUSE_REAR_INSET = 0.05;
+export const NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE = 0.4;
+export const NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE = 1.9;
 export const NEIGHBORHOOD_PROJECTION = { x: 0.45, y: 0.22, originX: 1180, originY: 920 } as const;
 export type GroundRect = { left: number; top: number; width: number; height: number; clearance?: number };
 
@@ -61,25 +66,25 @@ export function neighborhoodAssignableCompoundFootprints(
     unit <= 0
   ) return [];
 
-  const wall = 0.2 / unit;
+  const wall = NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS / unit;
   const gate = Math.min(1.2 / unit, object.width * 0.35);
   const side = (object.width - gate) / 2;
   const houseWidth = Math.max(
     0.1,
-    (houseDimensions?.[0] ?? (object.width * unit - 0.4)) / unit,
+    (houseDimensions?.[0] ?? (object.width * unit - NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE)) / unit,
   );
   const houseDepth = Math.max(
     0.1,
-    (houseDimensions?.[1] ?? (object.height * unit - 1.9)) / unit,
+    (houseDimensions?.[1] ?? (object.height * unit - NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE)) / unit,
   );
-  const houseY = -object.height / 2 + wall + houseDepth / 2 + 0.05 / unit;
+  const houseY = -object.height / 2 + wall + houseDepth / 2 + NPC_RESIDENTIAL_HOUSE_REAR_INSET / unit;
   const doorwayWidth = NPC_RESIDENTIAL_DOORWAY_WIDTH / unit;
   const rect = (cx: number, cy: number, width: number, height: number): GroundRect => ({
     left: object.x + cx - width / 2,
     top: object.y + cy - height / 2,
     width,
     height,
-    clearance: 4,
+    clearance: NPC_RESIDENTIAL_WALL_CLEARANCE,
   });
 
   return [
