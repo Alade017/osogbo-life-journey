@@ -298,7 +298,7 @@ export function compoundParts(
   // NPC-owned plots are sized from the compact 5.2 × 3.8 m room plus
   // 0.2 m boundary allowance and a 1.5 m entry courtyard. Keep the exterior
   // shell aligned to that interior instead of drawing a smaller placeholder block.
-  const houseW = familyResidence ? Math.max(0.1, width - 0.4) : width * 0.72;
+  const houseW = familyResidence ? width : width * 0.72;
   const houseD = familyResidence ? Math.max(0.1, depth - 1.9) : depth * 0.5;
   const houseH = 2.6;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
