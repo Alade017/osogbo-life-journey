@@ -19,6 +19,13 @@ describe("NPC residential property catalogue", () => {
     expect(offers.map((offer) => offer.houseTypeId)).toEqual(types);
   });
 
+  it("accepts the NPC-only generic residence template", () => {
+    expect(isNpcResidentialInventoryRecord({
+      lotId: "npc-lot", districtId: "oke-fia", houseTypeId: "npc-standard",
+      purchasePriceMinor: 120_000, available: true,
+    })).toBe(true);
+  });
+
   it("keeps an explicit unknown price unavailable for purchase rather than inventing one", () => {
     const [offer] = npcHousePurchaseOffers([{
       lotId: "unpriced-lot",

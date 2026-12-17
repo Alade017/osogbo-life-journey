@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { Clone, useGLTF } from "@react-three/drei";
 import { WorldMaterial } from "./WorldScene";
 import { WORLD_PALETTE, type WorldTone } from "./world-theme";
-import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 import {
   RESIDENTIAL_COMPOUND,
   RESIDENTIAL_GARAGE,
