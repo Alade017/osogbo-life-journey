@@ -22,7 +22,7 @@ describe("NPC residential ownership", () => {
   it("parses only active district listings that map to the shared house catalogue", () => {
     const parsed = parseNpcHouseOffers([
       { id: "a", house_type_id: "bungalow", purchase_price: 100_000, metadata: { home_district: "city-centre" } },
-      { id: "b", house_type_id: "shared-room", purchase_price: 10_000, metadata: { home_district: "oja-oba" } },
+      { id: "b", house_type_id: "shared-room", purchase_price: 10_000, metadata: {} },
       { id: "c", house_type_id: "missing-type", purchase_price: 10_000, metadata: { home_district: "oja-oba" } },
       { id: "d", house_type_id: "bungalow", purchase_price: null, metadata: { home_district: "oja-oba" } },
       { id: "e", house_type_id: "bungalow", purchase_price: 10_000, metadata: { home_district: "unknown-district" } },
