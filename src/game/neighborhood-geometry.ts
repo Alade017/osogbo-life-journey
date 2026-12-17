@@ -61,8 +61,8 @@ export function neighborhoodAssignableCompoundFootprints(
   const wall = 0.2 / unit;
   const gate = Math.min(1.2 / unit, object.width * 0.35);
   const side = (object.width - gate) / 2;
-  const houseWidth = object.width * 0.72;
-  const houseDepth = object.height * 0.5;
+  const houseWidth = Math.max(0.1, object.width - 0.4 / unit);
+  const houseDepth = Math.max(0.1, object.height - 1.9 / unit);
   const houseY = -object.height / 2 + wall + houseDepth / 2 + 0.05 / unit;
   const rect = (cx: number, cy: number, width: number, height: number): GroundRect => ({
     left: object.x + cx - width / 2,
@@ -79,8 +79,12 @@ export function neighborhoodAssignableCompoundFootprints(
     // Front boundary wall split around the actual rendered gate opening.
     rect(-(object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
     rect((object.width + gate) / 4, object.height / 2 - wall / 2, side, wall),
-    // The house is still a solid obstacle; NPCs may reach the yard, not enter it.
-    rect(0, houseY, houseWidth, houseDepth),
+    // Match the generic NPC shell and leave its south-facing doorway clear.
+    rect(0, houseY - houseDepth / 2 + wall / 2, houseWidth, wall),
+    rect(-houseWidth / 2 + wall / 2, houseY, wall, houseDepth),
+    rect(houseWidth / 2 - wall / 2, houseY, wall, houseDepth),
+    rect(-0.56 - (houseWidth - 1.12) / 4, houseY + houseDepth / 2 - wall / 2, (houseWidth - 1.12) / 2, wall),
+    rect(0.56 + (houseWidth - 1.12) / 4, houseY + houseDepth / 2 - wall / 2, (houseWidth - 1.12) / 2, wall),
   ];
 }
 
