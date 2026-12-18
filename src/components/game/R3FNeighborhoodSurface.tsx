@@ -1068,6 +1068,7 @@ export function R3FNeighborhoodSurface({
       });
     const now = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
     const stationOwners = new Map<string, string>();
+    const sanitationStationOwners = new Map<string, string>();
     for (const agent of runtime.agents) {
       const progress = agent.residentialRestProgress;
       if (progress && progress.lastMinute >= now - 1) {
@@ -1143,12 +1144,17 @@ export function R3FNeighborhoodSurface({
                 candidate.authorizedNpcIds.includes(npcId) &&
                 (activity === "toilet" ? candidate.kind === "toilet" : candidate.kind === "shower"),
               );
-              sanitationStation = eligible.find((candidate) => !runtime.agents.some((other) =>
-                other.identity.id !== npcId &&
-                other.sanitationProgress?.facilityId === candidate.facilityId &&
-                other.sanitationProgress.stationId === candidate.id &&
-                other.sanitationProgress.lastMinute >= now - 1,
-              )) ?? null;
+              sanitationStation = eligible.find((candidate) => {
+                const key = candidate.facilityId + ':' + candidate.id;
+                const owner = sanitationStationOwners.get(key);
+                const inUse = runtime.agents.some((other) =>
+                  other.identity.id !== npcId && other.sanitationProgress?.facilityId === candidate.facilityId &&
+                  other.sanitationProgress.stationId === candidate.id && other.sanitationProgress.lastMinute >= now - 1,
+                );
+                if ((owner && owner !== npcId) || inUse) return false;
+                sanitationStationOwners.set(key, npcId);
+                return true;
+              }) ?? null;
               stage = "sanitation";
               const bathroomTarget = sanitationStation
                 ? localToArea(portal, obstacle, sanitationStation.approach[0], sanitationStation.approach[1])
@@ -1267,8 +1273,11 @@ export function R3FNeighborhoodSurface({
     [residentialRestActors, visibleAmbientIds],
   );
   const restingResidentIds = useMemo(
-    () => new Set(renderedResidentialRestActors.map((actor) => actor.agent.identity.id)),
-    [renderedResidentialRestActors],
+    () => new Set([
+      ...renderedResidentialRestActors.map((actor) => actor.agent.identity.id),
+      ...renderedResidentialSanitationActors.map((actor) => actor.agent.identity.id),
+    ]),
+    [renderedResidentialRestActors, renderedResidentialSanitationActors],
   );
   const observeResidentialRestActivity = useCallback(
     (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => {
