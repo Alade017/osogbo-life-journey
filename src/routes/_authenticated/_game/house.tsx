@@ -2008,6 +2008,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             disabled={taskBusy || actionMutation.isPending || (houseOverdue && !editing)}
             onClick={() => {
               movement.cancel();
+              setRearrangePreview(null);
+              setVisualFloor(null);
               setCatalogueOpen(!editing);
               setDraftMove(null);
               setEditing((value) => !value);
@@ -2038,7 +2040,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             <button
               type="button"
               className="house-icon-button house-walls-switch"
-              aria-label={rearrangePreview ? "Cancel furniture layout preview" : "Preview furniture rearrangement"}
+              aria-label={
+                rearrangePreview ? "Cancel furniture layout preview" : "Preview furniture rearrangement"
+              }
               title={rearrangePreview ? "Cancel preview" : "Preview a furniture layout"}
               disabled={
                 isOffline ||
@@ -2118,7 +2122,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             </div>
           </div>
         )}
-        {!editing && layoutConflicts.length > 0 && (
+        {!editing && !rearrangePreview && layoutConflicts.length > 0 && (
           <div className="house-room-views">
             <button
               type="button"
