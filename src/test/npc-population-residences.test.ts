@@ -53,7 +53,7 @@ describe("district residential compound registry", () => {
   it("rejects road segments that do not span the compound frontage", () => {
     const area: NeighborhoodArea = {
       slug: "short-road", districtId: "isale-aro", name: "Short road", objects: [],
-      roads: [{ id: "short-road", axis: "horizontal", offset: 80, width: 24, type: "street", start: 0, end: 80 }],
+      roads: [{ id: "short-road", axis: "horizontal", offset: 100, width: 24, type: "street", start: 0, end: 80 }],
       obstacles: [{ id: "isolated-home", kind: "compound", residential: true, x: 240, y: 160, width: 48, height: 38 }],
       style,
     };
