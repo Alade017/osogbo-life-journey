@@ -129,9 +129,9 @@ export type ResidentialHomeAssignment = Readonly<{
 
 /**
  * Plans stable NPC-to-compound associations only where the existing scene pathfinder
- * confirms routes from an authored NPC anchor to the roadside approach and from there
- * through the shared gate to the NPC-only door. Interior room mounting still requires
- * a separate scene adapter.
+ * confirms a complete route from an authored NPC anchor to the shared roadside approach.
+ * The gate and door collision openings are prepared separately; a mounted actor/room
+ * transition is still required before NPCs can enter the interior.
  */
 export function planResidentialHomeAssignments(
   identities: readonly PopulationIdentity[],
@@ -187,20 +187,13 @@ export function planResidentialHomeAssignments(
         x: gate.x,
         y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
       };
-      const reaches = (
-        path: readonly Readonly<{ x: number; y: number }>[] | null,
-        target: Readonly<{ x: number; y: number }>,
-      ) => {
+      const verified = anchors.some((anchor) => {
+        const path = route(anchor, approach);
         if (!path?.length || !path.every((point) =>
           Number.isFinite(point.x) && Number.isFinite(point.y))) return false;
         const end = path[path.length - 1]!;
-        return Math.hypot(end.x - target.x, end.y - target.y) <= 0.15;
-      };
-      const verified = anchors.some((anchor) =>
-        reaches(route(anchor, approach), approach) &&
-        // Validate the courtyard leg through the shared gate and into the NPC doorway.
-        reaches(route(approach, entrance), entrance),
-      );
+        return Math.hypot(end.x - approach.x, end.y - approach.y) <= 0.15;
+      });
       if (!verified) continue;
 
       assignments.push({
