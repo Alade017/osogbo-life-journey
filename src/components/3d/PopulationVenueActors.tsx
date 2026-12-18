@@ -274,6 +274,15 @@ function PopulationVenueAgentActor({
         navigation.canWalk,
       ),
     );
+  const blockers = venueAgents
+    .filter((other) => other.identity.id !== agent.identity.id)
+    .flatMap((other) =>
+      other.venuePosition
+        ? [other.venuePosition]
+        : other.venueExecution
+          ? [other.venueExecution.assignment.target]
+          : [],
+    );
 
   useEffect(() => {
     if (!execution || agent.venueExecution || !dispatch) return;
@@ -309,6 +318,7 @@ function PopulationVenueAgentActor({
         routeFor={navigation.route}
         playerPosition={playerPosition}
         navigation={navigation}
+        blockers={blockers}
         onPosition={checkpoint}
         onArrive={(position) =>
           dispatch?.((current) => {
@@ -352,6 +362,7 @@ function PopulationVenueAgentActor({
       entry={agent.venuePosition ?? entry}
       playerPosition={playerPosition}
       navigation={navigation}
+      blockers={blockers}
       foodAccess={foodAccess}
       groceryLocationId={groceryLocationId}
       stationAvailable={stationAvailable}
@@ -382,6 +393,7 @@ export function VenueActor({
   entry,
   playerPosition,
   navigation,
+  blockers = [],
   onArrive,
   onPosition,
   stationAvailable = true,
@@ -396,6 +408,7 @@ export function VenueActor({
   entry: WalkPoint;
   playerPosition: Props["playerPosition"];
   navigation: Props["navigation"];
+  blockers?: readonly WalkPoint[];
   onArrive?: ((position: WalkPoint) => void) | undefined;
   onPosition?: ((position: WalkPoint) => void) | undefined;
 }) {
@@ -430,6 +443,7 @@ export function VenueActor({
       routeFor={navigation.route ?? (() => execution.assignment.route)}
       playerPosition={playerPosition}
       navigation={navigation}
+      blockers={blockers}
       alreadyArrived={execution.startedAt !== null}
       activity={stationAvailable && ready ? (dining ? (eating ? "eat" : "idle") : execution.assignment.task.motion.toLowerCase()) : "idle"}
       observedMinute={execution.startedAt === null ? undefined : observedMinute}
@@ -469,6 +483,7 @@ function VenueRouteActor({
   routeFor,
   playerPosition,
   navigation,
+  blockers = [],
   alreadyArrived = false,
   activity = "idle",
   observedMinute,
@@ -484,6 +499,7 @@ function VenueRouteActor({
   routeFor: (from: WalkPoint, to: WalkPoint) => readonly WalkPoint[] | null;
   playerPosition: Props["playerPosition"];
   navigation: Props["navigation"];
+  blockers?: readonly WalkPoint[];
   alreadyArrived?: boolean;
   activity?: string;
   observedMinute?: number | undefined;
@@ -559,7 +575,13 @@ function VenueRouteActor({
       (!player ||
         Math.hypot(candidate[0] - player[0], candidate[1] - player[2]) >= 0.8 ||
         Math.hypot(candidate[0] - player[0], candidate[1] - player[2]) >
-          Math.hypot(actor.position.x - player[0], actor.position.z - player[2]));
+          Math.hypot(actor.position.x - player[0], actor.position.z - player[2])) &&
+      blockers.every(
+        (point) =>
+          Math.hypot(candidate[0] - point[0], candidate[1] - point[1]) >= 0.8 ||
+          Math.hypot(candidate[0] - point[0], candidate[1] - point[1]) >
+            Math.hypot(actor.position.x - point[0], actor.position.z - point[1]),
+      );
     if (motion.current !== clear) {
       motion.current = clear;
       setMoving(clear);
