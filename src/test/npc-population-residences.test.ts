@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, planResidentialHomeAssignments } from "@/game/npc-population-residences";
+import { residentialCompoundCollisionFootprints } from "@/game/neighborhood-geometry";
 import { buildNpcPopulation } from "@/game/npc-population";
 import { townAnchorForSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
 
@@ -123,5 +124,65 @@ describe("district residential compound registry", () => {
       route,
       sceneUnit,
     )).toEqual([]);
+  });
+});
+
+
+describe("residential compound doorway collision", () => {
+  const sceneUnit = 0.0375;
+  const isBlocked = (
+    rectangles: readonly { left: number; top: number; width: number; height: number }[],
+    x: number,
+    y: number,
+  ) => rectangles.some((rect) =>
+    x >= rect.left && x <= rect.left + rect.width &&
+    y >= rect.top && y <= rect.top + rect.height,
+  );
+
+  it.each([1, -1] as const)("keeps the gate and both doorways open for frontage side %s", (frontageSide) => {
+    const origin = { x: 240, y: 160 };
+    const rectangles = residentialCompoundCollisionFootprints({
+      ...origin,
+      width: 72,
+      depth: 72,
+      sceneUnit,
+      frontageSide,
+    });
+    const npcDoor = {
+      x: origin.x + frontageSide * (72 * 0.18),
+      y: origin.y + frontageSide * (0.15 / sceneUnit),
+    };
+    const playerDoor = {
+      x: origin.x,
+      y: origin.y + frontageSide * (0.15 / sceneUnit),
+    };
+    const gate = {
+      x: origin.x,
+      y: origin.y + frontageSide * (72 / 2 - 0.1) / sceneUnit,
+    };
+
+    expect(rectangles.length).toBeGreaterThan(8);
+    expect(isBlocked(rectangles, npcDoor.x, npcDoor.y)).toBe(false);
+    expect(isBlocked(rectangles, playerDoor.x, playerDoor.y)).toBe(false);
+    expect(isBlocked(rectangles, gate.x, gate.y)).toBe(false);
+    expect(isBlocked(
+      rectangles,
+      origin.x + frontageSide * (72 * 0.18 + 1.1),
+      npcDoor.y,
+    )).toBe(true);
+    expect(isBlocked(
+      rectangles,
+      origin.x + frontageSide * (72 / 2 - 0.1) / sceneUnit,
+      origin.y,
+    )).toBe(true);
+  });
+
+  it("rejects invalid scene scales and dimensions", () => {
+    expect(residentialCompoundCollisionFootprints({
+      x: 0, y: 0, width: 72, depth: 72, sceneUnit: 0, frontageSide: 1,
+    })).toEqual([]);
+    expect(residentialCompoundCollisionFootprints({
+      x: 0, y: 0, width: Number.NaN, depth: 72, sceneUnit, frontageSide: 1,
+    })).toEqual([]);
   });
 });
