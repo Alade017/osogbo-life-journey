@@ -16,6 +16,8 @@ export type ResidentialCompoundDefinition = Readonly<{
   footprint: Readonly<{ width: number; depth: number }>;
   /** Deterministic roadside approach candidate; scene navigation must still validate it. */
   roadsideApproach: Readonly<{ x: number; y: number }> | null;
+  /** The facade axis and outward normal are derived from the road beside the footprint. */
+  frontage: Readonly<{ axis: "vertical" | "horizontal"; side: -1 | 1 }> | null;
   houseTypeId: null;
 }>;
 
@@ -66,10 +68,10 @@ function roadsideApproach(
     if (![point.x, point.y].every(Number.isFinite)) return [];
     if ((area.obstacles ?? []).some((other) => other.id !== obstacle.id && containsPoint(other, point)))
       return [];
-    return [{ point, distance: Math.hypot(point.x - (vertical ? road.offset : obstacle.x), point.y - (vertical ? obstacle.y : road.offset)) }];
+    return [{ point, axis: road.axis, side: side as -1 | 1, distance: Math.hypot(point.x - (vertical ? road.offset : obstacle.x), point.y - (vertical ? obstacle.y : road.offset)) }];
   });
   candidates.sort((a, b) => a.distance - b.distance);
-  return candidates[0]?.point ?? null;
+  return candidates[0] ?? null;
 }
 
 /**
@@ -94,7 +96,13 @@ export function residentialCompoundsForArea(
       districtId: area.districtId as PopulationDistrictId,
       position: { x: obstacle.x, y: obstacle.y },
       footprint: { width: obstacle.width, depth: obstacle.height },
-      roadsideApproach: roadsideApproach(area, obstacle),
+      ...(() => {
+        const access = roadsideApproach(area, obstacle);
+        return {
+          roadsideApproach: access?.point ?? null,
+          frontage: access ? { axis: access.axis, side: access.side } : null,
+        };
+      })(),
       houseTypeId: null,
     }];
   });
@@ -107,6 +115,9 @@ export type ResidentialHomeAssignment = Readonly<{
   sceneSlug: string;
   districtId: PopulationDistrictId;
   approach: Readonly<{ x: number; y: number }>;
+  /** Dedicated NPC door on the authored compound facade; never the player's entrance. */
+  entrance: Readonly<{ x: number; y: number }>;
+  entranceIndex: number;
 }>;
 
 /**
@@ -127,25 +138,11 @@ export function planResidentialHomeAssignments(
     .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
   if (!anchors.length) return [];
 
-  const reachable = residentialCompoundsForArea(area).flatMap((compound) => {
-    const target = compound.roadsideApproach;
-    if (!target) return [];
-    const verified = anchors.flatMap((anchor) => {
-      const path = route(anchor, target);
-      if (!path?.length || !path.every((point) =>
-        Number.isFinite(point.x) && Number.isFinite(point.y))) return [];
-      const end = path[path.length - 1]!;
-      if (Math.hypot(end.x - target.x, end.y - target.y) > 0.15) return [];
-      const distance = path.reduce((total, point, index) => {
-        const previous = path[index - 1] ?? anchor;
-        return total + Math.hypot(point.x - previous.x, point.y - previous.y);
-      }, 0);
-      return [{ distance }];
-    }).sort((a, b) => a.distance - b.distance);
-    return verified.length ? [{ compound, distance: verified[0]!.distance }] : [];
-  }).sort((a, b) => a.compound.id.localeCompare(b.compound.id));
+  const compounds = residentialCompoundsForArea(area)
+    .filter((compound) => compound.roadsideApproach && compound.frontage)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (!compounds.length) return [];
 
-  if (!reachable.length) return [];
   const residents = identities
     .filter((identity) =>
       identity.source === "generated" &&
@@ -156,14 +153,62 @@ export function planResidentialHomeAssignments(
       populationSeed(a.id) - populationSeed(b.id) || a.id.localeCompare(b.id),
     );
 
-  return residents.map((identity, index) => {
-    const compound = reachable[index % reachable.length]!.compound;
-    return {
-      npcId: identity.id,
-      compoundId: compound.id,
-      sceneSlug: compound.sceneSlug,
-      districtId: compound.districtId,
-      approach: compound.roadsideApproach!,
-    };
-  });
+  const assignments: ResidentialHomeAssignment[] = [];
+  const entranceCounts = new Map<string, number>();
+  for (const identity of residents) {
+    // Select the next reachable compound with available facade capacity.
+    for (let offset = 0; offset < compounds.length; offset += 1) {
+      const compound = compounds[(assignments.length + offset) % compounds.length]!;
+      const frontage = compound.frontage!;
+      const frontageLength = frontage.axis === "vertical"
+        ? compound.footprint.depth
+        : compound.footprint.width;
+      const capacity = Math.max(1, Math.floor(Math.max(0, frontageLength - 12) / 8) + 1);
+      const entranceIndex = entranceCounts.get(compound.id) ?? 0;
+      if (entranceIndex >= capacity) continue;
+
+      const spacing = capacity > 1 ? Math.min(8, (frontageLength - 8) / (capacity - 1)) : 0;
+      const offsetAlongFacade = (entranceIndex - (capacity - 1) / 2) * spacing;
+      const entrance = frontage.axis === "vertical"
+        ? {
+            x: compound.position.x + frontage.side * compound.footprint.width / 2,
+            y: compound.position.y + offsetAlongFacade,
+          }
+        : {
+            x: compound.position.x + offsetAlongFacade,
+            y: compound.position.y + frontage.side * compound.footprint.depth / 2,
+          };
+      // The NPC stands just outside its own door; the doorway itself remains a portal boundary.
+      const approach = frontage.axis === "vertical"
+        ? { x: entrance.x + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2), y: entrance.y }
+        : { x: entrance.x, y: entrance.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2) };
+
+      const verified = anchors.flatMap((anchor) => {
+        const path = route(anchor, approach);
+        if (!path?.length || !path.every((point) =>
+          Number.isFinite(point.x) && Number.isFinite(point.y))) return [];
+        const end = path[path.length - 1]!;
+        if (Math.hypot(end.x - approach.x, end.y - approach.y) > 0.15) return [];
+        const distance = path.reduce((total, point, index) => {
+          const previous = path[index - 1] ?? anchor;
+          return total + Math.hypot(point.x - previous.x, point.y - previous.y);
+        }, 0);
+        return [{ distance }];
+      }).sort((a, b) => a.distance - b.distance);
+      if (!verified.length) continue;
+
+      assignments.push({
+        npcId: identity.id,
+        compoundId: compound.id,
+        sceneSlug: compound.sceneSlug,
+        districtId: compound.districtId,
+        approach,
+        entrance,
+        entranceIndex,
+      });
+      entranceCounts.set(compound.id, entranceIndex + 1);
+      break;
+    }
+  }
+  return assignments;
 }
