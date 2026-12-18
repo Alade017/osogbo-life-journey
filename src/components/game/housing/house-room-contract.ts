@@ -64,13 +64,17 @@ export type HouseRoomRendererProps = {
   onDraftMove?: (x: number, y: number) => void;
 };
 
+/** Compact shell dimensions used only by the NPC exterior compound model. */
+export const NPC_STANDARD_EXTERIOR_SIZE: readonly [number, number] = [5.2, 3.8];
+
+/** Interior dimensions; NPC-standard deliberately differs from its compact exterior shell. */
 export const HOUSE_ROOM_SIZE: Record<string, readonly [number, number]> = {
   "single-room": [6.8, 5.3],
   "studio-flat": [8.6, 6.4],
   "mini-flat": [9.9, 7.5],
   bungalow: [14, 11.2],
   duplex: [14, 11.2],
-  "npc-standard": [5.2, 3.8],
+  "npc-standard": [6.8, 5.3],
 };
 export const HOUSE_ACCESSORY_TIER: Record<string, number> = {
   basic: 1,
