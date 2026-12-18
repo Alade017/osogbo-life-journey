@@ -26,7 +26,7 @@
       "category": "government",
       "canvas_x": 0.4,
       "canvas_y": 0.16,
-      "neighbor_slugs": ["town-market", "community-police"],
+      "neighbor_slugs": ["community-police"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },
@@ -181,22 +181,12 @@
       "source": "202610170012_fictional_town_map_venues.sql"
     },
     {
-      "slug": "town-market",
-      "name": "Town Market",
-      "category": "commercial",
-      "canvas_x": 0.18,
-      "canvas_y": 0.16,
-      "neighbor_slugs": ["civic-court", "transit-park"],
-      "is_active": true,
-      "source": "202610170012_fictional_town_map_venues.sql"
-    },
-    {
       "slug": "transit-park",
       "name": "Transit Park",
       "category": "transport",
       "canvas_x": 0.14,
       "canvas_y": 0.84,
-      "neighbor_slugs": ["town-market", "community-clinic"],
+      "neighbor_slugs": ["community-clinic"],
       "is_active": true,
       "source": "202610170012_fictional_town_map_venues.sql"
     },

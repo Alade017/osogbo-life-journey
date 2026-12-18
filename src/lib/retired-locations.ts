@@ -10,6 +10,7 @@ const retiredLocationSlugs = [
   "osogbo-grand-mosque",
   "oke-fia-community-church",
   "ogo-oluwa",
+  "town-market",
 ];
 const retiredLandmarkIds = [
   "osogbo-school-of-art",

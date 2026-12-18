@@ -417,33 +417,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "town-market": {
-    name: "Market aisles",
-    environment: { url: "/models/environments/market-and-bank/seafood-market-stall.glb" },
-    description: "A covered trading floor with produce stalls and a shared aisle.",
-    floorColor: "#cdbb92",
-    wallColor: "#e5d3ad",
-    accentColor: "#c77a3b",
-    fixtures: [
-      fixture(
-        "produce-stall",
-        "Produce stall",
-        "A shaded counter for market goods.",
-        "counter",
-        -2.7,
-        -0.5,
-      ),
-      fixture("market-table", "Market table", "A central display table.", "table", 0, 0.8),
-      fixture(
-        "market-shelves",
-        "Dry goods shelves",
-        "Shelves line the back of the aisle.",
-        "shelf",
-        2.7,
-        -0.5,
-      ),
-    ],
-  },
   [osunHighCourt.slug]: {
     civicService: "civic",
     sceneBounds: { width: 14, depth: 11 },

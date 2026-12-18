@@ -28,13 +28,12 @@ describe("authored town map validation", () => {
     expect(getLocationVenueDesign("student-district", "School campus").scene).toBe("campus");
   });
 
-  it("omits Town Market geometry and map travel without retiring the venue", () => {
+  it("omits Town Market geometry and map travel, and retires the location", () => {
     const id = "town-market";
     expect(town.landmarks.some((landmark) => landmark.id === id)).toBe(false);
     expect(town.grid.buildings.some(({ placeId }) => placeId === id)).toBe(false);
     expect(MAP_LANDMARK_LOCATION_SLUG[id]).toBeUndefined();
-    expect(isRetiredLocation(id)).toBe(false);
-    expect(getLocationVenueDesign(id, "Town Market").environment).toBeDefined();
+    expect(isRetiredLocation(id)).toBe(true);
     expect(town.landmarks.some((landmark) => landmark.id === "oja-oba-market")).toBe(true);
   });
 
