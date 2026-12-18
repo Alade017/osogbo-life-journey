@@ -20,7 +20,7 @@ type Navigation = {
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Initial population placement, NOT a journey or a portal transfer. Only previously
  * unlocated local identities with the correct scheduled destination are eligible.
- * One actor per pilot venue; existing owners cannot be overwritten.
+ * Repeated calls may fill additional authored fixture slots; existing owners are preserved.
  */
 export function initializePopulationVenue(
   state: PopulationRuntime,
@@ -31,6 +31,7 @@ export function initializePopulationVenue(
     navigation: Navigation;
     isActive: (slug: string) => boolean;
     occupied: readonly WalkPoint[];
+    entryOccupied?: readonly WalkPoint[];
     reservedFixtureIds: ReadonlySet<string>;
   },
 ): PopulationRuntime {
@@ -40,16 +41,15 @@ export function initializePopulationVenue(
     !scene.locationSlug ||
     !args.isActive(scene.locationSlug) ||
     !navigation.canWalk(portal.entry) ||
-    args.occupied.some((point) => distance(point, portal.entry) < 0.8) ||
-    state.agents.some(
-      (agent) =>
-        (agent.location && samePopulationScene(agent.location.endpoint.destination, scene)) ||
-        agent.neighborhoodReturn?.sceneSlug === scene.locationSlug,
-    )
+    args.entryOccupied?.some((point) => distance(point, portal.entry) < 0.8)
   )
     return state;
   for (const agent of state.agents) {
-    if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
+    if (
+      agent.location ||
+      agent.neighborhoodReturn?.sceneSlug === scene.locationSlug ||
+      agent.identity.homeDistrictId !== scene.districtId
+    ) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
     if (!decision || !(args.kind === "food" ? decision.activity === "eat" : ["shop", "work"].includes(decision.activity))) continue;
     const destination = resolvePopulationDestination(agent.identity, decision, args.isActive);
