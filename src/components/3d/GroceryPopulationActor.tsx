@@ -6,6 +6,7 @@ import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
 import {
   groceryVisitLegs,
+  groceryCheckoutOwner,
   initializeGroceryVisit,
   recordGroceryVisitCheckpoint,
   type GroceryVenueKind,
@@ -14,9 +15,10 @@ import { populationFoodFacilities } from "@/game/npc-population-food";
 import { mallGroceryAccess, fishMarketGroceryAccess } from "@/game/npc-population-grocery-venues";
 import type { WalkPoint } from "@/game/grid-walk-path";
 
-/** One independent actor; the mounted scene provides actual player/crowd positions. */
-export function GroceryPopulationActor({
+/** One resident actor; the venue wrapper mounts one for each active grocery visit. */
+function GroceryPopulationResidentActor({
   kind,
+  npcId,
   locationId,
   player,
   blockers,
@@ -24,6 +26,7 @@ export function GroceryPopulationActor({
   doorAvailable = true,
 }: {
   kind: GroceryVenueKind;
+  npcId: string;
   locationId: string;
   player: () => WalkPoint;
   blockers?: () => readonly WalkPoint[];
@@ -35,7 +38,6 @@ export function GroceryPopulationActor({
   const ready = clock?.ready === true && !clock.simulation.paused;
   const active = population?.isActive,
     rows = population?.foodCatalogue,
-    roads = population?.roadAccess,
     dispatch = population?.dispatch;
   const slug = kind === "mall" ? "osun-mall" : "fish-market";
   const access = useMemo(() => {
@@ -47,18 +49,8 @@ export function GroceryPopulationActor({
       ? (kind === "mall" ? mallGroceryAccess : fishMarketGroceryAccess)(facility, locationId, rows)
       : null;
   }, [active, rows, slug, kind, locationId]);
-  const agent = population?.runtime?.agents.find(
-    (a) => a.groceryVisit?.kind === kind && a.location?.endpoint.destination.locationSlug === slug,
-  );
-  useEffect(() => {
-    if (!ready || !access || !rows || !roads || !active || !dispatch || agent || !doorAvailable)
-      return;
-    const attempt = () =>
-      dispatch((s) => initializeGroceryVisit(s, kind, access, rows, roads, active, player()));
-    attempt();
-    const timer = window.setInterval(attempt, 1000);
-    return () => window.clearInterval(timer);
-  }, [ready, access, rows, roads, active, dispatch, agent, kind, player, doorAvailable]);
+  const agent = population?.runtime?.agents.find((a) => a.identity.id === npcId);
+
   const group = useRef<Group>(null),
     pending = useRef(""),
     lastIdentity = useRef("");
@@ -81,7 +73,8 @@ export function GroceryPopulationActor({
       pending.current = "";
       node.position.set(visit.position[0], 0.06, visit.position[1]);
     }
-    const key = visit.leg + ":" + visit.waypoint;
+    const owner = population?.runtime ? groceryCheckoutOwner(population.runtime, kind) : null;
+    const key = visit.leg + ":" + visit.waypoint + ":" + owner;
     if (pending.current === key) return;
     if (leg.kind === "door" && !doorAvailable) {
       frame.invalidate();
@@ -93,7 +86,10 @@ export function GroceryPopulationActor({
       step = Math.min(d, Math.min(delta, 0.05) * 1.6);
     const x = d ? node.position.x + (dx / d) * step : node.position.x,
       z = d ? node.position.z + (dz / d) * step : node.position.z;
-    const clear = [player(), ...(blockers?.() ?? [])].every(
+    const otherResidents = population?.runtime?.agents
+      .filter((other) => other.identity.id !== npcId && other.groceryVisit?.kind === kind)
+      .map((other) => other.groceryVisit!.position) ?? [];
+    const clear = [player(), ...(blockers?.() ?? []), ...otherResidents].every(
       (p) =>
         Math.hypot(x - p[0], z - p[1]) >= 0.8 ||
         Math.hypot(x - p[0], z - p[1]) > Math.hypot(node.position.x - p[0], node.position.z - p[1]),
@@ -130,4 +126,47 @@ export function GroceryPopulationActor({
       <PopulationNpcBody npc={agent.identity} moving={ready && moving} activity="idle" />
     </group>
   );
+}
+
+
+/** Coordinates visit creation once and renders every active shopper independently. */
+export function GroceryPopulationActor(props: {
+  kind: GroceryVenueKind;
+  locationId: string;
+  player: () => WalkPoint;
+  blockers?: () => readonly WalkPoint[];
+  inside?: boolean;
+  doorAvailable?: boolean;
+}) {
+  const population = useNpcPopulation();
+  const clock = useOptionalGameTime();
+  const ready = clock?.ready === true && !clock.simulation.paused;
+  const active = population?.isActive;
+  const rows = population?.foodCatalogue;
+  const roads = population?.roadAccess;
+  const dispatch = population?.dispatch;
+  const slug = props.kind === "mall" ? "osun-mall" : "fish-market";
+  const access = useMemo(() => {
+    if (!active || !rows) return null;
+    const facility = populationFoodFacilities(active).find((f) => f.destination.locationSlug === slug);
+    return facility
+      ? (props.kind === "mall" ? mallGroceryAccess : fishMarketGroceryAccess)(facility, props.locationId, rows)
+      : null;
+  }, [active, rows, slug, props.kind, props.locationId]);
+  const visitIds = population?.runtime?.agents
+    .filter((agent) => agent.groceryVisit?.kind === props.kind && agent.location?.endpoint.destination.locationSlug === slug)
+    .map((agent) => agent.identity.id) ?? [];
+  useEffect(() => {
+    if (!ready || !access || !rows || !roads || !active || !dispatch || props.doorAvailable === false)
+      return;
+    const attempt = () => dispatch((state) =>
+      initializeGroceryVisit(state, props.kind, access, rows, roads, active, props.player()),
+    );
+    attempt();
+    const timer = window.setInterval(attempt, 1000);
+    return () => window.clearInterval(timer);
+  }, [ready, access, rows, roads, active, dispatch, props.kind, props.player, props.doorAvailable, visitIds.join("|")]);
+  return <>{visitIds.map((npcId) => (
+    <GroceryPopulationResidentActor key={npcId} {...props} npcId={npcId} />
+  ))}</>;
 }
