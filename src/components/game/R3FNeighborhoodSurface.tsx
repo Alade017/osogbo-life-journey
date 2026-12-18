@@ -1046,9 +1046,10 @@ export function R3FNeighborhoodSurface({
   const npcResidentialNavigation = useMemo(() => {
     const targets = new Map<string, {
       portal: NonNullable<typeof population>["residentialPortals"][number];
-      stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
+      stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "exit-threshold" | "outside-gate";
       target: NpcPoint;
       station: ResidentialRestAssignment["station"] | null;
+      sanitationStation: SanitationStation | null;
     }>();
     const runtime = population?.runtime;
     if (!runtime) return targets;
@@ -1081,9 +1082,10 @@ export function R3FNeighborhoodSurface({
         const agent = runtime.agents.find((item) => item.identity.id === npcId);
         if (!agent) continue;
         const visit = agent.residentialVisit;
-        let stage: "courtyard" | "entry-threshold" | "rest" | "exit-threshold" | "outside-gate";
+        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "exit-threshold" | "outside-gate";
         let target: NpcPoint;
         let station: ResidentialRestAssignment["station"] | null = null;
+        let sanitationStation: SanitationStation | null = null;
         if (!visit) {
           if (!populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) continue;
           stage = "courtyard";
@@ -1133,9 +1135,27 @@ export function R3FNeighborhoodSurface({
                 if (!thresholdTarget) continue;
                 target = thresholdTarget;
               }
+            } else if (activity === "wash" || activity === "toilet") {
+              const residence = population.residentialInteriorLayouts.find(
+                (entry) => entry.assignment.residenceId === portal.residenceId,
+              );
+              const eligible = (residence?.sanitationStations ?? []).filter((candidate) =>
+                candidate.authorizedNpcIds.includes(npcId) &&
+                (activity === "toilet" ? candidate.kind === "toilet" : candidate.kind === "shower"),
+              );
+              sanitationStation = eligible.find((candidate) => !runtime.agents.some((other) =>
+                other.identity.id !== npcId &&
+                other.sanitationProgress?.facilityId === candidate.facilityId &&
+                other.sanitationProgress.stationId === candidate.id &&
+                other.sanitationProgress.lastMinute >= now - 1,
+              )) ?? null;
+              stage = "sanitation";
+              const bathroomTarget = sanitationStation
+                ? localToArea(portal, obstacle, sanitationStation.approach[0], sanitationStation.approach[1])
+                : localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
+              if (!bathroomTarget) continue;
+              target = bathroomTarget;
             } else {
-              // Other home activities need their own verified fixture adapters; do not
-              // send wash/eat/toilet intentions to a bed or claim they were performed.
               stage = "exit-threshold";
               const thresholdTarget = localToArea(
                 portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
@@ -1148,7 +1168,7 @@ export function R3FNeighborhoodSurface({
             target = { x: portal.gate.x, y: portal.gate.y + 0.3 / unit };
           }
         }
-        targets.set(npcId, { portal, stage, target, station });
+        targets.set(npcId, { portal, stage, target, station, sanitationStation });
       }
     }
     return targets;
