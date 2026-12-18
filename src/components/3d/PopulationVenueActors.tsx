@@ -72,7 +72,7 @@ export function PopulationVenueActors({
           !agent.location.journey &&
           samePopulationScene(agent.location.endpoint.destination, initialPortal.interior),
         );
-        const occupied = currentVenueAgents.flatMap((agent) =>
+        const occupied: WalkPoint[] = currentVenueAgents.flatMap((agent) =>
           agent.venuePosition
             ? [agent.venuePosition]
             : agent.venueExecution
@@ -199,6 +199,7 @@ export function PopulationVenueActors({
           fixtures={fixtures}
           isActive={isActive}
           dispatch={dispatch}
+          venueAgents={venueAgents}
         />
       ))}
     </>
@@ -220,6 +221,7 @@ function PopulationVenueAgentActor({
   fixtures,
   isActive,
   dispatch,
+  venueAgents,
 }: {
   agent: PopulationAgent;
   execution: PopulationVenueExecution | null;
@@ -234,7 +236,8 @@ function PopulationVenueAgentActor({
   reservedFixture: string;
   fixtures: readonly VenueFixture[];
   isActive: ((slug: string) => boolean) | undefined;
-  dispatch: ReturnType<typeof useNpcPopulation>["dispatch"] | undefined;
+  dispatch: NonNullable<ReturnType<typeof useNpcPopulation>>["dispatch"] | undefined;
+  venueAgents: readonly PopulationAgent[];
 }) {
   const scene = agent.location!.endpoint.destination;
   const checkpoint = (position: WalkPoint) =>
@@ -305,7 +308,12 @@ function PopulationVenueAgentActor({
   }
 
   if (!execution) return null;
-  const stationReserved = (agent.location && dispatch) === false;
+  const stationReserved = venueAgents.some((other) =>
+    other.identity.id !== agent.identity.id &&
+    other.venueExecution &&
+    samePopulationScene(other.venueExecution.scene, execution.scene) &&
+    other.venueExecution.assignment.fixtureId === execution.assignment.fixtureId,
+  );
   const stationAvailable =
     isActive?.(slug) === true &&
     execution.assignment.fixtureId !== reservedFixture &&
