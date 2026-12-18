@@ -33,6 +33,18 @@ describe("verified NPC sanitation",()=>{
     expect(state.agents[0]?.needs.hygiene).toBe(agent.needs.hygiene);
     expect(observe(state,6).agents[0]?.needs.bladder).toBe(75);
   });
+  it("requires a confirmed residential visit before crediting a home bathroom",()=>{
+    const residentialStation:SanitationStation={...station,residenceId:"residence-1"};
+    const residentialPlan:SanitationAssignment={...plan,station:residentialStation};
+    const visit={residenceId:"residence-1",householdId:"household-1",lotId:"lot-1",districtId:scene.districtId,sceneSlug:"district-scene",obstacleId:"compound-1",houseTypeId:"npc-standard",floor:0 as const,phase:"inside" as const,decisionMinute:start,enteredMinute:start,lastTransitionMinute:start};
+    const residentialAgent={...agent,residentialVisit:visit};
+    const residentialState:PopulationRuntime={...base,agents:[residentialAgent]};
+    const observation={session:"residential-mount",minute:start,station:residentialStation,anchor:residentialStation.anchor,action:"toilet" as const,active:true,available:true,reservedForNpcId:npc.identity.id,privacyConfirmed:true};
+    const credited=observePopulationSanitation(residentialState,residentialPlan,observation);
+    expect(credited.agents[0]?.sanitationProgress).toBeDefined();
+    const entering:PopulationRuntime={...residentialState,agents:[{...residentialAgent,residentialVisit:{...visit,phase:"entering"}}]};
+    expect(observePopulationSanitation(entering,residentialPlan,observation).agents[0]?.sanitationProgress).toBeUndefined();
+  });
   it("rejects time jumps and loss of privacy",()=>{
     const first=observe(initial,0);
     expect(observe(first,5).agents[0]?.needs.bladder).toBe(10);
