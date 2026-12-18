@@ -187,13 +187,20 @@ export function planResidentialHomeAssignments(
         x: gate.x,
         y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
       };
-      const verified = anchors.some((anchor) => {
-        const path = route(anchor, approach);
+      const reaches = (
+        path: readonly Readonly<{ x: number; y: number }>[] | null,
+        target: Readonly<{ x: number; y: number }>,
+      ) => {
         if (!path?.length || !path.every((point) =>
           Number.isFinite(point.x) && Number.isFinite(point.y))) return false;
         const end = path[path.length - 1]!;
-        return Math.hypot(end.x - approach.x, end.y - approach.y) <= 0.15;
-      });
+        return Math.hypot(end.x - target.x, end.y - target.y) <= 0.15;
+      };
+      const verified = anchors.some((anchor) =>
+        reaches(route(anchor, approach), approach) &&
+        // Validate the courtyard leg through the shared gate and into the NPC doorway.
+        reaches(route(approach, entrance), entrance),
+      );
       if (!verified) continue;
 
       assignments.push({
