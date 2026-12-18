@@ -41,9 +41,7 @@ type Props = {
   };
 };
 
-/** One bounded pilot actor, only for a centrally confirmed venue owner.
- * The local renderer never claims arrival at an unverified world entrance.
- */
+/** Mounts one actor per confirmed venue owner, bounded by the venue's authored fixtures. */
 export function PopulationVenueActors({
   slug,
   kind,
@@ -61,22 +59,44 @@ export function PopulationVenueActors({
   const dispatch = population?.dispatch;
   const isActive = population?.isActive;
   const characterId = runtime?.characterId;
-  // Initialize on a real mounted scene only. Retry when the player clears the doorway.
+
+  // Initialize repeatedly while the scene is mounted. Each pass reserves fixtures
+  // already claimed by NPCs and leaves player entry clearance as a separate check.
   useEffect(() => {
     if (!initialPortal || !dispatch || !isActive || !characterId) return;
     const attempt = () => {
-      const p = playerPosition.current;
-      dispatch((current) =>
-        initializePopulationVenue(current, {
+      const player = playerPosition.current;
+      dispatch((current) => {
+        const currentVenueAgents = current.agents.filter((agent) =>
+          agent.location &&
+          !agent.location.journey &&
+          samePopulationScene(agent.location.endpoint.destination, initialPortal.interior),
+        );
+        const occupied = currentVenueAgents.flatMap((agent) =>
+          agent.venuePosition
+            ? [agent.venuePosition]
+            : agent.venueExecution
+              ? [agent.venueExecution.assignment.target]
+              : [],
+        );
+        if (player) occupied.push([player[0], player[2]]);
+        const reservedFixtureIds = new Set([
+          reservedFixture,
+          ...currentVenueAgents.flatMap((agent) =>
+            agent.venueExecution ? [agent.venueExecution.assignment.fixtureId] : [],
+          ),
+        ]);
+        return initializePopulationVenue(current, {
           portal: initialPortal,
           kind,
           fixtures,
           navigation,
           isActive,
-          occupied: p ? [[p[0], p[2]]] : [],
-          reservedFixtureIds: new Set([reservedFixture]),
-        }),
-      );
+          occupied,
+          entryOccupied: player ? [[player[0], player[2]]] : [],
+          reservedFixtureIds,
+        });
+      });
     };
     attempt();
     const timer = window.setInterval(attempt, 1000);
@@ -92,51 +112,131 @@ export function PopulationVenueActors({
     playerPosition,
     reservedFixture,
   ]);
-  const agent = runtime?.agents.find(
-    (item) =>
-      item.location &&
-      !item.location.journey &&
-      item.location.endpoint.destination.kind === "venue" &&
-      item.location.endpoint.destination.locationSlug === slug,
+
+  const venueAgents = runtime?.agents
+    .filter((agent) =>
+      agent.identity.source === "generated" &&
+      agent.location &&
+      !agent.location.journey &&
+      agent.location.endpoint.destination.kind === "venue" &&
+      agent.location.endpoint.destination.locationSlug === slug &&
+      (!initialPortal || samePopulationScene(agent.location.endpoint.destination, initialPortal.interior)),
+    )
+    .sort((a, b) => a.identity.id.localeCompare(b.identity.id)) ?? [];
+
+  const actorPlans = useMemo(() => {
+    const reservedFixtureIds = new Set([reservedFixture]);
+    const occupiedTargets: WalkPoint[] = [];
+    const player = playerPosition.current;
+    if (player) occupiedTargets.push([player[0], player[2]]);
+
+    return venueAgents.map((agent) => {
+      const scene = agent.location!.endpoint.destination;
+      const leaving = !!initialPortal &&
+        samePopulationScene(scene, initialPortal.interior) &&
+        (!agent.destination ||
+          !samePopulationScene(agent.destination, initialPortal.interior) ||
+          !["work", "shop", "eat"].includes(agent.effectiveDecision?.activity ?? ""));
+
+      const current = agent.venueExecution;
+      const currentMatchesDecision = !!current &&
+        samePopulationScene(current.scene, scene) &&
+        current.activity === agent.effectiveDecision?.activity &&
+        current.decisionMinute === agent.effectiveDecision?.startedAt;
+
+      let execution: PopulationVenueExecution | null = null;
+      if (!leaving && navigation.canWalk(entry)) {
+        if (currentMatchesDecision) {
+          execution = current;
+        } else if (!current && agent.destination && agent.effectiveDecision) {
+          execution = planPopulationVenueExecution({
+            agent,
+            scene,
+            sceneKind: kind,
+            fixtures,
+            position: agent.venuePosition ?? entry,
+            reservedFixtureIds,
+            occupiedTargets,
+            approach: navigation.approach,
+          });
+        }
+      }
+
+      if (execution) {
+        reservedFixtureIds.add(execution.assignment.fixtureId);
+        occupiedTargets.push(execution.assignment.target);
+      }
+      if (agent.venuePosition) occupiedTargets.push(agent.venuePosition);
+      return { agent, execution, leaving };
+    });
+  }, [
+    venueAgents,
+    initialPortal,
+    kind,
+    fixtures,
+    entry,
+    reservedFixture,
+    navigation,
+    playerPosition,
+  ]);
+
+  return (
+    <>
+      {actorPlans.map(({ agent, execution, leaving }) => (
+        <PopulationVenueAgentActor
+          key={agent.identity.id}
+          agent={agent}
+          execution={execution}
+          leaving={leaving}
+          slug={slug}
+          entry={entry}
+          playerPosition={playerPosition}
+          navigation={navigation}
+          initialPortal={initialPortal}
+          foodAccess={foodAccess}
+          groceryLocationId={groceryLocationId}
+          reservedFixture={reservedFixture}
+          fixtures={fixtures}
+          isActive={isActive}
+          dispatch={dispatch}
+        />
+      ))}
+    </>
   );
-  const leaving =
-    !!agent?.location &&
-    !!initialPortal &&
-    samePopulationScene(agent.location.endpoint.destination, initialPortal.interior) &&
-    (!agent.destination ||
-      !samePopulationScene(agent.destination, initialPortal.interior) ||
-      !["work", "shop", "eat"].includes(agent.effectiveDecision?.activity ?? ""));
-  const [x, z] = entry;
-  const execution = useMemo(() => {
-    if (!agent?.location || !navigation.canWalk([x, z])) return null;
-    if (leaving) return null;
-    if (agent.venueExecution) return agent.venueExecution;
-    return planPopulationVenueExecution({
-      agent,
-      scene: agent.location.endpoint.destination,
-      sceneKind: kind,
-      fixtures,
-      position: agent.venuePosition ?? [x, z],
-      reservedFixtureIds: new Set([reservedFixture]),
-      occupiedTargets: [],
-      approach: navigation.approach,
-    });
-  }, [agent, kind, fixtures, x, z, reservedFixture, navigation, leaving]);
-  useEffect(() => {
-    if (!execution || !agent || agent.venueExecution || !dispatch) return;
-    dispatch((current) => {
-      const latest = current.agents.find((item) => item.identity.id === agent.identity.id);
-      if (!latest?.location || latest.venueExecution || latest.location.journey ||
-          !latest.destination || !samePopulationScene(latest.destination, execution.scene) ||
-          !samePopulationScene(latest.location.endpoint.destination, execution.scene) ||
-          latest.effectiveDecision?.activity !== execution.activity ||
-          latest.effectiveDecision.startedAt !== execution.decisionMinute) return current;
-      return { ...current, agents: current.agents.map((item) => item === latest
-        ? { ...item, venueExecution: execution } : item) };
-    });
-  }, [agent, dispatch, execution]);
-  if (!agent?.location) return null;
-  const scene = agent.location.endpoint.destination;
+}
+
+function PopulationVenueAgentActor({
+  agent,
+  execution,
+  leaving,
+  slug,
+  entry,
+  playerPosition,
+  navigation,
+  initialPortal,
+  foodAccess,
+  groceryLocationId,
+  reservedFixture,
+  fixtures,
+  isActive,
+  dispatch,
+}: {
+  agent: PopulationAgent;
+  execution: PopulationVenueExecution | null;
+  leaving: boolean;
+  slug: string;
+  entry: WalkPoint;
+  playerPosition: Props["playerPosition"];
+  navigation: Props["navigation"];
+  initialPortal: PopulationScenePortal | null | undefined;
+  foodAccess: PopulationFoodShopAccess | null | undefined;
+  groceryLocationId: string | undefined;
+  reservedFixture: string;
+  fixtures: readonly VenueFixture[];
+  isActive: ((slug: string) => boolean) | undefined;
+  dispatch: ReturnType<typeof useNpcPopulation>["dispatch"] | undefined;
+}) {
+  const scene = agent.location!.endpoint.destination;
   const checkpoint = (position: WalkPoint) =>
     dispatch?.((current) =>
       recordPopulationVenuePosition(
@@ -147,6 +247,31 @@ export function PopulationVenueActors({
         navigation.canWalk,
       ),
     );
+
+  useEffect(() => {
+    if (!execution || agent.venueExecution || !dispatch) return;
+    dispatch((current) => {
+      const latest = current.agents.find((item) => item.identity.id === agent.identity.id);
+      if (!latest?.location || latest.venueExecution || latest.location.journey ||
+          !latest.destination || !samePopulationScene(latest.destination, execution.scene) ||
+          !samePopulationScene(latest.location.endpoint.destination, execution.scene) ||
+          latest.effectiveDecision?.activity !== execution.activity ||
+          latest.effectiveDecision.startedAt !== execution.decisionMinute ||
+          current.agents.some((other) =>
+            other.identity.id !== agent.identity.id &&
+            other.venueExecution &&
+            samePopulationScene(other.venueExecution.scene, execution.scene) &&
+            other.venueExecution.assignment.fixtureId === execution.assignment.fixtureId,
+          )) return current;
+      return {
+        ...current,
+        agents: current.agents.map((item) => item === latest
+          ? { ...item, venueExecution: execution }
+          : item),
+      };
+    });
+  }, [agent, dispatch, execution]);
+
   if (leaving && initialPortal && navigation.route) {
     return (
       <VenueRouteActor
@@ -166,8 +291,7 @@ export function PopulationVenueActors({
               (latest.destination &&
                 samePopulationScene(latest.destination, initialPortal.interior) &&
                 ["work", "shop", "eat"].includes(latest.effectiveDecision?.activity ?? ""))
-            )
-              return current;
+            ) return current;
             return applyPopulationPortalCommand(current, {
               kind: "exit",
               npcId: agent.identity.id,
@@ -179,7 +303,15 @@ export function PopulationVenueActors({
       />
     );
   }
-  if (!execution || !agent.venueExecution) return null;
+
+  if (!execution) return null;
+  const stationReserved = (agent.location && dispatch) === false;
+  const stationAvailable =
+    isActive?.(slug) === true &&
+    execution.assignment.fixtureId !== reservedFixture &&
+    fixtures.some((fixture) => fixture.id === execution.assignment.fixtureId) &&
+    !stationReserved;
+
   return (
     <VenueActor
       key={JSON.stringify([agent.identity.id, execution.assignment.fixtureId, execution.activity, agent.effectiveDecision?.startedAt])}
@@ -190,17 +322,23 @@ export function PopulationVenueActors({
       navigation={navigation}
       foodAccess={foodAccess}
       groceryLocationId={groceryLocationId}
-      stationAvailable={isActive?.(slug) === true && execution.assignment.fixtureId !== reservedFixture && fixtures.some((fixture) => fixture.id === execution.assignment.fixtureId)}
+      stationAvailable={stationAvailable}
       onPosition={checkpoint}
       onArrive={(position) =>
-        dispatch?.((current) =>
-          recordPopulationVenueArrival(
+        dispatch?.((current) => {
+          const occupied = current.agents.some((other) =>
+            other.identity.id !== agent.identity.id &&
+            other.venueExecution &&
+            samePopulationScene(other.venueExecution.scene, execution.scene) &&
+            other.venueExecution.assignment.fixtureId === execution.assignment.fixtureId,
+          );
+          return recordPopulationVenueArrival(
             current,
             execution,
             position,
-            execution.assignment.fixtureId !== reservedFixture,
-          ),
-        )
+            stationAvailable && !occupied,
+          );
+        })
       }
     />
   );
