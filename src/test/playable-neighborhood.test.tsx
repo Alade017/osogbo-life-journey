@@ -270,7 +270,11 @@ beforeEach(() => {
   state.jobRows = [];
   state.position = null;
   state.routeBlocked = false;
-  state.rpc.mockResolvedValue({ data: null, error: null });
+  state.rpc.mockImplementation(async (name: string) =>
+    name === "home_district_state"
+      ? { data: { chosenSlug: "city-centre", districts: [] }, error: null }
+      : { data: null, error: null },
+  );
   state.currentAction = null;
   client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -333,7 +337,7 @@ it("loads Oja-Oba's confirmed room and correct origin without fetching or exposi
   });
   expect(state.homeReads).toBe(0);
   expect(screen.queryByRole("button", { name: /Enter your home/ })).not.toBeInTheDocument();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("offers shop interactions only when real local shop offers are configured", async () => {
@@ -456,7 +460,7 @@ it("does not allow a distant NPC target to bypass the proximity gate", async () 
   const sceneProps = state.scene.mock.lastCall?.[0];
   await act(async () => sceneProps?.onSelectTarget("npc-adeola"));
   expect(screen.queryByRole("button", { name: "Say hello" })).not.toBeInTheDocument();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("leaves the old room and ignores its late state events when changing districts", async () => {
@@ -664,7 +668,7 @@ it("shows the destination while the room is unavailable without accepting local 
   expect(state.scene.mock.lastCall?.[0].playersRef.current).toEqual([]);
   await act(async () => state.scene.mock.lastCall?.[0].onGroundTap({ x: 500, y: 300 }));
   expect(state.scene.mock.lastCall?.[0].groundTarget).toBeNull();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("discards held keys and stale taps when the room disconnects, requiring fresh input after reconnect", async () => {

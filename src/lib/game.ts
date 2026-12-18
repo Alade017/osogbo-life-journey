@@ -678,6 +678,17 @@ export function useGameAction<TArgs, TResult>(
   });
 }
 
+/** A trip counts only when the database says the character now stands in the chosen place. */
+function confirmArrival<T>(result: T, locationId: string): T {
+  const confirmed =
+    !!result &&
+    typeof result === "object" &&
+    (result as { location_id?: unknown }).location_id === locationId;
+  if (!confirmed)
+    throw new Error("The server did not confirm your arrival. Refresh and try again.");
+  return result;
+}
+
 export const rpc = {
   businessAction: executeBusinessCommand,
   savePlayerWorldPosition: async (args: {
@@ -704,16 +715,19 @@ export const rpc = {
     expectedRevision: number;
     requestId: string;
   }) =>
-    unwrap(
-      await supabase.rpc("travel_to_city_location", {
-        p_location_id: args.locationId,
-        p_mode: args.mode,
-        p_world_x: args.worldX,
-        p_world_y: args.worldY,
-        p_expected_revision: args.expectedRevision,
-        p_request_id: args.requestId,
-      }),
-    ) as Json,
+    confirmArrival(
+      unwrap(
+        await supabase.rpc("travel_to_city_location", {
+          p_location_id: args.locationId,
+          p_mode: args.mode,
+          p_world_x: args.worldX,
+          p_world_y: args.worldY,
+          p_expected_revision: args.expectedRevision,
+          p_request_id: args.requestId,
+        }),
+      ) as Json,
+      args.locationId,
+    ),
   chooseCookMeal: async (args: { mealSlug: string; requestId: string; action?: MealAction }) =>
     unwrap(
       await looseSupabase.rpc("set_cook_meal_choice", {
@@ -873,18 +887,22 @@ export const rpc = {
       }),
     ) as Json,
   travelToLocation: async ({ locationId, mode }: { locationId: string; mode: string }) =>
-    unwrap(
-      await supabase.rpc("travel_to_location", { p_location_id: locationId, p_mode: mode }),
-    ) as unknown as {
-      location: string;
-      mode: string;
-      fare: number;
-      travel_minutes: number;
-      first_visit: boolean;
-      weather?: string;
-      traffic?: string;
-      game_time?: { minute: number; hour: number; day: number; weekday: number };
-    },
+    confirmArrival(
+      unwrap(
+        await supabase.rpc("travel_to_location", { p_location_id: locationId, p_mode: mode }),
+      ) as unknown as {
+        location_id: string;
+        location: string;
+        mode: string;
+        fare: number;
+        travel_minutes: number;
+        first_visit: boolean;
+        weather?: string;
+        traffic?: string;
+        game_time?: { minute: number; hour: number; day: number; weekday: number };
+      },
+      locationId,
+    ),
   savePlayerMapPosition: async (position: {
     latitude: number;
     longitude: number;

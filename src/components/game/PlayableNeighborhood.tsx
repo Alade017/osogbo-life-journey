@@ -12,6 +12,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { PlayerMovementControls } from "@/components/game/PlayerMovementControls";
 import { HomeLink } from "@/components/game/HomeLink";
 import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
+import { fetchHomeDistrictState, HOME_DISTRICT_QUERY_KEY } from "@/lib/home-districts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
@@ -423,12 +424,21 @@ export function PlayableNeighborhood() {
     [characterLocation, locationsQuery.data],
   );
   const district = useMemo(() => playableDistrictForLocation(currentLocation), [currentLocation]);
+  // The player lives in one chosen district; its street is the only one with the home and compound.
+  const homeDistrictQuery = useQuery({
+    queryKey: [HOME_DISTRICT_QUERY_KEY],
+    queryFn: fetchHomeDistrictState,
+    enabled: !!characterQuery.data?.id,
+  });
+  const chosenHomeSlug = homeDistrictQuery.data?.chosenSlug;
+  const homeStreetSlug = chosenHomeSlug === "olaiya" ? "city-centre" : chosenHomeSlug;
+  const atHomeDistrict = !!district && !!currentLocation && currentLocation.slug === homeStreetSlug;
   const area = district?.area ?? neighborhoodAreaForSlug("city-centre");
   const homeQuery = useQuery({
     ...canonicalHomeOptions(characterQuery.data?.id),
-    enabled: !!characterQuery.data?.id && currentLocation?.slug === "city-centre",
+    enabled: !!characterQuery.data?.id && atHomeDistrict,
   });
-  const homeTypeId = district?.personalHome ? homeTypeFromRecord(homeQuery.data) : null;
+  const homeTypeId = atHomeDistrict ? homeTypeFromRecord(homeQuery.data) : null;
   const npcQuery = useQuery({ ...q.npcs(), enabled: !!currentLocation?.id });
   const npcRelationships = useQuery({ ...q.npcRelationships(), enabled: !!currentLocation?.id });
   const placesQuery = useQuery({ ...q.places(), enabled: !!currentLocation?.id });
@@ -711,7 +721,7 @@ export function PlayableNeighborhood() {
   );
   const interactionTargets = useMemo(() => {
     const buildings = area.objects.filter((object) => {
-      if (object.kind === "home") return !!district?.personalHome && !!homeTypeId;
+      if (object.kind === "home") return !!atHomeDistrict && !!homeTypeId;
       if (object.kind === "market")
         return hasShopOffers || hasLocalBusinesses || hasBankServices || hasVenueInterior;
       if (object.kind === "work") return hasCareerServices;
@@ -730,7 +740,7 @@ export function PlayableNeighborhood() {
   }, [
     activeNpcs,
     area,
-    district?.personalHome,
+    atHomeDistrict,
     hasBankServices,
     hasCareerServices,
     hasLocalBusinesses,
@@ -802,7 +812,7 @@ export function PlayableNeighborhood() {
   const enterHome = useMutation({
     onMutate: () => beginTransition("entering", "Heading to your door", 3),
     mutationFn: async () => {
-      if (!district?.personalHome || !homeTypeId)
+      if (!atHomeDistrict || !homeTypeId)
         throw new Error("Your home entrance is available in Olaiya.");
       const { data, error } = await supabase.rpc("enter_player_home");
       if (error) throw new Error(error.message);
@@ -824,12 +834,12 @@ export function PlayableNeighborhood() {
   const enterHomeNow = enterHome.mutate;
   const nearHome = nearbyObject?.kind === "home";
   const activateHome = useCallback(() => {
-    if (nearHome || !homeObject || !district?.personalHome) {
+    if (nearHome || !homeObject || !atHomeDistrict) {
       enterHomeNow();
       return;
     }
     setHomeBound(startPathfindingTo({ x: homeObject.x, y: homeObject.y }));
-  }, [nearHome, homeObject, district?.personalHome, enterHomeNow, startPathfindingTo]);
+  }, [nearHome, homeObject, atHomeDistrict, enterHomeNow, startPathfindingTo]);
   const enteringHome = enterHome.isPending;
   const openCompound = () => {
     autoWalkRouteRef.current = null;
@@ -1451,7 +1461,7 @@ export function PlayableNeighborhood() {
     connection: connectionState,
     connectionError,
     hasDistrict: district !== null,
-    homeLoading: !!district?.personalHome && homeQuery.isLoading,
+    homeLoading: !!atHomeDistrict && homeQuery.isLoading,
     sceneReady,
   });
   if (characterQuery.isLoading || locationsQuery.isLoading)
@@ -1727,7 +1737,7 @@ export function PlayableNeighborhood() {
                   {enterHome.error.message}
                 </p>
               )}
-              {district.personalHome && homeQuery.isError && (
+              {atHomeDistrict && homeQuery.isError && (
                 <p className="neighborhood-error" role="alert">
                   Your home information could not be loaded. Movement is available, but home entry
                   is temporarily disabled.
@@ -1996,7 +2006,7 @@ export function PlayableNeighborhood() {
                       key={homeTypeId ?? "default"}
                       homeTypeId={homeTypeId}
                       enteringHome={enteringHome || homeBound}
-                      {...(district?.personalHome && homeTypeId && !homeQuery.isError
+                      {...(atHomeDistrict && homeTypeId && !homeQuery.isError
                         ? {
                             onEnterHome: () => {
                               setCompoundOpen(false);
@@ -2041,7 +2051,7 @@ export function PlayableNeighborhood() {
                     onFollowChange={(enabled) => scene?.setFollow(enabled)}
                   />
                 )}
-                {district?.personalHome && (
+                {atHomeDistrict && (
                   <button
                     type="button"
                     className="neighborhood-go-home"
