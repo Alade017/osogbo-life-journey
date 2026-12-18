@@ -129,9 +129,9 @@ export type ResidentialHomeAssignment = Readonly<{
 
 /**
  * Plans stable NPC-to-compound associations only where the existing scene pathfinder
- * confirms a complete route from an authored NPC anchor to a dedicated door approach.
- * Entrance coordinates are portal descriptors only; a mounted scene must still render the
- * door, authorize entry, and establish independent interior ownership.
+ * confirms a complete route from an authored NPC anchor to the shared roadside gate.
+ * The separate NPC door coordinate is a portal descriptor; the interior approach still
+ * requires a mounted scene adapter and collision-aware route.
  */
 export function planResidentialHomeAssignments(
   identities: readonly PopulationIdentity[],
@@ -168,13 +168,20 @@ export function planResidentialHomeAssignments(
     for (let step = 0; step < compounds.length; step += 1) {
       const compound = compounds[(offset + step) % compounds.length]!;
       const frontage = compound.frontage!;
+      // compoundParts places the NPC-only door at +25% of the house width on its
+      // south facade. The 180° facade rotation mirrors that offset for north-facing lots.
       const entrance = {
+        x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
+        y: compound.position.y,
+      };
+      // The pathfinder validates the shared compound gate, not the interior door.
+      const gate = {
         x: compound.position.x,
         y: compound.position.y + frontage.side * compound.footprint.depth / 2,
       };
       const approach = {
-        x: entrance.x,
-        y: entrance.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
+        x: gate.x,
+        y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
       };
       const verified = anchors.some((anchor) => {
         const path = route(anchor, approach);
