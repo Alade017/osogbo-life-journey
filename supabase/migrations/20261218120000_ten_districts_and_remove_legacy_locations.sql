@@ -240,4 +240,4 @@ select
   (select count(*) from npc_definitions) as npcs,
   (select count(*) from characters c where c.current_location_id is null or c.map_district_id is null) as characters_unplaced;
 
-rollback;
+commit;
