@@ -3,6 +3,7 @@ import { BEAUTY_SPA_ID, BEAUTY_SPA_DISTRICT } from "@/game/beauty-spa";
 import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
 import { useHouseMovement } from "@/hooks/use-house-movement";
+import { planHouseArrangement } from "@/game/house-arrangement";
 import {
   findRoomPath,
   placementPoint,
@@ -452,6 +453,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     x: number;
     y: number;
   } | null>(null);
+  const [rearrangePreview, setRearrangePreview] = useState<ReturnType<typeof planHouseArrangement>>(null);
   const [usingPlacementId, setUsingPlacementId] = useState<string | null>(null);
   const [activityError, setActivityError] = useState("");
   const [apiError, setApiError] = useState("");
@@ -797,13 +799,18 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   });
 
   const placements = serverState?.placements ?? [];
-  const scenePlacements = previewMove
-    ? placements.map((placement) =>
-        placement.id === previewMove.placementId
-          ? { ...placement, x: previewMove.x, y: previewMove.y }
-          : placement,
-      )
-    : placements;
+  const scenePlacements = rearrangePreview
+    ? placements.map((placement) => {
+        const move = rearrangePreview.find((candidate) => candidate.id === placement.id);
+        return move ? { ...placement, ...move } : placement;
+      })
+    : previewMove
+      ? placements.map((placement) =>
+          placement.id === previewMove.placementId
+            ? { ...placement, x: previewMove.x, y: previewMove.y }
+            : placement,
+        )
+      : placements;
   const [roomWidth, roomDepth] =
     HOUSE_ROOM_SIZE[serverState?.house?.house_type_id ?? "single-room"] ??
     HOUSE_ROOM_SIZE["single-room"]!;
@@ -849,7 +856,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   );
   /** Walk to the stairs, climb them, then switch to the other floor at the far end. */
   const climbStairs = async (): Promise<boolean> => {
-    if (!stairs || editing || taskBusy || isOffline || !isInsideHome || interactionLock.current)
+    if (!stairs || editing || rearrangePreview || taskBusy || isOffline || !isInsideHome || interactionLock.current)
       return false;
     interactionLock.current = true;
     setClimbingStairs(true);
@@ -887,6 +894,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const goOutside = async () => {
     if (
       editing ||
+      !!rearrangePreview ||
       taskBusy ||
       isOffline ||
       !isInsideHome ||
@@ -1240,20 +1248,23 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       return state;
     },
     onSuccess: (state) => {
+      setRearrangePreview(null);
+      setVisualFloor(null);
       if (character?.id)
         updateHouseStateStore(queryClient, character.id, { state, source: "server" });
       if (state.house) {
+        const currentFloor = movement.floor;
         const entry =
-          activeFloor === 1 && stairs
+          currentFloor === 1 && stairs
             ? ([stairs.top[0], 0.06, stairs.top[1]] as RoomPoint)
             : houseDoorThreshold(state.house.house_type_id, roomWidth, roomDepth);
         const nextObstacles = roomObstacles(
           state.house.house_type_id,
           roomWidth,
           roomDepth,
-          state.placements.filter((p) => (p.floor ?? 0) === activeFloor),
+          state.placements.filter((p) => (p.floor ?? 0) === currentFloor),
           slots,
-          activeFloor,
+          currentFloor,
         );
         const clear = findRoomPath(
           entry,
@@ -1269,7 +1280,11 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       setActivityError("");
       toast.success("Furniture rearranged. Walking paths are clear.");
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => {
+      setRearrangePreview(null);
+      setVisualFloor(null);
+      toast.error(error.message);
+    },
   });
   const lightMutation = useMutation({
     mutationFn: (on: boolean) => setHouseLight(on),
@@ -1515,7 +1530,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
       isOffline ||
       !gameTime.ready ||
       gameTime.busy ||
-      editing
+      editing ||
+      rearrangePreview
     )
       return false;
     if (!isInsideHome) {
@@ -2022,8 +2038,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             <button
               type="button"
               className="house-icon-button house-walls-switch"
-              aria-label="Rearrange home"
-              title="Rearrange furniture and clear walking paths"
+              aria-label={rearrangePreview ? "Cancel furniture layout preview" : "Preview furniture rearrangement"}
+              title={rearrangePreview ? "Cancel preview" : "Preview a furniture layout"}
               disabled={
                 isOffline ||
                 taskBusy ||
@@ -2033,14 +2049,30 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 rearrange.isPending
               }
               aria-busy={rearrange.isPending}
-              onClick={() => rearrange.mutate()}
+              onClick={() => {
+                if (rearrangePreview) {
+                  setRearrangePreview(null);
+                  setVisualFloor(null);
+                  return;
+                }
+                if (!placements.length) {
+                  toast.info("Place some furniture before rearranging your home.");
+                  return;
+                }
+                const preview = planHouseArrangement(house.house_type_id, placements, slots);
+                if (!preview) {
+                  toast.error("There isn't enough room for every item. Store a few items, then try again.");
+                  return;
+                }
+                setRearrangePreview(preview);
+              }}
             >
               <RefreshCcwDot
                 size={20}
                 aria-hidden="true"
                 className={rearrange.isPending ? "animate-spin" : undefined}
               />
-              <span>Rearrange</span>
+              <span>{rearrangePreview ? "Cancel preview" : "Rearrange"}</span>
             </button>
           )}
           {editing && (
@@ -2055,6 +2087,37 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             </label>
           )}
         </HomeToolsMenu>
+        {rearrangePreview && (
+          <div className="house-placement-bar" role="dialog" aria-label="Review furniture layout">
+            <div className="house-placement-copy">
+              <strong>Furniture layout preview</strong>
+              <span>
+                {rearrangePreview.length} items are shown in their proposed rooms. Nothing is saved
+                until you apply this layout.
+              </span>
+            </div>
+            <div className="house-placement-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setRearrangePreview(null);
+                  setVisualFloor(null);
+                }}
+                disabled={rearrange.isPending}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="house-placement-place"
+                onClick={() => rearrange.mutate()}
+                disabled={rearrange.isPending || isOffline || taskBusy}
+              >
+                {rearrange.isPending ? "Saving…" : "Apply layout"}
+              </button>
+            </div>
+          </div>
+        )}
         {!editing && layoutConflicts.length > 0 && (
           <div className="house-room-views">
             <button
@@ -2076,10 +2139,15 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           <button
             type="button"
             className="house-floor-label"
-            disabled={taskBusy || isOffline}
-            onClick={() => void climbStairs()}
+            disabled={taskBusy || isOffline || climbingStairs || rearrange.isPending}
+            onClick={() => {
+              if (rearrangePreview) setVisualFloor(activeFloor === 0 ? 1 : 0);
+              else void climbStairs();
+            }}
           >
-            {activeFloor === 0 ? "Go upstairs ↑" : "Go downstairs ↓"}
+            {rearrangePreview
+              ? activeFloor === 0 ? "Preview upstairs ↑" : "Preview downstairs ↓"
+              : activeFloor === 0 ? "Go upstairs ↑" : "Go downstairs ↓"}
           </button>
         )}
       </div>
@@ -2093,6 +2161,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           inputBlocked={
             taskBusy ||
             rearrange.isPending ||
+            !!rearrangePreview ||
             outside.kind !== null ||
             (!editing && (!isInsideHome || !!selectedPlacement))
           }
@@ -2101,7 +2170,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           lightOn={lightOn}
           wallsClosed={editing ? wallsSetting : false}
           accessoryBand={canonicalHome?.accessoryBand ?? "basic"}
-          showCharacter={isInsideHome && (outside.kind !== "entering" || doorSequence)}
+          showCharacter={isInsideHome && !rearrangePreview && (outside.kind !== "entering" || doorSequence)}
           characterName={character?.name ?? "Your character"}
           appearance={appearance}
           gender={character?.gender ?? "nonbinary"}
@@ -2114,7 +2183,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           {...(taskPose ? { taskPose } : {})}
           doorOpen={doorOpen}
           onWalk={(point) => {
-            if (!editing && !taskBusy && isInsideHome && !isOffline) {
+            if (!editing && !rearrangePreview && !taskBusy && isInsideHome && !isOffline) {
               setActivityError("");
               void walkTo(point);
             }
