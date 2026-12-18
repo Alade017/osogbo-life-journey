@@ -6,7 +6,7 @@ import { MALL_ENTRANCE, MALL_TILL_QUEUE } from "@/game/osun-mall-layout";
 import { FISH_MARKET, fishMarketFixtures } from "@/game/fish-market-lot";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
-import { groceryCheckoutOwner } from "@/game/npc-population-grocery-visit";
+import { groceryCheckoutOwner, groceryVisitLegs, recordGroceryVisitCheckpoint } from "@/game/npc-population-grocery-visit";
 describe("grocery venue access", () => {
   it("walks from the entrance to the grocery stop on the ground floor and back", () => {
     const legs = mallGroceryLegs()!;
@@ -28,6 +28,40 @@ describe("grocery venue access", () => {
 
 
 describe("grocery checkout ownership", () => {
+
+  it("releases the checkout queue without recording a purchase when access is unavailable", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find((agent) => agent.identity.source === "generated")!;
+    const scene = { kind: "venue" as const, districtId: "okefia", locationSlug: "osun-mall", landmarkId: "osun-mall" };
+    const leg = groceryVisitLegs("mall")![MALL_GROCERY_CHECKOUT_LEG]!;
+    const waypoint = leg.route.length - 1;
+    const target = leg.route[waypoint]!;
+    const decisionMinute = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
+    const visit = {
+      kind: "mall" as const,
+      leg: MALL_GROCERY_CHECKOUT_LEG,
+      waypoint,
+      position: target,
+      decisionMinute,
+      queueOrder: 0,
+    };
+    const agent = {
+      ...resident,
+      location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
+      destination: scene,
+      effectiveDecision: { activity: "shop", place: "market", reason: "schedule", startedAt: decisionMinute } as const,
+      groceryVisit: visit,
+    };
+    const state = { ...runtime, agents: [agent] };
+    const result = recordGroceryVisitCheckpoint(
+      state, agent.identity.id, visit, target, true, null, [],
+    );
+    const updated = result.agents.find((item) => item.identity.id === agent.identity.id)!;
+    expect(updated.groceryVisit).toBeUndefined();
+    expect(updated.completedEconomyIds).toEqual(agent.completedEconomyIds);
+    expect(updated.location?.endpoint.destination.kind).toBe("district");
+  });
+
   it("serves FIFO queue order first and breaks equal-order ties by stable NPC ID", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const residents = runtime.agents.filter((agent) => agent.identity.source === "generated").slice(0, 3);
