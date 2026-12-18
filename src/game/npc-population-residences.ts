@@ -76,7 +76,7 @@ function roadsideApproach(
     if (![point.x, point.y].every(Number.isFinite)) return [];
     if ((area.obstacles ?? []).some((other) => other.id !== obstacle.id && containsPoint(other, point)))
       return [];
-    return [{ point, axis: road.axis, side: side as -1 | 1, distance: Math.hypot(point.x - (vertical ? road.offset : obstacle.x), point.y - (vertical ? obstacle.y : road.offset)) }];
+    return [{ point, axis: road.axis, side: side as -1 | 1, distance: Math.abs(point.y - road.offset) }];
   });
   candidates.sort((a, b) => a.distance - b.distance);
   return candidates[0] ?? null;
