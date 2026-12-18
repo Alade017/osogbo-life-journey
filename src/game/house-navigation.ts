@@ -13,22 +13,45 @@ export type RoomPoint = [number, number, number];
 export type RoomObstacle = { x: number; z: number; w: number; d: number; wall?: boolean };
 
 const HOUSE_FURNITURE_FOOTPRINTS: Record<string, readonly [number, number]> = {
-    "three-seater-sofa": [2.2, 0.85], "dining-table": [1.5, 1.0],
-    "bedside-table": [0.5, 0.45], "coffee-table": [1.1, 0.65], "side-table": [0.5, 0.5],
-    "multi-gym-machine": [1, 1], "deep-freezer": [0.8, 0.75], "dining-chair": [0.55, 0.55],
-    "kitchen-cabinet": [1.1, 0.55], "tv-stand": [1.3, 0.45], wardrobe: [1.2, 0.65],
-    dresser: [1, 0.5], computer: [1.25, 0.8], desk: [1.2, 0.65], treadmill: [0.75, 1.55],
-    "yoga-mat": [0.75, 1.7], dumbbells: [0.5, 0.65], refrigerator: [0.75, 0.75],
-    fridge: [0.75, 0.75], freezer: [0.8, 0.75], cooker: [0.65, 0.65], stove: [0.65, 0.65],
-    microwave: [0.5, 0.4], toilet: [0.7, 1.1], shower: [1, 1], sink: [0.65, 0.55],
-    tv: [1.2, 0.25], television: [1.2, 0.25], sofa: [1.8, 0.85], couch: [1.8, 0.85],
-    seat: [1.8, 0.85], bed: [1.45, 2.1], plant: [0.45, 0.45], light: [0.42, 0.42],
-    rug: [1.8, 1.2],
-  };
+  "three-seater-sofa": [2.2, 0.85],
+  "dining-table": [1.5, 1.0],
+  "bedside-table": [0.5, 0.45],
+  "coffee-table": [1.1, 0.65],
+  "side-table": [0.5, 0.5],
+  "multi-gym-machine": [1, 1],
+  "deep-freezer": [0.8, 0.75],
+  "dining-chair": [0.55, 0.55],
+  "kitchen-cabinet": [1.1, 0.55],
+  "tv-stand": [1.3, 0.45],
+  wardrobe: [1.2, 0.65],
+  dresser: [1, 0.5],
+  computer: [1.25, 0.8],
+  desk: [1.2, 0.65],
+  treadmill: [0.75, 1.55],
+  "yoga-mat": [0.75, 1.7],
+  dumbbells: [0.5, 0.65],
+  refrigerator: [0.75, 0.75],
+  fridge: [0.75, 0.75],
+  freezer: [0.8, 0.75],
+  cooker: [0.65, 0.65],
+  stove: [0.65, 0.65],
+  microwave: [0.5, 0.4],
+  toilet: [0.7, 1.1],
+  shower: [1, 1],
+  sink: [0.65, 0.55],
+  tv: [1.2, 0.25],
+  television: [1.2, 0.25],
+  sofa: [1.8, 0.85],
+  couch: [1.8, 0.85],
+  seat: [1.8, 0.85],
+  bed: [1.45, 2.1],
+  plant: [0.45, 0.45],
+  light: [0.42, 0.42],
+  rug: [1.8, 1.2],
+};
 const HOUSE_FURNITURE_PROFILE_KEYS = Object.keys(HOUSE_FURNITURE_FOOTPRINTS).sort(
   (left, right) => right.length - left.length,
 );
-
 
 /** Maximum time allowed for the scripted walk from the doorway into the home. */
 export const HOME_ENTRY_WALK_TIMEOUT_MS = 12_000;
@@ -162,20 +185,7 @@ export function furnitureObstacle(
   const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name));
   const [w, d] =
     HOUSE_FURNITURE_FOOTPRINTS[profile ?? ""] ??
-    (p.slot_type === "bed" ? HOUSE_FURNITURE_FOOTPRINTS["bed"]! : [0.8, 0.75]);sofa": [2.2, 0.85], "dining-table": [1.5, 1.0],
-    "bedside-table": [0.5, 0.45], "coffee-table": [1.1, 0.65], "side-table": [0.5, 0.5],
-    "multi-gym-machine": [1, 1], "deep-freezer": [0.8, 0.75], "dining-chair": [0.55, 0.55],
-    "kitchen-cabinet": [1.1, 0.55], "tv-stand": [1.3, 0.45], wardrobe: [1.2, 0.65],
-    dresser: [1, 0.5], computer: [1.25, 0.8], desk: [1.2, 0.65], treadmill: [0.75, 1.55],
-    "yoga-mat": [0.75, 1.7], dumbbells: [0.5, 0.65], refrigerator: [0.75, 0.75],
-    fridge: [0.75, 0.75], freezer: [0.8, 0.75], cooker: [0.65, 0.65], stove: [0.65, 0.65],
-    microwave: [0.5, 0.4], toilet: [0.7, 1.1], shower: [1, 1], sink: [0.65, 0.55],
-    tv: [1.2, 0.25], television: [1.2, 0.25], sofa: [1.8, 0.85], couch: [1.8, 0.85],
-    seat: [1.8, 0.85], bed: [1.45, 2.1], plant: [0.45, 0.45], light: [0.42, 0.42],
-    rug: [1.8, 1.2],
-  };
-  const profile = Object.keys(footprints).sort((left, right) => right.length - left.length).find((name) => key.includes(name));
-  const [w, d] = footprints[profile ?? ""] ?? (p.slot_type === "bed" ? footprints["bed"]! : [0.8, 0.75]);
+    (p.slot_type === "bed" ? HOUSE_FURNITURE_FOOTPRINTS["bed"]! : [0.8, 0.75]);
   const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
   const c = Math.abs(Math.cos(angle)),
     s = Math.abs(Math.sin(angle));
