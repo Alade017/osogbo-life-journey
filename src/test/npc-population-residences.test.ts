@@ -110,6 +110,7 @@ describe("district residential compound registry", () => {
     expect(assignments.length).toBe(residents.length);
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
     expect(assignments.every((item) => item.entranceIndex === 0)).toBe(true);
+    expect(assignments.every((item) => item.entrance.x === 252.96 && item.entrance.y === 160.25)).toBe(true);
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route)).toEqual(assignments);
