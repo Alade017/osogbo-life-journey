@@ -1229,6 +1229,39 @@ export function R3FNeighborhoodSurface({
     }
     return actors;
   }, [npcResidentialNavigation, population?.runtime, residentialRestArrivals]);
+  const residentialSanitationActors = useMemo(() => {
+    const runtime = population?.runtime;
+    if (!runtime) return [];
+    const actors: Array<{ agent: PopulationAgent; assignment: SanitationAssignment }> = [];
+    for (const [npcId, navigation] of npcResidentialNavigation) {
+      const station = navigation.sanitationStation;
+      if (navigation.stage !== "sanitation" || !station) continue;
+      const agent = runtime.agents.find((item) => item.identity.id === npcId);
+      const decision = agent?.effectiveDecision;
+      if (!agent || !decision) continue;
+      const action = decision.activity === "toilet" ? "toilet" :
+        decision.activity === "wash" && station.kind === "shower" ? "shower" : null;
+      if (!action) continue;
+      const key = `${station.residenceId}:${station.id}:${action}:${decision.startedAt}`;
+      if (residentialRestArrivals[npcId] !== key) continue;
+      const reservedIds = new Set(runtime.agents.flatMap((other) =>
+        other.sanitationProgress && other.sanitationProgress.lastMinute >=
+          (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute - 1
+          ? [other.sanitationProgress.stationId] : [],
+      ));
+      const assignment = planPopulationSanitation({
+        agent, scene: station.scene, stations: [station], position: station.approach,
+        reservedIds, canWalk: (point) => point.every(Number.isFinite),
+        route: (from, to) => Math.hypot(from[0]-to[0], from[1]-to[1]) <= 0.15 ? [to] : null,
+      });
+      if (assignment) actors.push({ agent, assignment });
+    }
+    return actors;
+  }, [npcResidentialNavigation, population?.runtime, residentialRestArrivals]);
+  const renderedResidentialSanitationActors = useMemo(
+    () => residentialSanitationActors.filter((actor) => visibleAmbientIds.has(actor.agent.identity.id)),
+    [residentialSanitationActors, visibleAmbientIds],
+  );
   const renderedResidentialRestActors = useMemo(
     () => residentialRestActors.filter((actor) => visibleAmbientIds.has(actor.agent.identity.id)),
     [residentialRestActors, visibleAmbientIds],
@@ -1246,6 +1279,18 @@ export function R3FNeighborhoodSurface({
   const clearResidentialRestActivity = useCallback(
     (npcId: string, session: string) => {
       population?.dispatch((current) => clearResidentialRestProgress(current, npcId, session));
+    },
+    [population?.dispatch],
+  );
+  const observeResidentialSanitationActivity = useCallback(
+    (assignment: SanitationAssignment, observation: Parameters<typeof observePopulationSanitation>[2]) => {
+      population?.dispatch((current) => observePopulationSanitation(current, assignment, observation));
+    },
+    [population?.dispatch],
+  );
+  const clearResidentialSanitationActivity = useCallback(
+    (npcId: string, session: string) => {
+      population?.dispatch((current) => clearSanitationProgress(current, npcId, session));
     },
     [population?.dispatch],
   );
