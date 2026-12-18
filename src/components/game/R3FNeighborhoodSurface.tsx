@@ -14,7 +14,10 @@ import {
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
-import { planResidentialHomeAssignments } from "@/game/npc-population-residences";
+import {
+  planResidentialHomeAssignments,
+  residentialCompoundsForArea,
+} from "@/game/npc-population-residences";
 import { assignPopulationResidentialHomes } from "@/game/npc-population-commands";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
@@ -942,6 +945,10 @@ export function R3FNeighborhoodSurface({
           id: o.id,
           position: point(o.x, o.y),
           parts: compoundParts({ width: o.width * unit, depth: o.height * unit }),
+          // The existing compound gate/door is on the south facade. Face it toward the
+          // verified roadside approach without changing the authored footprint.
+          rotation: residentialCompoundsForArea(area).find((compound) => compound.obstacleId === o.id)
+            ?.frontage?.side === -1 ? Math.PI : 0,
         })),
     [area, point, unit],
   );
@@ -1136,6 +1143,7 @@ export function R3FNeighborhoodSurface({
               key={item.id}
               parts={item.parts}
               position={[item.position[0], 0, item.position[2]]}
+              rotation={item.rotation}
             />
           ))}
           <WorldStreetFurniture
