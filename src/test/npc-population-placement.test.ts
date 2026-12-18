@@ -16,7 +16,7 @@ import {
   populationNeighborhoodPresence,
 } from "@/game/npc-population-neighborhood";
 describe("initial market population placement", () => {
-  it("waits for a clear entry, selects one scheduled local identity, and records actual station arrival", () => {
+  it("waits for a clear entry, fills distinct authored fixtures, and records actual station arrival", () => {
     const portal = createOjaObaPopulationPortal()!;
     const state = createPopulationRuntime("player", { ...INITIAL_GAME_TIME, hour: 10 });
     const args = {
@@ -26,18 +26,27 @@ describe("initial market population placement", () => {
       navigation: ojaObaPopulationNavigation,
       isActive: (slug: string) => slug === portal.interior.locationSlug,
       occupied: [],
+      entryOccupied: [],
       reservedFixtureIds: new Set<string>(),
     };
-    expect(initializePopulationVenue(state, { ...args, occupied: [portal.entry] })).toBe(state);
+    expect(initializePopulationVenue(state, { ...args, entryOccupied: [portal.entry] })).toBe(state);
     const placed = initializePopulationVenue(state, args);
     const agent = placed.agents.find((item) => item.venueExecution);
     expect(agent).toBeDefined();
-    expect(placed.agents.filter((item) => item.location)).toHaveLength(1);
     expect(
       populationNeighborhoodOwnsActor(placed, agent!.identity.id, portal.interior.districtId),
     ).toBe(false);
-    expect(initializePopulationVenue(placed, args)).toBe(placed);
     const execution = agent!.venueExecution!;
+    const secondPlacement = initializePopulationVenue(placed, {
+      ...args,
+      occupied: [agent!.venuePosition!, execution.assignment.target],
+      reservedFixtureIds: new Set([execution.assignment.fixtureId]),
+    });
+    const venueOwners = secondPlacement.agents.filter((item) =>
+      item.location && item.location.endpoint.destination.locationSlug === portal.interior.locationSlug,
+    );
+    expect(venueOwners).toHaveLength(2);
+    expect(new Set(venueOwners.map((item) => item.venueExecution?.assignment.fixtureId)).size).toBe(2);
     expect(recordPopulationVenueArrival(placed, execution, portal.entry, true)).toBe(placed);
     const arrived = recordPopulationVenueArrival(
       placed,
