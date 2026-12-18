@@ -25,6 +25,12 @@ describe("arrangement guide suggestions", () => {
     expect(guideFor("fitness", "treadmill")).toBeNull();
   });
 
+  it("distinguishes dining tables from coffee tables", () => {
+    expect(guideFor("table", "dining-table", "bungalow")?.hint).toContain("dining room");
+    expect(guideFor("table", "coffee-table", "bungalow")?.hint).toContain("sofa");
+    expect(guideFor("table", "dining-table", "duplex", 1)?.zoneBounds).toBeNull();
+  });
+
   it("treats wall art as a back-wall placement with no zone", () => {
     expect(guideFor("decor", "wall-art-canvas")).toEqual({
       hint: "On the back wall. Slide it to where you want it.",

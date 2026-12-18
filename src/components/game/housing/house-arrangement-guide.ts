@@ -20,18 +20,15 @@ function blueprintGuideBounds(
     houseTypeId === "duplex"
       ? duplexBlueprint(width, depth, floor)
       : bungalowBlueprint(width, depth);
+  const key = \`\${artKey} \${slotType}\`.toLowerCase();
   const id =
-    slotType === "fitness"
-      ? "gym"
-      : slotType === "bed" || slotType === "storage" || slotType === "light"
-        ? "bedroom-2"
-        : slotType === "bathroom"
-          ? "bathroom"
-          : slotType === "kitchen"
-            ? "kitchen"
-            : artKey === "dining-table" || artKey === "dining-chair"
-              ? "dining"
-              : "sitting";
+    slotType === "fitness" ? "gym"
+      : slotType === "bed" || slotType === "storage" || slotType === "light" ? "bedroom"
+        : slotType === "bathroom" ? "bathroom"
+          : /dining[- ]?(table|chair)|dining/.test(key) ? "dining"
+            : slotType === "kitchen" ? "kitchen"
+              : /computer|desk|office/.test(key) ? "study"
+                : "sitting";
   const target =
     houseTypeId === "duplex" && id === "bedroom-2" && floor === 0
       ? "bedroom"
@@ -59,16 +56,16 @@ type GuideRule = { hint: string; zone: GuideZoneName | null };
 
 /** Recommended places from the room arrangement guide, keyed by item slot type. */
 const GUIDE_RULES: Record<string, GuideRule> = {
-  bed: { hint: "Against a wall in the sleep corner, with one side open.", zone: "sleep" },
-  storage: { hint: "Against the bed's wall, or at the foot of the bed.", zone: "sleep" },
-  light: { hint: "Beside the bed, on the left or right.", zone: "sleep" },
-  seat: { hint: "Against a solid wall, facing the TV or window.", zone: "living" },
-  device: { hint: "Across from the sofa, at a comfortable viewing distance.", zone: "living" },
-  table: { hint: "In front of or beside the sofa.", zone: "living" },
-  kitchen: { hint: "Against a wall on the right, near the sink.", zone: "kitchen" },
-  bathroom: { hint: "On the wet tiles, front right.", zone: "wet" },
-  plant: { hint: "In a corner or on a wall, clear of the paths.", zone: null },
-  decor: { hint: "On a wall or in a corner, clear of the paths.", zone: null },
+  bed: { hint: "Place in a bedroom with the headboard against a solid wall and access on at least one side.", zone: "sleep" },
+  storage: { hint: "Keep wardrobes against a bedroom wall, with enough room to open their doors.", zone: "sleep" },
+  light: { hint: "Use as a bedside lamp or floor lamp; keep it clear of the walking route.", zone: "sleep" },
+  seat: { hint: "Place seating against a solid living-room wall, facing the television or a window.", zone: "living" },
+  device: { hint: "Place the television opposite the main seating, avoiding window glare.", zone: "living" },
+  table: { hint: "Coffee and side tables belong beside seating; keep the main walking route open.", zone: "living" },
+  kitchen: { hint: "Group cooking and cold-storage appliances along the kitchen worktop wall.", zone: "kitchen" },
+  bathroom: { hint: "Keep bathroom fittings inside the wet room and clear of the door swing.", zone: "wet" },
+  plant: { hint: "Use a corner with natural light, clear of doors and circulation paths.", zone: null },
+  decor: { hint: "Hang wall art at eye level; keep floor decor out of the walking route.", zone: null },
 };
 
 export type ArrangementGuide = { hint: string; zoneBounds: GuideZoneBounds | null };
@@ -80,9 +77,30 @@ export function guideFor(
   houseTypeId?: string,
   floor: 0 | 1 = 0,
 ): ArrangementGuide | null {
+  const key = \`\${artKey} \${slotType}\`.toLowerCase();
   if (isWallArtKind(artKey)) {
     return { hint: "On the back wall. Slide it to where you want it.", zoneBounds: null };
   }
+  if (/dining[- ]?(table|chair)|dining/.test(key)) {
+    if (houseTypeId === "duplex" && floor === 1)
+      return { hint: "The dining area is downstairs, beside the kitchen.", zoneBounds: null };
+    if (houseTypeId === "bungalow" || houseTypeId === "duplex")
+      return { hint: "Place the dining table in the dining room, with about 90 cm behind pulled-out chairs.", zoneBounds: blueprintGuideBounds("table", "dining-table", houseTypeId, floor) };
+    if (houseTypeId === "mini-flat")
+      return { hint: "Use the kitchen/dining area; leave a clear route between the kitchen and living room.", zoneBounds: GUIDE_ZONE_BOUNDS.kitchen };
+    if (houseTypeId === "studio-flat")
+      return { hint: "Keep the dining table near the kitchen edge, separate from the bed and bathroom door.", zoneBounds: GUIDE_ZONE_BOUNDS.kitchen };
+    return { hint: "This room shares dining facilities; avoid blocking the sleeping area.", zoneBounds: null };
+  }
+  if (!/bedside/.test(key) && /coffee[- ]?table|side[- ]?table/.test(key))
+    return {
+      hint: "Keep the coffee table 40–45 cm from the sofa, with a clear route around it.",
+      zoneBounds: houseTypeId === "bungalow" || houseTypeId === "duplex"
+        ? blueprintGuideBounds("seat", "sofa", houseTypeId, floor)
+        : GUIDE_ZONE_BOUNDS.living,
+    };
+  if (/fridge|freezer|cooker|stove|microwave|oven/.test(key) && houseTypeId === "duplex" && floor === 1)
+    return { hint: "Place cooking and cold-storage appliances in the downstairs kitchen.", zoneBounds: null };
   if (houseTypeId === "duplex" && floor === 1 && slotType === "kitchen")
     return { hint: "Place cooking appliances in the downstairs kitchen.", zoneBounds: null };
   if ((houseTypeId === "bungalow" || houseTypeId === "duplex") && slotType === "fitness")

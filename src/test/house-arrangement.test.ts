@@ -78,6 +78,60 @@ describe("walkable furniture rearrangement", () => {
     },
     20000,
   );
+  it("separates dining furniture from living-room coffee tables and keeps appliances in the kitchen", () => {
+    const layoutItems: HousePlacement[] = [
+      { id: "sofa", item_id: "sofa", art_key: "sofa", slot_type: "seat", category: "furniture", slot: "sofa" },
+      { id: "coffee", item_id: "coffee-table", art_key: "coffee-table", slot_type: "table", category: "furniture", slot: "coffee" },
+      { id: "dining", item_id: "dining-table", art_key: "dining-table", slot_type: "table", category: "furniture", slot: "dining" },
+      { id: "cooker", item_id: "cooker", art_key: "cooker", slot_type: "kitchen", category: "appliance", slot: "cooker" },
+    ];
+    const moves = planHouseArrangement("bungalow", layoutItems, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const rooms = houseRoomViews("bungalow", width, depth);
+    const roomFor = (id: string) => {
+      const move = moves!.find((entry) => entry.id === id)!;
+      const x = (move.x / 100 - 0.5) * (width - 0.8);
+      const z = (0.5 - move.y / 100) * (depth - 0.8);
+      return rooms.find((room) => roomViewContains(room, x, z))?.id;
+    };
+    expect(roomFor("sofa")).toBe("sitting");
+    expect(roomFor("coffee")).toBe("sitting");
+    expect(roomFor("dining")).toBe("dining");
+    expect(roomFor("cooker")).toBe("kitchen");
+  });
+
+  it("distributes multiple beds across the available bedrooms", () => {
+    const beds: HousePlacement[] = [
+      { id: "bed-one", item_id: "bed", art_key: "bed", slot_type: "bed", category: "furniture", slot: "bed-one" },
+      { id: "bed-two", item_id: "bed", art_key: "bed", slot_type: "bed", category: "furniture", slot: "bed-two" },
+    ];
+    const moves = planHouseArrangement("bungalow", beds, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const rooms = houseRoomViews("bungalow", width, depth);
+    const bedroomIds = moves!.map((move) => {
+      const x = (move.x / 100 - 0.5) * (width - 0.8);
+      const z = (0.5 - move.y / 100) * (depth - 0.8);
+      return rooms.find((room) => roomViewContains(room, x, z))?.id;
+    });
+    expect(new Set(bedroomIds).size).toBe(2);
+    expect(bedroomIds.every((id) => id === "bedroom" || id === "bedroom-2")).toBe(true);
+  });
+
+  it("uses distinct collision envelopes for dining chairs, appliances and bedside tables", () => {
+    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const at = (id: string, art_key: string, slot_type: string): HousePlacement => ({
+      id, item_id: art_key, art_key, slot_type, category: "furniture", slot: id, x: 50, y: 50,
+    });
+    const chair = furnitureObstacle(at("chair", "dining-chair", "seat"), [], width, depth);
+    const fridge = furnitureObstacle(at("fridge", "fridge", "kitchen"), [], width, depth);
+    const bedside = furnitureObstacle(at("bedside", "bedside-table", "storage"), [], width, depth);
+    expect(chair.w).toBeCloseTo(0.55);
+    expect(fridge.w).toBeCloseTo(0.75);
+    expect(bedside.w).toBeCloseTo(0.5);
+  });
+
   it("fails without partial moves when the home cannot fit the furniture", () => {
     const crowded = Array.from({ length: 30 }, (_, i) => ({ ...fixture[0]!, id: `bed-${i}` }));
     expect(planHouseArrangement("shared-room", crowded, [])).toBeNull();

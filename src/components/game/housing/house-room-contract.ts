@@ -65,6 +65,8 @@ export type HouseRoomRendererProps = {
 };
 
 export const HOUSE_ROOM_SIZE: Record<string, readonly [number, number]> = {
+  // Shared rooms use the starter-room shell until a separate architectural asset exists.
+  "shared-room": [6.8, 5.3],
   "single-room": [6.8, 5.3],
   "studio-flat": [8.6, 6.4],
   "mini-flat": [9.9, 7.5],
