@@ -32,6 +32,19 @@ describe("NPC residential interior adapter", () => {
       expect(layout?.fixtures.some((fixture) => fixture.kind === "seat")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "toilet")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);
+      for (const fixture of layout?.fixtures.filter((item) =>
+        item.kind === "toilet" || item.kind === "shower",
+      ) ?? []) {
+        const station = npcResidentialSanitationStationForFixture({
+          layout: layout!,
+          fixtureId: fixture.id,
+          scene,
+          authorizedNpcIds: ["resident-1"],
+        });
+        expect(station, `${houseTypeId} ${fixture.kind} must have a reachable approach`).not.toBeNull();
+        expect(station?.approach.every(Number.isFinite)).toBe(true);
+        expect(station?.anchor.every(Number.isFinite)).toBe(true);
+      }
       expect(layout?.placements.every((placement) =>
         ["starter-bed", "starter-seat", "toilet", "shower"].includes(placement.item_id),
       )).toBe(true);
