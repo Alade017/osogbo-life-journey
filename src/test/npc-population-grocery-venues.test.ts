@@ -4,6 +4,9 @@ import { describe, it, expect } from "vitest";
 import { mallGroceryLegs, fishGroceryLegs } from "@/game/npc-population-grocery-venues";
 import { MALL_ENTRANCE, MALL_TILL_QUEUE } from "@/game/osun-mall-layout";
 import { FISH_MARKET, fishMarketFixtures } from "@/game/fish-market-lot";
+import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { groceryCheckoutOwner } from "@/game/npc-population-grocery-visit";
 describe("grocery venue access", () => {
   it("walks from the entrance to the grocery stop on the ground floor and back", () => {
     const legs = mallGroceryLegs()!;
@@ -19,5 +22,33 @@ describe("grocery venue access", () => {
       expect(legs?.filter((l) => l.kind === "door").length).toBe(2);
       expect(legs?.at(-1)?.target).toEqual(FISH_MARKET.spawn);
     }
+  });
+});
+
+
+describe("grocery checkout ownership", () => {
+  it("serves the oldest visit first and breaks ties by stable NPC ID", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const residents = runtime.agents.filter((agent) => agent.identity.source === "generated").slice(0, 3);
+    const [first, second, third] = residents;
+    if (!first || !second || !third) throw new Error("Expected three generated NPCs in the population fixture");
+    const visit = (decisionMinute: number) => ({
+      kind: "mall" as const,
+      leg: 0,
+      waypoint: 0,
+      position: MALL_GROCERY_STOP,
+      decisionMinute,
+    });
+    const state = {
+      ...runtime,
+      agents: [
+        { ...first, groceryVisit: visit(120) },
+        { ...second, groceryVisit: visit(120) },
+        { ...third, groceryVisit: visit(121) },
+      ],
+    };
+    const expected = [first, second].sort((a, b) => a.identity.id.localeCompare(b.identity.id))[0]!.identity.id;
+    expect(groceryCheckoutOwner(state, "mall")).toBe(expected);
+    expect(groceryCheckoutOwner(state, "fish")).toBeNull();
   });
 });
