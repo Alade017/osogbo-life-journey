@@ -11,6 +11,7 @@ import {
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { PlayerMovementControls } from "@/components/game/PlayerMovementControls";
 import { HomeLink } from "@/components/game/HomeLink";
+import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
@@ -343,6 +344,18 @@ const KEY_DIRECTIONS: Readonly<Record<string, MovementDirection>> = {
   KeyD: "east",
 };
 
+/** A place's street is its district's street; a district (or an unknown slug) keeps its own. */
+function streetLocationFor<T extends { id: string; slug: string }>(
+  location: T | undefined,
+  all: readonly T[],
+): T | undefined {
+  if (!location) return undefined;
+  const districtId = osogboDistrictForPlace(location.slug);
+  if (!districtId) return location;
+  const streetSlug = districtId === "olaiya" ? "city-centre" : districtId;
+  return all.find((item) => item.slug === streetSlug) ?? location;
+}
+
 const ResidentialCompoundVenue = lazy(() =>
   import("./ResidentialCompoundVenue").then((module) => ({
     default: module.ResidentialCompoundVenue,
@@ -401,8 +414,13 @@ export function PlayableNeighborhood() {
     ...q.locations(),
     enabled: !!characterQuery.data?.current_location_id,
   });
-  const currentLocation = locationsQuery.data?.find(
+  const characterLocation = locationsQuery.data?.find(
     (location) => location.id === characterQuery.data?.current_location_id,
+  );
+  // Going outside always opens the street of the district the player lives in, never a place's own.
+  const currentLocation = useMemo(
+    () => streetLocationFor(characterLocation, locationsQuery.data ?? []),
+    [characterLocation, locationsQuery.data],
   );
   const district = useMemo(() => playableDistrictForLocation(currentLocation), [currentLocation]);
   const area = district?.area ?? neighborhoodAreaForSlug("city-centre");
