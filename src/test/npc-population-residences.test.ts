@@ -106,19 +106,21 @@ describe("district residential compound registry", () => {
     );
     const route = (_from: {x:number;y:number}, to: {x:number;y:number}) =>
       to.x < 300 ? [{x:40,y:40}, to] : null;
-    const assignments = planResidentialHomeAssignments(residents, area, route);
+    const sceneUnit = 0.0375;
+    const assignments = planResidentialHomeAssignments(residents, area, route, sceneUnit);
     expect(assignments.length).toBe(residents.length);
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
     expect(assignments.every((item) => item.entranceIndex === 0)).toBe(true);
-    expect(assignments.every((item) => item.entrance.x === 252.96 && item.entrance.y === 160.25)).toBe(true);
+    expect(assignments.every((item) => item.entrance.x === 252.96 && item.entrance.y === 160 + 0.26 / sceneUnit)).toBe(true);
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
-    expect(planResidentialHomeAssignments(residents, area, route)).toEqual(assignments);
-    expect(planResidentialHomeAssignments(residents, area, () => null)).toEqual([]);
+    expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
+    expect(planResidentialHomeAssignments(residents, area, () => null, sceneUnit)).toEqual([]);
     expect(planResidentialHomeAssignments(
       residents.map((npc) => ({ ...npc, homeDistrictId: "oke-fia" as const })),
       area,
       route,
+      sceneUnit,
     )).toEqual([]);
   });
 });
