@@ -47,7 +47,7 @@ export function initializeGroceryVisit(
     !groceryVisitLegs(kind) ||
     Math.hypot(player[0] - entry[0], player[1] - entry[1]) < 0.8 ||
     state.agents.some(
-      (a) => a.location && samePopulationScene(a.location.endpoint.destination, scene),
+      (a) => a.groceryVisit?.kind === kind,
     )
   )
     return state;
