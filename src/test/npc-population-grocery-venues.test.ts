@@ -32,19 +32,20 @@ describe("grocery checkout ownership", () => {
     const residents = runtime.agents.filter((agent) => agent.identity.source === "generated").slice(0, 3);
     const [first, second, third] = residents;
     if (!first || !second || !third) throw new Error("Expected three generated NPCs in the population fixture");
-    const visit = (decisionMinute: number) => ({
+    const visit = (decisionMinute: number, queueOrder: number) => ({
       kind: "mall" as const,
       leg: 0,
       waypoint: 0,
       position: MALL_GROCERY_STOP,
       decisionMinute,
+      queueOrder,
     });
     const state = {
       ...runtime,
       agents: [
-        { ...first, groceryVisit: visit(120) },
-        { ...second, groceryVisit: visit(120) },
-        { ...third, groceryVisit: visit(121) },
+        { ...first, groceryVisit: visit(120, 0) },
+        { ...second, groceryVisit: visit(120, 0) },
+        { ...third, groceryVisit: visit(121, 1) },
       ],
     };
     const expected = [first, second].sort((a, b) => a.identity.id.localeCompare(b.identity.id))[0]!.identity.id;
