@@ -3,7 +3,9 @@ import {
   bukaDoors,
   bukaLocation,
   bukaSpawn,
+  bukaStops,
   canWalkInBuka,
+  routeInBuka,
   type BukaArea,
   type BukaDoor,
 } from "./buka-compound";
@@ -21,6 +23,29 @@ const closeTo = (a: WalkPoint, b: WalkPoint) =>
   a.every(Number.isFinite) &&
   b.every(Number.isFinite) &&
   Math.hypot(a[0] - b[0], a[1] - b[1]) <= 0.15;
+
+/** Find a clear, authored walkable staging point near the existing forecourt spawn.
+ * Candidate points are derived from the scene walk grid; no extra venue coordinates are authored here.
+ */
+function nextBukaSpawnPosition(state: PopulationRuntime): WalkPoint | null {
+  const occupied = state.agents.flatMap((agent) =>
+    agent.bukaVisit?.area === "forecourt" ? [agent.bukaVisit.position] : [],
+  );
+  const candidates: WalkPoint[] = [bukaSpawn];
+  for (let radius = 1; radius <= 4; radius++) {
+    for (let x = -radius; x <= radius; x++) {
+      for (let z = -radius; z <= radius; z++) {
+        if (Math.max(Math.abs(x), Math.abs(z)) !== radius) continue;
+        candidates.push([bukaSpawn[0] + x * 0.8, bukaSpawn[1] + z * 0.8]);
+      }
+    }
+  }
+  return candidates.find((point) =>
+    canWalkInBuka("forecourt", point) &&
+    routeInBuka("forecourt", point, bukaDoors.entrance.fromPoint) !== null &&
+    occupied.every((other) => Math.hypot(point[0] - other[0], point[1] - other[1]) >= 0.8),
+  ) ?? null;
+}
 
 /** Buka is a local scene zone, not a road-grid venue endpoint.
  * Only generated Olaiya residents with a live eat decision can claim it.
@@ -45,13 +70,16 @@ export function startBukaPopulationVisit(
     agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
     agent.destination.locationSlug !== null ||
     agent.destination.landmarkId !== null ||
-    state.agents.some((item) => item.bukaVisit) ||
+    state.agents.filter((item) => item.bukaVisit).length >=
+      bukaStops.hall.filter((stop) => stop.kind === "table").length ||
     !canWalkInBuka("forecourt", bukaSpawn)
   )
     return state;
+  const spawnPosition = nextBukaSpawnPosition(state);
+  if (!spawnPosition) return state;
   const visit = {
     area: "forecourt" as const,
-    position: bukaSpawn,
+    position: spawnPosition,
     decisionMinute: decisionMinute!,
   };
   return {
