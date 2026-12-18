@@ -94,7 +94,7 @@ describe("district residential compound registry", () => {
     const area: NeighborhoodArea = {
       slug: "isale-aro", districtId: "isale-aro", name: "Isale Aro",
       objects: [{ id: "npc-anchor", name: "NPC anchor", kind: "npc", x: 40, y: 40 }],
-      roads: [{ id: "road", axis: "vertical", offset: 120, width: 24, type: "street" }],
+      roads: [{ id: "road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
       obstacles: [
         { id: "house-a", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
         { id: "house-b", kind: "compound", residential: true, x: 360, y: 160, width: 72, height: 72 },
@@ -116,6 +116,7 @@ describe("district residential compound registry", () => {
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
     expect(planResidentialHomeAssignments(residents, area, () => null, sceneUnit)).toEqual([]);
+    expect(planResidentialHomeAssignments(residents, area, route, 0)).toEqual([]);
     expect(planResidentialHomeAssignments(
       residents.map((npc) => ({ ...npc, homeDistrictId: "oke-fia" as const })),
       area,
