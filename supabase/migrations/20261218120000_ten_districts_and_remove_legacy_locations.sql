@@ -51,13 +51,18 @@ join locations t on t.slug = g.dst;
 
 -- 3. Standard housing listings move to a place in the same district.
 -- Home Quarter ('residential') listings are deleted.
+-- Standard listings move to the target place. Player-owned listings always move,
+-- including Home Quarter listings, which go to Oja-Oba.
 update game_properties p
 set location_id = t.dst_id
 from _tgt_id t
 where p.location_id = t.src_id
-  and p.slug like 'housing-%-%'
-  and exists (select 1 from _src s where s.id = p.location_id and s.slug <> 'residential');
+  and (
+    (p.slug like 'housing-%-%' and t.src_id <> (select id from locations where slug = 'residential'))
+    or exists (select 1 from player_properties pp where pp.property_id = p.id)
+  );
 
+-- Unowned Home Quarter listings are deleted with their place.
 delete from game_properties
 where location_id in (select id from _src);
 
@@ -100,7 +105,29 @@ set home_location_id = work_location_id
 where home_location_id in (select id from _src)
   and work_location_id not in (select id from _src);
 
--- 9. Jobs and their places at removed locations.
+-- 9. Player-held jobs at removed places move to approved replacement jobs.
+-- If a character already holds the replacement job, keep that row and drop the held duplicate.
+delete from character_jobs cj
+using jobs j, character_jobs keep
+where cj.job_id = j.id and j.slug = 'computer_shop_assistant'
+  and keep.character_id = cj.character_id and keep.job_id = (select id from jobs where slug = 'tech_store_assistant');
+delete from character_jobs cj
+using jobs j, character_jobs keep
+where cj.job_id = j.id and j.slug = 'teacher'
+  and keep.character_id = cj.character_id and keep.job_id = (select id from jobs where slug = 'computer_instructor');
+delete from character_jobs cj
+using jobs j, character_jobs keep
+where cj.job_id = j.id and j.slug = 'photographer'
+  and keep.character_id = cj.character_id and keep.job_id = (select id from jobs where slug = 'event_coordinator');
+
+update character_jobs cj set job_id = (select id from jobs where slug = 'tech_store_assistant')
+where cj.job_id = (select id from jobs where slug = 'computer_shop_assistant');
+update character_jobs cj set job_id = (select id from jobs where slug = 'computer_instructor')
+where cj.job_id = (select id from jobs where slug = 'teacher');
+update character_jobs cj set job_id = (select id from jobs where slug = 'event_coordinator')
+where cj.job_id = (select id from jobs where slug = 'photographer');
+
+-- Jobs at removed places.
 delete from jobs where location_id in (select id from _src);
 
 -- 10. Landmarks at removed locations, with their actions, travel and event rows.
