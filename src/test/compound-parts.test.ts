@@ -34,6 +34,15 @@ describe("compound parts", () => {
       expect(tones.has(tone as never)).toBe(true);
   });
 
+  it("keeps the player door and a separate offset NPC household door", () => {
+    const door = parts.find((part) => part.tone === "door");
+    expect(door).toBeDefined();
+    door!.geometry.computeBoundingBox();
+    const box = door!.geometry.boundingBox!;
+    expect(box.min.x).toBeLessThan(0);
+    expect(box.max.x).toBeGreaterThan(width * 0.72 * 0.25);
+  });
+
   it("stays inside its footprint", () => {
     const b = bounds(parts);
     expect(b.minX).toBeGreaterThanOrEqual(-width / 2 - 1e-6);
