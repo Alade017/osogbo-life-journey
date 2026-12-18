@@ -1591,32 +1591,45 @@ export function PlayableNeighborhood() {
             </div>
           )}
           {connectionState !== "connected" && (
-            <div className="neighborhood-connection-notice" role="status">
-              {connectionState === "unavailable" ? (
-                <WifiOff size={17} aria-hidden="true" />
-              ) : (
-                <Wifi size={17} aria-hidden="true" />
-              )}
-              <strong>
-                {connectionState === "unavailable"
-                  ? "Connection unavailable"
-                  : "Connecting to the streets…"}
-              </strong>
-              <p>
-                {connectionState === "unavailable"
-                  ? connectionError
-                  : "Your destination is open. Movement becomes available when the server connects."}
-              </p>
-              {connectionState === "unavailable" && (
-                <button
-                  type="button"
-                  onClick={() => setConnectionAttempt((current) => current + 1)}
-                >
-                  Retry connection
-                </button>
-              )}
-              <Link to="/map">City map</Link>
-            </div>
+            <details className="neighborhood-connection-notice">
+              <summary
+                title={
+                  connectionState === "unavailable"
+                    ? "Connection unavailable"
+                    : "Connecting to the streets"
+                }
+              >
+                {connectionState === "unavailable" ? (
+                  <WifiOff size={17} aria-hidden="true" />
+                ) : (
+                  <Wifi size={17} aria-hidden="true" />
+                )}
+                <span role="status">
+                  {connectionState === "unavailable" ? "Offline" : "Connecting…"}
+                </span>
+              </summary>
+              <div className="neighborhood-connection-panel">
+                <strong>
+                  {connectionState === "unavailable"
+                    ? "Connection unavailable"
+                    : "Connecting to the streets…"}
+                </strong>
+                <p>
+                  {connectionState === "unavailable"
+                    ? connectionError
+                    : "Your destination is open. Movement becomes available when the server connects."}
+                </p>
+                {connectionState === "unavailable" && (
+                  <button
+                    type="button"
+                    onClick={() => setConnectionAttempt((current) => current + 1)}
+                  >
+                    Retry connection
+                  </button>
+                )}
+                <Link to="/map">City map</Link>
+              </div>
+            </details>
           )}
           {district && (
             <>

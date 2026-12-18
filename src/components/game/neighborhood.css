@@ -861,18 +861,49 @@ body:has(.neighborhood-page) {
 }
 
 /* The real world remains visible during connection problems; no client-side movement fallback. */
+/* Connection status: a compact pill centred at the top, like the Offline pill in the reference. */
 .neighborhood-connection-notice {
   position: absolute;
-  z-index: 8;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  max-width: min(400px, calc(100% - 24px));
-  padding: 12px 16px;
+  z-index: 6;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.neighborhood-connection-notice summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--border);
-  border-radius: var(--shape-card);
+  border-radius: 999px;
   background: var(--card);
-  color: var(--foreground);
+  color: var(--brand-ink);
   box-shadow: var(--elevation-card);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.neighborhood-connection-panel {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+}
+.neighborhood-connection-panel p {
+  margin: 0;
+  color: var(--color-text-secondary);
 }
 .neighborhood-connection-notice p {
   margin: 6px 0;
