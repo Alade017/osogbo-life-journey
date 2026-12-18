@@ -116,6 +116,12 @@ describe("district residential compound registry", () => {
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
+    expect(planResidentialHomeAssignments(
+      residents,
+      area,
+      (_from, to) => to.y < 180 ? null : [{ x: 40, y: 40 }, to],
+      sceneUnit,
+    )).toEqual([]);
     expect(planResidentialHomeAssignments(residents, area, () => null, sceneUnit)).toEqual([]);
     expect(planResidentialHomeAssignments(residents, area, route, 0)).toEqual([]);
     expect(planResidentialHomeAssignments(
