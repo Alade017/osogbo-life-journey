@@ -16,13 +16,17 @@ describe("arrangement guide suggestions", () => {
 
   it("gives a hint without a zone for plants and decor", () => {
     expect(guideFor("plant", "plant")).toEqual({
-      hint: "In a corner or on a wall, clear of the paths.",
+      hint: "Use a corner with natural light, clear of doors and circulation paths.",
       zoneBounds: null,
     });
   });
 
   it("has nothing for items the guide does not cover", () => {
     expect(guideFor("fitness", "treadmill")).toBeNull();
+  });
+
+  it("guides floor lamps to the living area rather than the bedside zone", () => {
+    expect(guideFor("light", "floor-lamp", "bungalow")?.hint).toContain("sofa");
   });
 
   it("distinguishes dining tables from coffee tables", () => {

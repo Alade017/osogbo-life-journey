@@ -99,6 +99,14 @@ export function guideFor(
         ? blueprintGuideBounds("seat", "sofa", houseTypeId, floor)
         : GUIDE_ZONE_BOUNDS.living,
     };
+  if (/floor[- ]?lamp/.test(key))
+    return {
+      hint: "Place the floor lamp beside the sofa or in a corner, away from the main walking route.",
+      zoneBounds:
+        houseTypeId === "bungalow" || houseTypeId === "duplex"
+          ? blueprintGuideBounds("seat", "sofa", houseTypeId, floor)
+          : GUIDE_ZONE_BOUNDS.living,
+    };
   if (/fridge|freezer|cooker|stove|microwave|oven/.test(key) && houseTypeId === "duplex" && floor === 1)
     return { hint: "Place cooking and cold-storage appliances in the downstairs kitchen.", zoneBounds: null };
   if (houseTypeId === "duplex" && floor === 1 && slotType === "kitchen")
