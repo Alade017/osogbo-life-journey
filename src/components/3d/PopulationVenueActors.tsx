@@ -72,13 +72,10 @@ export function PopulationVenueActors({
           !agent.location.journey &&
           samePopulationScene(agent.location.endpoint.destination, initialPortal.interior),
         );
-        const occupied: WalkPoint[] = currentVenueAgents.flatMap((agent) =>
-          agent.venuePosition
-            ? [agent.venuePosition]
-            : agent.venueExecution
-              ? [agent.venueExecution.assignment.target]
-              : [],
-        );
+        const occupied: WalkPoint[] = currentVenueAgents.flatMap((agent) => [
+          ...(agent.venuePosition ? [agent.venuePosition] : []),
+          ...(agent.venueExecution ? [agent.venueExecution.assignment.target] : []),
+        ]);
         if (player) occupied.push([player[0], player[2]]);
         const reservedFixtureIds = new Set([
           reservedFixture,
