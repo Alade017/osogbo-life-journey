@@ -20,7 +20,7 @@ function overlaps(a: ReturnType<typeof box>, b: ReturnType<typeof box>) {
 
 describe("district feature blocks", () => {
   it("covers every district that has features", () => {
-    expect(DISTRICTS).toHaveLength(18);
+    expect(DISTRICTS).toHaveLength(16);
   });
 
   it.each(DISTRICTS)("shows every feature of %s as a block", (slug) => {

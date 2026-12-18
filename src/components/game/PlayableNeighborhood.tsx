@@ -2041,7 +2041,7 @@ export function PlayableNeighborhood() {
                     aria-busy={enteringHome || homeBound}
                     onClick={() => activateHome()}
                   >
-                    {enteringHome || homeBound ? "Going home…" : "Go home"}
+                    {enteringHome || homeBound ? "Going inside…" : "Go inside"}
                   </button>
                 )}
               </div>

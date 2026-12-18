@@ -4,7 +4,6 @@
  * planned_features column; keep the two in step when a district's features change.
  */
 export const DISTRICT_FEATURES: Readonly<Record<string, readonly string[]>> = {
-  "cultural-district": ["Art gallery", "Festival", "Museum"],
   "osogbo-bank-district": ["banking", "finance careers"],
   "osogbo-high-court": ["court services", "legal careers"],
   "bola-ige-secretariat": ["public services", "civil service"],
@@ -20,7 +19,6 @@ export const DISTRICT_FEATURES: Readonly<Record<string, readonly string[]>> = {
   "osogbo-central-mosque": ["worship", "community"],
   "oke-fia-community-church": ["worship", "community"],
   "airport-terminal": ["regional travel"],
-  "isale-osun": ["retail", "services"],
   "industrial-area": ["manufacturing", "skilled trades"],
 };
 
