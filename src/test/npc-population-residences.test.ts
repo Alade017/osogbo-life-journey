@@ -34,6 +34,7 @@ describe("district residential compound registry", () => {
       sceneSlug: "community-clinic",
       obstacleId: "district-house-12",
       roadsideApproach: { x: 180, y: 160 },
+      frontage: { axis: "vertical", side: -1 },
       houseTypeId: null,
     });
     expect(residentialCompoundsForArea(area)).toEqual(first);
@@ -106,8 +107,11 @@ describe("district residential compound registry", () => {
     const route = (_from: {x:number;y:number}, to: {x:number;y:number}) =>
       to.x < 300 ? [{x:40,y:40}, to] : null;
     const assignments = planResidentialHomeAssignments(residents, area, route);
-    expect(assignments.length).toBe(residents.length);
+    expect(assignments.length).toBe(Math.min(residents.length, 8));
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
+    expect(new Set(assignments.map((item) => item.entranceIndex)).size).toBe(assignments.length);
+    expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(assignments.length);
+    expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route)).toEqual(assignments);
     expect(planResidentialHomeAssignments(residents, area, () => null)).toEqual([]);
     expect(planResidentialHomeAssignments(
