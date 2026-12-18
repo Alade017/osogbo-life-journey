@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
 import legacyMap from "@/data/osogbo-map.json";
 import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
-import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { isRetiredLocation } from "@/lib/retired-locations";
 import { validateTownMapData } from "@/game/town-map-validation";
 
@@ -11,7 +10,7 @@ describe("authored town map validation", () => {
     expect(validateTownMapData(town)).toEqual([]);
   });
 
-  it("retains the shared campus after removing the School of Art from both maps", () => {
+  it("removes the School of Art and retires its student district", () => {
     const removedId = "osogbo-school-of-art";
     expect(town.landmarks.some(({ id }) => id === removedId)).toBe(false);
     expect(town.grid.buildings.some(({ placeId }) => placeId === removedId)).toBe(false);
@@ -24,8 +23,7 @@ describe("authored town map validation", () => {
       ),
     ).not.toContain(removedId);
     expect(MAP_LANDMARK_LOCATION_SLUG[removedId]).toBeUndefined();
-    expect(isRetiredLocation("student-district")).toBe(false);
-    expect(getLocationVenueDesign("student-district", "School campus").scene).toBe("campus");
+    expect(isRetiredLocation("student-district")).toBe(true);
   });
 
   it("omits Town Market geometry and map travel, and retires the location", () => {

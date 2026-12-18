@@ -5,12 +5,27 @@ const retiredLocationSlugs = [
   "eastside-produce-coop",
   "sunrise-health-post",
   "shrine-garden-park",
-  "osun-festival-grounds",
   "okada-stand",
   "osogbo-grand-mosque",
   "oke-fia-community-church",
   "ogo-oluwa",
   "town-market",
+  "student-district",
+  "residential",
+  "cultural-district",
+  "aiyegbaju-market",
+  "adire-cloth-market",
+  "atiku",
+  "bola-ige-secretariat",
+  "business-district",
+  "cinema-event-hall",
+  "industrial-area",
+  "isale-osun",
+  "mandela-freedom-park",
+  "osogbo-bank-district",
+  "osogbo-high-court",
+  "rural-outskirts",
+  "airport-terminal",
 ];
 const retiredLandmarkIds = [
   "osogbo-school-of-art",
@@ -20,6 +35,9 @@ const retiredLandmarkIds = [
   "oke-fia-sports-ground",
   "oke-baale-junction",
   "eastside-produce-coop",
+  "oke-baale-school",
+  "aleku-wodo-school",
+  "ataoja-community-school",
 ];
 
 export function isRetiredLandmark(id: string) {
