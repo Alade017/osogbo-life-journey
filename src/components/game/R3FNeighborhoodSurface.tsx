@@ -1703,6 +1703,21 @@ export function R3FNeighborhoodSurface({
                 overlayHostRef={overlayHost}
                 externalSceneEnvironment
               />
+              {!overview && renderedResidentialSanitationActors
+                .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
+                .map(({ agent, assignment }) => (
+                  <ResidentialSanitationActor
+                    key={assignment.npcId}
+                    agent={agent}
+                    assignment={assignment}
+                    minute={population?.runtime
+                      ? (population.runtime.time.day - 1) * 1440 +
+                        population.runtime.time.hour * 60 + population.runtime.time.minute
+                      : 0}
+                    onObserve={observeResidentialSanitationActivity}
+                    onClear={clearResidentialSanitationActivity}
+                  />
+                ))}
               {!overview && renderedResidentialRestActors
                 .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
                 .map(({ agent, assignment }) => (
@@ -1945,6 +1960,15 @@ export function R3FNeighborhoodSurface({
                       const decision = agent?.effectiveDecision;
                       if (decision && (decision.activity === "sleep" || decision.activity === "rest")) {
                         const key = `${navigation.station.residenceId}:${navigation.station.id}:${decision.activity}:${decision.startedAt}`;
+                        setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
+                      }
+                    } else if (navigation.stage === "sanitation" && navigation.sanitationStation) {
+                      const agent = runtime.agents.find((item) => item.identity.id === resident.id);
+                      const decision = agent?.effectiveDecision;
+                      const action = decision?.activity === "toilet" ? "toilet" :
+                        decision?.activity === "wash" && navigation.sanitationStation.kind === "shower" ? "shower" : null;
+                      if (decision && action) {
+                        const key = `${navigation.sanitationStation.residenceId}:${navigation.sanitationStation.id}:${action}:${decision.startedAt}`;
                         setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
                       }
                     } else if (navigation.stage === "exit-threshold") {
