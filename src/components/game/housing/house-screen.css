@@ -3758,3 +3758,52 @@ button.house-task-status-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Compact house activity timer; keep it outside the location/task cards and player dock. */
+.house-timer-ring {
+  position: absolute;
+  z-index: 36;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--game-dock-space, 88px) + 190px + env(safe-area-inset-bottom));
+  left: auto;
+  top: auto;
+  width: 44px;
+  height: 44px;
+}
+.house-timer-ring .action-timer-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+}
+.house-timer-ring .action-timer-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.house-timer-ring .action-timer-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.house-timer-ring .action-timer-track,
+.house-timer-ring .action-timer-progress {
+  stroke-width: 4;
+}
+.house-timer-ring .action-timer-icon {
+  font-size: 1.05rem;
+}
+.house-timer-ring .action-timer-time {
+  bottom: -6px;
+  padding: 1px 5px;
+  font-size: 0.58rem;
+}
+.house-timer-ring .action-timer-ring.is-interactive {
+  pointer-events: auto;
+}
