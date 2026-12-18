@@ -152,6 +152,7 @@ export function furnitureObstacle(
     dumbbells: [0.5, 0.65],
     "yoga-mat": [0.75, 1.7],
     shower: [1, 1],
+    toilet: [0.8, 0.75],
     wardrobe: [1.15, 0.65],
     computer: [1.25, 0.8],
     "dining-table": [1.4, 1.4],
