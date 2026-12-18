@@ -20,7 +20,7 @@ function blueprintGuideBounds(
     houseTypeId === "duplex"
       ? duplexBlueprint(width, depth, floor)
       : bungalowBlueprint(width, depth);
-  const key = \`\${artKey} \${slotType}\`.toLowerCase();
+  const key = `${artKey} ${slotType}`.toLowerCase();
   const id =
     slotType === "fitness" ? "gym"
       : slotType === "bed" || slotType === "storage" || slotType === "light" ? "bedroom"
@@ -77,7 +77,7 @@ export function guideFor(
   houseTypeId?: string,
   floor: 0 | 1 = 0,
 ): ArrangementGuide | null {
-  const key = \`\${artKey} \${slotType}\`.toLowerCase();
+  const key = `${artKey} ${slotType}`.toLowerCase();
   if (isWallArtKind(artKey)) {
     return { hint: "On the back wall. Slide it to where you want it.", zoneBounds: null };
   }

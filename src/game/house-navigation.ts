@@ -139,7 +139,7 @@ export function furnitureObstacle(
   depth: number,
 ): RoomObstacle {
   const point = placementPoint(p, slots, width, depth);
-  const key = \`\${p.art_key} \${p.item_id}\`.toLowerCase().replace(/^starter-/, "");
+  const key = `${p.art_key} ${p.item_id}`.toLowerCase().replace(/^starter-/, "");
   // Collision envelopes are gameplay dimensions in metres, not claims about exact GLB bounds.
   const footprints: Record<string, readonly [number, number]> = {
     "three-seater-sofa": [2.2, 0.85], "dining-table": [1.5, 1.0],

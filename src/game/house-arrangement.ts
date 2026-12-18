@@ -31,7 +31,7 @@ const overlaps = (a: RoomObstacle, b: RoomObstacle, gap = 0) =>
 type FurnitureRoomRole = "bedroom" | "bathroom" | "gym" | "kitchen" | "dining" | "study" | "living" | "general";
 
 function furnitureRoomRole(item: HousePlacement): FurnitureRoomRole {
-  const key = \`\${item.item_id} \${item.art_key} \${item.slot_type}\`.toLowerCase();
+  const key = `${item.item_id} ${item.art_key} ${item.slot_type}`.toLowerCase();
   if (/dining[- ]?(table|chair)|dining/.test(key)) return "dining";
   if (/shower|toilet|bath|washbasin|bathroom/.test(key) || item.slot_type === "bathroom") return "bathroom";
   if (/treadmill|dumbbell|weights|yoga|exercise|fitness|gym/.test(key) || item.slot_type === "fitness") return "gym";
@@ -87,10 +87,10 @@ function preferred(
     const point = placementPoint(placedItem, slots, width, depth);
     return roomViewContains(room, point[0], point[2]);
   });
-  const hasBed = itemsInRoom.some((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(\`\${p.item_id} \${p.art_key}\`));
-  const isBed = item.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(\`\${item.item_id} \${item.art_key}\`);
+  const hasBed = itemsInRoom.some((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`));
+  const isBed = item.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${item.item_id} ${item.art_key}`);
   if (isBed) {
-    score += itemsInRoom.filter((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(\`\${p.item_id} \${p.art_key}\`)).length * 35;
+    score += itemsInRoom.filter((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`)).length * 35;
   } else {
     score += hasBed ? -12 : 8;
     score += itemsInRoom.filter((p) => furnitureRoomRole(p) === "bedroom").length * 5;
