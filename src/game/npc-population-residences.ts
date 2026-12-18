@@ -49,26 +49,30 @@ function containsPoint(
 function roadsideApproach(
   area: NeighborhoodArea,
   obstacle: NeighborhoodObstacle,
-): Readonly<{ x: number; y: number }> | null {
+): Readonly<{
+  point: Readonly<{ x: number; y: number }>;
+  axis: "horizontal";
+  side: -1 | 1;
+}> | null {
   const candidates = (area.roads ?? []).flatMap((road) => {
     // compoundParts places its shared gate and house door on the south facade.
     // Only a horizontal road can face that facade without inventing new geometry.
     if (road.axis !== "horizontal") return [];
-    const vertical = false;
-    const along = vertical ? obstacle.y : obstacle.x;
+    const along = obstacle.x;
     if (
       (road.start !== undefined && along < road.start) ||
       (road.end !== undefined && along > road.end)
     ) return [];
 
-    const roadDistance = Math.abs((vertical ? obstacle.x : obstacle.y) - road.offset);
-    const edgeDistance = roadDistance - (vertical ? obstacle.width : obstacle.height) / 2;
+    const roadDistance = Math.abs(obstacle.y - road.offset);
+    const edgeDistance = roadDistance - obstacle.height / 2;
     if (!Number.isFinite(edgeDistance) || edgeDistance < road.width / 2) return [];
 
-    const side = road.offset < (vertical ? obstacle.x : obstacle.y) ? -1 : 1;
-    const point = vertical
-      ? { x: obstacle.x + side * (obstacle.width / 2 + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2), y: obstacle.y }
-      : { x: obstacle.x, y: obstacle.y + side * (obstacle.height / 2 + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2) };
+    const side = road.offset < obstacle.y ? -1 : 1;
+    const point = {
+      x: obstacle.x,
+      y: obstacle.y + side * (obstacle.height / 2 + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
+    };
     if (![point.x, point.y].every(Number.isFinite)) return [];
     if ((area.obstacles ?? []).some((other) => other.id !== obstacle.id && containsPoint(other, point)))
       return [];
