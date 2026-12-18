@@ -36,7 +36,7 @@ describe("authoritative neighborhood movement", () => {
   });
 
   it("restores only in-bounds, navigable saved checkpoints", () => {
-    const area = neighborhoodAreaForSlug("student-district");
+    const area = neighborhoodAreaForSlug("uniosun-main-campus");
     const building = area.objects.find((object) => object.kind === "market")!;
     const blocked = toWorld({ x: building.x, y: building.y - 35 }, origin);
     expect(
@@ -77,7 +77,7 @@ describe("authoritative neighborhood movement", () => {
   });
 
   it("uses generated district obstacles as shared server collision footprints", () => {
-    const district = neighborhoodAreaForSlug("student-district");
+    const district = neighborhoodAreaForSlug("uniosun-main-campus");
     const cityObjects = neighborhoodAreaForSlug("city-centre").objects;
     const solid = district.obstacles![0]!;
     const insideFootprint = toWorld({ x: solid.x, y: solid.y }, origin);

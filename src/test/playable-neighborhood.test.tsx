@@ -76,7 +76,7 @@ vi.mock("@/lib/game", async (importOriginal) => {
           {
             id: "school",
             name: "Student District",
-            slug: "student-district",
+            slug: "uniosun-main-campus",
             type: "education",
             map_x: 0,
             map_y: 0,
@@ -299,7 +299,7 @@ function primeLocationQueries() {
     [
       { id: "city", slug: "city-centre", map_x: 0, map_y: 0, is_active: true },
       { id: "market", slug: "oja-oba", map_x: 0, map_y: 0, is_active: true },
-      { id: "school", slug: "student-district", map_x: 0, map_y: 0, is_active: true },
+      { id: "school", slug: "uniosun-main-campus", map_x: 0, map_y: 0, is_active: true },
       {
         id: "landmark",
         slug: "osogbo-central-mosque",
@@ -491,7 +491,7 @@ it("joins a mapped city-world blueprint beyond the two authored districts", asyn
   show();
   await screen.findByText(/Tap the ground.*walk/);
   expect(state.join).toHaveBeenCalledWith("school");
-  expect(state.scene.mock.lastCall?.[0].area.slug).toBe("student-district");
+  expect(state.scene.mock.lastCall?.[0].area.slug).toBe("uniosun-main-campus");
   expect(state.scene.mock.lastCall?.[0].area.roads.length).toBeGreaterThan(2);
 });
 

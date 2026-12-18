@@ -262,7 +262,7 @@ describe("isometric town map", () => {
   });
 
   it("offers the transport selector rather than walking when another district is confirmed", async () => {
-    renderDashboard("student-district");
+    renderDashboard("uniosun-main-campus");
     openPlace("Oja-Oba Market");
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.travelToLocation).not.toHaveBeenCalled();

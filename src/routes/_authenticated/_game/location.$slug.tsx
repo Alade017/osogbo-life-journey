@@ -594,7 +594,7 @@ function LocationPage() {
                 <Link to="/market">Browse local shops</Link>
               </Button>
             )}
-            {loc.slug === "student-district" && (
+            {loc.slug === "uniosun-main-campus" && (
               <Button asChild variant="plain">
                 <Link to="/education">
                   <GraduationCap /> Explore technology courses

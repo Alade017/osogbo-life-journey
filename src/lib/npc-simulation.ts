@@ -88,7 +88,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     occupation: "Teaches at a local school",
     personality: "thoughtful",
     homeSlug: "residential",
-    workSlug: "student-district",
+    workSlug: "uniosun-main-campus",
     interests: ["books", "young people", "local history"],
     topics: ["A book worth reading", "School life", "Osogbo history"],
     routine: [

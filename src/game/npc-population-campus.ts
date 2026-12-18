@@ -4,7 +4,7 @@
  */
 export const UNIOSUN_CAMPUS_POPULATION_PLACE = {
   id: "uniosun-main-campus",
-  locationSlug: "student-district",
+  locationSlug: "uniosun-main-campus",
   districtId: "oke-baale",
   grid: { x: 5, z: 22 },
   category: "school",

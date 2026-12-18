@@ -120,7 +120,7 @@ function Game({ venue, enter = () => {} }: { venue: string; enter?: () => void }
       {venue === "compound" ? (
         <ResidentialCompoundVenue homeTypeId="duplex" onEnterHome={enter} />
       ) : venue === "campus" ? (
-        <SchoolCampusVenue slug="student-district" locationName="Campus" />
+        <SchoolCampusVenue slug="uniosun-main-campus" locationName="Campus" />
       ) : (
         <ClinicVenue slug="community-clinic" locationName="Clinic" />
       )}

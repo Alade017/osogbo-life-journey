@@ -48,7 +48,7 @@ describe("location venue designs", () => {
 });
 
 it("selects destination scenes from venue metadata without changing transaction data", () => {
-  const campus = getLocationVenueDesign("student-district", "Campus");
+  const campus = getLocationVenueDesign("uniosun-main-campus", "Campus");
   const market = getLocationVenueDesign("oja-oba", "Oja-Oba");
   expect(campus.scene).toBe("campus");
   expect(market.scene).toBe("market");

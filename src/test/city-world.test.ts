@@ -63,7 +63,7 @@ describe("fictional city world model", () => {
         "east-transit-terminal",
         "freedom-park",
         "state-hospital",
-        "student-district",
+        "uniosun-main-campus",
       ].sort(),
     );
     for (const [id, node] of Object.entries(OSOGBO_WORLD_NODES)) {
@@ -115,7 +115,7 @@ describe("fictional city world model", () => {
   it("uses a deterministic nearest road node and location-specific spawn", () => {
     expect(nearestCityRoadNode({ x: 2.4, y: 8.6 })).toBe("road-2-9");
     expect(cityEntranceForLocation("oja-oba")).toEqual({ x: 3, y: 5 });
-    expect(cityDistrictForLocation("student-district")).toBe("oke-baale");
+    expect(cityDistrictForLocation("uniosun-main-campus")).toBe("oke-baale");
     expect(cityEntranceForLocation("legacy-unknown")).toEqual({ x: 7, y: 6 });
   });
 

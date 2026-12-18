@@ -14,10 +14,10 @@ describe("authored town map validation", () => {
     const campusId = "osogbo-school-of-art";
     const campus = town.landmarks.find(({ id }) => id === campusId);
     expect(campus?.districtId).toBe("oke-baale");
-    expect(campus?.locationSlug).toBe("student-district");
+    expect(campus?.locationSlug).toBe("uniosun-main-campus");
     expect(town.grid.buildings.some(({ placeId }) => placeId === campusId)).toBe(true);
-    expect(MAP_LANDMARK_LOCATION_SLUG[campusId]).toBe("student-district");
-    expect(isRetiredLocation("student-district")).toBe(false);
+    expect(MAP_LANDMARK_LOCATION_SLUG[campusId]).toBe("uniosun-main-campus");
+    expect(isRetiredLocation("uniosun-main-campus")).toBe(false);
   });
 
   it("omits Town Market geometry and map travel, and retires the location", () => {

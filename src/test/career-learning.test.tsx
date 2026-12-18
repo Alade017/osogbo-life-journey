@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => () => ({}),
   Link: ({ children }: { children: React.ReactNode }) => (
-    <a href="/location/student-district">{children}</a>
+    <a href="/location/uniosun-main-campus">{children}</a>
   ),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: state.toastError } }));
@@ -78,7 +78,7 @@ vi.mock("@/lib/game", () => {
   const data: Record<string, unknown> = {
     character: { id: "player", energy: 100 },
     wallet: { balance: 10000 },
-    locations: [{ id: "campus", slug: "student-district" }],
+    locations: [{ id: "campus", slug: "uniosun-main-campus" }],
     visits: [],
     educationCourses: [
       {

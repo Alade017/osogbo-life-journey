@@ -14,17 +14,17 @@ import {
 import { PLAYER_WORLD_BOUNDS, canOccupyNeighborhoodPoint } from "@/game/authoritative-movement";
 
 it("enables any stable slug with an active row and valid coordinates", () => {
-  for (const slug of ["city-centre", "oja-oba", "student-district", "osogbo-central-mosque"]) {
+  for (const slug of ["city-centre", "oja-oba", "uniosun-main-campus", "osogbo-central-mosque"]) {
     expect(isPlayableDistrict(slug)).toBe(true);
   }
   expect(
     playableDistrictForLocation({
-      slug: "student-district",
+      slug: "uniosun-main-campus",
       map_x: 1,
       map_y: 1,
       is_active: true,
     })?.area.slug,
-  ).toBe("student-district");
+  ).toBe("uniosun-main-campus");
   for (const slug of ["", "Bad Slug", "trailing-", "double--dash"]) {
     expect(isPlayableDistrict(slug)).toBe(false);
     expect(playableDistrictForLocation({ slug, map_x: 1, map_y: 1, is_active: true })).toBeNull();
@@ -33,7 +33,7 @@ it("enables any stable slug with an active row and valid coordinates", () => {
   expect(playableDistrictForLocation(undefined)).toBeNull();
   expect(
     playableDistrictForLocation({
-      slug: "student-district",
+      slug: "uniosun-main-campus",
       map_x: 1,
       map_y: 1,
       is_active: false,
@@ -41,7 +41,7 @@ it("enables any stable slug with an active row and valid coordinates", () => {
   ).toBeNull();
   expect(
     playableDistrictForLocation({
-      slug: "student-district",
+      slug: "uniosun-main-campus",
       map_x: 101,
       map_y: 1,
       is_active: true,
