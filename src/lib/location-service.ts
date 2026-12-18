@@ -4,7 +4,7 @@ import { uniosunCampus } from "@/game/uniosun-campus";
 import { electronicsWorldLocation } from "@/lib/electronics-world-location";
 import { OLAIYA_LOCATION } from "@/lib/osogbo-districts";
 import { townNameForSlug } from "@/lib/town-names";
-import { pulsePlayPark } from "@/game/pulse-play-park";
+import { freedomPark } from "@/game/freedom-park";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import {
@@ -372,7 +372,7 @@ export function normalizeCityLocation(location: MapLocation): CityLocationData {
       name: uniosunCampus.name,
       description: uniosunCampus.description,
     }),
-    ...(location.slug === pulsePlayPark.slug && { name: pulsePlayPark.name }),
+    ...(location.slug === freedomPark.slug && { name: freedomPark.name }),
     category: getLocationCategory(location),
     availableActions: getLocationActions(location.metadata),
     openingHours: getLocationOpeningHours(location.metadata),

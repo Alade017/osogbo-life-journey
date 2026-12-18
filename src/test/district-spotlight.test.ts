@@ -14,7 +14,7 @@ describe("district spotlight", () => {
     ["state-hospital", "Oke-Baale"],
     ["general-hospital", "Riverside (Osun Grove Axis)"],
     ["community-pharmacy", "Oja-Oba"],
-    ["neighborhood-play-park", "Oke-Fia"],
+    ["freedom-park", "Oke-Fia"],
   ])("shows the approved district for %s", (slug, name) => {
     expect(districtSpotlight(slug)?.name).toBe(name);
   });

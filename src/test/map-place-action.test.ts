@@ -53,7 +53,7 @@ describe("map place actions", () => {
     expect(perform.mock.calls[0]![4].money_minor).toEqual({ min: 350, max: 350 });
   });
 
-  it.each(["sunrise-health-post", "central-mosque", "osogbo-school-of-art", "town-market"])(
+  it.each(["sunrise-health-post", "central-mosque", "town-market"])(
     "rejects retired %s actions before checking the database",
     async (landmarkId) => {
       const verifyAccess = vi.fn();

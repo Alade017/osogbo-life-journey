@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { WORSHIP_LAYOUTS, getWorshipLayout } from "@/game/worship-layouts";
 
-const SLUGS = ["osogbo-central-mosque", "osogbo-grand-mosque", "oke-fia-community-church"];
+const SLUGS = ["osogbo-central-mosque", "oke-fia-community-church"];
 
 describe("worship interiors", () => {
   it("has one layout for each worship place", () => {

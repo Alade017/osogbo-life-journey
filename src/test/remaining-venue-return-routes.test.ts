@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { FISH_MARKET, fishMarketRoute } from "@/game/fish-market-lot";
-import { parkStops, pulsePlayPark, routeInPark } from "@/game/pulse-play-park";
+import { parkStops, freedomPark, routeInPark } from "@/game/freedom-park";
 import { compoundFeatures } from "@/game/residential-compound";
 import {
   RESIDENTIAL_COMPOUND_SPAWN,
   residentialCompoundNavigation,
 } from "@/game/residential-compound-navigation";
 
-describe("Pulse Play Park return routes", () => {
+describe("Freedom Park return routes", () => {
   it.each(parkStops.grounds)("returns from $label on the grounds to the park entrance", (stop) => {
-    const back = routeInPark("grounds", stop.point, pulsePlayPark.spawn);
+    const back = routeInPark("grounds", stop.point, freedomPark.spawn);
     expect(back, stop.label).not.toBeNull();
-    expect(back!.at(-1)).toEqual(pulsePlayPark.spawn);
+    expect(back!.at(-1)).toEqual(freedomPark.spawn);
   });
 
   it.each(parkStops.pavilion)("returns from $label in the pavilion to its door", (stop) => {
-    const back = routeInPark("pavilion", stop.point, pulsePlayPark.insideDoor);
+    const back = routeInPark("pavilion", stop.point, freedomPark.insideDoor);
     expect(back, stop.label).not.toBeNull();
-    expect(back!.at(-1)).toEqual(pulsePlayPark.insideDoor);
+    expect(back!.at(-1)).toEqual(freedomPark.insideDoor);
   });
 
   it("leaves the pavilion through the door onto the grounds", () => {
-    const outside = routeInPark("grounds", pulsePlayPark.outsideDoor, pulsePlayPark.spawn);
+    const outside = routeInPark("grounds", freedomPark.outsideDoor, freedomPark.spawn);
     expect(outside).not.toBeNull();
-    expect(outside!.at(-1)).toEqual(pulsePlayPark.spawn);
+    expect(outside!.at(-1)).toEqual(freedomPark.spawn);
   });
 });
 

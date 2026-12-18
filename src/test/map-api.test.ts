@@ -76,11 +76,9 @@ describe("map travel API", () => {
 
   it.each([
     "sunrise-health-post",
-    "osogbo-school-of-art",
     "town-market",
     "central-mosque",
     "shrine-garden-park",
-    "osun-festival-grounds",
     "okada-stand",
   ])("does not load or start travel to the retired %s from a saved link", async (retiredId) => {
     const startTravel = vi.fn();

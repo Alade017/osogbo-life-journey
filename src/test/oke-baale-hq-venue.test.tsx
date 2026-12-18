@@ -41,8 +41,8 @@ it("completes a registry task and records a council vote for the current session
     click("Go to council chamber");
     await screen.findByText("First floor · Council chamber");
     click("Public hearing");
-    await screen.findByRole("button", { name: "Park upkeep · Pulse Play Park" });
-    click("Park upkeep · Pulse Play Park");
+    await screen.findByRole("button", { name: "Park upkeep · Freedom Park" });
+    click("Park upkeep · Freedom Park");
     expect(readCivicProject("hq-player")?.id).toBe("park-upkeep");
     expect(readCivicProject("other-player")).toBeUndefined();
 

@@ -342,24 +342,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "osogbo-grand-mosque": {
-    scene: "worship",
-    name: "Osogbo Grand Mosque",
-    description: "A wide prayer hall with pillared aisles and a gold-trimmed mihrab.",
-    floorColor: "#cfc0a0",
-    wallColor: "#efe5cc",
-    accentColor: "#c9a13b",
-    fixtures: [
-      fixture(
-        "prayer-mats",
-        "Prayer mats",
-        "Kneel on a mat and pray facing the mihrab.",
-        "seat",
-        0,
-        5,
-      ),
-    ],
-  },
   "oke-fia-community-church": {
     scene: "worship",
     name: "Oke-Fia Community Church",
@@ -432,33 +414,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
         "seat",
         0,
         -2.1,
-      ),
-    ],
-  },
-  "town-market": {
-    name: "Market aisles",
-    environment: { url: "/models/environments/market-and-bank/seafood-market-stall.glb" },
-    description: "A covered trading floor with produce stalls and a shared aisle.",
-    floorColor: "#cdbb92",
-    wallColor: "#e5d3ad",
-    accentColor: "#c77a3b",
-    fixtures: [
-      fixture(
-        "produce-stall",
-        "Produce stall",
-        "A shaded counter for market goods.",
-        "counter",
-        -2.7,
-        -0.5,
-      ),
-      fixture("market-table", "Market table", "A central display table.", "table", 0, 0.8),
-      fixture(
-        "market-shelves",
-        "Dry goods shelves",
-        "Shelves line the back of the aisle.",
-        "shelf",
-        2.7,
-        -0.5,
       ),
     ],
   },
@@ -1176,32 +1131,6 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       fixture("post-seats", "Waiting bench", "A short waiting bench.", "bench", 2.7, 0.8),
     ],
   },
-  "mosque-square": {
-    name: "Mosque Square courtyard",
-    description: "An open courtyard with shaded seating and a planted edge.",
-    floorColor: "#c8c4ae",
-    wallColor: "#e4e0d0",
-    accentColor: "#829477",
-    fixtures: [
-      fixture("mosque-seating", "Courtyard seating", "A shaded place to sit.", "bench", -2.7, 0.8),
-      fixture(
-        "mosque-planter",
-        "Garden edge",
-        "A low planted courtyard border.",
-        "planter",
-        2.7,
-        0.8,
-      ),
-      fixture(
-        "mosque-information",
-        "Community information",
-        "A simple visitor information stand.",
-        "display",
-        0,
-        -1.4,
-      ),
-    ],
-  },
   "east-transit-terminal": {
     name: "East Transit Terminal",
     description:
@@ -1236,10 +1165,10 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
       ),
     ],
   },
-  "neighborhood-play-park": {
-    name: "Pulse Play Park",
+  "freedom-park": {
+    name: "Freedom Park",
     description:
-      "An outdoor recreation park with timber play towers, a splash pad, football pitch and a snack pavilion.",
+      "An outdoor recreation park with timber play towers, a splash pad and a snack pavilion.",
     floorColor: "#91a47e",
     wallColor: "#d7e0cb",
     accentColor: "#5b8154",

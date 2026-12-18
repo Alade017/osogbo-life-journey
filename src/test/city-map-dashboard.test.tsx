@@ -262,7 +262,7 @@ describe("isometric town map", () => {
   });
 
   it("offers the transport selector rather than walking when another district is confirmed", async () => {
-    renderDashboard("student-district");
+    renderDashboard("uniosun-main-campus");
     openPlace("Oja-Oba Market");
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
@@ -564,7 +564,7 @@ describe("isometric town map", () => {
     }
     expect(
       townData.landmarks.filter((place) => place.category === "worship").map((place) => place.id),
-    ).toEqual(["mosque-square"]);
+    ).toEqual(["osogbo-central-mosque"]);
     expect(JSON.stringify(townData)).not.toMatch(/\/models\/city\//);
     expect(JSON.stringify(townData.landmarks).toLowerCase()).not.toMatch(
       /sacred|grove|osun-osogbo/,

@@ -1,7 +1,7 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
 export const uniosunCampus = {
-  slug: "student-district",
+  slug: "uniosun-main-campus",
   landmarkId: "osogbo-school-of-art",
   name: "Osun State University Main Campus",
   description:

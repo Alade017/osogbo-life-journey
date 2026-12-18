@@ -17,6 +17,29 @@ describe("venue trading hours", () => {
     expect(venueIsOpen("some-office", 20)).toBe(false);
   });
 
+  it("keeps the specialist hospital open all day", () => {
+    expect(venueTradingWindow("state-hospital")).toEqual({ openHour: 0, closeHour: 24 });
+    expect(venueIsOpen("state-hospital", 3)).toBe(true);
+    expect(venueIsOpen("state-hospital", 23)).toBe(true);
+  });
+
+  it("closes clinics and the pharmacy at 10 PM and event venues at 11 PM", () => {
+    for (const slug of ["community-clinic", "general-hospital", "community-pharmacy"]) {
+      expect(venueIsOpen(slug, 21)).toBe(true);
+      expect(venueIsOpen(slug, 22)).toBe(false);
+    }
+    for (const slug of ["sports-ground"]) {
+      expect(venueIsOpen(slug, 22)).toBe(true);
+      expect(venueIsOpen(slug, 23)).toBe(false);
+    }
+  });
+
+  it("keeps the Community Event Centre open every day from 8 AM to midnight", () => {
+    expect(venueIsOpen("central-church", 7)).toBe(false);
+    expect(venueIsOpen("central-church", 8)).toBe(true);
+    expect(venueIsOpen("central-church", 23)).toBe(true);
+  });
+
   it("refuses entry before opening", () => {
     expect(venueIsOpen("osun-mall", 6)).toBe(false);
     expect(venueIsOpen("osun-mall", 7)).toBe(true);

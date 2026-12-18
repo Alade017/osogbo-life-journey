@@ -51,7 +51,7 @@ describe("map travel database actions", () => {
       "oja-oba",
       "oke-fia",
       "old-garage",
-      "student-district",
+      "uniosun-main-campus",
       "residential",
       "business-district",
       "rural-outskirts",

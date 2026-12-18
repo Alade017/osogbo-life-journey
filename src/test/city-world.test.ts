@@ -61,9 +61,9 @@ describe("fictional city world model", () => {
         "harvest-tech-hub",
         "old-town-library",
         "east-transit-terminal",
-        "neighborhood-play-park",
+        "freedom-park",
         "state-hospital",
-        "student-district",
+        "uniosun-main-campus",
       ].sort(),
     );
     for (const [id, node] of Object.entries(OSOGBO_WORLD_NODES)) {
@@ -84,11 +84,11 @@ describe("fictional city world model", () => {
   );
 
   it("keeps Oja-Oba Mosque linked to its own destination", () => {
-    expect(townData.landmarks.find(({ id }) => id === "mosque-square")).toMatchObject({
+    expect(townData.landmarks.find(({ id }) => id === "osogbo-central-mosque")).toMatchObject({
       label: "Oja-Oba Mosque",
       locationSlug: "osogbo-central-mosque",
     });
-    expect(MAP_LANDMARK_LOCATION_SLUG["mosque-square"]).toBe("osogbo-central-mosque");
+    expect(MAP_LANDMARK_LOCATION_SLUG["osogbo-central-mosque"]).toBe("osogbo-central-mosque");
   });
 
   it("projects stable world coordinates into an isometric scene", () => {
@@ -115,7 +115,7 @@ describe("fictional city world model", () => {
   it("uses a deterministic nearest road node and location-specific spawn", () => {
     expect(nearestCityRoadNode({ x: 2.4, y: 8.6 })).toBe("road-2-9");
     expect(cityEntranceForLocation("oja-oba")).toEqual({ x: 3, y: 5 });
-    expect(cityDistrictForLocation("student-district")).toBe("oke-baale");
+    expect(cityDistrictForLocation("uniosun-main-campus")).toBe("oke-baale");
     expect(cityEntranceForLocation("legacy-unknown")).toEqual({ x: 7, y: 6 });
   });
 
@@ -143,14 +143,14 @@ describe("fictional city world model", () => {
       "harvest-tech-hub",
       "old-town-library",
       "east-transit-terminal",
-      "neighborhood-play-park",
+      "freedom-park",
     ]) {
       expect(mapLocationSlugs.has(slug)).toBe(true);
       expect(OSOGBO_WORLD_NODES[slug as keyof typeof OSOGBO_WORLD_NODES]).toBeDefined();
       expect(cityEntranceForLocation(slug).x).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxX);
       expect(cityEntranceForLocation(slug).y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
-    expect(cityDistrictForLocation("neighborhood-play-park")).toBe("oke-fia");
+    expect(cityDistrictForLocation("freedom-park")).toBe("oke-fia");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({
         slug: "oke-fia",

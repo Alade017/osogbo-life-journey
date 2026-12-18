@@ -54,7 +54,7 @@ describe("specialized venue error isolation", () => {
     ["clinic", "community-clinic"],
     ["fireRescueHq", "community-police"],
     ["worship", "osogbo-central-mosque"],
-    ["campus", "student-district"],
+    ["campus", "uniosun-main-campus"],
   ] as const;
 
   it.each(venues)("isolates %s rendering failures", async (kind, slug) => {
@@ -90,7 +90,7 @@ describe("specialized venue error isolation", () => {
 
     await screen.findByText("Venue temporarily unavailable");
 
-    rerender(<LocationVenueScene slug="student-district" locationName="School Campus" />);
+    rerender(<LocationVenueScene slug="uniosun-main-campus" locationName="School Campus" />);
 
     expect(await screen.findByText("campus scene ready")).toBeInTheDocument();
     expect(screen.queryByText("Venue temporarily unavailable")).not.toBeInTheDocument();

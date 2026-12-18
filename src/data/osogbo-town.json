@@ -134,8 +134,20 @@
         {
           "x": 0,
           "z": 11,
-          "width": 14,
+          "width": 2,
           "depth": 3
+        },
+        {
+          "x": 6,
+          "z": 11,
+          "width": 8,
+          "depth": 3
+        },
+        {
+          "x": 2,
+          "z": 13,
+          "width": 4,
+          "depth": 1
         },
         {
           "x": 0,
@@ -283,6 +295,12 @@
           "z": 10,
           "width": 2,
           "depth": 1
+        },
+        {
+          "x": 2,
+          "z": 11,
+          "width": 4,
+          "depth": 2
         }
       ]
     },
@@ -475,8 +493,8 @@
       },
       {
         "placeId": "community-police",
-        "x": 8,
-        "z": 2,
+        "x": 14,
+        "z": 10,
         "buildingType": "public-service"
       },
       {
@@ -494,12 +512,12 @@
       {
         "placeId": "lantern-club",
         "x": 8,
-        "z": 7,
+        "z": 18,
         "buildingType": "club"
       },
       {
         "placeId": "community-clinic",
-        "x": 3,
+        "x": 8,
         "z": 7,
         "buildingType": "clinic"
       },
@@ -511,8 +529,8 @@
       },
       {
         "placeId": "sports-ground",
-        "x": 8,
-        "z": 9,
+        "x": 10,
+        "z": 18,
         "buildingType": "sport"
       },
       {
@@ -529,38 +547,38 @@
       },
       {
         "placeId": "harvest-tech-hub",
-        "x": 15,
-        "z": 6,
+        "x": 34,
+        "z": 5,
         "buildingType": "services"
       },
       {
         "placeId": "old-town-library",
-        "x": 21,
-        "z": 6,
+        "x": 33,
+        "z": 9,
         "buildingType": "school"
       },
       {
         "placeId": "fish-market",
-        "x": 9,
-        "z": 11,
+        "x": 15,
+        "z": 6,
         "buildingType": "market"
       },
       {
         "placeId": "lagoon-hotel",
-        "x": 21,
-        "z": 11,
+        "x": 14,
+        "z": 18,
         "buildingType": "services"
       },
       {
         "placeId": "cinema-star",
-        "x": 15,
-        "z": 10,
+        "x": 16,
+        "z": 18,
         "buildingType": "sport"
       },
       {
         "placeId": "fuel-and-go",
-        "x": 15,
-        "z": 14,
+        "x": 10,
+        "z": 8,
         "buildingType": "transport"
       },
       {
@@ -571,12 +589,12 @@
       },
       {
         "placeId": "post-office",
-        "x": 4,
-        "z": 14,
+        "x": 2,
+        "z": 11,
         "buildingType": "services"
       },
       {
-        "placeId": "mosque-square",
+        "placeId": "osogbo-central-mosque",
         "x": 27,
         "z": 2,
         "buildingType": "mosque"
@@ -584,14 +602,20 @@
       {
         "placeId": "east-transit-terminal",
         "x": 17,
-        "z": 3,
+        "z": 10,
         "buildingType": "transport"
       },
       {
-        "placeId": "neighborhood-play-park",
-        "x": 17,
-        "z": 13,
+        "placeId": "freedom-park",
+        "x": 4,
+        "z": 11,
         "buildingType": "sport"
+      },
+      {
+        "placeId": "osogbo-school-of-art",
+        "x": 7,
+        "z": 21,
+        "buildingType": "school"
       }
     ],
     "treeCells": [
@@ -702,14 +726,14 @@
       "id": "community-police",
       "label": "Fire and Rescue Station",
       "category": "services",
-      "districtId": "abere-ring-road",
+      "districtId": "oke-fia",
       "locationSlug": "community-police",
-      "x": 670,
-      "y": 145,
+      "x": 1352,
+      "y": 724,
       "verify": false,
       "grid": {
-        "x": 8,
-        "z": 2
+        "x": 14,
+        "z": 10
       },
       "buildingType": "public-service",
       "actions": [
@@ -957,15 +981,15 @@
       "id": "lantern-club",
       "label": "Lantern Club",
       "category": "food",
-      "districtId": "ogo-oluwa",
+      "districtId": "oke-baale",
       "locationSlug": "lantern-club",
       "x": 856,
-      "y": 520,
+      "y": 1316,
       "verify": false,
       "min_age": 18,
       "grid": {
         "x": 8,
-        "z": 7
+        "z": 18
       },
       "buildingType": "club",
       "actions": [
@@ -1043,13 +1067,13 @@
       "id": "community-clinic",
       "label": "Community clinic",
       "category": "health",
-      "districtId": "isale-aro",
+      "districtId": "ogo-oluwa",
       "locationSlug": "community-clinic",
-      "x": 297,
+      "x": 866,
       "y": 520,
       "verify": false,
       "grid": {
-        "x": 3,
+        "x": 8,
         "z": 7
       },
       "buildingType": "clinic",
@@ -1229,14 +1253,14 @@
       "id": "sports-ground",
       "label": "Community sports ground",
       "category": "sport",
-      "districtId": "ota-efun-testing-ground",
+      "districtId": "oke-baale",
       "locationSlug": "sports-ground",
-      "x": 856,
-      "y": 670,
+      "x": 1083,
+      "y": 1321,
       "verify": false,
       "grid": {
-        "x": 8,
-        "z": 9
+        "x": 10,
+        "z": 18
       },
       "buildingType": "sport",
       "actions": [
@@ -1349,14 +1373,14 @@
       "id": "harvest-tech-hub",
       "label": "Elegance Tech Hub",
       "category": "services",
-      "districtId": "riverside",
+      "districtId": "olaiya",
       "locationSlug": "harvest-tech-hub",
-      "x": 1638,
-      "y": 445,
+      "x": 3799,
+      "y": 373,
       "verify": false,
       "grid": {
-        "x": 15,
-        "z": 6
+        "x": 34,
+        "z": 5
       },
       "buildingType": "services",
       "actions": [
@@ -1384,14 +1408,14 @@
       "id": "old-town-library",
       "label": "Old Town Library",
       "category": "school",
-      "districtId": "riverside",
+      "districtId": "isale-aro",
       "locationSlug": "old-town-library",
-      "x": 2308,
-      "y": 445,
+      "x": 3673,
+      "y": 662,
       "verify": false,
       "grid": {
-        "x": 21,
-        "z": 6
+        "x": 33,
+        "z": 9
       },
       "buildingType": "school",
       "actions": [
@@ -1419,14 +1443,14 @@
       "id": "fish-market",
       "label": "Fish Market",
       "category": "market",
-      "districtId": "isale-aro",
+      "districtId": "riverside",
       "locationSlug": "fish-market",
-      "x": 967,
-      "y": 820,
+      "x": 1649,
+      "y": 458,
       "verify": false,
       "grid": {
-        "x": 9,
-        "z": 11
+        "x": 15,
+        "z": 6
       },
       "buildingType": "market",
       "actions": [
@@ -1454,14 +1478,14 @@
       "id": "lagoon-hotel",
       "label": "Lagoon Hotel",
       "category": "services",
-      "districtId": "oke-fia",
+      "districtId": "oke-baale",
       "locationSlug": "lagoon-hotel",
-      "x": 2308,
-      "y": 820,
+      "x": 1512,
+      "y": 1326,
       "verify": false,
       "grid": {
-        "x": 21,
-        "z": 11
+        "x": 14,
+        "z": 18
       },
       "buildingType": "services",
       "actions": [
@@ -1489,14 +1513,14 @@
       "id": "cinema-star",
       "label": "Cinema Star",
       "category": "sport",
-      "districtId": "oke-fia",
+      "districtId": "ogo-oluwa",
       "locationSlug": "cinema-star",
-      "x": 1638,
-      "y": 745,
+      "x": 1752,
+      "y": 1324,
       "verify": false,
       "grid": {
-        "x": 15,
-        "z": 10
+        "x": 16,
+        "z": 18
       },
       "buildingType": "sport",
       "actions": [
@@ -1524,14 +1548,14 @@
       "id": "fuel-and-go",
       "label": "Fuel and Go Station",
       "category": "transport",
-      "districtId": "oke-fia",
+      "districtId": "ota-efun-testing-ground",
       "locationSlug": "fuel-and-go",
-      "x": 1638,
-      "y": 1045,
+      "x": 1069,
+      "y": 611,
       "verify": false,
       "grid": {
-        "x": 15,
-        "z": 14
+        "x": 10,
+        "z": 8
       },
       "buildingType": "transport",
       "actions": [
@@ -1594,14 +1618,14 @@
       "id": "post-office",
       "label": "Post Office",
       "category": "services",
-      "districtId": "isale-aro",
+      "districtId": "old-garage",
       "locationSlug": "post-office",
-      "x": 409,
-      "y": 1045,
+      "x": 182,
+      "y": 828,
       "verify": false,
       "grid": {
-        "x": 4,
-        "z": 14
+        "x": 2,
+        "z": 11
       },
       "buildingType": "services",
       "actions": [
@@ -1626,7 +1650,7 @@
       ]
     },
     {
-      "id": "mosque-square",
+      "id": "osogbo-central-mosque",
       "label": "Oja-Oba Mosque",
       "category": "worship",
       "districtId": "oja-oba",
@@ -1664,14 +1688,14 @@
       "id": "east-transit-terminal",
       "label": "East Transit Terminal",
       "category": "transport",
-      "districtId": "riverside",
+      "districtId": "oke-fia",
       "locationSlug": "east-transit-terminal",
       "x": 908,
-      "y": 322,
+      "y": 828,
       "verify": false,
       "grid": {
         "x": 17,
-        "z": 3
+        "z": 10
       },
       "buildingType": "transport",
       "actions": [
@@ -1696,24 +1720,24 @@
       ]
     },
     {
-      "id": "neighborhood-play-park",
-      "label": "Pulse Play Park",
+      "id": "freedom-park",
+      "label": "Freedom Park",
       "category": "sport",
-      "districtId": "oke-fia",
-      "locationSlug": "neighborhood-play-park",
-      "x": 688,
-      "y": 442,
+      "districtId": "old-garage",
+      "locationSlug": "freedom-park",
+      "x": -791,
+      "y": 297,
       "verify": false,
       "grid": {
-        "x": 17,
-        "z": 13
+        "x": 4,
+        "z": 11
       },
       "buildingType": "sport",
       "actions": [
         {
-          "id": "neighborhood-play-park-football",
-          "label": "Play football with neighbours",
-          "description": "Join a casual match with the people in the park.",
+          "id": "freedom-park-play",
+          "label": "Play at the playground",
+          "description": "Have fun on the swings, slides and play equipment.",
           "time_cost_minutes": 45,
           "money_minor": {
             "min": 0,
@@ -1751,31 +1775,14 @@
       "id": "ataoja-police-station",
       "label": "Ataoja Police Station",
       "category": "services",
-      "districtId": "oja-oba",
+      "districtId": "old-garage",
       "locationSlug": "government-area",
-      "x": 2978,
-      "y": 745,
+      "x": 476,
+      "y": 673,
       "verify": false,
       "grid": {
-        "x": 27,
-        "z": 10
-      },
-      "actions": [],
-      "mapObjectType": "landmark",
-      "availabilityReason": "Map landmark linked to an existing game destination."
-    },
-    {
-      "id": "oke-baale-local-government-hq",
-      "label": "Oke-Baale Local Government HQ",
-      "category": "services",
-      "districtId": "oke-baale",
-      "locationSlug": "oke-baale",
-      "x": 185,
-      "y": 1570,
-      "verify": false,
-      "grid": {
-        "x": 2,
-        "z": 21
+        "x": 5,
+        "z": 9
       },
       "actions": [],
       "mapObjectType": "landmark",
@@ -1785,14 +1792,14 @@
       "id": "state-hospital",
       "label": "Osun Specialist Hospital",
       "category": "health",
-      "districtId": "oke-baale",
+      "districtId": "oke-fia",
       "locationSlug": "state-hospital",
-      "x": 363,
-      "y": 1570,
+      "x": 1500,
+      "y": 1208,
       "verify": false,
       "grid": {
-        "x": 4,
-        "z": 21
+        "x": 14,
+        "z": 16
       },
       "neighborhoodAnchor": false,
       "actions": [],
@@ -1837,14 +1844,14 @@
       "id": "art-craft-gallery",
       "label": "Art and Craft Gallery",
       "category": "services",
-      "districtId": "riverside",
+      "districtId": "isale-aro",
       "locationSlug": "art-craft-gallery",
-      "x": 660,
-      "y": 366,
+      "x": 319,
+      "y": 511,
       "verify": false,
       "grid": {
-        "x": 7,
-        "z": 5
+        "x": 4,
+        "z": 7
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1853,14 +1860,14 @@
       "id": "hair-salon-tailor",
       "label": "Hair Salon and Tailor",
       "category": "services",
-      "districtId": "oja-oba",
+      "districtId": "isale-aro",
       "locationSlug": "hair-salon-tailor",
-      "x": 123,
-      "y": -1,
+      "x": 237,
+      "y": 505,
       "verify": false,
       "grid": {
-        "x": 2,
-        "z": 0
+        "x": 3,
+        "z": 7
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1869,14 +1876,14 @@
       "id": "central-church",
       "label": "Community Event Centre",
       "category": "services",
-      "districtId": "riverside",
+      "districtId": "oke-fia",
       "locationSlug": "central-church",
-      "x": 1948,
-      "y": 219,
+      "x": 1607,
+      "y": 725,
       "verify": false,
       "grid": {
-        "x": 19,
-        "z": 3
+        "x": 16,
+        "z": 10
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1885,14 +1892,14 @@
       "id": "general-hospital",
       "label": "Osun Veterinary Clinic",
       "category": "health",
-      "districtId": "riverside",
+      "districtId": "ota-efun-testing-ground",
       "locationSlug": "general-hospital",
-      "x": 2162,
-      "y": 219,
+      "x": 1252,
+      "y": 364,
       "verify": false,
       "grid": {
-        "x": 21,
-        "z": 3
+        "x": 13,
+        "z": 5
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1901,14 +1908,14 @@
       "id": "fuel-station",
       "label": "PrimeRide",
       "category": "services",
-      "districtId": "isale-aro",
+      "districtId": "olaiya",
       "locationSlug": "car-dealership",
-      "x": 338,
-      "y": 733,
+      "x": 111,
+      "y": 588,
       "verify": false,
       "grid": {
-        "x": 4,
-        "z": 10
+        "x": 2,
+        "z": 8
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1917,14 +1924,14 @@
       "id": "post-office-cafe",
       "label": "Electronics World",
       "category": "services",
-      "districtId": "isale-aro",
+      "districtId": "olaiya",
       "locationSlug": "post-office-cafe",
       "x": 123,
-      "y": 1027,
+      "y": 521,
       "verify": false,
       "grid": {
         "x": 2,
-        "z": 14
+        "z": 7
       },
       "actions": [],
       "mapObjectType": "landmark"
@@ -1933,13 +1940,13 @@
       "id": "community-pharmacy",
       "label": "Community Pharmacy",
       "category": "health",
-      "districtId": "oja-oba",
+      "districtId": "ogo-oluwa",
       "locationSlug": "community-pharmacy",
-      "x": 2592,
+      "x": 1227,
       "y": -1,
       "verify": false,
       "grid": {
-        "x": 25,
+        "x": 13,
         "z": 0
       },
       "actions": [],
@@ -2182,6 +2189,41 @@
       "actions": [],
       "mapObjectType": "landmark",
       "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "osogbo-school-of-art",
+      "label": "Osun State University Main Campus",
+      "category": "school",
+      "districtId": "oke-baale",
+      "locationSlug": "uniosun-main-campus",
+      "x": 741,
+      "y": 1538,
+      "verify": false,
+      "grid": {
+        "x": 7,
+        "z": 21
+      },
+      "buildingType": "school",
+      "actions": [
+        {
+          "id": "campus-look-around",
+          "label": "Look around campus",
+          "description": "Spend time on the UNIOSUN campus grounds.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
     }
   ]
 }

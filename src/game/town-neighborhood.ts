@@ -52,7 +52,7 @@ const ROAD_WIDTH = 72;
  * Building footprints that differ from the usual 2 x 2 cells. The mosque is smaller so its street
  * has room for houses beside the roads.
  */
-const BUILDING_FOOTPRINT: Readonly<Record<string, number>> = { "mosque-square": 96 };
+const BUILDING_FOOTPRINT: Readonly<Record<string, number>> = { "osogbo-central-mosque": 96 };
 
 const TOWN_STYLE: NeighborhoodArea["style"] = {
   ground: 0xe8eedf,

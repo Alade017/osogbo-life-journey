@@ -1,6 +1,7 @@
 /** Explicit links connect fictional map markers to stable server location slugs. */
 export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "art-craft-gallery": "art-craft-gallery",
+  "osogbo-school-of-art": "uniosun-main-campus",
   "central-church": "central-church",
   "community-pharmacy": "community-pharmacy",
   "general-hospital": "general-hospital",
@@ -27,9 +28,9 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "youth-arts-centre": "youth-arts-centre",
   "post-office": "post-office",
   "fish-market": "fish-market",
-  "mosque-square": "osogbo-central-mosque",
+  "osogbo-central-mosque": "osogbo-central-mosque",
   "east-transit-terminal": "east-transit-terminal",
-  "neighborhood-play-park": "neighborhood-play-park",
+  "freedom-park": "freedom-park",
   "oja-oba-market": "oja-oba",
   "ataoja-police-station": "government-area",
   "oke-baale-local-government-hq": "oke-baale",

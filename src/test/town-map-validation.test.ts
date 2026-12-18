@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
 import legacyMap from "@/data/osogbo-map.json";
 import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
-import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { isRetiredLocation } from "@/lib/retired-locations";
 import { validateTownMapData } from "@/game/town-map-validation";
 
@@ -11,30 +10,22 @@ describe("authored town map validation", () => {
     expect(validateTownMapData(town)).toEqual([]);
   });
 
-  it("retains the shared campus after removing the School of Art from both maps", () => {
-    const removedId = "osogbo-school-of-art";
-    expect(town.landmarks.some(({ id }) => id === removedId)).toBe(false);
-    expect(town.grid.buildings.some(({ placeId }) => placeId === removedId)).toBe(false);
-    expect(
-      legacyMap.districts.flatMap(({ landmarks }) => landmarks.map(({ id }) => id)),
-    ).not.toContain(removedId);
-    expect(
-      legacyMap.districts.flatMap(
-        ({ buildings }) => buildings?.map(({ landmark_id }) => landmark_id) ?? [],
-      ),
-    ).not.toContain(removedId);
-    expect(MAP_LANDMARK_LOCATION_SLUG[removedId]).toBeUndefined();
-    expect(isRetiredLocation("student-district")).toBe(false);
-    expect(getLocationVenueDesign("student-district", "School campus").scene).toBe("campus");
+  it("restores the UNIOSUN campus in Oke-Baale", () => {
+    const campusId = "osogbo-school-of-art";
+    const campus = town.landmarks.find(({ id }) => id === campusId);
+    expect(campus?.districtId).toBe("oke-baale");
+    expect(campus?.locationSlug).toBe("uniosun-main-campus");
+    expect(town.grid.buildings.some(({ placeId }) => placeId === campusId)).toBe(true);
+    expect(MAP_LANDMARK_LOCATION_SLUG[campusId]).toBe("uniosun-main-campus");
+    expect(isRetiredLocation("uniosun-main-campus")).toBe(false);
   });
 
-  it("omits Town Market geometry and map travel without retiring the venue", () => {
+  it("omits Town Market geometry and map travel, and retires the location", () => {
     const id = "town-market";
     expect(town.landmarks.some((landmark) => landmark.id === id)).toBe(false);
     expect(town.grid.buildings.some(({ placeId }) => placeId === id)).toBe(false);
     expect(MAP_LANDMARK_LOCATION_SLUG[id]).toBeUndefined();
-    expect(isRetiredLocation(id)).toBe(false);
-    expect(getLocationVenueDesign(id, "Town Market").environment).toBeDefined();
+    expect(isRetiredLocation(id)).toBe(true);
     expect(town.landmarks.some((landmark) => landmark.id === "oja-oba-market")).toBe(true);
   });
 

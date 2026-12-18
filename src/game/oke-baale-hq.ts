@@ -113,8 +113,8 @@ export const civicProjects = [
   },
   {
     id: "park-upkeep",
-    destination: "neighborhood-play-park",
-    name: "Pulse Play Park",
+    destination: "freedom-park",
+    name: "Freedom Park",
     label: "Park upkeep",
     notice: "Grounds maintenance is on the park schedule.",
   },

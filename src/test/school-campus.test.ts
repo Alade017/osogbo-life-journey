@@ -9,8 +9,8 @@ it("has a path to each teaching block entrance and the campus gate", () => {
     expect(onPath(building.x, building.z + building.depth / 2)).toBe(true);
 });
 it("registers the actual student destination and keeps its areas distinct", () => {
-  expect(hasLocationVenueDesign("student-district")).toBe(true);
+  expect(hasLocationVenueDesign("uniosun-main-campus")).toBe(true);
   expect(new Set(CAMPUS_AREAS.map((a) => a.id)).size).toBe(4);
   for (const area of CAMPUS_AREAS) expect(campusArea(area.id)).toBe(area);
-  expect(getLocationVenueDesign("student-district", "Campus").fixtures).toHaveLength(3);
+  expect(getLocationVenueDesign("uniosun-main-campus", "Campus").fixtures).toHaveLength(3);
 });

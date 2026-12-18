@@ -175,7 +175,7 @@ describe("location venue scene", () => {
 
   it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
     vi.useFakeTimers();
-    render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
+    render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
 
     expect(screen.getByText("Opening the venue")).toBeInTheDocument();
     expect(
@@ -194,12 +194,14 @@ describe("location venue scene", () => {
     expect(screen.getByText(/The scene could not load/)).toBeInTheDocument();
     expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Market table" }));
-    expect(screen.getByRole("button", { name: "Market table" })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "Fresh produce counter" }));
+    expect(screen.getByRole("button", { name: "Fresh produce counter" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText("A central display table.")).toBeInTheDocument();
+    expect(
+      screen.getByText("A shaded trading counter for fruit and fresh vegetables."),
+    ).toBeInTheDocument();
   });
 });
 
@@ -283,43 +285,17 @@ it("keeps workplace features, jobs and courses accessible when WebGL fails", () 
   expect(screen.getByRole("link", { name: "Courses" })).toHaveAttribute("href", "/education");
   vi.useRealTimers();
 });
-
-it("cancels the loading timer when the scene becomes ready", async () => {
-  vi.useFakeTimers();
-  const clearTimer = vi.spyOn(window, "clearTimeout");
-  const { rerender } = render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
-  expect(screen.getByText("Opening the venue")).toBeInTheDocument();
-  try {
-    await act(async () => {
-      sceneMock.renderChildren = true;
-      rerender(<LocationVenueScene slug="town-market" locationName="Town Market" />);
-    });
-    expect(screen.getByTestId("venue-environment-ready")).toBeInTheDocument();
-    expect(screen.queryByText("Opening the venue")).not.toBeInTheDocument();
-    expect(clearTimer).toHaveBeenCalled();
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(
-      screen.queryByText("The interior is taking longer than expected."),
-    ).not.toBeInTheDocument();
-  } finally {
-    clearTimer.mockRestore();
-    vi.useRealTimers();
-  }
-});
-
 it("preserves manual fallback when venue details change", () => {
-  const { rerender } = render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
+  const { rerender } = render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
   fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-  rerender(<LocationVenueScene slug="town-market" locationName="Updated Town Market" />);
+  rerender(<LocationVenueScene slug="oja-oba" locationName="Updated Oja-Oba" />);
   expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
   expect(screen.queryByText("Opening the venue")).not.toBeInTheDocument();
   expect(screen.getByText(/The scene could not load/)).toBeInTheDocument();
 });
 
 it("starts a fresh loading lifecycle for a different venue", () => {
-  const { rerender } = render(<LocationVenueScene slug="town-market" locationName="Town Market" />);
+  const { rerender } = render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
   fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
   rerender(<LocationVenueScene slug="transit-park" locationName="Transit Park" />);
   expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();

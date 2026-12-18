@@ -5,7 +5,12 @@
  */
 export type TradingWindow = Readonly<{ openHour: number; closeHour: number }>;
 
+const ALL_DAY: TradingWindow = { openHour: 0, closeHour: 24 };
 const LATE: TradingWindow = { openHour: 7, closeHour: 22 };
+const CLINIC: TradingWindow = { openHour: 7, closeHour: 22 };
+const EVENT: TradingWindow = { openHour: 7, closeHour: 23 };
+// The Community Event Centre opens every day, 08:00 to midnight.
+const EVENT_CENTRE: TradingWindow = { openHour: 8, closeHour: 24 };
 const MARKET: TradingWindow = { openHour: 7, closeHour: 19 };
 const STANDARD: TradingWindow = { openHour: 7, closeHour: 20 };
 
@@ -16,6 +21,12 @@ const WINDOWS: Readonly<Record<string, TradingWindow>> = {
   "fuel-and-go": LATE,
   "fish-market": MARKET,
   "oja-oba": MARKET,
+  "state-hospital": ALL_DAY,
+  "community-clinic": CLINIC,
+  "general-hospital": CLINIC,
+  "community-pharmacy": CLINIC,
+  "central-church": EVENT_CENTRE,
+  "sports-ground": EVENT,
 };
 
 export function venueTradingWindow(slug: string): TradingWindow {

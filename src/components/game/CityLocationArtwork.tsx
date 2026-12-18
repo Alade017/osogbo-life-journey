@@ -33,7 +33,7 @@ export function CityLocationArtwork({
   if (style === "bike-park") return <BikePark position={position} />;
   if (style === "corporate") return <CorporateBlock position={position} />;
   if (style === "housing")
-    return <HousingCluster position={position} student={location.slug === "student-district"} />;
+    return <HousingCluster position={position} student={location.slug === "uniosun-main-campus"} />;
   return <CivicBlock position={position} />;
 }
 

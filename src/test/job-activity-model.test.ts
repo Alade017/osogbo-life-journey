@@ -29,7 +29,7 @@ describe("job and activity data model", () => {
         skills: [{ slug: "javascript", minimum_level: 1, minimum_experience: 20 }],
         items: ["tool-kit", ""],
         minimum_reputation: 5,
-        location_slug: "student-district",
+        location_slug: "uniosun-main-campus",
         available_hours: { start: 8, end: 18 },
       }),
     ).toEqual({
@@ -37,7 +37,7 @@ describe("job and activity data model", () => {
       skills: [{ slug: "javascript", minimumLevel: 1, minimumExperience: 20 }],
       items: ["tool-kit"],
       minimumReputation: 5,
-      locationSlug: "student-district",
+      locationSlug: "uniosun-main-campus",
       availableHours: { start: 8, end: 18 },
     });
   });

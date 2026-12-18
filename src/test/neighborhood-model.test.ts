@@ -87,7 +87,7 @@ describe("neighborhood coordinates and interaction", () => {
     expect(neighborhoodAreaForSlug("business-district").name).toBe("Business District");
   });
   it("admits any stable slug with an active row and valid coordinates", () => {
-    for (const slug of ["residential", "osogbo-central-mosque", "student-district"]) {
+    for (const slug of ["residential", "osogbo-central-mosque", "uniosun-main-campus"]) {
       expect(isPlayableDistrict(slug)).toBe(true);
     }
     for (const slug of ["", "bad slug", "Unknown", "-leading", "double--dash", undefined]) {
@@ -96,7 +96,7 @@ describe("neighborhood coordinates and interaction", () => {
     expect(
       isPlayableLocationRecord({
         id: "destination-id",
-        slug: "student-district",
+        slug: "uniosun-main-campus",
         map_x: 50,
         map_y: 25,
         is_active: true,
@@ -105,7 +105,7 @@ describe("neighborhood coordinates and interaction", () => {
     expect(
       isPlayableLocationRecord({
         id: "destination-id",
-        slug: "student-district",
+        slug: "uniosun-main-campus",
         map_x: 50,
         map_y: 25,
         is_active: false,
@@ -113,9 +113,9 @@ describe("neighborhood coordinates and interaction", () => {
     ).toBe(false);
   });
   it("generates stable, materially different roads, storefronts, pedestrians, landmarks and collisions", () => {
-    const campus = neighborhoodAreaForSlug("student-district");
+    const campus = neighborhoodAreaForSlug("uniosun-main-campus");
     const foodCourt = neighborhoodAreaForSlug("riverside-food-court");
-    expect(neighborhoodAreaForSlug("student-district")).toEqual(campus);
+    expect(neighborhoodAreaForSlug("uniosun-main-campus")).toEqual(campus);
     expect(campus.roads).not.toEqual(foodCourt.roads);
     expect(campus.objects.filter((object) => object.kind === "npc")).not.toEqual(
       foodCourt.objects.filter((object) => object.kind === "npc"),

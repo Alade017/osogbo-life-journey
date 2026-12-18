@@ -194,7 +194,7 @@ it("preserves daily schedules and resolves persisted weekend overrides", () => {
         { start: 7, end: 17, place: "home", activity: "preparing lessons", weekdays: [6] },
       ],
     },
-    (id) => (id === "home-id" ? "residential" : "student-district"),
+    (id) => (id === "home-id" ? "residential" : "uniosun-main-campus"),
   );
   const lookup = (slug: string) => slug;
   expect(
