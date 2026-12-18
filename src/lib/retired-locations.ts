@@ -10,7 +10,6 @@ const retiredLocationSlugs = [
   "oke-fia-community-church",
   "ogo-oluwa",
   "town-market",
-  "student-district",
   "residential",
   "cultural-district",
   "aiyegbaju-market",
@@ -28,7 +27,6 @@ const retiredLocationSlugs = [
   "airport-terminal",
 ];
 const retiredLandmarkIds = [
-  "osogbo-school-of-art",
   "town-market",
   "ogo-oluwa-worship",
   "ogo-oluwa-sports-ground",

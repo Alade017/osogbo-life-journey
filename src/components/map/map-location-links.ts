@@ -1,6 +1,7 @@
 /** Explicit links connect fictional map markers to stable server location slugs. */
 export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "art-craft-gallery": "art-craft-gallery",
+  "osogbo-school-of-art": "student-district",
   "central-church": "central-church",
   "community-pharmacy": "community-pharmacy",
   "general-hospital": "general-hospital",

@@ -76,7 +76,6 @@ describe("map travel API", () => {
 
   it.each([
     "sunrise-health-post",
-    "osogbo-school-of-art",
     "town-market",
     "central-mosque",
     "shrine-garden-park",

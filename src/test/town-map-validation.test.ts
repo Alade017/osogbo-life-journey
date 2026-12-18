@@ -10,20 +10,14 @@ describe("authored town map validation", () => {
     expect(validateTownMapData(town)).toEqual([]);
   });
 
-  it("removes the School of Art and retires its student district", () => {
-    const removedId = "osogbo-school-of-art";
-    expect(town.landmarks.some(({ id }) => id === removedId)).toBe(false);
-    expect(town.grid.buildings.some(({ placeId }) => placeId === removedId)).toBe(false);
-    expect(
-      legacyMap.districts.flatMap(({ landmarks }) => landmarks.map(({ id }) => id)),
-    ).not.toContain(removedId);
-    expect(
-      legacyMap.districts.flatMap(
-        ({ buildings }) => buildings?.map(({ landmark_id }) => landmark_id) ?? [],
-      ),
-    ).not.toContain(removedId);
-    expect(MAP_LANDMARK_LOCATION_SLUG[removedId]).toBeUndefined();
-    expect(isRetiredLocation("student-district")).toBe(true);
+  it("restores the UNIOSUN campus in Oke-Baale", () => {
+    const campusId = "osogbo-school-of-art";
+    const campus = town.landmarks.find(({ id }) => id === campusId);
+    expect(campus?.districtId).toBe("oke-baale");
+    expect(campus?.locationSlug).toBe("student-district");
+    expect(town.grid.buildings.some(({ placeId }) => placeId === campusId)).toBe(true);
+    expect(MAP_LANDMARK_LOCATION_SLUG[campusId]).toBe("student-district");
+    expect(isRetiredLocation("student-district")).toBe(false);
   });
 
   it("omits Town Market geometry and map travel, and retires the location", () => {

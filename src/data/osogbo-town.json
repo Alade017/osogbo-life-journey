@@ -610,6 +610,12 @@
         "x": 4,
         "z": 11,
         "buildingType": "sport"
+      },
+      {
+        "placeId": "osogbo-school-of-art",
+        "x": 7,
+        "z": 21,
+        "buildingType": "school"
       }
     ],
     "treeCells": [
@@ -2183,6 +2189,41 @@
       "actions": [],
       "mapObjectType": "landmark",
       "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "osogbo-school-of-art",
+      "label": "Osun State University Main Campus",
+      "category": "school",
+      "districtId": "oke-baale",
+      "locationSlug": "student-district",
+      "x": 741,
+      "y": 1538,
+      "verify": false,
+      "grid": {
+        "x": 7,
+        "z": 21
+      },
+      "buildingType": "school",
+      "actions": [
+        {
+          "id": "campus-look-around",
+          "label": "Look around campus",
+          "description": "Spend time on the UNIOSUN campus grounds.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
     }
   ]
 }
