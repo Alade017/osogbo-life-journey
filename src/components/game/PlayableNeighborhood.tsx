@@ -471,7 +471,6 @@ export function PlayableNeighborhood() {
   const transition = useOutsideTransition();
   const leavingStepsRef = useRef({ data: false, scene: false });
   const [scene, setScene] = useState<NeighborhoodSceneHandle | null>(null);
-  const [peopleOpen, setPeopleOpen] = useState(false);
   const [zoom, setZoom] = useState<number>(NEIGHBORHOOD_CAMERA.defaultZoom);
   const [featureLabel, setFeatureLabel] = useState<string | null>(null);
   const directionsRef = useRef(directions);
@@ -1649,89 +1648,6 @@ export function PlayableNeighborhood() {
                   </Link>
                 </div>
               </div>
-              {(activeNpcs.length > 0 || zoneNpcs.length > 0) && (
-                <button
-                  type="button"
-                  className="neighborhood-people-toggle"
-                  aria-expanded={peopleOpen}
-                  aria-controls="neighborhood-people-panel"
-                  onClick={() => setPeopleOpen((open) => !open)}
-                >
-                  <Users size={16} aria-hidden="true" />
-                  People · {activeNpcs.length + zoneNpcs.length}
-                </button>
-              )}
-              {(activeNpcs.length > 0 || zoneNpcs.length > 0) && peopleOpen && (
-                <section
-                  id="neighborhood-people-panel"
-                  className="neighborhood-people"
-                  aria-label="People in this neighbourhood"
-                >
-                  <div className="neighborhood-people-heading">
-                    <strong>People around here</strong>
-                    <span>Tap anyone to walk over &amp; chat</span>
-                  </div>
-                  <div className="neighborhood-people-list">
-                    {zoneNpcs.map((zNpc) => {
-                      const isNearby = nearbyZoneNpcMatch?.npc.id === zNpc.id;
-                      return (
-                        <button
-                          key={zNpc.id}
-                          type="button"
-                          className="neighborhood-person"
-                          onClick={() => {
-                            setPeopleOpen(false);
-                            selectZoneTarget(zNpc.id);
-                          }}
-                        >
-                          <span className="neighborhood-person-copy">
-                            <strong>{zNpc.name}</strong>
-                            <span>
-                              {zNpc.role} · {zNpc.zoneTag.replace("_", " ")}
-                            </span>
-                          </span>
-                          <span className="neighborhood-person-action">
-                            {isNearby ? "Chat" : "Walk over"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    {activeNpcs.map((npc) => {
-                      const isNearby = nearbyObject?.id === npc.id;
-                      return (
-                        <button
-                          key={npc.id}
-                          type="button"
-                          className="neighborhood-person"
-                          onClick={() => selectWorldTarget(npc.id)}
-                          disabled={npc.isMoving || !npc.available}
-                          aria-label={
-                            isNearby
-                              ? `Talk with ${npc.name}, ${npc.activity}`
-                              : `${npc.name}, ${npc.activity}. Move closer to interact`
-                          }
-                        >
-                          <span className="neighborhood-person-copy">
-                            <strong>{npc.name}</strong>
-                            <span>
-                              {npc.role} · {npc.activity}
-                            </span>
-                          </span>
-                          <span className="neighborhood-person-action">
-                            {npc.isMoving
-                              ? "On the move"
-                              : !npc.available
-                                ? "Resting"
-                                : isNearby
-                                  ? "Talk"
-                                  : "Move closer"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
               {enterHome.isError && (
                 <p className="neighborhood-error" role="alert">
                   {enterHome.error.message}
