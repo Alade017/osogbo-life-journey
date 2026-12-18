@@ -129,9 +129,9 @@ export type ResidentialHomeAssignment = Readonly<{
 
 /**
  * Plans stable NPC-to-compound associations only where the existing scene pathfinder
- * confirms a complete route from an authored NPC anchor to the shared roadside gate.
- * The separate NPC door coordinate is a portal descriptor; the interior approach still
- * requires a mounted scene adapter and collision-aware route.
+ * confirms routes from an authored NPC anchor to the roadside approach and from there
+ * through the shared gate to the NPC-only door. Interior room mounting still requires
+ * a separate scene adapter.
  */
 export function planResidentialHomeAssignments(
   identities: readonly PopulationIdentity[],
