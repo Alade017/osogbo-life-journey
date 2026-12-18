@@ -2,14 +2,14 @@ import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtim
 
 export type NpcResidentialPortal = Readonly<{
   residenceId: string; householdId: string; lotId: string; districtId: string;
-  sceneSlug: string; obstacleId: string; houseTypeId: string; floor: 0;
+  sceneSlug: string; houseTypeId: string; floor: 0;
   gate: { x: number; y: number }; courtyardApproach: { x: number; y: number };
   interiorThreshold: readonly [number, number, number];
   restStation: Readonly<{ id: string; residenceId: string; authorizedNpcIds: readonly string[] }>;
 }>;
 export type NpcResidentialVisit = Readonly<{
   residenceId: string; householdId: string; lotId: string; districtId: string;
-  sceneSlug: string; obstacleId: string; houseTypeId: string; floor: 0;
+  sceneSlug: string; houseTypeId: string; floor: 0;
   phase: "entering" | "inside" | "exiting";
   decisionMinute: number; enteredMinute: number | null; lastTransitionMinute: number;
 }>;
@@ -25,7 +25,7 @@ const runtimeMinute = (time: PopulationRuntime["time"]) => (time.day - 1) * 1440
 const samePortal = (visit: NpcResidentialVisit, portal: NpcResidentialPortal) =>
   visit.residenceId === portal.residenceId && visit.householdId === portal.householdId &&
   visit.lotId === portal.lotId && visit.districtId === portal.districtId &&
-  visit.sceneSlug === portal.sceneSlug && visit.obstacleId === portal.obstacleId &&
+  visit.sceneSlug === portal.sceneSlug &&
   visit.houseTypeId === portal.houseTypeId && visit.floor === portal.floor;
 const homeActivity = (agent: PopulationAgent) =>
   agent.effectiveDecision?.place === "home" &&
@@ -36,8 +36,7 @@ function canStartEntry(agent: PopulationAgent, portal: NpcResidentialPortal) {
   const assignment = agent.residentialHome;
   return agent.identity.source === "generated" && !!assignment &&
     assignment.npcId === agent.identity.id && assignment.compoundId === portal.residenceId &&
-    assignment.sceneSlug === portal.sceneSlug && assignment.districtId === portal.districtId &&
-    assignment.obstacleId === portal.obstacleId && agent.reaction === "routine" &&
+    assignment.sceneSlug === portal.sceneSlug && assignment.districtId === portal.districtId && agent.reaction === "routine" &&
     homeActivity(agent) && !!agent.effectiveDecision && !!agent.destination &&
     agent.destination.kind === "district" && agent.destination.districtId === portal.districtId &&
     !agent.destination.locationSlug && !agent.destination.landmarkId && !!location &&
@@ -66,7 +65,7 @@ export function applyNpcResidentialVisitCommand(state: PopulationRuntime, comman
       return updateAgent(state, agent, {
         residenceId: command.portal.residenceId, householdId: command.portal.householdId,
         lotId: command.portal.lotId, districtId: command.portal.districtId,
-        sceneSlug: command.portal.sceneSlug, obstacleId: command.portal.obstacleId,
+        sceneSlug: command.portal.sceneSlug,
         houseTypeId: command.portal.houseTypeId, floor: 0, phase: "entering",
         decisionMinute: agent.effectiveDecision.startedAt, enteredMinute: null,
         lastTransitionMinute: command.minute,
