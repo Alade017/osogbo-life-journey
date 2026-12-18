@@ -59,6 +59,7 @@ import { neighborhoodObstacleFootprint } from "@/game/neighborhood-geometry";
 import { NEIGHBORHOOD_TILE_SIZE } from "@/game/neighborhood-geometry";
 import {
   NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
+  NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
   neighborhoodNpcAvoidanceBias,
   neighborhoodNpcAvoidanceStep,
   neighborhoodNpcRouteStatus,
@@ -251,6 +252,7 @@ function NeighborhoodNpcActor({
         sceneBounds,
         reservations,
         (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+        NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * WORLD_SCALE.neighborhoodUnit,
       );
 
       route.current = next ?? [];
@@ -853,6 +855,7 @@ export function R3FNeighborhoodSurface({
           movementBounds,
           [],
           (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
         );
       }),
     [area, point, movementObstacles, movementBounds, unit],
@@ -872,6 +875,7 @@ export function R3FNeighborhoodSurface({
         movementBounds,
         [],
         (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
       );
       return path?.map((waypoint) => ({
         x: centerX + waypoint.x / unit,
