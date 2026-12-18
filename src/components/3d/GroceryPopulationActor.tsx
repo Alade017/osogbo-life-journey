@@ -163,7 +163,9 @@ export function GroceryPopulationActor(props: {
     .filter((agent) => agent.groceryVisit?.kind === props.kind && agent.location?.endpoint.destination.locationSlug === slug)
     .map((agent) => agent.identity.id) ?? [];
   const playerPosition = useRef(props.player);
-  playerPosition.current = props.player;
+  useEffect(() => {
+    playerPosition.current = props.player;
+  }, [props.player]);
   useEffect(() => {
     if (!ready || !access || !rows || !roads || !active || !dispatch || props.doorAvailable === false)
       return;
