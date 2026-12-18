@@ -3,7 +3,7 @@ import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
 import { NPC_PURCHASABLE_HOUSE_TYPES, NPC_STANDARD_RESIDENCE_TYPE } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
-import { HOUSE_ROOM_SIZE, houseDoorThreshold, houseRearDoorCenter, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
+import { HOUSE_ROOM_SIZE, NPC_STANDARD_EXTERIOR_SIZE, houseDoorThreshold, houseRearDoorCenter, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { findRoomPath, furnitureObstacle, roomObstacles } from "./house-navigation";
 import type { NeighborhoodObstacle } from "@/game/neighborhood-model";
 import type { GroundRect } from "@/game/neighborhood-geometry";
@@ -254,8 +254,8 @@ export function npcResidentialPlotRequirements(houseTypeId: string): Readonly<{
   depth: number;
 }> | null {
   if (houseTypeId === NPC_STANDARD_RESIDENCE_TYPE) {
-    // Compact NPC-only interior plus boundary walls and a small usable entry apron.
-    const [width, depth] = HOUSE_ROOM_SIZE[NPC_STANDARD_RESIDENCE_TYPE]!;
+    // Plot allocation follows the compact exterior shell, not the larger walkable interior.
+    const [width, depth] = NPC_STANDARD_EXTERIOR_SIZE;
     return {
       width: width + NPC_RESIDENTIAL_PLOT_WIDTH_ALLOWANCE,
       depth: depth + NPC_RESIDENTIAL_PLOT_DEPTH_ALLOWANCE,
@@ -329,9 +329,12 @@ export function npcResidentialPortalForAssignment(args: {
   ) return null;
 
   // This is the same geometry function used to route NPCs through the visible compound gate.
-  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
-  const courtyardApproach = dimensions
-    ? neighborhoodAssignableCompoundGateApproach(obstacle, neighborhoodUnit, dimensions)
+  const interiorDimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  const exteriorDimensions = layout.houseTypeId === NPC_STANDARD_RESIDENCE_TYPE
+    ? NPC_STANDARD_EXTERIOR_SIZE
+    : interiorDimensions;
+  const courtyardApproach = exteriorDimensions
+    ? neighborhoodAssignableCompoundGateApproach(obstacle, neighborhoodUnit, exteriorDimensions)
     : null;
   const gate = { x: obstacle.x, y: obstacle.y + obstacle.height / 2 };
   if (
@@ -342,16 +345,17 @@ export function npcResidentialPortalForAssignment(args: {
 
   const plotRequirements = npcResidentialPlotRequirements(layout.houseTypeId);
   if (
-    !dimensions ||
+    !interiorDimensions ||
+    !exteriorDimensions ||
     !plotRequirements ||
     obstacle.width * neighborhoodUnit < plotRequirements.width ||
     obstacle.height * neighborhoodUnit < plotRequirements.depth
   ) return null;
-  const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...dimensions);
-  const houseDepth = dimensions[1];
+  const interiorThreshold = houseDoorThreshold(layout.houseTypeId, ...interiorDimensions);
+  const exteriorHouseDepth = exteriorDimensions[1];
   const houseFrontOffset = -obstacle.height / 2 +
     NPC_RESIDENTIAL_BOUNDARY_WALL_THICKNESS / neighborhoodUnit +
-    houseDepth / neighborhoodUnit +
+    exteriorHouseDepth / neighborhoodUnit +
     NPC_RESIDENTIAL_HOUSE_REAR_INSET / neighborhoodUnit;
   const exteriorDoorway = {
     x: obstacle.x,
@@ -362,9 +366,10 @@ export function npcResidentialPortalForAssignment(args: {
   // The room's rear wall sits at +depth/2 after rotation; align it with the rendered house front.
   const roomTransform = {
     position: [
-      houseRearDoorCenter(layout.houseTypeId, dimensions[0]),
+      houseRearDoorCenter(layout.houseTypeId, interiorDimensions[0]),
       0,
-      houseFrontOffset * neighborhoodUnit - dimensions[1] / 2,
+      // Keep the interior doorway aligned to the compact shell while allowing the room to extend inward.
+      houseFrontOffset * neighborhoodUnit - interiorDimensions[1] / 2,
     ] as const,
     rotationY: Math.PI,
   } as const;
