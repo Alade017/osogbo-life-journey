@@ -1152,12 +1152,23 @@ export function R3FNeighborhoodSurface({
                 sanitationStationOwners.set(key, npcId);
                 return true;
               }) ?? null;
-              stage = "sanitation";
-              const bathroomTarget = sanitationStation
-                ? localToArea(portal, obstacle, sanitationStation.approach[0], sanitationStation.approach[1])
-                : localToArea(portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2]);
-              if (!bathroomTarget) continue;
-              target = bathroomTarget;
+              if (sanitationStation) {
+                stage = "sanitation";
+                const bathroomTarget = localToArea(
+                  portal, obstacle, sanitationStation.approach[0], sanitationStation.approach[1],
+                );
+                if (!bathroomTarget) continue;
+                target = bathroomTarget;
+              } else {
+                // Missing or occupied fixtures are not simulated as successful use.
+                // Leave through the verified doorway rather than strand the resident.
+                stage = "exit-threshold";
+                const thresholdTarget = localToArea(
+                  portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+                );
+                if (!thresholdTarget) continue;
+                target = thresholdTarget;
+              }
             } else {
               stage = "exit-threshold";
               const thresholdTarget = localToArea(
