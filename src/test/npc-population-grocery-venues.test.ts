@@ -14,6 +14,7 @@ describe("grocery venue access", () => {
     expect(legs[MALL_GROCERY_CHECKOUT_LEG]?.target).toEqual(MALL_GROCERY_STOP);
     expect(legs.at(-1)?.target).toEqual(mallStopById.entrance.point);
     expect(canWalkInMallComplex(0, MALL_GROCERY_STOP)).toBe(true);
+    expect(legs[0]?.route.every((point) => canWalkInMallComplex(0, point))).toBe(true);
   });
   it("requires actual fish counter and weighing routes with both door crossings", () => {
     for (const counter of ["fresh", "smoked"] as const) {
@@ -27,7 +28,7 @@ describe("grocery venue access", () => {
 
 
 describe("grocery checkout ownership", () => {
-  it("serves the oldest visit first and breaks ties by stable NPC ID", () => {
+  it("serves FIFO queue order first and breaks equal-order ties by stable NPC ID", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const residents = runtime.agents.filter((agent) => agent.identity.source === "generated").slice(0, 3);
     const [first, second, third] = residents;
@@ -45,7 +46,7 @@ describe("grocery checkout ownership", () => {
       agents: [
         { ...first, groceryVisit: visit(120, 0) },
         { ...second, groceryVisit: visit(120, 0) },
-        { ...third, groceryVisit: visit(121, 1) },
+        { ...third, groceryVisit: visit(1, 1) },
       ],
     };
     const expected = [first, second].sort((a, b) => a.identity.id.localeCompare(b.identity.id))[0]!.identity.id;
