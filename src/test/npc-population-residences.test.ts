@@ -17,7 +17,7 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       name: "Community Clinic neighbourhood",
       objects: [],
-      roads: [{ id: "residential-road", axis: "vertical", offset: 120, width: 24, type: "street" }],
+      roads: [{ id: "residential-road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
       obstacles: [
         { id: "district-house-12", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
         { id: "unclassified", kind: "compound", x: 320, y: 160, width: 40, height: 40 },
@@ -33,8 +33,8 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       sceneSlug: "community-clinic",
       obstacleId: "district-house-12",
-      roadsideApproach: { x: 180, y: 160 },
-      frontage: { axis: "vertical", side: -1 },
+      roadsideApproach: { x: 240, y: 220 },
+      frontage: { axis: "horizontal", side: 1 },
       houseTypeId: null,
     });
     expect(residentialCompoundsForArea(area)).toEqual(first);
@@ -53,7 +53,7 @@ describe("district residential compound registry", () => {
   it("rejects road segments that do not span the compound frontage", () => {
     const area: NeighborhoodArea = {
       slug: "short-road", districtId: "isale-aro", name: "Short road", objects: [],
-      roads: [{ id: "short-road", axis: "vertical", offset: 120, width: 24, type: "street", start: 0, end: 80 }],
+      roads: [{ id: "short-road", axis: "horizontal", offset: 80, width: 24, type: "street", start: 0, end: 80 }],
       obstacles: [{ id: "isolated-home", kind: "compound", residential: true, x: 240, y: 160, width: 48, height: 38 }],
       style,
     };
@@ -63,7 +63,7 @@ describe("district residential compound registry", () => {
   it("rejects approach candidates blocked by another obstacle", () => {
     const area: NeighborhoodArea = {
       slug: "blocked-approach", districtId: "isale-aro", name: "Blocked approach", objects: [],
-      roads: [{ id: "residential-road", axis: "vertical", offset: 120, width: 24, type: "street" }],
+      roads: [{ id: "residential-road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
       obstacles: [
         { id: "home", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
         { id: "blocking-wall", kind: "wall", x: 180, y: 160, width: 20, height: 40 },
@@ -107,10 +107,10 @@ describe("district residential compound registry", () => {
     const route = (_from: {x:number;y:number}, to: {x:number;y:number}) =>
       to.x < 300 ? [{x:40,y:40}, to] : null;
     const assignments = planResidentialHomeAssignments(residents, area, route);
-    expect(assignments.length).toBe(Math.min(residents.length, 8));
+    expect(assignments.length).toBe(residents.length);
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
-    expect(new Set(assignments.map((item) => item.entranceIndex)).size).toBe(assignments.length);
-    expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(assignments.length);
+    expect(assignments.every((item) => item.entranceIndex === 0)).toBe(true);
+    expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route)).toEqual(assignments);
     expect(planResidentialHomeAssignments(residents, area, () => null)).toEqual([]);
