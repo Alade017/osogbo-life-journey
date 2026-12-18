@@ -178,7 +178,7 @@ export function planResidentialHomeAssignments(
         x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
         y: compound.position.y + frontage.side * (0.26 / sceneUnit),
       };
-      // The pathfinder validates the shared compound gate, not the interior door.
+      // The current planner stops at the roadside approach; the mounted actor transition must still traverse the gate and door.
       const gate = {
         x: compound.position.x,
         y: compound.position.y + frontage.side * compound.footprint.depth / 2,
