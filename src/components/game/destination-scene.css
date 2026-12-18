@@ -424,74 +424,7 @@
   backdrop-filter: blur(10px);
 }
 
-/* Player card, bottom navigation and camera button, copied from the neighbourhood HUD and scoped
-   to the court. They sit outside the scene, so they are styled from the game shell. */
-.game-shell.city-game.navigation-redesign .outside-player-status {
-  position: fixed;
-  z-index: 40;
-  inset: auto auto calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px)
-    max(clamp(10px, 2vw, 22px), env(safe-area-inset-left));
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  justify-items: stretch;
-  box-sizing: border-box;
-  width: clamp(150px, 48vw, 238px);
-  min-height: 58px;
-  height: auto;
-  padding: 6px 10px 6px 6px;
-  gap: 9px;
-  border: 1px solid var(--scene-hud-edge);
-  border-radius: 18px;
-  background: var(--scene-hud-surface);
-  color: var(--scene-hud-text);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
-  backdrop-filter: blur(10px);
-  text-align: left;
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-portrait {
-  grid-column: 1;
-  grid-row: 1;
-  width: clamp(42px, 12vw, 58px);
-  height: clamp(42px, 12vw, 58px);
-  margin: 0;
-  align-self: center;
-  overflow: visible;
-  border: 2px solid #a8bed4;
-  background: #526980;
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy {
-  grid-column: 2;
-  grid-row: 1;
-  display: grid;
-  align-content: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  text-align: left;
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-name {
-  display: block;
-  width: 100%;
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--scene-hud-text);
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  width: 100%;
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter {
-  background: rgb(255 255 255 / 16%);
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter > span {
-  background: linear-gradient(90deg, #24bb78, #a4e88d);
-}
+/* Bottom navigation and camera button for destination scenes. The player card is styled in home-hud.css. */
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue]) > .gbb:not(.is-open) {
   padding: 4px;
   gap: 3px;

@@ -1345,25 +1345,31 @@
   }
 }
 
-/* Compact player identity HUD for destination scenes. The same saved portrait and Player Hub
-   entry point remain available without importing the larger Home HUD composition. */
-/* Fixed above the bottom navigation, so it stays visible over the full-screen venue scene. */
+/* Player card for destination scenes and the street. It mirrors the home card (same dark blue
+   glass, portrait, level badge, name and energy bar) so the profile entry looks the same everywhere.
+   Sits above the bottom navigation. Colours are inlined because the home tokens are scoped to .home-hud. */
 .game-shell.city-game.navigation-redesign .outside-player-status {
   position: fixed;
   z-index: 40;
-  top: auto;
-  right: auto;
+  left: clamp(12px, 1.65vw, 26px);
   bottom: calc(var(--game-navigation-height, 76px) + max(20px, env(safe-area-inset-bottom)) + 8px);
-  left: clamp(10px, 2vw, 24px);
-  width: min(228px, calc(100vw - 24px));
-  min-height: 64px;
-  gap: 10px;
-  padding: 5px 12px 5px 5px;
-  border-color: var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 250px;
+  max-width: calc(100vw - 24px);
+  min-height: 82px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  color: var(--foreground);
-  box-shadow: var(--elevation-card);
+  background: color-mix(in srgb, var(--primary) 42%, var(--foreground));
+  color: var(--primary-foreground);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--foreground) 16%, transparent);
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   backdrop-filter: blur(16px);
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-portrait {
@@ -1371,12 +1377,11 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 52px;
-  height: 52px;
-  overflow: hidden;
-  border: 2px solid var(--primary);
+  width: 70px;
+  height: 70px;
+  border: 2px solid var(--primary-foreground);
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--accent);
   color: var(--primary);
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-portrait .pi-canvas {
@@ -1390,75 +1395,57 @@
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-level {
   position: absolute;
-  right: -4px;
-  bottom: -3px;
+  right: -5px;
+  bottom: -4px;
   display: grid;
   place-items: center;
-  min-width: 21px;
-  height: 21px;
+  min-width: 26px;
+  height: 26px;
   padding-inline: 2px;
   border: 2px solid var(--card);
   border-radius: 50%;
   background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy {
   display: grid;
   flex: 1;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-name {
   overflow: hidden;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 13px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-row > svg {
-  width: 16px;
-  height: 16px;
-  color: var(--warning, var(--primary));
+  gap: 7px;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter {
   display: block;
   flex: 1;
-  height: 7px;
+  height: 12px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 36%, transparent);
   border-radius: 999px;
-  background: var(--muted);
+  background: color-mix(in srgb, var(--primary) 60%, transparent);
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--success, var(--primary));
+  background: var(--success, var(--primary-foreground));
 }
 .game-shell.city-game.navigation-redesign:is(.phone-open, .hud-menu-open, .hud-panel-open)
   .outside-player-status {
   visibility: hidden;
   pointer-events: none;
-}
-@media (max-width: 640px) {
-  .game-shell.city-game.navigation-redesign .outside-player-status {
-    top: calc(max(8px, env(safe-area-inset-top)) + var(--destination-top, 0px) + 8px);
-    right: 8px;
-    width: min(188px, calc(100vw - 16px));
-    min-height: 56px;
-    gap: 8px;
-  }
-  .game-shell.city-game.navigation-redesign .outside-player-status .home-player-portrait {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 /* Location, bell and wallet share one row and match the weather pill height. */
