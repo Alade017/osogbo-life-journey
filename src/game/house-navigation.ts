@@ -232,7 +232,9 @@ export function houseDoorClearanceObstacles(
   type: string, width: number, depth: number, floor: 0 | 1 = 0,
 ): RoomObstacle[] {
   if (!isBlueprintHomeType(type)) return [];
-  const blueprint = HOUSE_BLUEPRINTS[type](width, depth);
+  const blueprint = type === "duplex"
+    ? HOUSE_BLUEPRINTS.duplex(width, depth, floor)
+    : HOUSE_BLUEPRINTS[type](width, depth);
   return blueprint.interiorDoors.map((door) => ({
     x: door.x,
     z: door.z,
