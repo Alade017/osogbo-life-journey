@@ -66,6 +66,56 @@ describe("Buka local-zone ownership", () => {
     expect(populationNeighborhoodPresence(started, npcId, "city-centre")).toBe(false);
   });
 
+  it("stages multiple Olaiya residents at distinct clear points up to dining-fixture capacity", () => {
+    const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const residents = base.agents.filter(
+      (item) => item.identity.source === "generated" && item.identity.homeDistrictId === "olaiya",
+    );
+    expect(residents.length).toBeGreaterThanOrEqual(4);
+    const eligibleIds = residents.slice(0, 4).map((item) => item.identity.id);
+    let state = {
+      ...base,
+      agents: base.agents.map((item) =>
+        eligibleIds.includes(item.identity.id)
+          ? {
+              ...item,
+              reaction: "routine" as const,
+              destination: BUKA_POPULATION_DESTINATION,
+              effectiveDecision: {
+                activity: "eat" as const,
+                place: "home" as const,
+                reason: "hunger" as const,
+                startedAt: 480,
+              },
+            }
+          : item,
+      ),
+    };
+
+    for (const npcId of eligibleIds.slice(0, 3)) {
+      state = startBukaPopulationVisit(state, npcId);
+    }
+
+    const visits = state.agents.flatMap((item) =>
+      item.bukaVisit ? [{ id: item.identity.id, position: item.bukaVisit.position }] : [],
+    );
+    expect(visits).toHaveLength(bukaDiningFixtures("hall").length);
+    expect(new Set(visits.map((item) => item.position.join(","))).size).toBe(visits.length);
+    for (let i = 0; i < visits.length; i++) {
+      for (let j = i + 1; j < visits.length; j++) {
+        expect(
+          Math.hypot(
+            visits[i].position[0] - visits[j].position[0],
+            visits[i].position[1] - visits[j].position[1],
+          ),
+        ).toBeGreaterThanOrEqual(0.8);
+      }
+    }
+
+    const full = startBukaPopulationVisit(state, eligibleIds[3]);
+    expect(full).toBe(state);
+  });
+
   it("rejects residents from another district and actors without an active eat decision", () => {
     const { state, npcId } = eligibleRuntime();
     const otherDistrict = {
