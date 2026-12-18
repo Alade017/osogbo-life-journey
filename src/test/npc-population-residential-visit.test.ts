@@ -46,6 +46,7 @@ function fixture() {
     courtyardApproach: { x: 10, y: 9 },
     interiorThreshold: [0, 0.06, 1],
     floor: 0,
+    sanitationStations: [],
     restStation: {
       id: "residence-1:bed-1",
       residenceId: "residence-1",
