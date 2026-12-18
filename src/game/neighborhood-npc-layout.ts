@@ -54,13 +54,17 @@ function isInsideScene(point: NpcPoint, bounds: GroundRect): boolean {
   );
 }
 
-function overlapsFootprint(point: NpcPoint, footprints: readonly GroundRect[]): boolean {
+function overlapsFootprint(
+  point: NpcPoint,
+  footprints: readonly GroundRect[],
+  clearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
+): boolean {
   return footprints.some(
     (footprint) =>
-      point.x >= footprint.left - NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
-      point.x <= footprint.left + footprint.width + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
-      point.y >= footprint.top - NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE &&
-      point.y <= footprint.top + footprint.height + NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
+      point.x >= footprint.left - clearance &&
+      point.x <= footprint.left + footprint.width + clearance &&
+      point.y >= footprint.top - clearance &&
+      point.y <= footprint.top + footprint.height + clearance,
   );
 }
 
@@ -224,6 +228,7 @@ function segmentIsClear(
   occupied: readonly GroundRect[],
   bounds: GroundRect,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
+  obstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
 ): boolean {
   if (overlapsReservedPaths(from, to, reservedPaths)) return false;
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
@@ -234,7 +239,7 @@ function segmentIsClear(
       x: from.x + (to.x - from.x) * progress,
       y: from.y + (to.y - from.y) * progress,
     };
-    if (!isInsideScene(point, bounds) || overlapsFootprint(point, occupied)) return false;
+    if (!isInsideScene(point, bounds) || overlapsFootprint(point, occupied, obstacleClearance)) return false;
   }
   return true;
 }
@@ -255,11 +260,12 @@ export function neighborhoodNpcPathWithFallback(
   bounds: GroundRect = NEIGHBORHOOD_SCENE_BOUNDS,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
   gridSize = NPC_PATH_GRID,
+  obstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
 ): NpcPoint[] | null {
   return (
-    neighborhoodNpcPath(start, destination, occupied, bounds, reservedPaths, gridSize) ??
+    neighborhoodNpcPath(start, destination, occupied, bounds, reservedPaths, gridSize, obstacleClearance) ??
     (reservedPaths.length > 0
-      ? neighborhoodNpcPath(start, destination, occupied, bounds, [], gridSize)
+      ? neighborhoodNpcPath(start, destination, occupied, bounds, [], gridSize, obstacleClearance)
       : null)
   );
 }
@@ -271,6 +277,7 @@ export function neighborhoodNpcPath(
   bounds: GroundRect = NEIGHBORHOOD_SCENE_BOUNDS,
   reservedPaths: readonly (readonly NpcPoint[])[] = [],
   gridSize = NPC_PATH_GRID,
+  obstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
 ): NpcPoint[] | null {
   const cellSize = Math.max(0.25, gridSize);
   const toCell = (point: NpcPoint) => ({
@@ -288,15 +295,15 @@ export function neighborhoodNpcPath(
   const blocked = (x: number, y: number) => {
     if (x < 0 || y < 0 || x > maxX || y > maxY) return true;
     const point = toPoint({ x, y });
-    return overlapsFootprint(point, occupied);
+    return overlapsFootprint(point, occupied, obstacleClearance);
   };
   const sourcePoint = toPoint(source);
   const goalPoint = toPoint(goal);
   if (
     blocked(source.x, source.y) ||
     blocked(goal.x, goal.y) ||
-    !segmentIsClear(start, sourcePoint, occupied, bounds, reservedPaths) ||
-    !segmentIsClear(goalPoint, destination, occupied, bounds, reservedPaths)
+    !segmentIsClear(start, sourcePoint, occupied, bounds, reservedPaths, obstacleClearance) ||
+    !segmentIsClear(goalPoint, destination, occupied, bounds, reservedPaths, obstacleClearance)
   )
     return null;
 
@@ -337,7 +344,7 @@ export function neighborhoodNpcPath(
         (blocked(current.x + dx, current.y) || blocked(current.x, current.y + dy))
       )
         continue;
-      if (!segmentIsClear(toPoint(current), toPoint({ x, y }), occupied, bounds, reservedPaths))
+      if (!segmentIsClear(toPoint(current), toPoint({ x, y }), occupied, bounds, reservedPaths, obstacleClearance))
         continue;
       const nextCost = current.cost + (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
       if (nextCost >= (costs.get(key) ?? Number.POSITIVE_INFINITY)) continue;
