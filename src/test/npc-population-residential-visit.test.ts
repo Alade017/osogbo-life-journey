@@ -12,7 +12,7 @@ function fixture() {
   const resident = {
     ...agent,
     residentialHome: { npcId: agent.identity.id, compoundId: "residence-1", sceneSlug: "home-scene",
-      districtId, obstacleId: "compound-1", approach: { x: 10, y: 9 }, entrance: { x: 10, y: 10 }, entranceIndex: 0 },
+      districtId, approach: { x: 10, y: 9 }, entrance: { x: 10, y: 10 }, entranceIndex: 0 },
     location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
     destination: scene,
     decision: { activity: "sleep" as const, place: "home" as const, reason: "schedule" as const, startedAt: minute },
@@ -22,7 +22,7 @@ function fixture() {
   const state = { ...initial, agents: initial.agents.map((item) => item.identity.id === agent.identity.id ? resident : item) };
   const portal: NpcResidentialPortal = {
     residenceId: "residence-1", householdId: "residence-1", lotId: "residence-1",
-    districtId, sceneSlug: "home-scene", obstacleId: "compound-1", houseTypeId: "single-room", floor: 0,
+    districtId, sceneSlug: "home-scene", houseTypeId: "single-room", floor: 0,
     gate: { x: 10, y: 10 }, courtyardApproach: { x: 10, y: 9 }, interiorThreshold: [0, 0.06, 1],
     restStation: { id: "residence-1:bed-1", residenceId: "residence-1", authorizedNpcIds: [agent.identity.id] },
   };
