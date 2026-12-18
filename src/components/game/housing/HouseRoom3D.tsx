@@ -540,15 +540,6 @@ export function FurnitureFallback({
         : rawKind === "starter-light"
           ? "light"
           : rawKind;
-  // Two-seat sofas keep their dimensions; the three-seater sofa uses its own id.
-  const sofaSeats = kind === "three-seater-sofa" ? 3 : 2;
-  const sofaWidth = sofaSeats === 3 ? 2.1 : 1.2;
-  const sofaSpacing = sofaWidth / sofaSeats;
-  const sofaSeatX = Array.from(
-    { length: sofaSeats },
-    (_, i) => (i - (sofaSeats - 1) / 2) * sofaSpacing,
-  );
-  const sofaCushionW = sofaSpacing - 0.04;
   if (kind === "bed")
     return (
       <group scale={[singleBed ? 1 : 1.2, 1, 1.45]}>
@@ -613,13 +604,13 @@ export function FurnitureFallback({
         ))}
       </group>
     );
-  if (["sofa", "three-seater-sofa", "seat"].includes(kind))
+  if (["sofa", "sofa-2", "seat"].includes(kind))
     return (
       <group>
         <RoundedBox
           castShadow
           receiveShadow
-          args={[sofaWidth, 0.3, 0.62]}
+          args={[1.2, 0.3, 0.62]}
           radius={0.09}
           smoothness={4}
           position={[0, 0.2, 0]}
@@ -629,14 +620,14 @@ export function FurnitureFallback({
         <RoundedBox
           castShadow
           receiveShadow
-          args={[sofaWidth, 0.5, 0.18]}
+          args={[1.2, 0.5, 0.18]}
           radius={0.08}
           smoothness={4}
           position={[0, 0.5, -0.24]}
         >
           <meshStandardMaterial color={FURNITURE_COLOURS.sofaFrame} roughness={0.85} />
         </RoundedBox>
-        {[-sofaWidth / 2, sofaWidth / 2].map((x) => (
+        {[-0.6, 0.6].map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
@@ -649,12 +640,12 @@ export function FurnitureFallback({
             <meshStandardMaterial color={FURNITURE_COLOURS.sofaFrame} roughness={0.85} />
           </RoundedBox>
         ))}
-        {sofaSeatX.map((x) => (
+        {[-0.3, 0.3].map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
             key={`sofa-seat-${x}`}
-            args={[sofaCushionW, 0.12, 0.44]}
+            args={[0.56, 0.12, 0.44]}
             radius={0.05}
             smoothness={4}
             position={[x, 0.4, 0.06]}
@@ -662,12 +653,12 @@ export function FurnitureFallback({
             <meshStandardMaterial color={FURNITURE_COLOURS.sofaCushion} roughness={0.9} />
           </RoundedBox>
         ))}
-        {sofaSeatX.map((x) => (
+        {[-0.3, 0.3].map((x) => (
           <RoundedBox
             castShadow
             receiveShadow
             key={`sofa-back-${x}`}
-            args={[sofaCushionW, 0.36, 0.14]}
+            args={[0.56, 0.36, 0.14]}
             radius={0.06}
             smoothness={4}
             position={[x, 0.58, -0.17]}
@@ -2038,6 +2029,19 @@ function FirstRoomFrame({ notify }: { notify: Props["onSceneAvailability"] }) {
   return null;
 }
 
+export type HouseRoom3DProps = Props & {
+  inputBlocked?: boolean;
+  /** Render only the R3F scene tree inside a caller-owned Canvas. */
+  canvasContentOnly?: boolean;
+  /** DOM portal host supplied by the caller when canvasContentOnly is enabled. */
+  overlayHostRef?: RefObject<HTMLDivElement>;
+  /**
+   * Let the parent R3F scene own lighting and camera controls.
+   * Required when embedding this room inside a larger world scene.
+   */
+  externalSceneEnvironment?: boolean;
+};
+
 export function HouseRoom3D({
   onSceneAvailability,
   inputBlocked = false,
@@ -2075,7 +2079,10 @@ export function HouseRoom3D({
   onMovePosition,
   draftMove = null,
   onDraftMove,
-}: Props & { inputBlocked?: boolean }) {
+  canvasContentOnly = false,
+  overlayHostRef,
+  externalSceneEnvironment = false,
+}: HouseRoom3DProps) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const sceneCamera = useMemo(() => {
     const camera = new PerspectiveCamera(42, 1, 0.1, 80);
@@ -2116,7 +2123,8 @@ export function HouseRoom3D({
     : null;
   const activePreview = dragPreview ?? draftPreview;
   const dragPointer = useRef<DragPointer | null>(null);
-  const overlayHost = useRef<HTMLDivElement>(null!);
+  const localOverlayHost = useRef<HTMLDivElement>(null!);
+  const overlayHost = overlayHostRef ?? localOverlayHost;
   const suppressClickId = useRef<string | null>(null);
   const floorPoint = (event: ThreeEvent<PointerEvent>) =>
     event.ray.intersectPlane(FLOOR_PLANE, new Vector3());
@@ -2232,19 +2240,8 @@ export function HouseRoom3D({
       ]);
     previousWaiting.current = waitingCouriers;
   }, [waitingCouriers]);
-  return (
-    <div className="house-3d-scene" aria-label={`${houseTypeId.replaceAll("-", " ")} 3D room`}>
-      <WorldCanvas
-        onSceneError={() => onSceneAvailability?.(false)}
-        style={{ touchAction: "none" }}
-        frameloop="demand"
-        dpr={[1, Math.min(1.25, quality.maxDpr)]}
-        shadows="percentage"
-        camera={sceneCamera}
-        gl={{ antialias: false, powerPreference: "low-power" }}
-      >
-        <ScreenCaptureBridge />
-        <RoomOverlayContext.Provider value={overlayHost}>
+  const worldContent = (
+  <RoomOverlayContext.Provider value={overlayHost}>
           <FirstRoomFrame notify={onSceneAvailability} />
           <FurniturePaletteContext.Provider
             value={
@@ -2258,7 +2255,9 @@ export function HouseRoom3D({
                   : DEFAULT_FURNITURE_STYLE
             }
           >
-            <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />
+            {!externalSceneEnvironment && (
+              <WorldLighting size={Math.max(width, depth) * 1.5} dimmed={!lightOn} />
+            )}
 
             <OsogboRoomPrototype
               houseTypeId={houseTypeId}
@@ -2497,22 +2496,39 @@ export function HouseRoom3D({
                 />
               ))}
             <OcclusionFade target={cameraFocus} />
-            <WorldCamera
-              width={followedActor ? followWidth : width}
-              depth={followedActor ? followDepth : depth}
-              stage
-              horizontalOrbit={!editMode}
-              orbitArc={Math.PI}
-              verticalOrbit={!editMode}
-              polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
-              target={cameraFocus}
-              distanceScale={0.94}
-              minZoom={0.82}
-              maxZoom={1.18}
-              enabled={!inputBlocked && !activePreview}
-            />
+            {!externalSceneEnvironment && (
+              <WorldCamera
+                width={followedActor ? followWidth : width}
+                depth={followedActor ? followDepth : depth}
+                stage
+                horizontalOrbit={!editMode}
+                orbitArc={Math.PI}
+                verticalOrbit={!editMode}
+                polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
+                target={cameraFocus}
+                distanceScale={0.94}
+                minZoom={0.82}
+                maxZoom={1.18}
+                enabled={!inputBlocked && !activePreview}
+              />
+            )}
           </FurniturePaletteContext.Provider>
-        </RoomOverlayContext.Provider>
+  </RoomOverlayContext.Provider>
+  );
+  if (canvasContentOnly) return worldContent;
+  return (
+    <div className="house-3d-scene" aria-label={`${houseTypeId.replaceAll("-", " ")} 3D room`}>
+      <WorldCanvas
+        onSceneError={() => onSceneAvailability?.(false)}
+        style={{ touchAction: "none" }}
+        frameloop="demand"
+        dpr={[1, Math.min(1.25, quality.maxDpr)]}
+        shadows="percentage"
+        camera={sceneCamera}
+        gl={{ antialias: false, powerPreference: "low-power" }}
+      >
+        <ScreenCaptureBridge />
+        {worldContent}
       </WorldCanvas>
       {openDelivery && (
         <PackageCard
@@ -2542,14 +2558,15 @@ export function HouseRoom3D({
           ))}
         </div>
       )}
-      {/* While an item is held, the placement bar gives the instructions instead. */}
-      {editMode && (dragPreview || !draftMove) && (
+      {editMode && (
         <div className="house-3d-arrange-hint" role="status">
           {dragPreview
             ? "Release to set the spot"
-            : moveEnabled
-              ? "Tap an accessory to move it"
-              : "Finish saving before moving another accessory"}
+            : draftMove
+              ? "Drag the item to a grid cell, then press Place"
+              : moveEnabled
+                ? "Drag accessories anywhere on the floor"
+                : "Finish saving before moving another accessory"}
         </div>
       )}
     </div>
