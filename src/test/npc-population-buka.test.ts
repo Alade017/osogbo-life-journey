@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { createPopulationRuntime, type PopulationRuntime } from "@/game/npc-population-runtime";
 import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
 import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
 import { bukaDoors, bukaSpawn, routeInBuka } from "@/game/buka-compound";
@@ -73,7 +73,7 @@ describe("Buka local-zone ownership", () => {
     );
     expect(residents.length).toBeGreaterThanOrEqual(4);
     const eligibleIds = residents.slice(0, 4).map((item) => item.identity.id);
-    let state = {
+    let state: PopulationRuntime = {
       ...base,
       agents: base.agents.map((item) =>
         eligibleIds.includes(item.identity.id)
@@ -103,16 +103,18 @@ describe("Buka local-zone ownership", () => {
     expect(new Set(visits.map((item) => item.position.join(","))).size).toBe(visits.length);
     for (let i = 0; i < visits.length; i++) {
       for (let j = i + 1; j < visits.length; j++) {
+        const first = visits[i]!;
+        const second = visits[j]!;
         expect(
           Math.hypot(
-            visits[i].position[0] - visits[j].position[0],
-            visits[i].position[1] - visits[j].position[1],
+            first.position[0] - second.position[0],
+            first.position[1] - second.position[1],
           ),
         ).toBeGreaterThanOrEqual(0.8);
       }
     }
 
-    const full = startBukaPopulationVisit(state, eligibleIds[3]);
+    const full = startBukaPopulationVisit(state, eligibleIds[3]!);
     expect(full).toBe(state);
   });
 
