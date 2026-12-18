@@ -54,9 +54,12 @@ import {
   type NeighborhoodNpcView,
   type NeighborhoodObject,
 } from "@/game/neighborhood-model";
-import { neighborhoodBuildingFootprint, residentialCompoundCollisionFootprints } from "@/game/neighborhood-geometry";
-import { neighborhoodObstacleFootprint } from "@/game/neighborhood-geometry";
-import { NEIGHBORHOOD_TILE_SIZE } from "@/game/neighborhood-geometry";
+import {
+  neighborhoodBuildingFootprint,
+  neighborhoodObstacleFootprint,
+  NEIGHBORHOOD_TILE_SIZE,
+  residentialCompoundCollisionFootprints,
+} from "@/game/neighborhood-geometry";
 import {
   NEIGHBORHOOD_NPC_ACTOR_SEPARATION,
   NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
