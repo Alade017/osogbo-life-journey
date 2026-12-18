@@ -140,6 +140,7 @@ export function planResidentialHomeAssignments(
     readonly Readonly<{ x: number; y: number }>[] | null,
   sceneUnit: number,
 ): readonly ResidentialHomeAssignment[] {
+  if (!Number.isFinite(sceneUnit) || sceneUnit <= 0) return [];
   if (!area.districtId || !districtIds.has(area.districtId)) return [];
   const anchors = (area.objects ?? [])
     .filter((object) => object.kind === "npc")
@@ -173,7 +174,6 @@ export function planResidentialHomeAssignments(
       // Its facade is 0.26 scene units from the compound centre (wall thickness,
       // house setback and door offset); convert that authored model offset back
       // into neighbourhood coordinates. A 180° rotation mirrors both axes.
-      if (!Number.isFinite(sceneUnit) || sceneUnit <= 0) continue;
       const entrance = {
         x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
         y: compound.position.y + frontage.side * (0.26 / sceneUnit),
