@@ -5,6 +5,7 @@ import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
 import type { WalkPoint } from "@/game/grid-walk-path";
+import type { PopulationAgent } from "@/game/npc-population-runtime";
 import {
   bukaDoors,
   bukaLocation,
@@ -86,9 +87,7 @@ function BukaPopulationResidentActor({
   agent,
   playerPosition,
 }: {
-  agent: NonNullable<ReturnType<typeof useNpcPopulation>>["runtime"] extends infer T
-    ? T extends { agents: readonly (infer A)[] } ? A : never
-    : never;
+  agent: PopulationAgent;
   playerPosition?: { current: readonly [number, number, number] } | undefined;
 }) {
   const population = useNpcPopulation();
