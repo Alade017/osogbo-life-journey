@@ -57,9 +57,6 @@ export function initializeGroceryVisit(
     !isActive(slug) ||
     !groceryVisitLegs(kind) ||
     Math.hypot(player[0] - entry[0], player[1] - entry[1]) < 0.8 ||
-    state.agents.some(
-      (a) => a.groceryVisit?.kind === kind,
-    )
   )
     return state;
   const matches = roads.filter(
@@ -138,6 +135,8 @@ export function recordGroceryVisitCheckpoint(
   const nextLeg = complete ? advanceFoodAccessLeg(legs!, visit.leg, position, doorOpen) : visit.leg;
   if (complete && nextLeg === visit.leg) return state;
   const checkout = visit.kind === "mall" ? MALL_GROCERY_CHECKOUT_LEG : 3;
+  if (complete && visit.leg === checkout && groceryCheckoutOwner(state, visit.kind) !== npcId)
+    return state;
   const next =
     complete &&
     visit.leg === checkout &&
