@@ -333,6 +333,7 @@ function GameLayout() {
                         player={player}
                         location={currentLocation?.name ?? "Osogbo"}
                         unread={unread}
+                        showNotifications={pathname !== "/neighborhood"}
                       >
                         <Outlet />
                       </HomeDashboard>

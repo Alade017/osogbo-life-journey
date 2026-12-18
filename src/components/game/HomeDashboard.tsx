@@ -13,11 +13,13 @@ export function HomeDashboard({
   player,
   location,
   unread,
+  showNotifications = true,
   children,
 }: {
   player: PlayerState;
   location: string;
   unread: number;
+  showNotifications?: boolean;
   children: ReactNode;
 }) {
   const notificationsPopup = useNotificationsPopup();
@@ -34,19 +36,21 @@ export function HomeDashboard({
           </div>
 
           <div className="hd-status-actions">
-            <button
-              type="button"
-              className="hd-icon-button"
-              aria-label={`Notifications, ${unread} unread`}
-              title="Notifications"
-              style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
-              onClick={(event) => openNotificationsPopup(event.currentTarget)}
-            >
-              <Bell className="h-4.5 w-4.5" aria-hidden="true" />
-              {unread > 0 && (
-                <span className="hd-notification-dot">{unread > 9 ? "9+" : unread}</span>
-              )}
-            </button>
+            {showNotifications && (
+              <button
+                type="button"
+                className="hd-icon-button"
+                aria-label={`Notifications, ${unread} unread`}
+                title="Notifications"
+                style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
+                onClick={(event) => openNotificationsPopup(event.currentTarget)}
+              >
+                <Bell className="h-4.5 w-4.5" aria-hidden="true" />
+                {unread > 0 && (
+                  <span className="hd-notification-dot">{unread > 9 ? "9+" : unread}</span>
+                )}
+              </button>
+            )}
             <Link
               to="/wallet"
               className="hd-balance"

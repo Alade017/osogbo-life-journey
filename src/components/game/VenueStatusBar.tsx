@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Bell, MapPin, Settings, Wallet } from "lucide-react";
-import { openNotificationsPopup } from "@/components/game/notifications-popup-store";
+import { MapPin, Wallet } from "lucide-react";
 import { formatNaira, q } from "@/lib/game";
 
-// The home dashboard status bar, shown over every venue scene: place, wallet, notifications, settings.
+// Status bar shown over destination scenes: place and wallet only. Notifications and settings are not shown here.
 export function VenueStatusBar({ name }: { name: string }) {
   const { data: wallet } = useQuery(q.wallet());
   const balance = formatNaira(wallet?.balance ?? 0);
@@ -22,23 +21,6 @@ export function VenueStatusBar({ name }: { name: string }) {
           <Link to="/wallet" className="hd-balance" aria-label={`Wallet ${balance}`}>
             <Wallet size={24} aria-hidden="true" />
             <span>{balance}</span>
-          </Link>
-          <button
-            type="button"
-            className="hd-icon-button"
-            aria-label="Notifications"
-            title="Notifications"
-            onClick={(event) => openNotificationsPopup(event.currentTarget)}
-          >
-            <Bell className="h-4.5 w-4.5" aria-hidden="true" />
-          </button>
-          <Link
-            to="/settings"
-            className="hd-icon-button hd-settings"
-            aria-label="Settings"
-            title="Settings"
-          >
-            <Settings className="h-4.5 w-4.5" aria-hidden="true" />
           </Link>
         </div>
       </header>
