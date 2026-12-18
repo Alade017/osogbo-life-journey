@@ -162,17 +162,18 @@ export function GroceryPopulationActor(props: {
   const visitIds = population?.runtime?.agents
     .filter((agent) => agent.groceryVisit?.kind === props.kind && agent.location?.endpoint.destination.locationSlug === slug)
     .map((agent) => agent.identity.id) ?? [];
-  const visitKey = visitIds.join("|");
+  const playerPosition = useRef(props.player);
+  playerPosition.current = props.player;
   useEffect(() => {
     if (!ready || !access || !rows || !roads || !active || !dispatch || props.doorAvailable === false)
       return;
     const attempt = () => dispatch((state) =>
-      initializeGroceryVisit(state, props.kind, access, rows, roads, active, props.player()),
+      initializeGroceryVisit(state, props.kind, access, rows, roads, active, playerPosition.current()),
     );
     attempt();
     const timer = window.setInterval(attempt, 1000);
     return () => window.clearInterval(timer);
-  }, [ready, access, rows, roads, active, dispatch, props.kind, props.player, props.doorAvailable, visitKey]);
+  }, [ready, access, rows, roads, active, dispatch, props.kind, props.doorAvailable]);
   return <>{visitIds.map((npcId) => (
     <GroceryPopulationResidentActor key={npcId} {...props} npcId={npcId} />
   ))}</>;
