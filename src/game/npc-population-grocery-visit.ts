@@ -71,7 +71,7 @@ export function initializeGroceryVisit(
   if (!cell) return state;
   if (state.agents.some((agent) =>
     agent.groceryVisit?.kind === kind &&
-    Math.hypot(agent.groceryVisit.position[0] - entry[0], agent.groceryVisit.position[1] - entry[1]) < 0.8
+    Math.hypot(agent.groceryVisit.position[0] - entry[0], agent.groceryVisit.position[1] - entry[1]) < 1.3
   )) return state;
   const queueOrder = state.agents.reduce(
     (next, agent) => agent.groceryVisit?.kind === kind
