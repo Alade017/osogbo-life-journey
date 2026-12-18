@@ -9,13 +9,15 @@ const decision={activity:"eat",place:"home",reason:"hunger",startedAt:now} as co
 const agent={...npc,decision,effectiveDecision:decision,destination:scene,
   location:{endpoint:{destination:scene,accessCell:[0,0] as const},journey:null},
   needs:{...npc.needs,hunger:10},completedMealIds:["paid-meal"],lastVerifiedRestEnergyMinute:now,
-  diningMealProgress:{session:"mount",fixtureId:"table",decisionMinute:now,itemId:"food",startedMinute:now,lastMinute:now}};
+  diningMealProgress:{session:"mount",fixtureId:"table",decisionMinute:now,itemId:"food",startedMinute:now,lastMinute:now},
+  groceryVisit:{kind:"mall",leg:0,waypoint:0,position:[0,0],decisionMinute:now}};
 const inputs:PopulationRuntimeInputs={planningOnly:true,isActive:()=>true,environmentAt:()=>({
   weather:"sunny",events:[],closedLocationSlugs:new Set(),unsafeDistrictIds:new Set()})};
 describe("population emergency interruption",()=>{
   it("preserves confirmed ownership, receipts and needs while cancelling execution",()=>{
     const next=interruptPopulationExecution(agent);
     expect(next.diningMealProgress).toBeUndefined();
+    expect(next.groceryVisit).toBeUndefined();
     expect(next.location).toBe(agent.location);
     expect(next.completedMealIds).toBe(agent.completedMealIds);
     expect(next.lastVerifiedRestEnergyMinute).toBe(now);
