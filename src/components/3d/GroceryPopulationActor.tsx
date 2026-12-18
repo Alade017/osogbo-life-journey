@@ -7,6 +7,7 @@ import { PopulationNpcBody } from "./PopulationNpcBody";
 import {
   groceryVisitLegs,
   groceryCheckoutOwner,
+  groceryQueuePositionClear,
   initializeGroceryVisit,
   recordGroceryVisitCheckpoint,
   type GroceryVenueKind,
@@ -22,6 +23,7 @@ function GroceryPopulationResidentActor({
   locationId,
   player,
   blockers,
+  livePositions,
   inside = true,
   doorAvailable = true,
 }: {
@@ -30,6 +32,7 @@ function GroceryPopulationResidentActor({
   locationId: string;
   player: () => WalkPoint;
   blockers?: () => readonly WalkPoint[];
+  livePositions: React.MutableRefObject<Map<string, WalkPoint>>;
   inside?: boolean;
   doorAvailable?: boolean;
 }) {
@@ -73,6 +76,7 @@ function GroceryPopulationResidentActor({
       pending.current = "";
       node.position.set(visit.position[0], 0.06, visit.position[1]);
     }
+    livePositions.current.set(npcId, [node.position.x, node.position.z]);
     const owner = population?.runtime ? groceryCheckoutOwner(population.runtime, kind) : null;
     const key = visit.leg + ":" + visit.waypoint + ":" + owner;
     if (pending.current === key) return;
@@ -88,16 +92,16 @@ function GroceryPopulationResidentActor({
       z = d ? node.position.z + (dz / d) * step : node.position.z;
     const otherResidents = population?.runtime?.agents
       .filter((other) => other.identity.id !== npcId && other.groceryVisit?.kind === kind)
-      .map((other) => other.groceryVisit!.position) ?? [];
+      .map((other) => livePositions.current.get(other.identity.id) ?? other.groceryVisit!.position) ?? [];
     const playerClear = [player(), ...(blockers?.() ?? [])].every(
       (p) =>
         Math.hypot(x - p[0], z - p[1]) >= 0.8 ||
         Math.hypot(x - p[0], z - p[1]) > Math.hypot(node.position.x - p[0], node.position.z - p[1]),
     );
-    const queueClear = otherResidents.every(
-      (p) =>
-        Math.hypot(x - p[0], z - p[1]) >= 1.3 ||
-        Math.hypot(x - p[0], z - p[1]) > Math.hypot(node.position.x - p[0], node.position.z - p[1]),
+    const queueClear = groceryQueuePositionClear(
+      [x, z],
+      [node.position.x, node.position.z],
+      otherResidents,
     );
     const clear = playerClear && queueClear;
     if (motion.current !== (clear && d > 0.001)) {
@@ -126,6 +130,7 @@ function GroceryPopulationResidentActor({
     }
     frame.invalidate();
   });
+  useEffect(() => () => { livePositions.current.delete(npcId); }, [livePositions, npcId]);
   if (!agent || !visit) return null;
   return (
     <group ref={group} position={[visit.position[0], 0.06, visit.position[1]]}>
@@ -159,6 +164,7 @@ export function GroceryPopulationActor(props: {
       ? (props.kind === "mall" ? mallGroceryAccess : fishMarketGroceryAccess)(facility, props.locationId, rows)
       : null;
   }, [active, rows, slug, props.kind, props.locationId]);
+  const livePositions = useRef(new Map<string, WalkPoint>());
   const visitIds = population?.runtime?.agents
     .filter((agent) => agent.groceryVisit?.kind === props.kind && agent.location?.endpoint.destination.locationSlug === slug)
     .map((agent) => agent.identity.id) ?? [];
@@ -177,6 +183,6 @@ export function GroceryPopulationActor(props: {
     return () => window.clearInterval(timer);
   }, [ready, access, rows, roads, active, dispatch, props.kind, props.doorAvailable]);
   return <>{visitIds.map((npcId) => (
-    <GroceryPopulationResidentActor key={npcId} {...props} npcId={npcId} />
+    <GroceryPopulationResidentActor key={npcId} {...props} livePositions={livePositions} npcId={npcId} />
   ))}</>;
 }
