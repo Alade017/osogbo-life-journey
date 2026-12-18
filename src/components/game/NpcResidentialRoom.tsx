@@ -57,8 +57,8 @@ export function NpcResidentialRoom({
         !!placement.category.trim() &&
         !!placement.slot_type.trim() &&
         slotIds.has(placement.slot) &&
-        (!Number.isFinite(placement.x) || (placement.x! >= 0 && placement.x! <= 100)) &&
-        (!Number.isFinite(placement.y) || (placement.y! >= 0 && placement.y! <= 100))
+        (placement.x === undefined || (Number.isFinite(placement.x) && placement.x >= 0 && placement.x <= 100)) &&
+        (placement.y === undefined || (Number.isFinite(placement.y) && placement.y >= 0 && placement.y <= 100))
       )
       .map((placement) => ({ ...placement }));
   }, [placements, slots]);
