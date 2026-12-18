@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group } from "three";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
@@ -32,7 +32,7 @@ function GroceryPopulationResidentActor({
   locationId: string;
   player: () => WalkPoint;
   blockers?: () => readonly WalkPoint[];
-  livePositions: React.MutableRefObject<Map<string, WalkPoint>>;
+  livePositions: MutableRefObject<Map<string, WalkPoint>>;
   inside?: boolean;
   doorAvailable?: boolean;
 }) {
