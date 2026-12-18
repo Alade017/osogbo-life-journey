@@ -167,6 +167,11 @@ describe("residential compound doorway collision", () => {
     expect(isBlocked(rectangles, gate.x, gate.y)).toBe(false);
     expect(isBlocked(
       rectangles,
+      origin.x + frontageSide * (0.6 / sceneUnit),
+      origin.y + frontageSide * (1.25 / sceneUnit),
+    )).toBe(true);
+    expect(isBlocked(
+      rectangles,
       origin.x + frontageSide * (0.9 / sceneUnit),
       npcDoor.y,
     )).toBe(true);
