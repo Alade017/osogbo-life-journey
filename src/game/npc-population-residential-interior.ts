@@ -1,6 +1,7 @@
 import housing from "@/data/housing.json";
 import type { PopulationDestination } from "./npc-population-movement";
 import type { ResidentialRestStation } from "./npc-population-residential-rest";
+import type { SanitationStation } from "./npc-population-sanitation";
 import { NPC_PURCHASABLE_HOUSE_TYPES, NPC_STANDARD_RESIDENCE_TYPE } from "./npc-population-housing";
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE, NPC_STANDARD_EXTERIOR_SIZE, houseDoorThreshold, houseRearDoorCenter, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
@@ -37,7 +38,7 @@ const ALLOWED_HOME_TYPES = new Set<string>([...NPC_PURCHASABLE_HOUSE_TYPES, "sha
 export type NpcResidentialFixture = Readonly<{
   id: string;
   slotId: string;
-  kind: "bed" | "seat";
+  kind: "bed" | "seat" | "toilet" | "shower";
 }>;
 
 export type NpcResidentialInteriorLayout = Readonly<{
@@ -66,6 +67,8 @@ export function npcResidentialInteriorLayout(args: {
     ? [
         { id: "npc-standard-bed", slot_type: "bed", x: 34, y: 66 },
         { id: "npc-standard-seat", slot_type: "seat", x: 70, y: 30 },
+        { id: "npc-standard-toilet", slot_type: "bathroom", x: 90, y: 25 },
+        { id: "npc-standard-shower", slot_type: "bathroom", x: 90, y: 50 },
       ]
     : definition?.home_slots ?? [];
   if (authoredSlots.length === 0) return null;
@@ -97,9 +100,19 @@ export function npcResidentialInteriorLayout(args: {
     };
     slots.push(slot);
 
-    if (authored.slot_type !== "bed" && authored.slot_type !== "seat") continue;
-    const kind = authored.slot_type;
-    const itemId = kind === "bed" ? "starter-bed" : "starter-seat";
+    const kind: NpcResidentialFixture["kind"] | null =
+      authored.slot_type === "bed" || authored.slot_type === "seat"
+        ? authored.slot_type
+        : authored.slot_type === "bathroom" && /(?:^|-)toilet$|^bathroom$/.test(authored.id)
+          ? "toilet"
+          : authored.slot_type === "bathroom" && /shower/i.test(authored.id)
+            ? "shower"
+            : null;
+    if (!kind) continue;
+    const itemId =
+      kind === "bed" ? "starter-bed" :
+      kind === "seat" ? "starter-seat" :
+      kind;
     const id = `npc-residence:${residenceId}:fixture:${authored.id}`;
     placements.push({
       id,
@@ -107,7 +120,7 @@ export function npcResidentialInteriorLayout(args: {
       slot: authored.id,
       art_key: itemId,
       category: "furniture",
-      slot_type: kind,
+      slot_type: authored.slot_type,
       floor: 0,
       rotation_deg: 0,
     });
@@ -136,6 +149,7 @@ export function npcResidentialRestStation(args: {
   ];
   if (
     !fixture ||
+    (fixture.kind !== "bed" && fixture.kind !== "seat") ||
     scene.kind !== "district" ||
     scene.districtId !== layout.districtId ||
     uniqueAuthorized.length === 0 ||
@@ -223,6 +237,73 @@ export function npcResidentialRestStationForFixture(args: {
   });
 }
 
+/**
+ * Resolves a private bathroom fixture against the same authored room collision map
+ * used by player-house navigation. A station exists only when a reachable approach
+ * can be found from the actual interior doorway.
+ */
+export function npcResidentialSanitationStationForFixture(args: {
+  layout: NpcResidentialInteriorLayout;
+  fixtureId: string;
+  scene: PopulationDestination;
+  authorizedNpcIds: readonly string[];
+}): SanitationStation | null {
+  const { layout, fixtureId, scene, authorizedNpcIds } = args;
+  const fixture = layout.fixtures.find((item) => item.id === fixtureId);
+  const slot = fixture && layout.slots.find((item) => item.id === fixture.slotId);
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  const placement = layout.placements.find((item) => item.id === fixtureId);
+  const members = [...new Set(authorizedNpcIds.filter((id) => typeof id === "string" && id.trim()))];
+  if (
+    !fixture ||
+    (fixture.kind !== "toilet" && fixture.kind !== "shower") ||
+    !slot || !placement || !dimensions ||
+    scene.kind !== "district" || scene.districtId !== layout.districtId ||
+    members.length === 0 || members.length !== authorizedNpcIds.length
+  ) return null;
+
+  const [width, depth] = dimensions;
+  const [x, , z] = roomPercentToPosition(slot.x, slot.y, width, depth);
+  const obstacles = roomObstacles(
+    layout.houseTypeId, width, depth, [...layout.placements], [...layout.slots], 0,
+  );
+  const footprint = furnitureObstacle(placement, [...layout.slots], width, depth);
+  const start = houseDoorThreshold(layout.houseTypeId, width, depth);
+  const candidates = [
+    [footprint.x, footprint.z + footprint.d / 2 + 0.55],
+    [footprint.x - footprint.w / 2 - 0.55, footprint.z],
+    [footprint.x, footprint.z - footprint.d / 2 - 0.55],
+    [footprint.x + footprint.w / 2 + 0.55, footprint.z],
+  ] as const;
+  const routes = candidates.flatMap(([approachX, approachZ]) => {
+    const route = findRoomPath(start, [approachX, 0.06, approachZ], width, depth, obstacles);
+    const endpoint = route?.at(-1);
+    if (!route?.length || !endpoint ||
+        Math.hypot(endpoint[0] - approachX, endpoint[2] - approachZ) > 0.35) return [];
+    const distance = route.reduce((total, point, index) => {
+      const previous = index === 0 ? start : route[index - 1]!;
+      return total + Math.hypot(point[0] - previous[0], point[2] - previous[2]);
+    }, 0);
+    return [{ endpoint, distance }];
+  }).sort((a, b) => a.distance - b.distance);
+  const selected = routes[0];
+  if (!selected) return null;
+
+  const approach: [number, number] = [selected.endpoint[0], selected.endpoint[2]];
+  return {
+    id: fixture.id,
+    facilityId: `npc-residence:${layout.residenceId}`,
+    residenceId: layout.residenceId,
+    scene,
+    kind: fixture.kind,
+    authorizedNpcIds: members,
+    privateUse: true,
+    approach,
+    // The actor stands at the validated interaction point rather than inside the fixture mesh.
+    anchor: [approach[0], 0.06, approach[1]],
+  };
+}
+
 export type NpcResidentialPortal = Readonly<{
   residenceId: string;
   householdId: string;
@@ -243,6 +324,7 @@ export type NpcResidentialPortal = Readonly<{
   roomTransform: Readonly<{ position: readonly [number, number, number]; rotationY: number }>;
   floor: 0;
   restStation: ResidentialRestStation;
+  sanitationStations: readonly SanitationStation[];
 }>;
 
 /**
@@ -392,6 +474,16 @@ export function npcResidentialPortalForAssignment(args: {
     authorizedNpcIds: members,
   });
   if (!restStation || restStation.residenceId !== assignment.residenceId) return null;
+  const sanitationStations = layout.fixtures.flatMap((fixture) => {
+    if (fixture.kind !== "toilet" && fixture.kind !== "shower") return [];
+    const station = npcResidentialSanitationStationForFixture({
+      layout,
+      fixtureId: fixture.id,
+      scene,
+      authorizedNpcIds: members,
+    });
+    return station ? [station] : [];
+  });
 
   return {
     residenceId: assignment.residenceId,
@@ -408,6 +500,7 @@ export function npcResidentialPortalForAssignment(args: {
     roomTransform,
     floor: 0,
     restStation,
+    sanitationStations,
   };
 }
 
