@@ -29,6 +29,17 @@ export type GroceryVisit = Readonly<{
 export function groceryVisitLegs(kind: GroceryVenueKind) {
   return kind === "mall" ? mallGroceryLegs() : fishGroceryLegs("fresh");
 }
+/** Deterministic exclusive checkout ownership for a venue queue.
+ * Earlier visits are served first; NPC ID breaks same-minute ties consistently.
+ */
+export function groceryCheckoutOwner(state: PopulationRuntime, kind: GroceryVenueKind) {
+  return state.agents
+    .filter((agent) => agent.groceryVisit?.kind === kind)
+    .sort((a, b) =>
+      a.groceryVisit!.decisionMinute - b.groceryVisit!.decisionMinute ||
+      a.identity.id.localeCompare(b.identity.id),
+    )[0]?.identity.id ?? null;
+}
 export function initializeGroceryVisit(
   state: PopulationRuntime,
   kind: GroceryVenueKind,
@@ -130,6 +141,7 @@ export function recordGroceryVisitCheckpoint(
   const next =
     complete &&
     visit.leg === checkout &&
+    groceryCheckoutOwner(state, visit.kind) === npcId &&
     access &&
     agent.effectiveDecision?.startedAt === visit.decisionMinute
       ? runtimeNpcFoodPurchase(
