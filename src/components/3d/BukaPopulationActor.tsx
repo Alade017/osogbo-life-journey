@@ -32,10 +32,63 @@ const speed = 1.35;
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const diningFixtures = bukaDiningFixtures("hall");
 
-/** One bounded local-zone resident pilot. Door and dining positions come from Buka's scene data. */
+/** Mount one independently reserved actor for every active Buka visit. */
 export function BukaPopulationActor({
   playerPosition,
 }: {
+  playerPosition?: { current: readonly [number, number, number] } | undefined;
+}) {
+  const population = useNpcPopulation();
+  const runtime = population?.runtime;
+  const dispatch = population?.dispatch;
+  const clock = useOptionalGameTime();
+  const ready = clock?.ready === true && !clock.simulation.paused;
+
+  useEffect(() => {
+    if (!ready || !runtime || !dispatch ||
+      runtime.agents.filter((item) => item.bukaVisit).length >= diningFixtures.length) return;
+    const candidate = runtime.agents
+      .filter((agent) =>
+        agent.identity.source === "generated" &&
+        agent.identity.homeDistrictId === "olaiya" &&
+        agent.reaction === "routine" &&
+        agent.effectiveDecision?.activity === "eat" &&
+        agent.destination?.kind === "district" &&
+        agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
+        !agent.destination.locationSlug &&
+        !agent.destination.landmarkId &&
+        !agent.location &&
+        !agent.venueExecution &&
+        !agent.neighborhoodReturn &&
+        !agent.bukaVisit,
+      )
+      .sort((a, b) =>
+        a.needs.hunger - b.needs.hunger || a.identity.id.localeCompare(b.identity.id),
+      )[0];
+    if (candidate) dispatch((current) => startBukaPopulationVisit(current, candidate.identity.id));
+  }, [runtime, dispatch, ready]);
+
+  return (
+    <>
+      {runtime?.agents.filter((item) => item.bukaVisit).map((agent) => (
+        <BukaPopulationResidentActor
+          key={agent.identity.id}
+          agent={agent}
+          playerPosition={playerPosition}
+        />
+      ))}
+    </>
+  );
+}
+
+/** One independently simulated resident; all positions and fixtures remain scene-authored. */
+function BukaPopulationResidentActor({
+  agent,
+  playerPosition,
+}: {
+  agent: NonNullable<ReturnType<typeof useNpcPopulation>>["runtime"] extends infer T
+    ? T extends { agents: readonly (infer A)[] } ? A : never
+    : never;
   playerPosition?: { current: readonly [number, number, number] } | undefined;
 }) {
   const population = useNpcPopulation();
@@ -57,32 +110,7 @@ export function BukaPopulationActor({
       : null;
   }, [population?.foodCatalogue, population?.isActive]);
 
-  useEffect(() => {
-    if (!ready || !runtime || !dispatch || runtime.agents.some((agent) => agent.bukaVisit)) return;
-    const candidate = runtime.agents
-      .filter(
-        (agent) =>
-          agent.identity.source === "generated" &&
-          agent.identity.homeDistrictId === "olaiya" &&
-          agent.reaction === "routine" &&
-          agent.effectiveDecision?.activity === "eat" &&
-          agent.destination?.kind === "district" &&
-          agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
-          !agent.destination.locationSlug &&
-          !agent.destination.landmarkId &&
-          !agent.location &&
-          !agent.venueExecution &&
-          !agent.neighborhoodReturn,
-      )
-      .sort(
-        (a, b) =>
-          a.needs.hunger - b.needs.hunger || a.identity.id.localeCompare(b.identity.id),
-      )[0];
-    if (candidate) dispatch((current) => startBukaPopulationVisit(current, candidate.identity.id));
-  }, [runtime, dispatch, ready]);
-
-  const agent = runtime?.agents.find((item) => item.bukaVisit);
-  const visit = agent?.bukaVisit;
+  const visit = agent.bukaVisit;
   const leaving = !!agent && !!visit && (
     agent.reaction === "safety" ||
     agent.reaction === "closure" ||
@@ -94,18 +122,28 @@ export function BukaPopulationActor({
     if (agent.venueExecution) return agent.venueExecution;
     const position: WalkPoint =
       visit.area === "forecourt" ? bukaDoors.entrance.toPoint : visit.position;
+    const otherVisits = runtime?.agents.filter((other) =>
+      other.identity.id !== agent.identity.id && other.bukaVisit,
+    ) ?? [];
+    const reservedFixtureIds = new Set(otherVisits.flatMap((other) =>
+      other.venueExecution ? [other.venueExecution.assignment.fixtureId] : [],
+    ));
+    const occupiedTargets = otherVisits.flatMap((other) => [
+      ...(other.bukaVisit?.area === "hall" ? [other.bukaVisit.position] : []),
+      ...(other.venueExecution ? [other.venueExecution.assignment.target] : []),
+    ]);
     return planPopulationVenueExecution({
       agent,
       scene: BUKA_POPULATION_DESTINATION,
       sceneKind: "food",
       fixtures: diningFixtures,
       position,
-      reservedFixtureIds: new Set(),
-      occupiedTargets: [],
+      reservedFixtureIds,
+      occupiedTargets,
       approach: (from, fixture) =>
         routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
     });
-  }, [agent, leaving, visit?.area, visit?.position[0], visit?.position[1]]);
+  }, [agent, leaving, runtime?.agents, visit?.area, visit?.position[0], visit?.position[1]]);
 
   useEffect(() => {
     if (!execution || !agent || agent.venueExecution || !dispatch) return;
@@ -312,11 +350,19 @@ export function BukaPopulationActor({
       actor.position.z + (dz / remaining) * step,
     ];
     const player = playerPosition?.current;
+    const npcBlocked = (runtime?.agents ?? []).some((other) => {
+      const otherVisit = other.bukaVisit;
+      if (!otherVisit || other.identity.id === agent.identity.id) return false;
+      const separation = Math.hypot(candidate[0] - otherVisit.position[0], candidate[1] - otherVisit.position[1]);
+      // Stable identity priority prevents two actors from deadlocking at a shared doorway.
+      return separation < 0.8 && other.identity.id.localeCompare(agent.identity.id) < 0;
+    });
     if (
-      player &&
-      Math.hypot(candidate[0] - player[0], candidate[1] - player[2]) < 0.8 &&
-      Math.hypot(actor.position.x - player[0], actor.position.z - player[2]) >=
-        Math.hypot(candidate[0] - player[0], candidate[1] - player[2])
+      npcBlocked ||
+      (player &&
+        Math.hypot(candidate[0] - player[0], candidate[1] - player[2]) < 0.8 &&
+        Math.hypot(actor.position.x - player[0], actor.position.z - player[2]) >=
+          Math.hypot(candidate[0] - player[0], candidate[1] - player[2]))
     ) {
       state.invalidate();
       return;
@@ -328,7 +374,7 @@ export function BukaPopulationActor({
     state.invalidate();
   });
 
-  if (!agent || !visit) return null;
+  if (!visit) return null;
   const eating =
     agent.diningMealProgress?.session === mountId &&
     agent.diningMealProgress.decisionMinute === agent.effectiveDecision?.startedAt;
