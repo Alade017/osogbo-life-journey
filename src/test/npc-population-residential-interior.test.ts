@@ -67,6 +67,8 @@ describe("NPC residential interior adapter", () => {
     const showerStation = layout && shower && npcResidentialSanitationStationForFixture({ layout, fixtureId: shower.id, scene: { ...scene, districtId: "oke-fia" }, authorizedNpcIds: ["resident-1"] });
     expect(toiletStation).toMatchObject({ kind: "toilet", privateUse: true, residenceId: "generic-residence" });
     expect(showerStation).toMatchObject({ kind: "shower", privateUse: true, residenceId: "generic-residence" });
+    expect(toiletStation?.anchor[1]).toBe(0.42);
+    expect(showerStation?.anchor[1]).toBe(0.06);
     const bed = layout?.fixtures.find((fixture) => fixture.kind === "bed");
     expect(layout && bed && npcResidentialRestStationForFixture({
       layout, fixtureId: bed.id,
