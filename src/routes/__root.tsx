@@ -64,9 +64,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             wordBreak: "break-word",
           }}
         >
-          {String(error?.message ?? error)}
+          {String((error as Error | undefined)?.message ?? error)}
           {"\n"}
-          {(error?.stack ?? "").split("\n").slice(0, 8).join("\n")}
+          {((error as Error | undefined)?.stack ?? "").split("\n").slice(0, 8).join("\n")}
         </pre>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
