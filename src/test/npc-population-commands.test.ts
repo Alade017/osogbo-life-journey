@@ -83,6 +83,8 @@ describe("population commands", () => {
       sceneSlug: "district-scene",
       districtId,
       approach: { x: 12, y: 18 },
+      entrance: { x: 10, y: 18 },
+      entranceIndex: 0,
     } as const;
     const assigned = assignPopulationResidentialHomes(base, [assignment]);
     const resident = assigned.agents.find((item) => item.identity.id === generated.identity.id)!;
