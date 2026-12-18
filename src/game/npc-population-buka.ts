@@ -66,6 +66,7 @@ export function startBukaPopulationVisit(
     agent.location ||
     agent.venueExecution ||
     agent.neighborhoodReturn ||
+    agent.bukaVisit ||
     agent.destination?.kind !== "district" ||
     agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
     agent.destination.locationSlug !== null ||
