@@ -936,6 +936,10 @@ export function R3FNeighborhoodSurface({
     .filter((o) => o.kind === "tree" && o.id.startsWith("perimeter-tree"))
     .map((o) => point(o.x, o.y));
   // Compounds: boundary wall, house and rusted roof, built in metres to fit each footprint.
+  const residentialCompounds = useMemo(
+    () => residentialCompoundsForArea(area),
+    [area],
+  );
   const compoundSpots = useMemo(
     () =>
       (area.obstacles ?? [])
@@ -947,10 +951,10 @@ export function R3FNeighborhoodSurface({
           parts: compoundParts({ width: o.width * unit, depth: o.height * unit }),
           // The existing compound gate/door is on the south facade. Face it toward the
           // verified roadside approach without changing the authored footprint.
-          rotation: residentialCompoundsForArea(area).find((compound) => compound.obstacleId === o.id)
+          rotation: residentialCompounds.find((compound) => compound.obstacleId === o.id)
             ?.frontage?.side === -1 ? Math.PI : 0,
         })),
-    [area, point, unit],
+    [area, point, unit, residentialCompounds],
   );
   // Market umbrellas, jerrycans, tanks, vats and palms declared by the area; decorative only.
   const dressingSpots = useMemo(
