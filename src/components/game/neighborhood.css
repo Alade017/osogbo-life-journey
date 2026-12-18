@@ -1048,3 +1048,68 @@ body:has(.neighborhood-page) {
     translate: none;
   }
 }
+
+/* Top-left stack under the status row: Goals, then the layers filter on the right. The Offline notice
+   sits top-right. Positioned inside the world card, below the status row. */
+.neighborhood-hud-tools {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.neighborhood-hud-tools details summary,
+.neighborhood-active-goal summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.neighborhood-marker-filters {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+}
+.neighborhood-marker-filters summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  cursor: pointer;
+  list-style: none;
+}
+.neighborhood-marker-filters fieldset {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 160px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+}
+.neighborhood-connection-notice {
+  position: absolute;
+  z-index: 5;
+  top: 64px;
+  right: 12px;
+  max-width: min(240px, calc(100% - 24px));
+}

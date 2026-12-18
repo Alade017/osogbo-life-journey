@@ -19,7 +19,11 @@ import {
   DoorOpen,
   Home,
   Landmark,
+  Layers,
   Map as MapIcon,
+  Target,
+  Wifi,
+  WifiOff,
   MessageCircle,
   Handshake,
   ShoppingBag,
@@ -27,6 +31,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ActiveGoalSummary } from "@/components/game/ActiveGoalSummary";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { NpcConversationActions } from "@/components/game/NpcConversationActions";
 import {
@@ -380,6 +385,12 @@ export function PlayableNeighborhood() {
   const queryClient = useQueryClient();
   const { simulation } = useGameTime();
   const [connectionAttempt, setConnectionAttempt] = useState(0);
+  const [markerKinds, setMarkerKinds] = useState<("home" | "market" | "work")[]>([
+    "home",
+    "market",
+    "work",
+  ]);
+  const [showLandmarks, setShowLandmarks] = useState(true);
 
   // The neighbourhood is a game viewport, not a document section. Prevent the browser
   // page from scrolling while this route is mounted, then restore the previous shell state.
@@ -1503,6 +1514,52 @@ export function PlayableNeighborhood() {
         </div>
       ) : (
         <div className="neighborhood-world-card">
+          <div className="neighborhood-hud-tools">
+            <details className="neighborhood-active-goal">
+              <summary title="Active goal / task">
+                <Target size={17} aria-hidden="true" />
+                <span>Goals</span>
+              </summary>
+              <ActiveGoalSummary />
+            </details>
+          </div>
+          <details className="neighborhood-marker-filters">
+            <summary aria-label="Location filters" title="Location filters">
+              <Layers size={19} aria-hidden="true" />
+            </summary>
+            <fieldset>
+              <legend className="sr-only">Visible location labels</legend>
+              {(
+                [
+                  { kind: "home", label: "Residential" },
+                  { kind: "market", label: "Venues" },
+                  { kind: "work", label: "Jobs" },
+                ] as const
+              ).map(({ kind, label }) => (
+                <label key={kind}>
+                  <input
+                    type="checkbox"
+                    checked={markerKinds.includes(kind)}
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      setMarkerKinds((current) =>
+                        checked ? [...current, kind] : current.filter((value) => value !== kind),
+                      );
+                    }}
+                  />
+                  {label}
+                </label>
+              ))}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showLandmarks}
+                  onChange={(event) => setShowLandmarks(event.currentTarget.checked)}
+                />
+                Landmarks
+              </label>
+            </fieldset>
+          </details>
           {connectionState === "connected" && !hasWalked && (
             <div className="neighborhood-walk-hint" aria-label="Movement instruction">
               Tap the ground or a zone to walk
@@ -1530,6 +1587,11 @@ export function PlayableNeighborhood() {
           )}
           {connectionState !== "connected" && (
             <div className="neighborhood-connection-notice" role="status">
+              {connectionState === "unavailable" ? (
+                <WifiOff size={17} aria-hidden="true" />
+              ) : (
+                <Wifi size={17} aria-hidden="true" />
+              )}
               <strong>
                 {connectionState === "unavailable"
                   ? "Connection unavailable"
