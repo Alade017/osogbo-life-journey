@@ -12,6 +12,7 @@ import {
 } from "@/game/npc-population-residential-interior";
 import { populationAppearance } from "@/game/npc-population-appearance";
 import { planResidentialRest, type ResidentialRestAssignment } from "@/game/npc-population-residential-rest";
+import { planPopulationSanitation, observePopulationSanitation, clearSanitationProgress, type SanitationAssignment, type SanitationStation } from "@/game/npc-population-sanitation";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
 import {
   clearResidentialRestProgress,
@@ -480,6 +481,48 @@ function NeighborhoodNpcActor({
           <span className="world-place-label">{npc.name}</span>
         </Html>
       )}
+    </group>
+  );
+}
+
+/** Mounted residential bathroom actor; the observer credits needs only after continuous verified use. */
+function ResidentialSanitationActor({
+  agent, assignment, minute, onObserve, onClear,
+}: {
+  agent: PopulationAgent;
+  assignment: SanitationAssignment;
+  minute: number;
+  onObserve: (assignment: SanitationAssignment, observation: Parameters<typeof observePopulationSanitation>[2]) => void;
+  onClear: (npcId: string, session: string) => void;
+}) {
+  const group = useRef<Group>(null!);
+  const reportedMinute = useRef<number | null>(null);
+  const { station, action } = assignment;
+  const session = `${station.residenceId ?? station.facilityId}:${assignment.npcId}:${assignment.decisionMinute}:${station.id}`;
+  const look = useMemo(() => populationAppearance(agent.identity), [agent.identity]);
+  useEffect(() => () => onClear(assignment.npcId, session), [assignment.npcId, onClear, session]);
+  useFrame(() => {
+    if (reportedMinute.current === minute || !group.current) return;
+    const p = group.current.position;
+    const anchor: [number, number, number] = [p.x, p.y, p.z];
+    if (Math.hypot(anchor[0]-station.anchor[0], anchor[1]-station.anchor[1], anchor[2]-station.anchor[2]) > 0.1) return;
+    reportedMinute.current = minute;
+    onObserve(assignment, {
+      session, minute, station, anchor, action, active: true, available: true,
+      reservedForNpcId: assignment.npcId, privacyConfirmed: true,
+    });
+  });
+  return (
+    <group ref={group} position={[...station.anchor]}>
+      <WorldCharacter
+        name={agent.identity.name}
+        appearance={look.appearance}
+        gender={look.gender}
+        position={[0, 0, 0]}
+        facing="south"
+        animation="idle"
+        taskPose={action === "shower" ? "wash" : "sit"}
+      />
     </group>
   );
 }
