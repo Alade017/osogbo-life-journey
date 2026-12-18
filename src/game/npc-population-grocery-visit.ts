@@ -33,6 +33,21 @@ export function groceryVisitLegs(kind: GroceryVenueKind) {
 /** Deterministic exclusive checkout ownership for a venue queue.
  * Earlier visits are served first; NPC ID breaks same-minute ties consistently.
  */
+
+/** Keep a moving shopper behind the live position of the shopper ahead, including at turns. */
+export function groceryQueuePositionClear(
+  candidate: WalkPoint,
+  current: WalkPoint,
+  blockers: readonly WalkPoint[],
+  minimumDistance = 1.3,
+) {
+  return blockers.every((point) => {
+    const nextDistance = Math.hypot(candidate[0] - point[0], candidate[1] - point[1]);
+    const currentDistance = Math.hypot(current[0] - point[0], current[1] - point[1]);
+    return nextDistance >= minimumDistance || nextDistance > currentDistance;
+  });
+}
+
 export function groceryCheckoutOwner(state: PopulationRuntime, kind: GroceryVenueKind) {
   return state.agents
     .filter((agent) => agent.groceryVisit?.kind === kind)
