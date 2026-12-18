@@ -860,7 +860,7 @@ export function R3FNeighborhoodSurface({
         x: centerX + waypoint.x / unit,
         y: centerZ + waypoint.y / unit,
       })) ?? null;
-    }),
+    }, unit),
     [populationIdentities, area, point, movementObstacles, movementBounds, unit, centerX, centerZ],
   );
   useEffect(() => {
