@@ -66,9 +66,9 @@ export function npcResidentialInteriorLayout(args: {
   const authoredSlots: readonly AuthoredHomeSlot[] = houseTypeId === NPC_STANDARD_RESIDENCE_TYPE
     ? [
         { id: "npc-standard-bed", slot_type: "bed", x: 34, y: 66 },
-        { id: "npc-standard-seat", slot_type: "seat", x: 70, y: 30 },
-        { id: "npc-standard-toilet", slot_type: "bathroom", x: 90, y: 25 },
-        { id: "npc-standard-shower", slot_type: "bathroom", x: 90, y: 50 },
+        { id: "npc-standard-seat", slot_type: "seat", x: 55, y: 20 },
+        { id: "npc-standard-toilet", slot_type: "bathroom", x: 85, y: 15 },
+        { id: "npc-standard-shower", slot_type: "bathroom", x: 85, y: 50 },
       ]
     : definition?.home_slots ?? [];
   if (authoredSlots.length === 0) return null;
