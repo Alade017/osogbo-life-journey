@@ -89,11 +89,17 @@ function GroceryPopulationResidentActor({
     const otherResidents = population?.runtime?.agents
       .filter((other) => other.identity.id !== npcId && other.groceryVisit?.kind === kind)
       .map((other) => other.groceryVisit!.position) ?? [];
-    const clear = [player(), ...(blockers?.() ?? []), ...otherResidents].every(
+    const playerClear = [player(), ...(blockers?.() ?? [])].every(
       (p) =>
         Math.hypot(x - p[0], z - p[1]) >= 0.8 ||
         Math.hypot(x - p[0], z - p[1]) > Math.hypot(node.position.x - p[0], node.position.z - p[1]),
     );
+    const queueClear = otherResidents.every(
+      (p) =>
+        Math.hypot(x - p[0], z - p[1]) >= 1.3 ||
+        Math.hypot(x - p[0], z - p[1]) > Math.hypot(node.position.x - p[0], node.position.z - p[1]),
+    );
+    const clear = playerClear && queueClear;
     if (motion.current !== (clear && d > 0.001)) {
       motion.current = clear && d > 0.001;
       setMoving(motion.current);
