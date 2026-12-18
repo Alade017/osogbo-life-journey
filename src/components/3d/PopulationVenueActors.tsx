@@ -125,10 +125,28 @@ export function PopulationVenueActors({
     .sort((a, b) => a.identity.id.localeCompare(b.identity.id)) ?? [];
 
   const actorPlans = useMemo(() => {
-    const reservedFixtureIds = new Set([reservedFixture]);
-    const occupiedTargets: WalkPoint[] = [];
     const player = playerPosition.current;
-    if (player) occupiedTargets.push([player[0], player[2]]);
+    const existing = venueAgents.flatMap((agent) => {
+      const scene = agent.location!.endpoint.destination;
+      const leaving = !!initialPortal &&
+        samePopulationScene(scene, initialPortal.interior) &&
+        (!agent.destination ||
+          !samePopulationScene(agent.destination, initialPortal.interior) ||
+          !["work", "shop", "eat"].includes(agent.effectiveDecision?.activity ?? ""));
+      const execution = agent.venueExecution;
+      const matchesDecision = !!execution &&
+        samePopulationScene(execution.scene, scene) &&
+        execution.activity === agent.effectiveDecision?.activity &&
+        execution.decisionMinute === agent.effectiveDecision?.startedAt;
+      return !leaving && matchesDecision && execution
+        ? [{ npcId: agent.identity.id, fixtureId: execution.assignment.fixtureId, target: execution.assignment.target }]
+        : [];
+    });
+    const positions = venueAgents.flatMap((agent) =>
+      agent.venuePosition ? [{ npcId: agent.identity.id, point: agent.venuePosition }] : [],
+    );
+    const plannedFixtureIds = new Set<string>();
+    const plannedTargets: Array<{ npcId: string; point: WalkPoint }> = [];
 
     return venueAgents.map((agent) => {
       const scene = agent.location!.endpoint.destination;
@@ -149,6 +167,17 @@ export function PopulationVenueActors({
         if (currentMatchesDecision) {
           execution = current;
         } else if (!current && agent.destination && agent.effectiveDecision) {
+          const reservedFixtureIds = new Set([
+            reservedFixture,
+            ...existing.filter((item) => item.npcId !== agent.identity.id).map((item) => item.fixtureId),
+            ...plannedFixtureIds,
+          ]);
+          const occupiedTargets: WalkPoint[] = [
+            ...(player ? [[player[0], player[2]] as const] : []),
+            ...existing.filter((item) => item.npcId !== agent.identity.id).map((item) => item.target),
+            ...positions.filter((item) => item.npcId !== agent.identity.id).map((item) => item.point),
+            ...plannedTargets.filter((item) => item.npcId !== agent.identity.id).map((item) => item.point),
+          ];
           execution = planPopulationVenueExecution({
             agent,
             scene,
@@ -159,14 +188,12 @@ export function PopulationVenueActors({
             occupiedTargets,
             approach: navigation.approach,
           });
+          if (execution) {
+            plannedFixtureIds.add(execution.assignment.fixtureId);
+            plannedTargets.push({ npcId: agent.identity.id, point: execution.assignment.target });
+          }
         }
       }
-
-      if (execution) {
-        reservedFixtureIds.add(execution.assignment.fixtureId);
-        occupiedTargets.push(execution.assignment.target);
-      }
-      if (agent.venuePosition) occupiedTargets.push(agent.venuePosition);
       return { agent, execution, leaving };
     });
   }, [
