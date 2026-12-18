@@ -3,7 +3,11 @@ import { createPopulationRuntime, type PopulationRuntime } from "@/game/npc-popu
 import { advanceGameTime, INITIAL_GAME_TIME } from "@/lib/game-time";
 import { runtimeConsumeNpcMeal, type PopulationMealCompletion } from "@/game/npc-population-consumption";
 import { bukaDoors, bukaSpawn, routeInBuka } from "@/game/buka-compound";
-import { planPopulationVenueExecution, confirmPopulationVenueArrival } from "@/game/npc-population-scene";
+import {
+  planPopulationVenueExecution,
+  confirmPopulationVenueArrival,
+  type PopulationVenueExecution,
+} from "@/game/npc-population-scene";
 import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
 import { sameExecutionIntent } from "@/game/npc-population-interruption";
 import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
@@ -115,7 +119,7 @@ describe("Buka local-zone ownership", () => {
     }
 
     let hallState = state;
-    const executions = [];
+    const executions: PopulationVenueExecution[] = [];
     for (const npcId of eligibleIds.slice(0, 2)) {
       const atDoor = confirmBukaPopulationPosition(
         hallState,
@@ -136,15 +140,15 @@ describe("Buka local-zone ownership", () => {
         sceneKind: "food",
         fixtures: bukaDiningFixtures("hall"),
         position: bukaDoors.entrance.toPoint,
-        reservedFixtureIds: new Set(executions.map((item) => item!.assignment.fixtureId)),
-        occupiedTargets: executions.map((item) => item!.assignment.target),
+        reservedFixtureIds: new Set(executions.map((item) => item.assignment.fixtureId)),
+        occupiedTargets: executions.map((item) => item.assignment.target),
         approach: (from, fixture) =>
           routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
       });
-      expect(execution).not.toBeNull();
+      if (!execution) throw new Error("Expected an available Buka dining fixture.");
       executions.push(execution);
     }
-    expect(new Set(executions.map((item) => item!.assignment.fixtureId)).size).toBe(2);
+    expect(new Set(executions.map((item) => item.assignment.fixtureId)).size).toBe(2);
 
     const full = startBukaPopulationVisit(state, eligibleIds[3]!);
     expect(full).toBe(state);
