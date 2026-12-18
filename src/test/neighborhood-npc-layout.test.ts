@@ -79,13 +79,13 @@ it("rejects malformed NPC movement requests", () => {
 
 describe("scene-scaled NPC path clearance", () => {
   it("allows a narrow authored corridor when the caller supplies scene-unit clearance", () => {
-    const bounds = { left: 0, top: 0, width: 100, height: 100 };
+    const bounds = { left: 0, top: 0, width: 50, height: 50 };
     const walls = [
-      { left: 49, top: 0, width: 2, height: 48 },
-      { left: 49, top: 52, width: 2, height: 48 },
+      { left: 24, top: 0, width: 2, height: 24 },
+      { left: 24, top: 26, width: 2, height: 24 },
     ];
-    const start = { x: 25, y: 50 };
-    const destination = { x: 75, y: 50 };
+    const start = { x: 22, y: 25 };
+    const destination = { x: 28, y: 25 };
 
     expect(neighborhoodNpcPathWithFallback(
       start, destination, walls, bounds, [], 0.25,
