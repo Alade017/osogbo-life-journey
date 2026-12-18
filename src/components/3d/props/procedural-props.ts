@@ -300,7 +300,7 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
   const rise = 0.6;
   const slope = Math.hypot(run, rise);
   const angle = Math.atan2(rise, run);
-  const doorWidth = 0.42;
+  const doorWidth = Math.min(0.42, houseW * 0.22);
   const doorCenters = [0, houseW * 0.25].sort((a, b) => a - b);
   const frontWallParts: PropPart[] = [];
   let facadeCursor = -houseW / 2;
