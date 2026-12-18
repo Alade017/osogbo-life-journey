@@ -285,7 +285,7 @@ export function PlayerLifeHub({
         <div className="player-hub-content" key={tab}>
           {tab === "profile" && (
             <div className="player-hub-profile">
-              <CharacterViewPanel />
+              <CharacterViewPanel variant="hub" />
               <div className="player-hub-summary-grid">
                 <article className="is-wide">
                   <span>Cash</span>

@@ -600,3 +600,50 @@
 .pi-wardrobe-slots button[aria-pressed="true"] {
   box-shadow: 0 4px 12px rgb(7 65 133 / 18%);
 }
+
+/* Profile tab: one hero card for the character, then the summary cards below it. */
+.player-hub-hero {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
+.player-hub-hero-stage {
+  position: relative;
+  height: clamp(200px, 36dvh, 300px);
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      ellipse at 50% 85%,
+      color-mix(in srgb, var(--brand-royal, #0755ad) 18%, transparent) 0,
+      transparent 55%
+    ),
+    var(--brand-porcelain);
+}
+.player-hub-hero-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.player-hub-hero-copy h3 {
+  margin: 0;
+  color: var(--brand-ink, #102c52);
+  font-family: var(--typeface-display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.player-hub-hero-hint,
+.player-hub-hero-worn {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.player-hub-hero-worn span {
+  color: var(--brand-ink, #102c52);
+  font-weight: 700;
+}
