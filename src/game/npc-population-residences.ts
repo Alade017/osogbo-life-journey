@@ -168,11 +168,12 @@ export function planResidentialHomeAssignments(
     for (let step = 0; step < compounds.length; step += 1) {
       const compound = compounds[(offset + step) % compounds.length]!;
       const frontage = compound.frontage!;
-      // compoundParts places the NPC-only door at +25% of the house width on its
-      // south facade. The 180° facade rotation mirrors that offset for north-facing lots.
+      // compoundParts places the NPC-only door at +25% of the house width and
+      // +0.25 scene units from the compound centre on its south facade. A 180°
+      // facade rotation mirrors both offsets for north-facing lots.
       const entrance = {
         x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
-        y: compound.position.y,
+        y: compound.position.y + frontage.side * 0.25,
       };
       // The pathfinder validates the shared compound gate, not the interior door.
       const gate = {
