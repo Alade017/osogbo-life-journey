@@ -10,6 +10,7 @@ import {
   findRoomPath,
   furnitureObstacle,
   furnitureOperatingObstacle,
+  houseWindowClearanceObstacles,
   placementPoint,
   roomObstacles,
 } from "@/game/house-navigation";
@@ -147,6 +148,25 @@ describe("walkable furniture rearrangement", () => {
     expect(sofa.d).toBeCloseTo(0.64);
     expect(stove.w).toBeCloseTo(0.72);
     expect(freezer.w).toBeCloseTo(0.9);
+  });
+
+  it("keeps tall wardrobes and refrigerators out of the window glazing zone", () => {
+    const items: HousePlacement[] = [
+      { id: "wardrobe", item_id: "wardrobe", art_key: "wardrobe", slot_type: "storage", category: "furniture", slot: "wardrobe" },
+      { id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen", category: "appliance", slot: "fridge" },
+    ];
+    const moves = planHouseArrangement("studio-flat", items, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE["studio-flat"]!;
+    const windows = houseWindowClearanceObstacles("studio-flat", width, depth);
+    for (const move of moves!) {
+      const item = items.find((entry) => entry.id === move.id)!;
+      const body = furnitureObstacle({ ...item, ...move }, [], width, depth);
+      expect(windows.some((window) =>
+        Math.abs(body.x - window.x) < (body.w + window.w) / 2 &&
+        Math.abs(body.z - window.z) < (body.d + window.d) / 2,
+      )).toBe(false);
+    }
   });
 
   it("keeps furniture clear of blueprint interior door approaches", () => {

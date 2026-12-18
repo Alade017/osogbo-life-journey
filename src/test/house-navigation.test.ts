@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath, furnitureObstacle, furnitureOperatingObstacle, houseDoorClearanceObstacles, roomObstacles, type RoomPoint } from "@/game/house-navigation";
+import { findRoomPath, furnitureObstacle, furnitureOperatingObstacle, houseDoorClearanceObstacles, houseWindowClearanceObstacles, furnitureBlocksWindow, roomObstacles, type RoomPoint } from "@/game/house-navigation";
 import { housePartitionSegments } from "@/components/game/housing/house-room-contract";
 describe("house navigation", () => {
   it("routes through the doorway rather than crossing partitions", () => {
@@ -23,6 +23,20 @@ describe("house navigation", () => {
     const bungalow = houseDoorClearanceObstacles("bungalow", 14, 11.2);
     expect(bungalow.length).toBeGreaterThan(3);
     expect(bungalow.every((door) => door.wall)).toBe(true);
+  });
+  it("derives window clearance from rendered blueprint openings", () => {
+    const studio = houseWindowClearanceObstacles("studio-flat", 8.6, 6.4);
+    expect(studio).toHaveLength(2);
+    expect(studio[0]!.x).toBeCloseTo(-8.6 / 2 + 0.42);
+    expect(studio[0]!.d).toBeCloseTo(6.4 * 0.22 + 0.24);
+    expect(houseWindowClearanceObstacles("duplex", 14, 11.2, 1)).toHaveLength(2);
+  });
+  it("distinguishes tall items from low furniture near windows", () => {
+    const item = (art_key: string) => ({ id: art_key, item_id: art_key, art_key, slot_type: "storage", category: "furniture", slot: art_key });
+    expect(furnitureBlocksWindow(item("wardrobe"))).toBe(true);
+    expect(furnitureBlocksWindow(item("fridge"))).toBe(true);
+    expect(furnitureBlocksWindow(item("sofa"))).toBe(false);
+    expect(furnitureBlocksWindow(item("bed"))).toBe(false);
   });
   it("reserves operating clearance in front of appliances and wardrobes", () => {
     const base = {

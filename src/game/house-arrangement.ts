@@ -14,6 +14,8 @@ import {
   findRoomPath,
   furnitureObstacle,
   furnitureOperatingObstacle,
+  furnitureBlocksWindow,
+  houseWindowClearanceObstacles,
   placementPoint,
   roomObstacles,
   type RoomPoint,
@@ -118,6 +120,9 @@ export function planHouseArrangement(
   const doorClearances = floors.map((floor) =>
     houseDoorClearanceObstacles(type, width, depth, floor),
   );
+  const windowClearances = floors.map((floor) =>
+    houseWindowClearanceObstacles(type, width, depth, floor),
+  );
   const rooms = floors.map((floor) => houseRoomViews(type, width, depth, floor));
   // Use reachable empty-room anchors, rather than a bedroom centre that may be furnished later.
   const anchors = floors.map((floor) =>
@@ -168,6 +173,9 @@ export function planHouseArrangement(
             if (walls[floor]!.some((w) => overlaps(o, w, 0.08))) continue;
             // Keep door leaves and the usable approach on both sides unobstructed.
             if (doorClearances[floor]!.some((door) => overlaps(o, door, 0.02))) continue;
+            // Low furniture may remain beneath a sill; tall items must not cover glazing.
+            if (furnitureBlocksWindow(candidate) &&
+              windowClearances[floor]!.some((window) => overlaps(o, window, 0.02))) continue;
             const operating = furnitureOperatingObstacle(candidate, slots, width, depth);
             if (operating && (
               walls[floor]!.some((wall) => overlaps(operating, wall, 0.04)) ||

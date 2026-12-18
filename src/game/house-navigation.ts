@@ -228,6 +228,31 @@ export function furnitureOperatingObstacle(
  * This is used by the arrangement planner only; navigation must still pass
  * through the doorway opening.
  */
+/**
+ * Interior-side clearance below blueprint windows. The renderer currently places
+ * these openings on the left exterior wall, with a 0.9 m sill and 1.15 m glazing.
+ * Keep a narrow floor-space strip free for tall items that would cover the glass;
+ * low furniture may still sit beneath a window without being rejected.
+ */
+export function houseWindowClearanceObstacles(
+  type: string, width: number, depth: number, floor: 0 | 1 = 0,
+): RoomObstacle[] {
+  if (!isBlueprintHomeType(type)) return [];
+  const blueprint = type === "duplex"
+    ? HOUSE_BLUEPRINTS.duplex(width, depth, floor)
+    : HOUSE_BLUEPRINTS[type](width, depth);
+  const centers = blueprint.windows ?? [];
+  const windowWidth = blueprint.windowWidth ?? 0;
+  if (centers.length === 0 || windowWidth <= 0) return [];
+  return centers.map((z) => ({ x: -width / 2 + 0.42, z, w: 0.72, d: windowWidth + 0.24, wall: true }));
+}
+
+/** Tall casework and appliances can obscure the low-sill window glazing. */
+export function furnitureBlocksWindow(p: HousePlacement): boolean {
+  const key = `${p.art_key} ${p.item_id}`.toLowerCase().replace(/^starter-/, "");
+  return /wardrobe|fridge|refrigerator|tall[- ]?cabinet|multi[- ]?gym[- ]?machine/.test(key);
+}
+
 export function houseDoorClearanceObstacles(
   type: string, width: number, depth: number, floor: 0 | 1 = 0,
 ): RoomObstacle[] {
