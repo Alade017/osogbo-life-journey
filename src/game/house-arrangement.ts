@@ -189,9 +189,11 @@ export function planHouseArrangement(
       const floor = candidate.floor as 0 | 1;
       const next = [...placed.filter((p) => (p.floor ?? 0) === floor), candidate];
       const obstacles = roomObstacles(type, width, depth, next, slots, floor);
-      const start = entry(floor),
-        startBox = { x: start[0], z: start[2], w: 0.55, d: 0.55 };
-      if (overlaps(furnitureObstacle(candidate, slots, width, depth), startBox, 0.2)) return false;
+      const start = entry(floor);
+      // The rendered entrance is 1.12 m wide. Preserve a 0.9 m-deep entry
+      // landing and a small buffer so large furniture cannot pinch the doorway.
+      const startBox = { x: start[0], z: start[2], w: 1.12, d: 0.9 };
+      if (overlaps(furnitureObstacle(candidate, slots, width, depth), startBox, 0.08)) return false;
       if (stairs) {
         const landing = floor ? stairs.top : stairs.bottom;
         if (

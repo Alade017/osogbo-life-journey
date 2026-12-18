@@ -62,10 +62,16 @@ describe("walkable furniture rearrangement", () => {
       }
       const ground = placed.filter((p) => p.floor === 0);
       const obstacles = roomObstacles(type, w, d, ground, []);
-      for (const p of ground)
+      for (const p of ground) {
+        const footprint = furnitureObstacle(p, [], w, d);
+        expect(
+          Math.abs(footprint.x - entrance[0]) >= (footprint.w + 1.12) / 2 + 0.08 ||
+            Math.abs(footprint.z - entrance[2]) >= (footprint.d + 0.9) / 2 + 0.08,
+        ).toBe(true);
         expect(
           findRoomPath(entrance, placementPoint(p, [], w, d), w, d, obstacles, true),
         ).not.toBeNull();
+      }
       for (let a = 0; a < placed.length; a++)
         for (let b = a + 1; b < placed.length; b++) {
           if (placed[a]!.floor !== placed[b]!.floor) continue;
