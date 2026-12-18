@@ -300,6 +300,40 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
   const rise = 0.6;
   const slope = Math.hypot(run, rise);
   const angle = Math.atan2(rise, run);
+  const doorWidth = 0.42;
+  const doorCenters = [0, houseW * 0.25].sort((a, b) => a - b);
+  const frontWallParts: PropPart[] = [];
+  let facadeCursor = -houseW / 2;
+  for (const doorCenter of doorCenters) {
+    const openingStart = doorCenter - doorWidth / 2;
+    const openingEnd = doorCenter + doorWidth / 2;
+    if (openingStart > facadeCursor) {
+      frontWallParts.push(part("wall", new BoxGeometry(
+        openingStart - facadeCursor, houseH, wallT,
+      ), { at: [(facadeCursor + openingStart) / 2, houseH / 2, houseZ + houseD / 2 - wallT / 2] }));
+    }
+    frontWallParts.push(part("wall", new BoxGeometry(
+      doorWidth, houseH - 1.6, wallT,
+    ), { at: [doorCenter, 1.6 + (houseH - 1.6) / 2, houseZ + houseD / 2 - wallT / 2] }));
+    facadeCursor = Math.max(facadeCursor, openingEnd);
+  }
+  if (facadeCursor < houseW / 2) {
+    frontWallParts.push(part("wall", new BoxGeometry(
+      houseW / 2 - facadeCursor, houseH, wallT,
+    ), { at: [(facadeCursor + houseW / 2) / 2, houseH / 2, houseZ + houseD / 2 - wallT / 2] }));
+  }
+  const houseWallParts: PropPart[] = [
+    part("wall", new BoxGeometry(houseW, houseH, wallT), {
+      at: [0, houseH / 2, houseZ - houseD / 2 + wallT / 2],
+    }),
+    part("wall", new BoxGeometry(wallT, houseH, houseD), {
+      at: [-houseW / 2 + wallT / 2, houseH / 2, houseZ],
+    }),
+    part("wall", new BoxGeometry(wallT, houseH, houseD), {
+      at: [houseW / 2 - wallT / 2, houseH / 2, houseZ],
+    }),
+    ...frontWallParts,
+  ];
   const parts: PropPart[] = [
     // Boundary walls: north, east, west, and the south wall split around the gate.
     part("wall", new BoxGeometry(width, wallH, wallT), {
@@ -324,14 +358,14 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     part("concrete", new BoxGeometry(wallT, 2.1, wallT), {
       at: [gate / 2, 1.05, depth / 2 - wallT / 2],
     }),
-    // House block, veranda slab and two timber posts.
-    part("wall", new BoxGeometry(houseW, houseH, houseD), { at: [0, houseH / 2, houseZ] }),
+    // Open house shell: the two authored doorways are real facade gaps.
+    ...houseWallParts,
     part("concrete", new BoxGeometry(houseW + 0.3, 0.1, 0.5), {
       at: [0, 0.05, houseZ + houseD / 2 + 0.25],
     }),
     // The centred door remains the private player entrance. A second offset door is
     // reserved for the NPC household access path; scene routing must still authorize entry.
-    part("door", new BoxGeometry(0.55, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] }),
+    part("door", new BoxGeometry(doorWidth, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] }),
     part("door", new BoxGeometry(0.55, 1.6, 0.05), {
       at: [houseW * 0.25, 0.8, houseZ + houseD / 2 + 0.01],
     }),
