@@ -68,7 +68,7 @@ export function residentialCompoundCollisionFootprints({
   const houseW = width * 0.72;
   const houseD = depth * 0.5;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
-  const doorWidth = 0.55;
+  const doorWidth = 0.42;
   const rectangles: Array<{ cx: number; cz: number; width: number; depth: number }> = [
     { cx: 0, cz: -depth / 2 + wallT / 2, width, depth: wallT },
     { cx: -width / 2 + wallT / 2, cz: 0, width: wallT, depth },
