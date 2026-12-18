@@ -2068,6 +2068,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                   toast.error("There isn't enough room for every item. Store a few items, then try again.");
                   return;
                 }
+                setSelectedPlacement(null);
                 setRearrangePreview(preview);
               }}
             >
@@ -2076,7 +2077,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 aria-hidden="true"
                 className={rearrange.isPending ? "animate-spin" : undefined}
               />
-              <span>{rearrangePreview ? "Cancel preview" : "Rearrange"}</span>
+              <span>{rearrangePreview ? "Cancel preview" : "Preview layout"}</span>
             </button>
           )}
           {editing && (
