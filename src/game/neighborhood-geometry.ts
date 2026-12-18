@@ -75,6 +75,8 @@ export function residentialCompoundCollisionFootprints({
     { cx: width / 2 - wallT / 2, cz: 0, width: wallT, depth },
     { cx: -(width + gate) / 4, cz: depth / 2 - wallT / 2, width: (width - gate) / 2, depth: wallT },
     { cx: (width + gate) / 4, cz: depth / 2 - wallT / 2, width: (width - gate) / 2, depth: wallT },
+    { cx: -gate / 2, cz: depth / 2 - wallT / 2, width: wallT, depth: wallT },
+    { cx: gate / 2, cz: depth / 2 - wallT / 2, width: wallT, depth: wallT },
     { cx: 0, cz: houseZ - houseD / 2 + wallT / 2, width: houseW, depth: wallT },
     { cx: -houseW / 2 + wallT / 2, cz: houseZ, width: wallT, depth: houseD },
     { cx: houseW / 2 - wallT / 2, cz: houseZ, width: wallT, depth: houseD },
