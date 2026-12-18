@@ -6,7 +6,7 @@ import { samePopulationScene } from "./npc-population-scene";
 
 export type SanitationAction = "shower" | "wash_hands" | "toilet";
 export type SanitationStation = Readonly<{
-  id: string; facilityId: string; scene: PopulationDestination;
+  id: string; facilityId: string; residenceId?: string; scene: PopulationDestination;
   kind: "shower" | "basin" | "toilet"; authorizedNpcIds: readonly string[];
   privateUse: boolean; approach: WalkPoint; anchor: readonly [number,number,number];
 }>;
@@ -71,11 +71,19 @@ export function observePopulationSanitation(state:PopulationRuntime,assignment:S
   const clear=()=>clearSanitationProgress(state,npcId,observation.session);
   if(!agent||agent.identity.source!=="generated"||!agent.location||agent.location.journey||!agent.destination||
     !samePopulationScene(agent.location.endpoint.destination,planned.scene)||!samePopulationScene(agent.destination,planned.scene)||
-    !samePopulationScene(station.scene,planned.scene)||!decision||decision.startedAt!==assignment.decisionMinute||
+    !samePopulationScene(station.scene,planned.scene)||
+    (planned.residenceId !== undefined && (
+      !agent.residentialVisit ||
+      agent.residentialVisit.phase !== "inside" ||
+      agent.residentialVisit.residenceId !== planned.residenceId ||
+      station.residenceId !== planned.residenceId
+    ))||
+    !decision||decision.startedAt!==assignment.decisionMinute||
     now<decision.startedAt||agent.reaction==="safety"||agent.reaction==="closure"||
     !observation.active||!observation.available||!observation.session.trim()||observation.minute!==now||
     observation.reservedForNpcId!==npcId||observation.action!==action||
-    station.id!==planned.id||station.facilityId!==planned.facilityId||station.kind!==planned.kind||
+    station.id!==planned.id||station.facilityId!==planned.facilityId||
+    station.residenceId!==planned.residenceId||station.kind!==planned.kind||
     station.privateUse!==planned.privateUse||!sanitationActionEligible(agent,station,action)||
     !sanitationActionEligible(agent,planned,action)||(station.privateUse&&!observation.privacyConfirmed)||
     !station.anchor.every(Number.isFinite)||!planned.anchor.every(Number.isFinite)||!observation.anchor.every(Number.isFinite)||
