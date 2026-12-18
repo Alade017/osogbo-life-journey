@@ -1251,7 +1251,8 @@ export function R3FNeighborhoodSurface({
       const key = `${station.residenceId}:${station.id}:${action}:${decision.startedAt}`;
       if (residentialRestArrivals[npcId] !== key) continue;
       const reservedIds = new Set(runtime.agents.flatMap((other) =>
-        other.sanitationProgress && other.sanitationProgress.lastMinute >=
+        other.identity.id !== npcId && other.sanitationProgress &&
+        other.sanitationProgress.lastMinute >=
           (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute - 1
           ? [other.sanitationProgress.stationId] : [],
       ));
