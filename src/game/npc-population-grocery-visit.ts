@@ -25,6 +25,7 @@ export type GroceryVisit = Readonly<{
   waypoint: number;
   position: WalkPoint;
   decisionMinute: number;
+  queueOrder: number;
 }>;
 export function groceryVisitLegs(kind: GroceryVenueKind) {
   return kind === "mall" ? mallGroceryLegs() : fishGroceryLegs("fresh");
@@ -36,6 +37,7 @@ export function groceryCheckoutOwner(state: PopulationRuntime, kind: GroceryVenu
   return state.agents
     .filter((agent) => agent.groceryVisit?.kind === kind)
     .sort((a, b) =>
+      a.groceryVisit!.queueOrder - b.groceryVisit!.queueOrder ||
       a.groceryVisit!.decisionMinute - b.groceryVisit!.decisionMinute ||
       a.identity.id.localeCompare(b.identity.id),
     )[0]?.identity.id ?? null;
@@ -67,6 +69,16 @@ export function initializeGroceryVisit(
   );
   const cell = matches.length === 1 ? matches[0]?.roadCells[0] : undefined;
   if (!cell) return state;
+  if (state.agents.some((agent) =>
+    agent.groceryVisit?.kind === kind &&
+    Math.hypot(agent.groceryVisit.position[0] - entry[0], agent.groceryVisit.position[1] - entry[1]) < 0.8
+  )) return state;
+  const queueOrder = state.agents.reduce(
+    (next, agent) => agent.groceryVisit?.kind === kind
+      ? Math.max(next, agent.groceryVisit.queueOrder + 1)
+      : next,
+    0,
+  );
   for (const agent of state.agents) {
     if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
@@ -93,6 +105,7 @@ export function initializeGroceryVisit(
                 waypoint: 0,
                 position: entry,
                 decisionMinute: decision.startedAt,
+                queueOrder,
               },
               venuePosition: entry,
             }
