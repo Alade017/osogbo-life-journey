@@ -798,3 +798,43 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Compact activity timer: keep it clear of the top status cards and bottom player HUD. */
+.destination-scene[data-venue] .action-timer-ring {
+  top: auto;
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 230px);
+  left: max(12px, env(safe-area-inset-left));
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--scene-hud-edge);
+  border-radius: 999px;
+  background: var(--scene-hud-surface);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 14%);
+}
+.destination-scene[data-venue] .action-timer-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.destination-scene[data-venue] .action-timer-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.destination-scene[data-venue] .action-timer-track,
+.destination-scene[data-venue] .action-timer-progress {
+  stroke-width: 4;
+}
+.destination-scene[data-venue] .action-timer-icon {
+  font-size: 1.05rem;
+}
+.destination-scene[data-venue] .action-timer-time {
+  bottom: -6px;
+  padding: 1px 5px;
+  font-size: 0.58rem;
+}
+@media (max-height: 700px) {
+  .destination-scene[data-venue] .action-timer-ring {
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 190px);
+  }
+}
