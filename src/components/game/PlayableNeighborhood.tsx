@@ -391,6 +391,7 @@ export function PlayableNeighborhood() {
     "work",
   ]);
   const [showLandmarks, setShowLandmarks] = useState(true);
+  const [goalsOpen, setGoalsOpen] = useState(false);
 
   // The neighbourhood is a game viewport, not a document section. Prevent the browser
   // page from scrolling while this route is mounted, then restore the previous shell state.
@@ -1515,12 +1516,16 @@ export function PlayableNeighborhood() {
       ) : (
         <div className="neighborhood-world-card">
           <div className="neighborhood-hud-tools">
-            <details className="neighborhood-active-goal">
+            <details
+              className="neighborhood-active-goal"
+              open={goalsOpen}
+              onToggle={(event) => setGoalsOpen(event.currentTarget.open)}
+            >
               <summary title="Active goal / task">
                 <Target size={17} aria-hidden="true" />
                 <span>Goals</span>
               </summary>
-              <ActiveGoalSummary />
+              {goalsOpen && <ActiveGoalSummary />}
             </details>
           </div>
           <details className="neighborhood-marker-filters">
