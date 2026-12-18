@@ -4,6 +4,7 @@ import type { SocialRecoveryProgress, NpcPeerRelationships } from "./npc-populat
 import type { MedicalVisitProgress } from "./npc-population-medical";
 import type { SanitationProgress } from "./npc-population-sanitation";
 import type { ResidentialRestProgress } from "./npc-population-rest-observer";
+import type { NpcResidentialVisit } from "./npc-population-residential-visit";
 import type { DiningMealProgress } from "./npc-population-dining-observer";
 import type { GroceryVisit } from "./npc-population-grocery-visit";
 import type { PopulationFoodStock } from "./npc-population-food-catalogue";
@@ -71,6 +72,8 @@ export type PopulationAgent = Readonly<{
   completedCookingIds?: readonly string[] | undefined;
   diningMealProgress?: DiningMealProgress | undefined;
   residentialRestProgress?: ResidentialRestProgress | undefined;
+  /** Observed entry/exit state for an assigned NPC residence; never a teleport flag. */
+  residentialVisit?: NpcResidentialVisit | undefined;
   sanitationProgress?: SanitationProgress | undefined;
   medicalVisitProgress?: MedicalVisitProgress | undefined;
   completedMedicalIds?: readonly string[] | undefined;
