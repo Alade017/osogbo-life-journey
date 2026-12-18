@@ -1355,12 +1355,12 @@
   bottom: calc(var(--game-navigation-height, 76px) + max(20px, env(safe-area-inset-bottom)) + 8px);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   box-sizing: border-box;
-  width: 250px;
+  width: 200px;
   max-width: calc(100vw - 24px);
-  min-height: 82px;
-  padding: 5px 14px 5px 5px;
+  min-height: 54px;
+  padding: 3px 10px 3px 3px;
   border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
   border-radius: 999px;
   background: color-mix(in srgb, var(--primary) 42%, var(--foreground));
@@ -1377,8 +1377,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 70px;
-  height: 70px;
+  width: 46px;
+  height: 46px;
   border: 2px solid var(--primary-foreground);
   border-radius: 50%;
   background: var(--accent);
@@ -1395,29 +1395,29 @@
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-level {
   position: absolute;
-  right: -5px;
-  bottom: -4px;
+  right: -4px;
+  bottom: -3px;
   display: grid;
   place-items: center;
-  min-width: 26px;
-  height: 26px;
+  min-width: 20px;
+  height: 20px;
   padding-inline: 2px;
   border: 2px solid var(--card);
   border-radius: 50%;
   background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy {
   display: grid;
   flex: 1;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-name {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1425,12 +1425,12 @@
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 .game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter {
   display: block;
   flex: 1;
-  height: 12px;
+  height: 7px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--primary-foreground) 36%, transparent);
   border-radius: 999px;
