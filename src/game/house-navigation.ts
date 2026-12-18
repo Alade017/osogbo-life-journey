@@ -1,4 +1,5 @@
 import type { HousePlacement, HouseSlot } from "@/components/game/housing/HouseRoomScene";
+import { HOUSE_BLUEPRINTS, isBlueprintHomeType } from "@/components/game/housing/house-blueprints";
 import {
   housePartitionSegmentsForFloor,
   houseSlotPosition,
@@ -218,6 +219,27 @@ export function furnitureOperatingObstacle(
     w: body.w + Math.abs(Math.sin(angle)) * clearance,
     d: body.d + Math.abs(Math.cos(angle)) * clearance,
   };
+}
+
+/**
+ * Keep furniture clear of interior door leaves and their approach zones.
+ * Blueprint door coordinates lie on the partition centreline. The reserved
+ * rectangle spans 0.9 m on either side of that line plus a 0.15 m jamb buffer.
+ * This is used by the arrangement planner only; navigation must still pass
+ * through the doorway opening.
+ */
+export function houseDoorClearanceObstacles(
+  type: string, width: number, depth: number, floor: 0 | 1 = 0,
+): RoomObstacle[] {
+  if (!isBlueprintHomeType(type)) return [];
+  const blueprint = HOUSE_BLUEPRINTS[type](width, depth);
+  return blueprint.interiorDoors.map((door) => ({
+    x: door.x,
+    z: door.z,
+    w: door.axis === "x" ? door.width + 0.3 : 1.8,
+    d: door.axis === "x" ? 1.8 : door.width + 0.3,
+    wall: true,
+  }));
 }
 
 export function roomObstacles(

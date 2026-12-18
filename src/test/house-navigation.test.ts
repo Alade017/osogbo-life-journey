@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath, furnitureObstacle, furnitureOperatingObstacle, roomObstacles, type RoomPoint } from "@/game/house-navigation";
+import { findRoomPath, furnitureObstacle, furnitureOperatingObstacle, houseDoorClearanceObstacles, roomObstacles, type RoomPoint } from "@/game/house-navigation";
 import { housePartitionSegments } from "@/components/game/housing/house-room-contract";
 describe("house navigation", () => {
   it("routes through the doorway rather than crossing partitions", () => {
@@ -14,6 +14,15 @@ describe("house navigation", () => {
         ).toBe(false);
       }
     expect(path.some((p) => Math.abs(p[0] + 2.25) < 0.6 && Math.abs(p[2]) < 0.3)).toBe(true);
+  });
+  it("derives interior door approach zones from each architectural blueprint", () => {
+    const studio = houseDoorClearanceObstacles("studio-flat", 8.6, 6.4);
+    expect(studio).toHaveLength(1);
+    expect(studio[0]!.w).toBeCloseTo(1.8);
+    expect(studio[0]!.d).toBeCloseTo(1.4);
+    const bungalow = houseDoorClearanceObstacles("bungalow", 14, 11.2);
+    expect(bungalow.length).toBeGreaterThan(3);
+    expect(bungalow.every((door) => door.wall)).toBe(true);
   });
   it("reserves operating clearance in front of appliances and wardrobes", () => {
     const base = {
