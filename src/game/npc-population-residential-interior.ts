@@ -187,7 +187,7 @@ export function npcResidentialRestStationForFixture(args: {
   const slot = fixture && layout.slots.find((item) => item.id === fixture.slotId);
   const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
   const placement = layout.placements.find((item) => item.id === fixtureId);
-  if (!fixture || !slot || !dimensions || !placement) return null;
+  if (!fixture || (fixture.kind !== "bed" && fixture.kind !== "seat") || !slot || !dimensions || !placement) return null;
   const [width, depth] = dimensions;
   const [x, , z] = roomPercentToPosition(slot.x, slot.y, width, depth);
   const obstacles = roomObstacles(
