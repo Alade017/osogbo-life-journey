@@ -138,6 +138,7 @@ export function planResidentialHomeAssignments(
   area: NeighborhoodArea,
   route: (from: Readonly<{ x: number; y: number }>, to: Readonly<{ x: number; y: number }>) =>
     readonly Readonly<{ x: number; y: number }>[] | null,
+  sceneUnit: number,
 ): readonly ResidentialHomeAssignment[] {
   if (!area.districtId || !districtIds.has(area.districtId)) return [];
   const anchors = (area.objects ?? [])
@@ -168,12 +169,14 @@ export function planResidentialHomeAssignments(
     for (let step = 0; step < compounds.length; step += 1) {
       const compound = compounds[(offset + step) % compounds.length]!;
       const frontage = compound.frontage!;
-      // compoundParts places the NPC-only door at +25% of the house width and
-      // +0.25 scene units from the compound centre on its south facade. A 180°
-      // facade rotation mirrors both offsets for north-facing lots.
+      // compoundParts places the NPC-only door at +25% of the house width.
+      // Its facade is 0.26 scene units from the compound centre (wall thickness,
+      // house setback and door offset); convert that authored model offset back
+      // into neighbourhood coordinates. A 180° rotation mirrors both axes.
+      if (!Number.isFinite(sceneUnit) || sceneUnit <= 0) continue;
       const entrance = {
         x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
-        y: compound.position.y + frontage.side * 0.25,
+        y: compound.position.y + frontage.side * (0.26 / sceneUnit),
       };
       // The pathfinder validates the shared compound gate, not the interior door.
       const gate = {
