@@ -4,6 +4,7 @@ import {
   npcResidentialInteriorLayout,
   npcResidentialRestStation,
   npcResidentialRestStationForFixture,
+  npcResidentialSanitationStationForFixture,
   npcResidentialPortalForAssignment,
   npcResidentialPlotRequirements,
   npcResidentialInteriorFurnitureObstacles,
@@ -43,8 +44,14 @@ describe("NPC residential interior adapter", () => {
       residenceId: "generic-residence", districtId: "oke-fia", houseTypeId: "npc-standard",
     });
     expect(layout?.houseTypeId).toBe("npc-standard");
-    expect(layout?.fixtures.map((fixture) => fixture.kind)).toEqual(["bed", "seat"]);
-    expect(layout?.placements.map((placement) => placement.item_id)).toEqual(["starter-bed", "starter-seat"]);
+    expect(layout?.fixtures.map((fixture) => fixture.kind)).toEqual(["bed", "seat", "toilet", "shower"]);
+    expect(layout?.placements.map((placement) => placement.item_id)).toEqual(["starter-bed", "starter-seat", "toilet", "shower"]);
+    const toilet = layout?.fixtures.find((fixture) => fixture.kind === "toilet");
+    const shower = layout?.fixtures.find((fixture) => fixture.kind === "shower");
+    const toiletStation = layout && toilet && npcResidentialSanitationStationForFixture({ layout, fixtureId: toilet.id, scene: { ...scene, districtId: "oke-fia" }, authorizedNpcIds: ["resident-1"] });
+    const showerStation = layout && shower && npcResidentialSanitationStationForFixture({ layout, fixtureId: shower.id, scene: { ...scene, districtId: "oke-fia" }, authorizedNpcIds: ["resident-1"] });
+    expect(toiletStation).toMatchObject({ kind: "toilet", privateUse: true, residenceId: "generic-residence" });
+    expect(showerStation).toMatchObject({ kind: "shower", privateUse: true, residenceId: "generic-residence" });
     const bed = layout?.fixtures.find((fixture) => fixture.kind === "bed");
     expect(layout && bed && npcResidentialRestStationForFixture({
       layout, fixtureId: bed.id,
@@ -243,6 +250,10 @@ describe("NPC residential interior adapter", () => {
       obstacleId: obstacle.id,
       floor: 0,
       restStation: { residenceId: assignment.residenceId },
+      sanitationStations: [
+        { kind: "toilet", residenceId: assignment.residenceId },
+        { kind: "shower", residenceId: assignment.residenceId },
+      ],
     });
     expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
     expect(portal?.exteriorDoorway).toMatchObject({ x: obstacle.x, width: 1.12 });
