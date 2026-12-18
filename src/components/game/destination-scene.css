@@ -426,8 +426,7 @@
 
 /* Player card, bottom navigation and camera button, copied from the neighbourhood HUD and scoped
    to the court. They sit outside the scene, so they are styled from the game shell. */
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status {
+.game-shell.city-game.navigation-redesign .outside-player-status {
   position: fixed;
   z-index: 40;
   inset: auto auto calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 20px)
@@ -450,9 +449,7 @@
   backdrop-filter: blur(10px);
   text-align: left;
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-portrait {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-portrait {
   grid-column: 1;
   grid-row: 1;
   width: clamp(42px, 12vw, 58px);
@@ -463,9 +460,7 @@
   border: 2px solid #a8bed4;
   background: #526980;
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-energy {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy {
   grid-column: 2;
   grid-row: 1;
   display: grid;
@@ -477,33 +472,24 @@
   margin: 0;
   text-align: left;
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-name {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-name {
   display: block;
   width: 100%;
   font-size: 13px;
   line-height: 1.25;
   color: var(--scene-hud-text);
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-energy-row {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-row {
   display: flex;
   align-items: center;
   gap: 5px;
   min-width: 0;
   width: 100%;
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-energy-meter {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter {
   background: rgb(255 255 255 / 16%);
 }
-.game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue])
-  .outside-player-status
-  .home-player-energy-meter
-  > span {
+.game-shell.city-game.navigation-redesign .outside-player-status .home-player-energy-meter > span {
   background: linear-gradient(90deg, #24bb78, #a4e88d);
 }
 .game-shell.city-game.navigation-redesign:has(.destination-scene[data-venue]) > .gbb:not(.is-open) {
