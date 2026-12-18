@@ -15,7 +15,7 @@ export type RoomObstacle = { x: number; z: number; w: number; d: number; wall?: 
 const HOUSE_FURNITURE_FOOTPRINTS: Record<string, readonly [number, number]> = {
   // Measured from the procedural FurnitureFallback geometry in HouseRoom3D.tsx.
   // WORLD_SCALE.furniture is 1.0. Values are [X width, Z depth] in simulation metres.
-  bed: [1.176, 2.03],
+  bed: [1.176, 2.02275],
   "three-seater-sofa": [2.28, 0.64],
   sofa: [1.38, 0.64],
   seat: [1.38, 0.64],

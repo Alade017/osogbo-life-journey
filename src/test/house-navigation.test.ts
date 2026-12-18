@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath, roomObstacles, type RoomPoint } from "@/game/house-navigation";
+import { findRoomPath, furnitureObstacle, roomObstacles, type RoomPoint } from "@/game/house-navigation";
 import { housePartitionSegments } from "@/components/game/housing/house-room-contract";
 describe("house navigation", () => {
   it("routes through the doorway rather than crossing partitions", () => {
