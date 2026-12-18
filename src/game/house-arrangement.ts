@@ -13,6 +13,7 @@ import {
 import {
   findRoomPath,
   furnitureObstacle,
+  furnitureOperatingObstacle,
   placementPoint,
   roomObstacles,
   type RoomPoint,
@@ -162,6 +163,17 @@ export function planHouseArrangement(
             )
               continue;
             if (walls[floor]!.some((w) => overlaps(o, w, 0.08))) continue;
+            const operating = furnitureOperatingObstacle(candidate, slots, width, depth);
+            if (operating && (
+              walls[floor]!.some((wall) => overlaps(operating, wall, 0.04)) ||
+              placed.some((previous) => (previous.floor ?? 0) === floor &&
+                overlaps(operating, furnitureObstacle(previous, slots, width, depth), 0.04))
+            )) continue;
+            if (placed.some((previous) => {
+              if ((previous.floor ?? 0) !== floor) return false;
+              const previousOperating = furnitureOperatingObstacle(previous, slots, width, depth);
+              return !!previousOperating && overlaps(previousOperating, o, 0.04);
+            })) continue;
             if (
               placed.some(
                 (p) =>

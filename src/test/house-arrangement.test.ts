@@ -9,6 +9,7 @@ import {
 import {
   findRoomPath,
   furnitureObstacle,
+  furnitureOperatingObstacle,
   placementPoint,
   roomObstacles,
 } from "@/game/house-navigation";
@@ -146,6 +147,22 @@ describe("walkable furniture rearrangement", () => {
     expect(sofa.d).toBeCloseTo(0.64);
     expect(stove.w).toBeCloseTo(0.72);
     expect(freezer.w).toBeCloseTo(0.9);
+  });
+
+  it("keeps operating space clear in front of a fridge", () => {
+    const items: HousePlacement[] = [
+      { id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen", category: "appliance", slot: "fridge" },
+      { id: "plant", item_id: "plant", art_key: "plant", slot_type: "decor", category: "furniture", slot: "plant" },
+    ];
+    const moves = planHouseArrangement("bungalow", items, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const fridge = { ...items[0]!, ...moves!.find((move) => move.id === "fridge")! };
+    const plant = { ...items[1]!, ...moves!.find((move) => move.id === "plant")! };
+    const operating = furnitureOperatingObstacle(fridge, [], width, depth)!;
+    const body = furnitureObstacle(plant, [], width, depth);
+    expect(Math.abs(operating.x - body.x) >= (operating.w + body.w) / 2 ||
+      Math.abs(operating.z - body.z) >= (operating.d + body.d) / 2).toBe(true);
   });
 
   it("fails without partial moves when the home cannot fit the furniture", () => {

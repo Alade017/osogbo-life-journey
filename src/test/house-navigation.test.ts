@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRoomPath, furnitureObstacle, roomObstacles, type RoomPoint } from "@/game/house-navigation";
+import { findRoomPath, furnitureObstacle, furnitureOperatingObstacle, roomObstacles, type RoomPoint } from "@/game/house-navigation";
 import { housePartitionSegments } from "@/components/game/housing/house-room-contract";
 describe("house navigation", () => {
   it("routes through the doorway rather than crossing partitions", () => {
@@ -14,6 +14,20 @@ describe("house navigation", () => {
         ).toBe(false);
       }
     expect(path.some((p) => Math.abs(p[0] + 2.25) < 0.6 && Math.abs(p[2]) < 0.3)).toBe(true);
+  });
+  it("reserves operating clearance in front of appliances and wardrobes", () => {
+    const base = {
+      id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen",
+      category: "appliance", slot: "fridge", x: 50, y: 50, rotation_deg: 0,
+    } as const;
+    const body = furnitureObstacle(base, [], 14, 11.2);
+    const operating = furnitureOperatingObstacle(base, [], 14, 11.2)!;
+    expect(operating.w).toBeCloseTo(body.w);
+    expect(operating.d).toBeCloseTo(body.d + 0.75);
+    expect(operating.z).toBeCloseTo(body.z + 0.375);
+    const rotated = furnitureOperatingObstacle({ ...base, rotation_deg: 90 }, [], 14, 11.2)!;
+    expect(rotated.w).toBeCloseTo(body.d + 0.75);
+    expect(rotated.d).toBeCloseTo(body.w);
   });
   it("uses the fallback geometry footprint for a three-seater sofa", () => {
     const placement = {

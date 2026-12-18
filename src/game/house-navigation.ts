@@ -198,6 +198,28 @@ export function furnitureObstacle(
     s = Math.abs(Math.sin(angle));
   return { x: point[0], z: point[2], w: w! * c + d! * s, d: w! * s + d! * c };
 }
+/** Operating-space envelope; local +Z is the service/access side before rotation. */
+export function furnitureOperatingObstacle(
+  p: HousePlacement, slots: HouseSlot[], width: number, depth: number,
+): RoomObstacle | null {
+  const key = `${p.art_key} ${p.item_id}`.toLowerCase().replace(/^starter-/, "");
+  const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name)) ?? "";
+  const clearances: Record<string, number> = {
+    fridge: 0.75, "deep-freezer": 0.8, freezer: 0.8,
+    wardrobe: 0.65, drawer: 0.6, "dining-table": 0.9, treadmill: 1.5,
+  };
+  const clearance = clearances[profile];
+  if (!clearance) return null;
+  const body = furnitureObstacle(p, slots, width, depth);
+  const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
+  return {
+    x: body.x + Math.sin(angle) * clearance / 2,
+    z: body.z + Math.cos(angle) * clearance / 2,
+    w: body.w + Math.abs(Math.sin(angle)) * clearance,
+    d: body.d + Math.abs(Math.cos(angle)) * clearance,
+  };
+}
+
 export function roomObstacles(
   type: string,
   width: number,
