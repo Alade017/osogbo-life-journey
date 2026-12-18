@@ -299,8 +299,10 @@ export function npcResidentialSanitationStationForFixture(args: {
     authorizedNpcIds: members,
     privateUse: true,
     approach,
-    // The actor stands at the validated interaction point rather than inside the fixture mesh.
-    anchor: [approach[0], 0.06, approach[1]],
+    // Toileting is seated on the authored toilet; showering remains at its clear approach point.
+    anchor: fixture.kind === "toilet"
+      ? [x, 0.42, z]
+      : [approach[0], 0.06, approach[1]],
   };
 }
 
