@@ -127,9 +127,19 @@ describe("walkable furniture rearrangement", () => {
     const chair = furnitureObstacle(at("chair", "dining-chair", "seat"), [], width, depth);
     const fridge = furnitureObstacle(at("fridge", "fridge", "kitchen"), [], width, depth);
     const bedside = furnitureObstacle(at("bedside", "bedside-table", "storage"), [], width, depth);
-    expect(chair.w).toBeCloseTo(0.55);
-    expect(fridge.w).toBeCloseTo(0.75);
-    expect(bedside.w).toBeCloseTo(0.5);
+    expect(chair.w).toBeCloseTo(0.42);
+    expect(fridge.w).toBeCloseTo(0.62);
+    expect(bedside.w).toBeCloseTo(0.62);
+    const bed = furnitureObstacle(at("bed", "bed", "bed"), [], width, depth);
+    const sofa = furnitureObstacle(at("sofa", "three-seater-sofa", "seat"), [], width, depth);
+    const stove = furnitureObstacle(at("stove", "stove", "kitchen"), [], width, depth);
+    const freezer = furnitureObstacle(at("freezer", "deep-freezer", "kitchen"), [], width, depth);
+    expect(bed.w).toBeCloseTo(1.176);
+    expect(bed.d).toBeCloseTo(2.03);
+    expect(sofa.w).toBeCloseTo(2.28);
+    expect(sofa.d).toBeCloseTo(0.64);
+    expect(stove.w).toBeCloseTo(0.72);
+    expect(freezer.w).toBeCloseTo(0.9);
   });
 
   it("fails without partial moves when the home cannot fit the furniture", () => {

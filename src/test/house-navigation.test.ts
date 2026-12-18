@@ -15,6 +15,21 @@ describe("house navigation", () => {
       }
     expect(path.some((p) => Math.abs(p[0] + 2.25) < 0.6 && Math.abs(p[2]) < 0.3)).toBe(true);
   });
+  it("uses the fallback geometry footprint for a three-seater sofa", () => {
+    const placement = {
+      id: "sofa",
+      item_id: "three-seater-sofa",
+      art_key: "three-seater-sofa",
+      slot_type: "seat",
+      category: "furniture",
+      slot: "sofa",
+      x: 50,
+      y: 50,
+    } as const;
+    const obstacle = furnitureObstacle(placement, [], 14, 11.2);
+    expect(obstacle.w).toBeCloseTo(2.28);
+    expect(obstacle.d).toBeCloseTo(0.64);
+  });
   it("stops next to furniture rather than walking into it", () => {
     const obstacle = { x: 1, z: 1, w: 1.4, d: 2 };
     const path = findRoomPath([-2, 0.06, 0], [1, 0.06, 1], 7, 6, [obstacle], true)!;

@@ -13,41 +13,46 @@ export type RoomPoint = [number, number, number];
 export type RoomObstacle = { x: number; z: number; w: number; d: number; wall?: boolean };
 
 const HOUSE_FURNITURE_FOOTPRINTS: Record<string, readonly [number, number]> = {
-  "three-seater-sofa": [2.2, 0.85],
-  "dining-table": [1.5, 1.0],
-  "bedside-table": [0.5, 0.45],
-  "coffee-table": [1.1, 0.65],
-  "side-table": [0.5, 0.5],
-  "multi-gym-machine": [1, 1],
-  "deep-freezer": [0.8, 0.75],
-  "dining-chair": [0.55, 0.55],
-  "kitchen-cabinet": [1.1, 0.55],
-  "tv-stand": [1.3, 0.45],
-  wardrobe: [1.2, 0.65],
-  dresser: [1, 0.5],
-  computer: [1.25, 0.8],
-  desk: [1.2, 0.65],
-  treadmill: [0.75, 1.55],
-  "yoga-mat": [0.75, 1.7],
-  dumbbells: [0.5, 0.65],
-  refrigerator: [0.75, 0.75],
-  fridge: [0.75, 0.75],
-  freezer: [0.8, 0.75],
-  cooker: [0.65, 0.65],
-  stove: [0.65, 0.65],
-  microwave: [0.5, 0.4],
-  toilet: [0.7, 1.1],
-  shower: [1, 1],
-  sink: [0.65, 0.55],
-  tv: [1.2, 0.25],
-  television: [1.2, 0.25],
-  sofa: [1.8, 0.85],
-  couch: [1.8, 0.85],
-  seat: [1.8, 0.85],
-  bed: [1.45, 2.1],
-  plant: [0.45, 0.45],
-  light: [0.42, 0.42],
-  rug: [1.8, 1.2],
+  // Measured from the procedural FurnitureFallback geometry in HouseRoom3D.tsx.
+  // WORLD_SCALE.furniture is 1.0. Values are [X width, Z depth] in simulation metres.
+  bed: [1.176, 2.03],
+  "three-seater-sofa": [2.28, 0.64],
+  sofa: [1.38, 0.64],
+  seat: [1.38, 0.64],
+  wardrobe: [0.98, 0.5],
+  "coffee-table": [1.05, 0.65],
+  "dining-table": [1, 1],
+  "dining-chair": [0.42, 0.42],
+  "tv-stand": [1, 0.36],
+  television: [1, 0.36],
+  computer: [0.98, 0.56],
+  stove: [0.72, 0.56],
+  "cooking-pot": [0.72, 0.6],
+  pot: [0.72, 0.6],
+  toilet: [0.52, 0.64],
+  shower: [0.9, 0.74],
+  plant: [0.32, 0.32],
+  light: [0.48, 0.48],
+  lamp: [0.4, 0.4],
+  drawer: [0.9, 0.524],
+  fridge: [0.62, 0.66],
+  microwave: [0.5, 0.38],
+  "deep-freezer": [0.9, 0.62],
+  "plate-hanger": [0.44, 0.44],
+  rug: [1.4, 1],
+  ottoman: [0.5, 0.5],
+  "shoe-rack": [0.7, 0.3],
+  "welcome-mat": [0.8, 0.45],
+  treadmill: [0.7, 1.5],
+  dumbbells: [0.54, 0.64],
+  "multi-gym-machine": [0.9, 0.8],
+  "yoga-mat": [0.6, 1.4],
+  "dumbbell-rack": [0.9, 0.4],
+  "full-length-gym-mirror": [0.7, 0.05],
+  "gym-bag": [0.45, 0.25],
+  "wall-art": [0.76, 0.05],
+  "wall-art-canvas": [0.84, 0.04],
+  "wall-art-mirror": [0.7, 0.05],
 };
 const HOUSE_FURNITURE_PROFILE_KEYS = Object.keys(HOUSE_FURNITURE_FOOTPRINTS).sort(
   (left, right) => right.length - left.length,
@@ -181,11 +186,11 @@ export function furnitureObstacle(
 ): RoomObstacle {
   const point = placementPoint(p, slots, width, depth);
   const key = `${p.art_key} ${p.item_id}`.toLowerCase().replace(/^starter-/, "");
-  // Collision envelopes are gameplay dimensions in metres, not claims about exact GLB bounds.
+  // These footprints match the procedural fallback meshes; wall decor is excluded from floor collision.
   const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name));
   const [w, d] =
     HOUSE_FURNITURE_FOOTPRINTS[profile ?? ""] ??
-    (p.slot_type === "bed" ? HOUSE_FURNITURE_FOOTPRINTS["bed"]! : [0.8, 0.75]);
+    (p.slot_type === "bed" ? HOUSE_FURNITURE_FOOTPRINTS["bed"]! : [0.62, 0.52]);
   const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
   const c = Math.abs(Math.cos(angle)),
     s = Math.abs(Math.sin(angle));
