@@ -54,7 +54,7 @@ import {
   type NeighborhoodNpcView,
   type NeighborhoodObject,
 } from "@/game/neighborhood-model";
-import { neighborhoodBuildingFootprint } from "@/game/neighborhood-geometry";
+import { neighborhoodBuildingFootprint, residentialCompoundCollisionFootprints } from "@/game/neighborhood-geometry";
 import { neighborhoodObstacleFootprint } from "@/game/neighborhood-geometry";
 import { NEIGHBORHOOD_TILE_SIZE } from "@/game/neighborhood-geometry";
 import {
@@ -804,12 +804,29 @@ export function R3FNeighborhoodSurface({
     }),
     [bounds.width, bounds.height, unit],
   );
+  const residentialCompounds = useMemo(
+    () => residentialCompoundsForArea(area),
+    [area],
+  );
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
         .filter((object) => object.kind !== "npc" && !object.walkIn)
         .map(neighborhoodBuildingFootprint),
-      ...(area.obstacles ?? []).map(neighborhoodObstacleFootprint),
+      ...(area.obstacles ?? []).flatMap((obstacle) => {
+        const compound = residentialCompounds.find((item) => item.obstacleId === obstacle.id);
+        if (compound?.frontage) {
+          return residentialCompoundCollisionFootprints({
+            x: obstacle.x,
+            y: obstacle.y,
+            width: obstacle.width,
+            depth: obstacle.height,
+            sceneUnit: unit,
+            frontageSide: compound.frontage.side,
+          });
+        }
+        return [neighborhoodObstacleFootprint(obstacle)];
+      }),
     ];
     return footprints.map((footprint) => {
       const center = point(
@@ -823,7 +840,7 @@ export function R3FNeighborhoodSurface({
         height: footprint.height * unit,
       };
     });
-  }, [area, point, unit]);
+  }, [area, point, residentialCompounds, unit]);
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
@@ -936,10 +953,6 @@ export function R3FNeighborhoodSurface({
     .filter((o) => o.kind === "tree" && o.id.startsWith("perimeter-tree"))
     .map((o) => point(o.x, o.y));
   // Compounds: boundary wall, house and rusted roof, built in metres to fit each footprint.
-  const residentialCompounds = useMemo(
-    () => residentialCompoundsForArea(area),
-    [area],
-  );
   const compoundSpots = useMemo(
     () =>
       (area.obstacles ?? [])
