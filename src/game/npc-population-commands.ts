@@ -50,7 +50,10 @@ export function assignPopulationResidentialHomes(
         current.sceneSlug === assignment.sceneSlug &&
         current.districtId === assignment.districtId &&
         current.approach.x === assignment.approach.x &&
-        current.approach.y === assignment.approach.y
+        current.approach.y === assignment.approach.y &&
+        current.entrance.x === assignment.entrance.x &&
+        current.entrance.y === assignment.entrance.y &&
+        current.entranceIndex === assignment.entranceIndex
       ) continue;
       continue;
     }
