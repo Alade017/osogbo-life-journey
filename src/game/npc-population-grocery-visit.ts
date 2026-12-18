@@ -150,28 +150,31 @@ export function recordGroceryVisitCheckpoint(
   const checkout = visit.kind === "mall" ? MALL_GROCERY_CHECKOUT_LEG : 3;
   if (complete && visit.leg === checkout && groceryCheckoutOwner(state, visit.kind) !== npcId)
     return state;
-  const next =
-    complete &&
-    visit.leg === checkout &&
-    groceryCheckoutOwner(state, visit.kind) === npcId &&
-    access &&
-    agent.effectiveDecision?.startedAt === visit.decisionMinute
-      ? runtimeNpcFoodPurchase(
-          state,
-          npcId,
-          access,
-          rows,
-          "groceries",
-          JSON.stringify([npcId, "groceries", visit.decisionMinute]),
-          {
-            facilityId: access.facility.id,
-            minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
-            arrived: true,
-            stationAvailable: true,
-          },
-        ).state
-      : state;
-  const done = nextLeg === legs!.length;
+  const ownsCheckout = complete && visit.leg === checkout &&
+    groceryCheckoutOwner(state, visit.kind) === npcId;
+  const checkoutResult = ownsCheckout && access &&
+      agent.effectiveDecision?.activity === "shop" &&
+      agent.effectiveDecision.startedAt === visit.decisionMinute
+    ? runtimeNpcFoodPurchase(
+        state,
+        npcId,
+        access,
+        rows,
+        "groceries",
+        JSON.stringify([npcId, "groceries", visit.decisionMinute]),
+        {
+          facilityId: access.facility.id,
+          minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
+          arrived: true,
+          stationAvailable: true,
+        },
+      )
+    : null;
+  // A failed checkout must not be recorded as a successful shopping visit.
+  // Release the queue position and send the NPC back out without adding stock.
+  const checkoutFailed = ownsCheckout && checkoutResult?.accepted !== true;
+  const next = checkoutResult?.accepted ? checkoutResult.state : state;
+  const done = nextLeg === legs!.length || checkoutFailed;
   return {
     ...next,
     agents: next.agents.map((a) =>
