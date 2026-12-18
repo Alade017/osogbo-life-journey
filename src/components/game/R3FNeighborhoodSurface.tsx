@@ -1137,10 +1137,7 @@ export function R3FNeighborhoodSurface({
                 target = thresholdTarget;
               }
             } else if (activity === "wash" || activity === "toilet") {
-              const residence = population.residentialInteriorLayouts.find(
-                (entry) => entry.assignment.residenceId === portal.residenceId,
-              );
-              const eligible = (residence?.sanitationStations ?? []).filter((candidate) =>
+              const eligible = portal.sanitationStations.filter((candidate) =>
                 candidate.authorizedNpcIds.includes(npcId) &&
                 (activity === "toilet" ? candidate.kind === "toilet" : candidate.kind === "shower"),
               );
