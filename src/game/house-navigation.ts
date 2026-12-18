@@ -222,13 +222,6 @@ export function furnitureOperatingObstacle(
 }
 
 /**
- * Keep furniture clear of interior door leaves and their approach zones.
- * Blueprint door coordinates lie on the partition centreline. The reserved
- * rectangle spans 0.9 m on either side of that line plus a 0.15 m jamb buffer.
- * This is used by the arrangement planner only; navigation must still pass
- * through the doorway opening.
- */
-/**
  * Interior-side clearance below blueprint windows. The renderer currently places
  * these openings on the left exterior wall, with a 0.9 m sill and 1.15 m glazing.
  * Keep a narrow floor-space strip free for tall items that would cover the glass;
@@ -253,6 +246,13 @@ export function furnitureBlocksWindow(p: HousePlacement): boolean {
   return /wardrobe|fridge|refrigerator|tall[- ]?cabinet|multi[- ]?gym[- ]?machine/.test(key);
 }
 
+/**
+ * Keep furniture clear of interior door leaves and their approach zones.
+ * Blueprint door coordinates lie on the partition centreline. The reserved
+ * rectangle spans 0.9 m on either side of that line plus a 0.15 m jamb buffer.
+ * This is used by the arrangement planner only; navigation must still pass
+ * through the doorway opening.
+ */
 export function houseDoorClearanceObstacles(
   type: string, width: number, depth: number, floor: 0 | 1 = 0,
 ): RoomObstacle[] {
