@@ -58,7 +58,7 @@ export function initializeGroceryVisit(
     scene.locationSlug !== slug ||
     !isActive(slug) ||
     !groceryVisitLegs(kind) ||
-    Math.hypot(player[0] - entry[0], player[1] - entry[1]) < 0.8 ||
+    Math.hypot(player[0] - entry[0], player[1] - entry[1]) < 0.8
   )
     return state;
   const matches = roads.filter(
