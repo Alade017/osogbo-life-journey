@@ -30,8 +30,10 @@ describe("NPC residential interior adapter", () => {
       expect(layout?.slots.length).toBeGreaterThan(0);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "bed")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "seat")).toBe(true);
+      expect(layout?.fixtures.some((fixture) => fixture.kind === "toilet")).toBe(true);
+      expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);
       expect(layout?.placements.every((placement) =>
-        placement.item_id === "starter-bed" || placement.item_id === "starter-seat",
+        ["starter-bed", "starter-seat", "toilet", "shower"].includes(placement.item_id),
       )).toBe(true);
       expect(layout?.placements.map((placement) => placement.slot)).toEqual(
         layout?.fixtures.map((fixture) => fixture.slotId),
