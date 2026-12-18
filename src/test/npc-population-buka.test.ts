@@ -114,6 +114,38 @@ describe("Buka local-zone ownership", () => {
       }
     }
 
+    let hallState = state;
+    const executions = [];
+    for (const npcId of eligibleIds.slice(0, 2)) {
+      const atDoor = confirmBukaPopulationPosition(
+        hallState,
+        npcId,
+        "forecourt",
+        bukaDoors.entrance.fromPoint,
+      );
+      hallState = confirmBukaPopulationDoorCrossing(
+        atDoor,
+        npcId,
+        "entrance",
+        bukaDoors.entrance.fromPoint,
+      );
+      const resident = hallState.agents.find((item) => item.identity.id === npcId)!;
+      const execution = planPopulationVenueExecution({
+        agent: resident,
+        scene: BUKA_POPULATION_DESTINATION,
+        sceneKind: "food",
+        fixtures: bukaDiningFixtures("hall"),
+        position: bukaDoors.entrance.toPoint,
+        reservedFixtureIds: new Set(executions.map((item) => item!.assignment.fixtureId)),
+        occupiedTargets: executions.map((item) => item!.assignment.target),
+        approach: (from, fixture) =>
+          routeInBuka("hall", from, [fixture.position[0], fixture.position[1]]),
+      });
+      expect(execution).not.toBeNull();
+      executions.push(execution);
+    }
+    expect(new Set(executions.map((item) => item!.assignment.fixtureId)).size).toBe(2);
+
     const full = startBukaPopulationVisit(state, eligibleIds[3]!);
     expect(full).toBe(state);
   });
