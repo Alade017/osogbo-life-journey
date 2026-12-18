@@ -66,7 +66,7 @@ describe("district residential compound registry", () => {
       roads: [{ id: "residential-road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
       obstacles: [
         { id: "home", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
-        { id: "blocking-wall", kind: "wall", x: 180, y: 160, width: 20, height: 40 },
+        { id: "blocking-wall", kind: "wall", x: 240, y: 210, width: 20, height: 40 },
       ],
       style,
     };
