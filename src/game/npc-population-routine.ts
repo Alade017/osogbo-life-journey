@@ -33,19 +33,21 @@ function employedWorkerDay(npc: PopulationIdentity): readonly RoutineBlock[] | u
   const employment = npc.employment;
   if (!employment) return undefined;
   const start = employment.shiftStartHour * 60;
-  const end = employment.shiftEndHour * 60;
-  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > 1440) {
-    return undefined;
-  }
+  const end = start + employment.durationMinutes;
+  const shiftWindowEnd = employment.shiftEndHour * 60;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 ||
+      employment.shiftEndHour <= employment.shiftStartHour ||
+      start >= shiftWindowEnd || end <= start || end > 1440) return undefined;
+
   const transitions: Transition[] = [
     [0, "sleep", "home"],
     [Math.max(0, start - 90), "prepare", "home"],
     [Math.max(0, start - 30), "commute", "street"],
     [start, "work", "workplace"],
-    [end, "commute", "street"],
-    [Math.min(1320, end + 30), "rest", "home"],
-    [1320, "sleep", "home"],
   ];
+  if (end < 1440) transitions.push([end, "commute", "street"]);
+  if (end + 30 < 1320) transitions.push([end + 30, "rest", "home"]);
+  if (end < 1320) transitions.push([1320, "sleep", "home"]);
   const ordered = transitions
     .sort((a, b) => a[0] - b[0])
     .filter((transition, index, values) => index === 0 || transition[0] > values[index - 1]![0]);
@@ -143,7 +145,7 @@ export function populationActivityAt(
 ): RoutineBlock | undefined {
   const minute = time.hour * 60 + time.minute;
   // Small stable offset spreads departures without introducing random changes on reload.
-  const offset = populationRoutineOffset(npc);
+  const offset = npc.employment ? 0 : populationRoutineOffset(npc);
   const localMinute = Math.max(0, Math.min(1439, minute + offset));
   return populationRoutine(npc, time.weekday)?.find(
     (block) => localMinute >= block.start && localMinute < block.end,
@@ -158,5 +160,5 @@ export function populationVisibleAtHome(npc: PopulationIdentity, time: GameTime)
 
 /** Share the same schedule offset with execution timing. */
 export function populationRoutineOffset(npc: PopulationIdentity): number {
-  return (populationSeed(npc.id + ":routine") % 21) - 10;
+  return npc.employment ? 0 : (populationSeed(npc.id + ":routine") % 21) - 10;
 }
