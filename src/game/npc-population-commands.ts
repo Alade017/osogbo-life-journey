@@ -298,6 +298,7 @@ export function runtimeNpcFoodPurchase(
   });
   const offer = populationFoodOffers(agent, access, availableRows, purpose, state.time.hour)[0];
   if (!offer) return reject(state, "No available affordable food offer.");
+  const originalOfferRow = rows.find((row) => row.id === offer.id);
   const result = applyNpcEconomyEvent(agent.identity, agent.budget, {
     id, minute: now, kind: "expense", category: "food", amount: offer.total,
   });
@@ -310,7 +311,7 @@ export function runtimeNpcFoodPurchase(
         completedEconomyIds: [...agent.completedEconomyIds, id],
         foodInventory: addPopulationFoodStock(agent.foodInventory ?? [], offer),
       }),
-      npcShopStockPurchases: row.stock === null ? stockPurchases : [
+      npcShopStockPurchases: originalOfferRow?.stock === null ? stockPurchases : [
         ...stockPurchases.filter((purchase) => purchase.offerId !== offer.id),
         { offerId: offer.id, quantity: (stockPurchases.find((purchase) => purchase.offerId === offer.id)?.quantity ?? 0) + offer.quantity },
       ],
