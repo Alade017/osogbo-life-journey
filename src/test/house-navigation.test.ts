@@ -146,11 +146,11 @@ describe("house navigation", () => {
     const sofa = furnitureSeatedPose(at("sofa"), [], 14, 11.2)!;
     const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
     expect(sofa.position[2]).toBeCloseTo(sofaCentre[2] + 0.06);
-    expect(sofa.position[1]).toBeCloseTo(0.02);
+    expect(sofa.position[1]).toBeCloseTo(0.368);
     expect(sofa.facing).toBe("south");
     const toilet = furnitureSeatedPose(at("toilet"), [], 14, 11.2)!;
     const toiletCentre = placementPoint(at("toilet"), [], 14, 11.2);
-    expect(toilet.position[1]).toBeCloseTo(0.02);
+    expect(toilet.position[1]).toBeCloseTo(0.373);
     expect(toilet.position[2]).toBeCloseTo(toiletCentre[2] + 0.1);
     expect(toilet.facing).toBe("south");
   });
@@ -168,7 +168,7 @@ describe("house navigation", () => {
     const centre = placementPoint(computer, [], 14, 11.2);
     const pose = furnitureSeatedPose(computer, [], 14, 11.2)!;
     expect(pose.position[2]).toBeCloseTo(centre[2] + 0.72);
-    expect(pose.position[1]).toBeCloseTo(0.02);
+    expect(pose.position[1]).toBeCloseTo(0.428);
     const footprint = furnitureObstacle(computer, [], 14, 11.2);
     expect(footprint.w).toBeCloseTo(0.98);
     expect(footprint.d).toBeCloseTo(1.29);
