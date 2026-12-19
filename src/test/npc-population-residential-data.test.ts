@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseNpcResidentialSceneRecord, parseNpcResidentialSceneRecords } from "@/game/npc-population-residential-data";
+import {
+  parseNpcResidentialSceneRecord,
+  parseNpcResidentialSceneRecords,
+  toNpcResidentialPortal,
+  toNpcResidentialRestStations,
+} from "@/game/npc-population-residential-data";
 
 const base = {
   residence_id: "residence-1",
@@ -118,6 +123,46 @@ describe("NPC residential database scene data", () => {
     expect(parseNpcResidentialSceneRecord({
       ...base,
       authorized_npc_ids: [],
+    })).toBeNull();
+  });
+
+  it("builds rest stations from authored fixture coordinates and resident access", () => {
+    const record = parseNpcResidentialSceneRecord(base)!;
+    const stations = toNpcResidentialRestStations(record);
+    expect(stations).toHaveLength(2);
+    expect(stations.map((station) => station.kind)).toEqual(["bed", "seat"]);
+    expect(stations[0]).toMatchObject({
+      id: "fixture-bed",
+      residenceId: "residence-1",
+      access: "private",
+      authorizedNpcIds: ["npc-1", "npc-2"],
+      scene: { kind: "district", districtId: "olaiya", locationSlug: null, landmarkId: null },
+    });
+    expect(stations[0]!.anchor.every(Number.isFinite)).toBe(true);
+    expect(stations[0]!.approach.every(Number.isFinite)).toBe(true);
+  });
+
+  it("builds portals only when the neighbourhood adapter supplies real gate geometry", () => {
+    const record = parseNpcResidentialSceneRecord(base)!;
+    const portal = toNpcResidentialPortal(record, {
+      gate: { x: 12, y: 24 },
+      courtyardApproach: { x: 12, y: 28 },
+      interiorThreshold: [1, 0.06, -2],
+    });
+    expect(portal).toMatchObject({
+      residenceId: "residence-1",
+      householdId: "household-1",
+      lotId: "lot-1",
+      districtId: "olaiya",
+      sceneSlug: "neighborhood-a",
+      houseTypeId: "duplex",
+      floor: 0,
+      restStation: { id: "fixture-bed", authorizedNpcIds: ["npc-1", "npc-2"] },
+    });
+    expect(toNpcResidentialPortal(record, {
+      gate: { x: Number.NaN, y: 24 },
+      courtyardApproach: { x: 12, y: 28 },
+      interiorThreshold: [1, 0.06, -2],
     })).toBeNull();
   });
 
