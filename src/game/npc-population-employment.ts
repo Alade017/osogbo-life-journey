@@ -1,4 +1,5 @@
-import type { PopulationIdentity } from "./npc-population";
+import town from "@/data/osogbo-town.json";
+import { populationSeed, type PopulationIdentity } from "./npc-population";
 
 /**
  * Normalized read-only view of an ordinary job catalogue row.
@@ -33,7 +34,7 @@ export type NpcEmploymentValidation = Readonly<{
 
 /**
  * Validates authored generated-NPC assignments against the live job catalogue.
- * It intentionally does not infer a job from PopulationIdentity.role/category.
+ * Assignment is deterministic and category-compatible; salary and workplace always come from live catalogue rows.
  */
 export function validateNpcEmploymentAssignments(
   population: readonly PopulationIdentity[],
@@ -106,4 +107,63 @@ export function validateNpcEmploymentAssignments(
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+function jobMatchesPopulationCategory(npc: PopulationIdentity, category: string | null): boolean {
+  if (!category) return false;
+  if (npc.category === "transport") return category === "transportation" || category === "transport";
+  if (npc.category === "public-service") return category === "services" || category === "public-service";
+  if (npc.category === "worker") return category !== "transportation" && category !== "transport" &&
+    category !== "public-service" && category !== "healthcare";
+  return false;
+}
+
+/** Assigns generated workers from the current ordinary jobs catalogue.
+ * Career-path jobs, inactive jobs, incomplete workplace links and invalid salaries are excluded.
+ */
+export function assignPopulationEmployment(
+  population: readonly PopulationIdentity[],
+  jobs: readonly NpcEmploymentJobDefinition[],
+): readonly PopulationIdentity[] {
+  const landmarks = new Map(town.landmarks.flatMap((landmark) =>
+    landmark.locationSlug && landmark.grid && landmark.districtId
+      ? [[landmark.locationSlug, landmark] as const]
+      : [],
+  ));
+  const eligible = jobs.filter((job) =>
+    job.isAvailable && !job.careerPathSlug &&
+    Number.isSafeInteger(job.salary) && job.salary > 0 &&
+    job.id.trim() && job.slug.trim() && job.name.trim() &&
+    job.locationId && job.locationSlug && job.placeSlug && job.districtId &&
+    job.landmarkId && landmarks.get(job.locationSlug)?.id === job.landmarkId &&
+    landmarks.get(job.locationSlug)?.districtId === job.districtId &&
+    Number.isInteger(job.shiftStartHour) && job.shiftStartHour >= 0 && job.shiftStartHour <= 23 &&
+    Number.isInteger(job.shiftEndHour) && job.shiftEndHour >= 1 && job.shiftEndHour <= 24 &&
+    job.shiftStartHour !== job.shiftEndHour,
+  ).sort((a, b) => a.slug.localeCompare(b.slug));
+
+  return population.map((npc) => {
+    if (npc.source !== "generated" || !["worker", "transport", "public-service"].includes(npc.category)) return npc;
+    const candidates = eligible.filter((job) => jobMatchesPopulationCategory(npc, job.category));
+    const local = candidates.filter((job) => job.districtId === npc.homeDistrictId);
+    const pool = local.length ? local : candidates;
+    if (!pool.length) return npc;
+    const job = pool[populationSeed(npc.id + ":employment") % pool.length]!;
+    return {
+      ...npc,
+      employment: {
+        jobId: job.id,
+        jobSlug: job.slug,
+        jobTitle: job.name,
+        salary: job.salary,
+        locationId: job.locationId!,
+        locationSlug: job.locationSlug!,
+        placeSlug: job.placeSlug!,
+        districtId: job.districtId!,
+        landmarkId: job.landmarkId!,
+        shiftStartHour: job.shiftStartHour,
+        shiftEndHour: job.shiftEndHour,
+      },
+    };
+  });
 }
