@@ -28,6 +28,13 @@ The client reads a safe scene-data view. Writes and purchases are performed by a
 Create the migration with the Supabase CLI in the repository's normal migration workflow, review the generated filename, then move this SQL into that generated migration. Do not apply this document directly to production.
 
 ```sql
+-- The current canonical district relation has RLS enabled but no authenticated
+-- SELECT policy. The NPC offer reader needs this read-only mapping.
+grant select on public.map_location_districts to authenticated;
+create policy map_location_districts_read_for_game
+  on public.map_location_districts for select to authenticated
+  using (true);
+
 create table public.npc_residential_compounds (
   id uuid primary key default gen_random_uuid(),
   compound_id text generated always as (
