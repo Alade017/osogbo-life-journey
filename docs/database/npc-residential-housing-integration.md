@@ -520,7 +520,7 @@ Do **not** generate mapping rows from property names, district labels, `mapPlot`
 ## Application connection contract
 
 - The existing client already resolves districts using `map_location_districts`; this is now the canonical source for NPC property offers.
-- After this schema is applied, query `npc_residential_scene_data` as a read-only scene catalogue. Validate rows again at the TypeScript boundary before building `NpcResidentialPortal`, `ResidentialRestStation`, and `HousePlacement[]`.
+- After this schema is applied, query `npc_residential_scene_data` as a read-only scene catalogue. Use `parseNpcResidentialSceneRecords` in `src/game/npc-population-residential-data.ts` to validate the view rows and produce catalogue-backed `HousePlacement[]`. The parser rejects invalid compound tuples, unknown house types, mismatched furniture slots, duplicate fixtures, invalid floors, and residences without an authorized private bed and seat.
 - Convert stored percentages using the existing `roomPercentToPosition` / room contract helpers. Do not introduce a second set of room dimensions or slot definitions.
 - The NPC scene adapter must confirm real gate, courtyard, and interior-threshold movement before dispatching the existing residential visit commands. Never teleport an NPC to satisfy a portal.
 - Purchases must be committed by a trusted server function with idempotency and server-side affordability checks. The current client-side NPC budget is simulation state, not a durable wallet. Do not write NPC purchases to `player_properties`, `player_houses`, `home_items`, `house_placements`, or player wallets.
