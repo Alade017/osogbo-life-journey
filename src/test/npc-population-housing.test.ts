@@ -27,8 +27,8 @@ const offer: NpcHouseOffer = {
 describe("NPC residential ownership", () => {
   it("parses only active district listings that map to the shared house catalogue", () => {
     const parsed = parseNpcHouseOffers([
-      { id: "a", house_type_id: "bungalow", purchase_price: 100_000, metadata: {
-        home_district: "city-centre",
+      { id: "a", house_type_id: "bungalow", purchase_price: 100_000, location_id: "location-a", metadata: {
+        home_district: "legacy-olaiya",
         residential_compound: {
           compound_id: "olaiya:neighborhood-a:compound-1",
           obstacle_id: "compound-1",
