@@ -8,6 +8,7 @@ import { q } from "@/lib/game";
 import { GameDataUnavailable, LoadingState } from "@/components/game/ui";
 import { gateLoadingCopy } from "@/lib/game-loading-copy";
 import { cn } from "@/lib/utils";
+import { LoginLocationCard } from "@/components/game/LoginLocationCard";
 import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
@@ -336,6 +337,7 @@ function GameLayout() {
                         unread={unread}
                         showNotifications={pathname !== "/neighborhood"}
                       >
+                        <LoginLocationCard locationName={currentLocation?.name} />
                         <Outlet />
                       </HomeDashboard>
                     ) : (
