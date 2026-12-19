@@ -2,6 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
+import {
+  sceneActionReceipt,
+  sceneObjectActions,
+  type SceneAction,
+} from "@/lib/scene-object-actions";
 import { q } from "@/lib/game";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import type { Appearance } from "@/game/avatar-appearance";
@@ -58,6 +64,25 @@ export function EleganceTechHubVenue({
   useEffect(() => {
     onStationChange?.(station?.id ?? null);
   }, [station, onStationChange]);
+  // Reaching a showroom station opens its action sheet, like the venue scene objects do.
+  const [stationSheetOpen, setStationSheetOpen] = useState(false);
+  const [stationReceipt, setStationReceipt] = useState("");
+  useEffect(() => {
+    if (!station) return;
+    setStationSheetOpen(true);
+    setStationReceipt("");
+  }, [station]);
+  const stationActions: readonly SceneAction[] = station
+    ? sceneObjectActions({
+        venueSlug: hub.slug,
+        fixtureId: station.id,
+        kind: "display",
+        seated: false,
+      })
+    : [];
+  const handleStationAction = useCallback((action: SceneAction) => {
+    setStationReceipt(sceneActionReceipt(action.id));
+  }, []);
   const [message, setMessage] = useState("");
   const [crossing, setCrossing] = useState<HubPassage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -250,6 +275,16 @@ export function EleganceTechHubVenue({
         )}
         <p role="status">{message}</p>
         {station && <p className="text-sm">{station.detail}</p>}
+        {station && stationSheetOpen && stationActions.length > 0 && (
+          <SceneObjectSheet
+            title={station.label}
+            subtitle={station.kind === "counter" ? "Reception desk" : "Showroom"}
+            actions={stationActions}
+            receipt={stationReceipt}
+            onAction={handleStationAction}
+            onClose={() => setStationSheetOpen(false)}
+          />
+        )}
         {station?.service === "jobs" && (
           <Button asChild>
             <Link to="/jobs">Jobs &amp; shifts</Link>

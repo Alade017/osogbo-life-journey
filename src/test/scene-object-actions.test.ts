@@ -176,6 +176,32 @@ describe("elegance tech hub", () => {
   });
 });
 
+describe("elegance showroom stations", () => {
+  const station = (fixtureId: string) =>
+    ids({ venueSlug: "elegance-tech-hub", fixtureId, kind: "display", seated: false });
+
+  it("gives the laptop and desktop displays trial, spec and sales actions", () => {
+    expect(station("laptops")).toEqual(["try-it", "compare-specs", "sales-assistant"]);
+    expect(station("desktops")).toEqual(["try-it", "compare-specs", "sales-assistant"]);
+  });
+
+  it("gives the comparison tables a model comparison", () => {
+    expect(station("laptops-extra")).toEqual(["compare-models"]);
+    expect(station("desktops-extra")).toEqual(["compare-models"]);
+  });
+
+  it("gives the reception demo booking and repair enquiries", () => {
+    expect(station("reception")).toEqual(["book-demo", "ask-repair"]);
+  });
+
+  it("gives checkout receipt and payment actions, each with a receipt", () => {
+    expect(station("checkout")).toEqual(["check-receipt", "pay-device"]);
+    for (const id of ["check-receipt", "pay-device", "try-it", "book-demo"]) {
+      expect(sceneActionReceipt(id)).not.toBe("");
+    }
+  });
+});
+
 describe("receipts and subtitles", () => {
   it("has a local receipt for every action it can offer", () => {
     const venues: Record<string, Array<[string, string]>> = {
