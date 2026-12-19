@@ -137,7 +137,7 @@ function jobMatchesPopulationCategory(npc: PopulationIdentity, category: string 
   if (npc.category === "transport") return category === "transportation" || category === "transport";
   if (npc.category === "public-service") return category === "services" || category === "public-service";
   if (npc.category === "worker") return category !== "transportation" && category !== "transport" &&
-    category !== "public-service" && category !== "healthcare";
+    category !== "public-service" && category !== "services" && category !== "healthcare";
   return false;
 }
 
