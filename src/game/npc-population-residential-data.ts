@@ -113,7 +113,7 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
     const slot = slotsById.get(slot_id);
     const slotKey = `${floor}:${slot_id}`;
     if (!slot || slot.slot_type !== slot_type || seenSlots.has(slotKey)) return null;
-    if ((fixture_kind === "bed" && slot_type !== "bed") ||
+    if ((fixture_kind === "bed" && (slot_type !== "bed" || access_mode !== "private")) ||
         (fixture_kind === "seat" && slot_type !== "seat")) return null;
 
     seenFixtureIds.add(id);
@@ -137,8 +137,13 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
   }
 
   const authorizedNpcIds = rawAuthorizedNpcIds.filter(nonEmpty);
-  if (authorizedNpcIds.length !== rawAuthorizedNpcIds.length ||
-      new Set(authorizedNpcIds).size !== authorizedNpcIds.length) return null;
+  if (
+    authorizedNpcIds.length === 0 ||
+    authorizedNpcIds.length !== rawAuthorizedNpcIds.length ||
+    new Set(authorizedNpcIds).size !== authorizedNpcIds.length ||
+    !fixtures.some((fixture) => fixture.fixtureKind === "bed" && fixture.accessMode === "private") ||
+    !fixtures.some((fixture) => fixture.fixtureKind === "seat")
+  ) return null;
 
   const placements: HousePlacement[] = fixtures.map((fixture) => ({
     id: fixture.id,
