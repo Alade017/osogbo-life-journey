@@ -91,6 +91,40 @@ describe("population commands", () => {
     expect(resident.residentialHome).toEqual(assignment);
     expect(resident.ownedHome).toBeNull();
     expect(assignPopulationResidentialHomes(assigned, [assignment])).toBe(assigned);
+    const purchasedMapping = {
+      compoundId: `${districtId}:district-scene:purchased-lot`,
+      obstacleId: "purchased-lot",
+      sceneSlug: "district-scene",
+      districtId,
+    };
+    const owned = {
+      ...generated,
+      residentialHome: assignment,
+      ownedHome: {
+        propertyId: "purchased-listing",
+        houseTypeId: "bungalow",
+        districtId,
+        purchasePrice: 250_000,
+        purchasedAtMinute: 20,
+        residenceMapping: purchasedMapping,
+      },
+    };
+    const ownedState = { ...base, agents: [owned] };
+    const purchasedAssignment = {
+      ...assignment,
+      compoundId: purchasedMapping.compoundId,
+    };
+    const moved = assignPopulationResidentialHomes(ownedState, [purchasedAssignment]);
+    expect(moved.agents[0]!.residentialHome).toEqual(purchasedAssignment);
+    expect(assignPopulationResidentialHomes({
+      ...ownedState,
+      agents: [{ ...owned, neighborhoodReturn: { sceneSlug: assignment.sceneSlug, status: "walking" as const } }],
+    }, [purchasedAssignment])).toBeTruthy();
+    const unsafeReturn = assignPopulationResidentialHomes({
+      ...ownedState,
+      agents: [{ ...owned, neighborhoodReturn: { sceneSlug: assignment.sceneSlug, status: "walking" as const } }],
+    }, [purchasedAssignment]);
+    expect(unsafeReturn.agents[0]!.residentialHome).toEqual(assignment);
     expect(assignPopulationResidentialHomes(base, [{
       ...assignment,
       districtId: "not-a-district" as typeof districtId,
