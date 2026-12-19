@@ -43,6 +43,15 @@ export function assignPopulationResidentialHomes(
       assignment.districtId !== agent.identity.homeDistrictId ||
       ![assignment.approach.x, assignment.approach.y].every(Number.isFinite)
     ) continue;
+    const ownedMapping = agent.ownedHome?.residenceMapping;
+    if (ownedMapping && (
+      ownedMapping.compoundId !== assignment.compoundId ||
+      ownedMapping.obstacleId !== assignment.compoundId.slice(
+        assignment.compoundId.lastIndexOf(":") + 1,
+      ) ||
+      ownedMapping.sceneSlug !== assignment.sceneSlug ||
+      ownedMapping.districtId !== assignment.districtId
+    )) continue;
     if (agent.residentialHome) {
       const current = agent.residentialHome;
       if (
@@ -55,7 +64,14 @@ export function assignPopulationResidentialHomes(
         current.entrance.y === assignment.entrance.y &&
         current.entranceIndex === assignment.entranceIndex
       ) continue;
-      continue;
+      // Only a verified purchase mapping may replace an existing home. Do not
+      // switch the actor while it is travelling, returning, or crossing a doorway.
+      if (
+        !ownedMapping ||
+        agent.location?.journey ||
+        agent.neighborhoodReturn ||
+        agent.residentialVisit
+      ) continue;
     }
     updates.set(agent.identity.id, assignment);
   }
