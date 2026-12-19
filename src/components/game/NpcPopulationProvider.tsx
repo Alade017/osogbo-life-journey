@@ -14,7 +14,7 @@ import { closedVenueSlugs } from "@/game/venue-trading-hours";
 import { NEIGHBORHOOD_SIZE } from "@/game/neighborhood-model";
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { NPC_POPULATION } from "@/game/npc-population";
-import { assignPopulationEmployment, type NpcEmploymentJobDefinition } from "@/game/npc-population-employment";
+import { assignPopulationEmployment, populationEmploymentJobsFromCatalog } from "@/game/npc-population-employment";
 import {
   createBrowserNpcHouseholdRepository,
   createDefaultNpcHouseholdState,
@@ -77,11 +77,11 @@ export function NpcPopulationProvider({
 }) {
   const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
   const jobsQuery = useQuery({ ...q.jobs(), enabled: locations !== undefined });
+  const placesQuery = useQuery({ ...q.places(), enabled: locations !== undefined });
   const employedPopulation = useMemo(() => assignPopulationEmployment(
     NPC_POPULATION,
-    (jobsQuery.data ?? []) as unknown as Parameters<typeof assignPopulationEmployment>[1],
-    locations ?? [],
-  ), [jobsQuery.data, locations]);
+    populationEmploymentJobsFromCatalog(jobsQuery.data ?? [], locations ?? [], placesQuery.data ?? []),
+  ), [jobsQuery.data, locations, placesQuery.data]);
   const foodCatalogue =
     catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
   const foodData = useQuery({
@@ -104,7 +104,7 @@ export function NpcPopulationProvider({
       // Storage may be unavailable in private or restricted browser contexts.
       return null;
     }
-  }, []);
+  }, [employedPopulation]);
   const [householdState, setHouseholdState] = useState<NpcHouseholdState>(() => {
     const stored = householdRepository?.load();
     return stored ?? createDefaultNpcHouseholdState(employedPopulation);
@@ -216,6 +216,7 @@ export function NpcPopulationProvider({
     inputs,
     locations !== undefined,
     householdState.npcBudgets,
+    employedPopulation,
   );
   const transitionResidentialVisit = useCallback(
     (command: NpcResidentialVisitCommand) =>
