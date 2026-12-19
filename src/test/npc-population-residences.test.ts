@@ -149,7 +149,7 @@ describe("residential compound doorway collision", () => {
       frontageSide,
     });
     const npcDoor = {
-      x: origin.x + frontageSide * (72 * 0.72 * 0.38),
+      x: origin.x + frontageSide * (72 * 0.72 * 0.32),
       y: origin.y + frontageSide * (0.15 / sceneUnit),
     };
     const playerDoor = {
