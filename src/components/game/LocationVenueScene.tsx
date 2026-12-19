@@ -14,6 +14,7 @@ import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
 import {
   sceneActionReceipt,
   sceneObjectActions,
+  sceneSheetSubtitle,
   type SceneAction,
 } from "@/lib/scene-object-actions";
 import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
@@ -547,6 +548,7 @@ function BasicLocationVenueScene({
         tapped &&
         sceneObjectActions({
           venueSlug: slug,
+          fixtureId,
           kind: tapped.kind,
           seated: seatedFixtureId === fixtureId,
         }).length > 0
@@ -638,6 +640,7 @@ function BasicLocationVenueScene({
   const sheetActions = sheetFixture
     ? sceneObjectActions({
         venueSlug: slug,
+        fixtureId: sheetFixture.id,
         kind: sheetFixture.kind,
         seated: seatedFixtureId === sheetFixture.id,
       })
@@ -1324,7 +1327,7 @@ function BasicLocationVenueScene({
               {sheetFixture && (
                 <SceneObjectSheet
                   title={sheetFixture.label}
-                  subtitle={sheetFixture.kind === "counter" ? "Reception desk" : "Waiting seat"}
+                  subtitle={sceneSheetSubtitle(sheetFixture.kind)}
                   actions={sheetActions}
                   receipt={sceneReceipt}
                   onAction={handleSceneAction}

@@ -9,6 +9,7 @@ afterEach(() => {
 
 const receptionActions = sceneObjectActions({
   venueSlug: "community-clinic",
+  fixtureId: "clinic-reception",
   kind: "counter",
   seated: false,
 });
