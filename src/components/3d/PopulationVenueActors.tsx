@@ -17,6 +17,7 @@ import {
   recordPopulationVenuePosition,
 } from "@/game/npc-population-placement";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
+import { runtimeCompleteNpcWork } from "@/game/npc-population-commands";
 import {
   samePopulationScene,
   planPopulationVenueExecution,
@@ -465,9 +466,23 @@ export function VenueActor({
               session, minute: observedMinute, position, stationAvailable: available,
             });
           }
-          return observePopulationVenueActivity(current, execution, {
+          const observed = observePopulationVenueActivity(current, execution, {
             session, minute: observedMinute, position, stationAvailable: available,
           });
+          const completed = observed.agents.find((item) => item.identity.id === npcId)?.lastVenueCompletion;
+          if (execution.activity !== "work" || !completed || completed.id !== JSON.stringify([
+            npcId, execution.scene.landmarkId, execution.assignment.fixtureId, "work", execution.startedAt,
+          ])) return observed;
+          const requiredMinutes = execution.progress?.requiredMinutes;
+          const salary = agent.identity.employment?.salary;
+          if (!Number.isSafeInteger(requiredMinutes) || !Number.isSafeInteger(salary)) return observed;
+          const paid = runtimeCompleteNpcWork(observed, npcId, execution, {
+            completed: true,
+            completedMinute: completed.completedMinute,
+            requiredMinutes: requiredMinutes!,
+            pay: salary!,
+          });
+          return paid.accepted ? paid.state : observed;
         });
       }}
       onPosition={onPosition}
