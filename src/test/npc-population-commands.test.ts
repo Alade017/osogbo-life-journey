@@ -185,7 +185,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
-      minute: now, arrived: true, stationAvailable: true,
+      minute: now, position: firstExecution.assignment.target, stationAvailable: true,
     };
     const firstPurchase = runtimeNpcCataloguePurchase(
       shared, npcId, firstExecution, row, "first-npc-purchase", evidence,
@@ -222,7 +222,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
-      minute: now, arrived: true, stationAvailable: true,
+      minute: now, position: shopExecution.assignment.target, stationAvailable: true,
     };
     expect(runtimeNpcCataloguePurchase(
       shopping, npcId, shopExecution, row, "out-of-stock-purchase", evidence,
