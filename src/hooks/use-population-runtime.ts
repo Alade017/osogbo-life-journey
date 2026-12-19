@@ -30,7 +30,18 @@ export function usePopulationRuntime(
     if (!ready) return;
     setState((previous) =>
       previous?.characterId === characterId
-        ? advancePopulationRuntime(previous, time, inputs)
+        ? (() => {
+            const advanced = advancePopulationRuntime(previous, time, inputs);
+            if (!population) return advanced;
+            const identities = new Map(population.map((identity) => [identity.id, identity]));
+            return {
+              ...advanced,
+              agents: advanced.agents.map((agent) => ({
+                ...agent,
+                identity: identities.get(agent.identity.id) ?? agent.identity,
+              })),
+            };
+          })()
         : createPopulationRuntime(characterId, time, population, persistedBudgets),
     );
   }, [enabled, characterId, time, ready, inputs, persistedBudgets, population]);
