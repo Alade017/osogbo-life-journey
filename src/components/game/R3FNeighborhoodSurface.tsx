@@ -1234,7 +1234,7 @@ export function R3FNeighborhoodSurface({
               recipe = recipes.find((candidate) =>
                 preparePopulationRecipe(agent.foodInventory ?? [], candidate) !== null,
               ) ?? null;
-              cookingStation = portal.cookingStations.find((candidate) => {
+              cookingStation = recipe ? portal.cookingStations.find((candidate) => {
                 if (!candidate.authorizedNpcIds.includes(npcId)) return false;
                 const key = `${candidate.residenceId}:${candidate.id}`;
                 const owner = cookingStationOwners.get(key);
@@ -1247,7 +1247,7 @@ export function R3FNeighborhoodSurface({
                 if ((owner && owner !== npcId) || inUse) return false;
                 cookingStationOwners.set(key, npcId);
                 return true;
-              }) ?? null;
+              }) ?? null : null;
               if (cookingStation && recipe) {
                 stage = "cooking";
                 const cookingTarget = localToArea(
