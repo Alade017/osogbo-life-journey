@@ -73,8 +73,7 @@ export function planPopulationVenueExecution(args: {
   const task = venueNpcTask(agent.identity, agent.effectiveDecision, args.sceneKind);
   if (!task) return null;
   const fixtures = args.sceneKind === "ojaObaMarket" && agent.effectiveDecision.activity === "shop"
-    ? args.fixtures.filter((fixture) => ojaObaStalls.some((stall) => stall.id === fixture.id &&
-        (stall.sector === "produce" || stall.sector === "staples")))
+    ? args.fixtures.filter((fixture) => ojaObaStalls.some((stall) => stall.id === fixture.id))
     : args.fixtures;
   const assignment = assignVenueNpcTask({ ...args, fixtures, npc: agent.identity, task });
   return assignment
