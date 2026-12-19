@@ -17,7 +17,8 @@ describe("NPC needs and decisions", () => {
   });
   it("recovers only performed activities and clamps values", () => {
     const needs = { ...initialNpcNeeds(npc), hunger: 95, energy: 50 };
-    expect(advanceNpcNeeds(needs, "eat", 15).hunger).toBe(100);
+    // Meal hunger recovery is applied once by the verified consumption transaction.
+    expect(advanceNpcNeeds(needs, "eat", 15).hunger).toBeLessThan(95);
     expect(advanceNpcNeeds(needs, null, 15).hunger).toBeLessThan(95);
     expect(advanceNpcNeeds(needs, "sleep", 15).energy).toBeGreaterThan(50);
     expect(advanceNpcNeeds(needs, null, -1)).toBe(needs);
