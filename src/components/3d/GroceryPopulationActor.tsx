@@ -165,9 +165,21 @@ export function GroceryPopulationActor(props: {
       : null;
   }, [active, rows, slug, props.kind, props.locationId]);
   const livePositions = useRef(new Map<string, WalkPoint>());
-  const visitIds = population?.runtime?.agents
-    .filter((agent) => agent.groceryVisit?.kind === props.kind && agent.location?.endpoint.destination.locationSlug === slug)
-    .map((agent) => agent.identity.id) ?? [];
+  const visitAgents = population?.runtime?.agents.filter(
+    (agent) =>
+      agent.groceryVisit?.kind === props.kind &&
+      agent.location?.endpoint.destination.locationSlug === slug,
+  ) ?? [];
+  const visitIds = visitAgents.map((agent) => agent.identity.id);
+  // Seed every active shopper before frame callbacks begin; otherwise the first
+  // actor mounted could move before its neighbours have published live positions.
+  useEffect(() => {
+    for (const agent of visitAgents) {
+      const visit = agent.groceryVisit;
+      if (visit && !livePositions.current.has(agent.identity.id))
+        livePositions.current.set(agent.identity.id, visit.position);
+    }
+  }, [visitAgents, livePositions]);
   const playerPosition = useRef(props.player);
   useEffect(() => {
     playerPosition.current = props.player;
