@@ -115,7 +115,7 @@ export type PopulationRuntime = Readonly<{
   characterId: string;
   time: GameTime;
   agents: readonly PopulationAgent[];
-  /** NPC-only consumption against finite stock in the current live shop catalogue snapshot. */
+  /** NPC-local reservations against finite catalogue stock; persisted by the household repository. */
   npcShopStockPurchases?: readonly NpcShopStockPurchase[] | undefined;
 }>;
 export type PopulationRuntimeInputs = Readonly<{
