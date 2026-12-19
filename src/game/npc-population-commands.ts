@@ -2,7 +2,8 @@ import { populationFoodOffers, addPopulationFoodStock, type PopulationFoodCatalo
 import type { PopulationFoodPurpose } from "./npc-population-food";
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationDestination } from "./npc-population-movement";
-import { samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
+import { confirmPopulationVenueArrival, samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
+import type { WalkPoint } from "./grid-walk-path";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { isDiningItem } from "@/lib/food-venue";
 import { ojaObaSectors, ojaObaStalls } from "./oja-oba-market";
@@ -259,7 +260,7 @@ export function runtimeNpcCataloguePurchase(
     shopSlug: string;
     fixtureId: string;
     minute: number;
-    arrived: boolean;
+    position: WalkPoint;
     stationAvailable: boolean;
   }>,
 ): PopulationCommandResult {
@@ -271,9 +272,10 @@ export function runtimeNpcCataloguePurchase(
   const decision = agent?.effectiveDecision;
   if (!agent || agent.identity.source !== "generated" || !purchaseId.trim() ||
       !purchaseId.trim() || !row.id.trim() || !item || !row.is_available || !row.shop ||
-      !evidence.arrived || !evidence.stationAvailable || evidence.minute !== now ||
+      !evidence.stationAvailable || evidence.minute !== now ||
       evidence.fixtureId !== execution.assignment.fixtureId ||
-      execution.activity !== "shop" || execution.startedAt === null || !agent.venueExecution ||
+      execution.activity !== "shop" || execution.assignment.npcId !== npcId ||
+      execution.startedAt === null || !agent.venueExecution ||
       agent.venueExecution.startedAt === null || agent.venueExecution.startedAt !== execution.startedAt ||
       !sameVenueExecution(agent.venueExecution, execution) ||
       !agent.location || agent.location.journey ||
@@ -284,7 +286,8 @@ export function runtimeNpcCataloguePurchase(
       scene.kind !== "venue" || scene.locationSlug !== "oja-oba" ||
       !stall || (stall.sector !== "household" && stall.sector !== "textiles") ||
       row.shop.slug !== ojaObaSectors[stall.sector].shopSlug || isDiningItem(item) ||
-      !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour))
+      !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
+      !confirmPopulationVenueArrival(execution, agent, evidence.position, state.time, evidence.stationAvailable))
     return reject(state, "NPC shop purchase access not confirmed.");
 
   const id = JSON.stringify(["catalogue-purchase", purchaseId]);
