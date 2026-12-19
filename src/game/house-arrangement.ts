@@ -93,6 +93,95 @@ function furnitureBackWallDistance(
   return Math.max(0, backZ - room.minZ);
 }
 
+
+/**
+ * Prefer functional furniture groupings once their anchor piece has been placed.
+ * Distances are measured in metres from rendered footprints; this remains a
+ * preference rather than a hard constraint so compact rooms can adapt.
+ */
+function furnitureRelationshipPenalty(
+  item: HousePlacement,
+  candidate: HousePlacement,
+  placed: HousePlacement[],
+  slots: HouseSlot[],
+  width: number,
+  depth: number,
+): number {
+  const key = `${item.art_key} ${item.item_id}`.toLowerCase().replace(/^starter-/, "");
+  const point = placementPoint(candidate, slots, width, depth);
+  const angle = ((candidate.rotation_deg ?? 0) * Math.PI) / 180;
+  const forward: readonly [number, number] = [-Math.sin(angle), Math.cos(angle)];
+  const sameFloor = placed.filter((anchor) => (anchor.floor ?? 0) === (candidate.floor ?? 0));
+  const penalties: number[] = [];
+
+  const addAgainst = (
+    anchor: HousePlacement,
+    measure: (anchorPoint: RoomPoint, anchorObstacle: RoomObstacle) => number,
+  ) => penalties.push(measure(
+    placementPoint(anchor, slots, width, depth),
+    furnitureObstacle(anchor, slots, width, depth),
+  ));
+
+  if (/bedside[- ]?table/.test(key)) {
+    for (const bed of sameFloor.filter((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`))) {
+      addAgainst(bed, (anchorPoint) => {
+        const a = ((bed.rotation_deg ?? 0) * Math.PI) / 180;
+        const bedSideX = Math.cos(a), bedSideZ = Math.sin(a);
+        const bedForwardX = -Math.sin(a), bedForwardZ = Math.cos(a);
+        const dx = point[0] - anchorPoint[0], dz = point[2] - anchorPoint[2];
+        const lateral = Math.abs(dx * bedSideX + dz * bedSideZ);
+        const longitudinal = Math.abs(dx * bedForwardX + dz * bedForwardZ);
+        return Math.abs(lateral - 0.95) * 3 + longitudinal * 3.5;
+      });
+    }
+  }
+
+  if (/coffee[- ]?table|side[- ]?table/.test(key)) {
+    for (const sofa of sameFloor.filter((p) => /sofa|couch/.test(`${p.item_id} ${p.art_key}`.toLowerCase()))) {
+      addAgainst(sofa, (anchorPoint, anchorObstacle) => {
+        const a = ((sofa.rotation_deg ?? 0) * Math.PI) / 180;
+        const fx = -Math.sin(a), fz = Math.cos(a);
+        const dx = point[0] - anchorPoint[0], dz = point[2] - anchorPoint[2];
+        const front = dx * fx + dz * fz;
+        const lateral = Math.abs(dx * fz - dz * fx);
+        const sofaDepth = (sofa.rotation_deg ?? 0) % 180 === 0 ? anchorObstacle.d : anchorObstacle.w;
+        const target = sofaDepth / 2 + 0.325 + 0.35;
+        return Math.abs(front - target) * 3.5 + lateral * 4 + (front < 0 ? 4 : 0);
+      });
+    }
+  }
+
+  if (/(^|[- ])(?:television|tv|tv-stand)(?:[- ]|$)/.test(key)) {
+    for (const sofa of sameFloor.filter((p) => /sofa|couch/.test(`${p.item_id} ${p.art_key}`.toLowerCase()))) {
+      addAgainst(sofa, (anchorPoint) => {
+        const a = ((sofa.rotation_deg ?? 0) * Math.PI) / 180;
+        const fx = -Math.sin(a), fz = Math.cos(a);
+        const dx = point[0] - anchorPoint[0], dz = point[2] - anchorPoint[2];
+        const front = dx * fx + dz * fz;
+        const lateral = Math.abs(dx * fz - dz * fx);
+        const tvFacesSofa = forward[0] * -fx + forward[1] * -fz;
+        return Math.abs(front - 2.0) * 1.8 + lateral * 3.5 + (1 - tvFacesSofa) * 1.25;
+      });
+    }
+  }
+
+  if (/dining[- ]?chair/.test(key)) {
+    for (const table of sameFloor.filter((p) => /dining[- ]?table/.test(`${p.item_id} ${p.art_key}`.toLowerCase()))) {
+      addAgainst(table, (anchorPoint, anchorObstacle) => {
+        const dx = anchorPoint[0] - point[0], dz = anchorPoint[2] - point[2];
+        const distance = Math.hypot(dx, dz);
+        if (distance < 0.001) return 100;
+        const facingDot = (dx * forward[0] + dz * forward[1]) / distance;
+        const tableRadius = Math.max(anchorObstacle.w, anchorObstacle.d) / 2;
+        const targetDistance = tableRadius + 0.21 + 0.12;
+        return Math.abs(distance - targetDistance) * 2.5 + (1 - facingDot) * 2.5;
+      });
+    }
+  }
+
+  return penalties.length ? Math.min(...penalties) : 0;
+}
+
 function roomRoleIsDedicated(role: FurnitureRoomRole, room: HouseRoomView): boolean {
   switch (role) {
     case "bedroom":
@@ -304,6 +393,7 @@ export function planHouseArrangement(
                 // Backed furniture should meet a wall at its rear, not merely
                 // be close to any wall with its usable face pointing into it.
                 backWallDistance * 2 +
+                furnitureRelationshipPenalty(item, candidate, placed, slots, width, depth) +
                 nearWall +
                 rotation / 10000 +
                 floor / 1000,
