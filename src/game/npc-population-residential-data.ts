@@ -5,6 +5,7 @@ import { HOUSING, type HouseType } from "./housing/eligibility";
 export type NpcResidentialFixture = Readonly<{
   id: string;
   itemId: string;
+  artKey: string;
   slotId: string;
   fixtureKind: "bed" | "seat" | "fixture";
   slotType: string;
@@ -103,7 +104,7 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
       category !== "furniture" || !nonEmpty(art_key) || !nonEmpty(slot_type) ||
       !["bed", "seat", "fixture"].includes(String(fixture_kind)) ||
       !["private", "shared"].includes(String(access_mode)) ||
-      !Number.isInteger(floor) || (floor as number) < 0 || (floor as number) >= houseType.floors ||
+      typeof floor !== "number" || !Number.isInteger(floor) || floor < 0 || floor >= houseType.floors ||
       !finitePercent(x_percent) || !finitePercent(y_percent) ||
       !finitePercent(approach_x_percent) || !finitePercent(approach_y_percent) ||
       !finiteRotation(rotation_deg) || !finiteRotation(facing_deg)
@@ -120,10 +121,11 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
     fixtures.push({
       id,
       itemId: item_id,
+      artKey: art_key,
       slotId: slot_id,
       fixtureKind: fixture_kind as NpcResidentialFixture["fixtureKind"],
       slotType: slot_type,
-      floor: floor as number,
+      floor,
       xPercent: x_percent,
       yPercent: y_percent,
       approachXPercent: approach_x_percent,
@@ -138,21 +140,18 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
   if (authorizedNpcIds.length !== rawAuthorizedNpcIds.length ||
       new Set(authorizedNpcIds).size !== authorizedNpcIds.length) return null;
 
-  const placements: HousePlacement[] = fixtures.map((fixture) => {
-    const raw = rawFixtures.find((candidate) => isRecord(candidate) && candidate.id === fixture.id) as Record<string, unknown>;
-    return {
-      id: fixture.id,
-      item_id: fixture.itemId,
-      slot: fixture.slotId,
-      x: fixture.xPercent,
-      y: fixture.yPercent,
-      rotation_deg: fixture.rotationDeg,
-      floor: fixture.floor,
-      art_key: raw["art_key"] as string,
-      category: "furniture",
-      slot_type: fixture.slotType,
-    };
-  });
+  const placements: HousePlacement[] = fixtures.map((fixture) => ({
+    id: fixture.id,
+    item_id: fixture.itemId,
+    slot: fixture.slotId,
+    x: fixture.xPercent,
+    y: fixture.yPercent,
+    rotation_deg: fixture.rotationDeg,
+    floor: fixture.floor,
+    art_key: fixture.artKey,
+    category: "furniture",
+    slot_type: fixture.slotType,
+  }));
 
   return {
     residenceId: residence_id,
