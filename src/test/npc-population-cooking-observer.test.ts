@@ -90,7 +90,7 @@ describe("residential NPC cooking observer", () => {
       recipe,
       decisionMinute: now,
     };
-    const session = "residence:npc:decision:stove:jollof";
+    const session = `${station.residenceId}:${agent.identity.id}:${now}:${station.id}:${recipe.mealId}`;
     const observe = (minute: number, overrides: Partial<ResidentialCookingObservation> = {}) =>
       observeResidentialCooking(state, assignment, {
         session,
@@ -164,7 +164,7 @@ describe("residential NPC cooking observer", () => {
     const result = observeResidentialCooking(state, {
       npcId: agent.identity.id, station, recipe, decisionMinute: now,
     }, {
-      session: "invalid-pose", minute: now, station, anchor: station.anchor, facing: 0,
+      session: `${station.residenceId}:${agent.identity.id}:${now}:${station.id}:${recipe.mealId}`, minute: now, station, anchor: station.anchor, facing: 0,
       pose: "idle", stationAvailable: true, reservedForNpcId: agent.identity.id, active: true,
     });
     expect(result.agents.find((item) => item.identity.id === agent.identity.id)?.residentialCookingProgress).toBeUndefined();
