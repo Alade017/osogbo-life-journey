@@ -61,7 +61,8 @@ export function residentialCompoundCollisionFootprints({
   frontageSide: -1 | 1;
 }): GroundRect[] {
   if (![x, y, width, depth, sceneUnit].every(Number.isFinite) ||
-      width <= 0 || depth <= 0 || sceneUnit <= 0) return [];
+      width <= 0 || depth <= 0 || sceneUnit <= 0 ||
+      (frontageSide !== 1 && frontageSide !== -1)) return [];
 
   const wallT = 0.2;
   const gate = Math.min(1.2, width * 0.35);
@@ -126,7 +127,7 @@ export function residentialCompoundCollisionFootprints({
 }
 
 export const RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO = 0.72;
-export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.38;
+export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.32;
 
 export function residentialCompoundDoorLayout(houseWidth: number) {
   if (!Number.isFinite(houseWidth) || houseWidth <= 0) return [];
@@ -135,7 +136,7 @@ export function residentialCompoundDoorLayout(houseWidth: number) {
     {
       kind: "npc" as const,
       center: houseWidth * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
-      width: Math.min(0.9, houseWidth * 0.42),
+      width: Math.min(0.72, houseWidth * 0.36),
     },
   ];
 }
