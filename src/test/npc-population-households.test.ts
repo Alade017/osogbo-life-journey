@@ -187,7 +187,7 @@ describe("frontend NPC household registry", () => {
     storage.setItem(LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
     const migrated = createLocalNpcHouseholdRepository(storage, NPC_POPULATION).load();
 
-    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.schemaVersion).toBe(6);
     expect(migrated?.households).toEqual(original.households);
     expect(migrated?.ownedProperties).toEqual([property]);
     expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
