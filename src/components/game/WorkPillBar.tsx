@@ -9,8 +9,10 @@ import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
  */
 export function WorkPillBar({ stationId }: { stationId: string | null }) {
   const { data: myJobs } = useQuery(q.myJobs());
+  const { data: jobs } = useQuery(q.jobs());
   const job = myJobs?.find((entry) => entry.is_current);
-  const station = job ? workstationForJob(job.slug) : null;
+  const slug = job ? jobs?.find((entry) => entry.id === job.job_id)?.slug : undefined;
+  const station = slug ? workstationForJob(slug) : null;
   const atStation = !!station && stationId === station;
   const shift = useGameAction(rpc.performJob, {
     onSuccess: (r) => {

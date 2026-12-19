@@ -2,14 +2,20 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { WorkPillBar } from "@/components/game/WorkPillBar";
 
-const jobs = vi.hoisted(() => [{ slug: "web_developer", is_current: true }]);
+const myJobs = vi.hoisted(() => [{ job_id: "job-1", is_current: true }]);
+const jobs = vi.hoisted(() => [{ id: "job-1", slug: "web_developer" }]);
 
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({ data: jobs }),
+  useQuery: (options: { queryKey: string[] }) => ({
+    data: options.queryKey[0] === "myJobs" ? myJobs : jobs,
+  }),
 }));
 
 vi.mock("@/lib/game", () => ({
-  q: { myJobs: () => ({ queryKey: ["myJobs"] }) },
+  q: {
+    myJobs: () => ({ queryKey: ["myJobs"] }),
+    jobs: () => ({ queryKey: ["jobs"] }),
+  },
   rpc: { performJob: vi.fn() },
   formatNaira: (value: number) => String(value),
   useGameAction: () => ({ mutate: vi.fn(), isPending: false }),
