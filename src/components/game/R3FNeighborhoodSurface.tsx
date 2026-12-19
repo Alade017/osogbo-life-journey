@@ -1130,7 +1130,7 @@ export function R3FNeighborhoodSurface({
       station: ResidentialRestAssignment["station"] | null;
       sanitationStation: SanitationStation | null;
       cookingStation: NonNullable<typeof population>["residentialPortals"][number]["cookingStations"][number] | null;
-      recipe: NonNullable<typeof population>["foodRecipes"] extends readonly (infer T)[] ? T | null : null;
+      recipe: NonNullable<NonNullable<typeof population>["foodRecipes"]>[number] | null;
     }>();
     const runtime = population?.runtime;
     if (!runtime) return targets;
@@ -1169,7 +1169,7 @@ export function R3FNeighborhoodSurface({
         const agent = runtime.agents.find((item) => item.identity.id === npcId);
         if (!agent) continue;
         const visit = agent.residentialVisit;
-        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "exit-threshold" | "outside-gate";
+        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "exit-threshold" | "outside-gate";
         let target: NpcPoint;
         let station: ResidentialRestAssignment["station"] | null = null;
         let sanitationStation: SanitationStation | null = null;
