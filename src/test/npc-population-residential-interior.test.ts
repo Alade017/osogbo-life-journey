@@ -40,6 +40,9 @@ describe("NPC residential interior adapter", () => {
       });
       expect(cookingStation, `${houseTypeId} stove must have a reachable approach`).not.toBeNull();
       expect(cookingStation?.furnitureType).toBe("stove");
+      expect(cookingStation?.anchor.every(Number.isFinite)).toBe(true);
+      expect(Number.isFinite(cookingStation?.facing)).toBe(true);
+      expect(cookingStation?.approach.every(Number.isFinite)).toBe(true);
       for (const fixture of layout?.fixtures.filter((item) =>
         item.kind === "toilet" || item.kind === "shower",
       ) ?? []) {
