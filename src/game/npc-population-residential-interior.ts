@@ -396,6 +396,8 @@ export type NpcResidentialPortal = Readonly<{
   floor: 0;
   restStation: ResidentialRestStation;
   sanitationStations: readonly SanitationStation[];
+  /** Authored household seats; meal consumption never uses a decorative or invented table. */
+  diningStations: readonly ResidentialRestStation[];
   cookingStations: readonly NpcResidentialCookingStation[];
 }>;
 
@@ -553,6 +555,13 @@ export function npcResidentialPortalForAssignment(args: {
     });
     return station ? [station] : [];
   });
+  const diningStations = layout.fixtures.flatMap((fixture) => {
+    if (fixture.kind !== "seat") return [];
+    const station = npcResidentialRestStationForFixture({
+      layout, fixtureId: fixture.id, scene, authorizedNpcIds: members,
+    });
+    return station?.kind === "seat" ? [station] : [];
+  });
   const sanitationStations = layout.fixtures.flatMap((fixture) => {
     if (fixture.kind !== "toilet" && fixture.kind !== "shower") return [];
     const station = npcResidentialSanitationStationForFixture({
@@ -580,6 +589,7 @@ export function npcResidentialPortalForAssignment(args: {
     floor: 0,
     restStation,
     sanitationStations,
+    diningStations,
     cookingStations,
   };
 }
