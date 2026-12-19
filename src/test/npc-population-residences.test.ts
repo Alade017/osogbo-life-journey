@@ -122,7 +122,7 @@ describe("district residential compound registry", () => {
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
     const preferred = new Map([[residents[0]!.id, "isale-aro:isale-aro:house-b"]]);
     const purchasedAssignment = planResidentialHomeAssignments(
-      residents, area, route, sceneUnit, preferred,
+      residents, area, (_from, to) => [{ x: 40, y: 40 }, to], sceneUnit, preferred,
     );
     expect(purchasedAssignment.find((item) => item.npcId === residents[0]!.id)?.compoundId)
       .toBe("isale-aro:isale-aro:house-b");
