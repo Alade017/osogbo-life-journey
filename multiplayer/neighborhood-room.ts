@@ -32,7 +32,12 @@ import {
   type CheckpointPoint,
   type CheckpointTarget,
 } from "./neighborhood-checkpoints.ts";
-import { verifyCommuteShift, type CommuteShiftRow } from "./commute-verification.ts";
+import {
+  verifyCommuteShift,
+  verifyJobCommute,
+  type CommuteShiftRow,
+  type JobCommuteRow,
+} from "./commute-verification.ts";
 
 type CharacterRow = {
   id: string;
@@ -239,6 +244,7 @@ export class NeighborhoodRoom extends Room {
       }
       this.movement.set(client.sessionId, { intent, updatedAt: Date.now() });
     });
+    this.onMessage("commute-to-job", (client) => void this.startJobCommute(client));
     this.onMessage(
       "commute-to-work",
       (client, payload: unknown) => void this.startCommute(client, payload),
@@ -388,6 +394,44 @@ export class NeighborhoodRoom extends Room {
     } catch {
       // Keep the last verified snapshot; the normal reconnect path will retry.
     }
+  }
+
+  /** Go to work: walks the character to their workplace during its shift hours, without a shift. */
+  private async startJobCommute(client: Client) {
+    const refuse = (reason: string) => client.send("commute-state", { status: "refused", reason });
+    const credentials = this.credentials.get(client.sessionId);
+    if (!credentials || !this.state.players.has(client.sessionId)) return;
+    const workplace = this.area.objects.find((object) => object.kind === "work");
+    if (!workplace) return refuse("There is no workplace in this neighbourhood.");
+
+    let verdict;
+    try {
+      // Service role, server-only: the job and the clock are read here, never trusted from the client.
+      const { data: employment, error } = await supabaseAdmin
+        .from("character_jobs")
+        .select(
+          "is_current, jobs!inner(location_id, shift_start_hour, shift_end_hour, is_available, career_path_slug)",
+        )
+        .eq("character_id", credentials.characterId)
+        .eq("is_current", true)
+        .maybeSingle();
+      if (error) throw error;
+      const { data: clock, error: clockError } = await supabaseAdmin.rpc("world_clock");
+      if (clockError) throw clockError;
+      const hour = Number((clock as { hour?: unknown } | null)?.hour);
+      verdict = verifyJobCommute(employment as JobCommuteRow | null, hour, credentials.locationId);
+    } catch {
+      return refuse("Could not check your job. Try again.");
+    }
+    if (!verdict.ok) return refuse(verdict.reason);
+
+    const player = this.state.players.get(client.sessionId);
+    if (!player) return;
+    const plan = createCommutePlan({ x: player.x, y: player.y }, workplace, this.commuteContext());
+    if (!plan) return refuse("No walkable route to work from here.");
+
+    this.commutes.set(client.sessionId, { client, plan });
+    client.send("commute-state", { status: "started" });
   }
 
   private async startCommute(client: Client, payload: unknown) {

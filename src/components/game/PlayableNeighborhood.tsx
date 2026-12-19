@@ -33,6 +33,8 @@ import {
 import { toast } from "sonner";
 import { ActiveGoalSummary } from "@/components/game/ActiveGoalSummary";
 import { WorkPillBar } from "@/components/game/WorkPillBar";
+import { isCareerJob, shiftWindowOpen } from "@/lib/career-rules";
+import { useWorldClock } from "@/hooks/use-world-clock";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { NpcConversationActions } from "@/components/game/NpcConversationActions";
 import {
@@ -497,6 +499,18 @@ export function PlayableNeighborhood() {
   const [homeBound, setHomeBound] = useState(false);
   const [businessView, setBusinessView] = useState<BusinessView>("actions");
   const [workStationId, setWorkStationId] = useState<string | null>(null);
+  const { data: myJobs } = useQuery(q.myJobs());
+  const { data: jobCatalog } = useQuery(q.jobs());
+  const worldHour = useWorldClock().data?.hour;
+  const currentCareerJob = (() => {
+    const current = myJobs?.find((entry) => entry.is_current);
+    const job = current ? jobCatalog?.find((entry) => entry.id === current.job_id) : undefined;
+    return job && isCareerJob(job.slug) ? job : undefined;
+  })();
+  const workOpen =
+    !!currentCareerJob &&
+    worldHour !== undefined &&
+    shiftWindowOpen(currentCareerJob.shift_start_hour, currentCareerJob.shift_end_hour, worldHour);
   useEffect(() => {
     if (activePanel !== "work") setWorkStationId(null);
   }, [activePanel]);
@@ -1948,16 +1962,27 @@ export function PlayableNeighborhood() {
                     onFollowChange={(enabled) => scene?.setFollow(enabled)}
                   />
                 )}
-                {homeTypeId && (
+                {workOpen ? (
                   <button
                     type="button"
                     className="neighborhood-go-home"
-                    disabled={enteringHome || homeBound}
-                    aria-busy={enteringHome || homeBound}
-                    onClick={() => activateHome()}
+                    disabled={connectionState !== "connected"}
+                    onClick={() => roomRef.current?.send("commute-to-job")}
                   >
-                    {enteringHome || homeBound ? "Going inside…" : "Go inside"}
+                    Go to work
                   </button>
+                ) : (
+                  homeTypeId && (
+                    <button
+                      type="button"
+                      className="neighborhood-go-home"
+                      disabled={enteringHome || homeBound}
+                      aria-busy={enteringHome || homeBound}
+                      onClick={() => activateHome()}
+                    >
+                      {enteringHome || homeBound ? "Going inside…" : "Go inside"}
+                    </button>
+                  )
                 )}
               </div>
             </>
