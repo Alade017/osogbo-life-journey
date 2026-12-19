@@ -124,6 +124,10 @@ create table public.npc_residence_fixtures (
   slot_id text not null check (length(btrim(slot_id)) > 0),
   fixture_kind text not null
     check (fixture_kind in ('bed', 'seat', 'fixture')),
+  access_mode text not null default 'private'
+    check (access_mode in ('private', 'shared')),
+  facing_deg numeric(6,2) not null default 0
+    check (facing_deg >= 0 and facing_deg < 360),
   floor smallint not null default 0 check (floor in (0, 1)),
   x_percent numeric(5,2) not null check (x_percent between 0 and 100),
   y_percent numeric(5,2) not null check (y_percent between 0 and 100),
@@ -337,6 +341,11 @@ select
       'item_id', f.item_id,
       'slot_id', f.slot_id,
       'fixture_kind', f.fixture_kind,
+      'category', ci.category,
+      'art_key', ci.art_key,
+      'slot_type', ci.slot_type,
+      'access_mode', f.access_mode,
+      'facing_deg', f.facing_deg,
       'floor', f.floor,
       'x_percent', f.x_percent,
       'y_percent', f.y_percent,
@@ -345,6 +354,7 @@ select
       'rotation_deg', f.rotation_deg
     ) order by f.floor, f.slot_id)
     from public.npc_residence_fixtures f
+    join public.content_items ci on ci.id = f.item_id
     where f.residence_id = r.id and f.is_active = true
   ), '[]'::jsonb) as fixtures,
   coalesce((
@@ -392,7 +402,7 @@ create policy npc_residences_read_active
 
 create policy npc_residence_access_read_active
   on public.npc_residence_access for select to authenticated
-  using (exists (
+  using (access_level in ('owner', 'resident') and exists (
     select 1 from public.npc_residences r
     where r.id = residence_id and r.status = 'active'
   ));
