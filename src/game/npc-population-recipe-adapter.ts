@@ -8,12 +8,18 @@ import type { PopulationRecipe } from "./npc-population-cooking";
 const normalizeName = (value: string) =>
   value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase();
 
-const isValidRecipeLine = (line: PopulationFoodRecipeRow["lines"][number]) =>
-  typeof line.ingredient === "string" &&
-  line.ingredient.trim().length > 0 &&
-  Number.isSafeInteger(line.quantity) &&
-  line.quantity > 0 &&
-  (line.optional === undefined || typeof line.optional === "boolean");
+const isValidRecipeLine = (
+  line: unknown,
+): line is PopulationFoodRecipeRow["lines"][number] =>
+  typeof line === "object" &&
+  line !== null &&
+  !Array.isArray(line) &&
+  typeof (line as Record<string, unknown>).ingredient === "string" &&
+  ((line as Record<string, unknown>).ingredient as string).trim().length > 0 &&
+  Number.isSafeInteger((line as Record<string, unknown>).quantity) &&
+  ((line as Record<string, unknown>).quantity as number) > 0 &&
+  ((line as Record<string, unknown>).optional === undefined ||
+    typeof (line as Record<string, unknown>).optional === "boolean");
 
 /**
  * Resolve DB meal slugs through the authoritative inventory item name and the
