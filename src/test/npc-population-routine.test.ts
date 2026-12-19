@@ -46,7 +46,7 @@ describe("generated NPC routines", () => {
     const blocks = populationRoutine(employed, 0)!;
     expect(blocks.find((block) => block.activity === "work")).toMatchObject({ start: 540, end: 780 });
     expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 10, minute: 0 })?.activity).toBe("work");
-    expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 16, minute: 10 })?.activity).toBe("commute");
+    expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 13, minute: 10 })?.activity).toBe("commute");
   });
   it("resolves stable activity from the game clock and excludes sleeping NPCs outdoors", () => {
     for (const npc of generated) {
