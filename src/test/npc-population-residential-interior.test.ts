@@ -4,7 +4,7 @@ import {
   npcResidentialInteriorLayout,
   npcResidentialRestStation,
   npcResidentialRestStationForFixture,
-  npcResidentialSanitationStationForFixture,
+  npcResidentialSanitationStationForFixture,\n  npcResidentialCookingStationForFixture,
   npcResidentialPortalForAssignment,
   npcResidentialPlotRequirements,
   npcResidentialInteriorFurnitureObstacles,
@@ -31,7 +31,7 @@ describe("NPC residential interior adapter", () => {
       expect(layout?.fixtures.some((fixture) => fixture.kind === "bed")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "seat")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "toilet")).toBe(true);
-      expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);
+      expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);\n      const stove = layout?.fixtures.find((fixture) => fixture.kind === "stove");\n      expect(stove, `${houseTypeId} must use its authored kitchen slot`).toBeDefined();\n      const cookingStation = layout && stove && npcResidentialCookingStationForFixture({\n        layout, fixtureId: stove.id, scene, authorizedNpcIds: ["resident-1"],\n      });\n      expect(cookingStation, `${houseTypeId} stove must have a reachable approach`).not.toBeNull();\n      expect(cookingStation?.furnitureType).toBe("stove");
       for (const fixture of layout?.fixtures.filter((item) =>
         item.kind === "toilet" || item.kind === "shower",
       ) ?? []) {
@@ -46,7 +46,7 @@ describe("NPC residential interior adapter", () => {
         expect(station?.anchor.every(Number.isFinite)).toBe(true);
       }
       expect(layout?.placements.every((placement) =>
-        ["starter-bed", "starter-seat", "toilet", "shower"].includes(placement.item_id),
+        ["starter-bed", "starter-seat", "stove", "toilet", "shower"].includes(placement.item_id),
       )).toBe(true);
       expect(layout?.placements.map((placement) => placement.slot)).toEqual(
         layout?.fixtures.map((fixture) => fixture.slotId),

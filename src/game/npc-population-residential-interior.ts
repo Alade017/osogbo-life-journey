@@ -38,7 +38,7 @@ const ALLOWED_HOME_TYPES = new Set<string>([...NPC_PURCHASABLE_HOUSE_TYPES, "sha
 export type NpcResidentialFixture = Readonly<{
   id: string;
   slotId: string;
-  kind: "bed" | "seat" | "toilet" | "shower";
+  kind: "bed" | "seat" | "toilet" | "shower" | "stove";
 }>;
 
 export type NpcResidentialInteriorLayout = Readonly<{
@@ -103,6 +103,8 @@ export function npcResidentialInteriorLayout(args: {
     const kind: NpcResidentialFixture["kind"] | null =
       authored.slot_type === "bed" || authored.slot_type === "seat"
         ? authored.slot_type
+        : authored.slot_type === "kitchen"
+          ? "stove"
         : authored.slot_type === "bathroom" && /(?:^|-)toilet$|^bathroom$/.test(authored.id)
           ? "toilet"
           : authored.slot_type === "bathroom" && /shower/i.test(authored.id)
@@ -306,6 +308,64 @@ export function npcResidentialSanitationStationForFixture(args: {
   };
 }
 
+export type NpcResidentialCookingStation = Readonly<{
+  id: string;
+  residenceId: string;
+  scene: PopulationDestination;
+  authorizedNpcIds: readonly string[];
+  approach: readonly [number, number];
+  furnitureType: "stove";
+}>;
+
+/** Resolve only an authored kitchen slot rendered with the existing stove asset. */
+export function npcResidentialCookingStationForFixture(args: {
+  layout: NpcResidentialInteriorLayout;
+  fixtureId: string;
+  scene: PopulationDestination;
+  authorizedNpcIds: readonly string[];
+}): NpcResidentialCookingStation | null {
+  const { layout, fixtureId, scene, authorizedNpcIds } = args;
+  const fixture = layout.fixtures.find((item) => item.id === fixtureId);
+  const slot = fixture && layout.slots.find((item) => item.id === fixture.slotId);
+  const placement = layout.placements.find((item) => item.id === fixtureId);
+  const dimensions = HOUSE_ROOM_SIZE[layout.houseTypeId];
+  const members = [...new Set(authorizedNpcIds.filter((id) => typeof id === "string" && id.trim()))];
+  if (!fixture || fixture.kind !== "stove" || !slot || slot.slot_type !== "kitchen" ||
+      !placement || placement.item_id !== "stove" || !dimensions ||
+      scene.kind !== "district" || scene.districtId !== layout.districtId ||
+      members.length === 0 || members.length !== authorizedNpcIds.length) return null;
+
+  const footprint = furnitureObstacle(placement, [...layout.slots], dimensions[0], dimensions[1]);
+  const obstacles = roomObstacles(layout.houseTypeId, dimensions[0], dimensions[1],
+    [...layout.placements], [...layout.slots], 0);
+  const start = houseDoorThreshold(layout.houseTypeId, dimensions[0], dimensions[1]);
+  const candidates = [
+    [footprint.x, footprint.z + footprint.d / 2 + 0.55],
+    [footprint.x - footprint.w / 2 - 0.55, footprint.z],
+    [footprint.x, footprint.z - footprint.d / 2 - 0.55],
+    [footprint.x + footprint.w / 2 + 0.55, footprint.z],
+  ] as const;
+  const routes = candidates.flatMap(([x, z]) => {
+    const route = findRoomPath(start, [x, 0.06, z], dimensions[0], dimensions[1], obstacles);
+    const endpoint = route?.at(-1);
+    if (!route?.length || !endpoint || Math.hypot(endpoint[0] - x, endpoint[2] - z) > 0.35) return [];
+    const distance = route.reduce((total, point, index) => {
+      const previous = index === 0 ? start : route[index - 1]!;
+      return total + Math.hypot(point[0] - previous[0], point[2] - previous[2]);
+    }, 0);
+    return [{ approach: [endpoint[0], endpoint[2]] as const, distance }];
+  }).sort((a, b) => a.distance - b.distance);
+  const selected = routes[0];
+  return selected ? {
+    id: fixture.id,
+    residenceId: layout.residenceId,
+    scene,
+    authorizedNpcIds: members,
+    approach: selected.approach,
+    furnitureType: "stove",
+  } : null;
+}
+
 export type NpcResidentialPortal = Readonly<{
   residenceId: string;
   householdId: string;
@@ -326,7 +386,7 @@ export type NpcResidentialPortal = Readonly<{
   roomTransform: Readonly<{ position: readonly [number, number, number]; rotationY: number }>;
   floor: 0;
   restStation: ResidentialRestStation;
-  sanitationStations: readonly SanitationStation[];
+  sanitationStations: readonly SanitationStation[];\n  cookingStations: readonly NpcResidentialCookingStation[];
 }>;
 
 /**
@@ -476,7 +536,7 @@ export function npcResidentialPortalForAssignment(args: {
     authorizedNpcIds: members,
   });
   if (!restStation || restStation.residenceId !== assignment.residenceId) return null;
-  const sanitationStations = layout.fixtures.flatMap((fixture) => {
+  const cookingStations = layout.fixtures.flatMap((fixture) => {\n    if (fixture.kind !== "stove") return [];\n    const station = npcResidentialCookingStationForFixture({\n      layout, fixtureId: fixture.id, scene, authorizedNpcIds: members,\n    });\n    return station ? [station] : [];\n  });\n  const sanitationStations = layout.fixtures.flatMap((fixture) => {
     if (fixture.kind !== "toilet" && fixture.kind !== "shower") return [];
     const station = npcResidentialSanitationStationForFixture({
       layout,
