@@ -147,10 +147,10 @@ describe("house navigation", () => {
     const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
     expect(sofa.position[2]).toBeCloseTo(sofaCentre[2] + 0.06);
     expect(sofa.position[1]).toBeCloseTo(0.02);
-    expect(toilet.position[1]).toBeCloseTo(0.02);
     expect(sofa.facing).toBe("south");
     const toilet = furnitureSeatedPose(at("toilet"), [], 14, 11.2)!;
     const toiletCentre = placementPoint(at("toilet"), [], 14, 11.2);
+    expect(toilet.position[1]).toBeCloseTo(0.02);
     expect(toilet.position[2]).toBeCloseTo(toiletCentre[2] + 0.1);
     expect(toilet.facing).toBe("south");
   });
