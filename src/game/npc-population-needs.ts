@@ -50,7 +50,6 @@ const RECOVERY: Partial<Record<NpcActivityIntent, Partial<Record<Need, number>>>
   sleep: { energy: 18, mood: 4 },
   eat: { hunger: 140, mood: 6 },
   rest: { energy: 10, mood: 5 },
-  prepare: { hygiene: 24, bladder: 30, hunger: 18 },
   wash: { hygiene: 160 },
   toilet: { bladder: 240 },
   socialize: { social: 70, mood: 15 },
