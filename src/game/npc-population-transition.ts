@@ -51,16 +51,17 @@ export function applyPopulationPortalCommand(
     agents: state.agents.map((item) => {
       if (item.identity.id !== agent.identity.id) return item;
       const mappedHome = item.ownedHome?.residenceMapping;
-      const mappedSceneIsValid = !!mappedHome &&
+      const mappedSceneSlug = mappedHome &&
         mappedHome.districtId === location.endpoint.destination.districtId &&
         mappedHome.districtId === item.identity.homeDistrictId &&
-        mappedHome.compoundId === `${mappedHome.districtId}:${mappedHome.sceneSlug}:${mappedHome.obstacleId}`;
-      const returnSceneSlug = mappedSceneIsValid
-        ? mappedHome.sceneSlug
-        : item.residentialHome?.districtId === location.endpoint.destination.districtId &&
-            item.residentialHome.districtId === item.identity.homeDistrictId
-          ? item.residentialHome.sceneSlug
+        mappedHome.compoundId === `${mappedHome.districtId}:${mappedHome.sceneSlug}:${mappedHome.obstacleId}`
+          ? mappedHome.sceneSlug
           : null;
+      const returnSceneSlug = mappedSceneSlug ??
+        (item.residentialHome?.districtId === location.endpoint.destination.districtId &&
+          item.residentialHome.districtId === item.identity.homeDistrictId
+          ? item.residentialHome.sceneSlug
+          : null);
       return {
         ...interruptPopulationExecution(item),
         location,
