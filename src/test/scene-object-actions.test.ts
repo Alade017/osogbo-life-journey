@@ -261,3 +261,42 @@ describe("timed actions", () => {
     expect(timedActionSeconds("try-it")).toBeNull();
   });
 });
+
+describe("indoor service counters", () => {
+  const counter = (venueSlug: string, fixtureId: string) =>
+    ids({ venueSlug, fixtureId, kind: "counter", seated: false });
+
+  it.each([
+    ["cedar-bank", "cedar-teller", ["bank-deposit", "bank-enquiry"]],
+    ["meridian-bank", "meridian-service", ["bank-open", "bank-card"]],
+    ["old-town-library", "library-desk", ["library-borrow", "library-find"]],
+    ["fish-market", "fish-counter", ["market-buy", "market-catch"]],
+    ["lagoon-hotel", "hotel-reception", ["hotel-check-in", "hotel-rooms"]],
+    ["fuel-and-go", "fuel-counter", ["fuel-pay", "fuel-services"]],
+  ])("offers service actions at the %s counter", (venueSlug, fixtureId, expected) => {
+    expect(counter(venueSlug, fixtureId)).toEqual(expected);
+  });
+
+  it("gives every new counter action a receipt", () => {
+    for (const venueSlug of [
+      "cedar-bank",
+      "meridian-bank",
+      "old-town-library",
+      "fish-market",
+      "lagoon-hotel",
+      "fuel-and-go",
+    ]) {
+      const fixtureId = {
+        "cedar-bank": "cedar-teller",
+        "meridian-bank": "meridian-service",
+        "old-town-library": "library-desk",
+        "fish-market": "fish-counter",
+        "lagoon-hotel": "hotel-reception",
+        "fuel-and-go": "fuel-counter",
+      }[venueSlug] as string;
+      for (const id of counter(venueSlug, fixtureId)) {
+        expect(sceneActionReceipt(id)).not.toBe("");
+      }
+    }
+  });
+});
