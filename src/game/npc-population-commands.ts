@@ -148,6 +148,8 @@ export function runtimeCompleteNpcWork(
     execution.startedAt === null ||
     !Number.isSafeInteger(execution.startedAt) ||
     execution.startedAt < 0 ||
+    execution.startedAt % 1440 < agent.identity.employment.shiftStartHour * 60 ||
+    execution.startedAt % 1440 >= agent.identity.employment.shiftEndHour * 60 ||
     evidence.completedMinute !== now ||
     !Number.isSafeInteger(evidence.requiredMinutes) ||
     evidence.requiredMinutes <= 0 ||
