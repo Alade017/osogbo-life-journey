@@ -879,9 +879,21 @@ export function R3FNeighborhoodSurface({
       }),
     [area, point, movementObstacles, movementBounds, unit],
   );
+  const populationAgents = population?.runtime?.agents ?? [];
   const populationIdentities = useMemo(
-    () => population?.runtime?.agents.map((agent) => agent.identity) ?? [],
-    [population?.runtime?.agents],
+    () => populationAgents.map((agent) => agent.identity),
+    [populationAgents],
+  );
+  const preferredResidentialCompoundIds = useMemo(
+    () => new Map(
+      populationAgents.flatMap((agent) => {
+        const mapping = agent.ownedHome?.residenceMapping;
+        return mapping && mapping.districtId === agent.identity.homeDistrictId
+          ? [[agent.identity.id, mapping.compoundId] as const]
+          : [];
+      }),
+    ),
+    [populationAgents],
   );
   const residentialAssignments = useMemo(
     () => planResidentialHomeAssignments(populationIdentities, area, (from, to) => {
@@ -900,8 +912,8 @@ export function R3FNeighborhoodSurface({
         x: centerX + waypoint.x / unit,
         y: centerZ + waypoint.y / unit,
       })) ?? null;
-    }, unit),
-    [populationIdentities, area, point, movementObstacles, movementBounds, unit, centerX, centerZ],
+    }, unit, preferredResidentialCompoundIds),
+    [populationIdentities, preferredResidentialCompoundIds, area, point, movementObstacles, movementBounds, unit, centerX, centerZ],
   );
   useEffect(() => {
     if (overview || !population?.runtime || !residentialAssignments.length) return;
