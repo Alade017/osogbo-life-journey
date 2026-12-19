@@ -116,9 +116,14 @@ describe("population commands", () => {
     };
     const moved = assignPopulationResidentialHomes(ownedState, [purchasedAssignment]);
     expect(moved.agents[0]!.residentialHome).toEqual(purchasedAssignment);
+    const returningToMappedHome = assignPopulationResidentialHomes({
+      ...ownedState,
+      agents: [{ ...owned, neighborhoodReturn: { sceneSlug: purchasedMapping.sceneSlug, status: "walking" as const } }],
+    }, [purchasedAssignment]);
+    expect(returningToMappedHome.agents[0]!.residentialHome).toEqual(purchasedAssignment);
     const unsafeReturn = assignPopulationResidentialHomes({
       ...ownedState,
-      agents: [{ ...owned, neighborhoodReturn: { sceneSlug: assignment.sceneSlug, status: "walking" as const } }],
+      agents: [{ ...owned, neighborhoodReturn: { sceneSlug: "another-scene", status: "walking" as const } }],
     }, [purchasedAssignment]);
     expect(unsafeReturn.agents[0]!.residentialHome).toEqual(assignment);
     expect(assignPopulationResidentialHomes(base, [{
