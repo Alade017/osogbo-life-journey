@@ -6,6 +6,7 @@ import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
 import { PopulationNpcBody } from "./PopulationNpcBody";
 import {
   groceryVisitLegs,
+  compareGroceryQueueOrder,
   groceryCheckoutOwner,
   groceryQueuePositionClear,
   initializeGroceryVisit,
@@ -165,11 +166,16 @@ export function GroceryPopulationActor(props: {
       : null;
   }, [active, rows, slug, props.kind, props.locationId]);
   const livePositions = useRef(new Map<string, WalkPoint>());
-  const visitAgents = population?.runtime?.agents.filter(
+  const visitAgents = (population?.runtime?.agents.filter(
     (agent) =>
       agent.groceryVisit?.kind === props.kind &&
       agent.location?.endpoint.destination.locationSlug === slug,
-  ) ?? [];
+  ) ?? []).sort((a, b) =>
+    compareGroceryQueueOrder(
+      { ...a.groceryVisit!, npcId: a.identity.id },
+      { ...b.groceryVisit!, npcId: b.identity.id },
+    ),
+  );
   const visitIds = visitAgents.map((agent) => agent.identity.id);
   // Seed every active shopper before frame callbacks begin; otherwise the first
   // actor mounted could move before its neighbours have published live positions.
