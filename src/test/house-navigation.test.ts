@@ -62,6 +62,10 @@ describe("house navigation", () => {
     const rotated = furnitureOperatingObstacle({ ...base, rotation_deg: 90 }, [], 14, 11.2)!;
     expect(rotated.w).toBeCloseTo(body.d + 0.75);
     expect(rotated.d).toBeCloseTo(body.w);
+    // The scene applies -rotation_deg to the furniture group, so local +Z
+    // (the fridge front) points toward world -X at 90 degrees.
+    expect(rotated.x).toBeCloseTo(body.x - 0.375);
+    expect(rotated.z).toBeCloseTo(body.z);
   });
   it("reserves only model-supported operating zones", () => {
     const at = (art_key: string) => ({
@@ -89,7 +93,9 @@ describe("house navigation", () => {
     const rotatedChair = furnitureOperatingObstacle(
       { ...at("dining-chair"), rotation_deg: 90 }, [], 14, 11.2,
     )!;
-    expect(rotatedChair.x).toBeCloseTo(chairBody.x - 0.375);
+    // The chair's local -Z backrest side rotates toward world +X at 90 degrees.
+    expect(rotatedChair.x).toBeCloseTo(chairBody.x + 0.375);
+    expect(rotatedChair.z).toBeCloseTo(chairBody.z);
     const machine = furnitureOperatingObstacle(at("multi-gym-machine"), [], 14, 11.2)!;
     const machineBody = furnitureObstacle(at("multi-gym-machine"), [], 14, 11.2);
     expect(machine.d).toBeCloseTo(machineBody.d + 0.9);

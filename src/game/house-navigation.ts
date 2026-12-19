@@ -228,8 +228,10 @@ export function furnitureOperatingObstacle(
   const body = furnitureObstacle(p, slots, width, depth);
   const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
   const direction = side === "front" ? 1 : -1;
+  // HouseRoom3D rotates the rendered furniture by -rotation_deg around Y.
+  // Local +Z therefore points toward (-sin(angle), cos(angle)) in world space.
   return {
-    x: body.x + direction * Math.sin(angle) * clearance / 2,
+    x: body.x - direction * Math.sin(angle) * clearance / 2,
     z: body.z + direction * Math.cos(angle) * clearance / 2,
     w: body.w + Math.abs(Math.sin(angle)) * clearance,
     d: body.d + Math.abs(Math.cos(angle)) * clearance,
