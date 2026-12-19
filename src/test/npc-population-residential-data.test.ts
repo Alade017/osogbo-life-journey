@@ -106,6 +106,21 @@ describe("NPC residential database scene data", () => {
     })).toBeNull();
   });
 
+  it("requires an authorized private bed and a usable seat before mounting a residence", () => {
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [base.fixtures[1]],
+    })).toBeNull();
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [{ ...base.fixtures[0], access_mode: "shared" }, base.fixtures[1]],
+    })).toBeNull();
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      authorized_npc_ids: [],
+    })).toBeNull();
+  });
+
   it("drops invalid rows and duplicate residence/compound records from catalogue snapshots", () => {
     const records = parseNpcResidentialSceneRecords([
       base,
