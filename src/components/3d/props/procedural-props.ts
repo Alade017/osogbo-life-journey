@@ -11,6 +11,10 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { WorldTone } from "../world-theme";
+import {
+  RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
+  residentialCompoundDoorLayout,
+} from "@/game/neighborhood-geometry";
 
 /** One merged piece of a prop, drawn with the scene's material for its tone. */
 export type PropPart = { tone: WorldTone; geometry: BufferGeometry };
@@ -292,7 +296,7 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
   const side = (width - gate) / 2;
-  const houseW = width * 0.72;
+  const houseW = width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO;
   const houseD = depth * 0.5;
   const houseH = 2.6;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
@@ -300,21 +304,21 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
   const rise = 0.6;
   const slope = Math.hypot(run, rise);
   const angle = Math.atan2(rise, run);
-  const doorWidth = Math.min(0.42, houseW * 0.22);
-  const doorCenters = [0, houseW * 0.25].sort((a, b) => a - b);
+  const [playerDoor, npcDoor] = residentialCompoundDoorLayout(houseW);
+  const doorOpenings = [playerDoor, npcDoor].sort((a, b) => a.center - b.center);
   const frontWallParts: PropPart[] = [];
   let facadeCursor = -houseW / 2;
-  for (const doorCenter of doorCenters) {
-    const openingStart = doorCenter - doorWidth / 2;
-    const openingEnd = doorCenter + doorWidth / 2;
+  for (const door of doorOpenings) {
+    const openingStart = door.center - door.width / 2;
+    const openingEnd = door.center + door.width / 2;
     if (openingStart > facadeCursor) {
       frontWallParts.push(part("wall", new BoxGeometry(
         openingStart - facadeCursor, houseH, wallT,
       ), { at: [(facadeCursor + openingStart) / 2, houseH / 2, houseZ + houseD / 2 - wallT / 2] }));
     }
     frontWallParts.push(part("wall", new BoxGeometry(
-      doorWidth, houseH - 1.6, wallT,
-    ), { at: [doorCenter, 1.6 + (houseH - 1.6) / 2, houseZ + houseD / 2 - wallT / 2] }));
+      door.width, houseH - 1.6, wallT,
+    ), { at: [door.center, 1.6 + (houseH - 1.6) / 2, houseZ + houseD / 2 - wallT / 2] }));
     facadeCursor = Math.max(facadeCursor, openingEnd);
   }
   if (facadeCursor < houseW / 2) {
@@ -365,9 +369,9 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     }),
     // The centred door remains the private player entrance. A second offset door is
     // reserved for the NPC household access path; scene routing must still authorize entry.
-    part("door", new BoxGeometry(doorWidth, 1.6, 0.05), { at: [0, 0.8, houseZ + houseD / 2 + 0.01] }),
-    part("door", new BoxGeometry(doorWidth, 1.6, 0.05), {
-      at: [houseW * 0.25, 0.8, houseZ + houseD / 2 + 0.01],
+    part("door", new BoxGeometry(playerDoor.width, 1.6, 0.05), { at: [playerDoor.center, 0.8, houseZ + houseD / 2 + 0.01] }),
+    part("door", new BoxGeometry(npcDoor.width, 1.6, 0.05), {
+      at: [npcDoor.center, 0.8, houseZ + houseD / 2 + 0.01],
     }),
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [-houseW / 2 - 0.1, 1.15, houseZ + houseD / 2 + 0.45],
