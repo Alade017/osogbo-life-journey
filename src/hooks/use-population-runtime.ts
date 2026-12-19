@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
-import type { NpcBudget, NpcInventory } from "@/game/npc-population-economy";
+import type { NpcBudget, NpcInventory, NpcShopStockPurchase } from "@/game/npc-population-economy";
 import {
   advancePopulationRuntime,
   createPopulationRuntime,
@@ -16,6 +16,7 @@ export function usePopulationRuntime(
   enabled: boolean,
   persistedBudgets?: readonly NpcBudget[],
   persistedInventories?: readonly NpcInventory[],
+  persistedStockPurchases?: readonly NpcShopStockPurchase[],
   population?: readonly import("@/game/npc-population").PopulationIdentity[],
 ) {
   const clock = useOptionalGameTime();
@@ -43,9 +44,9 @@ export function usePopulationRuntime(
               })),
             };
           })()
-        : createPopulationRuntime(characterId, time, population, persistedBudgets, persistedInventories),
+        : createPopulationRuntime(characterId, time, population, persistedBudgets, persistedInventories, persistedStockPurchases),
     );
-  }, [enabled, characterId, time, ready, inputs, persistedBudgets, persistedInventories, population]);
+  }, [enabled, characterId, time, ready, inputs, persistedBudgets, persistedInventories, persistedStockPurchases, population]);
   const dispatch = useCallback(
     (command: (current: PopulationRuntime) => PopulationRuntime) => {
       if (!enabled || !ready || !characterId) return;
