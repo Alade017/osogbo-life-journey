@@ -73,6 +73,24 @@ describe("NPC food catalogue and inventory", () => {
     expect(second.state.agents[0]?.foodInventory?.[0]?.quantity).toBe(4);
     expect(buy(second.state, "third").state).toBe(second.state);
   });
+  it("prevents multiple NPCs from consuming the same finite catalogue stock", () => {
+    const second = base.agents.find((item) => item.identity.source === "generated" && item.identity.id !== npc.identity.id)!;
+    const secondAgent = {
+      ...second,
+      destination: scene,
+      location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
+      effectiveDecision: { activity: "eat", place: "home", reason: "schedule", startedAt: 480 } as const,
+    };
+    const shared = { ...state, agents: [agent, secondAgent] };
+    const limited = { ...row, stock: 2 };
+    const firstPurchase = runtimeNpcFoodPurchase(shared, npc.identity.id, access, [limited], "dine", "finite-first", evidence);
+    expect(firstPurchase.accepted).toBe(true);
+    const secondPurchase = runtimeNpcFoodPurchase(firstPurchase.state, second.identity.id, access, [limited], "dine", "finite-second", evidence);
+    expect(secondPurchase.accepted).toBe(false);
+    expect(secondPurchase.state).toBe(firstPurchase.state);
+    expect(firstPurchase.state.npcShopStockPurchases).toEqual([{ offerId: "offer", quantity: 2 }]);
+  });
+
   it("rejects purchases from authored identities and stale Buka visits", () => {
     const bukaScene = { kind: "district", districtId: "olaiya", locationSlug: null, landmarkId: null } as const;
     const bukaAccess: PopulationFoodShopAccess = {
