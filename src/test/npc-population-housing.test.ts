@@ -16,6 +16,12 @@ const offer: NpcHouseOffer = {
   districtId: npc.homeDistrictId!,
   purchasePrice: 100_000,
   active: true,
+  residenceMapping: {
+    compoundId: `${npc.homeDistrictId}:district-scene:compound-a`,
+    obstacleId: "compound-a",
+    sceneSlug: "district-scene",
+    districtId: npc.homeDistrictId!,
+  },
 };
 
 describe("NPC residential ownership", () => {
@@ -64,7 +70,7 @@ describe("NPC residential ownership", () => {
         districtId: "oja-oba",
         purchasePrice: 10_000,
         active: true,
-        residenceMapping: null,
+        residenceMapping: offer.residenceMapping,
       },
     ]);
   });
@@ -73,11 +79,26 @@ describe("NPC residential ownership", () => {
   it("uses active listings and the shared house catalogue rather than a second house list", () => {
     expect(isNpcHouseOfferAffordable(budget, offer)).toBe(false);
     expect(isNpcHouseOfferAffordable({ ...budget, cash: 100_000 + npcEssentialReserve() }, offer)).toBe(true);
+    expect(isNpcHouseOfferAffordable(
+      { ...budget, cash: 100_000 + npcEssentialReserve() },
+      { ...offer, residenceMapping: null },
+    )).toBe(false);
     expect(isNpcHouseOfferAffordable(budget, { ...offer, active: false })).toBe(false);
     expect(isNpcHouseOfferAffordable(budget, { ...offer, houseTypeId: "unknown" })).toBe(false);
   });
 
-  it("purchases an affordable home locally while preserving essential cash", () => {
+  it("rejects an unmapped home before charging the NPC", () => {
+    const funded = { ...budget, cash: 70_000, savings: 50_000 };
+    const result = purchaseNpcHouse(
+      npc, funded, null, { ...offer, residenceMapping: null },
+      { id: "unmapped-home", minute: 600 },
+    );
+    expect(result.accepted).toBe(false);
+    expect(result.budget).toBe(funded);
+    expect(result.home).toBeNull();
+  });
+
+  it("purchases an affordable mapped home locally while preserving essential cash", () => {
     const funded = { ...budget, cash: 70_000, savings: 50_000 };
     const result = purchaseNpcHouse(npc, funded, null, offer, { id: "home-buy-1", minute: 600 });
     expect(result.accepted).toBe(true);
