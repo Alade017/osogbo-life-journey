@@ -1,5 +1,6 @@
 import { MEALS } from "@/lib/cooking-menu";
 import { INGREDIENT_SUBSTITUTES } from "@/lib/food-recipe-engine";
+import { isDiningItem } from "@/lib/food-venue";
 import type { PopulationFoodItem } from "./npc-population-food-catalogue";
 import type { PopulationFoodRecipeRow } from "./npc-population-food-data";
 import type { PopulationRecipe } from "./npc-population-cooking";
@@ -39,7 +40,7 @@ export function populationRecipesFromData(
 
     const output = itemsBySlug.get(row.meal_slug);
     const meal = output ? mealsByName.get(normalizeName(output.name)) : undefined;
-    if (!output || !meal || !output.usable) continue;
+    if (!output || !meal || !output.usable || !isDiningItem(output)) continue;
 
     const ingredients: PopulationRecipe["ingredients"][number][] = [];
     let invalidRequiredLine = false;
@@ -49,15 +50,18 @@ export function populationRecipesFromData(
         continue;
       }
       const primary = itemsBySlug.get(line.ingredient);
+      const validPrimary = primary && isDiningItem(primary) ? primary : undefined;
       const substituteIds = (INGREDIENT_SUBSTITUTES[line.ingredient] ?? [])
-        .map((slug) => itemsBySlug.get(slug)?.id)
+        .map((slug) => itemsBySlug.get(slug))
+        .filter((item): item is PopulationFoodItem => Boolean(item && isDiningItem(item)))
+        .map((item) => item.id)
         .filter((id): id is string => typeof id === "string" && id.length > 0);
-      if (!primary && substituteIds.length === 0) {
+      if (!validPrimary && substituteIds.length === 0) {
         if (!line.optional) invalidRequiredLine = true;
         continue;
       }
       ingredients.push({
-        itemIds: [...new Set([...(primary ? [primary.id] : []), ...substituteIds])],
+        itemIds: [...new Set([...(validPrimary ? [validPrimary.id] : []), ...substituteIds])],
         quantity: line.quantity,
         ...(line.optional ? { optional: true } : {}),
       });
