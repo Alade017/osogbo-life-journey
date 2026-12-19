@@ -34,7 +34,7 @@ describe("NPC routine and social simulation", () => {
       available: true,
     });
     expect(atNight).toMatchObject({
-      destinationSlug: "residential",
+      destinationSlug: "oja-oba",
       destination: "home",
       label: "sleeping",
       available: false,
@@ -57,12 +57,11 @@ describe("NPC routine and social simulation", () => {
   });
 
   it("sends NPCs with outdoor routines indoors during rain", () => {
-    const lookup = (slug: string) =>
-      slug === "residential" || slug === "cultural-district" ? slug : null;
+    const lookup = (slug: string) => (slug === "oke-fia" || slug === "freedom-park" ? slug : null);
     const tunde = NPC_CATALOG.find((npc) => npc.id === "npc-tunde")!;
     const rainyPark = npcActivityAt(tunde, { ...INITIAL_GAME_TIME, hour: 18 }, lookup, "rainy");
     expect(rainyPark).toMatchObject({
-      destinationSlug: "residential",
+      destinationSlug: "oke-fia",
       destination: "home",
       label: "staying indoors during the rain",
     });

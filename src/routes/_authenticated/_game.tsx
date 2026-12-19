@@ -304,6 +304,7 @@ function GameLayout() {
                 "game-shell city-game navigation-redesign card-refresh dashboard-ui-refresh min-h-screen pb-20 md:pb-0",
                 pathname === "/house" && "home-scene",
                 homeHud && "home-hud",
+                pathname === "/neighborhood" && "neighborhood-hud",
                 profile?.reduced_motion && "reduce-motion",
                 phoneOpen && "phone-open",
                 housingOpen && "hud-menu-open",
@@ -333,6 +334,7 @@ function GameLayout() {
                         player={player}
                         location={currentLocation?.name ?? "Osogbo"}
                         unread={unread}
+                        showNotifications={pathname !== "/neighborhood"}
                       >
                         <Outlet />
                       </HomeDashboard>

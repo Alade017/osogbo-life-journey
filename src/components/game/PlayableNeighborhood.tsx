@@ -11,13 +11,19 @@ import {
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { PlayerMovementControls } from "@/components/game/PlayerMovementControls";
 import { HomeLink } from "@/components/game/HomeLink";
+import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
+import { fetchHomeDistrictState, HOME_DISTRICT_QUERY_KEY } from "@/lib/home-districts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
   DoorOpen,
   Home,
   Landmark,
+  Layers,
   Map as MapIcon,
+  Target,
+  Wifi,
+  WifiOff,
   MessageCircle,
   Handshake,
   ShoppingBag,
@@ -25,6 +31,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ActiveGoalSummary } from "@/components/game/ActiveGoalSummary";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { NpcConversationActions } from "@/components/game/NpcConversationActions";
 import {
@@ -343,6 +350,18 @@ const KEY_DIRECTIONS: Readonly<Record<string, MovementDirection>> = {
   KeyD: "east",
 };
 
+/** A place's street is its district's street; a district (or an unknown slug) keeps its own. */
+function streetLocationFor<T extends { id: string; slug: string }>(
+  location: T | undefined,
+  all: readonly T[],
+): T | undefined {
+  if (!location) return undefined;
+  const districtId = osogboDistrictForPlace(location.slug);
+  if (!districtId) return location;
+  const streetSlug = districtId === "olaiya" ? "city-centre" : districtId;
+  return all.find((item) => item.slug === streetSlug) ?? location;
+}
+
 const ResidentialCompoundVenue = lazy(() =>
   import("./ResidentialCompoundVenue").then((module) => ({
     default: module.ResidentialCompoundVenue,
@@ -366,6 +385,13 @@ export function PlayableNeighborhood() {
   const queryClient = useQueryClient();
   const { simulation } = useGameTime();
   const [connectionAttempt, setConnectionAttempt] = useState(0);
+  const [markerKinds, setMarkerKinds] = useState<("home" | "market" | "work")[]>([
+    "home",
+    "market",
+    "work",
+  ]);
+  const [showLandmarks, setShowLandmarks] = useState(true);
+  const [goalsOpen, setGoalsOpen] = useState(false);
 
   // The neighbourhood is a game viewport, not a document section. Prevent the browser
   // page from scrolling while this route is mounted, then restore the previous shell state.
@@ -401,16 +427,30 @@ export function PlayableNeighborhood() {
     ...q.locations(),
     enabled: !!characterQuery.data?.current_location_id,
   });
-  const currentLocation = locationsQuery.data?.find(
+  const characterLocation = locationsQuery.data?.find(
     (location) => location.id === characterQuery.data?.current_location_id,
   );
+  // Going outside always opens the street of the district the player lives in, never a place's own.
+  const currentLocation = useMemo(
+    () => streetLocationFor(characterLocation, locationsQuery.data ?? []),
+    [characterLocation, locationsQuery.data],
+  );
   const district = useMemo(() => playableDistrictForLocation(currentLocation), [currentLocation]);
+  // The player lives in one chosen district; its street is the only one with the home and compound.
+  const homeDistrictQuery = useQuery({
+    queryKey: [HOME_DISTRICT_QUERY_KEY],
+    queryFn: fetchHomeDistrictState,
+    enabled: !!characterQuery.data?.id,
+  });
+  const chosenHomeSlug = homeDistrictQuery.data?.chosenSlug;
+  const homeStreetSlug = chosenHomeSlug === "olaiya" ? "city-centre" : chosenHomeSlug;
+  const atHomeDistrict = !!district && !!currentLocation && currentLocation.slug === homeStreetSlug;
   const area = district?.area ?? neighborhoodAreaForSlug("city-centre");
   const homeQuery = useQuery({
     ...canonicalHomeOptions(characterQuery.data?.id),
-    enabled: !!characterQuery.data?.id && currentLocation?.slug === "city-centre",
+    enabled: !!characterQuery.data?.id && atHomeDistrict,
   });
-  const homeTypeId = district?.personalHome ? homeTypeFromRecord(homeQuery.data) : null;
+  const homeTypeId = atHomeDistrict ? homeTypeFromRecord(homeQuery.data) : null;
   const npcQuery = useQuery({ ...q.npcs(), enabled: !!currentLocation?.id });
   const npcRelationships = useQuery({ ...q.npcRelationships(), enabled: !!currentLocation?.id });
   const placesQuery = useQuery({ ...q.places(), enabled: !!currentLocation?.id });
@@ -443,13 +483,11 @@ export function PlayableNeighborhood() {
   const transition = useOutsideTransition();
   const leavingStepsRef = useRef({ data: false, scene: false });
   const [scene, setScene] = useState<NeighborhoodSceneHandle | null>(null);
-  const [peopleOpen, setPeopleOpen] = useState(false);
   const [zoom, setZoom] = useState<number>(NEIGHBORHOOD_CAMERA.defaultZoom);
   const [featureLabel, setFeatureLabel] = useState<string | null>(null);
   const directionsRef = useRef(directions);
   directionsRef.current = directions;
   const lastIntentRef = useRef("0:0");
-  const [compoundOpen, setCompoundOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<InteractionPanel | null>(null);
   const [selectedBuildingName, setSelectedBuildingName] = useState<string | null>(null);
   const [selectedShopSlug, setSelectedShopSlug] = useState<string | null | undefined>(undefined);
@@ -468,7 +506,7 @@ export function PlayableNeighborhood() {
   const [hasWalked, setHasWalked] = useState(false);
   const autoWalkRouteRef = useRef<{ route: WorldPoint[]; index: number } | null>(null);
   const zoneModalOpen = zoneState.activeZoneId !== null || zoneState.activeNpcId !== null;
-  const anyModalOpen = activePanel !== null || zoneModalOpen || compoundOpen;
+  const anyModalOpen = activePanel !== null || zoneModalOpen;
 
   const player = players.find((candidate) => candidate.sessionId === sessionId);
   const playerRef = useRef(player);
@@ -508,6 +546,13 @@ export function PlayableNeighborhood() {
     },
     [area.objects, area.obstacles, area.roads, district],
   );
+  // The room hook retries with backoff while offline. Also retry as soon as the browser reports it is back online.
+  useEffect(() => {
+    if (connectionState !== "unavailable") return;
+    const retry = () => setConnectionAttempt((current) => current + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [connectionState]);
 
   useEffect(() => {
     if (!player || !district) return;
@@ -693,7 +738,7 @@ export function PlayableNeighborhood() {
   );
   const interactionTargets = useMemo(() => {
     const buildings = area.objects.filter((object) => {
-      if (object.kind === "home") return !!district?.personalHome && !!homeTypeId;
+      if (object.kind === "home") return !!atHomeDistrict && !!homeTypeId;
       if (object.kind === "market")
         return hasShopOffers || hasLocalBusinesses || hasBankServices || hasVenueInterior;
       if (object.kind === "work") return hasCareerServices;
@@ -712,7 +757,7 @@ export function PlayableNeighborhood() {
   }, [
     activeNpcs,
     area,
-    district?.personalHome,
+    atHomeDistrict,
     hasBankServices,
     hasCareerServices,
     hasLocalBusinesses,
@@ -784,7 +829,7 @@ export function PlayableNeighborhood() {
   const enterHome = useMutation({
     onMutate: () => beginTransition("entering", "Heading to your door", 3),
     mutationFn: async () => {
-      if (!district?.personalHome || !homeTypeId)
+      if (!atHomeDistrict || !homeTypeId)
         throw new Error("Your home entrance is available in Olaiya.");
       const { data, error } = await supabase.rpc("enter_player_home");
       if (error) throw new Error(error.message);
@@ -806,22 +851,13 @@ export function PlayableNeighborhood() {
   const enterHomeNow = enterHome.mutate;
   const nearHome = nearbyObject?.kind === "home";
   const activateHome = useCallback(() => {
-    if (nearHome || !homeObject || !district?.personalHome) {
+    if (nearHome || !homeObject || !atHomeDistrict) {
       enterHomeNow();
       return;
     }
     setHomeBound(startPathfindingTo({ x: homeObject.x, y: homeObject.y }));
-  }, [nearHome, homeObject, district?.personalHome, enterHomeNow, startPathfindingTo]);
+  }, [nearHome, homeObject, atHomeDistrict, enterHomeNow, startPathfindingTo]);
   const enteringHome = enterHome.isPending;
-  const openCompound = () => {
-    autoWalkRouteRef.current = null;
-    groundTargetRef.current = null;
-    setGroundTarget(null);
-    setDirections(new Set());
-    setPendingTargetId(null);
-    setHomeBound(false);
-    setCompoundOpen(true);
-  };
   useEffect(() => {
     if (connectionState !== "connected" || !homeBound || nearbyObject?.kind !== "home") return;
     setHomeBound(false);
@@ -835,7 +871,6 @@ export function PlayableNeighborhood() {
     lastIntentRef.current = "0:0";
     setZoom(NEIGHBORHOOD_CAMERA.defaultZoom);
     setActivePanel(null);
-    setCompoundOpen(false);
     setSelectedBuildingName(null);
     setSelectedShopSlug(undefined);
     setBusinessView("actions");
@@ -860,7 +895,6 @@ export function PlayableNeighborhood() {
     dispatchZone(setPendingZoneId(null));
     dispatchZone(closeZoneInteraction());
     setActivePanel(null);
-    setCompoundOpen(false);
   }, [connectionState, currentLocation?.id]);
 
   /** Career shifts ask the server to walk the character to work from this neighbourhood. */
@@ -1433,7 +1467,7 @@ export function PlayableNeighborhood() {
     connection: connectionState,
     connectionError,
     hasDistrict: district !== null,
-    homeLoading: !!district?.personalHome && homeQuery.isLoading,
+    homeLoading: !!atHomeDistrict && homeQuery.isLoading,
     sceneReady,
   });
   if (characterQuery.isLoading || locationsQuery.isLoading)
@@ -1476,6 +1510,56 @@ export function PlayableNeighborhood() {
         </div>
       ) : (
         <div className="neighborhood-world-card">
+          <div className="neighborhood-hud-tools">
+            <details
+              className="neighborhood-active-goal"
+              open={goalsOpen}
+              onToggle={(event) => setGoalsOpen(event.currentTarget.open)}
+            >
+              <summary title="Active goal / task">
+                <Target size={17} aria-hidden="true" />
+                <span>Goals</span>
+              </summary>
+              {goalsOpen && <ActiveGoalSummary />}
+            </details>
+          </div>
+          <details className="neighborhood-marker-filters">
+            <summary aria-label="Location filters" title="Location filters">
+              <Layers size={19} aria-hidden="true" />
+            </summary>
+            <fieldset>
+              <legend className="sr-only">Visible location labels</legend>
+              {(
+                [
+                  { kind: "home", label: "Residential" },
+                  { kind: "market", label: "Venues" },
+                  { kind: "work", label: "Jobs" },
+                ] as const
+              ).map(({ kind, label }) => (
+                <label key={kind}>
+                  <input
+                    type="checkbox"
+                    checked={markerKinds.includes(kind)}
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      setMarkerKinds((current) =>
+                        checked ? [...current, kind] : current.filter((value) => value !== kind),
+                      );
+                    }}
+                  />
+                  {label}
+                </label>
+              ))}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showLandmarks}
+                  onChange={(event) => setShowLandmarks(event.currentTarget.checked)}
+                />
+                Landmarks
+              </label>
+            </fieldset>
+          </details>
           {connectionState === "connected" && !hasWalked && (
             <div className="neighborhood-walk-hint" aria-label="Movement instruction">
               Tap the ground or a zone to walk
@@ -1487,41 +1571,16 @@ export function PlayableNeighborhood() {
                 presentation="screen"
                 title={loadingStage.title}
                 detail={loadingStage.detail}
-                action={
-                  loadingStage.retry ? (
-                    <button
-                      type="button"
-                      className="world-loading-retry"
-                      onClick={() => setConnectionAttempt((current) => current + 1)}
-                    >
-                      Retry now
-                    </button>
-                  ) : undefined
-                }
               />
             </div>
           )}
-          {connectionState !== "connected" && (
+          {connectionState === "unavailable" && (
             <div className="neighborhood-connection-notice" role="status">
-              <strong>
-                {connectionState === "unavailable"
-                  ? "Connection unavailable"
-                  : "Connecting to the streets…"}
-              </strong>
-              <p>
-                {connectionState === "unavailable"
-                  ? connectionError
-                  : "Your destination is open. Movement becomes available when the server connects."}
-              </p>
-              {connectionState === "unavailable" && (
-                <button
-                  type="button"
-                  onClick={() => setConnectionAttempt((current) => current + 1)}
-                >
-                  Retry connection
-                </button>
+              <WifiOff size={17} aria-hidden="true" />
+              <span>Offline</span>
+              {connectionError && (
+                <small className="neighborhood-connection-reason">{connectionError}</small>
               )}
-              <Link to="/map">City map</Link>
             </div>
           )}
           {district && (
@@ -1612,104 +1671,13 @@ export function PlayableNeighborhood() {
                     </div>
                   </div>
                 )}
-                <Link to="/map" className="neighborhood-map-shortcut">
-                  <MapIcon size={16} aria-hidden="true" /> Explore 3D map
-                </Link>
-                <div className="neighborhood-zoom-controls" aria-label="Neighborhood map controls">
-                  <Link to="/map" aria-label="City map">
-                    <MapIcon size={16} aria-hidden="true" />
-                  </Link>
-                </div>
               </div>
-              {(activeNpcs.length > 0 || zoneNpcs.length > 0) && (
-                <button
-                  type="button"
-                  className="neighborhood-people-toggle"
-                  aria-expanded={peopleOpen}
-                  aria-controls="neighborhood-people-panel"
-                  onClick={() => setPeopleOpen((open) => !open)}
-                >
-                  <Users size={16} aria-hidden="true" />
-                  People · {activeNpcs.length + zoneNpcs.length}
-                </button>
-              )}
-              {(activeNpcs.length > 0 || zoneNpcs.length > 0) && peopleOpen && (
-                <section
-                  id="neighborhood-people-panel"
-                  className="neighborhood-people"
-                  aria-label="People in this neighbourhood"
-                >
-                  <div className="neighborhood-people-heading">
-                    <strong>People around here</strong>
-                    <span>Tap anyone to walk over &amp; chat</span>
-                  </div>
-                  <div className="neighborhood-people-list">
-                    {zoneNpcs.map((zNpc) => {
-                      const isNearby = nearbyZoneNpcMatch?.npc.id === zNpc.id;
-                      return (
-                        <button
-                          key={zNpc.id}
-                          type="button"
-                          className="neighborhood-person"
-                          onClick={() => {
-                            setPeopleOpen(false);
-                            selectZoneTarget(zNpc.id);
-                          }}
-                        >
-                          <span className="neighborhood-person-copy">
-                            <strong>{zNpc.name}</strong>
-                            <span>
-                              {zNpc.role} · {zNpc.zoneTag.replace("_", " ")}
-                            </span>
-                          </span>
-                          <span className="neighborhood-person-action">
-                            {isNearby ? "Chat" : "Walk over"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    {activeNpcs.map((npc) => {
-                      const isNearby = nearbyObject?.id === npc.id;
-                      return (
-                        <button
-                          key={npc.id}
-                          type="button"
-                          className="neighborhood-person"
-                          onClick={() => selectWorldTarget(npc.id)}
-                          disabled={npc.isMoving || !npc.available}
-                          aria-label={
-                            isNearby
-                              ? `Talk with ${npc.name}, ${npc.activity}`
-                              : `${npc.name}, ${npc.activity}. Move closer to interact`
-                          }
-                        >
-                          <span className="neighborhood-person-copy">
-                            <strong>{npc.name}</strong>
-                            <span>
-                              {npc.role} · {npc.activity}
-                            </span>
-                          </span>
-                          <span className="neighborhood-person-action">
-                            {npc.isMoving
-                              ? "On the move"
-                              : !npc.available
-                                ? "Resting"
-                                : isNearby
-                                  ? "Talk"
-                                  : "Move closer"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
               {enterHome.isError && (
                 <p className="neighborhood-error" role="alert">
                   {enterHome.error.message}
                 </p>
               )}
-              {district.personalHome && homeQuery.isError && (
+              {atHomeDistrict && homeQuery.isError && (
                 <p className="neighborhood-error" role="alert">
                   Your home information could not be loaded. Movement is available, but home entry
                   is temporarily disabled.
@@ -1954,42 +1922,29 @@ export function PlayableNeighborhood() {
                 npcTip={zoneState.lastNpcTip}
                 onNpcTipSelect={handleNpcTipSelect}
               />
-              <Dialog
-                open={compoundOpen}
-                onOpenChange={(open) => {
-                  if (open) openCompound();
-                  else setCompoundOpen(false);
-                }}
-              >
-                <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-5xl">
-                  <DialogTitle className="sr-only">Residential compound</DialogTitle>
-                  <DialogDescription className="sr-only">
-                    Explore the courtyard, facilities and private home entrances.
-                  </DialogDescription>
+              {atHomeDistrict && homeTypeId && (
+                <section className="neighborhood-compound-inline" aria-label="Residential compound">
                   <Suspense
                     fallback={
                       <WorldLoadingIndicator
-                        title="Opening the compound"
+                        title="Loading the compound"
                         detail="Preparing the courtyard…"
                       />
                     }
                   >
                     <ResidentialCompoundVenue
-                      key={homeTypeId ?? "default"}
+                      key={homeTypeId}
                       homeTypeId={homeTypeId}
                       enteringHome={enteringHome || homeBound}
-                      {...(district?.personalHome && homeTypeId && !homeQuery.isError
+                      {...(!homeQuery.isError
                         ? {
-                            onEnterHome: () => {
-                              setCompoundOpen(false);
-                              enterHome.mutate();
-                            },
+                            onEnterHome: () => enterHome.mutate(),
                           }
                         : {})}
                     />
                   </Suspense>
-                </DialogContent>
-              </Dialog>
+                </section>
+              )}
               <div className="neighborhood-controls-row">
                 {requestedWorkplace === currentLocation?.slug &&
                   connectionState === "connected" &&
@@ -2023,16 +1978,6 @@ export function PlayableNeighborhood() {
                     onFollowChange={(enabled) => scene?.setFollow(enabled)}
                   />
                 )}
-                {district?.personalHome && (
-                  <button
-                    type="button"
-                    className="neighborhood-go-home"
-                    disabled={enteringHome || homeBound}
-                    onClick={openCompound}
-                  >
-                    Explore compound
-                  </button>
-                )}
                 {homeTypeId && (
                   <button
                     type="button"
@@ -2041,7 +1986,7 @@ export function PlayableNeighborhood() {
                     aria-busy={enteringHome || homeBound}
                     onClick={() => activateHome()}
                   >
-                    {enteringHome || homeBound ? "Going home…" : "Go home"}
+                    {enteringHome || homeBound ? "Going inside…" : "Go inside"}
                   </button>
                 )}
               </div>

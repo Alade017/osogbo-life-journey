@@ -237,120 +237,6 @@
   font-weight: 800;
 }
 
-.neighborhood-people-toggle {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 12px);
-  left: max(12px, env(safe-area-inset-left));
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0 1rem;
-  border: 1px solid rgba(22, 34, 92, 0.2);
-  border-radius: 999px;
-  background: rgba(250, 247, 240, 0.94);
-  backdrop-filter: blur(12px);
-  color: #16225c;
-  box-shadow: 0 8px 22px rgba(22, 34, 92, 0.16);
-  font-size: 0.84rem;
-  font-weight: 750;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.neighborhood-people {
-  position: absolute;
-  z-index: 4;
-  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 66px);
-  left: max(12px, env(safe-area-inset-left));
-  display: grid;
-  gap: 0.75rem;
-  width: min(380px, calc(100% - 24px));
-  max-height: 46vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--shape-card);
-  background: var(--card);
-  box-shadow: var(--elevation-card);
-}
-
-.neighborhood-people-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 0.75rem;
-}
-
-.neighborhood-people-heading strong {
-  color: var(--brand-ink);
-  font-size: 0.9rem;
-}
-
-.neighborhood-people-heading > span,
-.neighborhood-person-copy > span {
-  color: var(--color-text-secondary);
-  font-size: 0.78rem;
-}
-
-.neighborhood-people-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.neighborhood-person {
-  display: flex;
-  min-width: min(100%, 15rem);
-  min-height: 52px;
-  flex: 1 1 15rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--shape-button);
-  padding: 0.55rem 0.7rem;
-  background: var(--color-surface);
-  color: var(--foreground);
-  text-align: left;
-}
-
-.neighborhood-person:hover {
-  background: var(--color-primary-soft);
-}
-
-.neighborhood-person:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.neighborhood-person-copy {
-  display: grid;
-  min-width: 0;
-  gap: 0.15rem;
-}
-
-.neighborhood-person-copy strong {
-  color: var(--brand-ink);
-  font-size: 0.84rem;
-}
-
-.neighborhood-person-copy > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.neighborhood-person-action {
-  flex: 0 0 auto;
-  color: var(--brand-royal-deep);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
 .neighborhood-action-card {
   display: inline-flex;
   min-height: 48px;
@@ -975,18 +861,36 @@ body:has(.neighborhood-page) {
 }
 
 /* The real world remains visible during connection problems; no client-side movement fallback. */
+/* Offline status: a non-clickable pill centred at the top. It is only rendered while offline. */
 .neighborhood-connection-notice {
   position: absolute;
-  z-index: 8;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  max-width: min(400px, calc(100% - 24px));
-  padding: 12px 16px;
+  z-index: 6;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--border);
-  border-radius: var(--shape-card);
+  border-radius: 999px;
   background: var(--card);
-  color: var(--foreground);
+  color: var(--brand-ink);
   box-shadow: var(--elevation-card);
+  font-weight: 650;
+  pointer-events: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 18px;
+  text-align: center;
+}
+.neighborhood-connection-reason {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .neighborhood-connection-notice p {
   margin: 6px 0;
@@ -1161,4 +1065,125 @@ body:has(.neighborhood-page) {
     transform: translateX(-50%);
     translate: none;
   }
+}
+
+/* Top-left stack under the status row: Goals, then the layers filter on the right. The Offline notice
+   sits top-right. Positioned inside the world card, below the status row. */
+.neighborhood-hud-tools {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.neighborhood-hud-tools details summary,
+.neighborhood-active-goal summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.neighborhood-marker-filters {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+}
+.neighborhood-marker-filters summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  cursor: pointer;
+  list-style: none;
+}
+.neighborhood-marker-filters fieldset {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 160px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+}
+.neighborhood-connection-notice {
+  position: absolute;
+  z-index: 5;
+  top: 64px;
+  right: 12px;
+  max-width: min(240px, calc(100% - 24px));
+}
+
+/* Street top bar, matching the reference design: dark pills, a full-width dark weather bar and
+   gold figures. Scoped to the neighbourhood page via the shell's neighborhood-hud class. */
+.game-shell.neighborhood-hud .world-environment {
+  margin: 12px 12px 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 88%, transparent);
+  color: var(--background);
+  box-shadow: var(--elevation-card);
+}
+.game-shell.neighborhood-hud .home-dashboard .hd-status {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 10px 12px 0;
+}
+.game-shell.neighborhood-hud .home-dashboard .hd-area {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+}
+.game-shell.neighborhood-hud .home-dashboard .hd-area small {
+  color: color-mix(in srgb, var(--background) 75%, transparent);
+}
+.game-shell.neighborhood-hud .home-dashboard .hd-balance {
+  border: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: #facc15;
+}
+.game-shell.neighborhood-hud .neighborhood-connection-notice {
+  background: var(--foreground);
+  border-color: transparent;
+  color: #facc15;
+}
+.game-shell.neighborhood-hud .neighborhood-connection-reason {
+  color: color-mix(in srgb, var(--background) 80%, transparent);
+}
+.game-shell.neighborhood-hud .neighborhood-marker-filters summary {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* Residential compound shown directly in the street, instead of behind a dialog. */
+.neighborhood-compound-inline {
+  position: absolute;
+  z-index: 3;
+  inset: 72px 12px 96px;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--elevation-card);
 }

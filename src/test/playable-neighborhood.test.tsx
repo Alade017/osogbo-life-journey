@@ -270,7 +270,11 @@ beforeEach(() => {
   state.jobRows = [];
   state.position = null;
   state.routeBlocked = false;
-  state.rpc.mockResolvedValue({ data: null, error: null });
+  state.rpc.mockImplementation(async (name: string) =>
+    name === "home_district_state"
+      ? { data: { chosenSlug: "city-centre", districts: [] }, error: null }
+      : { data: null, error: null },
+  );
   state.currentAction = null;
   client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -333,7 +337,7 @@ it("loads Oja-Oba's confirmed room and correct origin without fetching or exposi
   });
   expect(state.homeReads).toBe(0);
   expect(screen.queryByRole("button", { name: /Enter your home/ })).not.toBeInTheDocument();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("offers shop interactions only when real local shop offers are configured", async () => {
@@ -456,7 +460,7 @@ it("does not allow a distant NPC target to bypass the proximity gate", async () 
   const sceneProps = state.scene.mock.lastCall?.[0];
   await act(async () => sceneProps?.onSelectTarget("npc-adeola"));
   expect(screen.queryByRole("button", { name: "Say hello" })).not.toBeInTheDocument();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("leaves the old room and ignores its late state events when changing districts", async () => {
@@ -563,7 +567,8 @@ it("reports a bounded timeout when joining never resolves", async () => {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15_000);
   });
-  expect(screen.getByRole("button", { name: "Retry connection" })).toBeEnabled();
+  expect(screen.getByText("Offline")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Retry connection" })).not.toBeInTheDocument();
   expect(screen.queryByText(/Connected ·/)).not.toBeInTheDocument();
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1_500);
@@ -657,14 +662,14 @@ it("stops a failed route without sending direct movement through the blocked des
 it("shows the destination while the room is unavailable without accepting local movement", async () => {
   state.join.mockRejectedValue(new Error("Failed to fetch"));
   show();
-  await screen.findByText("Connection unavailable");
+  await screen.findByText("Offline");
   expect(screen.getByText("R3F neighbourhood")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Retry connection" })).toBeEnabled();
+  expect(screen.queryByRole("button", { name: "Retry connection" })).not.toBeInTheDocument();
   expect(state.scene.mock.lastCall?.[0].interactionTargets).toEqual([]);
   expect(state.scene.mock.lastCall?.[0].playersRef.current).toEqual([]);
   await act(async () => state.scene.mock.lastCall?.[0].onGroundTap({ x: 500, y: 300 }));
   expect(state.scene.mock.lastCall?.[0].groundTarget).toBeNull();
-  expect(state.rpc).not.toHaveBeenCalled();
+  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
 });
 
 it("discards held keys and stale taps when the room disconnects, requiring fresh input after reconnect", async () => {
@@ -683,11 +688,14 @@ it("discards held keys and stale taps when the room disconnects, requiring fresh
     true,
   );
   await act(async () => first.listeners.leave?.(1006));
-  expect(screen.getByText("Connection unavailable")).toBeInTheDocument();
+  expect(screen.getByText("Offline")).toBeInTheDocument();
   act(() => fireEvent.keyDown(window, { code: "ArrowLeft" }));
   await act(async () => previousTap?.({ x: 500, y: 300 }));
   expect(state.scene.mock.lastCall?.[0].groundTarget).toBeNull();
-  await act(async () => screen.getByRole("button", { name: "Retry connection" }).click());
+  // Reconnection is automatic: the browser reporting it is back online triggers a retry.
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 250));
   });

@@ -53,7 +53,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Market trader",
     occupation: "Sells fresh produce at Aiyegbaju Market",
     personality: "warm",
-    homeSlug: "residential",
+    homeSlug: "oja-oba",
     workSlug: "aiyegbaju-market",
     interests: ["cooking", "family", "market stories"],
     topics: ["The best pepper stalls", "Sunday cooking", "A busy market morning"],
@@ -70,7 +70,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Apprentice mechanic",
     occupation: "Learning vehicle repairs",
     personality: "playful",
-    homeSlug: "residential",
+    homeSlug: "oke-fia",
     workSlug: "old-garage",
     interests: ["football", "engines", "music"],
     topics: ["Weekend football", "A tricky engine repair", "New music in town"],
@@ -87,7 +87,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Community teacher",
     occupation: "Teaches at a local school",
     personality: "thoughtful",
-    homeSlug: "residential",
+    homeSlug: "city-centre",
     workSlug: "uniosun-main-campus",
     interests: ["books", "young people", "local history"],
     topics: ["A book worth reading", "School life", "Osogbo history"],
@@ -105,7 +105,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Café owner",
     occupation: "Runs a small neighbourhood café",
     personality: "ambitious",
-    homeSlug: "residential",
+    homeSlug: "oja-oba",
     workSlug: "osun-mall",
     interests: ["business", "football", "hospitality"],
     topics: ["Growing a small business", "The café regulars", "A big match coming up"],
@@ -123,7 +123,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Local artist",
     occupation: "Creates murals and community art",
     personality: "creative",
-    homeSlug: "residential",
+    homeSlug: "oke-fia",
     workSlug: "mandela-freedom-park",
     interests: ["art", "music", "culture"],
     topics: ["A new mural idea", "Osogbo's creative scene", "Favourite colours"],
@@ -141,7 +141,7 @@ export const NPC_CATALOG: NpcDefinition[] = [
     role: "Court records clerk",
     occupation: "Helps visitors find the right public counter",
     personality: "thoughtful",
-    homeSlug: "residential",
+    homeSlug: "city-centre",
     workSlug: "osogbo-high-court",
     interests: ["public service", "local history", "reading"],
     topics: ["How court records are organized", "Public service careers", "A quiet afternoon book"],
@@ -173,7 +173,7 @@ export function npcActivityAt(
       : kind === "market"
         ? "oja-oba"
         : kind === "park"
-          ? "cultural-district"
+          ? "freedom-park"
           : npc.homeSlug;
   const missing = !weatherFallback && !locationBySlug(requested);
   const destinationSlug = weatherFallback || missing ? npc.homeSlug : requested;

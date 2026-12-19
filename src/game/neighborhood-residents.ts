@@ -4,7 +4,7 @@ import {
   type GroundRect,
 } from "@/game/neighborhood-geometry";
 import { neighborhoodNpcDestinationPoint, type NpcPoint } from "@/game/neighborhood-npc-layout";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { NEIGHBORHOOD_SIZE, type NeighborhoodArea } from "@/game/neighborhood-model";
 
 /**
  * Ambient residents: background people who live in a neighbourhood and walk its streets all day.
@@ -53,8 +53,13 @@ function unit(seed: string, n: number): number {
 
 /** The walkable rectangle of the district: its environment, inset so people stay off the edge. */
 function walkableBounds(area: NeighborhoodArea): GroundRect {
-  const env = area.environment;
-  if (!env) throw new Error(`${area.slug} needs an environment for ambient residents`);
+  // Areas without a real model walk on the standard street footprint.
+  const env = area.environment ?? {
+    x: NEIGHBORHOOD_SIZE.width / 2,
+    y: NEIGHBORHOOD_SIZE.height / 2,
+    width: NEIGHBORHOOD_SIZE.width,
+    height: NEIGHBORHOOD_SIZE.height,
+  };
   const inset = 40;
   return {
     left: env.x - env.width / 2 + inset,
