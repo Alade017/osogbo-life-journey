@@ -61,6 +61,8 @@ export type PopulationAgent = Readonly<{
   residentialRestProgress?: ResidentialRestProgress | undefined;
   /** Consecutive, actor-verified minutes at an authorized residential stove. */
   residentialCookingProgress?: import("./npc-population-cooking-observer").ResidentialCookingProgress | undefined;
+  /** Consecutive, actor-verified minutes eating a prepared meal at an authored home seat. */
+  residentialMealProgress?: import("./npc-population-meal-observer").ResidentialMealProgress | undefined;
   /** Confirmed ownership of a mounted NPC residential interior; cleared only after exterior exit. */
   residentialVisit?: NpcResidentialVisit | undefined;
   sanitationProgress?: SanitationProgress | undefined;
