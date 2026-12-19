@@ -14,7 +14,7 @@ import { closedVenueSlugs } from "@/game/venue-trading-hours";
 import { NEIGHBORHOOD_SIZE } from "@/game/neighborhood-model";
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { NPC_POPULATION } from "@/game/npc-population";
-import { assignPopulationEmployment } from "@/game/npc-population-employment";
+import { assignPopulationEmployment, type NpcEmploymentJobDefinition } from "@/game/npc-population-employment";
 import {
   createBrowserNpcHouseholdRepository,
   createDefaultNpcHouseholdState,
