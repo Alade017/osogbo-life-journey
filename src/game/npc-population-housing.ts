@@ -97,9 +97,12 @@ export function parseNpcHouseOffers(
       Array.isArray(row.metadata)
     ) return [];
     const metadata = row.metadata as Record<string, unknown>;
-    const mappedDistrict = row.location_id ? locationDistricts.get(row.location_id) : undefined;
     const metadataDistrict = metadata["home_district"];
-    const districtId = mappedDistrict ?? metadataDistrict;
+    // When a database location is present, its canonical map relation is mandatory.
+    // Legacy metadata is accepted only by pure callers that have no location_id.
+    const districtId = row.location_id
+      ? locationDistricts.get(row.location_id)
+      : metadataDistrict;
     if (typeof districtId !== "string" || !districtIds.has(districtId)) return [];
     return [{
       propertyId: row.id,
