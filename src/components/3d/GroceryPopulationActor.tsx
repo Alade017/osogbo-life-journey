@@ -9,6 +9,7 @@ import {
   compareGroceryQueueOrder,
   groceryCheckoutOwner,
   groceryQueuePositionClear,
+  groceryQueueBlockers,
   initializeGroceryVisit,
   recordGroceryVisitCheckpoint,
   type GroceryVenueKind,
@@ -91,9 +92,16 @@ function GroceryPopulationResidentActor({
       step = Math.min(d, Math.min(delta, 0.05) * 1.6);
     const x = d ? node.position.x + (dx / d) * step : node.position.x,
       z = d ? node.position.z + (dz / d) * step : node.position.z;
-    const otherResidents = population?.runtime?.agents
-      .filter((other) => other.identity.id !== npcId && other.groceryVisit?.kind === kind)
-      .map((other) => livePositions.current.get(other.identity.id) ?? other.groceryVisit!.position) ?? [];
+    const otherResidents = groceryQueueBlockers(
+      { npcId, visit },
+      population?.runtime?.agents
+        .filter((other) => other.identity.id !== npcId && other.groceryVisit?.kind === kind)
+        .map((other) => ({
+          npcId: other.identity.id,
+          visit: other.groceryVisit!,
+          position: livePositions.current.get(other.identity.id) ?? other.groceryVisit!.position,
+        })) ?? [],
+    );
     const playerClear = [player(), ...(blockers?.() ?? [])].every(
       (p) =>
         Math.hypot(x - p[0], z - p[1]) >= 0.8 ||
