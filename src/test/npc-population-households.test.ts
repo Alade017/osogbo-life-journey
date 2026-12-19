@@ -10,6 +10,7 @@ import {
   NPC_HOUSEHOLD_CAPACITY,
   NPC_HOUSEHOLD_STORAGE_KEY,
   LEGACY_NPC_HOUSEHOLD_STORAGE_KEY,
+  LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY,
   LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY,
   validateNpcHouseholdState,
   type NpcHouseholdStorage,
@@ -35,6 +36,8 @@ describe("frontend NPC household registry", () => {
     expect(validateNpcHouseholdState(state, NPC_POPULATION)).toBe(true);
     expect(state.ownedProperties).toEqual([]);
     expect(state.npcBudgets).toHaveLength(generated.length);
+    expect(state.npcInventories).toHaveLength(generated.length);
+    expect(state.npcInventories.every((inventory) => inventory.items.length === 0)).toBe(true);
     expect(state.npcBudgets.every((budget) => budget.income === 0 && budget.expenses === 0)).toBe(true);
     expect(state.compounds).toHaveLength(state.households.length);
     expect(state.compounds.every((compound) => compound.placement === "unplaced" && compound.scene === null)).toBe(true);
@@ -140,9 +143,9 @@ describe("frontend NPC household registry", () => {
   });
 
 
-  it("migrates valid v3 household data to v5 without changing household assignments", () => {
+  it("migrates valid v3 household data to v6 without changing household assignments", () => {
     const original = createDefaultNpcHouseholdState(NPC_POPULATION);
-    const { ownedProperties: _ownedProperties, npcBudgets: _npcBudgets, ...v3State } = original;
+    const { ownedProperties: _ownedProperties, npcBudgets: _npcBudgets, npcInventories: _npcInventories, ...v3State } = original;
     const legacy = { ...v3State, schemaVersion: 3 };
     const storage = memoryStorage();
     storage.setItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
@@ -151,13 +154,13 @@ describe("frontend NPC household registry", () => {
     const migrated = repository.load();
 
     expect(migrated).not.toBeNull();
-    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.schemaVersion).toBe(6);
     expect(migrated?.households).toEqual(original.households);
     expect(migrated?.compounds).toEqual(original.compounds);
     expect(migrated?.residences).toEqual(original.residences);
     expect(migrated?.ownedProperties).toEqual([]);
     expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
-    expect(JSON.parse(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)!).schemaVersion).toBe(5);
+    expect(JSON.parse(storage.getItem(NPC_HOUSEHOLD_STORAGE_KEY)!).schemaVersion).toBe(6);
     expect(storage.getItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
   });
 
@@ -181,14 +184,28 @@ describe("frontend NPC household registry", () => {
     };
     const legacy = { ...withoutBudgets, schemaVersion: 4 };
     const storage = memoryStorage();
-    storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
+    storage.setItem(LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
     const migrated = createLocalNpcHouseholdRepository(storage, NPC_POPULATION).load();
 
     expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.households).toEqual(original.households);
     expect(migrated?.ownedProperties).toEqual([property]);
     expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
-    expect(storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+    expect(storage.getItem(LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it("migrates v5 balances and properties while adding an empty NPC goods inventory", () => {
+    const original = createDefaultNpcHouseholdState(NPC_POPULATION);
+    const { npcInventories: _npcInventories, ...v5State } = original;
+    const legacy = { ...v5State, schemaVersion: 5 };
+    const storage = memoryStorage();
+    storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
+    const migrated = createLocalNpcHouseholdRepository(storage, NPC_POPULATION).load();
+    expect(migrated?.schemaVersion).toBe(6);
+    expect(migrated?.npcBudgets).toEqual(original.npcBudgets);
+    expect(migrated?.ownedProperties).toEqual(original.ownedProperties);
+    expect(migrated?.npcInventories).toHaveLength(original.npcBudgets.length);
+    expect(migrated?.npcInventories.every((inventory) => inventory.items.length === 0)).toBe(true);
   });
 
   it("rejects incomplete, duplicated, or invalid persisted NPC budgets", () => {
