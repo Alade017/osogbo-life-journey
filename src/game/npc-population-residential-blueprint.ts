@@ -41,10 +41,8 @@ function hasResidentialFixtures(house: HouseType): boolean {
     );
 }
 
-/** Resolve the initial generic NPC home from the existing housing catalogue.
- * Purchased properties are deliberately excluded until a property listing can be
- * mapped to its actual compound footprint; applying an owned type to an unrelated
- * assigned compound would misrepresent ownership.
+/** Resolve a generic home, or a purchased home whose listing metadata identifies
+ * this exact assigned compound. The blueprint remains layout metadata only.
  */
 export function resolveNpcResidentialInteriorBlueprint(
   agent: PopulationAgent,
