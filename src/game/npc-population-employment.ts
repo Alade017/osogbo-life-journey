@@ -1,5 +1,6 @@
 import town from "@/data/osogbo-town.json";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
+import { careerPathForJob } from "@/lib/career-rules";
 
 /**
  * Normalized read-only view of an ordinary job catalogue row.
@@ -165,5 +166,60 @@ export function assignPopulationEmployment(
         shiftEndHour: job.shiftEndHour,
       },
     };
+  });
+}
+
+/** Converts existing Supabase catalogue snapshots into the normalized employment contract. */
+export function populationEmploymentJobsFromCatalog(
+  jobRows: readonly unknown[],
+  locationRows: readonly unknown[],
+  placeRows: readonly unknown[],
+): readonly NpcEmploymentJobDefinition[] {
+  const locations = new Map<string, { slug: string }>();
+  for (const raw of locationRows) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    if (typeof row.id === "string" && typeof row.slug === "string") locations.set(row.id, { slug: row.slug });
+  }
+  const places = new Map<string, { slug: string; locationId: string | null }>();
+  for (const raw of placeRows) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    if (typeof row.id === "string" && typeof row.slug === "string") {
+      places.set(row.id, { slug: row.slug, locationId: typeof row.location_id === "string" ? row.location_id : null });
+    }
+  }
+  const landmarks = new Map(town.landmarks.flatMap((landmark) =>
+    landmark.locationSlug && landmark.grid && landmark.districtId
+      ? [[landmark.locationSlug, landmark] as const]
+      : [],
+  ));
+  return jobRows.flatMap((raw) => {
+    if (!raw || typeof raw !== "object") return [];
+    const row = raw as Record<string, unknown>;
+    const id = typeof row.id === "string" ? row.id : "";
+    const slug = typeof row.slug === "string" ? row.slug : "";
+    const locationId = typeof row.location_id === "string" ? row.location_id : null;
+    const placeId = typeof row.place_id === "string" ? row.place_id : null;
+    const location = locationId ? locations.get(locationId) : undefined;
+    const place = placeId ? places.get(placeId) : undefined;
+    const landmark = location ? landmarks.get(location.slug) : undefined;
+    if (!id || !slug || !locationId || !location || !place || place.locationId !== locationId || !landmark) return [];
+    return [{
+      id,
+      slug,
+      name: typeof row.name === "string" ? row.name : "",
+      category: typeof row.category === "string" ? row.category : null,
+      locationId,
+      landmarkId: landmark.id,
+      locationSlug: location.slug,
+      placeSlug: place.slug,
+      districtId: landmark.districtId,
+      salary: typeof row.salary === "number" ? row.salary : 0,
+      shiftStartHour: typeof row.shift_start_hour === "number" ? row.shift_start_hour : -1,
+      shiftEndHour: typeof row.shift_end_hour === "number" ? row.shift_end_hour : -1,
+      isAvailable: row.is_available === true,
+      careerPathSlug: careerPathForJob(slug),
+    } satisfies NpcEmploymentJobDefinition];
   });
 }
