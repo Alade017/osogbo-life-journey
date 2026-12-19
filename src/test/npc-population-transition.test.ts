@@ -44,6 +44,48 @@ describe("NPC portal transitions", () => {
     ).toBe(true);
   });
 
+  it("routes venue exits to the assigned residential neighbourhood slug", () => {
+    const portal = createOjaObaPopulationPortal()!;
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = state.agents.find(
+      (item) => item.identity.homeDistrictId === portal.interior.districtId,
+    )!;
+    const residentialSceneSlug = "oja-oba-residential";
+    const inside = {
+      ...state,
+      agents: state.agents.map((item) =>
+        item === agent
+          ? {
+              ...item,
+              residentialHome: {
+                npcId: item.identity.id,
+                compoundId: "oja-oba:oja-oba-residential:compound-01",
+                sceneSlug: residentialSceneSlug,
+                districtId: item.identity.homeDistrictId,
+                approach: { x: 12, y: 20 },
+                entrance: { x: 12, y: 18 },
+                entranceIndex: 0 as const,
+              },
+              destination: portal.interior,
+              location: {
+                endpoint: { destination: portal.interior, accessCell: portal.exterior.accessCell },
+                journey: null,
+              },
+            }
+          : item,
+      ),
+    };
+    const returned = applyPopulationPortalCommand(inside, {
+      kind: "exit",
+      npcId: agent.identity.id,
+      portal,
+      position: portal.exit,
+    });
+    expect(
+      returned.agents.find((item) => item.identity.id === agent.identity.id)?.neighborhoodReturn,
+    ).toEqual({ sceneSlug: residentialSceneSlug, status: "walking" });
+  });
+
   it("allows exit only from the interior portal exit and restores exterior ownership", () => {
     const portal = createOjaObaPopulationPortal()!;
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
