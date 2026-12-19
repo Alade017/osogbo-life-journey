@@ -283,6 +283,7 @@ describe("NPC residential interior adapter", () => {
         { kind: "shower", residenceId: assignment.residenceId },
       ],
       cookingStations: [{ residenceId: assignment.residenceId, furnitureType: "stove" }],
+      diningStations: [{ residenceId: assignment.residenceId, kind: "seat", access: "shared" }],
     });
     expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
     expect(portal?.exteriorDoorway).toMatchObject({ x: obstacle.x, width: 1.12 });
