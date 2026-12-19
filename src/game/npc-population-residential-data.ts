@@ -1,6 +1,10 @@
 import town from "@/data/osogbo-town.json";
 import type { HousePlacement } from "@/components/game/housing/HouseRoomScene";
+import { HOUSE_ROOM_SIZE, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { HOUSING, type HouseType } from "./housing/eligibility";
+import type { PopulationDestination } from "./npc-population-movement";
+import type { ResidentialRestStation } from "./npc-population-residential-rest";
+import type { NpcResidentialPortal } from "./npc-population-residential-visit";
 
 export type NpcResidentialFixture = Readonly<{
   id: string;
@@ -191,4 +195,78 @@ export function parseNpcResidentialSceneRecords(
     compoundIds.add(record.compoundId);
     return true;
   });
+}
+
+
+export type NpcResidentialPortalGeometry = Readonly<{
+  gate: Readonly<{ x: number; y: number }>;
+  courtyardApproach: Readonly<{ x: number; y: number }>;
+  interiorThreshold: readonly [number, number, number];
+}>;
+
+/** Convert database-authored fixture percentages through the shared room geometry. */
+export function toNpcResidentialRestStations(
+  record: NpcResidentialSceneRecord,
+): readonly ResidentialRestStation[] {
+  const roomSize = HOUSE_ROOM_SIZE[record.houseTypeId];
+  if (!roomSize) return [];
+  const [width, depth] = roomSize;
+  const scene: PopulationDestination = {
+    kind: "district",
+    districtId: record.districtId,
+    locationSlug: null,
+    landmarkId: null,
+  };
+  return record.fixtures.flatMap((fixture) => {
+    if (fixture.fixtureKind !== "bed" && fixture.fixtureKind !== "seat") return [];
+    const anchor = roomPercentToPosition(fixture.xPercent, fixture.yPercent, width, depth);
+    const approach = roomPercentToPosition(
+      fixture.approachXPercent,
+      fixture.approachYPercent,
+      width,
+      depth,
+    );
+    return [{
+      id: fixture.id,
+      residenceId: record.residenceId,
+      scene,
+      kind: fixture.fixtureKind,
+      access: fixture.accessMode,
+      authorizedNpcIds: record.authorizedNpcIds,
+      approach: [approach[0], approach[2]] as const,
+      anchor,
+      facing: (fixture.facingDeg * Math.PI) / 180,
+    }];
+  });
+}
+
+/** Scene-authored gate/threshold geometry is supplied by the mounted neighbourhood adapter. */
+export function toNpcResidentialPortal(
+  record: NpcResidentialSceneRecord,
+  geometry: NpcResidentialPortalGeometry,
+): NpcResidentialPortal | null {
+  const stations = toNpcResidentialRestStations(record);
+  const bedStation = stations.find((station) => station.kind === "bed" && station.access === "private");
+  if (
+    !bedStation ||
+    ![geometry.gate.x, geometry.gate.y, geometry.courtyardApproach.x,
+      geometry.courtyardApproach.y, ...geometry.interiorThreshold].every(Number.isFinite)
+  ) return null;
+  return {
+    residenceId: record.residenceId,
+    householdId: record.householdId,
+    lotId: record.lotId,
+    districtId: record.districtId,
+    sceneSlug: record.sceneSlug,
+    houseTypeId: record.houseTypeId,
+    floor: 0,
+    gate: { ...geometry.gate },
+    courtyardApproach: { ...geometry.courtyardApproach },
+    interiorThreshold: [...geometry.interiorThreshold] as [number, number, number],
+    restStation: {
+      id: bedStation.id,
+      residenceId: record.residenceId,
+      authorizedNpcIds: record.authorizedNpcIds,
+    },
+  };
 }
