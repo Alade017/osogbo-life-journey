@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  parkStopActions,
   sceneActionReceipt,
   sceneObjectActions,
   sceneSheetSubtitle,
@@ -295,6 +296,41 @@ describe("indoor service counters", () => {
         "fuel-and-go": "fuel-counter",
       }[venueSlug] as string;
       for (const id of counter(venueSlug, fixtureId)) {
+        expect(sceneActionReceipt(id)).not.toBe("");
+      }
+    }
+  });
+});
+
+describe("freedom park objects", () => {
+  const park = (stopId: string, seated = false) =>
+    parkStopActions({ stopId, seated }).map((action) => action.id);
+
+  it("offers a timed swing ride", () => {
+    expect(park("swings")).toEqual(["swing"]);
+    expect(timedActionSeconds("swing")).toBe(10);
+  });
+
+  it("offers sitting at shaded seating and the lounge, and standing once seated", () => {
+    expect(park("seating")).toEqual(["sit-down"]);
+    expect(park("seating", true)).toEqual(["stand-up"]);
+    expect(park("lounge")).toEqual(["sit-down", "order-drink"]);
+    expect(park("lounge", true)).toEqual(["stand-up", "order-drink"]);
+  });
+
+  it("offers the snack bar, splash pad and restrooms", () => {
+    expect(park("snack")).toEqual(["order-snack", "park-menu"]);
+    expect(park("splash")).toEqual(["cool-off"]);
+    expect(park("restrooms")).toEqual(["use-restroom"]);
+  });
+
+  it("leaves the playground to its own activities panel", () => {
+    expect(park("playground")).toEqual([]);
+  });
+
+  it("gives every park action a receipt", () => {
+    for (const stopId of ["swings", "seating", "lounge", "snack", "splash", "restrooms"]) {
+      for (const id of park(stopId, true)) {
         expect(sceneActionReceipt(id)).not.toBe("");
       }
     }
