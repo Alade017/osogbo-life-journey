@@ -48,7 +48,8 @@ const DECAY: Record<Need, number> = {
 };
 const RECOVERY: Partial<Record<NpcActivityIntent, Partial<Record<Need, number>>>> = {
   sleep: { energy: 18, mood: 4 },
-  eat: { hunger: 140, mood: 6 },
+  // Hunger is recovered atomically by the verified meal-consumption observer.
+  eat: { mood: 6 },
   rest: { energy: 10, mood: 5 },
   wash: { hygiene: 160 },
   toilet: { bladder: 240 },
