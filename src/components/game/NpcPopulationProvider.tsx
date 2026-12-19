@@ -14,6 +14,7 @@ import { closedVenueSlugs } from "@/game/venue-trading-hours";
 import { NEIGHBORHOOD_SIZE } from "@/game/neighborhood-model";
 import { WORLD_SCALE } from "@/components/3d/world-theme";
 import { NPC_POPULATION } from "@/game/npc-population";
+import { assignPopulationEmployment } from "@/game/npc-population-employment";
 import {
   createBrowserNpcHouseholdRepository,
   createDefaultNpcHouseholdState,
@@ -75,6 +76,12 @@ export function NpcPopulationProvider({
   children: ReactNode;
 }) {
   const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
+  const jobsQuery = useQuery({ ...q.jobs(), enabled: locations !== undefined });
+  const employedPopulation = useMemo(() => assignPopulationEmployment(
+    NPC_POPULATION,
+    (jobsQuery.data ?? []) as unknown as Parameters<typeof assignPopulationEmployment>[1],
+    locations ?? [],
+  ), [jobsQuery.data, locations]);
   const foodCatalogue =
     catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
   const foodData = useQuery({
@@ -92,7 +99,7 @@ export function NpcPopulationProvider({
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   const householdRepository = useMemo(() => {
     try {
-      return createBrowserNpcHouseholdRepository(NPC_POPULATION);
+      return createBrowserNpcHouseholdRepository(employedPopulation);
     } catch {
       // Storage may be unavailable in private or restricted browser contexts.
       return null;
@@ -100,7 +107,7 @@ export function NpcPopulationProvider({
   }, []);
   const [householdState, setHouseholdState] = useState<NpcHouseholdState>(() => {
     const stored = householdRepository?.load();
-    return stored ?? createDefaultNpcHouseholdState(NPC_POPULATION);
+    return stored ?? createDefaultNpcHouseholdState(employedPopulation);
   });
   useEffect(() => {
     if (!householdRepository || householdRepository.load()) return;
