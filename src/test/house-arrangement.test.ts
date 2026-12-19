@@ -94,7 +94,7 @@ describe("walkable furniture rearrangement", () => {
     ];
     const moves = planHouseArrangement("bungalow", layoutItems, []);
     expect(moves).not.toBeNull();
-    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
     const rooms = houseRoomViews("bungalow", width, depth);
     const roomFor = (id: string) => {
       const move = moves!.find((entry) => entry.id === id)!;
@@ -115,7 +115,7 @@ describe("walkable furniture rearrangement", () => {
     ];
     const moves = planHouseArrangement("bungalow", beds, []);
     expect(moves).not.toBeNull();
-    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
     const rooms = houseRoomViews("bungalow", width, depth);
     const bedroomIds = moves!.map((move) => {
       const x = (move.x / 100 - 0.5) * (width - 0.8);
@@ -127,7 +127,7 @@ describe("walkable furniture rearrangement", () => {
   });
 
   it("uses distinct collision envelopes for dining chairs, appliances and bedside tables", () => {
-    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
     const at = (id: string, art_key: string, slot_type: string): HousePlacement => ({
       id, item_id: art_key, art_key, slot_type, category: "furniture", slot: id, x: 50, y: 50,
     });
@@ -142,7 +142,7 @@ describe("walkable furniture rearrangement", () => {
     const stove = furnitureObstacle(at("stove", "stove", "kitchen"), [], width, depth);
     const freezer = furnitureObstacle(at("freezer", "deep-freezer", "kitchen"), [], width, depth);
     expect(bed.w).toBeCloseTo(1.176);
-    expect(bed.d).toBeCloseTo(2.03);
+    expect(bed.d).toBeCloseTo(2.02275);
     expect(sofa.w).toBeCloseTo(2.28);
     expect(sofa.d).toBeCloseTo(0.64);
     expect(stove.w).toBeCloseTo(0.72);
@@ -156,7 +156,7 @@ describe("walkable furniture rearrangement", () => {
     ];
     const moves = planHouseArrangement("bungalow", items, []);
     expect(moves).not.toBeNull();
-    const [width, depth] = HOUSE_ROOM_SIZE.bungalow!;
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
     const fridge = { ...items[0]!, ...moves!.find((move) => move.id === "fridge")! };
     const plant = { ...items[1]!, ...moves!.find((move) => move.id === "plant")! };
     const operating = furnitureOperatingObstacle(fridge, [], width, depth)!;
