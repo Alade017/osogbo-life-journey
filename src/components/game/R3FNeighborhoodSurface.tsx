@@ -1225,7 +1225,10 @@ export function R3FNeighborhoodSurface({
                 target = thresholdTarget;
               }
             } else if (activity === "prepare") {
-              const recipes = [...(population.foodRecipes ?? [])].sort((a, b) =>
+              const alreadyCooked = agent.completedCookingIds?.includes(
+                JSON.stringify([npcId, "cook", agent.effectiveDecision?.startedAt]),
+              ) ?? false;
+              const recipes = alreadyCooked ? [] : [...(population.foodRecipes ?? [])].sort((a, b) =>
                 a.mealId.localeCompare(b.mealId),
               );
               recipe = recipes.find((candidate) =>
