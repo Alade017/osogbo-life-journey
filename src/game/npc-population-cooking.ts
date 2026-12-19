@@ -41,7 +41,6 @@ export function preparePopulationRecipe(
     return null;
 
   const remaining = new Map(inventory.map(item => [item.itemId, item.quantity]));
-  const required = new Map<string, number>();
   const ordered = [...recipe.ingredients].sort(
     (a, b) => Number(a.optional ?? false) - Number(b.optional ?? false),
   );
@@ -67,7 +66,6 @@ export function preparePopulationRecipe(
       const take = Math.min(remaining.get(id) ?? 0, left);
       if (take <= 0) continue;
       remaining.set(id, (remaining.get(id) ?? 0) - take);
-      required.set(id, (required.get(id) ?? 0) + take);
       left -= take;
     }
     if (left !== 0) return null;
