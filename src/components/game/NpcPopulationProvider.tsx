@@ -84,6 +84,11 @@ export function NpcPopulationProvider({
         if (!ambiguousLocations.has(row.location_id))
           districtByLocation.set(row.location_id, row.district_id);
       }
+      if (districtByLocation.size !== locationIds.length) {
+        throw new Error(
+          "NPC property offers require one canonical district mapping per property location.",
+        );
+      }
       return parseNpcHouseOffers(propertyRows, districtByLocation);
     },
   });
