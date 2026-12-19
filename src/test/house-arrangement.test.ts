@@ -326,8 +326,9 @@ describe("walkable furniture rearrangement", () => {
     )!;
     const footprint = furnitureObstacle({ ...bed, ...move }, [], width, depth);
     const rotation = move.rotation_deg * Math.PI / 180;
-    const backX = point[0] + Math.sin(rotation) * (move.rotation_deg % 180 === 0 ? footprint.d : footprint.w) / 2;
-    const backZ = point[2] - Math.cos(rotation) * (move.rotation_deg % 180 === 0 ? footprint.d : footprint.w) / 2;
+    const localDepth = move.rotation_deg % 180 === 0 ? footprint.d : footprint.w;
+    const backX = point[0] + Math.sin(rotation) * localDepth / 2;
+    const backZ = point[2] - Math.cos(rotation) * localDepth / 2;
     const backGap =
       move.rotation_deg === 90
         ? room.maxX - backX
