@@ -9,6 +9,7 @@ import { GameDataUnavailable, LoadingState } from "@/components/game/ui";
 import { gateLoadingCopy } from "@/lib/game-loading-copy";
 import { cn } from "@/lib/utils";
 import { LoginLocationCard } from "@/components/game/LoginLocationCard";
+import { useOfflineCareerSettlement } from "@/hooks/use-offline-career-settlement";
 import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
@@ -80,6 +81,7 @@ function GameLayout() {
     refetch,
     isRefetching,
   } = useQuery(q.character());
+  useOfflineCareerSettlement(character?.id);
   const { data: wallet } = useQuery({ ...q.wallet(), enabled: !!character });
   const { data: notes } = useQuery({ ...q.notifications(), enabled: !!character });
   const { data: profile } = useQuery(q.profile());
