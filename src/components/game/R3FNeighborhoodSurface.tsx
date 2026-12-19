@@ -12,6 +12,13 @@ import {
 } from "@/game/npc-population-residential-interior";
 import { populationAppearance } from "@/game/npc-population-appearance";
 import { planResidentialRest, type ResidentialRestAssignment } from "@/game/npc-population-residential-rest";
+import { preparePopulationRecipe } from "@/game/npc-population-cooking";
+import {
+  clearResidentialCookingProgress,
+  observeResidentialCooking,
+  type ResidentialCookingAssignment,
+  type ResidentialCookingObservation,
+} from "@/game/npc-population-cooking-observer";
 import { planPopulationSanitation, observePopulationSanitation, clearSanitationProgress, type SanitationAssignment, type SanitationStation } from "@/game/npc-population-sanitation";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
 import {
@@ -522,6 +529,78 @@ function ResidentialSanitationActor({
         facing="south"
         animation="idle"
         taskPose={action === "shower" ? "wash" : "sit"}
+      />
+    </group>
+  );
+}
+
+/** Residential stove actor; meals are added only after consecutive verified cooking minutes. */
+function ResidentialCookingActor({
+  agent,
+  assignment,
+  minute,
+  onObserve,
+  onClear,
+}: {
+  agent: PopulationAgent;
+  assignment: ResidentialCookingAssignment;
+  minute: number;
+  onObserve: (assignment: ResidentialCookingAssignment, observation: ResidentialCookingObservation) => void;
+  onClear: (npcId: string, session: string) => void;
+}) {
+  const group = useRef<Group>(null!);
+  const reportedMinute = useRef<number | null>(null);
+  const { station } = assignment;
+  const session = `${station.residenceId}:${assignment.npcId}:${assignment.decisionMinute}:${station.id}:${assignment.recipe.mealId}`;
+  const look = useMemo(() => populationAppearance(agent.identity), [agent.identity]);
+  useEffect(
+    () => () => onClear(assignment.npcId, session),
+    [assignment.npcId, onClear, session],
+  );
+  useFrame(() => {
+    if (reportedMinute.current === minute || !group.current) return;
+    const actorPosition = group.current.position;
+    const actorFacing = group.current.rotation.y;
+    const anchor: [number, number, number] = [
+      actorPosition.x,
+      actorPosition.y,
+      actorPosition.z,
+    ];
+    if (
+      Math.hypot(
+        anchor[0] - station.anchor[0],
+        anchor[1] - station.anchor[1],
+        anchor[2] - station.anchor[2],
+      ) > 0.1 ||
+      !Number.isFinite(actorFacing)
+    ) return;
+    reportedMinute.current = minute;
+    onObserve(assignment, {
+      session,
+      minute,
+      station,
+      anchor,
+      facing: actorFacing,
+      pose: "cook",
+      stationAvailable: true,
+      reservedForNpcId: assignment.npcId,
+      active: true,
+    });
+  });
+  return (
+    <group
+      ref={group}
+      position={[...station.anchor]}
+      rotation={[0, station.facing, 0]}
+    >
+      <WorldCharacter
+        name={agent.identity.name}
+        appearance={look.appearance}
+        gender={look.gender}
+        position={[0, 0, 0]}
+        facing="south"
+        animation="idle"
+        taskPose="cook"
       />
     </group>
   );
@@ -1046,10 +1125,12 @@ export function R3FNeighborhoodSurface({
   const npcResidentialNavigation = useMemo(() => {
     const targets = new Map<string, {
       portal: NonNullable<typeof population>["residentialPortals"][number];
-      stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "exit-threshold" | "outside-gate";
+      stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "exit-threshold" | "outside-gate";
       target: NpcPoint;
       station: ResidentialRestAssignment["station"] | null;
       sanitationStation: SanitationStation | null;
+      cookingStation: NonNullable<typeof population>["residentialPortals"][number]["cookingStations"][number] | null;
+      recipe: NonNullable<typeof population>["foodRecipes"] extends readonly (infer T)[] ? T | null : null;
     }>();
     const runtime = population?.runtime;
     if (!runtime) return targets;
@@ -1069,10 +1150,15 @@ export function R3FNeighborhoodSurface({
     const now = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
     const stationOwners = new Map<string, string>();
     const sanitationStationOwners = new Map<string, string>();
+    const cookingStationOwners = new Map<string, string>();
     for (const agent of runtime.agents) {
       const progress = agent.residentialRestProgress;
       if (progress && progress.lastMinute >= now - 1) {
         stationOwners.set(`${progress.residenceId}:${progress.stationId}`, agent.identity.id);
+      }
+      const cooking = agent.residentialCookingProgress;
+      if (cooking && cooking.lastMinute >= now - 1) {
+        cookingStationOwners.set(`${cooking.residenceId}:${cooking.stationId}`, agent.identity.id);
       }
     }
     for (const portal of population.residentialPortals) {
@@ -1087,6 +1173,8 @@ export function R3FNeighborhoodSurface({
         let target: NpcPoint;
         let station: ResidentialRestAssignment["station"] | null = null;
         let sanitationStation: SanitationStation | null = null;
+        let cookingStation: typeof portal.cookingStations[number] | null = null;
+        let recipe: NonNullable<typeof population.foodRecipes>[number] | null = null;
         if (!visit) {
           if (!populationNeighborhoodHomeIntent(runtime, npcId, area.slug)) continue;
           stage = "courtyard";
@@ -1130,6 +1218,43 @@ export function R3FNeighborhoodSurface({
               } else {
                 // No free compatible fixture: wait inside by the doorway rather than
                 // reusing another resident's bed/seat or wandering outside the house.
+                const thresholdTarget = localToArea(
+                  portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+                );
+                if (!thresholdTarget) continue;
+                target = thresholdTarget;
+              }
+            } else if (activity === "prepare") {
+              const recipes = [...(population.foodRecipes ?? [])].sort((a, b) =>
+                a.mealId.localeCompare(b.mealId),
+              );
+              recipe = recipes.find((candidate) =>
+                preparePopulationRecipe(agent.foodInventory ?? [], candidate) !== null,
+              ) ?? null;
+              cookingStation = portal.cookingStations.find((candidate) => {
+                if (!candidate.authorizedNpcIds.includes(npcId)) return false;
+                const key = `${candidate.residenceId}:${candidate.id}`;
+                const owner = cookingStationOwners.get(key);
+                const inUse = runtime.agents.some((other) =>
+                  other.identity.id !== npcId &&
+                  other.residentialCookingProgress?.residenceId === candidate.residenceId &&
+                  other.residentialCookingProgress.stationId === candidate.id &&
+                  other.residentialCookingProgress.lastMinute >= now - 1,
+                );
+                if ((owner && owner !== npcId) || inUse) return false;
+                cookingStationOwners.set(key, npcId);
+                return true;
+              }) ?? null;
+              if (cookingStation && recipe) {
+                stage = "cooking";
+                const cookingTarget = localToArea(
+                  portal, obstacle, cookingStation.approach[0], cookingStation.approach[1],
+                );
+                if (!cookingTarget) continue;
+                target = cookingTarget;
+              } else {
+                // A missing recipe, ingredients or stove is not a completed meal.
+                stage = "exit-threshold";
                 const thresholdTarget = localToArea(
                   portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
                 );
@@ -1182,7 +1307,7 @@ export function R3FNeighborhoodSurface({
             target = { x: portal.gate.x, y: portal.gate.y + 0.3 / unit };
           }
         }
-        targets.set(npcId, { portal, stage, target, station, sanitationStation });
+        targets.set(npcId, { portal, stage, target, station, sanitationStation, cookingStation, recipe });
       }
     }
     return targets;
@@ -1243,6 +1368,36 @@ export function R3FNeighborhoodSurface({
     }
     return actors;
   }, [npcResidentialNavigation, population?.runtime, residentialRestArrivals]);
+  const residentialCookingActors = useMemo(() => {
+    const runtime = population?.runtime;
+    if (!runtime || !population?.foodRecipes?.length) return [];
+    const actors: Array<{ agent: PopulationAgent; assignment: ResidentialCookingAssignment }> = [];
+    for (const [npcId, navigation] of npcResidentialNavigation) {
+      const station = navigation.cookingStation;
+      const recipe = navigation.recipe;
+      if (navigation.stage !== "cooking" || !station || !recipe) continue;
+      const agent = runtime.agents.find((item) => item.identity.id === npcId);
+      const decision = agent?.effectiveDecision;
+      if (!agent || decision?.activity !== "prepare") continue;
+      const key = `${station.residenceId}:${station.id}:${recipe.mealId}:${decision.startedAt}`;
+      if (residentialRestArrivals[npcId] !== key) continue;
+      if (!preparePopulationRecipe(agent.foodInventory ?? [], recipe)) continue;
+      actors.push({
+        agent,
+        assignment: {
+          npcId,
+          station,
+          recipe,
+          decisionMinute: decision.startedAt,
+        },
+      });
+    }
+    return actors;
+  }, [npcResidentialNavigation, population?.foodRecipes, population?.runtime, residentialRestArrivals]);
+  const renderedResidentialCookingActors = useMemo(
+    () => residentialCookingActors.filter((actor) => visibleAmbientIds.has(actor.agent.identity.id)),
+    [residentialCookingActors, visibleAmbientIds],
+  );
   const residentialSanitationActors = useMemo(() => {
     const runtime = population?.runtime;
     if (!runtime) return [];
@@ -1285,8 +1440,21 @@ export function R3FNeighborhoodSurface({
     () => new Set([
       ...renderedResidentialRestActors.map((actor) => actor.agent.identity.id),
       ...renderedResidentialSanitationActors.map((actor) => actor.agent.identity.id),
+      ...renderedResidentialCookingActors.map((actor) => actor.agent.identity.id),
     ]),
-    [renderedResidentialRestActors, renderedResidentialSanitationActors],
+    [renderedResidentialRestActors, renderedResidentialSanitationActors, renderedResidentialCookingActors],
+  );
+  const observeResidentialCookingActivity = useCallback(
+    (assignment: ResidentialCookingAssignment, observation: ResidentialCookingObservation) => {
+      population?.dispatch((current) => observeResidentialCooking(current, assignment, observation));
+    },
+    [population?.dispatch],
+  );
+  const clearResidentialCookingActivity = useCallback(
+    (npcId: string, session: string) => {
+      population?.dispatch((current) => clearResidentialCookingProgress(current, npcId, session));
+    },
+    [population?.dispatch],
   );
   const observeResidentialRestActivity = useCallback(
     (assignment: ResidentialRestAssignment, observation: ResidentialRestObservation) => {
@@ -1736,6 +1904,21 @@ export function R3FNeighborhoodSurface({
                     onClear={clearResidentialSanitationActivity}
                   />
                 ))}
+              {!overview && renderedResidentialCookingActors
+                .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
+                .map(({ agent, assignment }) => (
+                  <ResidentialCookingActor
+                    key={assignment.npcId}
+                    agent={agent}
+                    assignment={assignment}
+                    minute={population?.runtime
+                      ? (population.runtime.time.day - 1) * 1440 +
+                        population.runtime.time.hour * 60 + population.runtime.time.minute
+                      : 0}
+                    onObserve={observeResidentialCookingActivity}
+                    onClear={clearResidentialCookingActivity}
+                  />
+                ))}
               {!overview && renderedResidentialRestActors
                 .filter((actor) => actor.assignment.station.residenceId === view.assignment.residenceId)
                 .map(({ agent, assignment }) => (
@@ -1973,6 +2156,14 @@ export function R3FNeighborhoodSurface({
                         minute,
                         mountedResidenceId: navigation.portal.residenceId,
                       });
+                    } else if (navigation.stage === "cooking" && navigation.cookingStation && navigation.recipe) {
+                      const agent = runtime.agents.find((item) => item.identity.id === resident.id);
+                      const decision = agent?.effectiveDecision;
+                      if (decision?.activity === "prepare" &&
+                          preparePopulationRecipe(agent.foodInventory ?? [], navigation.recipe)) {
+                        const key = `${navigation.cookingStation.residenceId}:${navigation.cookingStation.id}:${navigation.recipe.mealId}:${decision.startedAt}`;
+                        setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
+                      }
                     } else if (navigation.stage === "rest" && navigation.station) {
                       const agent = runtime.agents.find((item) => item.identity.id === resident.id);
                       const decision = agent?.effectiveDecision;
