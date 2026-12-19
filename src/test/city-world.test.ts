@@ -148,7 +148,7 @@ describe("fictional city world model", () => {
       expect(cityEntranceForLocation(slug).x).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxX);
       expect(cityEntranceForLocation(slug).y).toBeLessThanOrEqual(CITY_WORLD_BOUNDS.maxY);
     }
-    expect(cityDistrictForLocation("freedom-park")).toBe("oke-fia");
+    expect(cityDistrictForLocation("freedom-park")).toBe("old-garage");
     const eastRoute = findCityRoadPath(
       cityPositionForRecord({
         slug: "oke-fia",

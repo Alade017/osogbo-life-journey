@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findRoomPath,
+  furnitureInteractionPoint,
   furnitureObstacle,
   furnitureOperatingObstacle,
   furnitureSeatedPose,
@@ -44,7 +45,14 @@ describe("house navigation", () => {
     expect(houseWindowClearanceObstacles("duplex", 14, 11.2, 1)).toHaveLength(2);
   });
   it("distinguishes tall items from low furniture near windows", () => {
-    const item = (art_key: string) => ({ id: art_key, item_id: art_key, art_key, slot_type: "storage", category: "furniture", slot: art_key });
+    const item = (art_key: string) => ({
+      id: art_key,
+      item_id: art_key,
+      art_key,
+      slot_type: "storage",
+      category: "furniture",
+      slot: art_key,
+    });
     expect(furnitureBlocksWindow(item("wardrobe"))).toBe(true);
     expect(furnitureBlocksWindow(item("fridge"))).toBe(true);
     expect(furnitureBlocksWindow(item("sofa"))).toBe(false);
@@ -52,8 +60,15 @@ describe("house navigation", () => {
   });
   it("reserves operating clearance in front of appliances and wardrobes", () => {
     const base = {
-      id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen",
-      category: "appliance", slot: "fridge", x: 50, y: 50, rotation_deg: 0,
+      id: "fridge",
+      item_id: "fridge",
+      art_key: "fridge",
+      slot_type: "kitchen",
+      category: "appliance",
+      slot: "fridge",
+      x: 50,
+      y: 50,
+      rotation_deg: 0,
     } as const;
     const body = furnitureObstacle(base, [], 14, 11.2);
     const operating = furnitureOperatingObstacle(base, [], 14, 11.2)!;
@@ -70,8 +85,14 @@ describe("house navigation", () => {
   });
   it("reserves only model-supported operating zones", () => {
     const at = (art_key: string) => ({
-      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
-      category: "furniture", slot: art_key, x: 50, y: 50,
+      id: art_key,
+      item_id: art_key,
+      art_key,
+      slot_type: "furniture",
+      category: "furniture",
+      slot: art_key,
+      x: 50,
+      y: 50,
     });
     const stove = furnitureOperatingObstacle(at("stove"), [], 14, 11.2);
     const stoveBody = furnitureObstacle(at("stove"), [], 14, 11.2);
@@ -83,8 +104,14 @@ describe("house navigation", () => {
   });
   it("reserves chair pull-back behind its backrest and multi-gym access in front of the seat", () => {
     const at = (art_key: string) => ({
-      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
-      category: "furniture", slot: art_key, x: 50, y: 50,
+      id: art_key,
+      item_id: art_key,
+      art_key,
+      slot_type: "furniture",
+      category: "furniture",
+      slot: art_key,
+      x: 50,
+      y: 50,
     });
     const chair = furnitureOperatingObstacle(at("dining-chair"), [], 14, 11.2)!;
     const chairBody = furnitureObstacle(at("dining-chair"), [], 14, 11.2);
@@ -92,7 +119,10 @@ describe("house navigation", () => {
     expect(chair.d).toBeCloseTo(chairBody.d + 0.75);
     expect(chair.z).toBeCloseTo(chairBody.z - 0.375);
     const rotatedChair = furnitureOperatingObstacle(
-      { ...at("dining-chair"), rotation_deg: 90 }, [], 14, 11.2,
+      { ...at("dining-chair"), rotation_deg: 90 },
+      [],
+      14,
+      11.2,
     )!;
     // The chair's local -Z backrest side rotates toward world +X at 90 degrees.
     expect(rotatedChair.x).toBeCloseTo(chairBody.x + 0.375);
@@ -104,8 +134,14 @@ describe("house navigation", () => {
   });
   it("places seated avatars on the rendered sofa and toilet seats", () => {
     const at = (art_key: string) => ({
-      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
-      category: "furniture", slot: art_key, x: 50, y: 50,
+      id: art_key,
+      item_id: art_key,
+      art_key,
+      slot_type: "furniture",
+      category: "furniture",
+      slot: art_key,
+      x: 50,
+      y: 50,
     });
     const sofa = furnitureSeatedPose(at("sofa"), [], 14, 11.2)!;
     const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
@@ -119,8 +155,14 @@ describe("house navigation", () => {
   });
   it("positions computer users beyond the desk front and facing its monitor", () => {
     const computer = {
-      id: "computer", item_id: "computer", art_key: "computer", slot_type: "furniture",
-      category: "furniture", slot: "computer", x: 50, y: 50,
+      id: "computer",
+      item_id: "computer",
+      art_key: "computer",
+      slot_type: "furniture",
+      category: "furniture",
+      slot: "computer",
+      x: 50,
+      y: 50,
     };
     const centre = placementPoint(computer, [], 14, 11.2);
     const pose = furnitureSeatedPose(computer, [], 14, 11.2)!;
@@ -140,8 +182,14 @@ describe("house navigation", () => {
   });
   it("routes interaction toward the furniture's operating side", () => {
     const at = (art_key: string) => ({
-      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
-      category: "furniture", slot: art_key, x: 50, y: 50,
+      id: art_key,
+      item_id: art_key,
+      art_key,
+      slot_type: "furniture",
+      category: "furniture",
+      slot: art_key,
+      x: 50,
+      y: 50,
     });
     const fridge = at("fridge");
     const centre = placementPoint(fridge, [], 14, 11.2);
