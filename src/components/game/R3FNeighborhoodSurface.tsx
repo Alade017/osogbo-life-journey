@@ -11,6 +11,7 @@ import {
   populationNeighborhoodPresence,
   populationNeighborhoodReturnRoute,
   confirmPopulationNeighborhoodReturn,
+  confirmPopulationResidentialDoorArrival,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
@@ -1397,20 +1398,33 @@ export function R3FNeighborhoodSurface({
               if (!agentReturnRoute) return null;
               const arrived = agent.neighborhoodReturn?.status === "arrived";
               const start = agent.neighborhoodReturn?.position ?? agentReturnRoute.start;
-              const target = arrived ? start : agentReturnRoute.target;
+              const doorTarget = agent.residentialHome?.sceneSlug === area.slug
+                ? agent.residentialHome.entrance
+                : null;
+              const doorArrived = Boolean(
+                arrived &&
+                doorTarget &&
+                Math.hypot(start.x - doorTarget.x, start.y - doorTarget.y) <= 0.12 / unit,
+              );
+              const target = !arrived
+                ? agentReturnRoute.target
+                : doorTarget && !doorArrived
+                  ? doorTarget
+                  : start;
+              const walkingToDoor = arrived && Boolean(doorTarget) && !doorArrived;
               const npc: NeighborhoodNpcView = {
                 id: agent.identity.id,
                 name: agent.identity.name,
                 role: agent.identity.role,
-                activity: arrived ? "At residential approach" : "Returning home",
-                activityKind: arrived ? "resting" : "walking",
+                activity: doorArrived ? "At residential doorway" : walkingToDoor ? "Entering compound" : arrived ? "At residential approach" : "Returning home",
+                activityKind: arrived && !walkingToDoor ? "resting" : "walking",
                 available: false,
                 isPaused: false,
                 x: start.x,
                 y: start.y,
                 targetX: target.x,
                 targetY: target.y,
-                isMoving: !arrived,
+                isMoving: !arrived || walkingToDoor,
               };
               return (
                 <NeighborhoodNpcActor
@@ -1427,23 +1441,34 @@ export function R3FNeighborhoodSurface({
                   sceneBounds={movementBounds}
                   onSelect={() => {}}
                   onArrive={() => {
-                    if (arrived) return;
                     const actual = actorPositions.current.get(agent.identity.id);
                     if (!actual) return;
                     const confirmed = {
                       x: centerX + actual.x / unit,
                       y: centerZ + actual.y / unit,
                     };
-                    population?.dispatch((current) =>
-                      confirmPopulationNeighborhoodReturn(
-                        current,
-                        agent.identity.id,
-                        area.slug,
-                        confirmed,
-                        target,
-                        0.12 / unit,
-                      ),
-                    );
+                    if (!arrived) {
+                      population?.dispatch((current) =>
+                        confirmPopulationNeighborhoodReturn(
+                          current,
+                          agent.identity.id,
+                          area.slug,
+                          confirmed,
+                          target,
+                          0.12 / unit,
+                        ),
+                      );
+                    } else if (walkingToDoor) {
+                      population?.dispatch((current) =>
+                        confirmPopulationResidentialDoorArrival(
+                          current,
+                          agent.identity.id,
+                          area.slug,
+                          confirmed,
+                          0.12 / unit,
+                        ),
+                      );
+                    }
                   }}
                 />
               );
