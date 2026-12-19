@@ -101,6 +101,7 @@ describe("population commands", () => {
       activity: "shop",
       startedAt: now,
       decisionMinute: now,
+      assignment: { ...execution.assignment, fixtureId: "household-0" },
     };
     const shoppingAgent = {
       ...agent,
@@ -121,11 +122,11 @@ describe("population commands", () => {
       },
       shop: {
         id: "household-shop", slug: "oja-oba-market", location_id: "location-1",
-        is_open: true, opening_hour: 0, closing_hour: 24,
+        is_open: true, opening_hour: 0, closing_hour: 23,
       },
     };
     const evidence = {
-      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "stall",
+      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
       minute: now, arrived: true, stationAvailable: true,
     };
     const bought = runtimeNpcCataloguePurchase(
@@ -146,6 +147,7 @@ describe("population commands", () => {
     const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
     const shopExecution: PopulationVenueExecution = {
       ...execution, activity: "shop", startedAt: now, decisionMinute: now,
+      assignment: { ...execution.assignment, fixtureId: "household-0" },
     };
     const shopping = { ...state, agents: [{
       ...agent,
@@ -160,11 +162,11 @@ describe("population commands", () => {
       },
       shop: {
         id: "household-shop", slug: "oja-oba-market", location_id: "location-1",
-        is_open: true, opening_hour: 0, closing_hour: 24,
+        is_open: true, opening_hour: 0, closing_hour: 23,
       },
     };
     const evidence = {
-      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "stall",
+      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
       minute: now, arrived: true, stationAvailable: true,
     };
     expect(runtimeNpcCataloguePurchase(
