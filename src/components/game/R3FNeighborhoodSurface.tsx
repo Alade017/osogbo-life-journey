@@ -1410,7 +1410,7 @@ export function R3FNeighborhoodSurface({
                   sceneBounds={movementBounds}
                 />
               ))}
-          {/* Returned market NPCs retain one identity and use the real residential approach. */}
+          {/* Returning residents keep one actor identity across the roadside and compound-door legs. */}
           {!overview &&
             returningAgents.map((agent) => {
               const agentReturnRoute = returnRoutes.get(agent.identity.id);
