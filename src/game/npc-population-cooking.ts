@@ -9,12 +9,15 @@ import type { PopulationDestination } from "./npc-population-movement";
 import { samePopulationScene } from "./npc-population-scene";
 
 type MealId = (typeof MEALS)[number]["id"];
-/** Explicit recipe data, supplied by a verified recipe registry. The presentation
- * menu is not a source of ingredient quantities or nutritional effects.
- */
+/** Recipe quantities and ingredient IDs are supplied by the database adapter. */
 export type PopulationRecipe = Readonly<{
   mealId: MealId;
-  ingredients: readonly Readonly<{ itemId: string; quantity: number }>[];
+  ingredients: readonly Readonly<{
+    /** Ordered item IDs: primary ingredient first, then valid catalogue substitutes. */
+    itemIds: readonly string[];
+    quantity: number;
+    optional?: boolean;
+  }>[];
   output: NonNullable<PopulationFoodCatalogueRow["item"]>;
   outputQuantity: number;
 }>;
@@ -31,40 +34,69 @@ export function preparePopulationRecipe(
       !output.id || !output.usable || !isDiningItem(output) || !effect ||
       !Number.isSafeInteger(recipe.outputQuantity) || recipe.outputQuantity < 1 ||
       !Number.isSafeInteger(output.max_stack) || output.max_stack < 1) return null;
-  const required = new Map<string, number>();
-  for (const ingredient of recipe.ingredients) {
-    if (!ingredient.itemId || ingredient.itemId === output.id ||
-        !Number.isSafeInteger(ingredient.quantity) || ingredient.quantity < 1) return null;
-    const quantity = (required.get(ingredient.itemId) ?? 0) + ingredient.quantity;
-    if (!Number.isSafeInteger(quantity)) return null;
-    required.set(ingredient.itemId, quantity);
-  }
-  // The inventory contract has exactly one stack per item. Reject corrupted
-  // inventory rather than double-counting it or silently discarding units.
+
+  // Reject duplicate stacks and corrupted quantities before planning any consumption.
   if (new Set(inventory.map(item => item.itemId)).size !== inventory.length ||
-      inventory.some(item => !Number.isSafeInteger(item.quantity) || item.quantity < 1)) return null;
-  for (const [id, quantity] of required) {
-    const owned = inventory.find(item => item.itemId === id);
-    if (!owned || owned.preparation !== "ingredient" || owned.quantity < quantity) return null;
+      inventory.some(item => !item.itemId || !Number.isSafeInteger(item.quantity) || item.quantity < 1))
+    return null;
+
+  const remaining = new Map(inventory.map(item => [item.itemId, item.quantity]));
+  const required = new Map<string, number>();
+  const ordered = [...recipe.ingredients].sort(
+    (a, b) => Number(a.optional ?? false) - Number(b.optional ?? false),
+  );
+
+  for (const ingredient of ordered) {
+    if (!ingredient.itemIds.length ||
+        new Set(ingredient.itemIds).size !== ingredient.itemIds.length ||
+        ingredient.itemIds.some(id => !id || id === output.id) ||
+        !Number.isSafeInteger(ingredient.quantity) || ingredient.quantity < 1) return null;
+
+    const sources = ingredient.itemIds.filter(id =>
+      inventory.some(item => item.itemId === id && item.preparation === "ingredient"),
+    );
+    const available = sources.reduce((sum, id) => sum + (remaining.get(id) ?? 0), 0);
+    if (available < ingredient.quantity) {
+      if (ingredient.optional) continue;
+      return null;
+    }
+
+    let left = ingredient.quantity;
+    for (const id of sources) {
+      if (left === 0) break;
+      const take = Math.min(remaining.get(id) ?? 0, left);
+      if (take <= 0) continue;
+      remaining.set(id, (remaining.get(id) ?? 0) - take);
+      required.set(id, (required.get(id) ?? 0) + take);
+      left -= take;
+    }
+    if (left !== 0) return null;
   }
+
   const existing = inventory.find(item => item.itemId === output.id);
   if (existing && existing.preparation !== "consumable") return null;
-  const quantity = (existing?.quantity ?? 0) + recipe.outputQuantity;
-  if (!Number.isSafeInteger(quantity) || quantity > (output.stackable ? output.max_stack : 1)) return null;
-  const remaining = inventory.flatMap(item => {
+  const outputCount = (existing?.quantity ?? 0) + recipe.outputQuantity;
+  if (!Number.isSafeInteger(outputCount) ||
+      outputCount > (output.stackable ? output.max_stack : 1)) return null;
+
+  const remainingStock = inventory.flatMap(item => {
     if (item.itemId === output.id) return [];
-    const left = item.quantity - (required.get(item.itemId) ?? 0);
-    return left > 0 ? [{ ...item, quantity: left }] : [];
+    const quantity = remaining.get(item.itemId) ?? 0;
+    return quantity > 0 ? [{ ...item, quantity }] : [];
   });
-  return [...remaining, { itemId: output.id, name: output.name, quantity,
-    preparation: "consumable", mealEffect: effect }];
+  return [...remainingStock, {
+    itemId: output.id,
+    name: output.name,
+    quantity: outputCount,
+    preparation: "consumable",
+    mealEffect: effect,
+  }];
 }
 
 export type PopulationCookingCompletion = Readonly<{
   scene: PopulationDestination;
   stationId: string;
   furnitureType: string;
-  /** Must come from a real NPC-owned or explicitly authorized kitchen adapter. */
   authorizedKitchen: boolean;
   stationAvailable: boolean;
   completed: boolean;
@@ -74,9 +106,7 @@ export type PopulationCookingCompletion = Readonly<{
   verifiedMinutes: number;
 }>;
 
-/** Atomic local conversion. No player kitchen ownership or food recipes are
- * inferred from a district destination. No reward for merely playing Cook.
- */
+/** Atomic local conversion. Cooking adds a meal only; it never restores hunger. */
 export function runtimeCookNpcMeal(
   state: PopulationRuntime, npcId: string, recipe: PopulationRecipe,
   evidence: PopulationCookingCompletion,
@@ -101,11 +131,11 @@ export function runtimeCookNpcMeal(
     return reject("Cooking completion not confirmed.");
   const id = JSON.stringify([npcId, "cook", decision.startedAt]);
   if (agent.completedCookingIds?.includes(id)) return reject("Cooking already completed.");
-  const inventory = preparePopulationRecipe(agent.foodInventory ?? [], recipe);
-  if (!inventory) return reject("Recipe ingredients or output are invalid.");
+  const foodInventory = preparePopulationRecipe(agent.foodInventory ?? [], recipe);
+  if (!foodInventory) return reject("Recipe ingredients or output are invalid.");
   return { accepted: true, message: "NPC meal prepared.", state: {
     ...state, agents: state.agents.map(item => item !== agent ? item : {
-      ...agent, foodInventory: inventory, completedCookingIds: [...(agent.completedCookingIds ?? []), id],
+      ...agent, foodInventory, completedCookingIds: [...(agent.completedCookingIds ?? []), id],
     }),
   } };
 }
