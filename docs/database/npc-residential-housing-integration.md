@@ -81,6 +81,10 @@ create table public.npc_household_members (
   unique (npc_id)
 );
 
+create unique index npc_household_one_owner
+  on public.npc_household_members (household_id)
+  where member_role = 'owner';
+
 create table public.npc_residences (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null
@@ -114,6 +118,47 @@ create table public.npc_residence_access (
   created_at timestamptz not null default now(),
   primary key (residence_id, npc_id)
 );
+
+-- Owner/resident access must correspond to household membership. Guests and service
+-- visitors may be granted temporary access without joining the household.
+create function public.validate_npc_residence_access()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+declare
+  residence_household uuid;
+  household_role text;
+begin
+  select household_id into residence_household
+  from public.npc_residences
+  where id = new.residence_id and status = 'active';
+
+  if not found then
+    raise exception 'NPC_RESIDENCE_NOT_ACTIVE';
+  end if;
+
+  if new.access_level in ('owner', 'resident') then
+    select member_role into household_role
+    from public.npc_household_members
+    where household_id = residence_household and npc_id = new.npc_id;
+
+    if not found then
+      raise exception 'NPC_RESIDENCE_ACCESS_REQUIRES_HOUSEHOLD_MEMBERSHIP';
+    end if;
+
+    if new.access_level = 'owner' and household_role <> 'owner' then
+      raise exception 'NPC_RESIDENCE_OWNER_ROLE_MISMATCH';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+create trigger npc_residence_access_validate
+before insert or update of residence_id, npc_id, access_level
+on public.npc_residence_access
+for each row execute function public.validate_npc_residence_access();
 
 create table public.npc_residence_fixtures (
   id uuid primary key default gen_random_uuid(),
@@ -434,6 +479,8 @@ grant select on public.npc_residential_compounds,
 to authenticated;
 
 grant select on public.npc_residential_scene_data to authenticated;
+-- The invoker-security scene view joins the existing public catalogues.
+grant select on public.house_types, public.content_items to authenticated;
 
 grant all on public.npc_residential_compounds,
   public.game_property_residential_compounds,
@@ -449,6 +496,7 @@ revoke all on function public.validate_npc_residential_compound() from public, a
 revoke all on function public.validate_game_property_residential_compound() from public, anon, authenticated;
 revoke all on function public.validate_npc_residence() from public, anon, authenticated;
 revoke all on function public.validate_npc_residence_fixture() from public, anon, authenticated;
+revoke all on function public.validate_npc_residence_access() from public, anon, authenticated;
 ```
 
 ## Required data authoring and backfill
