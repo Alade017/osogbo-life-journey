@@ -143,8 +143,8 @@ describe("residential compound doorway collision", () => {
     const origin = { x: 240, y: 160 };
     const rectangles = residentialCompoundCollisionFootprints({
       ...origin,
-      width: 72,
-      depth: 72,
+      width: 72 * sceneUnit,
+      depth: 72 * sceneUnit,
       sceneUnit,
       frontageSide,
     });
