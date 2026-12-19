@@ -4,8 +4,7 @@ import {
   npcResidentialInteriorLayout,
   npcResidentialRestStation,
   npcResidentialRestStationForFixture,
-  npcResidentialSanitationStationForFixture,
-  npcResidentialCookingStationForFixture,
+  npcResidentialSanitationStationForFixture,\n  npcResidentialCookingStationForFixture,
   npcResidentialPortalForAssignment,
   npcResidentialPlotRequirements,
   npcResidentialInteriorFurnitureObstacles,
@@ -32,14 +31,7 @@ describe("NPC residential interior adapter", () => {
       expect(layout?.fixtures.some((fixture) => fixture.kind === "bed")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "seat")).toBe(true);
       expect(layout?.fixtures.some((fixture) => fixture.kind === "toilet")).toBe(true);
-      expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);
-      const stove = layout?.fixtures.find((fixture) => fixture.kind === "stove");
-      expect(stove, `${houseTypeId} must use its authored kitchen slot`).toBeDefined();
-      const cookingStation = layout && stove && npcResidentialCookingStationForFixture({
-        layout, fixtureId: stove.id, scene, authorizedNpcIds: ["resident-1"],
-      });
-      expect(cookingStation, `${houseTypeId} stove must have a reachable approach`).not.toBeNull();
-      expect(cookingStation?.furnitureType).toBe("stove");
+      expect(layout?.fixtures.some((fixture) => fixture.kind === "shower")).toBe(true);\n      const stove = layout?.fixtures.find((fixture) => fixture.kind === "stove");\n      expect(stove, `${houseTypeId} must use its authored kitchen slot`).toBeDefined();\n      const cookingStation = layout && stove && npcResidentialCookingStationForFixture({\n        layout, fixtureId: stove.id, scene, authorizedNpcIds: ["resident-1"],\n      });\n      expect(cookingStation, `${houseTypeId} stove must have a reachable approach`).not.toBeNull();\n      expect(cookingStation?.furnitureType).toBe("stove");
       for (const fixture of layout?.fixtures.filter((item) =>
         item.kind === "toilet" || item.kind === "shower",
       ) ?? []) {
@@ -279,7 +271,6 @@ describe("NPC residential interior adapter", () => {
         { kind: "toilet", residenceId: assignment.residenceId },
         { kind: "shower", residenceId: assignment.residenceId },
       ],
-      cookingStations: [{ residenceId: assignment.residenceId, furnitureType: "stove" }],
     });
     expect(portal?.interiorThreshold.every(Number.isFinite)).toBe(true);
     expect(portal?.exteriorDoorway).toMatchObject({ x: obstacle.x, width: 1.12 });

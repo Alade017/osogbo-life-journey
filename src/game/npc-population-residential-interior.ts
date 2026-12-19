@@ -571,6 +571,7 @@ export function npcResidentialPortalForAssignment(args: {
     floor: 0,
     restStation,
     sanitationStations,
+    cookingStations,
   };
 }
 
