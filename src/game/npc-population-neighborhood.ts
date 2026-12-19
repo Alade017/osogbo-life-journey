@@ -91,6 +91,10 @@ export function confirmPopulationNeighborhoodReturn(
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   if (
+    agent?.residentialHome?.sceneSlug === sceneSlug &&
+    Math.hypot(target.x - agent.residentialHome.approach.x, target.y - agent.residentialHome.approach.y) > tolerance
+  ) return state;
+  if (
     !agent?.neighborhoodReturn ||
     agent.neighborhoodReturn.status !== "walking" ||
     agent.neighborhoodReturn.sceneSlug !== sceneSlug ||
@@ -131,6 +135,11 @@ export function confirmPopulationResidentialDoorArrival(
     home.sceneSlug !== sceneSlug ||
     agent.neighborhoodReturn?.sceneSlug !== sceneSlug ||
     agent.neighborhoodReturn.status !== "arrived" ||
+    !agent.neighborhoodReturn.position ||
+    Math.hypot(
+      agent.neighborhoodReturn.position.x - home.approach.x,
+      agent.neighborhoodReturn.position.y - home.approach.y,
+    ) > tolerance ||
     !agent.location ||
     agent.location.journey ||
     agent.location.endpoint.destination.kind !== "district" ||
