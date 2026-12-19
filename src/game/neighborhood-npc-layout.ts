@@ -279,6 +279,7 @@ export function neighborhoodNpcPath(
   gridSize = NPC_PATH_GRID,
   obstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
 ): NpcPoint[] | null {
+  if (!Number.isFinite(obstacleClearance) || obstacleClearance < 0) return null;
   const cellSize = Math.max(0.25, gridSize);
   const toCell = (point: NpcPoint) => ({
     x: Math.round((point.x - bounds.left) / cellSize),
@@ -405,6 +406,8 @@ export function neighborhoodNpcAvoidanceStep(
     !Number.isFinite(maxStep) ||
     !Number.isFinite(minimumSeparation) ||
     minimumSeparation <= 0 ||
+    !Number.isFinite(obstacleClearance) ||
+    obstacleClearance < 0 ||
     distance <= 0 ||
     maxStep <= 0
   )
