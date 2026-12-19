@@ -189,7 +189,7 @@ export function planResidentialHomeAssignments(
       };
       const approach = {
         x: gate.x,
-        y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 2),
+        y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 6),
       };
       const verified = anchors.some((anchor) => {
         const path = route(anchor, approach);
