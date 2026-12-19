@@ -340,6 +340,75 @@ describe("walkable furniture rearrangement", () => {
     expect(backGap).toBeLessThan(0.6);
   });
 
+
+  it("groups bedroom and living furniture by practical use", () => {
+    const grouped: HousePlacement[] = [
+      { id: "bed", item_id: "bed", art_key: "bed", slot_type: "bed", category: "furniture", slot: "bed" },
+      { id: "bedside", item_id: "bedside-table", art_key: "bedside-table", slot_type: "storage", category: "furniture", slot: "bedside" },
+      { id: "sofa", item_id: "sofa", art_key: "sofa", slot_type: "seat", category: "furniture", slot: "sofa" },
+      { id: "coffee", item_id: "coffee-table", art_key: "coffee-table", slot_type: "table", category: "furniture", slot: "coffee" },
+      { id: "tv", item_id: "television", art_key: "television", slot_type: "device", category: "furniture", slot: "tv" },
+    ];
+    const moves = planHouseArrangement("bungalow", grouped, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
+    const byId = (id: string) => {
+      const original = grouped.find((item) => item.id === id)!;
+      const move = moves!.find((entry) => entry.id === id)!;
+      const item = { ...original, ...move };
+      return { item, point: placementPoint(item, [], width, depth) };
+    };
+
+    const bed = byId("bed"), bedside = byId("bedside");
+    const bedAngle = bed.item.rotation_deg * Math.PI / 180;
+    const bedSideX = Math.cos(bedAngle), bedSideZ = Math.sin(bedAngle);
+    const bedForwardX = -Math.sin(bedAngle), bedForwardZ = Math.cos(bedAngle);
+    const bedDx = bedside.point[0] - bed.point[0], bedDz = bedside.point[2] - bed.point[2];
+    const bedLateral = Math.abs(bedDx * bedSideX + bedDz * bedSideZ);
+    const bedLongitudinal = Math.abs(bedDx * bedForwardX + bedDz * bedForwardZ);
+    expect(bedLateral).toBeGreaterThan(0.55);
+    expect(bedLongitudinal).toBeLessThan(0.85);
+
+    const sofa = byId("sofa"), coffee = byId("coffee"), tv = byId("tv");
+    const sofaAngle = sofa.item.rotation_deg * Math.PI / 180;
+    const frontX = -Math.sin(sofaAngle), frontZ = Math.cos(sofaAngle);
+    const coffeeDx = coffee.point[0] - sofa.point[0], coffeeDz = coffee.point[2] - sofa.point[2];
+    expect(coffeeDx * frontX + coffeeDz * frontZ).toBeGreaterThan(0.45);
+    expect(Math.abs(coffeeDx * frontZ - coffeeDz * frontX)).toBeLessThan(0.9);
+    const tvDx = tv.point[0] - sofa.point[0], tvDz = tv.point[2] - sofa.point[2];
+    expect(tvDx * frontX + tvDz * frontZ).toBeGreaterThan(1.0);
+    expect(Math.abs(tvDx * frontZ - tvDz * frontX)).toBeLessThan(1.2);
+    const tvAngle = tv.item.rotation_deg * Math.PI / 180;
+    const tvFacesSofa = (-Math.sin(tvAngle)) * -frontX + Math.cos(tvAngle) * -frontZ;
+    expect(tvFacesSofa).toBeGreaterThan(0.25);
+  });
+
+  it("places dining chairs around the table facing the tabletop", () => {
+    const grouped: HousePlacement[] = [
+      { id: "table", item_id: "dining-table", art_key: "dining-table", slot_type: "table", category: "furniture", slot: "table" },
+      { id: "chair-a", item_id: "dining-chair", art_key: "dining-chair", slot_type: "seat", category: "furniture", slot: "chair-a" },
+      { id: "chair-b", item_id: "dining-chair", art_key: "dining-chair", slot_type: "seat", category: "furniture", slot: "chair-b" },
+    ];
+    const moves = planHouseArrangement("bungalow", grouped, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
+    const tableMove = moves!.find((entry) => entry.id === "table")!;
+    const table = { ...grouped[0]!, ...tableMove };
+    const tablePoint = placementPoint(table, [], width, depth);
+    for (const original of grouped.slice(1)) {
+      const move = moves!.find((entry) => entry.id === original.id)!;
+      const chair = { ...original, ...move };
+      const chairPoint = placementPoint(chair, [], width, depth);
+      const dx = tablePoint[0] - chairPoint[0], dz = tablePoint[2] - chairPoint[2];
+      const distance = Math.hypot(dx, dz);
+      const angle = move.rotation_deg * Math.PI / 180;
+      const facingDot = (dx * -Math.sin(angle) + dz * Math.cos(angle)) / distance;
+      expect(distance).toBeGreaterThan(0.55);
+      expect(distance).toBeLessThan(1.8);
+      expect(facingDot).toBeGreaterThan(0.25);
+    }
+  });
+
   it("fails without partial moves when the home cannot fit the furniture", () => {
     const crowded = Array.from({ length: 30 }, (_, i) => ({ ...fixture[0]!, id: `bed-${i}` }));
     expect(planHouseArrangement("shared-room", crowded, [])).toBeNull();
