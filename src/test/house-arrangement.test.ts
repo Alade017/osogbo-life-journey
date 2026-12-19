@@ -9,6 +9,8 @@ import {
 import {
   findRoomPath,
   furnitureObstacle,
+  houseDoorClearanceObstacles,
+  houseWindowClearanceObstacles,
   furnitureOperatingObstacle,
   placementPoint,
   roomObstacles,
@@ -87,10 +89,38 @@ describe("walkable furniture rearrangement", () => {
   );
   it("separates dining furniture from living-room coffee tables and keeps appliances in the kitchen", () => {
     const layoutItems: HousePlacement[] = [
-      { id: "sofa", item_id: "sofa", art_key: "sofa", slot_type: "seat", category: "furniture", slot: "sofa" },
-      { id: "coffee", item_id: "coffee-table", art_key: "coffee-table", slot_type: "table", category: "furniture", slot: "coffee" },
-      { id: "dining", item_id: "dining-table", art_key: "dining-table", slot_type: "table", category: "furniture", slot: "dining" },
-      { id: "cooker", item_id: "cooker", art_key: "cooker", slot_type: "kitchen", category: "appliance", slot: "cooker" },
+      {
+        id: "sofa",
+        item_id: "sofa",
+        art_key: "sofa",
+        slot_type: "seat",
+        category: "furniture",
+        slot: "sofa",
+      },
+      {
+        id: "coffee",
+        item_id: "coffee-table",
+        art_key: "coffee-table",
+        slot_type: "table",
+        category: "furniture",
+        slot: "coffee",
+      },
+      {
+        id: "dining",
+        item_id: "dining-table",
+        art_key: "dining-table",
+        slot_type: "table",
+        category: "furniture",
+        slot: "dining",
+      },
+      {
+        id: "cooker",
+        item_id: "cooker",
+        art_key: "cooker",
+        slot_type: "kitchen",
+        category: "appliance",
+        slot: "cooker",
+      },
     ];
     const moves = planHouseArrangement("bungalow", layoutItems, []);
     expect(moves).not.toBeNull();
@@ -110,8 +140,22 @@ describe("walkable furniture rearrangement", () => {
 
   it("distributes multiple beds across the available bedrooms", () => {
     const beds: HousePlacement[] = [
-      { id: "bed-one", item_id: "bed", art_key: "bed", slot_type: "bed", category: "furniture", slot: "bed-one" },
-      { id: "bed-two", item_id: "bed", art_key: "bed", slot_type: "bed", category: "furniture", slot: "bed-two" },
+      {
+        id: "bed-one",
+        item_id: "bed",
+        art_key: "bed",
+        slot_type: "bed",
+        category: "furniture",
+        slot: "bed-one",
+      },
+      {
+        id: "bed-two",
+        item_id: "bed",
+        art_key: "bed",
+        slot_type: "bed",
+        category: "furniture",
+        slot: "bed-two",
+      },
     ];
     const moves = planHouseArrangement("bungalow", beds, []);
     expect(moves).not.toBeNull();
@@ -129,7 +173,14 @@ describe("walkable furniture rearrangement", () => {
   it("uses distinct collision envelopes for dining chairs, appliances and bedside tables", () => {
     const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
     const at = (id: string, art_key: string, slot_type: string): HousePlacement => ({
-      id, item_id: art_key, art_key, slot_type, category: "furniture", slot: id, x: 50, y: 50,
+      id,
+      item_id: art_key,
+      art_key,
+      slot_type,
+      category: "furniture",
+      slot: id,
+      x: 50,
+      y: 50,
     });
     const chair = furnitureObstacle(at("chair", "dining-chair", "seat"), [], width, depth);
     const fridge = furnitureObstacle(at("fridge", "fridge", "kitchen"), [], width, depth);
@@ -151,8 +202,22 @@ describe("walkable furniture rearrangement", () => {
 
   it("keeps operating space clear in front of a fridge", () => {
     const items: HousePlacement[] = [
-      { id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen", category: "appliance", slot: "fridge" },
-      { id: "plant", item_id: "plant", art_key: "plant", slot_type: "decor", category: "furniture", slot: "plant" },
+      {
+        id: "fridge",
+        item_id: "fridge",
+        art_key: "fridge",
+        slot_type: "kitchen",
+        category: "appliance",
+        slot: "fridge",
+      },
+      {
+        id: "plant",
+        item_id: "plant",
+        art_key: "plant",
+        slot_type: "decor",
+        category: "furniture",
+        slot: "plant",
+      },
     ];
     const moves = planHouseArrangement("bungalow", items, []);
     expect(moves).not.toBeNull();
@@ -161,8 +226,82 @@ describe("walkable furniture rearrangement", () => {
     const plant = { ...items[1]!, ...moves!.find((move) => move.id === "plant")! };
     const operating = furnitureOperatingObstacle(fridge, [], width, depth)!;
     const body = furnitureObstacle(plant, [], width, depth);
-    expect(Math.abs(operating.x - body.x) >= (operating.w + body.w) / 2 ||
-      Math.abs(operating.z - body.z) >= (operating.d + body.d) / 2).toBe(true);
+    expect(
+      Math.abs(operating.x - body.x) >= (operating.w + body.w) / 2 ||
+        Math.abs(operating.z - body.z) >= (operating.d + body.d) / 2,
+    ).toBe(true);
+  });
+
+  it("keeps tall wardrobes and refrigerators out of the window glazing zone", () => {
+    const items: HousePlacement[] = [
+      {
+        id: "wardrobe",
+        item_id: "wardrobe",
+        art_key: "wardrobe",
+        slot_type: "storage",
+        category: "furniture",
+        slot: "wardrobe",
+      },
+      {
+        id: "fridge",
+        item_id: "fridge",
+        art_key: "fridge",
+        slot_type: "kitchen",
+        category: "appliance",
+        slot: "fridge",
+      },
+    ];
+    const moves = planHouseArrangement("studio-flat", items, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE["studio-flat"]!;
+    const windows = houseWindowClearanceObstacles("studio-flat", width, depth);
+    for (const move of moves!) {
+      const item = items.find((entry) => entry.id === move.id)!;
+      const body = furnitureObstacle({ ...item, ...move }, [], width, depth);
+      expect(
+        windows.some(
+          (window) =>
+            Math.abs(body.x - window.x) < (body.w + window.w) / 2 &&
+            Math.abs(body.z - window.z) < (body.d + window.d) / 2,
+        ),
+      ).toBe(false);
+    }
+  });
+
+  it("keeps furniture clear of blueprint interior door approaches", () => {
+    const items: HousePlacement[] = [
+      {
+        id: "bed",
+        item_id: "bed",
+        art_key: "bed",
+        slot_type: "bed",
+        category: "furniture",
+        slot: "bed",
+      },
+      {
+        id: "wardrobe",
+        item_id: "wardrobe",
+        art_key: "wardrobe",
+        slot_type: "furniture",
+        category: "furniture",
+        slot: "wardrobe",
+      },
+    ];
+    const moves = planHouseArrangement("studio-flat", items, []);
+    expect(moves).not.toBeNull();
+    const doors = houseDoorClearanceObstacles("studio-flat", 8.6, 6.4);
+    const [width, depth] = HOUSE_ROOM_SIZE["studio-flat"]!;
+    for (const move of moves!) {
+      const item = items.find((entry) => entry.id === move.id)!;
+      const body = furnitureObstacle({ ...item, ...move }, [], width, depth);
+      expect(
+        doors.some(
+          (door) =>
+            Math.abs(body.x - door.x) < (body.w + door.w) / 2 &&
+            Math.abs(body.z - door.z) < (body.d + door.d) / 2,
+        ),
+      ).toBe(false);
+    }
   });
 
   it("fails without partial moves when the home cannot fit the furniture", () => {
