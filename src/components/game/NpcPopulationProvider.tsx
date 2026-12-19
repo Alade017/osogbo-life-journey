@@ -56,13 +56,35 @@ export function NpcPopulationProvider({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("game_properties")
-        .select("id,house_type_id,purchase_price,metadata")
+        .select("id,house_type_id,purchase_price,metadata,location_id")
         .eq("is_active", true)
         .not("purchase_price", "is", null)
         .not("house_type_id", "is", null)
         .order("purchase_price", { ascending: true });
       if (error) throw error;
-      return parseNpcHouseOffers(data ?? []);
+      const propertyRows = data ?? [];
+      const locationIds = [...new Set(propertyRows.map((row) => row.location_id).filter(
+        (id): id is string => !!id,
+      ))];
+      if (!locationIds.length) return parseNpcHouseOffers(propertyRows);
+      const { data: districtRows, error: districtError } = await supabase
+        .from("map_location_districts")
+        .select("location_id,district_id")
+        .in("location_id", locationIds);
+      if (districtError) throw districtError;
+      const districtByLocation = new Map<string, string>();
+      const ambiguousLocations = new Set<string>();
+      for (const row of districtRows ?? []) {
+        const existing = districtByLocation.get(row.location_id);
+        if (existing && existing !== row.district_id) {
+          ambiguousLocations.add(row.location_id);
+          districtByLocation.delete(row.location_id);
+          continue;
+        }
+        if (!ambiguousLocations.has(row.location_id))
+          districtByLocation.set(row.location_id, row.district_id);
+      }
+      return parseNpcHouseOffers(propertyRows, districtByLocation);
     },
   });
   const houseOffers =
