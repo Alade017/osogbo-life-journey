@@ -237,8 +237,9 @@ export function NpcPopulationProvider({
     }));
     const npcShopStockPurchases = runtime.npcShopStockPurchases ?? [];
     if (JSON.stringify(householdState.npcBudgets) === JSON.stringify(npcBudgets) &&
-        JSON.stringify(householdState.npcInventories) === JSON.stringify(npcInventories)) return;
-    const next = { ...householdState, npcBudgets, npcInventories };
+        JSON.stringify(householdState.npcInventories) === JSON.stringify(npcInventories) &&
+        JSON.stringify(householdState.npcShopStockPurchases) === JSON.stringify(npcShopStockPurchases)) return;
+    const next = { ...householdState, npcBudgets, npcInventories, npcShopStockPurchases };
     setHouseholdState(next);
     try {
       householdRepository?.save(next);
