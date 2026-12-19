@@ -19,7 +19,7 @@ import {
   type NpcDecision,
   type NpcActivityIntent,
 } from "./npc-population-needs";
-import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
+import { initialNpcBudget, type NpcBudget, type NpcInventory } from "./npc-population-economy";
 import {
   initialPopulationRelationship,
   type PopulationRelationship,
@@ -53,6 +53,8 @@ export type PopulationAgent = Readonly<{
   budget: NpcBudget;
   completedEconomyIds: readonly string[];
   foodInventory?: readonly PopulationFoodStock[] | undefined;
+  /** NPC-owned non-food goods; never aliases player inventory. */
+  ownedItems?: NpcInventory["items"] | undefined;
   /** A completed meal is independent of purchase receipts. */
   completedMealIds?: readonly string[] | undefined;
   lastMealCompletionMinute?: number | undefined;
@@ -135,8 +137,10 @@ export function createPopulationRuntime(
   time: GameTime,
   population = NPC_POPULATION,
   persistedBudgets?: readonly NpcBudget[],
+  persistedInventories?: readonly NpcInventory[],
 ): PopulationRuntime {
   const budgetsByNpcId = new Map((persistedBudgets ?? []).map((budget) => [budget.npcId, budget]));
+  const inventoriesByNpcId = new Map((persistedInventories ?? []).map((inventory) => [inventory.npcId, inventory.items]));
   return {
     characterId,
     time: { ...time },
@@ -152,6 +156,7 @@ export function createPopulationRuntime(
           budget,
           completedEconomyIds: [],
           foodInventory: [],
+          ownedItems: inventoriesByNpcId.get(identity.id) ?? [],
           completedMealIds: [],
           completedCookingIds: [],
           location: null,
