@@ -36,6 +36,23 @@ describe("population runtime", () => {
     expect(restored.agents[0]!.budget.cash).toBe(first.budget.cash + 12_345);
   });
   
+  it("hydrates NPC-owned goods and shop stock reservations from persistence", () => {
+    const initial = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const first = initial.agents[0]!;
+    const persistedInventories = initial.agents.map((agent) => ({
+      npcId: agent.identity.id,
+      items: agent.identity.id === first.identity.id ? [{
+        itemId: "item-bucket", name: "Household Bucket", quantity: 2, maxStack: 10, stackable: true,
+      }] : [],
+    }));
+    const stockPurchases = [{ offerId: "shop-offer-1", quantity: 3 }];
+    const restored = createPopulationRuntime(
+      "player", INITIAL_GAME_TIME, undefined, undefined, persistedInventories, stockPurchases,
+    );
+    expect(restored.agents[0]!.ownedItems).toEqual(persistedInventories[0]!.items);
+    expect(restored.npcShopStockPurchases).toEqual(stockPurchases);
+  });
+
   it("updates needs and intentions without inventing payments or activity completion", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const next = advancePopulationRuntime(state, advanceGameTime(state.time, 15), inputs);
