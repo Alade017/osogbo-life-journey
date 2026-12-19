@@ -192,8 +192,12 @@ function NeighborhoodNpcActor({
   showLabel = true,
   visible = true,
   retainPosition = false,
+  pathGridSize = (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
+  pathObstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * WORLD_SCALE.neighborhoodUnit,
 }: {
   retainPosition?: boolean;
+  pathGridSize?: number;
+  pathObstacleClearance?: number;
   visible?: boolean;
   showLabel?: boolean;
   npc: NeighborhoodNpcView;
@@ -255,8 +259,8 @@ function NeighborhoodNpcActor({
         occupiedFootprints,
         sceneBounds,
         reservations,
-        (NEIGHBORHOOD_TILE_SIZE * WORLD_SCALE.neighborhoodUnit) / 2,
-        NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * WORLD_SCALE.neighborhoodUnit,
+        pathGridSize,
+        pathObstacleClearance,
       );
 
       route.current = next ?? [];
@@ -271,7 +275,7 @@ function NeighborhoodNpcActor({
         actorRoutes.current.delete(npc.id);
       }
     },
-    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey],
+    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey, pathGridSize, pathObstacleClearance],
   );
 
   useEffect(() => {
@@ -375,6 +379,7 @@ function NeighborhoodNpcActor({
         occupiedFootprints,
         sceneBounds,
         bias,
+        pathObstacleClearance,
       );
       const moved = Math.hypot(next.x - current.x, next.y - current.y);
       if (moved > 0.0001) {
@@ -1431,6 +1436,8 @@ export function R3FNeighborhoodSurface({
                   key={agent.identity.id + ":return"}
                   npc={npc}
                   retainPosition
+                  pathGridSize={0.25}
+                  pathObstacleClearance={0.22}
                   showLabel={false}
                   start={point(start.x, start.y)}
                   target={point(target.x, target.y)}
