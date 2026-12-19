@@ -127,7 +127,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
-      minute: now, arrived: true, stationAvailable: true,
+      minute: now, position: shopExecution.assignment.target, stationAvailable: true,
     };
     const bought = runtimeNpcCataloguePurchase(
       shopping, npcId, shopExecution, row, "household-purchase-1", evidence,
@@ -228,7 +228,7 @@ describe("population commands", () => {
       shopping, npcId, shopExecution, row, "out-of-stock-purchase", evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcCataloguePurchase(
-      shopping, npcId, shopExecution, row, "wrong-fixture", { ...evidence, arrived: false },
+      shopping, npcId, shopExecution, row, "wrong-fixture", { ...evidence, position: [9, 9] as const },
     ).accepted).toBe(false);
   });
 
