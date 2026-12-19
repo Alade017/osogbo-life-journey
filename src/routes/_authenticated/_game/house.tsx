@@ -9,6 +9,7 @@ import {
   placementPoint,
   furnitureInteractionPoint,
   facingTowardFurniture,
+  furnitureSeatedPose,
   packagePoint,
   roomObstacles,
   runHomeEntryWalk,
@@ -1795,34 +1796,31 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     ? ACTION_CATALOG[currentActivity.actionId].requiredFurniture
     : undefined;
   const activePlacement = floorPlacements.find((p) => p.art_key === activityFurniture);
-  const furnitureAngle = ((activePlacement?.rotation_deg ?? 0) * Math.PI) / 180;
   const furnitureFacing = (["south", "west", "north", "east"] as const)[
     Math.round((activePlacement?.rotation_deg ?? 0) / 90) % 4
   ]!;
   const taskPoint = activePlacement
     ? placementPoint(activePlacement, slots, roomWidth, roomDepth)
     : null;
-  const seated =
-    !!currentActivity &&
-    ["toilet", "relax_sofa", "study_computer", "browse_computer"].includes(
-      currentActivity.actionId,
-    );
+  const seatedPose = activePlacement && currentActivity
+    ? furnitureSeatedPose(activePlacement, slots, roomWidth, roomDepth)
+    : null;
+  const seated = !!seatedPose && !!currentActivity &&
+    ["toilet", "relax_sofa", "study_computer", "browse_computer"].includes(currentActivity.actionId);
   const performingPosition: RoomPoint =
     taskPoint && currentActivity?.animation === "sleeping"
       ? [taskPoint[0], 0.45, taskPoint[2]]
-      : taskPoint && seated
-        ? [
-            taskPoint[0] - Math.sin(furnitureAngle) * 0.25,
-            0.28,
-            taskPoint[2] + Math.cos(furnitureAngle) * 0.25,
-          ]
+      : seatedPose && seated
+        ? seatedPose.position
         : movement.position;
   const taskFacing =
     taskPoint && currentActivity?.animation === "sleeping"
       ? furnitureFacing
-      : taskPoint && !seated
-        ? facingTowardFurniture(movement.position, taskPoint)
-        : furnitureFacing;
+      : seatedPose && seated
+        ? seatedPose.facing
+        : taskPoint
+          ? facingTowardFurniture(movement.position, taskPoint)
+          : movement.facing;
   const taskPose = collectingPackage
     ? ("collect" as const)
     : currentActivity

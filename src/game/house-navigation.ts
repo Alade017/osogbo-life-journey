@@ -248,6 +248,38 @@ export function furnitureInteractionPoint(
     : placementPoint(p, slots, width, depth);
 }
 
+/**
+ * Resolve a seated avatar transform from the actual procedural furniture geometry.
+ * Furniture groups rotate by -rotation_deg, so local +Z maps to (-sin(a), cos(a)).
+ */
+export function furnitureSeatedPose(
+  p: HousePlacement, slots: HouseSlot[], width: number, depth: number,
+): { position: RoomPoint; facing: "north" | "south" | "east" | "west" } | null {
+  const key = (p.art_key + " " + p.item_id).toLowerCase().replace(/^starter-/, "");
+  const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name)) ?? "";
+  // Seat centres/front edge measured from FurnitureFallback in HouseRoom3D.
+  const seated = profile === "sofa" || profile === "three-seater-sofa" || profile === "seat"
+    ? { localZ: 0.06, face: 1 as const }
+    : profile === "toilet"
+      ? { localZ: 0.1, face: 1 as const }
+      : profile === "computer"
+        ? { localZ: 0.63, face: -1 as const }
+        : null;
+  if (!seated) return null;
+  const centre = placementPoint(p, slots, width, depth);
+  const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
+  const direction = seated.face;
+  const dx = -Math.sin(angle) * direction;
+  const dz = Math.cos(angle) * direction;
+  const position: RoomPoint = [
+    centre[0] - Math.sin(angle) * seated.localZ,
+    0.28,
+    centre[2] + Math.cos(angle) * seated.localZ,
+  ];
+  const facing = facingTowardFurniture(position, [position[0] + dx, position[1], position[2] + dz]);
+  return { position, facing };
+}
+
 /** Choose the avatar's cardinal facing toward a furniture interaction target. */
 export function facingTowardFurniture(
   from: RoomPoint,

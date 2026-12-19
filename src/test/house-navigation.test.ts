@@ -3,6 +3,7 @@ import {
   findRoomPath,
   furnitureObstacle,
   furnitureOperatingObstacle,
+  furnitureSeatedPose,
   facingTowardFurniture,
   placementPoint,
   houseDoorClearanceObstacles,
@@ -100,6 +101,34 @@ describe("house navigation", () => {
     const machineBody = furnitureObstacle(at("multi-gym-machine"), [], 14, 11.2);
     expect(machine.d).toBeCloseTo(machineBody.d + 0.9);
     expect(machine.z).toBeCloseTo(machineBody.z + 0.45);
+  });
+  it("places seated avatars on the rendered sofa and toilet seats", () => {
+    const at = (art_key: string) => ({
+      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
+      category: "furniture", slot: art_key, x: 50, y: 50,
+    });
+    const sofa = furnitureSeatedPose(at("sofa"), [], 14, 11.2)!;
+    const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
+    expect(sofa.position[2]).toBeCloseTo(sofaCentre[2] + 0.06);
+    expect(sofa.position[1]).toBeCloseTo(0.28);
+    expect(sofa.facing).toBe("south");
+    const toilet = furnitureSeatedPose(at("toilet"), [], 14, 11.2)!;
+    const toiletCentre = placementPoint(at("toilet"), [], 14, 11.2);
+    expect(toilet.position[2]).toBeCloseTo(toiletCentre[2] + 0.1);
+    expect(toilet.facing).toBe("south");
+  });
+  it("positions computer users beyond the desk front and facing its monitor", () => {
+    const computer = {
+      id: "computer", item_id: "computer", art_key: "computer", slot_type: "furniture",
+      category: "furniture", slot: "computer", x: 50, y: 50,
+    };
+    const centre = placementPoint(computer, [], 14, 11.2);
+    const pose = furnitureSeatedPose(computer, [], 14, 11.2)!;
+    expect(pose.position[2]).toBeCloseTo(centre[2] + 0.63);
+    expect(pose.facing).toBe("north");
+    const rotated = furnitureSeatedPose({ ...computer, rotation_deg: 90 }, [], 14, 11.2)!;
+    expect(rotated.position[0]).toBeCloseTo(centre[0] - 0.63);
+    expect(rotated.facing).toBe("east");
   });
   it("faces the avatar toward the furniture after reaching its operating side", () => {
     expect(facingTowardFurniture([0, 0.06, 1], [0, 0.06, 0])).toBe("north");
