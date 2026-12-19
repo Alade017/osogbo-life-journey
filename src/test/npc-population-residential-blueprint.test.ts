@@ -47,6 +47,38 @@ describe("NPC residential interior blueprint", () => {
         districtId: residence.districtId,
         purchasePrice: 100000,
         purchasedAtMinute: 10,
+        residenceMapping: null,
+      },
+    })).toBeNull();
+  });
+
+  it("uses an owned house type only when listing metadata maps it to the assigned compound", () => {
+    const ownedHome = {
+      propertyId: "mapped-property",
+      houseTypeId: "duplex",
+      districtId: residence.districtId,
+      purchasePrice: 250000,
+      purchasedAtMinute: 20,
+      residenceMapping: {
+        compoundId: residence.compoundId,
+        obstacleId: "compound-1",
+        sceneSlug: residence.sceneSlug,
+        districtId: residence.districtId,
+      },
+    } as const;
+    const blueprint = resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+      ownedHome,
+    });
+    expect(blueprint?.houseType.id).toBe("duplex");
+    expect(blueprint?.id).toContain(ownedHome.propertyId);
+    expect(resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+      ownedHome: {
+        ...ownedHome,
+        residenceMapping: { ...ownedHome.residenceMapping, compoundId: "another-compound" },
       },
     })).toBeNull();
   });
