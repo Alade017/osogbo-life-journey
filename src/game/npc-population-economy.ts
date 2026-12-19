@@ -12,6 +12,19 @@ export type NpcEconomyEvent = Readonly<
     | { kind: "save" | "withdraw"; amount: number }
   )
 >;
+export type NpcOwnedItem = Readonly<{
+  itemId: string;
+  name: string;
+  quantity: number;
+  maxStack: number;
+  stackable: boolean;
+}>;
+
+export type NpcInventory = Readonly<{
+  npcId: string;
+  items: readonly NpcOwnedItem[];
+}>;
+
 export type NpcBudget = Readonly<{
   npcId: string;
   cash: number;
