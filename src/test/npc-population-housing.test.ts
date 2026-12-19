@@ -44,19 +44,29 @@ describe("NPC residential ownership", () => {
         },
       } },
     ]);
-    expect(parsed).toEqual([{
-      propertyId: "a",
-      houseTypeId: "bungalow",
-      districtId: "olaiya",
-      purchasePrice: 100_000,
-      active: true,
-      residenceMapping: {
-        compoundId: "olaiya:neighborhood-a:compound-1",
-        obstacleId: "compound-1",
-        sceneSlug: "neighborhood-a",
+    expect(parsed).toEqual([
+      {
+        propertyId: "a",
+        houseTypeId: "bungalow",
         districtId: "olaiya",
+        purchasePrice: 100_000,
+        active: true,
+        residenceMapping: {
+          compoundId: "olaiya:neighborhood-a:compound-1",
+          obstacleId: "compound-1",
+          sceneSlug: "neighborhood-a",
+          districtId: "olaiya",
+        },
       },
-    }]);
+      {
+        propertyId: "f",
+        houseTypeId: "bungalow",
+        districtId: "oja-oba",
+        purchasePrice: 10_000,
+        active: true,
+        residenceMapping: null,
+      },
+    ]);
   });
 
 
