@@ -49,7 +49,7 @@ describe("NPC residential ownership", () => {
           district_id: "olaiya",
         },
       } },
-    ]);
+    ], new Map([["location-a", "olaiya"]]));
     expect(parsed).toEqual([
       {
         propertyId: "a",
