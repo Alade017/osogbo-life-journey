@@ -1,4 +1,4 @@
-import { purchaseAtOjaObaGroceryStall } from "@/game/npc-population-grocery";
+import { purchaseAtOjaObaGroceryStall, purchaseAtOjaObaNonFoodStall } from "@/game/npc-population-grocery";
 import { observeDiningMeal, clearDiningMealProgress } from "@/game/npc-population-dining-observer";
 import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
@@ -460,7 +460,9 @@ export function VenueActor({
             session, minute: observedMinute, position, stationAvailable: available,
           }, foodAccess, population?.foodCatalogue);
           if (execution.activity === "shop" && groceryLocationId && population?.foodCatalogue) {
-            const purchased = purchaseAtOjaObaGroceryStall(current, execution, groceryLocationId,
+            const groceryPurchased = purchaseAtOjaObaGroceryStall(current, execution, groceryLocationId,
+              population.foodCatalogue, position, available, observedMinute);
+            const purchased = purchaseAtOjaObaNonFoodStall(groceryPurchased, execution, groceryLocationId,
               population.foodCatalogue, position, available, observedMinute);
             return observePopulationVenueActivity(purchased, execution, {
               session, minute: observedMinute, position, stationAvailable: available,
