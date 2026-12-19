@@ -28,7 +28,8 @@ const HOUSE_FURNITURE_FOOTPRINTS: Record<string, readonly [number, number]> = {
   "dining-chair": [0.42, 0.42],
   "tv-stand": [1, 0.36],
   television: [1, 0.36],
-  computer: [0.98, 0.56],
+  // Desk depth plus the integrated chair extending toward local +Z.
+  computer: [0.98, 1.29],
   stove: [0.72, 0.56],
   "cooking-pot": [0.72, 0.6],
   pot: [0.72, 0.6],
@@ -271,7 +272,7 @@ export function furnitureSeatedPose(
     : profile === "toilet"
       ? { localZ: 0.1, face: 1 as const }
       : profile === "computer"
-        ? { localZ: 0.63, face: -1 as const }
+        ? { localZ: 0.72, face: -1 as const }
         : null;
   if (!seated) return null;
   const centre = placementPoint(p, slots, width, depth);
@@ -281,7 +282,9 @@ export function furnitureSeatedPose(
   const dz = Math.cos(angle) * direction;
   const position: RoomPoint = [
     centre[0] - Math.sin(angle) * seated.localZ,
-    0.28,
+    // Seated pelvis is ~0.442m above actor origin (0.5 - 0.24 * 1.7).
+    // Seat tops are ~0.46m, so actor origin is near floor level.
+    0.02,
     centre[2] + Math.cos(angle) * seated.localZ,
   ];
   const facing = facingTowardFurniture(position, [position[0] + dx, position[1], position[2] + dz]);

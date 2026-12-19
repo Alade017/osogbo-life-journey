@@ -146,7 +146,8 @@ describe("house navigation", () => {
     const sofa = furnitureSeatedPose(at("sofa"), [], 14, 11.2)!;
     const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
     expect(sofa.position[2]).toBeCloseTo(sofaCentre[2] + 0.06);
-    expect(sofa.position[1]).toBeCloseTo(0.28);
+    expect(sofa.position[1]).toBeCloseTo(0.02);
+    expect(toilet.position[1]).toBeCloseTo(0.02);
     expect(sofa.facing).toBe("south");
     const toilet = furnitureSeatedPose(at("toilet"), [], 14, 11.2)!;
     const toiletCentre = placementPoint(at("toilet"), [], 14, 11.2);
@@ -166,10 +167,14 @@ describe("house navigation", () => {
     };
     const centre = placementPoint(computer, [], 14, 11.2);
     const pose = furnitureSeatedPose(computer, [], 14, 11.2)!;
-    expect(pose.position[2]).toBeCloseTo(centre[2] + 0.63);
-    expect(pose.facing).toBe("north");
+    expect(pose.position[2]).toBeCloseTo(centre[2] + 0.72);
+    expect(pose.position[1]).toBeCloseTo(0.02);
+    const footprint = furnitureObstacle(computer, [], 14, 11.2);
+    expect(footprint.w).toBeCloseTo(0.98);
+    expect(footprint.d).toBeCloseTo(1.29);
+    expect(footprint.z).toBeCloseTo(centre[2] + 0.365);
     const rotated = furnitureSeatedPose({ ...computer, rotation_deg: 90 }, [], 14, 11.2)!;
-    expect(rotated.position[0]).toBeCloseTo(centre[0] - 0.63);
+    expect(rotated.position[0]).toBeCloseTo(centre[0] - 0.72);
     expect(rotated.facing).toBe("east");
   });
   it("faces the avatar toward the furniture after reaching its operating side", () => {
