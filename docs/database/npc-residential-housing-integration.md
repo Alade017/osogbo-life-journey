@@ -451,6 +451,11 @@ begin
     raise exception 'NPC_HOUSEHOLD_OWNER_REQUIRED';
   end if;
 
+  -- Serialize household upgrades as well as per-NPC idempotent requests.
+  perform pg_advisory_xact_lock(
+    hashtextextended(household_member.household_id::text, 1)
+  );
+
   select gp.id, gp.purchase_price, gp.house_type_id,
          m.compound_id, c.id as compound_row_id, md.district_id,
          ht.floors, ht.bedrooms
