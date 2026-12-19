@@ -43,6 +43,12 @@ describe("NPC residential interior adapter", () => {
       expect(cookingStation?.anchor.every(Number.isFinite)).toBe(true);
       expect(Number.isFinite(cookingStation?.facing)).toBe(true);
       expect(cookingStation?.approach.every(Number.isFinite)).toBe(true);
+      const seat = layout?.fixtures.find((fixture) => fixture.kind === "seat");
+      const diningStation = layout && seat && npcResidentialRestStationForFixture({
+        layout, fixtureId: seat.id, scene, authorizedNpcIds: ["resident-1"],
+      });
+      expect(diningStation?.kind).toBe("seat");
+      expect(diningStation?.access).toBe("shared");
       for (const fixture of layout?.fixtures.filter((item) =>
         item.kind === "toilet" || item.kind === "shower",
       ) ?? []) {
