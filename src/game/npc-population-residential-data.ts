@@ -1,0 +1,190 @@
+import town from "@/data/osogbo-town.json";
+import type { HousePlacement } from "@/components/game/housing/HouseRoomScene";
+import { HOUSING, type HouseType } from "./housing/eligibility";
+
+export type NpcResidentialFixture = Readonly<{
+  id: string;
+  itemId: string;
+  slotId: string;
+  fixtureKind: "bed" | "seat" | "fixture";
+  slotType: string;
+  floor: number;
+  xPercent: number;
+  yPercent: number;
+  approachXPercent: number;
+  approachYPercent: number;
+  rotationDeg: number;
+  facingDeg: number;
+  accessMode: "private" | "shared";
+}>;
+
+export type NpcResidentialSceneRecord = Readonly<{
+  residenceId: string;
+  householdId: string;
+  lotId: string;
+  compoundId: string;
+  locationId: string;
+  districtId: string;
+  sceneSlug: string;
+  obstacleId: string;
+  houseTypeId: string;
+  houseType: HouseType;
+  propertyId: string | null;
+  fixtures: readonly NpcResidentialFixture[];
+  placements: readonly HousePlacement[];
+  authorizedNpcIds: readonly string[];
+}>;
+
+const districtIds = new Set<string>(town.districts.map((district) => district.id));
+const houseTypes = new Map(HOUSING.map((house) => [house.id, house]));
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+const nonEmpty = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0;
+const finitePercent = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+const finiteRotation = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 && value < 360;
+
+/** Parse a row returned by public.npc_residential_scene_data.
+ * Invalid rows and fixtures are rejected instead of inventing fallback geometry or furniture.
+ */
+export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSceneRecord | null {
+  if (!isRecord(value)) return null;
+  const {
+    residence_id,
+    household_id,
+    lot_id,
+    compound_id,
+    location_id,
+    district_id,
+    scene_slug,
+    obstacle_id,
+    house_type_id,
+    property_id,
+    fixtures: rawFixtures,
+    authorized_npc_ids: rawAuthorizedNpcIds,
+  } = value;
+
+  if (
+    !nonEmpty(residence_id) ||
+    !nonEmpty(household_id) ||
+    !nonEmpty(lot_id) ||
+    !nonEmpty(compound_id) ||
+    !nonEmpty(location_id) ||
+    !nonEmpty(district_id) ||
+    !districtIds.has(district_id) ||
+    !nonEmpty(scene_slug) ||
+    !nonEmpty(obstacle_id) ||
+    compound_id !== `${district_id}:${scene_slug}:${obstacle_id}` ||
+    !nonEmpty(house_type_id) ||
+    (property_id !== null && property_id !== undefined && !nonEmpty(property_id)) ||
+    !Array.isArray(rawFixtures) ||
+    !Array.isArray(rawAuthorizedNpcIds)
+  ) return null;
+
+  const houseType = houseTypes.get(house_type_id);
+  if (!houseType?.home_slots?.length) return null;
+  const slotsById = new Map(houseType.home_slots.map((slot) => [slot.id, slot]));
+  const seenFixtureIds = new Set<string>();
+  const seenSlots = new Set<string>();
+  const fixtures: NpcResidentialFixture[] = [];
+
+  for (const raw of rawFixtures) {
+    if (!isRecord(raw)) return null;
+    const {
+      id, item_id, slot_id, fixture_kind, category, art_key, slot_type,
+      access_mode, floor, x_percent, y_percent, approach_x_percent,
+      approach_y_percent, rotation_deg, facing_deg,
+    } = raw;
+    if (
+      !nonEmpty(id) || seenFixtureIds.has(id) ||
+      !nonEmpty(item_id) || !nonEmpty(slot_id) ||
+      category !== "furniture" || !nonEmpty(art_key) || !nonEmpty(slot_type) ||
+      !["bed", "seat", "fixture"].includes(String(fixture_kind)) ||
+      !["private", "shared"].includes(String(access_mode)) ||
+      !Number.isInteger(floor) || (floor as number) < 0 || (floor as number) >= houseType.floors ||
+      !finitePercent(x_percent) || !finitePercent(y_percent) ||
+      !finitePercent(approach_x_percent) || !finitePercent(approach_y_percent) ||
+      !finiteRotation(rotation_deg) || !finiteRotation(facing_deg)
+    ) return null;
+
+    const slot = slotsById.get(slot_id);
+    const slotKey = `${floor}:${slot_id}`;
+    if (!slot || slot.slot_type !== slot_type || seenSlots.has(slotKey)) return null;
+    if ((fixture_kind === "bed" && slot_type !== "bed") ||
+        (fixture_kind === "seat" && slot_type !== "seat")) return null;
+
+    seenFixtureIds.add(id);
+    seenSlots.add(slotKey);
+    fixtures.push({
+      id,
+      itemId: item_id,
+      slotId: slot_id,
+      fixtureKind: fixture_kind as NpcResidentialFixture["fixtureKind"],
+      slotType: slot_type,
+      floor: floor as number,
+      xPercent: x_percent,
+      yPercent: y_percent,
+      approachXPercent: approach_x_percent,
+      approachYPercent: approach_y_percent,
+      rotationDeg: rotation_deg,
+      facingDeg: facing_deg,
+      accessMode: access_mode as NpcResidentialFixture["accessMode"],
+    });
+  }
+
+  const authorizedNpcIds = rawAuthorizedNpcIds.filter(nonEmpty);
+  if (authorizedNpcIds.length !== rawAuthorizedNpcIds.length ||
+      new Set(authorizedNpcIds).size !== authorizedNpcIds.length) return null;
+
+  const placements: HousePlacement[] = fixtures.map((fixture) => {
+    const raw = rawFixtures.find((candidate) => isRecord(candidate) && candidate.id === fixture.id) as Record<string, unknown>;
+    return {
+      id: fixture.id,
+      item_id: fixture.itemId,
+      slot: fixture.slotId,
+      x: fixture.xPercent,
+      y: fixture.yPercent,
+      rotation_deg: fixture.rotationDeg,
+      floor: fixture.floor,
+      art_key: raw["art_key"] as string,
+      category: "furniture",
+      slot_type: fixture.slotType,
+    };
+  });
+
+  return {
+    residenceId: residence_id,
+    householdId: household_id,
+    lotId: lot_id,
+    compoundId: compound_id,
+    locationId: location_id,
+    districtId: district_id,
+    sceneSlug: scene_slug,
+    obstacleId: obstacle_id,
+    houseTypeId: house_type_id,
+    houseType,
+    propertyId: property_id == null ? null : property_id as string,
+    fixtures,
+    placements,
+    authorizedNpcIds,
+  };
+}
+
+export function parseNpcResidentialSceneRecords(
+  rows: readonly unknown[],
+): readonly NpcResidentialSceneRecord[] {
+  const records = rows.flatMap((row) => {
+    const parsed = parseNpcResidentialSceneRecord(row);
+    return parsed ? [parsed] : [];
+  });
+  const residenceIds = new Set<string>();
+  const compoundIds = new Set<string>();
+  return records.filter((record) => {
+    if (residenceIds.has(record.residenceId) || compoundIds.has(record.compoundId)) return false;
+    residenceIds.add(record.residenceId);
+    compoundIds.add(record.compoundId);
+    return true;
+  });
+}
