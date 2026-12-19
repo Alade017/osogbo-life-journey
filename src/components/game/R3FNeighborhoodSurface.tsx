@@ -830,8 +830,8 @@ export function R3FNeighborhoodSurface({
           return residentialCompoundCollisionFootprints({
             x: obstacle.x,
             y: obstacle.y,
-            width: obstacle.width,
-            depth: obstacle.height,
+            width: obstacle.width * unit,
+            depth: obstacle.height * unit,
             sceneUnit: unit,
             frontageSide: compound.frontage.side,
           });
