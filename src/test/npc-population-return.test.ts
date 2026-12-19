@@ -135,6 +135,23 @@ describe("local population return", () => {
     expect(confirmPopulationResidentialDoorArrival(
       state, agent.identity.id, "oja-oba", { x: 90, y: 190 }, 0.2,
     )).toBe(state);
+    const skippedGate = {
+      ...state,
+      agents: state.agents.map((item) =>
+        item === agent
+          ? {
+              ...item,
+              neighborhoodReturn: {
+                ...item.neighborhoodReturn!,
+                position: { x: 0, y: 0 },
+              },
+            }
+          : item,
+      ),
+    };
+    expect(confirmPopulationResidentialDoorArrival(
+      skippedGate, agent.identity.id, "oja-oba", home.entrance, 0.2,
+    )).toBe(skippedGate);
     const arrived = confirmPopulationResidentialDoorArrival(
       state, agent.identity.id, "oja-oba", home.entrance, 0.2,
     );
