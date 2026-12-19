@@ -246,6 +246,17 @@ export function furnitureInteractionPoint(
     : placementPoint(p, slots, width, depth);
 }
 
+/** Choose the avatar's cardinal facing toward a furniture interaction target. */
+export function facingTowardFurniture(
+  from: RoomPoint,
+  target: RoomPoint,
+): "north" | "south" | "east" | "west" {
+  const dx = target[0] - from[0];
+  const dz = target[2] - from[2];
+  if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? "east" : "west";
+  return dz > 0 ? "south" : "north";
+}
+
 /**
  * Interior-side clearance below blueprint windows. The renderer currently places
  * these openings on the left exterior wall, with a 0.9 m sill and 1.15 m glazing.

@@ -3,6 +3,8 @@ import {
   findRoomPath,
   furnitureObstacle,
   furnitureOperatingObstacle,
+  facingTowardFurniture,
+  placementPoint,
   houseDoorClearanceObstacles,
   houseWindowClearanceObstacles,
   furnitureBlocksWindow,
@@ -92,6 +94,14 @@ describe("house navigation", () => {
     const machineBody = furnitureObstacle(at("multi-gym-machine"), [], 14, 11.2);
     expect(machine.d).toBeCloseTo(machineBody.d + 0.9);
     expect(machine.z).toBeCloseTo(machineBody.z + 0.45);
+  });
+  it("faces the avatar toward the furniture after reaching its operating side", () => {
+    expect(facingTowardFurniture([0, 0.06, 1], [0, 0.06, 0])).toBe("north");
+    expect(facingTowardFurniture([-1, 0.06, 0], [0, 0.06, 0])).toBe("east");
+    expect(facingTowardFurniture([1, 0.06, 0], [0, 0.06, 0])).toBe("west");
+    expect(facingTowardFurniture([0, 0.06, -1], [0, 0.06, 0])).toBe("south");
+    // Equal diagonal deltas retain the existing Z-axis tie-break.
+    expect(facingTowardFurniture([-1, 0.06, 1], [0, 0.06, 0])).toBe("north");
   });
   it("routes interaction toward the furniture's operating side", () => {
     const at = (art_key: string) => ({

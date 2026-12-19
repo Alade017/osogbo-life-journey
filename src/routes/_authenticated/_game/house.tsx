@@ -8,6 +8,7 @@ import {
   findRoomPath,
   placementPoint,
   furnitureInteractionPoint,
+  facingTowardFurniture,
   packagePoint,
   roomObstacles,
   runHomeEntryWalk,
@@ -1820,14 +1821,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     taskPoint && currentActivity?.animation === "sleeping"
       ? furnitureFacing
       : taskPoint && !seated
-        ? Math.abs(taskPoint[0] - movement.position[0]) >
-          Math.abs(taskPoint[2] - movement.position[2])
-          ? taskPoint[0] > movement.position[0]
-            ? "east"
-            : "west"
-          : taskPoint[2] > movement.position[2]
-            ? "south"
-            : "north"
+        ? facingTowardFurniture(movement.position, taskPoint)
         : furnitureFacing;
   const taskPose = collectingPackage
     ? ("collect" as const)
