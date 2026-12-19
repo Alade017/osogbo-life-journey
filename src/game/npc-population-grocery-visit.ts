@@ -30,9 +30,15 @@ export type GroceryVisit = Readonly<{
 export function groceryVisitLegs(kind: GroceryVenueKind) {
   return kind === "mall" ? mallGroceryLegs() : fishGroceryLegs("fresh");
 }
-/** Deterministic exclusive checkout ownership for a venue queue.
- * Earlier visits are served first; NPC ID breaks same-minute ties consistently.
- */
+/** Queue order is also the deterministic movement-update order at shared choke points. */
+export function compareGroceryQueueOrder(
+  a: Pick<GroceryVisit, "queueOrder" | "decisionMinute"> & { npcId: string },
+  b: Pick<GroceryVisit, "queueOrder" | "decisionMinute"> & { npcId: string },
+) {
+  return a.queueOrder - b.queueOrder ||
+    a.decisionMinute - b.decisionMinute ||
+    a.npcId.localeCompare(b.npcId);
+}
 
 /** Keep a moving shopper behind the live position of the shopper ahead, including at turns. */
 export function groceryQueuePositionClear(
@@ -52,9 +58,10 @@ export function groceryCheckoutOwner(state: PopulationRuntime, kind: GroceryVenu
   return state.agents
     .filter((agent) => agent.groceryVisit?.kind === kind)
     .sort((a, b) =>
-      a.groceryVisit!.queueOrder - b.groceryVisit!.queueOrder ||
-      a.groceryVisit!.decisionMinute - b.groceryVisit!.decisionMinute ||
-      a.identity.id.localeCompare(b.identity.id),
+      compareGroceryQueueOrder(
+        { ...a.groceryVisit!, npcId: a.identity.id },
+        { ...b.groceryVisit!, npcId: b.identity.id },
+      ),
     )[0]?.identity.id ?? null;
 }
 export function initializeGroceryVisit(
