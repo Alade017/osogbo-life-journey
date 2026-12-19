@@ -60,6 +60,39 @@ function furnitureRoomRole(item: HousePlacement): FurnitureRoomRole {
   return "general";
 }
 
+/**
+ * FurnitureFallback models use local -Z as the back edge for these pieces.
+ * Their backs should sit against a solid room boundary, leaving the usable
+ * front facing into the room. Rotation is applied as -rotation_deg in the scene.
+ */
+function furnitureBackWallDistance(
+  item: HousePlacement,
+  room: HouseRoomView,
+  x: number,
+  z: number,
+  obstacle: RoomObstacle,
+): number {
+  const key = `${item.art_key} ${item.item_id}`.toLowerCase().replace(/^starter-/, "");
+  if (!/bed|sofa|seat|wardrobe|fridge|stove|microwave|drawer|television|computer/.test(key))
+    return 0;
+
+  const rotation = ((item.rotation_deg ?? 0) % 360 + 360) % 360;
+  const direction: readonly [number, number] =
+    rotation === 90 ? [1, 0] :
+    rotation === 180 ? [0, 1] :
+    rotation === 270 ? [-1, 0] :
+    [0, -1];
+  const [dx, dz] = direction;
+  // At quarter turns the world AABB swaps axes; recover the local depth.
+  const localDepth = rotation % 180 === 0 ? obstacle.d : obstacle.w;
+  const backX = x + dx * localDepth / 2;
+  const backZ = z + dz * localDepth / 2;
+  if (dx > 0) return Math.max(0, room.maxX - backX);
+  if (dx < 0) return Math.max(0, backX - room.minX);
+  if (dz > 0) return Math.max(0, room.maxZ - backZ);
+  return Math.max(0, backZ - room.minZ);
+}
+
 function roomRoleIsDedicated(role: FurnitureRoomRole, room: HouseRoomView): boolean {
   switch (role) {
     case "bedroom":
@@ -263,10 +296,14 @@ export function planHouseArrangement(
               z - room.minZ - o.d / 2,
               room.maxZ - z - o.d / 2,
             );
+            const backWallDistance = furnitureBackWallDistance(candidate, room, x, z, o);
             candidates.push({
               item: candidate,
               score:
                 preferred(item, room, type, floor, placed, slots, width, depth) * 100 +
+                // Backed furniture should meet a wall at its rear, not merely
+                // be close to any wall with its usable face pointing into it.
+                backWallDistance * 2 +
                 nearWall +
                 rotation / 10000 +
                 floor / 1000,

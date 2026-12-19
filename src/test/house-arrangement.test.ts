@@ -304,6 +304,41 @@ describe("walkable furniture rearrangement", () => {
     }
   });
 
+  it("orients beds with the headboard edge against a bedroom wall", () => {
+    const bed: HousePlacement = {
+      id: "bed-wall-alignment",
+      item_id: "bed",
+      art_key: "bed",
+      slot_type: "bed",
+      category: "furniture",
+      slot: "bed-wall-alignment",
+    };
+    const moves = planHouseArrangement("bungalow", [bed], []);
+    expect(moves).not.toBeNull();
+    const move = moves!.find((entry) => entry.id === bed.id)!;
+    const [width, depth] = HOUSE_ROOM_SIZE["bungalow"]!;
+    const point = placementPoint({ ...bed, ...move }, [], width, depth);
+    const rooms = houseRoomViews("bungalow", width, depth);
+    const room = rooms.find(
+      (entry) =>
+        ["bedroom", "bedroom-2", "bedroom-3"].includes(entry.id) &&
+        roomViewContains(entry, point[0], point[2]),
+    )!;
+    const footprint = furnitureObstacle({ ...bed, ...move }, [], width, depth);
+    const rotation = move.rotation_deg * Math.PI / 180;
+    const backX = point[0] + Math.sin(rotation) * (move.rotation_deg % 180 === 0 ? footprint.d : footprint.w) / 2;
+    const backZ = point[2] - Math.cos(rotation) * (move.rotation_deg % 180 === 0 ? footprint.d : footprint.w) / 2;
+    const backGap =
+      move.rotation_deg === 90
+        ? room.maxX - backX
+        : move.rotation_deg === 180
+          ? room.maxZ - backZ
+          : move.rotation_deg === 270
+            ? backX - room.minX
+            : backZ - room.minZ;
+    expect(backGap).toBeLessThan(0.6);
+  });
+
   it("fails without partial moves when the home cannot fit the furniture", () => {
     const crowded = Array.from({ length: 30 }, (_, i) => ({ ...fixture[0]!, id: `bed-${i}` }));
     expect(planHouseArrangement("shared-room", crowded, [])).toBeNull();
