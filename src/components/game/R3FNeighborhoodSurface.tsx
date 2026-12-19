@@ -899,6 +899,33 @@ export function R3FNeighborhoodSurface({
       populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
   );
   const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
+  const returnRoutes = useMemo(() => {
+    const routes = new Map<string, { start: NpcPoint; target: NpcPoint }>();
+    for (const agent of returningAgents) {
+      const home = agent.residentialHome;
+      const route = home?.sceneSlug === area.slug
+        ? populationNeighborhoodReturnRoute(
+            area,
+            (from, to) => {
+              const start = point(from.x, from.y);
+              const destination = point(to.x, to.y);
+              return !!neighborhoodNpcPathWithFallback(
+                { x: start[0], y: start[2] },
+                { x: destination[0], y: destination[2] },
+                movementObstacles,
+                movementBounds,
+                [],
+                (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+                NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
+              );
+            },
+            home.approach,
+          )
+        : returnRoute;
+      if (route) routes.set(agent.identity.id, route);
+    }
+    return routes;
+  }, [returningAgents, area, point, movementObstacles, movementBounds, unit, returnRoute]);
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
   const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -1365,11 +1392,12 @@ export function R3FNeighborhoodSurface({
               ))}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
           {!overview &&
-            returnRoute &&
             returningAgents.slice(0, 1).map((agent) => {
+              const agentReturnRoute = returnRoutes.get(agent.identity.id);
+              if (!agentReturnRoute) return null;
               const arrived = agent.neighborhoodReturn?.status === "arrived";
-              const start = agent.neighborhoodReturn?.position ?? returnRoute.start;
-              const target = arrived ? start : returnRoute.target;
+              const start = agent.neighborhoodReturn?.position ?? agentReturnRoute.start;
+              const target = arrived ? start : agentReturnRoute.target;
               const npc: NeighborhoodNpcView = {
                 id: agent.identity.id,
                 name: agent.identity.name,
