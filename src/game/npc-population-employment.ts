@@ -7,8 +7,28 @@ import { careerPathForJob } from "@/lib/career-rules";
  * The caller must source these values from the existing job catalogue; this module
  * does not duplicate job prices, workplaces, or shift windows.
  */
+export type PopulationEmployment = Readonly<{
+  jobId: string;
+  jobSlug: string;
+  jobTitle: string;
+  salary: number;
+  locationId: string;
+  locationSlug: string;
+  placeSlug: string;
+  districtId: string;
+  landmarkId: string;
+  shiftStartHour: number;
+  shiftEndHour: number;
+}>;
+
 export type NpcEmploymentJobDefinition = Readonly<{
+  id: string;
   slug: string;
+  name: string;
+  category: string | null;
+  locationId: string | null;
+  landmarkId: string | null;
+  districtId: string | null;
   locationSlug: string | null;
   placeSlug: string | null;
   salary: number;
