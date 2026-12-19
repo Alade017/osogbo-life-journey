@@ -73,7 +73,7 @@ function furnitureBackWallDistance(
   obstacle: RoomObstacle,
 ): number {
   const key = `${item.art_key} ${item.item_id}`.toLowerCase().replace(/^starter-/, "");
-  if (!/(^|[- ])(?:bed|sofa|seat|wardrobe|fridge|stove|microwave|drawer|television|computer)(?:[- ]|$)/.test(key))
+  if (!/(^|[- ])(?:bed|sofa|seat|wardrobe|fridge|stove|microwave|drawer|television)(?:[- ]|$)/.test(key))
     return 0;
 
   const rotation = ((item.rotation_deg ?? 0) % 360 + 360) % 360;
