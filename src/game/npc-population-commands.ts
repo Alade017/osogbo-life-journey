@@ -243,8 +243,9 @@ export function runtimeNpcPurchase(
 }
 
 /** Local NPC-only purchase. A mounted scene adapter must confirm the exact
- * storefront and physical access. This does not reserve shared stock or call a
- * player purchase RPC; a catalogue snapshot alone never creates a sale.
+ * storefront and physical access. Finite stock is reserved only inside the active
+ * NPC runtime snapshot; this does not mutate authoritative shop stock or call a
+ * player purchase RPC.
  */
 export function runtimeNpcFoodPurchase(
   state: PopulationRuntime,
