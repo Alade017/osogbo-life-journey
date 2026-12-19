@@ -26,7 +26,7 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 import { requestMapTimedCommand } from "@/lib/map-api";
 import { GraduationCap, Utensils } from "lucide-react";
@@ -58,6 +58,7 @@ import { useOwnsCar } from "@/hooks/use-owns-car";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
+import { VenueServicesSheet } from "@/components/game/VenueServicesSheet";
 import { PartyVenuePanel } from "@/components/game/PartyVenuePanel";
 import { LocationVenueScene } from "@/components/game/LocationVenueScene";
 import {
@@ -208,9 +209,8 @@ function LocationPage() {
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const localGalleryVisit = locationsReady && !loc && slug === artCraftGallery.slug;
   const destinationFrame = useDestinationSceneFrame(isHere || localGalleryVisit);
-  const mealSection = useRef<HTMLDivElement>(null);
-  const eventSection = useRef<HTMLDivElement>(null);
-  const sceneActivities = useRef<HTMLDivElement>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const servicesShownFor = useRef<string | null>(null);
   const hasSceneActivities =
     isStation ||
     sceneSlug === SALON_TAILOR_SLUG ||
@@ -222,6 +222,29 @@ function LocationPage() {
     slug === ELECTRONICS_WORLD_SLUG;
   const meetsLevelRequirement = !!character && !!loc && character.level >= loc.level_required;
   const localPlaces = places?.filter((place) => place.location_id === loc?.id) ?? [];
+  const hasBankService = localPlaces.some((place) => ["bank", "atm"].includes(place.category));
+  const hasShops = localPlaces.some((place) =>
+    ["market", "supermarket", "food-market", "electronics", "phone-store", "clothing"].includes(
+      place.category,
+    ),
+  );
+  const hasMeals = localPlaces.some((place) => place.meal_price !== null);
+  const hasVenueServices =
+    hasBankService ||
+    hasShops ||
+    hasMeals ||
+    ["uniosun-main-campus", "youth-arts-centre", "osogbo-high-court"].includes(slug);
+  // Open the venue's services once per visit, when the player enters the scene.
+  const locationId = loc?.id;
+  useEffect(() => {
+    if (!isHere) {
+      servicesShownFor.current = null;
+      return;
+    }
+    if (!locationId || !hasVenueServices || servicesShownFor.current === locationId) return;
+    servicesShownFor.current = locationId;
+    setServicesOpen(true);
+  }, [isHere, locationId, hasVenueServices]);
   const travel = useGameAction(rpc.travelToLocation, {
     onSuccess: (r) => {
       dispatchTravel({ type: "arrive", estimatedMinutes: r.travel_minutes });
@@ -460,12 +483,6 @@ function LocationPage() {
     return <LoadingState title="Opening your destination" />;
 
   const destinationName = venueName;
-  const hasBankService = localPlaces.some((place) => ["bank", "atm"].includes(place.category));
-  const hasShops = localPlaces.some((place) =>
-    ["market", "supermarket", "food-market", "electronics", "phone-store", "clothing"].includes(
-      place.category,
-    ),
-  );
 
   const mealButtons = localPlaces
     .filter((place) => place.meal_price !== null)
@@ -488,6 +505,61 @@ function LocationPage() {
       );
     });
 
+  const venueServices = (
+    <>
+      {isHere && (
+        <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
+          {hasBankService && (
+            <Button asChild variant="plain">
+              <Link to="/bank/$slug" params={{ slug }}>
+                Enter bank lobby
+              </Link>
+            </Button>
+          )}
+          {hasShops && (
+            <Button asChild variant="plain">
+              <Link to="/market">Browse local shops</Link>
+            </Button>
+          )}
+          {loc.slug === "uniosun-main-campus" && (
+            <Button asChild variant="plain">
+              <Link to="/education">
+                <GraduationCap /> Explore technology courses
+              </Link>
+            </Button>
+          )}
+          {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
+            <div role="group" aria-label="Food and drinks" className="flex flex-wrap gap-2">
+              {mealButtons.length ? (
+                mealButtons
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {placesPending
+                    ? "Loading the menu…"
+                    : placesFailed
+                      ? "The menu could not be loaded."
+                      : "No meals are currently listed for this venue."}
+                </p>
+              )}
+            </div>
+          ) : (
+            mealButtons
+          )}
+        </nav>
+      )}
+
+      {loc.type !== "bank" && (
+        <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
+      )}
+      {slug === "youth-arts-centre" && isHere ? (
+        <CityEventParticipation slug={slug} isHere showAvailability />
+      ) : (
+        <CityEventParticipation slug={slug} isHere={isHere} />
+      )}
+      <PartyVenuePanel locationId={loc.id} />
+    </>
+  );
+
   return (
     <div
       ref={destinationFrame}
@@ -504,6 +576,13 @@ function LocationPage() {
         />
       )}
       {isHere && <VenueStatusBar name={destinationName} />}
+      {isHere && hasVenueServices && (
+        <div className="flex justify-end px-3 pt-2">
+          <Button type="button" size="sm" variant="outline" onClick={() => setServicesOpen(true)}>
+            Activities
+          </Button>
+        </div>
+      )}
       {isHere ? (
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
@@ -512,13 +591,13 @@ function LocationPage() {
           locationId={loc.id}
           immersive
           {...(hasSceneActivities && {
-            onOpenActivities: () => sceneActivities.current?.focus(),
+            onOpenActivities: () => setServicesOpen(true),
           })}
           {...(slug === RIVERSIDE_FOOD_COURT_SLUG && {
-            onOpenFoodMenu: () => mealSection.current?.focus(),
+            onOpenFoodMenu: () => setServicesOpen(true),
           })}
           {...(slug === "youth-arts-centre" && {
-            onOpenEvents: () => eventSection.current?.focus(),
+            onOpenEvents: () => setServicesOpen(true),
           })}
         />
       ) : (
@@ -579,71 +658,19 @@ function LocationPage() {
         />
       )}
 
-      <div className={isHere ? "destination-services-body" : "space-y-4"}>
-        {isHere && (
-          <nav aria-label={`${loc.name} actions`} className="flex flex-wrap gap-2">
-            {hasBankService && (
-              <Button asChild variant="plain">
-                <Link to="/bank/$slug" params={{ slug }}>
-                  Enter bank lobby
-                </Link>
-              </Button>
-            )}
-            {hasShops && (
-              <Button asChild variant="plain">
-                <Link to="/market">Browse local shops</Link>
-              </Button>
-            )}
-            {loc.slug === "uniosun-main-campus" && (
-              <Button asChild variant="plain">
-                <Link to="/education">
-                  <GraduationCap /> Explore technology courses
-                </Link>
-              </Button>
-            )}
-            {loc.slug === RIVERSIDE_FOOD_COURT_SLUG ? (
-              <div
-                ref={mealSection}
-                tabIndex={-1}
-                role="group"
-                aria-label="Food and drinks"
-                className="flex flex-wrap gap-2"
-              >
-                {mealButtons.length ? (
-                  mealButtons
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {placesPending
-                      ? "Loading the menu…"
-                      : placesFailed
-                        ? "The menu could not be loaded."
-                        : "No meals are currently listed for this venue."}
-                  </p>
-                )}
-              </div>
-            ) : (
-              mealButtons
-            )}
-          </nav>
-        )}
-
-        {loc.type !== "bank" &&
-          (hasSceneActivities && isHere ? (
-            <div ref={sceneActivities} tabIndex={-1} aria-label={`${destinationName} activities`}>
-              <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
-            </div>
-          ) : (
-            <LocationActivities locationId={loc.id} slug={slug} isHere={isHere} />
-          ))}
-        {slug === "youth-arts-centre" && isHere ? (
-          <div ref={eventSection} tabIndex={-1} aria-label="City events">
-            <CityEventParticipation slug={slug} isHere showAvailability />
-          </div>
-        ) : (
-          <CityEventParticipation slug={slug} isHere={isHere} />
-        )}
-        <PartyVenuePanel locationId={loc.id} />
-      </div>
+      {!isHere && <div className="space-y-4">{venueServices}</div>}
+      {isHere && (
+        <VenueServicesSheet
+          open={servicesOpen}
+          onOpenChange={setServicesOpen}
+          title={destinationName}
+        >
+          {venueServices}
+          {!hasVenueServices && (
+            <p className="text-sm text-muted-foreground">No activities here yet.</p>
+          )}
+        </VenueServicesSheet>
+      )}
     </div>
   );
 }
