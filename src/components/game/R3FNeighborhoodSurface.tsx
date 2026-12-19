@@ -1810,12 +1810,19 @@ export function R3FNeighborhoodSurface({
           };
         });
       setVisibleAmbientIds((previous) => {
+        const priorityIds = [
+          ...residentialCookingActors.map((actor) => actor.agent.identity.id),
+          ...residentialMealActors.map((actor) => actor.agent.identity.id),
+          ...residentialSanitationActors.map((actor) => actor.agent.identity.id),
+          ...residentialRestActors.map((actor) => actor.agent.identity.id),
+        ];
         const ids = selectPopulationRenderIds(
           candidates,
           focusRef.current,
           renderQuality,
           previous,
           2,
+          priorityIds,
         );
         return ids.length === previous.size && ids.every((id) => previous.has(id))
           ? previous
@@ -1825,7 +1832,18 @@ export function R3FNeighborhoodSurface({
     refresh();
     const timer = window.setInterval(refresh, 1000);
     return () => window.clearInterval(timer);
-  }, [ambientRoster, overview, point, renderQuality, population?.runtime, area.slug]);
+  }, [
+    ambientRoster,
+    overview,
+    point,
+    renderQuality,
+    population?.runtime,
+    area.slug,
+    residentialCookingActors,
+    residentialMealActors,
+    residentialSanitationActors,
+    residentialRestActors,
+  ]);
   const target: [number, number, number] =
     follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
   const occlusionSubject = selfPoint
