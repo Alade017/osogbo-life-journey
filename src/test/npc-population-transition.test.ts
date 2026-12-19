@@ -86,6 +86,52 @@ describe("NPC portal transitions", () => {
     ).toEqual({ sceneSlug: residentialSceneSlug, status: "walking" });
   });
 
+  it("routes an owned-home exit to its mapped scene before the compound assignment is materialized", () => {
+    const portal = createOjaObaPopulationPortal()!;
+    const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = state.agents.find(
+      (item) => item.identity.homeDistrictId === portal.interior.districtId,
+    )!;
+    const mappedSceneSlug = "mapped-residential-scene";
+    const inside = {
+      ...state,
+      agents: state.agents.map((item) =>
+        item === agent
+          ? {
+              ...item,
+              ownedHome: {
+                propertyId: "owned-property",
+                houseTypeId: "bungalow",
+                districtId: item.identity.homeDistrictId!,
+                purchasePrice: 250_000,
+                purchasedAtMinute: 10,
+                residenceMapping: {
+                  compoundId: `${item.identity.homeDistrictId}: ${mappedSceneSlug}:lot-1`.replace(": ", ":"),
+                  obstacleId: "lot-1",
+                  sceneSlug: mappedSceneSlug,
+                  districtId: item.identity.homeDistrictId!,
+                },
+              },
+              destination: portal.interior,
+              location: {
+                endpoint: { destination: portal.interior, accessCell: portal.exterior.accessCell },
+                journey: null,
+              },
+            }
+          : item,
+      ),
+    };
+    const returned = applyPopulationPortalCommand(inside, {
+      kind: "exit",
+      npcId: agent.identity.id,
+      portal,
+      position: portal.exit,
+    });
+    expect(
+      returned.agents.find((item) => item.identity.id === agent.identity.id)?.neighborhoodReturn,
+    ).toEqual({ sceneSlug: mappedSceneSlug, status: "walking" });
+  });
+
   it("allows exit only from the interior portal exit and restores exterior ownership", () => {
     const portal = createOjaObaPopulationPortal()!;
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
