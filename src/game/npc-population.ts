@@ -23,6 +23,8 @@ export type PopulationIdentity = Readonly<{
   legacyWorkSlug: string | null;
   /** Seed reserved for deterministic appearance generation. */
   appearanceSeed: number;
+  /** Present only when an available, salary-backed job is explicitly assigned. */
+  employment?: import("./npc-population-employment").PopulationEmployment | undefined;
 }>;
 
 const FIRST_NAMES = [
