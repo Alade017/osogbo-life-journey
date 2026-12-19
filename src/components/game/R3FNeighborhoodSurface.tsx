@@ -1204,7 +1204,7 @@ export function R3FNeighborhoodSurface({
   const npcResidentialNavigation = useMemo(() => {
     const targets = new Map<string, {
       portal: NonNullable<typeof population>["residentialPortals"][number];
-      stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "eating" | "exit-threshold" | "outside-gate";
+      stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "eating" | "waiting" | "exit-threshold" | "outside-gate";
       target: NpcPoint;
       station: ResidentialRestAssignment["station"] | null;
       sanitationStation: SanitationStation | null;
@@ -1255,7 +1255,7 @@ export function R3FNeighborhoodSurface({
         const agent = runtime.agents.find((item) => item.identity.id === npcId);
         if (!agent) continue;
         const visit = agent.residentialVisit;
-        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "eating" | "exit-threshold" | "outside-gate";
+        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "eating" | "waiting" | "exit-threshold" | "outside-gate";
         let target: NpcPoint;
         let station: ResidentialRestAssignment["station"] | null = null;
         let sanitationStation: SanitationStation | null = null;
@@ -1345,6 +1345,19 @@ export function R3FNeighborhoodSurface({
                 );
                 if (!diningTarget) continue;
                 target = diningTarget;
+              } else if (
+                readyMeal &&
+                portal.diningStations.some((candidate) =>
+                  candidate.kind === "seat" && candidate.authorizedNpcIds.includes(npcId),
+                )
+              ) {
+                // Keep the resident inside while an authorized dining seat is occupied.
+                stage = "waiting";
+                const thresholdTarget = localToArea(
+                  portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+                );
+                if (!thresholdTarget) continue;
+                target = thresholdTarget;
               } else {
                 const canPrepare = activity === "prepare" ||
                   (activity === "eat" && !mealAlreadyConsumed && !readyMeal &&
@@ -1381,6 +1394,17 @@ export function R3FNeighborhoodSurface({
                   );
                   if (!cookingTarget) continue;
                   target = cookingTarget;
+                } else if (
+                  recipe &&
+                  portal.cookingStations.some((candidate) => candidate.authorizedNpcIds.includes(npcId))
+                ) {
+                  // Do not claim a stove that another household member is using.
+                  stage = "waiting";
+                  const thresholdTarget = localToArea(
+                    portal, obstacle, portal.interiorThreshold[0], portal.interiorThreshold[2],
+                  );
+                  if (!thresholdTarget) continue;
+                  target = thresholdTarget;
                 } else {
                   // No meal, seat or valid cooking route: do not simulate eating.
                   stage = "exit-threshold";
