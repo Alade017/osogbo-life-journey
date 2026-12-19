@@ -546,7 +546,7 @@
         "buildingType": "food"
       },
       {
-        "placeId": "harvest-tech-hub",
+        "placeId": "elegance-tech-hub",
         "x": 34,
         "z": 5,
         "buildingType": "services"
@@ -1370,11 +1370,11 @@
       ]
     },
     {
-      "id": "harvest-tech-hub",
+      "id": "elegance-tech-hub",
       "label": "Elegance Tech Hub",
       "category": "services",
       "districtId": "olaiya",
-      "locationSlug": "harvest-tech-hub",
+      "locationSlug": "elegance-tech-hub",
       "x": 3799,
       "y": 373,
       "verify": false,

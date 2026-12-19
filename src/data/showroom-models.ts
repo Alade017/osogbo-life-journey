@@ -28,7 +28,7 @@ const modelIds = {
   // Keke, okada and minibus are transport vehicles, not for sale.
   "cinema-event-hall": [],
   "post-office-cafe": ["crt-14", "led-24", "digital-32", "smart-43", "oled-55", "oled-65"],
-  "harvest-tech-hub": [
+  "elegance-tech-hub": [
     "pavilion-15",
     "thinkpad-t480",
     "latitude-7490",

@@ -56,7 +56,7 @@ describe("fictional city world model", () => {
         "rural-outskirts",
         "stadium",
         "riverside-food-court",
-        "harvest-tech-hub",
+        "elegance-tech-hub",
         "old-town-library",
         "east-transit-terminal",
         "freedom-park",
@@ -138,7 +138,7 @@ describe("fictional city world model", () => {
     const mapLocationSlugs = new Set(townData.landmarks.map((landmark) => landmark.locationSlug));
     for (const slug of [
       "riverside-food-court",
-      "harvest-tech-hub",
+      "elegance-tech-hub",
       "old-town-library",
       "east-transit-terminal",
       "freedom-park",

@@ -33,6 +33,6 @@ describe("Elegance Tech Hub workstations", () => {
 
   it("returns null for a job without a workstation", () => {
     expect(workstationForJob("not-a-job")).toBeNull();
-    expect(eleganceTechHub.slug).toBe("harvest-tech-hub");
+    expect(eleganceTechHub.slug).toBe("elegance-tech-hub");
   });
 });

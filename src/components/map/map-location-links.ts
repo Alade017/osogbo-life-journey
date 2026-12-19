@@ -20,7 +20,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "sports-ground": "sports-ground",
   "osun-mall": "osun-mall",
   "riverside-food-court": "riverside-food-court",
-  "harvest-tech-hub": "harvest-tech-hub",
+  "elegance-tech-hub": "elegance-tech-hub",
   "old-town-library": "old-town-library",
   "lagoon-hotel": "lagoon-hotel",
   "cinema-star": "cinema-star",

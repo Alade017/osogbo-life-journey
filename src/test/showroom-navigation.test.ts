@@ -55,7 +55,7 @@ describe("commercial venue navigation", () => {
       expect(nav.approach(layout.entrance, models.length)).toBeNull();
     });
   }
-  for (const slug of ["post-office-cafe", "harvest-tech-hub"] as const) {
+  for (const slug of ["post-office-cafe", "elegance-tech-hub"] as const) {
     it(`reaches every registered product and returns to the doorway: ${slug}`, () => {
       const products = getShowroomModels(slug);
       const displays = electronicsDisplays(products.length);

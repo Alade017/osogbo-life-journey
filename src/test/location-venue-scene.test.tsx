@@ -272,7 +272,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 it("keeps workplace features, jobs and courses accessible when WebGL fails", () => {
   vi.useFakeTimers();
-  render(<LocationVenueScene slug="harvest-tech-hub" locationName="Elegance Tech Hub" />);
+  render(<LocationVenueScene slug="elegance-tech-hub" locationName="Elegance Tech Hub" />);
   act(() => {
     vi.advanceTimersByTime(5000);
   });

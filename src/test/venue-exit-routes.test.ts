@@ -111,7 +111,7 @@ describe("transit park exit routes", () => {
 });
 
 describe("workplace exit routes", () => {
-  const fixtures = getLocationVenueDesign("harvest-tech-hub", "Harvest Tech Hub").fixtures;
+  const fixtures = getLocationVenueDesign("elegance-tech-hub", "Harvest Tech Hub").fixtures;
 
   it("returns from every workstation fixture to the entrance", () => {
     expectExitRoutes(workplaceNavigation(fixtures), workplaceSpawn, fixtures);

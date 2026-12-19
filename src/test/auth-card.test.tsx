@@ -128,7 +128,7 @@ describe("account sign-in", () => {
 it("preserves the destination when a player logs in from a venue link", async () => {
   auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   auth.signInWithPassword.mockResolvedValue({ error: null });
-  render(<AuthCard mode="login" destination="harvest-tech-hub" />);
+  render(<AuthCard mode="login" destination="elegance-tech-hub" />);
   fireEvent.change(screen.getByLabelText("Username or email"), {
     target: { value: "player@example.com" },
   });
@@ -137,7 +137,7 @@ it("preserves the destination when a player logs in from a venue link", async ()
   await waitFor(() =>
     expect(auth.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
-      params: { slug: "harvest-tech-hub" },
+      params: { slug: "elegance-tech-hub" },
     }),
   );
 });

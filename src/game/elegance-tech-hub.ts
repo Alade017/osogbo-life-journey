@@ -2,7 +2,7 @@ import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
 export const eleganceTechHub = {
   // The stored location/landmark key is shared by travel, jobs and existing visits.
-  slug: "harvest-tech-hub",
+  slug: "elegance-tech-hub",
   name: "Elegance Tech Hub",
   description: "A computer showroom and repair desk below a coworking and training hub.",
   tagline: "Computing showroom, technical support and coworking",

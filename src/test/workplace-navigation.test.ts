@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { workplaceNavigation, workplaceSpawn } from "@/game/workplace-navigation";
 
-const fixtures = getLocationVenueDesign("harvest-tech-hub", "Elegance Tech Hub").fixtures;
+const fixtures = getLocationVenueDesign("elegance-tech-hub", "Elegance Tech Hub").fixtures;
 const nav = workplaceNavigation(fixtures);
 describe("Elegance Tech Hub routes", () => {
   it.each(fixtures)("reaches $label from the entrance and every other station", (target) => {
