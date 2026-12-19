@@ -50,7 +50,12 @@ describe("NPC residential ownership", () => {
       districtId: "olaiya",
       purchasePrice: 100_000,
       active: true,
-      residenceMapping: null,
+      residenceMapping: {
+        compoundId: "olaiya:neighborhood-a:compound-1",
+        obstacleId: "compound-1",
+        sceneSlug: "neighborhood-a",
+        districtId: "olaiya",
+      },
     }]);
   });
 
