@@ -395,6 +395,7 @@ export function neighborhoodNpcAvoidanceStep(
   occupied: readonly GroundRect[] = [],
   bounds?: GroundRect,
   avoidanceBias = 1,
+  obstacleClearance = NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE,
 ): NpcPoint {
   const dx = waypoint.x - current.x;
   const dy = waypoint.y - current.y;
@@ -436,10 +437,10 @@ export function neighborhoodNpcAvoidanceStep(
             point.y > bounds.top + bounds.height - minimumSeparation)) ||
         occupied.some(
           (rect) =>
-            point.x >= rect.left - minimumSeparation &&
-            point.x <= rect.left + rect.width + minimumSeparation &&
-            point.y >= rect.top - minimumSeparation &&
-            point.y <= rect.top + rect.height + minimumSeparation,
+            point.x >= rect.left - obstacleClearance &&
+            point.x <= rect.left + rect.width + obstacleClearance &&
+            point.y >= rect.top - obstacleClearance &&
+            point.y <= rect.top + rect.height + obstacleClearance,
         )
       )
         return false;
