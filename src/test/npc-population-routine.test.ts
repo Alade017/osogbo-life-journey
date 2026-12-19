@@ -32,6 +32,22 @@ describe("generated NPC routines", () => {
       populationActivityAt(student, { day: 6, weekday: 5, hour: 10, minute: 0 })?.activity,
     ).toBe("shop");
   });
+  it("uses the assigned job's configured shift instead of the generic worker timetable", () => {
+    const worker = generated.find((npc) => npc.category === "worker")!;
+    const employed = {
+      ...worker,
+      employment: {
+        jobId: "job-1", jobSlug: "configured-job", jobTitle: "Configured Job", salary: 4200,
+        locationId: "location-1", locationSlug: "oja-oba", placeSlug: "market-stall",
+        districtId: "oja-oba", landmarkId: "oja-oba-market",
+        shiftStartHour: 9, shiftEndHour: 16,
+      },
+    };
+    const blocks = populationRoutine(employed, 0)!;
+    expect(blocks.find((block) => block.activity === "work")).toMatchObject({ start: 540, end: 960 });
+    expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 10, minute: 0 })?.activity).toBe("work");
+    expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 17, minute: 0 })?.activity).toBe("commute");
+  });
   it("resolves stable activity from the game clock and excludes sleeping NPCs outdoors", () => {
     for (const npc of generated) {
       const time = { day: 1, weekday: 0, hour: 2, minute: 0 };
