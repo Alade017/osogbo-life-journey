@@ -15,6 +15,7 @@ export function usePopulationRuntime(
   inputs: PopulationRuntimeInputs,
   enabled: boolean,
   persistedBudgets?: readonly NpcBudget[],
+  population?: readonly import("@/game/npc-population").PopulationIdentity[],
 ) {
   const clock = useOptionalGameTime();
   const time = clock?.simulation.gameTime;
@@ -30,9 +31,9 @@ export function usePopulationRuntime(
     setState((previous) =>
       previous?.characterId === characterId
         ? advancePopulationRuntime(previous, time, inputs)
-        : createPopulationRuntime(characterId, time, undefined, persistedBudgets),
+        : createPopulationRuntime(characterId, time, population, persistedBudgets),
     );
-  }, [enabled, characterId, time, ready, inputs, persistedBudgets]);
+  }, [enabled, characterId, time, ready, inputs, persistedBudgets, population]);
   const dispatch = useCallback(
     (command: (current: PopulationRuntime) => PopulationRuntime) => {
       if (!enabled || !ready || !characterId) return;
