@@ -82,6 +82,15 @@ export function residentialCompoundCollisionFootprints({
     { cx: -houseW / 2 + wallT / 2, cz: houseZ, width: wallT, depth: houseD },
     { cx: houseW / 2 - wallT / 2, cz: houseZ, width: wallT, depth: houseD },
   ];
+  const npcDoor = doorOpenings.find((door) => door.kind === "npc");
+  if (npcDoor) {
+    rectangles.push({
+      cx: npcDoor.center - npcDoor.width / 2 + 0.025,
+      cz: houseZ + houseD / 2 + 0.01 - npcDoor.width / 2,
+      width: 0.05,
+      depth: npcDoor.width,
+    });
+  }
 
   // Split the house's front wall around both the private player door and the NPC door.
   const doorCenters = doorOpenings
