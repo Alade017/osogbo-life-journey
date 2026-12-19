@@ -98,6 +98,42 @@ const RECEPTION_ACTIONS: Record<string, readonly SceneAction[]> = {
     { id: "order-meal", label: "Order a meal", description: "Order from this counter." },
     { id: "ask-menu", label: "Ask about the menu", description: "See what this counter serves." },
   ],
+  "cedar-bank": [
+    { id: "bank-deposit", label: "Make a deposit", description: "Pay cash into an account." },
+    { id: "bank-enquiry", label: "Ask about an account", description: "Ask a teller for help." },
+  ],
+  "meridian-bank": [
+    { id: "bank-open", label: "Open an account", description: "Start a new account." },
+    {
+      id: "bank-card",
+      label: "Ask about a card",
+      description: "Ask about a debit or credit card.",
+    },
+  ],
+  "old-town-library": [
+    { id: "library-borrow", label: "Borrow a book", description: "Take a book out on loan." },
+    {
+      id: "library-find",
+      label: "Find a book",
+      description: "Ask the desk where a book is shelved.",
+    },
+  ],
+  "fish-market": [
+    { id: "market-buy", label: "Buy fish", description: "Choose from the vendor's stock." },
+    {
+      id: "market-catch",
+      label: "Ask about today's catch",
+      description: "See what came in today.",
+    },
+  ],
+  "lagoon-hotel": [
+    { id: "hotel-check-in", label: "Check in", description: "Check in at the front desk." },
+    { id: "hotel-rooms", label: "Ask about rooms", description: "See which rooms are free." },
+  ],
+  "fuel-and-go": [
+    { id: "fuel-pay", label: "Pay for fuel", description: "Pay at the forecourt office." },
+    { id: "fuel-services", label: "Ask about services", description: "Ask about car services." },
+  ],
 };
 
 /** Objects that seat the player, by venue. Seats and benches are seats in every venue. */
@@ -164,6 +200,18 @@ const RECEIPTS: Record<string, string> = {
   "ask-repair": "Repair enquiries are not connected yet.",
   "check-receipt": "Receipts are not connected yet.",
   "pay-device": "Payment is not connected yet.",
+  "bank-deposit": "Deposits are not connected yet.",
+  "bank-enquiry": "Account enquiries are not connected yet.",
+  "bank-open": "Account opening is not connected yet.",
+  "bank-card": "Card enquiries are not connected yet.",
+  "library-borrow": "Loans are not connected yet.",
+  "library-find": "The catalogue is not connected yet.",
+  "market-buy": "Purchases are not connected yet.",
+  "market-catch": "Today's catch is not connected yet.",
+  "hotel-check-in": "Room check-in is not connected yet.",
+  "hotel-rooms": "Room availability is not connected yet.",
+  "fuel-pay": "Fuel payment is not connected yet.",
+  "fuel-services": "Car services are not connected yet.",
 };
 
 const SEAT_KINDS: ReadonlySet<VenueFixtureKind> = new Set(["seat", "bench"]);
