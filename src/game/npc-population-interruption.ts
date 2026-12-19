@@ -8,7 +8,7 @@ import type { PopulationLocation } from "./npc-population-location";
 export function interruptPopulationExecution(agent:PopulationAgent):PopulationAgent{
   return {...agent,venueExecution:undefined,diningMealProgress:undefined,
     residentialRestProgress:undefined,residentialCookingProgress:undefined,
-    sanitationProgress:undefined,medicalVisitProgress:undefined,
+    residentialMealProgress:undefined,sanitationProgress:undefined,medicalVisitProgress:undefined,
     socialRecoveryProgress:undefined,groceryVisit:undefined};
 }
 export function sameExecutionIntent(agent:PopulationAgent,decision:NpcDecision|undefined,
