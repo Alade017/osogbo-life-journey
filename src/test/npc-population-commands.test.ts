@@ -71,6 +71,7 @@ describe("population commands", () => {
     const paid = runtimeCompleteNpcWork(state, npcId, execution, evidence);
     expect(paid.accepted).toBe(true);
     expect(paid.state.agents[0]!.budget.cash).toBe(worker.budget.cash + 3500);
+    expect(runtimeCompleteNpcWork(state, npcId, execution, { ...evidence, pay: 3501 }).accepted).toBe(false);
     expect(
       runtimeCompleteNpcWork(
         { ...paid.state, time: advanceGameTime(state.time, 5) },
