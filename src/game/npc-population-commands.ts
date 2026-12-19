@@ -270,7 +270,7 @@ export function runtimeNpcCataloguePurchase(
       !item || !row.is_available || !row.shop ||
       !evidence.arrived || !evidence.stationAvailable || evidence.minute !== now ||
       evidence.fixtureId !== execution.assignment.fixtureId ||
-      execution.activity !== "shop" || !sameVenueExecution(agent.venueExecution!, execution) ||
+      execution.activity !== "shop" || !agent.venueExecution || !sameVenueExecution(agent.venueExecution, execution) ||
       !agent.location || agent.location.journey ||
       !samePopulationScene(agent.location.endpoint.destination, scene) ||
       !agent.destination || !samePopulationScene(agent.destination, scene) ||
@@ -293,8 +293,7 @@ export function runtimeNpcCataloguePurchase(
   const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) -
     (current?.quantity ?? 0);
   const price = row.buy_price ?? item.buy_price;
-  const quote = purchaseTotal(price, quantity, Math.max(0, agent.budget.cash -
-    (agent.budget.cash > 0 ? 0 : 0)));
+  const quote = purchaseTotal(price, quantity, agent.budget.cash);
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > capacity ||
       (availableStock !== null && (!Number.isSafeInteger(availableStock) || availableStock < quantity)) ||
       quote.error || !Number.isSafeInteger(quote.total) || quote.total <= 0)
