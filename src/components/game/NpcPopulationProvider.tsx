@@ -217,6 +217,7 @@ export function NpcPopulationProvider({
     locations !== undefined,
     householdState.npcBudgets,
     householdState.npcInventories,
+    householdState.npcShopStockPurchases,
     employedPopulation,
   );
   const transitionResidentialVisit = useCallback(
@@ -234,6 +235,7 @@ export function NpcPopulationProvider({
       npcId: agent.identity.id,
       items: agent.ownedItems ?? [],
     }));
+    const npcShopStockPurchases = runtime.npcShopStockPurchases ?? [];
     if (JSON.stringify(householdState.npcBudgets) === JSON.stringify(npcBudgets) &&
         JSON.stringify(householdState.npcInventories) === JSON.stringify(npcInventories)) return;
     const next = { ...householdState, npcBudgets, npcInventories };
