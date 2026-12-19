@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ojaObaGroceryShopSlug } from "@/game/npc-population-grocery";
 import { ojaObaSectors, ojaObaStalls } from "@/game/oja-oba-market";
-import { groceryQueuePositionClear } from "@/game/npc-population-grocery-visit";
+import { compareGroceryQueueOrder, groceryQueuePositionClear } from "@/game/npc-population-grocery-visit";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { purchaseAtOjaObaGroceryStall } from "@/game/npc-population-grocery";
@@ -66,6 +66,17 @@ describe("Oja-Oba grocery purchase execution", () => {
 
 
 describe("grocery live queue spacing", () => {
+  it("uses the same stable service order for actor movement and checkout ownership", () => {
+    const later = { queueOrder: 2, decisionMinute: 10, npcId: "npc-b" };
+    const earlier = { queueOrder: 1, decisionMinute: 20, npcId: "npc-z" };
+    const tieBreak = { queueOrder: 1, decisionMinute: 20, npcId: "npc-a" };
+    expect([later, earlier, tieBreak].sort(compareGroceryQueueOrder)).toEqual([
+      tieBreak,
+      earlier,
+      later,
+    ]);
+  });
+
   it("blocks a shopper from closing the gap to a live resident around a turn", () => {
     expect(groceryQueuePositionClear([2.2, 1], [1, 1], [[3, 1]])).toBe(false);
   });
