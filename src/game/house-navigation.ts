@@ -205,9 +205,13 @@ export function furnitureOperatingObstacle(
 ): RoomObstacle | null {
   const key = `${p.art_key} ${p.item_id}`.toLowerCase().replace(/^starter-/, "");
   const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name)) ?? "";
+  // These profiles are based on the rendered interaction-facing geometry:
+  // fridge/wardrobe/drawer/stove fronts face local +Z; treadmill needs a
+  // clear run-out behind its belt. A chest freezer opens upward, and a
+  // dining table is not itself an interaction target, so neither gets a
+  // fabricated front service envelope.
   const clearances: Record<string, number> = {
-    fridge: 0.75, "deep-freezer": 0.8, freezer: 0.8,
-    wardrobe: 0.65, drawer: 0.6, "dining-table": 0.9, treadmill: 1.5,
+    fridge: 0.75, wardrobe: 0.65, drawer: 0.6, stove: 0.75, treadmill: 1.5,
   };
   const clearance = clearances[profile];
   if (!clearance) return null;

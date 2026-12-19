@@ -61,6 +61,19 @@ describe("house navigation", () => {
     expect(rotated.w).toBeCloseTo(body.d + 0.75);
     expect(rotated.d).toBeCloseTo(body.w);
   });
+  it("reserves only model-supported operating zones", () => {
+    const at = (art_key: string) => ({
+      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
+      category: "furniture", slot: art_key, x: 50, y: 50,
+    });
+    const stove = furnitureOperatingObstacle(at("stove"), [], 14, 11.2);
+    const stoveBody = furnitureObstacle(at("stove"), [], 14, 11.2);
+    expect(stove).not.toBeNull();
+    expect(stove!.w).toBeCloseTo(stoveBody.w);
+    expect(stove!.d).toBeCloseTo(stoveBody.d + 0.75);
+    expect(furnitureOperatingObstacle(at("deep-freezer"), [], 14, 11.2)).toBeNull();
+    expect(furnitureOperatingObstacle(at("dining-table"), [], 14, 11.2)).toBeNull();
+  });
   it("uses the fallback geometry footprint for a three-seater sofa", () => {
     const placement = {
       id: "sofa",
