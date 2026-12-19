@@ -106,6 +106,10 @@ create unique index npc_residences_one_active_per_compound
   on public.npc_residences (compound_id)
   where status = 'active';
 
+create unique index npc_residences_one_active_per_household
+  on public.npc_residences (household_id)
+  where status = 'active';
+
 create index npc_residences_household_status_idx
   on public.npc_residences (household_id, status);
 
