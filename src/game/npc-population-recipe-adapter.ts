@@ -5,8 +5,7 @@ import type { PopulationFoodItem } from "./npc-population-food-catalogue";
 import type { PopulationFoodRecipeRow } from "./npc-population-food-data";
 import type { PopulationRecipe } from "./npc-population-cooking";
 
-const normalizeName = (value: string) =>
-  value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase();
+const normalizeName = (value: string) => value.trim().toLocaleLowerCase();
 
 const isValidRecipeLine = (
   line: unknown,
