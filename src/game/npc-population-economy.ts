@@ -20,6 +20,8 @@ export type NpcOwnedItem = Readonly<{
   stackable: boolean;
 }>;
 
+export type NpcShopStockPurchase = Readonly<{ offerId: string; quantity: number }>;
+
 export type NpcInventory = Readonly<{
   npcId: string;
   items: readonly NpcOwnedItem[];
