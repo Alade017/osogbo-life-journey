@@ -462,7 +462,15 @@ export const q = {
               .not("slug", "in", RETIRED_LOCATION_SLUGS)
               .order("sort_order"),
           ) ?? []
-        ).map((location) => {
+        ).map((raw) => {
+          // PostgREST returns numeric columns as strings; the map and street code expect numbers.
+          const location = {
+            ...raw,
+            map_x: Number(raw.map_x),
+            map_y: Number(raw.map_y),
+            canvas_x: Number(raw.canvas_x),
+            canvas_y: Number(raw.canvas_y),
+          };
           if (location.slug === osunMallLocation.slug) return { ...location, ...osunMallLocation };
           if (location.slug === eleganceTechHub.slug)
             return {

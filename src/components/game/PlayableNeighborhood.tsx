@@ -547,16 +547,12 @@ export function PlayableNeighborhood() {
     },
     [area.objects, area.obstacles, area.roads, district],
   );
-  // Reconnect automatically while offline: on a timer and as soon as the browser reports it is back online.
+  // The room hook retries with backoff while offline. Also retry as soon as the browser reports it is back online.
   useEffect(() => {
     if (connectionState !== "unavailable") return;
     const retry = () => setConnectionAttempt((current) => current + 1);
-    const timer = window.setInterval(retry, 5000);
     window.addEventListener("online", retry);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("online", retry);
-    };
+    return () => window.removeEventListener("online", retry);
   }, [connectionState]);
 
   useEffect(() => {
@@ -1594,6 +1590,9 @@ export function PlayableNeighborhood() {
             <div className="neighborhood-connection-notice" role="status">
               <WifiOff size={17} aria-hidden="true" />
               <span>Offline</span>
+              {connectionError && (
+                <small className="neighborhood-connection-reason">{connectionError}</small>
+              )}
             </div>
           )}
           {district && (

@@ -880,6 +880,17 @@ body:has(.neighborhood-page) {
   box-shadow: var(--elevation-card);
   font-weight: 650;
   pointer-events: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 18px;
+  text-align: center;
+}
+.neighborhood-connection-reason {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .neighborhood-connection-notice p {
   margin: 6px 0;
