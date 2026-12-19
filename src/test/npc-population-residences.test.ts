@@ -149,7 +149,7 @@ describe("residential compound doorway collision", () => {
       frontageSide,
     });
     const npcDoor = {
-      x: origin.x + frontageSide * (72 * 0.18),
+      x: origin.x + frontageSide * (72 * 0.72 * 0.38),
       y: origin.y + frontageSide * (0.15 / sceneUnit),
     };
     const playerDoor = {
@@ -172,7 +172,7 @@ describe("residential compound doorway collision", () => {
     )).toBe(true);
     expect(isBlocked(
       rectangles,
-      origin.x + frontageSide * (0.9 / sceneUnit),
+      origin.x + frontageSide * 35,
       npcDoor.y,
     )).toBe(true);
     expect(isBlocked(
