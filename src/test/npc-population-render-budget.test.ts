@@ -27,6 +27,18 @@ describe("population render budgets", () => {
       selectPopulationRenderIds(candidates, { x: 2.7, y: 0 }, "performance", old, 1),
     ).toContain("00");
   });
+  it("prioritizes active residential task actors without exceeding the quality cap", () => {
+    expect(
+      selectPopulationRenderIds(
+        candidates,
+        { x: 0, y: 0 },
+        "performance",
+        new Set(),
+        1,
+        ["11", "11", "missing"],
+      ),
+    ).toEqual(["11", "00", "01", "02", "03"]);
+  });
   it("rejects invalid positions and duplicate identities", () => {
     expect(
       selectPopulationRenderIds(
