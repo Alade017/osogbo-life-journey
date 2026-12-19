@@ -20,7 +20,7 @@ export type PopulationDestination = Readonly<{
 type Landmark = (typeof town.landmarks)[number];
 type PopulationPlaceCandidate = Pick<Landmark, "id" | "districtId"> & { locationSlug: string };
 
-function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Landmark): boolean {
+function eligible(decision: NpcDecision, landmark: Landmark): boolean {
   if (!landmark.locationSlug || !landmark.grid) return false;
   switch (decision.place) {
     case "market":
@@ -33,19 +33,6 @@ function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Land
       );
     case "clinic":
       return landmark.category === "health" && landmark.id !== "community-pharmacy";
-    case "workplace":
-      if (npc.category === "transport")
-        return landmark.id === "transit-park" || landmark.id === "east-transit-terminal";
-      if (npc.category === "public-service")
-        return (
-          landmark.id === "civic-court" ||
-          landmark.id === "oke-baale-local-government-hq" ||
-          landmark.id === "post-office"
-        );
-      if (npc.role === "Shop assistant") return landmark.category === "market";
-      if (npc.role === "Artisan")
-        return landmark.id === "hair-salon-tailor" || landmark.id === "art-craft-gallery";
-      return landmark.id === "harvest-tech-hub" || landmark.buildingType === "bank";
     default:
       return false;
   }
@@ -86,6 +73,16 @@ export function resolvePopulationDestination(
       landmarkId: npc.employment.landmarkId,
     };
   }
+  if (decision.place === "workplace") {
+    const employment = npc.employment;
+    if (!employment || !isActive(employment.locationSlug)) return null;
+    return {
+      kind: "venue",
+      districtId: employment.districtId,
+      locationSlug: employment.locationSlug,
+      landmarkId: employment.landmarkId,
+    };
+  }
   if (decision.place === "home" || decision.place === "street") {
     return {
       kind: "district",
@@ -98,7 +95,7 @@ export function resolvePopulationDestination(
   const candidates: readonly PopulationPlaceCandidate[] = [
     ...(town.landmarks.filter(
       (landmark) =>
-        eligible(npc, decision, landmark) &&
+        eligible(decision, landmark) &&
         !!landmark.locationSlug &&
         isActive(landmark.locationSlug),
     ) as readonly PopulationPlaceCandidate[]),
