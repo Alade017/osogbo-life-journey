@@ -2,7 +2,8 @@ import { populationFoodOffers, addPopulationFoodStock, type PopulationFoodCatalo
 import type { PopulationFoodPurpose } from "./npc-population-food";
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationDestination } from "./npc-population-movement";
-import { samePopulationScene, type PopulationVenueExecution } from "./npc-population-scene";
+import { samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
+import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import {
   applyPopulationSocialAction,
   populationSocialActions,
@@ -239,6 +240,92 @@ export function runtimeNpcPurchase(
       ...updated,
       completedEconomyIds: [...updated.completedEconomyIds, id],
     }),
+  };
+}
+
+/** Purchase non-food catalogue goods after an exact market-stall arrival.
+ * This changes only NPC cash, NPC-owned inventory and the NPC-local stock ledger.
+ */
+export function runtimeNpcCataloguePurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  execution: PopulationVenueExecution,
+  row: PopulationFoodCatalogueRow,
+  purchaseId: string,
+  evidence: Readonly<{
+    locationId: string;
+    shopSlug: string;
+    fixtureId: string;
+    minute: number;
+    arrived: boolean;
+    stationAvailable: boolean;
+  }>,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const now = minute(state);
+  const scene = execution.scene;
+  const item = row.item;
+  const decision = agent?.effectiveDecision;
+  if (!agent || agent.identity.source !== "generated" || !purchaseId.trim() ||
+      !item || !row.is_available || !row.shop ||
+      !evidence.arrived || !evidence.stationAvailable || evidence.minute !== now ||
+      evidence.fixtureId !== execution.assignment.fixtureId ||
+      execution.activity !== "shop" || !sameVenueExecution(agent.venueExecution!, execution) ||
+      !agent.location || agent.location.journey ||
+      !samePopulationScene(agent.location.endpoint.destination, scene) ||
+      !agent.destination || !samePopulationScene(agent.destination, scene) ||
+      decision?.activity !== "shop" || decision.startedAt !== execution.decisionMinute ||
+      row.shop.location_id !== evidence.locationId || row.shop.slug !== evidence.shopSlug ||
+      scene.kind !== "venue" || scene.locationSlug !== "oja-oba" ||
+      !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour))
+    return reject(state, "NPC shop purchase access not confirmed.");
+
+  const id = JSON.stringify(["catalogue-purchase", purchaseId]);
+  if (agent.completedEconomyIds.includes(id)) return reject(state, "NPC purchase already recorded.");
+  const stockPurchases = state.npcShopStockPurchases ?? [];
+  const reserved = stockPurchases
+    .filter((purchase) => purchase.offerId === row.id)
+    .reduce((total, purchase) => total + purchase.quantity, 0);
+  const availableStock = row.stock === null ? null : Math.max(0, row.stock - reserved);
+  const quantity = row.minimum_quantity;
+  const owned = agent.ownedItems ?? [];
+  const current = owned.find((entry) => entry.itemId === item.id);
+  const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) -
+    (current?.quantity ?? 0);
+  const price = row.buy_price ?? item.buy_price;
+  const quote = purchaseTotal(price, quantity, Math.max(0, agent.budget.cash -
+    (agent.budget.cash > 0 ? 0 : 0)));
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > capacity ||
+      (availableStock !== null && (!Number.isSafeInteger(availableStock) || availableStock < quantity)) ||
+      quote.error || !Number.isSafeInteger(quote.total) || quote.total <= 0)
+    return reject(state, "No affordable stock or inventory capacity for this item.");
+
+  const result = transact(state, agent, {
+    id, minute: now, kind: "expense", category: "household", amount: quote.total,
+  });
+  if (!result.accepted) return result;
+  const updated = result.state.agents.find((entry) => entry.identity.id === npcId)!;
+  const nextItem = {
+    itemId: item.id, name: item.name,
+    quantity: (current?.quantity ?? 0) + quantity,
+    maxStack: item.max_stack, stackable: item.stackable,
+  };
+  const nextOwned = current
+    ? owned.map((entry) => entry.itemId === item.id ? nextItem : entry)
+    : [...owned, nextItem];
+  return {
+    ...result,
+    state: {
+      ...replace(result.state, {
+        ...updated,
+        ownedItems: nextOwned,
+        completedEconomyIds: [...updated.completedEconomyIds, id],
+      }),
+      npcShopStockPurchases: row.stock === null ? stockPurchases : [
+        ...stockPurchases.filter((purchase) => purchase.offerId !== row.id),
+        { offerId: row.id, quantity: reserved + quantity },
+      ],
+    },
   };
 }
 
