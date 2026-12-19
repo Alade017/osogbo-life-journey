@@ -21,11 +21,28 @@ const offer: NpcHouseOffer = {
 describe("NPC residential ownership", () => {
   it("parses only active district listings that map to the shared house catalogue", () => {
     const parsed = parseNpcHouseOffers([
-      { id: "a", house_type_id: "bungalow", purchase_price: 100_000, metadata: { home_district: "city-centre" } },
+      { id: "a", house_type_id: "bungalow", purchase_price: 100_000, metadata: {
+        home_district: "city-centre",
+        residential_compound: {
+          compound_id: "olaiya:neighborhood-a:compound-1",
+          obstacle_id: "compound-1",
+          scene_slug: "neighborhood-a",
+          district_id: "olaiya",
+        },
+      } },
       { id: "b", house_type_id: "shared-room", purchase_price: 10_000, metadata: {} },
       { id: "c", house_type_id: "missing-type", purchase_price: 10_000, metadata: { home_district: "oja-oba" } },
       { id: "d", house_type_id: "bungalow", purchase_price: null, metadata: { home_district: "oja-oba" } },
       { id: "e", house_type_id: "bungalow", purchase_price: 10_000, metadata: { home_district: "unknown-district" } },
+      { id: "f", house_type_id: "bungalow", purchase_price: 10_000, metadata: {
+        home_district: "oja-oba",
+        residential_compound: {
+          compound_id: "olaiya:neighborhood-a:compound-1",
+          obstacle_id: "compound-1",
+          scene_slug: "neighborhood-a",
+          district_id: "olaiya",
+        },
+      } },
     ]);
     expect(parsed).toEqual([{
       propertyId: "a",
@@ -33,6 +50,7 @@ describe("NPC residential ownership", () => {
       districtId: "olaiya",
       purchasePrice: 100_000,
       active: true,
+      residenceMapping: null,
     }]);
   });
 
@@ -48,7 +66,11 @@ describe("NPC residential ownership", () => {
     const funded = { ...budget, cash: 70_000, savings: 50_000 };
     const result = purchaseNpcHouse(npc, funded, null, offer, { id: "home-buy-1", minute: 600 });
     expect(result.accepted).toBe(true);
-    expect(result.home).toMatchObject({ propertyId: offer.propertyId, houseTypeId: offer.houseTypeId });
+    expect(result.home).toMatchObject({
+      propertyId: offer.propertyId,
+      houseTypeId: offer.houseTypeId,
+      residenceMapping: null,
+    });
     expect(result.budget.cash).toBeGreaterThanOrEqual(npcEssentialReserve());
     expect(result.budget.cash + result.budget.savings).toBe(
       funded.cash + funded.savings - offer.purchasePrice,
