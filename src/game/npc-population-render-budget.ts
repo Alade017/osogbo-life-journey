@@ -20,18 +20,26 @@ export function selectPopulationRenderIds(
   quality: WorldRenderQuality,
   previous: ReadonlySet<string> = new Set(),
   retentionMargin = 1,
+  priorityIds: readonly string[] = [],
 ): string[] {
   const seen = new Set<string>();
-  return candidates
-    .filter((candidate) => {
-      if (
-        seen.has(candidate.id) ||
-        ![candidate.position.x, candidate.position.y].every(Number.isFinite)
-      )
-        return false;
-      seen.add(candidate.id);
-      return true;
-    })
+  const valid = candidates.filter((candidate) => {
+    if (
+      seen.has(candidate.id) ||
+      ![candidate.position.x, candidate.position.y].every(Number.isFinite)
+    )
+      return false;
+    seen.add(candidate.id);
+    return true;
+  });
+  const byId = new Map(valid.map((candidate) => [candidate.id, candidate]));
+  const limit = POPULATION_RENDER_BUDGET[quality].ambient;
+  const priority = [...new Set(priorityIds)]
+    .filter((id) => byId.has(id))
+    .slice(0, limit);
+  const selected = new Set(priority);
+  const nearby = valid
+    .filter((candidate) => !selected.has(candidate.id))
     .map((candidate) => ({
       id: candidate.id,
       score:
@@ -39,6 +47,7 @@ export function selectPopulationRenderIds(
         (previous.has(candidate.id) ? Math.max(0, retentionMargin) : 0),
     }))
     .sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))
-    .slice(0, POPULATION_RENDER_BUDGET[quality].ambient)
+    .slice(0, limit - priority.length)
     .map((candidate) => candidate.id);
+  return [...priority, ...nearby];
 }
