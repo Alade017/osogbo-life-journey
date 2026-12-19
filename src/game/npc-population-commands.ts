@@ -4,6 +4,8 @@ import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtim
 import type { PopulationDestination } from "./npc-population-movement";
 import { samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
+import { isDiningItem } from "@/lib/food-venue";
+import { ojaObaSectors, ojaObaStalls } from "./oja-oba-market";
 import {
   applyPopulationSocialAction,
   populationSocialActions,
@@ -265,6 +267,7 @@ export function runtimeNpcCataloguePurchase(
   const now = minute(state);
   const scene = execution.scene;
   const item = row.item;
+  const stall = ojaObaStalls.find((candidate) => candidate.id === execution.assignment.fixtureId);
   const decision = agent?.effectiveDecision;
   if (!agent || agent.identity.source !== "generated" || !purchaseId.trim() ||
       !item || !row.is_available || !row.shop ||
@@ -277,6 +280,8 @@ export function runtimeNpcCataloguePurchase(
       decision?.activity !== "shop" || decision.startedAt !== execution.decisionMinute ||
       row.shop.location_id !== evidence.locationId || row.shop.slug !== evidence.shopSlug ||
       scene.kind !== "venue" || scene.locationSlug !== "oja-oba" ||
+      !stall || (stall.sector !== "household" && stall.sector !== "textiles") ||
+      row.shop.slug !== ojaObaSectors[stall.sector].shopSlug || isDiningItem(item) ||
       !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour))
     return reject(state, "NPC shop purchase access not confirmed.");
 
@@ -293,8 +298,11 @@ export function runtimeNpcCataloguePurchase(
   const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) -
     (current?.quantity ?? 0);
   const price = row.buy_price ?? item.buy_price;
-  const quote = purchaseTotal(price, quantity, agent.budget.cash);
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > capacity ||
+  const quote = typeof price === "number"
+    ? purchaseTotal(price, quantity, agent.budget.cash)
+    : { total: 0, error: "This item is not for sale." };
+  if (!Number.isSafeInteger(item.max_stack) || item.max_stack < 1 || typeof item.stackable !== "boolean" ||
+      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > capacity ||
       (availableStock !== null && (!Number.isSafeInteger(availableStock) || availableStock < quantity)) ||
       quote.error || !Number.isSafeInteger(quote.total) || quote.total <= 0)
     return reject(state, "No affordable stock or inventory capacity for this item.");
