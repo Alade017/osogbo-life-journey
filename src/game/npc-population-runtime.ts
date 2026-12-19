@@ -113,6 +113,8 @@ export type PopulationRuntime = Readonly<{
   characterId: string;
   time: GameTime;
   agents: readonly PopulationAgent[];
+  /** NPC-only consumption against finite stock in the current live shop catalogue snapshot. */
+  npcShopStockPurchases?: readonly Readonly<{ offerId: string; quantity: number }>[] | undefined;
 }>;
 export type PopulationRuntimeInputs = Readonly<{
   isActive: (slug: string) => boolean;
@@ -138,6 +140,7 @@ export function createPopulationRuntime(
   return {
     characterId,
     time: { ...time },
+    npcShopStockPurchases: [],
     agents: population.flatMap((identity) => {
       const budget = budgetsByNpcId.get(identity.id) ?? initialNpcBudget(identity);
       if (!budget) return [];
