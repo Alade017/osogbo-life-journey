@@ -33,6 +33,8 @@ type Props = {
   actions: readonly SceneAction[];
   /** Local result of the last action. Empty until one has been taken. */
   receipt: string;
+  /** 0 to 1 while a timed action runs. The actions are paused until it finishes. */
+  progress?: number | null;
   onAction: (action: SceneAction) => void;
   onClose: () => void;
 };
@@ -41,7 +43,16 @@ type Props = {
  * Bottom sheet for a tapped scene object. It mirrors the furniture actions sheet:
  * a heading with a close button, a grid of action cards, and Escape to dismiss.
  */
-export function SceneObjectSheet({ title, subtitle, actions, receipt, onAction, onClose }: Props) {
+export function SceneObjectSheet({
+  title,
+  subtitle,
+  actions,
+  receipt,
+  progress = null,
+  onAction,
+  onClose,
+}: Props) {
+  const busy = progress !== null;
   const panel = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -103,6 +114,7 @@ export function SceneObjectSheet({ title, subtitle, actions, receipt, onAction, 
                 key={action.id}
                 type="button"
                 className="home-action-card"
+                disabled={busy}
                 onClick={() => onAction(action)}
               >
                 <span className="home-action-top">
@@ -116,6 +128,21 @@ export function SceneObjectSheet({ title, subtitle, actions, receipt, onAction, 
             );
           })}
         </div>
+        {busy && (
+          <div
+            role="progressbar"
+            aria-label="Action in progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full bg-primary transition-[width] duration-100"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
+          </div>
+        )}
         {receipt && (
           <p className="home-task-notice" role="status">
             {receipt}

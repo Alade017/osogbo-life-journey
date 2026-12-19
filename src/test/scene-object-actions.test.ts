@@ -5,6 +5,7 @@ import {
   sceneSheetSubtitle,
   SIT_DOWN,
   STAND_UP,
+  timedActionSeconds,
 } from "@/lib/scene-object-actions";
 
 const ids = (input: Parameters<typeof sceneObjectActions>[0]) =>
@@ -247,5 +248,16 @@ describe("receipts and subtitles", () => {
     expect(sceneSheetSubtitle("counter")).toBe("Reception desk");
     expect(sceneSheetSubtitle("table")).toBe("Table");
     expect(sceneSheetSubtitle("bench")).toBe("Waiting seat");
+  });
+});
+
+describe("timed actions", () => {
+  it("runs the comparison for 10 seconds and reports it done", () => {
+    expect(timedActionSeconds("compare-models")).toBe(10);
+    expect(sceneActionReceipt("compare-models")).toBe("You compared the two models.");
+  });
+
+  it("has no duration for untimed actions", () => {
+    expect(timedActionSeconds("try-it")).toBeNull();
   });
 });

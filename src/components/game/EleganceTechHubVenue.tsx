@@ -6,6 +6,7 @@ import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
 import {
   sceneActionReceipt,
   sceneObjectActions,
+  timedActionSeconds,
   type SceneAction,
 } from "@/lib/scene-object-actions";
 import { q } from "@/lib/game";
@@ -80,9 +81,45 @@ export function EleganceTechHubVenue({
         seated: false,
       })
     : [];
-  const handleStationAction = useCallback((action: SceneAction) => {
-    setStationReceipt(sceneActionReceipt(action.id));
-  }, []);
+  // A timed action seats the player at the table until it finishes, then they stand up.
+  const [seatedStation, setSeatedStation] = useState<string | null>(null);
+  const [compareProgress, setCompareProgress] = useState<number | null>(null);
+  useEffect(() => {
+    if (!seatedStation) return;
+    const seconds = timedActionSeconds("compare-models") ?? 10;
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const progress = Math.min(1, (Date.now() - started) / (seconds * 1000));
+      if (progress < 1) {
+        setCompareProgress(progress);
+        return;
+      }
+      window.clearInterval(timer);
+      setSeatedStation(null);
+      setCompareProgress(null);
+      setStationReceipt(sceneActionReceipt("compare-models"));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [seatedStation]);
+  const seatedStationPoint = seatedStation
+    ? hubStations.showroom.find((item) => item.id === seatedStation)
+    : undefined;
+  const seatedPosition = seatedStationPoint
+    ? hubWorldPoint("showroom", [seatedStationPoint.x, seatedStationPoint.z])
+    : undefined;
+  const handleStationAction = useCallback(
+    (action: SceneAction) => {
+      if (action.id === "compare-models") {
+        if (!station || seatedStation) return;
+        setSeatedStation(station.id);
+        setCompareProgress(0);
+        setStationReceipt("Comparing the two models…");
+        return;
+      }
+      setStationReceipt(sceneActionReceipt(action.id));
+    },
+    [station, seatedStation],
+  );
   const [message, setMessage] = useState("");
   const [crossing, setCrossing] = useState<HubPassage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -121,6 +158,10 @@ export function EleganceTechHubVenue({
   }
 
   function visit(id: string) {
+    if (seatedStation) {
+      setMessage("Finish comparing before you move.");
+      return;
+    }
     const stop = hubStations[area].find((item) => item.id === id);
     if (stop) void walkTo(stop.approach, stop);
   }
@@ -211,7 +252,8 @@ export function EleganceTechHubVenue({
             />
             {character && (
               <WorldCharacter
-                position={walker.position}
+                position={seatedPosition ?? walker.position}
+                taskPose={seatedStation ? "compare" : undefined}
                 facing={walker.facing}
                 animation={walker.walking ? "walk" : "idle"}
                 name={character.name}
@@ -281,6 +323,7 @@ export function EleganceTechHubVenue({
             subtitle={station.kind === "counter" ? "Reception desk" : "Showroom"}
             actions={stationActions}
             receipt={stationReceipt}
+            progress={compareProgress}
             onAction={handleStationAction}
             onClose={() => setStationSheetOpen(false)}
           />

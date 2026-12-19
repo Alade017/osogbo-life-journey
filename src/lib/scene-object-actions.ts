@@ -48,7 +48,7 @@ const SALES_ASSISTANT: SceneAction = {
 const COMPARE_MODELS: SceneAction = {
   id: "compare-models",
   label: "Compare two models",
-  description: "Put two models side by side.",
+  description: "Sit down and compare two models for 10 seconds.",
 };
 const BOOK_DEMO: SceneAction = {
   id: "book-demo",
@@ -159,7 +159,7 @@ const RECEIPTS: Record<string, string> = {
   "try-it": "You try it out.",
   "compare-specs": "Spec comparison is not connected yet.",
   "sales-assistant": "Sales help is not connected yet.",
-  "compare-models": "Model comparison is not connected yet.",
+  "compare-models": "You compared the two models.",
   "book-demo": "Demo booking is not connected yet.",
   "ask-repair": "Repair enquiries are not connected yet.",
   "check-receipt": "Receipts are not connected yet.",
@@ -201,6 +201,15 @@ export function sceneObjectActions(input: {
 /** The local receipt for an action, or an empty string when the action has none. */
 export function sceneActionReceipt(actionId: string): string {
   return RECEIPTS[actionId] ?? "";
+}
+
+/** Actions that take time. The player is busy for this many seconds, then the action completes. */
+const TIMED_ACTIONS: Readonly<Record<string, number>> = {
+  "compare-models": 10,
+};
+
+export function timedActionSeconds(actionId: string): number | null {
+  return TIMED_ACTIONS[actionId] ?? null;
 }
 
 const SHEET_SUBTITLES: Partial<Record<VenueFixtureKind, string>> = {

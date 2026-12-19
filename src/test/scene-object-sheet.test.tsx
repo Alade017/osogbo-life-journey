@@ -85,4 +85,44 @@ describe("SceneObjectSheet", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  it("shows progress and pauses the actions while a timed action runs", () => {
+    render(
+      <SceneObjectSheet
+        title="Comparison table"
+        subtitle="Table"
+        actions={receptionActions}
+        receipt="Comparing the two models…"
+        progress={0.4}
+        onAction={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+
+    const bar = screen.getByRole("progressbar", { name: "Action in progress" });
+    expect(bar.getAttribute("aria-valuenow")).toBe("40");
+    for (const button of screen.getAllByRole("button", {
+      name: /Register|Check in|Ask about my queue/,
+    })) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
+  it("has no progress bar and enabled actions when idle", () => {
+    render(
+      <SceneObjectSheet
+        title="Front desk"
+        subtitle="Reception desk"
+        actions={receptionActions}
+        receipt=""
+        onAction={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect((screen.getByRole("button", { name: /Register/ }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+  });
 });
