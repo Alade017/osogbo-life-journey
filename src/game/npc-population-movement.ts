@@ -77,6 +77,15 @@ export function resolvePopulationDestination(
       selectPopulationFoodFacility(npc, facilities, "dine", () => true);
     if (facility) return facility.destination;
   }
+  if (decision.place === "workplace" && npc.employment) {
+    if (!isActive(npc.employment.locationSlug)) return null;
+    return {
+      kind: "venue",
+      districtId: npc.employment.districtId,
+      locationSlug: npc.employment.locationSlug,
+      landmarkId: npc.employment.landmarkId,
+    };
+  }
   if (decision.place === "home" || decision.place === "street") {
     return {
       kind: "district",
