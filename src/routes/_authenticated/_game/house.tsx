@@ -1802,8 +1802,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   const taskPoint = activePlacement
     ? placementPoint(activePlacement, slots, roomWidth, roomDepth)
     : null;
+  const characterHeight = 1.7 * ([0.92, 1, 1.06][appearance.stature] ?? 1);
   const seatedPose = activePlacement && currentActivity
-    ? furnitureSeatedPose(activePlacement, slots, roomWidth, roomDepth)
+    ? furnitureSeatedPose(activePlacement, slots, roomWidth, roomDepth, characterHeight)
     : null;
   const seated = !!seatedPose && !!currentActivity &&
     ["toilet", "relax_sofa", "study_computer", "browse_computer"].includes(currentActivity.actionId);

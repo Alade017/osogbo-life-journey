@@ -146,13 +146,23 @@ describe("house navigation", () => {
     const sofa = furnitureSeatedPose(at("sofa"), [], 14, 11.2)!;
     const sofaCentre = placementPoint(at("sofa"), [], 14, 11.2);
     expect(sofa.position[2]).toBeCloseTo(sofaCentre[2] + 0.06);
-    expect(sofa.position[1]).toBeCloseTo(0.368);
+    expect(sofa.position[1]).toBeCloseTo(0.018);
     expect(sofa.facing).toBe("south");
     const toilet = furnitureSeatedPose(at("toilet"), [], 14, 11.2)!;
     const toiletCentre = placementPoint(at("toilet"), [], 14, 11.2);
-    expect(toilet.position[1]).toBeCloseTo(0.373);
+    expect(toilet.position[1]).toBeCloseTo(0.023);
     expect(toilet.position[2]).toBeCloseTo(toiletCentre[2] + 0.1);
     expect(toilet.facing).toBe("south");
+  });
+  it("adjusts seated actor height for avatar stature", () => {
+    const sofa = {
+      id: "sofa", item_id: "sofa", art_key: "sofa", slot_type: "furniture",
+      category: "furniture", slot: "sofa", x: 50, y: 50,
+    };
+    const short = furnitureSeatedPose(sofa, [], 14, 11.2, 1.7 * 0.92)!;
+    const tall = furnitureSeatedPose(sofa, [], 14, 11.2, 1.7 * 1.06)!;
+    expect(short.position[1]).toBeCloseTo(0.46 - 1.7 * 0.92 * 0.26);
+    expect(tall.position[1]).toBeCloseTo(0.46 - 1.7 * 1.06 * 0.26);
   });
   it("positions computer users beyond the desk front and facing its monitor", () => {
     const computer = {
@@ -168,7 +178,7 @@ describe("house navigation", () => {
     const centre = placementPoint(computer, [], 14, 11.2);
     const pose = furnitureSeatedPose(computer, [], 14, 11.2)!;
     expect(pose.position[2]).toBeCloseTo(centre[2] + 0.72);
-    expect(pose.position[1]).toBeCloseTo(0.428);
+    expect(pose.position[1]).toBeCloseTo(0.078);
     const footprint = furnitureObstacle(computer, [], 14, 11.2);
     expect(footprint.w).toBeCloseTo(0.98);
     expect(footprint.d).toBeCloseTo(1.29);

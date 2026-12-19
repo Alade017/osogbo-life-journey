@@ -262,20 +262,21 @@ export function furnitureInteractionPoint(
  * Furniture groups rotate by -rotation_deg, so local +Z maps to (-sin(a), cos(a)).
  */
 export function furnitureSeatedPose(
-  p: HousePlacement, slots: HouseSlot[], width: number, depth: number,
+  p: HousePlacement, slots: HouseSlot[], width: number, depth: number, characterHeight = 1.7,
 ): { position: RoomPoint; facing: "north" | "south" | "east" | "west" } | null {
   const key = (p.art_key + " " + p.item_id).toLowerCase().replace(/^starter-/, "");
   const profile = HOUSE_FURNITURE_PROFILE_KEYS.find((name) => key.includes(name)) ?? "";
   // Seat centres/front edge measured from FurnitureFallback in HouseRoom3D.
-  // WorldCharacter offsets the seated body group by -0.24 * 1.7m while
-  // CharacterBody places the pelvis root at +0.5m. Net pelvis height is
-  // therefore actorOriginY + 0.092m. Match each rendered seat top.
+  // The seated body group is offset by -0.24 * characterHeight and the
+  // pelvis root sits at +0.5 * characterHeight: net +0.26 * characterHeight.
+  // Derive the actor origin from the actual avatar stature and rendered seat top.
+  const pelvisOffset = characterHeight * 0.26;
   const seated = profile === "sofa" || profile === "three-seater-sofa" || profile === "seat"
-    ? { localZ: 0.06, rootY: 0.368, face: 1 as const } // cushion top: 0.46m
+    ? { localZ: 0.06, rootY: 0.46 - pelvisOffset, face: 1 as const } // cushion top: 0.46m
     : profile === "toilet"
-      ? { localZ: 0.1, rootY: 0.373, face: 1 as const } // seat ring top: 0.465m
+      ? { localZ: 0.1, rootY: 0.465 - pelvisOffset, face: 1 as const } // seat ring top: 0.465m
       : profile === "computer"
-        ? { localZ: 0.72, rootY: 0.428, face: -1 as const } // chair seat top: 0.52m
+        ? { localZ: 0.72, rootY: 0.52 - pelvisOffset, face: -1 as const } // chair seat top: 0.52m
         : null;
   if (!seated) return null;
   const centre = placementPoint(p, slots, width, depth);
