@@ -87,7 +87,7 @@ export function observeResidentialCooking(
     samePopulationScene(agent.destination, planned.scene) &&
     samePopulationScene(station.scene, planned.scene) &&
     !!decision &&
-    (decision.activity === "prepare" || decision.activity === "eat") &&
+    decision.activity === "prepare" &&
     decision.startedAt === assignment.decisionMinute &&
     observation.minute === now &&
     observation.session.trim().length > 0 &&
