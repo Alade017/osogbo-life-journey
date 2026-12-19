@@ -99,8 +99,8 @@ describe("scene-scaled NPC path clearance", () => {
   it("can route an NPC through the authored residential door clearance", () => {
     const bounds = { left: -5, top: -5, width: 10, height: 10 };
     const wall = [
-      { left: -0.1, top: -5, width: 0.2, height: 4.55 },
-      { left: -0.1, top: 0.45, width: 0.2, height: 4.55 },
+      { left: -0.1, top: -5, width: 0.2, height: 4.592 },
+      { left: -0.1, top: 0.408, width: 0.2, height: 4.592 },
     ];
     const start = { x: -2, y: 0 };
     const destination = { x: 2, y: 0 };
