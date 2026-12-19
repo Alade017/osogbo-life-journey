@@ -216,6 +216,7 @@ export function NpcPopulationProvider({
     inputs,
     locations !== undefined,
     householdState.npcBudgets,
+    householdState.npcInventories,
     employedPopulation,
   );
   const transitionResidentialVisit = useCallback(
@@ -229,8 +230,13 @@ export function NpcPopulationProvider({
   useEffect(() => {
     if (!runtime) return;
     const npcBudgets = runtime.agents.map((agent) => agent.budget);
-    if (JSON.stringify(householdState.npcBudgets) === JSON.stringify(npcBudgets)) return;
-    const next = { ...householdState, npcBudgets };
+    const npcInventories = runtime.agents.map((agent) => ({
+      npcId: agent.identity.id,
+      items: agent.ownedItems ?? [],
+    }));
+    if (JSON.stringify(householdState.npcBudgets) === JSON.stringify(npcBudgets) &&
+        JSON.stringify(householdState.npcInventories) === JSON.stringify(npcInventories)) return;
+    const next = { ...householdState, npcBudgets, npcInventories };
     setHouseholdState(next);
     try {
       householdRepository?.save(next);
