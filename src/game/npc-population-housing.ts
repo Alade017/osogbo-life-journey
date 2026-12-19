@@ -17,7 +17,7 @@ export type NpcHouseOffer = Readonly<{
   purchasePrice: number;
   active: boolean;
   /** Present only when listing metadata explicitly identifies a real scene compound. */
-  residenceMapping: NpcHouseResidenceMapping | null;
+  residenceMapping?: NpcHouseResidenceMapping | null;
 }>;
 
 export type NpcOwnedHome = Readonly<{
@@ -26,7 +26,7 @@ export type NpcOwnedHome = Readonly<{
   districtId: PopulationDistrictId;
   purchasePrice: number;
   purchasedAtMinute: number;
-  residenceMapping: NpcHouseResidenceMapping | null;
+  residenceMapping?: NpcHouseResidenceMapping | null;
 }>;
 
 export type NpcHousePurchase = Readonly<{
