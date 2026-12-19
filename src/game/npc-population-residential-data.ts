@@ -1,4 +1,6 @@
 import town from "@/data/osogbo-town.json";
+import type { NeighborhoodArea } from "./neighborhood-model";
+import { residentialCompoundsForArea, type ResidentialCompoundDefinition } from "./npc-population-residences";
 import type { HousePlacement } from "@/components/game/housing/HouseRoomScene";
 import { HOUSE_ROOM_SIZE, roomPercentToPosition } from "@/components/game/housing/house-room-contract";
 import { HOUSING, type HouseType } from "./housing/eligibility";
@@ -272,4 +274,41 @@ export function toNpcResidentialPortal(
       authorizedNpcIds: record.authorizedNpcIds,
     },
   };
+}
+
+
+export type NpcResidentialSceneMatch = Readonly<{
+  record: NpcResidentialSceneRecord;
+  compound: ResidentialCompoundDefinition;
+}>;
+
+/**
+ * Resolve persisted residence records against the current authored neighbourhood.
+ * A match requires the exact district, scene slug, obstacle ID and canonical compound ID.
+ * Records for another scene, removed obstacles, or ambiguous obstacle IDs remain unmounted.
+ */
+export function matchNpcResidentialSceneRecordsToArea(
+  records: readonly NpcResidentialSceneRecord[],
+  area: NeighborhoodArea,
+): readonly NpcResidentialSceneMatch[] {
+  if (!area.districtId || !area.slug.trim()) return [];
+  const compounds = residentialCompoundsForArea(area);
+  const compoundsById = new Map(compounds.map((compound) => [compound.id, compound]));
+  const seen = new Set<string>();
+  return records.flatMap((record) => {
+    if (
+      record.districtId !== area.districtId ||
+      record.sceneSlug !== area.slug ||
+      seen.has(record.compoundId)
+    ) return [];
+    const compound = compoundsById.get(record.compoundId);
+    if (
+      !compound ||
+      compound.obstacleId !== record.obstacleId ||
+      compound.sceneSlug !== record.sceneSlug ||
+      compound.districtId !== record.districtId
+    ) return [];
+    seen.add(record.compoundId);
+    return [{ record, compound }];
+  });
 }
