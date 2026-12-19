@@ -57,27 +57,43 @@ export function resolveNpcResidentialInteriorBlueprint(
     residence.districtId !== agent.identity.homeDistrictId ||
     !residence.compoundId.trim() ||
     !residence.sceneSlug.trim() ||
-    agent.ownedHome
   ) return null;
 
-  const house = HOUSING
-    .filter((candidate) =>
-      !!HOUSE_ROOM_SIZE[candidate.id] &&
-      validWalkableArea(candidate.walkable_area) &&
-      hasResidentialFixtures(candidate)
-    )
-    .slice()
-    .sort((a, b) =>
-      a.weekly_rent_minor - b.weekly_rent_minor ||
-      a.id.localeCompare(b.id)
-    )[0];
-  if (!house?.home_slots || !house.walkable_area) return null;
+  const ownedHome = agent.ownedHome;
+  const mappedOwnership = ownedHome?.residenceMapping;
+  if (ownedHome && (
+    !mappedOwnership ||
+    ownedHome.districtId !== residence.districtId ||
+    mappedOwnership.districtId !== residence.districtId ||
+    mappedOwnership.compoundId !== residence.compoundId ||
+    mappedOwnership.sceneSlug !== residence.sceneSlug
+  )) return null;
+
+  const house = ownedHome
+    ? HOUSING.find((candidate) => candidate.id === ownedHome.houseTypeId)
+    : HOUSING
+        .filter((candidate) =>
+          !!HOUSE_ROOM_SIZE[candidate.id] &&
+          validWalkableArea(candidate.walkable_area) &&
+          hasResidentialFixtures(candidate)
+        )
+        .slice()
+        .sort((a, b) =>
+          a.weekly_rent_minor - b.weekly_rent_minor ||
+          a.id.localeCompare(b.id)
+        )[0];
+  if (
+    !house?.home_slots ||
+    !house.walkable_area ||
+    !validWalkableArea(house.walkable_area) ||
+    !hasResidentialFixtures(house)
+  ) return null;
   const roomSize = HOUSE_ROOM_SIZE[house.id];
   if (!roomSize || roomSize.some((dimension) => !Number.isFinite(dimension) || dimension <= 0))
     return null;
 
   return {
-    id: `npc-residence:${residence.compoundId}`,
+    id: `npc-residence:${residence.compoundId}${ownedHome ? `:${ownedHome.propertyId}` : ""}`,
     compoundId: residence.compoundId,
     sceneSlug: residence.sceneSlug,
     districtId: residence.districtId,
