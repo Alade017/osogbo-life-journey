@@ -145,8 +145,8 @@ export function parseNpcResidentialSceneRecord(value: unknown): NpcResidentialSc
     authorizedNpcIds.length === 0 ||
     authorizedNpcIds.length !== rawAuthorizedNpcIds.length ||
     new Set(authorizedNpcIds).size !== authorizedNpcIds.length ||
-    !fixtures.some((fixture) => fixture.fixtureKind === "bed" && fixture.accessMode === "private") ||
-    !fixtures.some((fixture) => fixture.fixtureKind === "seat")
+    !fixtures.some((fixture) => fixture.floor === 0 && fixture.fixtureKind === "bed" && fixture.accessMode === "private") ||
+    !fixtures.some((fixture) => fixture.floor === 0 && fixture.fixtureKind === "seat")
   ) return null;
 
   const placements: HousePlacement[] = fixtures.map((fixture) => ({
@@ -218,7 +218,10 @@ export function toNpcResidentialRestStations(
     landmarkId: null,
   };
   return record.fixtures.flatMap((fixture) => {
-    if (fixture.fixtureKind !== "bed" && fixture.fixtureKind !== "seat") return [];
+    // The current residential visit/portal contract mounts ground-floor interiors only.
+    // Keep upstairs furniture in the room placements, but never route an NPC to it
+    // until the visit state machine and floor-transition adapter support floor 1.
+    if (fixture.floor !== 0 || (fixture.fixtureKind !== "bed" && fixture.fixtureKind !== "seat")) return [];
     const anchor = roomPercentToPosition(fixture.xPercent, fixture.yPercent, width, depth);
     const approach = roomPercentToPosition(
       fixture.approachXPercent,
