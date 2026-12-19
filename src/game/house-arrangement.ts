@@ -177,6 +177,9 @@ export function planHouseArrangement(
             if (furnitureBlocksWindow(candidate) &&
               windowClearances[floor]!.some((window) => overlaps(o, window, 0.02))) continue;
             const operating = furnitureOperatingObstacle(candidate, slots, width, depth);
+            // Appliance doors, drawers and other service zones must not consume
+            // the narrow approach strip directly in front of a window either.
+            if (operating && windowClearances[floor]!.some((window) => overlaps(operating, window, 0.02))) continue;
             if (operating && (
               walls[floor]!.some((wall) => overlaps(operating, wall, 0.04)) ||
               placed.some((previous) => (previous.floor ?? 0) === floor &&

@@ -339,6 +339,22 @@ describe("walkable furniture rearrangement", () => {
     expect(freezer.w).toBeCloseTo(0.9);
   });
 
+  it("keeps refrigerator operating clearance out of the window approach strip", () => {
+    const items: HousePlacement[] = [
+      { id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen", category: "appliance", slot: "fridge" },
+    ];
+    const moves = planHouseArrangement("studio-flat", items, []);
+    expect(moves).not.toBeNull();
+    const [width, depth] = HOUSE_ROOM_SIZE["studio-flat"]!;
+    const windows = houseWindowClearanceObstacles("studio-flat", width, depth);
+    const fridge = { ...items[0]!, ...moves!.find((move) => move.id === "fridge")! };
+    const operating = furnitureOperatingObstacle(fridge, [], width, depth)!;
+    expect(windows.some((window) =>
+      Math.abs(operating.x - window.x) < (operating.w + window.w) / 2 &&
+      Math.abs(operating.z - window.z) < (operating.d + window.d) / 2,
+    )).toBe(false);
+  });
+
   it("keeps operating space clear in front of a fridge", () => {
     const items: HousePlacement[] = [
       { id: "fridge", item_id: "fridge", art_key: "fridge", slot_type: "kitchen", category: "appliance", slot: "fridge" },
