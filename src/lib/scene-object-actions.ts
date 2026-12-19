@@ -200,6 +200,12 @@ const RECEIPTS: Record<string, string> = {
   "ask-repair": "Repair enquiries are not connected yet.",
   "check-receipt": "Receipts are not connected yet.",
   "pay-device": "Payment is not connected yet.",
+  swing: "You swing for a while, then get off.",
+  "cool-off": "You cool off at the splash pad.",
+  "order-snack": "Your snack order is noted. Payment is not connected yet.",
+  "park-menu": "The snack bar shows today's menu.",
+  "order-drink": "Your drink order is noted. Payment is not connected yet.",
+  "use-restroom": "You use the restroom.",
   "bank-deposit": "Deposits are not connected yet.",
   "bank-enquiry": "Account enquiries are not connected yet.",
   "bank-open": "Account opening is not connected yet.",
@@ -254,6 +260,7 @@ export function sceneActionReceipt(actionId: string): string {
 /** Actions that take time. The player is busy for this many seconds, then the action completes. */
 const TIMED_ACTIONS: Readonly<Record<string, number>> = {
   "compare-models": 10,
+  swing: 10,
 };
 
 export function timedActionSeconds(actionId: string): number | null {
@@ -273,4 +280,42 @@ const SHEET_SUBTITLES: Partial<Record<VenueFixtureKind, string>> = {
 /** The short line under an object's name in its action sheet. */
 export function sceneSheetSubtitle(kind: VenueFixtureKind): string {
   return SHEET_SUBTITLES[kind] ?? "Object";
+}
+
+const SWING: SceneAction = {
+  id: "swing",
+  label: "Sit on the swing",
+  description: "Swing for 10 seconds.",
+};
+
+/** Park objects by stop id. The playground keeps its own activities panel and has no sheet. */
+const PARK_ACTIONS: Record<string, readonly SceneAction[]> = {
+  swings: [SWING],
+  splash: [{ id: "cool-off", label: "Cool off", description: "Cool off at the splash pad." }],
+  snack: [
+    { id: "order-snack", label: "Order a snack", description: "Order from the snack bar." },
+    { id: "park-menu", label: "Ask about the menu", description: "See what the snack bar serves." },
+  ],
+  restrooms: [
+    { id: "use-restroom", label: "Use the restroom", description: "Use the facilities." },
+  ],
+};
+
+/** Park objects you can sit on. Sitting is the base action; the lounge also offers a drink. */
+const PARK_SEAT_STOPS: ReadonlySet<string> = new Set(["seating", "lounge"]);
+const PARK_LOUNGE_EXTRA: readonly SceneAction[] = [
+  { id: "order-drink", label: "Order a drink", description: "Order from the pavilion lounge." },
+];
+
+/** Actions for a tapped park object. Empty when the object has none. */
+export function parkStopActions(input: {
+  stopId: string;
+  seated: boolean;
+}): readonly SceneAction[] {
+  if (input.stopId === "playground") return [];
+  if (PARK_SEAT_STOPS.has(input.stopId)) {
+    const base = [input.seated ? STAND_UP : SIT_DOWN];
+    return input.stopId === "lounge" ? [...base, ...PARK_LOUNGE_EXTRA] : base;
+  }
+  return PARK_ACTIONS[input.stopId] ?? [];
 }

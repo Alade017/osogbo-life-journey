@@ -1,6 +1,6 @@
 import { CivicWorksSign } from "@/components/3d/CivicWorksSign";
 import { useCivicProject } from "@/hooks/use-civic-project";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PerspectiveCamera } from "three";
 import { FreedomParkCamera, FreedomParkScene } from "@/components/3d/FreedomParkScene";
@@ -20,6 +20,13 @@ import { parseSavedAppearance } from "@/game/character-animation";
 import type { WalkPoint } from "@/game/grid-walk-path";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
+import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
+import {
+  parkStopActions,
+  sceneActionReceipt,
+  timedActionSeconds,
+  type SceneAction,
+} from "@/lib/scene-object-actions";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.04, z];
@@ -52,9 +59,36 @@ export function FreedomParkVenue({
   const [status, setStatus] = useState("");
   const doorBusy = useRef(false);
   const markFailed = useCallback(() => setFailed(true), []);
+  const [sheetStop, setSheetStop] = useState<ParkStop | null>(null);
+  const [sheetReceipt, setSheetReceipt] = useState("");
+  const [seatedStop, setSeatedStop] = useState<ParkStop | null>(null);
+  const [sheetProgress, setSheetProgress] = useState<number | null>(null);
+
+  // The swing stands the player up after its timed duration.
+  useEffect(() => {
+    if (seatedStop?.id !== "swings") return;
+    const seconds = timedActionSeconds("swing") ?? 10;
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const progress = Math.min(1, (Date.now() - started) / (seconds * 1000));
+      if (progress < 1) {
+        setSheetProgress(progress);
+        return;
+      }
+      window.clearInterval(timer);
+      setSeatedStop(null);
+      setSheetProgress(null);
+      setSheetReceipt(sceneActionReceipt("swing"));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [seatedStop]);
 
   async function walkTo(destination: WalkPoint, stop?: ParkStop) {
     if (doorBusy.current) return;
+    if (seatedStop) {
+      setStatus("Stand up to move.");
+      return;
+    }
     const [x, , z] = walker.positionRef.current;
     const route = routeInPark(area, [x, z], destination);
     if (!route) {
@@ -64,12 +98,21 @@ export function FreedomParkVenue({
     setStatus("");
     if ((await walker.walk(route.map(worldPoint))) && stop) {
       setStatus(stop.label);
-      if (stop.id === "playground") onOpenActivities?.();
+      if (stop.id === "playground") {
+        onOpenActivities?.();
+      } else {
+        setSheetReceipt("");
+        setSheetStop(stop);
+      }
     }
   }
 
   async function crossDoor() {
     if (doorBusy.current) return;
+    if (seatedStop) {
+      setStatus("Stand up to move.");
+      return;
+    }
     const outside = area === "grounds";
     const approach = outside ? freedomPark.outsideDoor : freedomPark.insideDoor;
     const destination = outside ? freedomPark.insideDoor : freedomPark.outsideDoor;
@@ -97,7 +140,34 @@ export function FreedomParkVenue({
     }
   }
 
-  const visit = (stop: ParkStop) => void walkTo(stop.point, stop);
+  const visit = (stop: ParkStop) => {
+    // Tapping the object you are sitting on reopens its sheet, so you can stand up.
+    if (seatedStop?.id === stop.id) {
+      setSheetReceipt("");
+      setSheetStop(stop);
+      return;
+    }
+    void walkTo(stop.point, stop);
+  };
+
+  function handleSheetAction(action: SceneAction) {
+    const stop = sheetStop;
+    if (!stop) return;
+    if (action.id === "sit-down" || action.id === "swing") {
+      setSeatedStop(stop);
+      setSheetReceipt(action.id === "swing" ? "Swinging…" : sceneActionReceipt(action.id));
+      if (action.id === "swing") setSheetProgress(0);
+      return;
+    }
+    if (action.id === "stand-up") {
+      setSeatedStop(null);
+    }
+    setSheetReceipt(sceneActionReceipt(action.id));
+  }
+
+  const sheetActions = sheetStop
+    ? parkStopActions({ stopId: sheetStop.id, seated: seatedStop?.id === sheetStop.id })
+    : [];
   const inside = area === "pavilion";
 
   return (
@@ -136,7 +206,8 @@ export function FreedomParkVenue({
             />
             {character && (
               <WorldCharacter
-                position={walker.position}
+                position={seatedStop ? worldPoint(seatedStop.point) : walker.position}
+                taskPose={seatedStop ? "sit" : undefined}
                 facing={walker.facing}
                 animation={walker.walking ? "walk" : "idle"}
                 name={character.name}
@@ -148,6 +219,17 @@ export function FreedomParkVenue({
           </WorldCanvas>
         </VenueSceneBoundary>
       </div>
+      {sheetStop && (
+        <SceneObjectSheet
+          title={sheetStop.label}
+          subtitle={inside ? "Pavilion" : "Park grounds"}
+          actions={sheetActions}
+          receipt={sheetReceipt}
+          progress={sheetProgress}
+          onAction={handleSheetAction}
+          onClose={() => setSheetStop(null)}
+        />
+      )}
       <div data-venue-controls>
         {failed && <p role="alert">You can still open the park’s activities.</p>}
         <Button
