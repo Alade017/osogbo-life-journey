@@ -271,7 +271,7 @@ export function runtimeNpcCataloguePurchase(
   const stall = ojaObaStalls.find((candidate) => candidate.id === execution.assignment.fixtureId);
   const decision = agent?.effectiveDecision;
   if (!agent || agent.identity.source !== "generated" || !purchaseId.trim() ||
-      !purchaseId.trim() || !row.id.trim() || !item || !row.is_available || !row.shop ||
+      !row.id.trim() || !item || !item.id.trim() || !item.name.trim() || !row.is_available || !row.shop ||
       !evidence.stationAvailable || evidence.minute !== now ||
       evidence.fixtureId !== execution.assignment.fixtureId ||
       execution.activity !== "shop" || execution.assignment.npcId !== npcId ||
