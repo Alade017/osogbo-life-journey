@@ -39,6 +39,29 @@ export function neighborhoodObstacleFootprint(object: {
 }
 
 
+export const RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO = 0.72;
+export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.335;
+
+export type ResidentialCompoundDoor = Readonly<{
+  kind: "player" | "npc";
+  center: number;
+  width: number;
+}>;
+
+export function residentialCompoundDoorLayout(
+  houseWidth: number,
+): readonly [ResidentialCompoundDoor, ResidentialCompoundDoor] {
+  const width = Number.isFinite(houseWidth) && houseWidth > 0 ? houseWidth : 0;
+  return [
+    { kind: "player", center: 0, width: Math.min(0.42, width * 0.22) },
+    {
+      kind: "npc",
+      center: width * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
+      width: Math.min(0.63, width * 0.324),
+    },
+  ];
+}
+
 /**
  * Collision rectangles for a residential compound with an authored south-facing gate.
  * Coordinates are returned in neighbourhood units; sceneUnit converts the model's
@@ -135,25 +158,3 @@ export function residentialCompoundCollisionFootprints({
     });
 }
 
-export const RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO = 0.72;
-export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.335;
-
-export type ResidentialCompoundDoor = Readonly<{
-  kind: "player" | "npc";
-  center: number;
-  width: number;
-}>;
-
-export function residentialCompoundDoorLayout(
-  houseWidth: number,
-): readonly [ResidentialCompoundDoor, ResidentialCompoundDoor] {
-  const width = Number.isFinite(houseWidth) && houseWidth > 0 ? houseWidth : 0;
-  return [
-    { kind: "player", center: 0, width: Math.min(0.42, width * 0.22) },
-    {
-      kind: "npc",
-      center: width * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
-      width: Math.min(0.63, width * 0.324),
-    },
-  ];
-}
