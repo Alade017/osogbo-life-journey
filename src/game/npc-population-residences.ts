@@ -1,6 +1,10 @@
 import town from "@/data/osogbo-town.json";
 import type { NeighborhoodArea, NeighborhoodObstacle } from "./neighborhood-model";
 import { NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE } from "./neighborhood-npc-layout";
+import {
+  RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
+  RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
+} from "./neighborhood-geometry";
 import { populationSeed, type PopulationDistrictId, type PopulationIdentity } from "./npc-population";
 
 /**
@@ -170,12 +174,12 @@ export function planResidentialHomeAssignments(
     for (let step = 0; step < compounds.length; step += 1) {
       const compound = compounds[(offset + step) % compounds.length]!;
       const frontage = compound.frontage!;
-      // compoundParts places the NPC-only door at +25% of the house width.
+      // compoundParts places the NPC-only door at its shared layout ratio along the facade.
       // Its facade is 0.26 scene units from the compound centre (wall thickness,
       // house setback and door offset); convert that authored model offset back
       // into neighbourhood coordinates. A 180° rotation mirrors both axes.
       const entrance = {
-        x: compound.position.x + frontage.side * compound.footprint.width * 0.18,
+        x: compound.position.x + frontage.side * compound.footprint.width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
         y: compound.position.y + frontage.side * (0.26 / sceneUnit),
       };
       // The current planner stops at the roadside approach; the mounted actor transition must still traverse the gate and door.
