@@ -386,7 +386,8 @@ export type NpcResidentialPortal = Readonly<{
   roomTransform: Readonly<{ position: readonly [number, number, number]; rotationY: number }>;
   floor: 0;
   restStation: ResidentialRestStation;
-  sanitationStations: readonly SanitationStation[];\n  cookingStations: readonly NpcResidentialCookingStation[];
+  sanitationStations: readonly SanitationStation[];
+  cookingStations: readonly NpcResidentialCookingStation[];
 }>;
 
 /**
@@ -536,7 +537,14 @@ export function npcResidentialPortalForAssignment(args: {
     authorizedNpcIds: members,
   });
   if (!restStation || restStation.residenceId !== assignment.residenceId) return null;
-  const cookingStations = layout.fixtures.flatMap((fixture) => {\n    if (fixture.kind !== "stove") return [];\n    const station = npcResidentialCookingStationForFixture({\n      layout, fixtureId: fixture.id, scene, authorizedNpcIds: members,\n    });\n    return station ? [station] : [];\n  });\n  const sanitationStations = layout.fixtures.flatMap((fixture) => {
+  const cookingStations = layout.fixtures.flatMap((fixture) => {
+    if (fixture.kind !== "stove") return [];
+    const station = npcResidentialCookingStationForFixture({
+      layout, fixtureId: fixture.id, scene, authorizedNpcIds: members,
+    });
+    return station ? [station] : [];
+  });
+  const sanitationStations = layout.fixtures.flatMap((fixture) => {
     if (fixture.kind !== "toilet" && fixture.kind !== "shower") return [];
     const station = npcResidentialSanitationStationForFixture({
       layout,
