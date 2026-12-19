@@ -1,0 +1,74 @@
+import { MEALS } from "@/lib/cooking-menu";
+import { INGREDIENT_SUBSTITUTES } from "@/lib/food-recipe-engine";
+import type { PopulationFoodItem } from "./npc-population-food-catalogue";
+import type { PopulationFoodRecipeRow } from "./npc-population-food-data";
+import type { PopulationRecipe } from "./npc-population-cooking";
+
+const normalizeName = (value: string) =>
+  value.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase();
+
+const isValidRecipeLine = (line: PopulationFoodRecipeRow["lines"][number]) =>
+  typeof line.ingredient === "string" &&
+  line.ingredient.trim().length > 0 &&
+  Number.isSafeInteger(line.quantity) &&
+  line.quantity > 0 &&
+  (line.optional === undefined || typeof line.optional === "boolean");
+
+/**
+ * Resolve DB meal slugs through the authoritative inventory item name and the
+ * existing presentation menu. Ingredient IDs are looked up by their DB slugs.
+ * A recipe with an unresolved required ingredient is excluded, never guessed.
+ */
+export function populationRecipesFromData(
+  rows: readonly PopulationFoodRecipeRow[],
+  items: readonly PopulationFoodItem[],
+): readonly PopulationRecipe[] {
+  const itemsBySlug = new Map(items.map((item) => [item.slug, item]));
+  const mealsByName = new Map(MEALS.map((meal) => [normalizeName(meal.name), meal]));
+  const recipes: PopulationRecipe[] = [];
+
+  for (const row of rows) {
+    if (
+      !row ||
+      typeof row.meal_slug !== "string" ||
+      !Number.isSafeInteger(row.servings) ||
+      row.servings < 1 ||
+      !Array.isArray(row.lines) ||
+      row.lines.length === 0
+    ) continue;
+
+    const output = itemsBySlug.get(row.meal_slug);
+    const meal = output ? mealsByName.get(normalizeName(output.name)) : undefined;
+    if (!output || !meal || !output.usable) continue;
+
+    const ingredients: PopulationRecipe["ingredients"][number][] = [];
+    let invalidRequiredLine = false;
+    for (const line of row.lines) {
+      if (!isValidRecipeLine(line)) {
+        if (!line?.optional) invalidRequiredLine = true;
+        continue;
+      }
+      const primary = itemsBySlug.get(line.ingredient);
+      const substituteIds = (INGREDIENT_SUBSTITUTES[line.ingredient] ?? [])
+        .map((slug) => itemsBySlug.get(slug)?.id)
+        .filter((id): id is string => typeof id === "string" && id.length > 0);
+      if (!primary && substituteIds.length === 0) {
+        if (!line.optional) invalidRequiredLine = true;
+        continue;
+      }
+      ingredients.push({
+        itemIds: [...new Set([...(primary ? [primary.id] : []), ...substituteIds])],
+        quantity: line.quantity,
+        ...(line.optional ? { optional: true } : {}),
+      });
+    }
+    if (invalidRequiredLine || ingredients.length === 0) continue;
+    recipes.push({
+      mealId: meal.id,
+      ingredients,
+      output,
+      outputQuantity: row.servings,
+    });
+  }
+  return recipes;
+}
