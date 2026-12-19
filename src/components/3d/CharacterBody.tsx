@@ -29,6 +29,7 @@ export type MotionName = PoseMotion;
 
 const TASK_MOTIONS: Record<string, PoseMotion> = {
   sit: "Sit",
+  compare: "SitCompare",
   wash: "Wash",
   cook: "Cook",
   collect: "Collect",
@@ -67,6 +68,7 @@ const scratchEuler = new Euler();
 const scratchQuat = new Quaternion();
 const identity = new Quaternion();
 const LOOPING_MOTIONS = new Set<PoseMotion>([
+  "SitCompare",
   "Walk",
   "Talk",
   "Wash",
