@@ -74,6 +74,25 @@ describe("house navigation", () => {
     expect(furnitureOperatingObstacle(at("deep-freezer"), [], 14, 11.2)).toBeNull();
     expect(furnitureOperatingObstacle(at("dining-table"), [], 14, 11.2)).toBeNull();
   });
+  it("reserves chair pull-back behind its backrest and multi-gym access in front of the seat", () => {
+    const at = (art_key: string) => ({
+      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
+      category: "furniture", slot: art_key, x: 50, y: 50,
+    });
+    const chair = furnitureOperatingObstacle(at("dining-chair"), [], 14, 11.2)!;
+    const chairBody = furnitureObstacle(at("dining-chair"), [], 14, 11.2);
+    expect(chair.w).toBeCloseTo(chairBody.w);
+    expect(chair.d).toBeCloseTo(chairBody.d + 0.75);
+    expect(chair.z).toBeCloseTo(chairBody.z - 0.375);
+    const rotatedChair = furnitureOperatingObstacle(
+      { ...at("dining-chair"), rotation_deg: 90 }, [], 14, 11.2,
+    )!;
+    expect(rotatedChair.x).toBeCloseTo(chairBody.x - 0.375);
+    const machine = furnitureOperatingObstacle(at("multi-gym-machine"), [], 14, 11.2)!;
+    const machineBody = furnitureObstacle(at("multi-gym-machine"), [], 14, 11.2);
+    expect(machine.d).toBeCloseTo(machineBody.d + 0.9);
+    expect(machine.z).toBeCloseTo(machineBody.z + 0.45);
+  });
   it("uses the fallback geometry footprint for a three-seater sofa", () => {
     const placement = {
       id: "sofa",

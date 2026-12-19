@@ -210,16 +210,27 @@ export function furnitureOperatingObstacle(
   // clear run-out behind its belt. A chest freezer opens upward, and a
   // dining table is not itself an interaction target, so neither gets a
   // fabricated front service envelope.
-  const clearances: Record<string, number> = {
-    fridge: 0.75, wardrobe: 0.65, drawer: 0.6, stove: 0.75, treadmill: 1.5,
+  const clearances: Record<string, { depth: number; side: "front" | "back" }> = {
+    fridge: { depth: 0.75, side: "front" },
+    wardrobe: { depth: 0.65, side: "front" },
+    drawer: { depth: 0.6, side: "front" },
+    stove: { depth: 0.75, side: "front" },
+    // The chair backrest is on local -Z; allow room to pull it away from a table.
+    "dining-chair": { depth: 0.75, side: "back" },
+    // The seated user operates the machine from the seat on local +Z.
+    "multi-gym-machine": { depth: 0.9, side: "front" },
+    // Console is at -Z; the user/run-out space is at the opposite end (+Z).
+    treadmill: { depth: 1.5, side: "front" },
   };
-  const clearance = clearances[profile];
-  if (!clearance) return null;
+  const profileClearance = clearances[profile];
+  if (!profileClearance) return null;
+  const { depth: clearance, side } = profileClearance;
   const body = furnitureObstacle(p, slots, width, depth);
   const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
+  const direction = side === "front" ? 1 : -1;
   return {
-    x: body.x + Math.sin(angle) * clearance / 2,
-    z: body.z + Math.cos(angle) * clearance / 2,
+    x: body.x + direction * Math.sin(angle) * clearance / 2,
+    z: body.z + direction * Math.cos(angle) * clearance / 2,
     w: body.w + Math.abs(Math.sin(angle)) * clearance,
     d: body.d + Math.abs(Math.cos(angle)) * clearance,
   };
