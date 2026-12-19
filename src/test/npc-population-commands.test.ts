@@ -244,16 +244,30 @@ describe("population commands", () => {
       districtId,
       purchasePrice: 100_000,
       active: true,
+      residenceMapping: {
+        compoundId: `${districtId}:district-scene:compound-a`,
+        obstacleId: "compound-a",
+        sceneSlug: "district-scene",
+        districtId,
+      },
     } as const;
     const evidence = {
       propertyId: offer.propertyId,
       districtId,
+      compoundId: offer.residenceMapping.compoundId,
+      sceneSlug: offer.residenceMapping.sceneSlug,
       minute: (base.time.day - 1) * 1440 + base.time.hour * 60 + base.time.minute,
       arrived: true,
     };
     expect(runtimeNpcHousePurchase(residenceState, npcId, offer, "home-1", {
       ...evidence, arrived: false,
     }).accepted).toBe(false);
+    expect(runtimeNpcHousePurchase(residenceState, npcId, offer, "home-1", {
+      ...evidence, compoundId: "wrong-compound",
+    }).accepted).toBe(false);
+    expect(runtimeNpcHousePurchase(residenceState, npcId, {
+      ...offer, residenceMapping: null,
+    }, "home-unmapped", evidence).accepted).toBe(false);
     const purchased = runtimeNpcHousePurchase(residenceState, npcId, offer, "home-1", evidence);
     expect(purchased.accepted).toBe(true);
     expect(purchased.state.agents[0]!.ownedHome).toMatchObject({
