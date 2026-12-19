@@ -143,6 +143,7 @@ export function planResidentialHomeAssignments(
   route: (from: Readonly<{ x: number; y: number }>, to: Readonly<{ x: number; y: number }>) =>
     readonly Readonly<{ x: number; y: number }>[] | null,
   sceneUnit: number,
+  preferredCompoundIds: ReadonlyMap<string, string> = new Map(),
 ): readonly ResidentialHomeAssignment[] {
   if (!Number.isFinite(sceneUnit) || sceneUnit <= 0) return [];
   if (!area.districtId || !districtIds.has(area.districtId)) return [];
@@ -170,9 +171,18 @@ export function planResidentialHomeAssignments(
   const assignments: ResidentialHomeAssignment[] = [];
   for (const identity of residents) {
     // Residents may share a household compound and its existing gate.
-    const offset = populationSeed(identity.id) % compounds.length;
-    for (let step = 0; step < compounds.length; step += 1) {
-      const compound = compounds[(offset + step) % compounds.length]!;
+    const preferredCompoundId = preferredCompoundIds.get(identity.id);
+    const candidates = preferredCompoundId
+      ? compounds.filter((compound) => compound.id === preferredCompoundId)
+      : compounds;
+    // A mapped purchase must resolve to its exact authored compound. Never fall
+    // back to another lot when that compound is absent from the current scene.
+    if (!candidates.length) continue;
+    const offset = preferredCompoundId
+      ? 0
+      : populationSeed(identity.id) % candidates.length;
+    for (let step = 0; step < candidates.length; step += 1) {
+      const compound = candidates[(offset + step) % candidates.length]!;
       const frontage = compound.frontage!;
       // compoundParts places the NPC-only door at its shared layout ratio along the facade.
       // Its facade is 0.26 scene units from the compound centre (wall thickness,
