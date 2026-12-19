@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NPC_POPULATION } from "@/game/npc-population";
 import {
   assignPopulationEmployment,
+  populationEmploymentJobsFromCatalog,
   type NpcEmploymentJobDefinition,
 } from "@/game/npc-population-employment";
 
@@ -52,6 +53,30 @@ describe("NPC employment assignments", () => {
     }
     expect(first.some((npc) => npc.category === "transport" && npc.employment?.jobSlug === "transport-worker")).toBe(true);
     expect(first.some((npc) => npc.category === "public-service" && npc.employment?.jobSlug === "public-officer")).toBe(true);
+  });
+
+  it("normalizes live job, location and place rows without inventing workplace data", () => {
+    const normalized = populationEmploymentJobsFromCatalog(
+      [{
+        id: "job-live", slug: "live-market-job", name: "Market Worker", category: "retail",
+        location_id: "market-location", place_id: "market-place", salary: 3600,
+        shift_start_hour: 8, shift_end_hour: 17, duration_minutes: 240, is_available: true,
+      }],
+      [{ id: "market-location", slug: "oja-oba" }],
+      [{ id: "market-place", slug: "market-stall", location_id: "market-location" }],
+    );
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0]).toMatchObject({
+      id: "job-live", locationSlug: "oja-oba", placeSlug: "market-stall",
+      landmarkId: "oja-oba-market", districtId: "oja-oba", durationMinutes: 240,
+    });
+    expect(populationEmploymentJobsFromCatalog(
+      [{ id: "bad", slug: "bad", name: "Bad", location_id: "market-location",
+        place_id: "wrong-place", salary: 3600, shift_start_hour: 8, shift_end_hour: 17,
+        duration_minutes: 240, is_available: true }],
+      [{ id: "market-location", slug: "oja-oba" }],
+      [{ id: "market-place", slug: "market-stall", location_id: "market-location" }],
+    )).toEqual([]);
   });
 
   it("does not assign authored NPCs, residents, career jobs or incomplete workplace rows", () => {
