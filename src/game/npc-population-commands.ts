@@ -159,7 +159,7 @@ export function runtimeCompleteNpcWork(
     agent.lastVenueCompletion.completedMinute !== now ||
     agent.lastVenueCompletion.verifiedMinutes < evidence.requiredMinutes ||
     agent.lastVenueCompletion.verifiedMinutes <
-      (agent.identity.employment.shiftEndHour - agent.identity.employment.shiftStartHour) * 60 - 1 ||
+      agent.identity.employment.durationMinutes - 1 ||
     agent.lastVenueCompletion.id !== JSON.stringify([
       npcId,
       execution.scene.landmarkId,
