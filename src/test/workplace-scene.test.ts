@@ -6,7 +6,7 @@ import {
 } from "@/game/workplace-layout";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 it("registers the existing Tech Hub with every workplace feature", () => {
-  const hub = getLocationVenueDesign("harvest-tech-hub", "Harvest");
+  const hub = getLocationVenueDesign("elegance-tech-hub", "Harvest");
   expect(hub.scene).toBe("workplace");
   expect(hub.fixtures.map((f) => f.workplaceFeature).sort()).toEqual(
     [...WORKPLACE_FEATURES].sort(),
@@ -21,7 +21,7 @@ it("registers the existing Tech Hub with every workplace feature", () => {
   });
 });
 it("keeps fixture anchors within the room and preserves unrelated scenes", () => {
-  const hub = getLocationVenueDesign("harvest-tech-hub", "Harvest");
+  const hub = getLocationVenueDesign("elegance-tech-hub", "Harvest");
   for (const f of hub.fixtures) {
     expect(Math.abs(f.position[0])).toBeLessThan(WORKPLACE_LAYOUT.width / 2);
     expect(Math.abs(f.position[1])).toBeLessThan(WORKPLACE_LAYOUT.depth / 2);
@@ -33,7 +33,7 @@ it("keeps fixture anchors within the room and preserves unrelated scenes", () =>
 it("keeps full workstation and seating footprints outside the entrance aisle", () => {
   const { aisle, width, depth, entranceWidth } = WORKPLACE_LAYOUT;
   expect(entranceWidth).toBeGreaterThan(aisle.width);
-  const hub = getLocationVenueDesign("harvest-tech-hub", "Harvest");
+  const hub = getLocationVenueDesign("elegance-tech-hub", "Harvest");
   const bounds = hub.fixtures.map((fixture) => {
     const footprint = WORKPLACE_FOOTPRINTS[fixture.workplaceFeature!];
     const [x, z] = fixture.position;

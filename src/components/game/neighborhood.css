@@ -1187,3 +1187,36 @@ body:has(.neighborhood-page) {
   background: var(--card);
   box-shadow: var(--elevation-card);
 }
+
+/* Work mode: compact task pills over the workplace interior. */
+.work-pill-bar {
+  position: absolute;
+  z-index: 6;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.work-pill {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  cursor: pointer;
+}
+.work-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.work-pill-hint {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}

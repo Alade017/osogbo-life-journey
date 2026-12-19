@@ -1,6 +1,6 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 
-export type ElectronicsStoreId = "post-office-cafe" | "harvest-tech-hub";
+export type ElectronicsStoreId = "post-office-cafe" | "elegance-tech-hub";
 export const RETAIL_ROOM = {
   width: 14,
   depth: 16,

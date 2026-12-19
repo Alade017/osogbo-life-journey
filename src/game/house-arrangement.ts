@@ -10,6 +10,7 @@ import {
   roomViewContains,
   type HouseRoomView,
 } from "@/components/game/housing/house-room-contract";
+import { houseDoorClearanceObstacles } from "@/game/house-navigation";
 import {
   findRoomPath,
   furnitureObstacle,
@@ -31,18 +32,29 @@ export type ArrangementMove = {
 };
 const overlaps = (a: RoomObstacle, b: RoomObstacle, gap = 0) =>
   Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.z - b.z) < (a.d + b.d) / 2 + gap;
-type FurnitureRoomRole = "bedroom" | "bathroom" | "gym" | "kitchen" | "dining" | "study" | "living" | "general";
+type FurnitureRoomRole =
+  "bedroom" | "bathroom" | "gym" | "kitchen" | "dining" | "study" | "living" | "general";
 
 function furnitureRoomRole(item: HousePlacement): FurnitureRoomRole {
   const key = `${item.item_id} ${item.art_key} ${item.slot_type}`.toLowerCase();
   if (/dining[- ]?(table|chair)|dining/.test(key)) return "dining";
-  if (/shower|toilet|bath|washbasin|bathroom/.test(key) || item.slot_type === "bathroom") return "bathroom";
-  if (/treadmill|dumbbell|weights|yoga|exercise|fitness|gym/.test(key) || item.slot_type === "fitness") return "gym";
-  if (/fridge|freezer|cooker|stove|microwave|oven|kitchen|cabinet/.test(key) || item.slot_type === "kitchen") return "kitchen";
+  if (/shower|toilet|bath|washbasin|bathroom/.test(key) || item.slot_type === "bathroom")
+    return "bathroom";
+  if (
+    /treadmill|dumbbell|weights|yoga|exercise|fitness|gym/.test(key) ||
+    item.slot_type === "fitness"
+  )
+    return "gym";
+  if (
+    /fridge|freezer|cooker|stove|microwave|oven|kitchen|cabinet/.test(key) ||
+    item.slot_type === "kitchen"
+  )
+    return "kitchen";
   if (/computer|desk|office/.test(key)) return "study";
   if (/floor[- ]?lamp/.test(key)) return "living";
   if (/bed|wardrobe|dresser|bedside/.test(key) || item.slot_type === "bed") return "bedroom";
-  if (/coffee[- ]?table|side[- ]?table|sofa|couch|armchair|television|(^|\W)tv(\W|$)|rug/.test(key)) return "living";
+  if (/coffee[- ]?table|side[- ]?table|sofa|couch|armchair|television|(^|\W)tv(\W|$)|rug/.test(key))
+    return "living";
   if (item.slot_type === "seat" || item.slot_type === "device") return "living";
   if (item.slot_type === "storage" || item.slot_type === "light") return "bedroom";
   return "general";
@@ -50,37 +62,62 @@ function furnitureRoomRole(item: HousePlacement): FurnitureRoomRole {
 
 function roomRoleIsDedicated(role: FurnitureRoomRole, room: HouseRoomView): boolean {
   switch (role) {
-    case "bedroom": return ["bedroom", "bedroom-2", "bedroom-3"].includes(room.id);
-    case "bathroom": return room.id === "bathroom" || room.id === "ensuite";
-    case "gym": return room.id === "gym";
-    case "kitchen": return room.id === "kitchen";
-    case "dining": return room.id === "dining";
-    case "study": return room.id === "study";
-    default: return false;
+    case "bedroom":
+      return ["bedroom", "bedroom-2", "bedroom-3"].includes(room.id);
+    case "bathroom":
+      return room.id === "bathroom" || room.id === "ensuite";
+    case "gym":
+      return room.id === "gym";
+    case "kitchen":
+      return room.id === "kitchen";
+    case "dining":
+      return room.id === "dining";
+    case "study":
+      return room.id === "study";
+    default:
+      return false;
   }
 }
 
-function roomRolePriority(role: FurnitureRoomRole, room: HouseRoomView, type: string, floor: 0 | 1): number {
+function roomRolePriority(
+  role: FurnitureRoomRole,
+  room: HouseRoomView,
+  type: string,
+  floor: 0 | 1,
+): number {
   const id = room.id;
   switch (role) {
     case "bedroom":
       if (id === "bedroom") return type === "duplex" && floor === 0 ? 2 : 0;
       if (id === "bedroom-2") return 1;
       if (id === "bedroom-3") return 2;
-      return id === "single" || id === "room" ? 1 : 3;
-    case "bathroom": return id === "bathroom" || id === "ensuite" ? 0 : 3;
-    case "gym": return id === "gym" ? 0 : 3;
-    case "kitchen": return id === "kitchen" ? 0 : id === "single" || id === "room" ? 1 : 3;
-    case "dining": return id === "dining" ? 0 : id === "kitchen" ? 1 : id === "single" || id === "room" ? 2 : 3;
-    case "study": return id === "study" ? 0 : id === "bedroom" ? 1 : id === "sitting" || id === "single" || id === "room" ? 2 : 3;
-    case "living": return id === "sitting" || id === "family" ? 0 : id === "single" || id === "room" ? 1 : 3;
-    case "general": return id === "sitting" || id === "single" || id === "room" ? 0 : 1;
+      return id === "room" ? 1 : 3;
+    case "bathroom":
+      return id === "bathroom" || id === "ensuite" ? 0 : 3;
+    case "gym":
+      return id === "gym" ? 0 : 3;
+    case "kitchen":
+      return id === "kitchen" ? 0 : id === "room" ? 1 : 3;
+    case "dining":
+      return id === "dining" ? 0 : id === "kitchen" ? 1 : id === "room" ? 2 : 3;
+    case "study":
+      return id === "study" ? 0 : id === "bedroom" ? 1 : id === "sitting" || id === "room" ? 2 : 3;
+    case "living":
+      return id === "sitting" || id === "family" ? 0 : id === "room" ? 1 : 3;
+    case "general":
+      return id === "sitting" || id === "room" ? 0 : 1;
   }
 }
 
 function preferred(
-  item: HousePlacement, room: HouseRoomView, type: string, floor: 0 | 1,
-  placed: HousePlacement[], slots: HouseSlot[], width: number, depth: number,
+  item: HousePlacement,
+  room: HouseRoomView,
+  type: string,
+  floor: 0 | 1,
+  placed: HousePlacement[],
+  slots: HouseSlot[],
+  width: number,
+  depth: number,
 ) {
   const role = furnitureRoomRole(item);
   let score = roomRolePriority(role, room, type, floor);
@@ -90,10 +127,16 @@ function preferred(
     const point = placementPoint(placedItem, slots, width, depth);
     return roomViewContains(room, point[0], point[2]);
   });
-  const hasBed = itemsInRoom.some((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`));
-  const isBed = item.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${item.item_id} ${item.art_key}`);
+  const hasBed = itemsInRoom.some(
+    (p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`),
+  );
+  const isBed =
+    item.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${item.item_id} ${item.art_key}`);
   if (isBed) {
-    score += itemsInRoom.filter((p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`)).length * 35;
+    score +=
+      itemsInRoom.filter(
+        (p) => p.slot_type === "bed" || /(^|[- ])bed([- ]|$)/i.test(`${p.item_id} ${p.art_key}`),
+      ).length * 35;
   } else {
     score += hasBed ? -12 : 8;
     score += itemsInRoom.filter((p) => furnitureRoomRole(p) === "bedroom").length * 5;
@@ -172,24 +215,40 @@ export function planHouseArrangement(
               continue;
             if (walls[floor]!.some((w) => overlaps(o, w, 0.08))) continue;
             // Keep door leaves and the usable approach on both sides unobstructed.
-            if (doorClearances[floor]!.some((door) => overlaps(o, door, 0.02))) continue;
+            if (doorClearances[floor]!.some((door: RoomObstacle) => overlaps(o, door, 0.02)))
+              continue;
             // Low furniture may remain beneath a sill; tall items must not cover glazing.
-            if (furnitureBlocksWindow(candidate) &&
-              windowClearances[floor]!.some((window) => overlaps(o, window, 0.02))) continue;
+            if (
+              furnitureBlocksWindow(candidate) &&
+              windowClearances[floor]!.some((window) => overlaps(o, window, 0.02))
+            )
+              continue;
             const operating = furnitureOperatingObstacle(candidate, slots, width, depth);
             // Appliance doors, drawers and other service zones must not consume
             // the narrow approach strip directly in front of a window either.
-            if (operating && windowClearances[floor]!.some((window) => overlaps(operating, window, 0.02))) continue;
-            if (operating && (
-              walls[floor]!.some((wall) => overlaps(operating, wall, 0.04)) ||
-              placed.some((previous) => (previous.floor ?? 0) === floor &&
-                overlaps(operating, furnitureObstacle(previous, slots, width, depth), 0.04))
-            )) continue;
-            if (placed.some((previous) => {
-              if ((previous.floor ?? 0) !== floor) return false;
-              const previousOperating = furnitureOperatingObstacle(previous, slots, width, depth);
-              return !!previousOperating && overlaps(previousOperating, o, 0.04);
-            })) continue;
+            if (
+              operating &&
+              windowClearances[floor]!.some((window) => overlaps(operating, window, 0.02))
+            )
+              continue;
+            if (
+              operating &&
+              (walls[floor]!.some((wall) => overlaps(operating, wall, 0.04)) ||
+                placed.some(
+                  (previous) =>
+                    (previous.floor ?? 0) === floor &&
+                    overlaps(operating, furnitureObstacle(previous, slots, width, depth), 0.04),
+                ))
+            )
+              continue;
+            if (
+              placed.some((previous) => {
+                if ((previous.floor ?? 0) !== floor) return false;
+                const previousOperating = furnitureOperatingObstacle(previous, slots, width, depth);
+                return !!previousOperating && overlaps(previousOperating, o, 0.04);
+              })
+            )
+              continue;
             if (
               placed.some(
                 (p) =>
@@ -208,7 +267,9 @@ export function planHouseArrangement(
               item: candidate,
               score:
                 preferred(item, room, type, floor, placed, slots, width, depth) * 100 +
-                nearWall + rotation / 10000 + floor / 1000,
+                nearWall +
+                rotation / 10000 +
+                floor / 1000,
             });
           }
         }

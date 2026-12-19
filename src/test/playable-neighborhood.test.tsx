@@ -337,7 +337,11 @@ it("loads Oja-Oba's confirmed room and correct origin without fetching or exposi
   });
   expect(state.homeReads).toBe(0);
   expect(screen.queryByRole("button", { name: /Enter your home/ })).not.toBeInTheDocument();
-  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
+  expect(
+    state.rpc.mock.calls.filter(
+      ([name]) => name !== "home_district_state" && name !== "world_clock",
+    ),
+  ).toEqual([]);
 });
 
 it("offers shop interactions only when real local shop offers are configured", async () => {
@@ -460,7 +464,11 @@ it("does not allow a distant NPC target to bypass the proximity gate", async () 
   const sceneProps = state.scene.mock.lastCall?.[0];
   await act(async () => sceneProps?.onSelectTarget("npc-adeola"));
   expect(screen.queryByRole("button", { name: "Say hello" })).not.toBeInTheDocument();
-  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
+  expect(
+    state.rpc.mock.calls.filter(
+      ([name]) => name !== "home_district_state" && name !== "world_clock",
+    ),
+  ).toEqual([]);
 });
 
 it("leaves the old room and ignores its late state events when changing districts", async () => {
@@ -669,7 +677,11 @@ it("shows the destination while the room is unavailable without accepting local 
   expect(state.scene.mock.lastCall?.[0].playersRef.current).toEqual([]);
   await act(async () => state.scene.mock.lastCall?.[0].onGroundTap({ x: 500, y: 300 }));
   expect(state.scene.mock.lastCall?.[0].groundTarget).toBeNull();
-  expect(state.rpc.mock.calls.filter(([name]) => name !== "home_district_state")).toEqual([]);
+  expect(
+    state.rpc.mock.calls.filter(
+      ([name]) => name !== "home_district_state" && name !== "world_clock",
+    ),
+  ).toEqual([]);
 });
 
 it("discards held keys and stale taps when the room disconnects, requiring fresh input after reconnect", async () => {

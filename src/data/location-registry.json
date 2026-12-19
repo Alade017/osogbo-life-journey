@@ -56,7 +56,7 @@
       "category": "transport",
       "canvas_x": 0.9,
       "canvas_y": 0.25,
-      "neighbor_slugs": ["riverside-food-court", "harvest-tech-hub"],
+      "neighbor_slugs": ["riverside-food-court", "elegance-tech-hub"],
       "is_active": true,
       "source": "20261105090000_expand_east_map_destinations.sql"
     },
@@ -81,7 +81,7 @@
       "source": "20261022000000_expanded_town_places.sql"
     },
     {
-      "slug": "harvest-tech-hub",
+      "slug": "elegance-tech-hub",
       "name": "Elegance Tech Hub",
       "category": "recreation",
       "canvas_x": 0.63,

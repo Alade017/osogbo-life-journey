@@ -25,7 +25,7 @@ it("offers the last requested station's service only after arrival and clears it
   const finish: ((arrived: boolean) => void)[] = [];
   movement.walk.mockImplementation(() => new Promise((resolve) => finish.push(resolve)));
   render(
-    <HarvestTechHubVenue venue={getLocationVenueDesign("harvest-tech-hub", "Harvest Tech Hub")} />,
+    <HarvestTechHubVenue venue={getLocationVenueDesign("elegance-tech-hub", "Harvest Tech Hub")} />,
   );
   fireEvent.click(screen.getByText("Choose a station"));
   fireEvent.click(screen.getByRole("button", { name: "Worktable" }));

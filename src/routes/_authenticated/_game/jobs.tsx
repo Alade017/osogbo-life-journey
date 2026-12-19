@@ -3,16 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useCareerDeadline } from "@/hooks/use-career-deadline";
 import { toast } from "sonner";
-import {
-  ArrowLeftRight,
-  BriefcaseBusiness,
-  Clock,
-  Lock,
-  MapPin,
-  Search,
-  Star,
-  Zap,
-} from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, Lock, MapPin, Search, Star } from "lucide-react";
 import { q, rpc, formatNaira, careerShiftPay, useGameAction } from "@/lib/game";
 import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
@@ -813,7 +804,7 @@ function JobBoardPage({
             {filteredJobs.length} {filteredJobs.length === 1 ? "role" : "roles"}
           </span>
         </div>
-        <div className="jobs-card-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="jobs-row-list game-panel divide-y divide-border p-0">
           {filteredJobs.map((j) => {
             const requiredCourse = j.required_course_slug
               ? courses?.find((course) => course.slug === j.required_course_slug)
@@ -848,116 +839,105 @@ function JobBoardPage({
               Number.isInteger(j.duration_minutes) && j.duration_minutes > 0
                 ? j.duration_minutes
                 : 30;
+            const actionLabel = hasActiveCareer
+              ? "Leave current career first"
+              : locked
+                ? "Locked"
+                : currentJob
+                  ? "Switch"
+                  : "Take job";
             return (
-              <div
+              <li
                 key={j.id}
                 className={cn(
-                  "game-panel jobs-card flex flex-col p-4",
+                  "jobs-row flex flex-wrap items-center gap-x-3 gap-y-2 p-3",
                   locked && "jobs-card-locked",
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="jobs-card-career">
-                      <BriefcaseBusiness size={12} /> Career path
-                    </p>
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="truncate">
                       {workplace?.name ?? "City-wide"} · {jobLocation?.name ?? "Osogbo"}
-                    </p>
-                    <h3 className="mt-1 text-xl font-bold">{j.name}</h3>
-                    <span className="mt-2 inline-flex">
-                      <Chip>{JOB_CATEGORY_LABELS[jobCategory]}</Chip>
                     </span>
-                  </div>
-                  {isCurrent ? (
-                    <Chip tone="primary">Current</Chip>
-                  ) : locked ? (
-                    <Chip>
-                      <Lock className="h-3 w-3" /> Locked
-                    </Chip>
-                  ) : (
-                    <Chip tone="leaf">Open</Chip>
-                  )}
-                </div>
-                {dream && (
-                  <p className="mt-1 flex items-center gap-1 text-xs font-bold text-clay">
-                    <Star className="h-3 w-3" /> Your dream job
                   </p>
-                )}
-                <p className="mt-2 flex-1 text-sm text-muted-foreground">{j.description}</p>
-                <dl className="jobs-metrics mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="jobs-metric jobs-metric-pay">
-                    <dt className="font-semibold">Pay</dt>
-                    <dd className="font-display text-sm font-bold">
-                      {formatNaira(isCurrent ? currentShiftPay : j.salary)}
-                    </dd>
-                  </div>
-                  <div className="jobs-metric jobs-metric-energy">
-                    <dt className="flex items-center justify-center gap-0.5 font-semibold">
-                      <Zap className="h-3 w-3" />
-                      Energy
-                    </dt>
-                    <dd className="font-display text-sm font-bold">{j.energy_cost}</dd>
-                  </div>
-                  <div className="jobs-metric jobs-metric-shift">
-                    <dt className="flex items-center justify-center gap-0.5 font-semibold">
-                      <Clock className="h-3 w-3" />
-                      Shift
-                    </dt>
-                    <dd className="font-display text-sm font-bold">{durationMinutes}m</dd>
-                  </div>
-                </dl>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  +{j.xp_reward} XP · +{j.skill_reward_xp}{" "}
-                  {j.skill_reward_slug.replaceAll("_", " ")} XP per shift · {j.shift_start_hour}
-                  :00–
-                  {j.shift_end_hour}:00
-                </p>
-                <div className="mt-3 rounded-lg border border-border bg-muted/60 p-3 text-xs">
-                  <p className="font-bold">Requirements</p>
-                  {eligibility.reasons.length ? (
-                    <ul className="mt-1 list-inside list-disc text-clay">
-                      {eligibility.reasons.map((reason) => (
-                        <li key={reason}>{reason}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-1 text-muted-foreground">You meet this job’s requirements.</p>
-                  )}
+                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                    <span>{j.name}</span>
+                    <Chip>{JOB_CATEGORY_LABELS[jobCategory]}</Chip>
+                    {dream && (
+                      <span className="flex items-center gap-1 text-xs text-clay">
+                        <Star className="h-3 w-3" /> Dream job
+                      </span>
+                    )}
+                  </p>
                 </div>
+                <span className="font-display text-sm font-bold">
+                  {formatNaira(isCurrent ? currentShiftPay : j.salary)}
+                </span>
+                {isCurrent ? (
+                  <Chip tone="primary">Current</Chip>
+                ) : locked ? (
+                  <Chip>
+                    <Lock className="h-3 w-3" /> Locked
+                  </Chip>
+                ) : (
+                  <Chip tone="leaf">Open</Chip>
+                )}
                 {!isCurrent &&
                   (!isAtLocation && applicationWorkplace !== "away" ? (
-                    <p role="status" className="mt-4 text-sm text-muted-foreground">
+                    <p role="status" className="text-xs text-muted-foreground">
                       {workplaceStatusMessage(applicationWorkplace)}
                     </p>
                   ) : !isAtLocation && jobLocation ? (
-                    <Button asChild variant="plain" className="mt-4">
-                      <a href={workplaceMapHref(jobLocation.slug)}>Plan travel to apply</a>
+                    <Button asChild variant="plain" className="min-h-9 px-4 text-xs">
+                      <a href={workplaceMapHref(jobLocation.slug)}>Plan travel</a>
                     </Button>
                   ) : (
                     <Button
                       variant={locked ? "plain" : "ink"}
-                      className="mt-4"
+                      className="min-h-9 px-4 text-xs"
                       disabled={!isAtLocation || locked || select.isPending || hasActiveCareer}
                       onClick={() => {
                         setApplicationComplete(false);
                         setApplicationJobId(j.id);
                       }}
                     >
-                      {hasActiveCareer
-                        ? "Leave current career first"
-                        : locked
-                          ? (eligibility.reasons[0] ?? "Requirements not met")
-                          : currentJob
-                            ? "Switch to this job"
-                            : "Take this job"}
+                      {actionLabel}
                     </Button>
                   ))}
-              </div>
+                <details className="w-full text-xs">
+                  <summary className="cursor-pointer font-semibold text-muted-foreground">
+                    Details
+                  </summary>
+                  <p className="mt-2 text-muted-foreground">{j.description}</p>
+                  <p className="mt-2 text-muted-foreground">
+                    Pay {formatNaira(isCurrent ? currentShiftPay : j.salary)} · Energy{" "}
+                    {j.energy_cost} · Shift {durationMinutes}m · {j.shift_start_hour}:00–
+                    {j.shift_end_hour}:00
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    +{j.xp_reward} XP · +{j.skill_reward_xp}{" "}
+                    {j.skill_reward_slug.replaceAll("_", " ")} XP per shift
+                  </p>
+                  <div className="mt-2 rounded-lg border border-border bg-muted/60 p-3">
+                    <p className="font-bold">Requirements</p>
+                    {eligibility.reasons.length ? (
+                      <ul className="mt-1 list-inside list-disc text-clay">
+                        {eligibility.reasons.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-muted-foreground">
+                        You meet this job’s requirements.
+                      </p>
+                    )}
+                  </div>
+                </details>
+              </li>
             );
           })}
-        </div>
+        </ul>
         {filteredJobs.length === 0 && (
           <div className="game-panel mt-4 p-6 text-center">
             <p className="font-display text-lg font-bold">No jobs match your search</p>

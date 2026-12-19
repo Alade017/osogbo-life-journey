@@ -45,7 +45,7 @@ function eligible(npc: PopulationIdentity, decision: NpcDecision, landmark: Land
       if (npc.role === "Shop assistant") return landmark.category === "market";
       if (npc.role === "Artisan")
         return landmark.id === "hair-salon-tailor" || landmark.id === "art-craft-gallery";
-      return landmark.id === "harvest-tech-hub" || landmark.buildingType === "bank";
+      return landmark.id === "elegance-tech-hub" || landmark.buildingType === "bank";
     default:
       return false;
   }
