@@ -25,7 +25,7 @@ const decision = {
 } as const;
 const agent = {
   ...worker,
-  identity: { ...worker.identity, employment: { jobId: "job-1", jobSlug: "market-sales-assistant", jobTitle: "Market Sales Assistant", salary: 3500, locationId: "location-1", locationSlug: "oja-oba", placeSlug: "market-stall", districtId: "oja-oba", landmarkId: "oja-oba-market", shiftStartHour: 7, shiftEndHour: 8 } },
+  identity: { ...worker.identity, employment: { jobId: "job-1", jobSlug: "market-sales-assistant", jobTitle: "Market Sales Assistant", salary: 3500, locationId: "location-1", locationSlug: "oja-oba", placeSlug: "market-stall", districtId: "oja-oba", landmarkId: "oja-oba-market", shiftStartHour: 7, shiftEndHour: 8, durationMinutes: 60 } },
   location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
   destination: scene,
   effectiveDecision: decision,
