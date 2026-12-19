@@ -65,10 +65,10 @@ export function residentialCompoundCollisionFootprints({
 
   const wallT = 0.2;
   const gate = Math.min(1.2, width * 0.35);
-  const houseW = width * 0.72;
+  const houseW = width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO;
   const houseD = depth * 0.5;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
-  const doorWidth = Math.min(0.42, houseW * 0.22);
+  const doorOpenings = residentialCompoundDoorLayout(houseW);
   const rectangles: Array<{ cx: number; cz: number; width: number; depth: number }> = [
     { cx: 0, cz: -depth / 2 + wallT / 2, width, depth: wallT },
     { cx: -width / 2 + wallT / 2, cz: 0, width: wallT, depth },
@@ -83,8 +83,8 @@ export function residentialCompoundCollisionFootprints({
   ];
 
   // Split the house's front wall around both the private player door and the NPC door.
-  const doorCenters = [0, houseW * 0.25]
-    .map((center) => ({ start: center - doorWidth / 2, end: center + doorWidth / 2 }))
+  const doorCenters = doorOpenings
+    .map((door) => ({ start: door.center - door.width / 2, end: door.center + door.width / 2 }))
     .sort((a, b) => a.start - b.start);
   const facadeStart = -houseW / 2;
   const facadeEnd = houseW / 2;
@@ -123,4 +123,19 @@ export function residentialCompoundCollisionFootprints({
         height: rect.depth / sceneUnit,
       };
     });
+}
+
+export const RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO = 0.72;
+export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.38;
+
+export function residentialCompoundDoorLayout(houseWidth: number) {
+  if (!Number.isFinite(houseWidth) || houseWidth <= 0) return [];
+  return [
+    { kind: "player" as const, center: 0, width: Math.min(0.42, houseWidth * 0.22) },
+    {
+      kind: "npc" as const,
+      center: houseWidth * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
+      width: Math.min(0.9, houseWidth * 0.42),
+    },
+  ];
 }
