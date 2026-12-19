@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { parseNpcResidentialSceneRecord, parseNpcResidentialSceneRecords } from "@/game/npc-population-residential-data";
+
+const base = {
+  residence_id: "residence-1",
+  household_id: "household-1",
+  lot_id: "lot-1",
+  compound_id: "olaiya:neighborhood-a:compound-1",
+  location_id: "location-1",
+  district_id: "olaiya",
+  scene_slug: "neighborhood-a",
+  obstacle_id: "compound-1",
+  house_type_id: "duplex",
+  property_id: "property-1",
+  fixtures: [
+    {
+      id: "fixture-bed",
+      item_id: "bed-item",
+      slot_id: "bed",
+      fixture_kind: "bed",
+      category: "furniture",
+      art_key: "bed",
+      slot_type: "bed",
+      access_mode: "private",
+      floor: 0,
+      x_percent: 24,
+      y_percent: 66,
+      approach_x_percent: 28,
+      approach_y_percent: 62,
+      rotation_deg: 0,
+      facing_deg: 180,
+    },
+    {
+      id: "fixture-seat",
+      item_id: "seat-item",
+      slot_id: "seat",
+      fixture_kind: "seat",
+      category: "furniture",
+      art_key: "seat",
+      slot_type: "seat",
+      access_mode: "shared",
+      floor: 0,
+      x_percent: 55,
+      y_percent: 71,
+      approach_x_percent: 52,
+      approach_y_percent: 68,
+      rotation_deg: 90,
+      facing_deg: 90,
+    },
+  ],
+  authorized_npc_ids: ["npc-1", "npc-2"],
+};
+
+describe("NPC residential database scene data", () => {
+  it("normalizes a verified residence, furniture placements, and authorized residents", () => {
+    const result = parseNpcResidentialSceneRecord(base);
+    expect(result).not.toBeNull();
+    expect(result).toMatchObject({
+      residenceId: "residence-1",
+      compoundId: "olaiya:neighborhood-a:compound-1",
+      districtId: "olaiya",
+      houseTypeId: "duplex",
+      authorizedNpcIds: ["npc-1", "npc-2"],
+    });
+    expect(result?.placements).toHaveLength(2);
+    expect(result?.placements[0]).toMatchObject({
+      id: "fixture-bed",
+      item_id: "bed-item",
+      slot: "bed",
+      category: "furniture",
+      slot_type: "bed",
+      floor: 0,
+    });
+  });
+
+  it("rejects a compound whose canonical id does not match its location tuple", () => {
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      compound_id: "olaiya:other-scene:compound-1",
+    })).toBeNull();
+  });
+
+  it("rejects fixtures without a real catalogue slot or matching fixture type", () => {
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [{ ...base.fixtures[0], slot_id: "not-a-slot" }],
+    })).toBeNull();
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [{ ...base.fixtures[0], fixture_kind: "bed", slot_type: "seat" }],
+    })).toBeNull();
+  });
+
+  it("rejects duplicate fixtures, invalid floors, and malformed access lists", () => {
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [base.fixtures[0], base.fixtures[0]],
+    })).toBeNull();
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [{ ...base.fixtures[0], floor: 2 }],
+    })).toBeNull();
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      authorized_npc_ids: ["npc-1", "npc-1"],
+    })).toBeNull();
+  });
+
+  it("drops invalid rows and duplicate residence/compound records from catalogue snapshots", () => {
+    const records = parseNpcResidentialSceneRecords([
+      base,
+      { ...base, residence_id: "residence-2" },
+      { ...base, residence_id: "invalid", compound_id: "wrong" },
+    ]);
+    expect(records).toHaveLength(1);
+  });
+});
