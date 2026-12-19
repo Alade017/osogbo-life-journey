@@ -70,7 +70,7 @@ describe("NPC residential ownership", () => {
         districtId: "oja-oba",
         purchasePrice: 10_000,
         active: true,
-        residenceMapping: offer.residenceMapping,
+        residenceMapping: null,
       },
     ]);
   });
