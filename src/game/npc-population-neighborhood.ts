@@ -113,3 +113,46 @@ export function confirmPopulationNeighborhoodReturn(
     ),
   };
 }
+
+/** Confirm the second, local leg from the shared gate to the assigned NPC doorway. */
+export function confirmPopulationResidentialDoorArrival(
+  state: PopulationRuntime,
+  npcId: string,
+  sceneSlug: string,
+  position: NpcPoint,
+  tolerance: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const home = agent?.residentialHome;
+  if (
+    !agent ||
+    agent.identity.source !== "generated" ||
+    !home ||
+    home.sceneSlug !== sceneSlug ||
+    agent.neighborhoodReturn?.sceneSlug !== sceneSlug ||
+    agent.neighborhoodReturn.status !== "arrived" ||
+    !agent.location ||
+    agent.location.journey ||
+    agent.location.endpoint.destination.kind !== "district" ||
+    agent.location.endpoint.destination.districtId !== home.districtId ||
+    ![position.x, position.y, home.entrance.x, home.entrance.y].every(Number.isFinite) ||
+    !Number.isFinite(tolerance) ||
+    tolerance <= 0 ||
+    Math.hypot(position.x - home.entrance.x, position.y - home.entrance.y) > tolerance
+  ) return state;
+  return {
+    ...state,
+    agents: state.agents.map((item) =>
+      item === agent
+        ? {
+            ...item,
+            neighborhoodReturn: {
+              sceneSlug,
+              status: "arrived" as const,
+              position,
+            },
+          }
+        : item,
+    ),
+  };
+}
