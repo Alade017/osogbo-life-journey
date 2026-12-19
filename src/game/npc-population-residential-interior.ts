@@ -313,7 +313,11 @@ export type NpcResidentialCookingStation = Readonly<{
   residenceId: string;
   scene: PopulationDestination;
   authorizedNpcIds: readonly string[];
+  /** Reachable standing position beside the actual authored stove. */
   approach: readonly [number, number];
+  /** Actor hip anchor in room-local metres, sampled by the cooking observer. */
+  anchor: readonly [number, number, number];
+  facing: number;
   furnitureType: "stove";
 }>;
 
@@ -356,14 +360,19 @@ export function npcResidentialCookingStationForFixture(args: {
     return [{ approach: [endpoint[0], endpoint[2]] as const, distance }];
   }).sort((a, b) => a.distance - b.distance);
   const selected = routes[0];
-  return selected ? {
+  if (!selected) return null;
+  const [slotX, , slotZ] = roomPercentToPosition(slot.x, slot.y, dimensions[0], dimensions[1]);
+  return {
     id: fixture.id,
     residenceId: layout.residenceId,
     scene,
     authorizedNpcIds: members,
     approach: selected.approach,
+    anchor: [selected.approach[0], 0.06, selected.approach[1]],
+    // Face the stove from the reachable standing position.
+    facing: Math.atan2(slotX - selected.approach[0], slotZ - selected.approach[1]),
     furnitureType: "stove",
-  } : null;
+  };
 }
 
 export type NpcResidentialPortal = Readonly<{
