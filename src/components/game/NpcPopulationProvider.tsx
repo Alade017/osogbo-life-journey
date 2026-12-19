@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
+import { fetchPopulationFoodData } from "@/game/npc-population-food-data";
+import { populationRecipesFromData } from "@/game/npc-population-recipe-adapter";
+import type { PopulationRecipe } from "@/game/npc-population-cooking";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
@@ -53,6 +56,8 @@ type PopulationContextValue = Readonly<{
   roadAccess: readonly PopulationRoadAccess[];
   /** Existing read-only catalogue snapshot; undefined until loaded or on error. */
   foodCatalogue: readonly PopulationFoodCatalogueRow[] | undefined;
+  /** Validated adapter over the existing food_recipes and inventory_items rows. */
+  foodRecipes: readonly PopulationRecipe[] | undefined;
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
   transitionResidentialVisit: (command: NpcResidentialVisitCommand) => void;
@@ -72,6 +77,18 @@ export function NpcPopulationProvider({
   const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
   const foodCatalogue =
     catalogue.isSuccess && !catalogue.isFetching ? (catalogue.data ?? undefined) : undefined;
+  const foodData = useQuery({
+    queryKey: ["populationFoodData"],
+    queryFn: fetchPopulationFoodData,
+    enabled: locations !== undefined,
+    staleTime: 5 * 60_000,
+  });
+  const foodRecipes = useMemo(
+    () => foodData.data
+      ? populationRecipesFromData(foodData.data.recipes, foodData.data.items)
+      : undefined,
+    [foodData.data],
+  );
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   const householdRepository = useMemo(() => {
     try {
@@ -227,6 +244,7 @@ export function NpcPopulationProvider({
       transitionResidentialVisit,
       isActive: inputs.isActive,
       foodCatalogue,
+      foodRecipes,
     }),
     [
       runtime,
@@ -241,6 +259,7 @@ export function NpcPopulationProvider({
       transitionResidentialVisit,
       inputs,
       foodCatalogue,
+      foodRecipes,
     ],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
