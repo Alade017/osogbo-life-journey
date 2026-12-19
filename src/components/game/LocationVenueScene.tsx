@@ -1329,6 +1329,8 @@ function OpenLocationVenueScene(props: {
   onOpenEvents?: () => void;
   onOpenActivities?: () => void;
   onOpenFoodMenu?: () => void;
+  /** Reports the workstation the visitor has reached inside a workplace, or null. */
+  onStationChange?: (stationId: string | null) => void;
 }) {
   const venue = props.design ?? getLocationVenueDesign(props.slug, props.locationName);
   const sceneKind = resolveVenueScene(props.slug, venue, props.locationId);
@@ -1378,7 +1380,7 @@ function OpenLocationVenueScene(props: {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
-          <EleganceTechHubVenue />
+          <EleganceTechHubVenue onStationChange={props.onStationChange} />
         </Suspense>
       </VenueSceneBoundary>
     );

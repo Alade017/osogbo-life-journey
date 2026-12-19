@@ -34,7 +34,11 @@ const areaLabels: Record<HubArea, string> = {
 
 const passageIds = Object.keys(hubPassages) as HubPassage[];
 
-export function EleganceTechHubVenue() {
+export function EleganceTechHubVenue({
+  onStationChange,
+}: {
+  onStationChange?: ((stationId: string | null) => void) | undefined;
+} = {}) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
@@ -51,6 +55,9 @@ export function EleganceTechHubVenue() {
   const [area, setArea] = useState<HubArea>("forecourt");
   const [selected, setSelected] = useState<string | null>(null);
   const [station, setStation] = useState<(typeof hubStations.showroom)[number] | null>(null);
+  useEffect(() => {
+    onStationChange?.(station?.id ?? null);
+  }, [station, onStationChange]);
   const [message, setMessage] = useState("");
   const [crossing, setCrossing] = useState<HubPassage | null>(null);
   const [failed, setFailed] = useState(false);
