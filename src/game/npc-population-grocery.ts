@@ -61,7 +61,7 @@ export function purchaseAtOjaObaNonFoodStall(
     const result = runtimeNpcCataloguePurchase(state, agent.identity.id, execution, candidate.row,
       JSON.stringify([agent.identity.id, "oja-oba-non-food", decision.startedAt]), {
         locationId, shopSlug, fixtureId: stall.id, minute: observedMinute,
-        arrived: true, stationAvailable,
+        position, stationAvailable,
       });
     if (result.accepted) return result.state;
   }
