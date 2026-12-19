@@ -40,11 +40,11 @@ describe("generated NPC routines", () => {
         jobId: "job-1", jobSlug: "configured-job", jobTitle: "Configured Job", salary: 4200,
         locationId: "location-1", locationSlug: "oja-oba", placeSlug: "market-stall",
         districtId: "oja-oba", landmarkId: "oja-oba-market",
-        shiftStartHour: 9, shiftEndHour: 16,
+        shiftStartHour: 9, shiftEndHour: 16, durationMinutes: 240,
       },
     };
     const blocks = populationRoutine(employed, 0)!;
-    expect(blocks.find((block) => block.activity === "work")).toMatchObject({ start: 540, end: 960 });
+    expect(blocks.find((block) => block.activity === "work")).toMatchObject({ start: 540, end: 780 });
     expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 10, minute: 0 })?.activity).toBe("work");
     expect(populationActivityAt(employed, { day: 1, weekday: 0, hour: 16, minute: 10 })?.activity).toBe("commute");
   });
