@@ -19,7 +19,7 @@ import {
   type NpcDecision,
   type NpcActivityIntent,
 } from "./npc-population-needs";
-import { initialNpcBudget, type NpcBudget, type NpcInventory } from "./npc-population-economy";
+import { initialNpcBudget, type NpcBudget, type NpcInventory, type NpcShopStockPurchase } from "./npc-population-economy";
 import {
   initialPopulationRelationship,
   type PopulationRelationship,
@@ -116,7 +116,7 @@ export type PopulationRuntime = Readonly<{
   time: GameTime;
   agents: readonly PopulationAgent[];
   /** NPC-only consumption against finite stock in the current live shop catalogue snapshot. */
-  npcShopStockPurchases?: readonly Readonly<{ offerId: string; quantity: number }>[] | undefined;
+  npcShopStockPurchases?: readonly NpcShopStockPurchase[] | undefined;
 }>;
 export type PopulationRuntimeInputs = Readonly<{
   isActive: (slug: string) => boolean;
@@ -138,13 +138,14 @@ export function createPopulationRuntime(
   population = NPC_POPULATION,
   persistedBudgets?: readonly NpcBudget[],
   persistedInventories?: readonly NpcInventory[],
+  persistedStockPurchases?: readonly NpcShopStockPurchase[],
 ): PopulationRuntime {
   const budgetsByNpcId = new Map((persistedBudgets ?? []).map((budget) => [budget.npcId, budget]));
   const inventoriesByNpcId = new Map((persistedInventories ?? []).map((inventory) => [inventory.npcId, inventory.items]));
   return {
     characterId,
     time: { ...time },
-    npcShopStockPurchases: [],
+    npcShopStockPurchases: persistedStockPurchases ?? [],
     agents: population.flatMap((identity) => {
       const budget = budgetsByNpcId.get(identity.id) ?? initialNpcBudget(identity);
       if (!budget) return [];
