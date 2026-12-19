@@ -54,7 +54,7 @@ export function resolveNpcResidentialInteriorBlueprint(
     residence.npcId !== agent.identity.id ||
     residence.districtId !== agent.identity.homeDistrictId ||
     !residence.compoundId.trim() ||
-    !residence.sceneSlug.trim() ||
+    !residence.sceneSlug.trim()
   ) return null;
 
   const ownedHome = agent.ownedHome;
