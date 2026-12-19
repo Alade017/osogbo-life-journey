@@ -7,7 +7,8 @@ import type { PopulationLocation } from "./npc-population-location";
  * checkpoints needed to leave a venue, completed receipts and earned recovery. */
 export function interruptPopulationExecution(agent:PopulationAgent):PopulationAgent{
   return {...agent,venueExecution:undefined,diningMealProgress:undefined,
-    residentialRestProgress:undefined,sanitationProgress:undefined,medicalVisitProgress:undefined,
+    residentialRestProgress:undefined,residentialCookingProgress:undefined,
+    sanitationProgress:undefined,medicalVisitProgress:undefined,
     socialRecoveryProgress:undefined,groceryVisit:undefined};
 }
 export function sameExecutionIntent(agent:PopulationAgent,decision:NpcDecision|undefined,
