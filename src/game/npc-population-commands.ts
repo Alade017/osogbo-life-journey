@@ -137,6 +137,12 @@ export function runtimeCompleteNpcWork(
     !samePopulationScene(agent.destination, execution.scene) ||
     agent.effectiveDecision?.activity !== "work" ||
     execution.activity !== "work" ||
+    !agent.identity.employment ||
+    agent.identity.employment.locationSlug !== execution.scene.locationSlug ||
+    agent.identity.employment.landmarkId !== execution.scene.landmarkId ||
+    agent.identity.employment.districtId !== execution.scene.districtId ||
+    !Number.isSafeInteger(evidence.pay) ||
+    evidence.pay !== agent.identity.employment.salary ||
     execution.assignment.npcId !== npcId ||
     !evidence.completed ||
     execution.startedAt === null ||
