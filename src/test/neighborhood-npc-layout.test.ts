@@ -99,17 +99,17 @@ describe("scene-scaled NPC path clearance", () => {
   it("can route an NPC through the authored residential door clearance", () => {
     const bounds = { left: -5, top: -5, width: 10, height: 10 };
     const wall = [
-      { left: -0.1, top: -5, width: 0.2, height: 4.65 },
-      { left: -0.1, top: 0.35, width: 0.2, height: 4.65 },
+      { left: -0.1, top: -5, width: 0.2, height: 4.685 },
+      { left: -0.1, top: 0.315, width: 0.2, height: 4.685 },
     ];
     const start = { x: -2, y: 0 };
     const destination = { x: 2, y: 0 };
 
     expect(neighborhoodNpcPathWithFallback(
-      start, destination, wall, bounds, [], 0.2, 0.16,
+      start, destination, wall, bounds, [], 0.15, 0.1,
     )).not.toBeNull();
     expect(neighborhoodNpcPathWithFallback(
-      start, destination, wall, bounds, [], 0.2, 0.825,
+      start, destination, wall, bounds, [], 0.15, 0.825,
     )).toBeNull();
   });
 
