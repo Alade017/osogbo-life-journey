@@ -10,31 +10,31 @@ const jobs: readonly NpcEmploymentJobDefinition[] = [
     id: "job-market", slug: "market-sales-assistant", name: "Market Sales Assistant",
     category: "retail", locationId: "market-location", locationSlug: "oja-oba",
     placeSlug: "market-stall", districtId: "oja-oba", landmarkId: "oja-oba-market",
-    salary: 3500, shiftStartHour: 8, shiftEndHour: 17, isAvailable: true, careerPathSlug: null,
+    salary: 3500, shiftStartHour: 8, shiftEndHour: 17, durationMinutes: 240, isAvailable: true, careerPathSlug: null,
   },
   {
     id: "job-transport", slug: "transport-worker", name: "Transport Worker",
     category: "transportation", locationId: "terminal-location", locationSlug: "transit-park",
     placeSlug: "transit-terminal", districtId: "old-garage", landmarkId: "transit-park",
-    salary: 5000, shiftStartHour: 6, shiftEndHour: 18, isAvailable: true, careerPathSlug: null,
+    salary: 5000, shiftStartHour: 6, shiftEndHour: 18, durationMinutes: 240, isAvailable: true, careerPathSlug: null,
   },
   {
     id: "job-public", slug: "public-officer", name: "Public Service Officer",
     category: "services", locationId: "civic-location", locationSlug: "civic-court",
     placeSlug: "civic-court-place", districtId: "abere-ring-road", landmarkId: "civic-court",
-    salary: 7000, shiftStartHour: 8, shiftEndHour: 16, isAvailable: true, careerPathSlug: null,
+    salary: 7000, shiftStartHour: 8, shiftEndHour: 16, durationMinutes: 240, isAvailable: true, careerPathSlug: null,
   },
   {
     id: "job-closed", slug: "closed-job", name: "Closed", category: "retail",
     locationId: "market-location", locationSlug: "oja-oba", placeSlug: "market-stall",
     districtId: "oja-oba", landmarkId: "oja-oba-market", salary: 9000,
-    shiftStartHour: 8, shiftEndHour: 17, isAvailable: false, careerPathSlug: null,
+    shiftStartHour: 8, shiftEndHour: 17, durationMinutes: 240, isAvailable: false, careerPathSlug: null,
   },
   {
     id: "job-invalid", slug: "invalid-job", name: "Invalid", category: "retail",
     locationId: "market-location", locationSlug: "oja-oba", placeSlug: "market-stall",
     districtId: "oja-oba", landmarkId: "oja-oba-market", salary: 0,
-    shiftStartHour: 8, shiftEndHour: 17, isAvailable: true, careerPathSlug: null,
+    shiftStartHour: 8, shiftEndHour: 17, durationMinutes: 240, isAvailable: true, careerPathSlug: null,
   },
 ];
 
