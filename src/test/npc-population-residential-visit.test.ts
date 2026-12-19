@@ -44,9 +44,13 @@ function fixture() {
     houseTypeId: "single-room",
     gate: { x: 10, y: 10 },
     courtyardApproach: { x: 10, y: 9 },
+    exteriorDoorway: { x: 10, y: 8, width: 1 },
     interiorThreshold: [0, 0.06, 1],
+    roomTransform: { position: [0, 0, 0], rotationY: Math.PI },
     floor: 0,
     sanitationStations: [],
+    diningStations: [],
+    cookingStations: [],
     restStation: {
       id: "residence-1:bed-1",
       residenceId: "residence-1",
