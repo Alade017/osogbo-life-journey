@@ -67,7 +67,9 @@ export function assignPopulationResidentialHomes(
       if (
         !ownedMapping ||
         agent.location?.journey ||
-        agent.neighborhoodReturn ||
+        (agent.neighborhoodReturn &&
+          (agent.neighborhoodReturn.sceneSlug !== assignment.sceneSlug ||
+            agent.neighborhoodReturn.status !== "walking")) ||
         agent.residentialVisit
       ) continue;
     }
