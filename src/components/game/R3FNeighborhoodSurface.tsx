@@ -2369,7 +2369,7 @@ export function R3FNeighborhoodSurface({
                     } else if (navigation.stage === "eating" && navigation.diningStation && navigation.mealItemId) {
                       const agent = runtime.agents.find((item) => item.identity.id === resident.id);
                       const decision = agent?.effectiveDecision;
-                      if (decision?.activity === "eat" &&
+                      if (agent && decision?.activity === "eat" &&
                           eligibleDiningMeal(agent)?.itemId === navigation.mealItemId) {
                         const key = `${navigation.diningStation.residenceId}:${navigation.diningStation.id}:${navigation.mealItemId}:${decision.startedAt}`;
                         setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
@@ -2377,7 +2377,7 @@ export function R3FNeighborhoodSurface({
                     } else if (navigation.stage === "cooking" && navigation.cookingStation && navigation.recipe) {
                       const agent = runtime.agents.find((item) => item.identity.id === resident.id);
                       const decision = agent?.effectiveDecision;
-                      if (decision &&
+                      if (agent && decision &&
                           (decision.activity === "prepare" ||
                             (decision.activity === "eat" && !eligibleDiningMeal(agent))) &&
                           preparePopulationRecipe(agent.foodInventory ?? [], navigation.recipe)) {
