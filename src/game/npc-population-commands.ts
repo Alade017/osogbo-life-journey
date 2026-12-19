@@ -288,7 +288,15 @@ export function runtimeNpcFoodPurchase(
     return reject(state, "Food purchase access not confirmed.");
   const id = JSON.stringify(["food-purchase", purchaseId]);
   if (agent.completedEconomyIds.includes(id)) return reject(state, "Food purchase already recorded.");
-  const offer = populationFoodOffers(agent, access, rows, purpose, state.time.hour)[0];
+  const stockPurchases = state.npcShopStockPurchases ?? [];
+  const availableRows = rows.map((row) => {
+    if (row.stock === null) return row;
+    const consumed = stockPurchases
+      .filter((purchase) => purchase.offerId === row.id)
+      .reduce((total, purchase) => total + purchase.quantity, 0);
+    return { ...row, stock: Math.max(0, row.stock - consumed) };
+  });
+  const offer = populationFoodOffers(agent, access, availableRows, purpose, state.time.hour)[0];
   if (!offer) return reject(state, "No available affordable food offer.");
   const result = applyNpcEconomyEvent(agent.identity, agent.budget, {
     id, minute: now, kind: "expense", category: "food", amount: offer.total,
@@ -296,10 +304,16 @@ export function runtimeNpcFoodPurchase(
   if (!result.accepted) return reject(state, result.reason ?? "Purchase rejected.");
   return {
     accepted: true, message: "NPC food purchase recorded.",
-    state: replace(state, {
-      ...agent, budget: result.budget,
-      completedEconomyIds: [...agent.completedEconomyIds, id],
-      foodInventory: addPopulationFoodStock(agent.foodInventory ?? [], offer),
-    }),
+    state: {
+      ...replace(state, {
+        ...agent, budget: result.budget,
+        completedEconomyIds: [...agent.completedEconomyIds, id],
+        foodInventory: addPopulationFoodStock(agent.foodInventory ?? [], offer),
+      }),
+      npcShopStockPurchases: row.stock === null ? stockPurchases : [
+        ...stockPurchases.filter((purchase) => purchase.offerId !== offer.id),
+        { offerId: offer.id, quantity: (stockPurchases.find((purchase) => purchase.offerId === offer.id)?.quantity ?? 0) + offer.quantity },
+      ],
+    },
   };
 }
