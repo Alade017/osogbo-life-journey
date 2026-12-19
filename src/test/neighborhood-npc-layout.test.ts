@@ -73,6 +73,8 @@ describe("NPC arrival lifecycle", () => {
 it("rejects malformed NPC movement requests", () => {
   expect(neighborhoodNpcAvoidanceStep(current, { x: 2, y: 0 }, [], NaN)).toEqual(current);
   expect(neighborhoodNpcAvoidanceStep(current, { x: Infinity, y: 0 }, [], 1)).toEqual(current);
+  expect(neighborhoodNpcAvoidanceStep(current, { x: 2, y: 0 }, [], 1, undefined, [], undefined, 1, NaN)).toEqual(current);
+  expect(neighborhoodNpcPathWithFallback(current, { x: 2, y: 0 }, [], bounds, [], 0.25, NaN)).toBeNull();
   expect(neighborhoodNpcCrowdRecoveryPoint(current, [{ x: 1, y: 0 }], [], bounds, NaN)).toBeNull();
 });
 
