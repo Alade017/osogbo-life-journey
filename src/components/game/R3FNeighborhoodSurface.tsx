@@ -275,7 +275,17 @@ function NeighborhoodNpcActor({
         actorRoutes.current.delete(npc.id);
       }
     },
-    [actorRoutes, npc.id, occupiedFootprints, sceneBounds, targetX, targetZ, targetKey, pathGridSize, pathObstacleClearance],
+    [
+      actorRoutes,
+      npc.id,
+      occupiedFootprints,
+      sceneBounds,
+      targetX,
+      targetZ,
+      targetKey,
+      pathGridSize,
+      pathObstacleClearance,
+    ],
   );
 
   useEffect(() => {
@@ -899,10 +909,13 @@ export function R3FNeighborhoodSurface({
       assignPopulationResidentialHomes(current, residentialAssignments),
     );
   }, [overview, population?.runtime, population?.dispatch, residentialAssignments]);
-  const returningAgents = (population?.runtime?.agents ?? []).filter(
-    (agent) =>
-      agent.neighborhoodReturn?.sceneSlug === area.slug &&
-      populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
+  const returningAgents = useMemo(
+    () => (population?.runtime?.agents ?? []).filter(
+      (agent) =>
+        agent.neighborhoodReturn?.sceneSlug === area.slug &&
+        populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
+    ),
+    [population?.runtime, area.slug],
   );
   const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
   const returnRoutes = useMemo(() => {
@@ -1421,7 +1434,13 @@ export function R3FNeighborhoodSurface({
                 id: agent.identity.id,
                 name: agent.identity.name,
                 role: agent.identity.role,
-                activity: doorArrived ? "At residential doorway" : walkingToDoor ? "Entering compound" : arrived ? "At residential approach" : "Returning home",
+                activity: doorArrived
+                  ? "At residential doorway"
+                  : walkingToDoor
+                    ? "Entering compound"
+                    : arrived
+                      ? "At residential approach"
+                      : "Returning home",
                 activityKind: arrived && !walkingToDoor ? "resting" : "walking",
                 available: false,
                 isPaused: false,
