@@ -46,9 +46,7 @@ export function assignPopulationResidentialHomes(
     const ownedMapping = agent.ownedHome?.residenceMapping;
     if (ownedMapping && (
       ownedMapping.compoundId !== assignment.compoundId ||
-      ownedMapping.obstacleId !== assignment.compoundId.slice(
-        assignment.compoundId.lastIndexOf(":") + 1,
-      ) ||
+      assignment.compoundId !== `${ownedMapping.districtId}:${ownedMapping.sceneSlug}:${ownedMapping.obstacleId}` ||
       ownedMapping.sceneSlug !== assignment.sceneSlug ||
       ownedMapping.districtId !== assignment.districtId
     )) continue;
