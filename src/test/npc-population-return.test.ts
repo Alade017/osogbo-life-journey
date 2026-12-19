@@ -19,6 +19,23 @@ describe("local population return", () => {
       area.paths?.some((path) => path.from === route!.target || path.to === route!.target),
     ).toBe(true);
   });
+
+  it("routes to an assigned residential approach instead of the generic home marker", () => {
+    const area = neighborhoodAreaForSlug("oja-oba");
+    const target = { x: 275, y: 415 };
+    const visited: Array<{ x: number; y: number }> = [];
+    const route = populationNeighborhoodReturnRoute(
+      area,
+      (_from, to) => {
+        visited.push(to);
+        return to.x === target.x && to.y === target.y;
+      },
+      target,
+    );
+    expect(route?.target).toEqual(target);
+    expect(visited.every((point) => point === target)).toBe(true);
+  });
+  });
   it("accepts only a nearby arrival for the current neighborhood owner", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const agent = state.agents.find((item) => item.identity.homeDistrictId === "oja-oba")!;
