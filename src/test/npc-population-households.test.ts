@@ -145,7 +145,7 @@ describe("frontend NPC household registry", () => {
 
   it("migrates valid v3 household data to v6 without changing household assignments", () => {
     const original = createDefaultNpcHouseholdState(NPC_POPULATION);
-    const { ownedProperties: _ownedProperties, npcBudgets: _npcBudgets, npcInventories: _npcInventories, ...v3State } = original;
+    const { ownedProperties: _ownedProperties, npcBudgets: _npcBudgets, npcInventories: _npcInventories, npcShopStockPurchases: _npcShopStockPurchases, ...v3State } = original;
     const legacy = { ...v3State, schemaVersion: 3 };
     const storage = memoryStorage();
     storage.setItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
@@ -178,7 +178,7 @@ describe("frontend NPC household registry", () => {
       purchasePriceMinor: 1_820_000,
       purchasedAtMinute: 120,
     };
-    const { npcBudgets: _npcBudgets, ...withoutBudgets } = {
+    const { npcBudgets: _npcBudgets, npcInventories: _npcInventories, npcShopStockPurchases: _npcShopStockPurchases, ...withoutBudgets } = {
       ...original,
       ownedProperties: [property],
     };
@@ -196,7 +196,7 @@ describe("frontend NPC household registry", () => {
 
   it("migrates v5 balances and properties while adding an empty NPC goods inventory", () => {
     const original = createDefaultNpcHouseholdState(NPC_POPULATION);
-    const { npcInventories: _npcInventories, ...v5State } = original;
+    const { npcInventories: _npcInventories, npcShopStockPurchases: _npcShopStockPurchases, ...v5State } = original;
     const legacy = { ...v5State, schemaVersion: 5 };
     const storage = memoryStorage();
     storage.setItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY, JSON.stringify(legacy));
@@ -206,6 +206,26 @@ describe("frontend NPC household registry", () => {
     expect(migrated?.ownedProperties).toEqual(original.ownedProperties);
     expect(migrated?.npcInventories).toHaveLength(original.npcBudgets.length);
     expect(migrated?.npcInventories.every((inventory) => inventory.items.length === 0)).toBe(true);
+    expect(migrated?.npcShopStockPurchases).toEqual([]);
+  });
+
+  it("rejects duplicate or invalid NPC stock reservations and inventory entries", () => {
+    const state = createDefaultNpcHouseholdState(NPC_POPULATION);
+    expect(validateNpcHouseholdState({
+      ...state,
+      npcShopStockPurchases: [
+        { offerId: "offer-1", quantity: 1 },
+        { offerId: "offer-1", quantity: 2 },
+      ],
+    }, NPC_POPULATION)).toBe(false);
+    expect(validateNpcHouseholdState({
+      ...state,
+      npcInventories: state.npcInventories.map((inventory, index) =>
+        index === 0 ? { ...inventory, items: [{
+          itemId: "invalid", name: "Invalid", quantity: 2, maxStack: 1, stackable: false,
+        }] } : inventory,
+      ),
+    }, NPC_POPULATION)).toBe(false);
   });
 
   it("rejects incomplete, duplicated, or invalid persisted NPC budgets", () => {
