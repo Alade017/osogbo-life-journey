@@ -225,9 +225,9 @@ export function NpcPopulationProvider({
       dispatch((current) => applyNpcResidentialVisitCommand(current, command)),
     [dispatch],
   );
-  // Persist only balance changes, not every clock tick or runtime position update.
-  // The repository remains the storage boundary; unavailable storage leaves the
-  // current session usable without claiming cross-device persistence.
+  // Persist NPC balances, owned goods and local stock reservations, not every clock tick.
+  // The browser repository is not a shared authoritative economy or cross-device store.
+  
   useEffect(() => {
     if (!runtime) return;
     const npcBudgets = runtime.agents.map((agent) => agent.budget);
