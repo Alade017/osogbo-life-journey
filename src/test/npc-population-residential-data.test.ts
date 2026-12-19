@@ -138,7 +138,7 @@ describe("NPC residential database scene data", () => {
       fixtures: [base.fixtures[0], base.fixtures[1], {
         ...base.fixtures[0],
         id: "upstairs-bed",
-        slot_id: "upstairs-bed",
+        slot_id: "bed",
         floor: 1,
       }],
     });
