@@ -370,8 +370,13 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     // The centred door remains the private player entrance. A second offset door is
     // reserved for the NPC household access path; scene routing must still authorize entry.
     part("door", new BoxGeometry(playerDoor.width, 1.6, 0.05), { at: [playerDoor.center, 0.8, houseZ + houseD / 2 + 0.01] }),
-    part("door", new BoxGeometry(npcDoor.width, 1.6, 0.05), {
-      at: [npcDoor.center, 0.8, houseZ + houseD / 2 + 0.01],
+    // Keep the NPC household door swung inward so the authored route is visually unobstructed.
+    part("door", new BoxGeometry(0.05, 1.6, npcDoor.width), {
+      at: [
+        npcDoor.center - npcDoor.width / 2 + 0.025,
+        0.8,
+        houseZ + houseD / 2 + 0.01 - npcDoor.width / 2,
+      ],
     }),
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [-houseW / 2 - 0.1, 1.15, houseZ + houseD / 2 + 0.45],
