@@ -192,6 +192,19 @@ create index npc_residence_fixtures_active_idx
   on public.npc_residence_fixtures (residence_id, floor)
   where is_active = true;
 
+-- Durable NPC economy state is separate from player wallets and player transactions.
+-- Seed this table from the authoritative NPC economy initialization service.
+create table public.npc_economy_accounts (
+  npc_id text primary key check (length(btrim(npc_id)) > 0),
+  home_district_id text not null references public.map_districts(id) on delete restrict,
+  cash_minor bigint not null default 0 check (cash_minor >= 0),
+  savings_minor bigint not null default 0 check (savings_minor >= 0),
+  essential_reserve_minor bigint not null default 0 check (essential_reserve_minor >= 0),
+  total_expenses_minor bigint not null default 0 check (total_expenses_minor >= 0),
+  last_game_minute bigint not null default 0 check (last_game_minute >= 0),
+  updated_at timestamptz not null default now()
+);
+
 create table public.npc_residence_purchases (
   id uuid primary key default gen_random_uuid(),
   npc_id text not null check (length(btrim(npc_id)) > 0),
@@ -365,6 +378,185 @@ before insert or update of residence_id, item_id, slot_id, fixture_kind
 on public.npc_residence_fixtures
 for each row execute function public.validate_npc_residence_fixture();
 
+-- Server-only purchase transaction. It never touches player wallets or player properties.
+create function public.npc_purchase_residence(
+  p_npc_id text,
+  p_property_id uuid,
+  p_idempotency_key text,
+  p_game_minute bigint
+)
+returns jsonb
+language plpgsql
+set search_path = public
+as $
+declare
+  account public.npc_economy_accounts%rowtype;
+  prior public.npc_residence_purchases%rowtype;
+  household_member public.npc_household_members%rowtype;
+  current_residence public.npc_residences%rowtype;
+  property_row record;
+  current_house record;
+  cash_spend bigint;
+  savings_spend bigint;
+  next_residence public.npc_residences%rowtype;
+  purchase public.npc_residence_purchases%rowtype;
+begin
+  if p_npc_id is null or length(btrim(p_npc_id)) = 0
+    or p_property_id is null
+    or p_idempotency_key is null
+    or length(p_idempotency_key) not between 16 and 128
+    or p_game_minute is null or p_game_minute < 0 then
+    raise exception 'INVALID_NPC_RESIDENCE_PURCHASE_REQUEST';
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended(p_npc_id || ':' || p_idempotency_key, 0)
+  );
+
+  select * into prior
+  from public.npc_residence_purchases
+  where npc_id = p_npc_id and idempotency_key = p_idempotency_key;
+
+  if found then
+    if prior.property_id <> p_property_id then
+      raise exception 'NPC_RESIDENCE_IDEMPOTENCY_CONFLICT';
+    end if;
+    return jsonb_build_object(
+      'ok', true, 'replayed', true,
+      'purchase_id', prior.id, 'residence_id', prior.residence_id,
+      'property_id', prior.property_id
+    );
+  end if;
+
+  select * into account
+  from public.npc_economy_accounts
+  where npc_id = p_npc_id
+  for update;
+
+  if not found then raise exception 'NPC_ECONOMY_ACCOUNT_NOT_FOUND'; end if;
+  if p_game_minute < account.last_game_minute then
+    raise exception 'STALE_NPC_GAME_MINUTE';
+  end if;
+
+  select * into household_member
+  from public.npc_household_members
+  where npc_id = p_npc_id
+  for update;
+
+  if not found or household_member.member_role <> 'owner' then
+    raise exception 'NPC_HOUSEHOLD_OWNER_REQUIRED';
+  end if;
+
+  select gp.id, gp.purchase_price, gp.house_type_id,
+         m.compound_id, c.id as compound_row_id, md.district_id,
+         ht.floors, ht.bedrooms
+    into property_row
+  from public.game_properties gp
+  join public.game_property_residential_compounds m on m.property_id = gp.id
+  join public.npc_residential_compounds c
+    on c.compound_id = m.compound_id and c.is_active = true
+  join public.map_location_districts md on md.location_id = gp.location_id
+  join public.house_types ht on ht.id = gp.house_type_id and ht.is_active = true
+  where gp.id = p_property_id
+    and gp.is_active = true
+    and gp.purchase_price > 0
+    and gp.house_type_id is not null
+  for update of gp, c;
+
+  if not found then raise exception 'NPC_PROPERTY_OFFER_NOT_AVAILABLE'; end if;
+  if property_row.district_id <> account.home_district_id then
+    raise exception 'NPC_PROPERTY_OUTSIDE_HOME_DISTRICT';
+  end if;
+
+  if exists (
+    select 1 from public.npc_residence_purchases
+    where property_id = p_property_id
+  ) then
+    raise exception 'NPC_PROPERTY_ALREADY_PURCHASED';
+  end if;
+
+  select * into current_residence
+  from public.npc_residences
+  where household_id = household_member.household_id and status = 'active'
+  for update;
+
+  if found then
+    if current_residence.property_id is not null then
+      select gp.purchase_price, ht.floors, ht.bedrooms
+        into current_house
+      from public.game_properties gp
+      join public.house_types ht on ht.id = gp.house_type_id
+      where gp.id = current_residence.property_id;
+
+      if found and (
+        property_row.purchase_price <= current_house.purchase_price
+        or (
+          property_row.floors <= current_house.floors
+          and property_row.bedrooms <= current_house.bedrooms
+        )
+      ) then
+        raise exception 'NPC_HOME_MUST_BE_AN_UPGRADE';
+      end if;
+    end if;
+    update public.npc_residences
+    set status = 'vacant', updated_at = now()
+    where id = current_residence.id;
+  end if;
+
+  if account.cash_minor < account.essential_reserve_minor
+    or account.cash_minor + account.savings_minor - account.essential_reserve_minor
+      < property_row.purchase_price then
+    raise exception 'NPC_INSUFFICIENT_RESIDENCE_FUNDS';
+  end if;
+
+  cash_spend := least(
+    property_row.purchase_price,
+    greatest(0, account.cash_minor - account.essential_reserve_minor)
+  );
+  savings_spend := property_row.purchase_price - cash_spend;
+
+  update public.npc_economy_accounts
+  set cash_minor = cash_minor - cash_spend,
+      savings_minor = savings_minor - savings_spend,
+      total_expenses_minor = total_expenses_minor + property_row.purchase_price,
+      last_game_minute = p_game_minute,
+      updated_at = now()
+  where npc_id = p_npc_id;
+
+  insert into public.npc_residences(
+    household_id, compound_id, property_id, house_type_id, status
+  ) values (
+    household_member.household_id,
+    property_row.compound_row_id,
+    property_row.id,
+    property_row.house_type_id,
+    'active'
+  ) returning * into next_residence;
+
+  insert into public.npc_residence_access(residence_id, npc_id, access_level)
+  select next_residence.id, member.npc_id,
+    case when member.member_role = 'owner' then 'owner' else 'resident' end
+  from public.npc_household_members member
+  where member.household_id = household_member.household_id;
+
+  insert into public.npc_residence_purchases(
+    npc_id, property_id, residence_id, idempotency_key,
+    purchase_price_minor, game_minute
+  ) values (
+    p_npc_id, property_row.id, next_residence.id, p_idempotency_key,
+    property_row.purchase_price, p_game_minute
+  ) returning * into purchase;
+
+  return jsonb_build_object(
+    'ok', true, 'replayed', false,
+    'purchase_id', purchase.id, 'residence_id', next_residence.id,
+    'property_id', property_row.id,
+    'house_type_id', property_row.house_type_id,
+    'purchase_price_minor', property_row.purchase_price
+  );
+end;
+$;
+
 -- Safe client read model. The view contains only active world-residence data.
 create or replace view public.npc_residential_scene_data
 with (security_invoker = true)
@@ -422,6 +614,7 @@ alter table public.npc_residences enable row level security;
 alter table public.npc_residence_access enable row level security;
 alter table public.npc_residence_fixtures enable row level security;
 alter table public.npc_residence_purchases enable row level security;
+alter table public.npc_economy_accounts enable row level security;
 
 create policy npc_residential_compounds_read_active
   on public.npc_residential_compounds for select to authenticated
@@ -467,7 +660,8 @@ revoke all on public.npc_residential_compounds,
   public.npc_residences,
   public.npc_residence_access,
   public.npc_residence_fixtures,
-  public.npc_residence_purchases
+  public.npc_residence_purchases,
+  public.npc_economy_accounts
 from anon, authenticated;
 
 grant select on public.npc_residential_compounds,
@@ -489,7 +683,13 @@ grant all on public.npc_residential_compounds,
   public.npc_residences,
   public.npc_residence_access,
   public.npc_residence_fixtures,
-  public.npc_residence_purchases
+  public.npc_residence_purchases,
+  public.npc_economy_accounts
+to service_role;
+
+revoke all on function public.npc_purchase_residence(text, uuid, text, bigint)
+from public, anon, authenticated;
+grant execute on function public.npc_purchase_residence(text, uuid, text, bigint)
 to service_role;
 
 revoke all on function public.validate_npc_residential_compound() from public, anon, authenticated;
@@ -523,7 +723,7 @@ Do **not** generate mapping rows from property names, district labels, `mapPlot`
 - After this schema is applied, query `npc_residential_scene_data` as a read-only scene catalogue. Use `parseNpcResidentialSceneRecords` in `src/game/npc-population-residential-data.ts` to validate the view rows and produce catalogue-backed `HousePlacement[]`. The parser rejects invalid compound tuples, unknown house types, mismatched furniture slots, duplicate fixtures, invalid floors, and residences without an authorized private bed and seat.
 - Convert stored percentages using the existing `roomPercentToPosition` / room contract helpers. Do not introduce a second set of room dimensions or slot definitions.
 - The NPC scene adapter must confirm real gate, courtyard, and interior-threshold movement before dispatching the existing residential visit commands. Never teleport an NPC to satisfy a portal.
-- Purchases must be committed by a trusted server function with idempotency and server-side affordability checks. The current client-side NPC budget is simulation state, not a durable wallet. Do not write NPC purchases to `player_properties`, `player_houses`, `home_items`, `house_placements`, or player wallets.
+- Seed `npc_economy_accounts` from the authoritative NPC economy initialization service before enabling durable purchases. The included `npc_purchase_residence` transaction locks the NPC account, validates district and property/compound mapping, enforces the reserve and upgrade rules, writes the residence and access rows, and records an idempotent purchase ledger entry. Invoke it only from trusted server code using service_role. The current client-side NPC budget is simulation state, not a durable wallet. Do not write NPC purchases to `player_properties`, `player_houses`, `home_items`, `house_placements`, or player wallets.
 - Do not expose service-role credentials to the browser. Keep the scene view read-only and keep all purchase/ownership mutations on the trusted server.
 
 ## Verification queries after the migration and authoring pass
