@@ -49,6 +49,9 @@ describe("NPC residential ownership", () => {
           district_id: "olaiya",
         },
       } },
+      { id: "g", house_type_id: "bungalow", purchase_price: 10_000, location_id: "unmapped-location", metadata: {
+        home_district: "oja-oba",
+      } },
     ], new Map([["location-a", "olaiya"]]));
     expect(parsed).toEqual([
       {
