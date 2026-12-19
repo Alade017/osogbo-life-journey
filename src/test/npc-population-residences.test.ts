@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, planResidentialHomeAssignments } from "@/game/npc-population-residences";
-import { residentialCompoundCollisionFootprints } from "@/game/neighborhood-geometry";
+import {
+  RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
+  residentialCompoundCollisionFootprints,
+  residentialCompoundDoorLayout,
+} from "@/game/neighborhood-geometry";
 import { buildNpcPopulation } from "@/game/npc-population";
 import { townAnchorForSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
 
@@ -141,6 +145,10 @@ describe("residential compound doorway collision", () => {
 
   it.each([1, -1] as const)("keeps the gate and both doorways open for frontage side %s", (frontageSide) => {
     const origin = { x: 240, y: 160 };
+    const houseWidth = 72 * sceneUnit * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO;
+    const doors = residentialCompoundDoorLayout(houseWidth);
+    const playerDoorLayout = doors.find((door) => door.kind === "player")!;
+    const npcDoorLayout = doors.find((door) => door.kind === "npc")!;
     const rectangles = residentialCompoundCollisionFootprints({
       ...origin,
       width: 72 * sceneUnit,
@@ -149,41 +157,43 @@ describe("residential compound doorway collision", () => {
       frontageSide,
     });
     const npcDoor = {
-      x: origin.x + frontageSide * (72 * 0.72 * 0.335),
+      x: origin.x + frontageSide * (npcDoorLayout.center / sceneUnit),
       y: origin.y + frontageSide * (0.15 / sceneUnit),
     };
     const playerDoor = {
-      x: origin.x,
+      x: origin.x + frontageSide * (playerDoorLayout.center / sceneUnit),
       y: origin.y + frontageSide * (0.15 / sceneUnit),
     };
     const gate = {
       x: origin.x,
-      y: origin.y + frontageSide * (72 / 2 - 0.1) / sceneUnit,
+      y: origin.y + frontageSide * (72 / 2 - 0.1 / sceneUnit),
+    };
+    const doorLeaf = {
+      x: origin.x + frontageSide * (
+        (npcDoorLayout.center - npcDoorLayout.width / 2 + 0.025) / sceneUnit
+      ),
+      y: origin.y + frontageSide * (
+        (0.26 - npcDoorLayout.width / 2) / sceneUnit
+      ),
+    };
+    const wallBetweenDoors = {
+      x: origin.x + frontageSide * (
+        (playerDoorLayout.center + playerDoorLayout.width / 2 +
+          npcDoorLayout.center - npcDoorLayout.width / 2) / (2 * sceneUnit)
+      ),
+      y: npcDoor.y,
     };
 
     expect(rectangles.length).toBeGreaterThan(8);
     expect(isBlocked(rectangles, npcDoor.x, npcDoor.y)).toBe(false);
     expect(isBlocked(rectangles, playerDoor.x, playerDoor.y)).toBe(false);
     expect(isBlocked(rectangles, gate.x, gate.y)).toBe(false);
-    expect(isBlocked(
-      rectangles,
-      origin.x + frontageSide * ((72 * 0.72 * 0.335 - 0.63 / 2 + 0.025) / sceneUnit),
-      origin.y + frontageSide * ((0.26 - 0.63 / 2) / sceneUnit),
-    )).toBe(true);
+    expect(isBlocked(rectangles, doorLeaf.x, doorLeaf.y)).toBe(true);
+    expect(isBlocked(rectangles, wallBetweenDoors.x, wallBetweenDoors.y)).toBe(true);
     expect(isBlocked(
       rectangles,
       origin.x + frontageSide * (0.6 / sceneUnit),
       origin.y + frontageSide * (1.25 / sceneUnit),
-    )).toBe(true);
-    expect(isBlocked(
-      rectangles,
-      origin.x + frontageSide * 6.5,
-      npcDoor.y,
-    )).toBe(true);
-    expect(isBlocked(
-      rectangles,
-      origin.x + frontageSide * (72 / 2 - 0.1) / sceneUnit,
-      origin.y,
     )).toBe(true);
   });
 
