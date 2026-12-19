@@ -130,6 +130,12 @@ describe("frontend NPC household registry", () => {
       npcBudgets: state.npcBudgets.map((budget, index) =>
         index === 0 ? { ...budget, cash: budget.cash + 500, lastMinute: 45, eventIdsAtLastMinute: ["fixture-event"] } : budget,
       ),
+      npcInventories: state.npcInventories.map((inventory, index) =>
+        index === 0 ? { ...inventory, items: [{
+          itemId: "fixture-item", name: "Fixture Item", quantity: 1, maxStack: 5, stackable: true,
+        }] } : inventory,
+      ),
+      npcShopStockPurchases: [{ offerId: "fixture-offer", quantity: 2 }],
     };
     const memory = createMemoryNpcHouseholdRepository();
     memory.save(persisted);
