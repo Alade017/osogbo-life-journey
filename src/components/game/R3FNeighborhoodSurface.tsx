@@ -945,6 +945,7 @@ export function R3FNeighborhoodSurface({
     }
     return routes;
   }, [returningAgents, area, point, movementObstacles, movementBounds, unit, returnRoute]);
+  const activeReturnIds = new Set(returnRoutes.keys());
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
   const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -1362,7 +1363,7 @@ export function R3FNeighborhoodSurface({
               )
             }
           />
-          {npcs.filter((npc) => !returnIds.has(npc.id)).map((npc) => (
+          {npcs.filter((npc) => !activeReturnIds.has(npc.id)).map((npc) => (
             <NeighborhoodNpcActor
               key={npc.id}
               npc={npc}
