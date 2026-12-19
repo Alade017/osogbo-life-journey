@@ -121,9 +121,11 @@ export function populationRoutine(
     !(npc.role === "Shop assistant" && weekday === 5)
   )
     return weekend;
+  const employmentRoutine = employedWorkerDay(npc);
+  if (employmentRoutine) return employmentRoutine;
   switch (npc.category) {
     case "worker":
-      return employedWorkerDay(npc) ?? worker;
+      return worker;
     case "student":
       return student;
     case "transport":
