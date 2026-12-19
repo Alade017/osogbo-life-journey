@@ -1456,8 +1456,8 @@ export function R3FNeighborhoodSurface({
                   key={agent.identity.id + ":return"}
                   npc={npc}
                   retainPosition
-                  pathGridSize={0.25}
-                  pathObstacleClearance={0.1}
+                  pathGridSize={walkingToDoor ? 0.25 : undefined}
+                  pathObstacleClearance={walkingToDoor ? 0.1 : undefined}
                   showLabel={false}
                   start={point(start.x, start.y)}
                   target={point(target.x, target.y)}
