@@ -1,6 +1,6 @@
 import type { PopulationIdentity } from "./npc-population";
 import { NPC_PURCHASABLE_HOUSE_TYPES, type NpcOwnedProperty } from "./npc-population-housing";
-import { initialNpcBudget, type NpcBudget, type NpcInventory } from "./npc-population-economy";
+import { initialNpcBudget, type NpcBudget, type NpcInventory, type NpcShopStockPurchase } from "./npc-population-economy";
 
 export const NPC_HOUSEHOLD_SCHEMA_VERSION = 6;
 export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v6";
@@ -48,6 +48,7 @@ export type NpcHouseholdState = Readonly<{
   npcBudgets: readonly NpcBudget[];
   /** Durable NPC-owned shop inventory; separate from player inventory. */
   npcInventories: readonly NpcInventory[];
+  npcShopStockPurchases: readonly NpcShopStockPurchase[];
 }>;
 
 /** Storage boundary: replace this adapter with a database-backed implementation later.
@@ -123,6 +124,7 @@ export function createDefaultNpcHouseholdState(
     residences,
     ownedProperties: [],
     npcInventories: generatedResidents(population).map((identity) => ({ npcId: identity.id, items: [] })),
+    npcShopStockPurchases: [],
     npcBudgets: generatedResidents(population).flatMap((identity) => {
       const budget = initialNpcBudget(identity);
       return budget ? [budget] : [];
@@ -137,7 +139,8 @@ export function validateNpcHouseholdState(
   if (!isRecord(state) || state.schemaVersion !== NPC_HOUSEHOLD_SCHEMA_VERSION ||
       !Array.isArray(state.compounds) || !Array.isArray(state.households) ||
       !Array.isArray(state.residences) || !Array.isArray(state.ownedProperties) ||
-      !Array.isArray(state.npcBudgets) || !Array.isArray(state.npcInventories)) return false;
+      !Array.isArray(state.npcBudgets) || !Array.isArray(state.npcInventories) ||
+      !Array.isArray(state.npcShopStockPurchases)) return false;
 
   const expected = generatedResidents(population);
   const expectedById = new Map(expected.map((identity) => [identity.id, identity]));
@@ -246,6 +249,14 @@ export function validateNpcHouseholdState(
         budgetNpcIds.has(raw.npcId)) return false;
     budgetNpcIds.add(raw.npcId);
   }
+  const reservedOfferIds = new Set<string>();
+  for (const raw of state.npcShopStockPurchases) {
+    if (!isRecord(raw) || typeof raw.offerId !== "string" || !raw.offerId.trim() ||
+        !Number.isSafeInteger(raw.quantity) || (raw.quantity as number) < 1 ||
+        reservedOfferIds.has(raw.offerId)) return false;
+    reservedOfferIds.add(raw.offerId);
+  }
+
   const inventoryNpcIds = new Set<string>();
   for (const raw of state.npcInventories) {
     if (!isRecord(raw) || typeof raw.npcId !== "string" || !expectedById.has(raw.npcId) ||
@@ -313,6 +324,7 @@ export function createLocalNpcHouseholdRepository(
           schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION,
           ownedProperties: Array.isArray(parsed.ownedProperties) ? parsed.ownedProperties : [],
           npcInventories: generatedResidents(population).map((identity) => ({ npcId: identity.id, items: [] })),
+          npcShopStockPurchases: [],
           npcBudgets: Array.isArray(parsed.npcBudgets) ? parsed.npcBudgets : generatedResidents(population).flatMap((identity) => {
             const budget = initialNpcBudget(identity);
             return budget ? [budget] : [];
