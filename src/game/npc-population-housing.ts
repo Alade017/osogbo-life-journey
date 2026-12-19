@@ -81,7 +81,9 @@ export function parseNpcHouseOffers(
     house_type_id: string | null;
     purchase_price: number | null;
     metadata: unknown;
+    location_id?: string | null;
   }>[],
+  locationDistricts: ReadonlyMap<string, string> = new Map(),
 ): readonly NpcHouseOffer[] {
   return rows.flatMap((row) => {
     if (
@@ -95,8 +97,9 @@ export function parseNpcHouseOffers(
       Array.isArray(row.metadata)
     ) return [];
     const metadata = row.metadata as Record<string, unknown>;
-    const rawDistrict = metadata["home_district"];
-    const districtId = rawDistrict === "city-centre" ? "olaiya" : rawDistrict;
+    const mappedDistrict = row.location_id ? locationDistricts.get(row.location_id) : undefined;
+    const metadataDistrict = metadata["home_district"];
+    const districtId = mappedDistrict ?? metadataDistrict;
     if (typeof districtId !== "string" || !districtIds.has(districtId)) return [];
     return [{
       propertyId: row.id,
