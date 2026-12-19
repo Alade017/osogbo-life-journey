@@ -1255,7 +1255,7 @@ export function R3FNeighborhoodSurface({
         const agent = runtime.agents.find((item) => item.identity.id === npcId);
         if (!agent) continue;
         const visit = agent.residentialVisit;
-        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "exit-threshold" | "outside-gate";
+        let stage: "courtyard" | "entry-threshold" | "rest" | "sanitation" | "cooking" | "eating" | "exit-threshold" | "outside-gate";
         let target: NpcPoint;
         let station: ResidentialRestAssignment["station"] | null = null;
         let sanitationStation: SanitationStation | null = null;
@@ -1444,6 +1444,7 @@ export function R3FNeighborhoodSurface({
   }, [
     area.obstacles,
     area.slug,
+    population?.foodRecipes,
     population?.residentialInteriorLayouts,
     population?.residentialPortals,
     population?.runtime,
@@ -1533,7 +1534,9 @@ export function R3FNeighborhoodSurface({
       if (navigation.stage !== "cooking" || !station || !recipe) continue;
       const agent = runtime.agents.find((item) => item.identity.id === npcId);
       const decision = agent?.effectiveDecision;
-      if (!agent || decision?.activity !== "prepare") continue;
+      if (!agent || !decision ||
+          !(decision.activity === "prepare" ||
+            (decision.activity === "eat" && !eligibleDiningMeal(agent)))) continue;
       const key = `${station.residenceId}:${station.id}:${recipe.mealId}:${decision.startedAt}`;
       if (residentialRestArrivals[npcId] !== key) continue;
       if (!preparePopulationRecipe(agent.foodInventory ?? [], recipe)) continue;
@@ -2350,7 +2353,9 @@ export function R3FNeighborhoodSurface({
                     } else if (navigation.stage === "cooking" && navigation.cookingStation && navigation.recipe) {
                       const agent = runtime.agents.find((item) => item.identity.id === resident.id);
                       const decision = agent?.effectiveDecision;
-                      if (decision?.activity === "prepare" &&
+                      if (decision &&
+                          (decision.activity === "prepare" ||
+                            (decision.activity === "eat" && !eligibleDiningMeal(agent))) &&
                           preparePopulationRecipe(agent.foodInventory ?? [], navigation.recipe)) {
                         const key = `${navigation.cookingStation.residenceId}:${navigation.cookingStation.id}:${navigation.recipe.mealId}:${decision.startedAt}`;
                         setResidentialRestArrivals((current) => ({ ...current, [resident.id]: key }));
