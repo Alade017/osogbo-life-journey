@@ -51,7 +51,10 @@ export function purchaseAtOjaObaNonFoodStall(
         isDiningItem(item) || !row.shop.is_open ||
         !Number.isSafeInteger(row.minimum_quantity) || row.minimum_quantity < 1 ||
         (row.stock !== null && row.stock < row.minimum_quantity)) return [];
-    const quote = purchaseTotal(row.buy_price ?? item.buy_price, row.minimum_quantity, availableCash);
+    const price = row.buy_price ?? item.buy_price;
+    if (typeof price !== "number" || !Number.isSafeInteger(item.max_stack) || item.max_stack < 1 ||
+        typeof item.stackable !== "boolean") return [];
+    const quote = purchaseTotal(price, row.minimum_quantity, availableCash);
     return quote.error ? [] : [{ row, total: quote.total }];
   }).sort((a, b) => a.total - b.total || a.row.id.localeCompare(b.row.id));
   for (const candidate of candidates) {
