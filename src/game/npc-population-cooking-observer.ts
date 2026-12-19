@@ -79,7 +79,7 @@ export function observeResidentialCooking(
     !!visit &&
     visit.phase === "inside" &&
     visit.residenceId === planned.residenceId &&
-    visit.sceneSlug === planned.scene.districtId &&
+    visit.districtId === planned.scene.districtId &&
     !!agent.location &&
     !agent.location.journey &&
     !!agent.destination &&
