@@ -77,8 +77,12 @@ describe("grocery live queue spacing", () => {
     ]);
   });
 
-  it("blocks a shopper from closing the gap to a live resident around a turn", () => {
+  it("blocks a shopper from closing the gap to a live resident", () => {
     expect(groceryQueuePositionClear([2.2, 1], [1, 1], [[3, 1]])).toBe(false);
+  });
+
+  it("blocks a shortcut that cuts inside a tight corner", () => {
+    expect(groceryQueuePositionClear([0.5, 0], [0, 0], [[1.5, 0.5]])).toBe(false);
   });
 
   it("allows forward movement when it increases separation from the resident ahead", () => {
