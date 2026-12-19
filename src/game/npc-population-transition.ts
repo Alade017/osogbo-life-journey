@@ -54,11 +54,15 @@ export function applyPopulationPortalCommand(
             ...interruptPopulationExecution(item),
             location,
             venuePosition: command.kind === "enter" ? command.portal.entry : undefined,
+            // Return routing is owned by the assigned residential neighbourhood,
+            // not the venue slug. Venue slugs and neighbourhood slugs are different
+            // namespaces and must never be treated as interchangeable.
             neighborhoodReturn:
               command.kind === "exit" &&
-              command.portal.interior.locationSlug &&
-              location.endpoint.destination.districtId === item.identity.homeDistrictId
-                ? { sceneSlug: command.portal.interior.locationSlug, status: "walking" as const }
+              item.residentialHome &&
+              item.residentialHome.districtId === location.endpoint.destination.districtId &&
+              item.residentialHome.districtId === item.identity.homeDistrictId
+                ? { sceneSlug: item.residentialHome.sceneSlug, status: "walking" as const }
                 : undefined,
           }
         : item,
