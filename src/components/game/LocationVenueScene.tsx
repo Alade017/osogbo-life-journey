@@ -10,6 +10,12 @@ import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { FixtureActionRing } from "@/components/game/FixtureActionRing";
 import { VenueActivitiesSheet } from "@/components/game/VenueActivitiesSheet";
+import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
+import {
+  sceneActionReceipt,
+  sceneObjectActions,
+  type SceneAction,
+} from "@/lib/scene-object-actions";
 import { MAP_LANDMARK_LOCATION_SLUG } from "@/components/map/map-location-links";
 import {
   fixtureViewActions,
@@ -432,6 +438,11 @@ function BasicLocationVenueScene({
   const [movementMessage, setMovementMessage] = useState("Choose a feature to approach it.");
   const [venueSheetOpen, setVenueSheetOpen] = useState(false);
   const [fixtureViewText, setFixtureViewText] = useState("");
+  // Scene objects: a tapped seat or reception counter opens its action sheet.
+  const [sheetFixtureId, setSheetFixtureId] = useState<string | null>(null);
+  const [seatedFixtureId, setSeatedFixtureId] = useState<string | null>(null);
+  const [sitRequestId, setSitRequestId] = useState<string | null>(null);
+  const [sceneReceipt, setSceneReceipt] = useState("");
   const handleViewAction = useCallback((action: FixtureViewAction) => {
     setFixtureViewText(action.text);
   }, []);
@@ -531,6 +542,20 @@ function BasicLocationVenueScene({
   const handleFixtureSelect = useCallback(
     (fixtureId: string) => {
       setSelectedFixture(fixtureId);
+      const tapped = venue.fixtures.find((item) => item.id === fixtureId);
+      if (
+        tapped &&
+        sceneObjectActions({
+          venueSlug: slug,
+          kind: tapped.kind,
+          seated: seatedFixtureId === fixtureId,
+        }).length > 0
+      ) {
+        setSheetFixtureId(fixtureId);
+        setSceneReceipt("");
+      }
+      // A seated player stays put until they stand up.
+      if (seatedFixtureId) return;
       if (
         sceneKind !== "generic" &&
         sceneKind !== "market" &&
@@ -564,8 +589,65 @@ function BasicLocationVenueScene({
           setMovementMessage(arrived ? `You reached ${fixture.label}.` : "Movement stopped.");
         });
     },
-    [sceneKind, venue.fixtures, walker.cancel, walker.positionRef, walker.walk, navigation],
+    [
+      sceneKind,
+      slug,
+      seatedFixtureId,
+      venue.fixtures,
+      walker.cancel,
+      walker.positionRef,
+      walker.walk,
+      navigation,
+    ],
   );
+  const handleSceneAction = useCallback(
+    (action: SceneAction) => {
+      const id = sheetFixtureId;
+      if (!id) return;
+      if (action.id === "sit-down") {
+        if (seatedFixtureId) {
+          setSceneReceipt("Stand up first.");
+          return;
+        }
+        if (arrivedFixture === id) {
+          setSeatedFixtureId(id);
+          setSceneReceipt(sceneActionReceipt("sit-down"));
+        } else {
+          setSitRequestId(id);
+          setSceneReceipt("Walking to the seat…");
+          handleFixtureSelect(id);
+        }
+        return;
+      }
+      if (action.id === "stand-up") setSeatedFixtureId(null);
+      setSceneReceipt(sceneActionReceipt(action.id));
+    },
+    [sheetFixtureId, seatedFixtureId, arrivedFixture, handleFixtureSelect],
+  );
+  // Sitting starts once the walk to the chair has finished.
+  useEffect(() => {
+    if (sitRequestId && arrivedFixture === sitRequestId) {
+      setSeatedFixtureId(sitRequestId);
+      setSitRequestId(null);
+      setSceneReceipt(sceneActionReceipt("sit-down"));
+    }
+  }, [sitRequestId, arrivedFixture]);
+  const sheetFixture = sheetFixtureId
+    ? venue.fixtures.find((item) => item.id === sheetFixtureId)
+    : undefined;
+  const sheetActions = sheetFixture
+    ? sceneObjectActions({
+        venueSlug: slug,
+        kind: sheetFixture.kind,
+        seated: seatedFixtureId === sheetFixture.id,
+      })
+    : [];
+  const seatedFixture = seatedFixtureId
+    ? venue.fixtures.find((item) => item.id === seatedFixtureId)
+    : undefined;
+  const seatedPosition: [number, number, number] | undefined = seatedFixture
+    ? [seatedFixture.position[0], walker.position[1], seatedFixture.position[1]]
+    : undefined;
   const selectedAction =
     sceneKind === "bank" && venue.bankInterior
       ? { label: "Open bank services", href: `/bank/${slug}` }
@@ -900,6 +982,10 @@ function BasicLocationVenueScene({
                       onClick={(event) => {
                         event.stopPropagation();
                         if (event.delta > 5 || !genericNav) return;
+                        if (seatedFixtureId) {
+                          setMovementMessage("Stand up to move.");
+                          return;
+                        }
                         // A second tap on the floor within the window opens this venue's activities.
                         const tapTime = Date.now();
                         if (isDoubleTap(lastFloorTap.current, tapTime)) {
@@ -965,8 +1051,10 @@ function BasicLocationVenueScene({
                     gender={character.gender}
                     appearance={playerAppearance}
                     equipment={playerEquipment}
+                    taskPose={seatedFixtureId ? "sit" : undefined}
                     position={
-                      sceneKind === "environment"
+                      seatedPosition ??
+                      (sceneKind === "environment"
                         ? (() => {
                             const [x, z] = environmentStageToModel(
                               [walker.position[0], walker.position[2]],
@@ -985,7 +1073,7 @@ function BasicLocationVenueScene({
                             sceneKind === "food" ||
                             sceneKind === "retail"
                           ? walker.position
-                          : playerSpawn
+                          : playerSpawn)
                     }
                     facing={
                       sceneKind === "generic" ||
@@ -1231,6 +1319,16 @@ function BasicLocationVenueScene({
                   open={venueSheetOpen}
                   onOpenChange={setVenueSheetOpen}
                   landmarkId={activityLandmarkId}
+                />
+              )}
+              {sheetFixture && (
+                <SceneObjectSheet
+                  title={sheetFixture.label}
+                  subtitle={sheetFixture.kind === "counter" ? "Reception desk" : "Waiting seat"}
+                  actions={sheetActions}
+                  receipt={sceneReceipt}
+                  onAction={handleSceneAction}
+                  onClose={() => setSheetFixtureId(null)}
                 />
               )}
               {fixtureViewText && (
