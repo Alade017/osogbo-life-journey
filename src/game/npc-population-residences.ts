@@ -134,8 +134,8 @@ export type ResidentialHomeAssignment = Readonly<{
 /**
  * Plans stable NPC-to-compound associations only where the existing scene pathfinder
  * confirms a complete route from an authored NPC anchor to the shared roadside approach.
- * The gate and door collision openings are prepared separately; a mounted actor/room
- * transition is still required before NPCs can enter the interior.
+ * The neighbourhood actor handles the second gate-to-door leg; the interior room
+ * transition and home-activity execution remain separate adapters.
  */
 export function planResidentialHomeAssignments(
   identities: readonly PopulationIdentity[],
@@ -182,7 +182,7 @@ export function planResidentialHomeAssignments(
         x: compound.position.x + frontage.side * compound.footprint.width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
         y: compound.position.y + frontage.side * (0.26 / sceneUnit),
       };
-      // The current planner stops at the roadside approach; the mounted actor transition must still traverse the gate and door.
+      // The planner verifies the roadside approach; the neighbourhood actor executes the gate-to-door leg.
       const gate = {
         x: compound.position.x,
         y: compound.position.y + frontage.side * compound.footprint.depth / 2,
