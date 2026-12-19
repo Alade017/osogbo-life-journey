@@ -39,6 +39,18 @@ export type NpcHousePurchase = Readonly<{
 const houseType = (id: string) => HOUSING.find((house) => house.id === id);
 const districtIds = new Set<string>(town.districts.map((district) => district.id));
 
+function hasVerifiedResidenceMapping(
+  mapping: NpcHouseResidenceMapping | null | undefined,
+  districtId: string,
+): mapping is NpcHouseResidenceMapping {
+  return !!mapping &&
+    districtIds.has(mapping.districtId) &&
+    mapping.districtId === districtId &&
+    !!mapping.obstacleId.trim() &&
+    !!mapping.sceneSlug.trim() &&
+    mapping.compoundId === `${mapping.districtId}:${mapping.sceneSlug}:${mapping.obstacleId}`;
+}
+
 function parseResidenceMapping(
   value: unknown,
   listingDistrictId: string,
@@ -108,6 +120,7 @@ export function isNpcHouseOfferAffordable(
   if (
     !offer.active ||
     !offer.propertyId.trim() ||
+    !hasVerifiedResidenceMapping(offer.residenceMapping, offer.districtId) ||
     !nextType ||
     !Number.isSafeInteger(offer.purchasePrice) ||
     offer.purchasePrice <= 0 ||
@@ -138,6 +151,8 @@ export function purchaseNpcHouse(
     return reject("Duplicate or stale purchase.");
   if (!offer.active || offer.districtId !== npc.homeDistrictId)
     return reject("Property listing is not available to this NPC.");
+  if (!hasVerifiedResidenceMapping(offer.residenceMapping, offer.districtId))
+    return reject("Property listing has no verified residential compound mapping.");
   if (!isNpcHouseOfferAffordable(budget, offer, currentHome))
     return reject("NPC cannot afford this house upgrade.");
 
