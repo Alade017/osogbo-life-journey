@@ -1349,7 +1349,7 @@ export function R3FNeighborhoodSurface({
               )
             }
           />
-          {npcs.map((npc) => (
+          {npcs.filter((npc) => !returnIds.has(npc.id)).map((npc) => (
             <NeighborhoodNpcActor
               key={npc.id}
               npc={npc}
@@ -1398,7 +1398,7 @@ export function R3FNeighborhoodSurface({
               ))}
           {/* Returned market NPCs retain one identity and use the real residential approach. */}
           {!overview &&
-            returningAgents.slice(0, 1).map((agent) => {
+            returningAgents.map((agent) => {
               const agentReturnRoute = returnRoutes.get(agent.identity.id);
               if (!agentReturnRoute) return null;
               const arrived = agent.neighborhoodReturn?.status === "arrived";
