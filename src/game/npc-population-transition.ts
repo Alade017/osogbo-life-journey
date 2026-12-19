@@ -48,24 +48,30 @@ export function applyPopulationPortalCommand(
   if (!location) return state;
   return {
     ...state,
-    agents: state.agents.map((item) =>
-      item.identity.id === agent.identity.id
-        ? {
-            ...interruptPopulationExecution(item),
-            location,
-            venuePosition: command.kind === "enter" ? command.portal.entry : undefined,
-            // Return routing is owned by the assigned residential neighbourhood,
-            // not the venue slug. Venue slugs and neighbourhood slugs are different
-            // namespaces and must never be treated as interchangeable.
-            neighborhoodReturn:
-              command.kind === "exit" &&
-              item.residentialHome &&
-              item.residentialHome.districtId === location.endpoint.destination.districtId &&
-              item.residentialHome.districtId === item.identity.homeDistrictId
-                ? { sceneSlug: item.residentialHome.sceneSlug, status: "walking" as const }
-                : undefined,
-          }
-        : item,
-    ),
+    agents: state.agents.map((item) => {
+      if (item.identity.id !== agent.identity.id) return item;
+      const mappedHome = item.ownedHome?.residenceMapping;
+      const mappedSceneIsValid = !!mappedHome &&
+        mappedHome.districtId === location.endpoint.destination.districtId &&
+        mappedHome.districtId === item.identity.homeDistrictId &&
+        mappedHome.compoundId === `${mappedHome.districtId}:${mappedHome.sceneSlug}:${mappedHome.obstacleId}`;
+      const returnSceneSlug = mappedSceneIsValid
+        ? mappedHome.sceneSlug
+        : item.residentialHome?.districtId === location.endpoint.destination.districtId &&
+            item.residentialHome.districtId === item.identity.homeDistrictId
+          ? item.residentialHome.sceneSlug
+          : null;
+      return {
+        ...interruptPopulationExecution(item),
+        location,
+        venuePosition: command.kind === "enter" ? command.portal.entry : undefined,
+        // A verified purchased lot takes precedence, even before its neighbourhood
+        // scene is loaded and its pathfinder-checked assignment is materialized.
+        neighborhoodReturn:
+          command.kind === "exit" && returnSceneSlug
+            ? { sceneSlug: returnSceneSlug, status: "walking" as const }
+            : undefined,
+      };
+    }),
   };
 }
