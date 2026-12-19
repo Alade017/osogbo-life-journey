@@ -73,6 +73,7 @@ export function observeResidentialCooking(
   const station = observation.station;
   const planned = assignment.station;
   const now = runtimeMinute(state);
+  const expectedSession = `${planned.residenceId}:${assignment.npcId}:${assignment.decisionMinute}:${planned.id}:${assignment.recipe.mealId}`;
   const valid =
     !!agent &&
     agent.identity.source === "generated" &&
@@ -91,7 +92,7 @@ export function observeResidentialCooking(
     decision.activity === "prepare" &&
     decision.startedAt === assignment.decisionMinute &&
     observation.minute === now &&
-    observation.session.trim().length > 0 &&
+    observation.session === expectedSession &&
     observation.active &&
     observation.pose === "cook" &&
     observation.stationAvailable &&
