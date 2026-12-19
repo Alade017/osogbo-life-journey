@@ -92,4 +92,12 @@ describe("grocery live queue spacing", () => {
   it("allows movement once the minimum live spacing is maintained", () => {
     expect(groceryQueuePositionClear([1.4, 1], [1, 1], [[3, 1]])).toBe(true);
   });
+
+  it("allows a shopper to move away from a nearby resident without waiting for full clearance", () => {
+    expect(groceryQueuePositionClear([0.2, 0], [0.5, 0], [[0, 0]])).toBe(true);
+  });
+
+  it("checks every live shopper, not only the next checkout owner", () => {
+    expect(groceryQueuePositionClear([1, 0], [0, 0], [[2, 0], [1.8, 0]])).toBe(false);
+  });
 });

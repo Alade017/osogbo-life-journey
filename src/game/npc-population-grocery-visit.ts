@@ -40,20 +40,6 @@ export function compareGroceryQueueOrder(
     a.npcId.localeCompare(b.npcId);
 }
 
-/** Keep a moving shopper behind the live position of the shopper ahead, including at turns. */
-/** Only earlier queue members constrain this shopper's forward movement. */
-export function groceryQueueBlockers(
-  current: { npcId: string; visit: GroceryVisit },
-  others: readonly { npcId: string; visit: GroceryVisit; position: WalkPoint }[],
-): WalkPoint[] {
-  return others
-    .filter((other) => compareGroceryQueueOrder(
-      { ...other.visit, npcId: other.npcId },
-      { ...current.visit, npcId: current.npcId },
-    ) < 0)
-    .map((other) => other.position);
-}
-
 export function groceryQueuePositionClear(
   candidate: WalkPoint,
   current: WalkPoint,
