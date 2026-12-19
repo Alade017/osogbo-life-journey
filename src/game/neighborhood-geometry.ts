@@ -127,7 +127,7 @@ export function residentialCompoundCollisionFootprints({
 }
 
 export const RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO = 0.72;
-export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.32;
+export const RESIDENTIAL_NPC_DOOR_CENTER_RATIO = 0.335;
 
 export function residentialCompoundDoorLayout(houseWidth: number) {
   if (!Number.isFinite(houseWidth) || houseWidth <= 0) return [];
@@ -136,7 +136,7 @@ export function residentialCompoundDoorLayout(houseWidth: number) {
     {
       kind: "npc" as const,
       center: houseWidth * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
-      width: Math.min(0.72, houseWidth * 0.36),
+      width: Math.min(0.63, houseWidth * 0.324),
     },
   ];
 }
