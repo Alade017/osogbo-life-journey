@@ -236,6 +236,16 @@ export function furnitureOperatingObstacle(
   };
 }
 
+/** Return a walk target in the centre of a model-supported operating zone. */
+export function furnitureInteractionPoint(
+  p: HousePlacement, slots: HouseSlot[], width: number, depth: number,
+): RoomPoint {
+  const operating = furnitureOperatingObstacle(p, slots, width, depth);
+  return operating
+    ? [operating.x, 0.06, operating.z]
+    : placementPoint(p, slots, width, depth);
+}
+
 /**
  * Interior-side clearance below blueprint windows. The renderer currently places
  * these openings on the left exterior wall, with a 0.9 m sill and 1.15 m glazing.

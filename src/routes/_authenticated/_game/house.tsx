@@ -7,6 +7,7 @@ import { planHouseArrangement } from "@/game/house-arrangement";
 import {
   findRoomPath,
   placementPoint,
+  furnitureInteractionPoint,
   packagePoint,
   roomObstacles,
   runHomeEntryWalk,
@@ -1558,7 +1559,10 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     setSelectedPlacement(null);
     setWalkingTask(ACTION_CATALOG[action].name);
     try {
-      const arrived = await walkTo(placementPoint(placement, slots, roomWidth, roomDepth), true);
+      const arrived = await walkTo(
+        furnitureInteractionPoint(placement, slots, roomWidth, roomDepth),
+        true,
+      );
       if (!arrived || version !== interactionVersion.current) return false;
       setStartingTask(true);
       setWalkingTask(null);

@@ -93,6 +93,20 @@ describe("house navigation", () => {
     expect(machine.d).toBeCloseTo(machineBody.d + 0.9);
     expect(machine.z).toBeCloseTo(machineBody.z + 0.45);
   });
+  it("routes interaction toward the furniture's operating side", () => {
+    const at = (art_key: string) => ({
+      id: art_key, item_id: art_key, art_key, slot_type: "furniture",
+      category: "furniture", slot: art_key, x: 50, y: 50,
+    });
+    const fridge = at("fridge");
+    const centre = placementPoint(fridge, [], 14, 11.2);
+    const approach = furnitureInteractionPoint(fridge, [], 14, 11.2);
+    expect(approach[0]).toBeCloseTo(centre[0]);
+    expect(approach[2]).toBeGreaterThan(centre[2]);
+    expect(furnitureInteractionPoint(at("sofa"), [], 14, 11.2)).toEqual(
+      placementPoint(at("sofa"), [], 14, 11.2),
+    );
+  });
   it("uses the fallback geometry footprint for a three-seater sofa", () => {
     const placement = {
       id: "sofa",
