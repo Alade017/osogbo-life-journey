@@ -1,10 +1,11 @@
 import type { PopulationIdentity } from "./npc-population";
 import { NPC_PURCHASABLE_HOUSE_TYPES, type NpcOwnedProperty } from "./npc-population-housing";
-import { initialNpcBudget, type NpcBudget } from "./npc-population-economy";
+import { initialNpcBudget, type NpcBudget, type NpcInventory } from "./npc-population-economy";
 
-export const NPC_HOUSEHOLD_SCHEMA_VERSION = 5;
-export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v5";
-export const LEGACY_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v4";
+export const NPC_HOUSEHOLD_SCHEMA_VERSION = 6;
+export const NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v6";
+export const LEGACY_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v5";
+export const LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v4";
 export const LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY = "osogbo-life:npc-households:v3";
 export const NPC_HOUSEHOLD_CAPACITY = 4;
 
@@ -45,6 +46,8 @@ export type NpcHouseholdState = Readonly<{
   ownedProperties: readonly NpcOwnedProperty[];
   /** NPC-only starting balances and transaction high-water marks. */
   npcBudgets: readonly NpcBudget[];
+  /** Durable NPC-owned shop inventory; separate from player inventory. */
+  npcInventories: readonly NpcInventory[];
 }>;
 
 /** Storage boundary: replace this adapter with a database-backed implementation later.
@@ -119,6 +122,7 @@ export function createDefaultNpcHouseholdState(
     households,
     residences,
     ownedProperties: [],
+    npcInventories: generatedResidents(population).map((identity) => ({ npcId: identity.id, items: [] })),
     npcBudgets: generatedResidents(population).flatMap((identity) => {
       const budget = initialNpcBudget(identity);
       return budget ? [budget] : [];
@@ -133,7 +137,7 @@ export function validateNpcHouseholdState(
   if (!isRecord(state) || state.schemaVersion !== NPC_HOUSEHOLD_SCHEMA_VERSION ||
       !Array.isArray(state.compounds) || !Array.isArray(state.households) ||
       !Array.isArray(state.residences) || !Array.isArray(state.ownedProperties) ||
-      !Array.isArray(state.npcBudgets)) return false;
+      !Array.isArray(state.npcBudgets) || !Array.isArray(state.npcInventories)) return false;
 
   const expected = generatedResidents(population);
   const expectedById = new Map(expected.map((identity) => [identity.id, identity]));
@@ -242,6 +246,26 @@ export function validateNpcHouseholdState(
         budgetNpcIds.has(raw.npcId)) return false;
     budgetNpcIds.add(raw.npcId);
   }
+  const inventoryNpcIds = new Set<string>();
+  for (const raw of state.npcInventories) {
+    if (!isRecord(raw) || typeof raw.npcId !== "string" || !expectedById.has(raw.npcId) ||
+        !Array.isArray(raw.items) || inventoryNpcIds.has(raw.npcId)) return false;
+    const itemIds = new Set<string>();
+    for (const item of raw.items) {
+      if (!isRecord(item) || typeof item.itemId !== "string" || !item.itemId.trim() ||
+          typeof item.name !== "string" || !item.name.trim() ||
+          !Number.isSafeInteger(item.quantity) || (item.quantity as number) < 1 ||
+          !Number.isSafeInteger(item.maxStack) || (item.maxStack as number) < 1 ||
+          typeof item.stackable !== "boolean" ||
+          (item.quantity as number) > (item.stackable ? item.maxStack as number : 1) ||
+          itemIds.has(item.itemId)) return false;
+      itemIds.add(item.itemId);
+    }
+    inventoryNpcIds.add(raw.npcId);
+  }
+  if (inventoryNpcIds.size !== expectedById.size ||
+      [...expectedById.keys()].some((id) => !inventoryNpcIds.has(id))) return false;
+
   if (budgetNpcIds.size !== expectedById.size ||
       [...expectedById.keys()].some((id) => !budgetNpcIds.has(id))) return false;
 
@@ -271,12 +295,13 @@ export function createLocalNpcHouseholdRepository(
           return validateNpcHouseholdState(parsed, population) ? parsed : null;
         }
 
-        const legacyV4 = storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY);
-        const legacyV3 = legacyV4 ? null : storage.getItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY);
-        const legacy = legacyV4 ?? legacyV3;
+        const legacyV5 = storage.getItem(LEGACY_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacyV4 = legacyV5 ? null : storage.getItem(LEGACY_V4_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacyV3 = legacyV5 || legacyV4 ? null : storage.getItem(LEGACY_V3_NPC_HOUSEHOLD_STORAGE_KEY);
+        const legacy = legacyV5 ?? legacyV4 ?? legacyV3;
         if (!legacy) return null;
         const parsed: unknown = JSON.parse(legacy);
-        const expectedLegacyVersion = legacyV4 ? 4 : 3;
+        const expectedLegacyVersion = legacyV5 ? 5 : legacyV4 ? 4 : 3;
         if (!isRecord(parsed) || parsed.schemaVersion !== expectedLegacyVersion ||
             !Array.isArray(parsed.compounds) || !Array.isArray(parsed.households) ||
             !Array.isArray(parsed.residences)) return null;
@@ -287,7 +312,8 @@ export function createLocalNpcHouseholdRepository(
           ...parsed,
           schemaVersion: NPC_HOUSEHOLD_SCHEMA_VERSION,
           ownedProperties: Array.isArray(parsed.ownedProperties) ? parsed.ownedProperties : [],
-          npcBudgets: generatedResidents(population).flatMap((identity) => {
+          npcInventories: generatedResidents(population).map((identity) => ({ npcId: identity.id, items: [] })),
+          npcBudgets: Array.isArray(parsed.npcBudgets) ? parsed.npcBudgets : generatedResidents(population).flatMap((identity) => {
             const budget = initialNpcBudget(identity);
             return budget ? [budget] : [];
           }),
