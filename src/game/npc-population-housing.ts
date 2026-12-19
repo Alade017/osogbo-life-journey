@@ -3,12 +3,21 @@ import { HOUSING } from "./housing/eligibility";
 import type { PopulationDistrictId, PopulationIdentity } from "./npc-population";
 import { npcEssentialReserve, type NpcBudget } from "./npc-population-economy";
 
+export type NpcHouseResidenceMapping = Readonly<{
+  compoundId: string;
+  obstacleId: string;
+  sceneSlug: string;
+  districtId: PopulationDistrictId;
+}>;
+
 export type NpcHouseOffer = Readonly<{
   propertyId: string;
   houseTypeId: string;
   districtId: PopulationDistrictId;
   purchasePrice: number;
   active: boolean;
+  /** Present only when listing metadata explicitly identifies a real scene compound. */
+  residenceMapping: NpcHouseResidenceMapping | null;
 }>;
 
 export type NpcOwnedHome = Readonly<{
@@ -17,6 +26,7 @@ export type NpcOwnedHome = Readonly<{
   districtId: PopulationDistrictId;
   purchasePrice: number;
   purchasedAtMinute: number;
+  residenceMapping: NpcHouseResidenceMapping | null;
 }>;
 
 export type NpcHousePurchase = Readonly<{
@@ -28,6 +38,29 @@ export type NpcHousePurchase = Readonly<{
 
 const houseType = (id: string) => HOUSING.find((house) => house.id === id);
 const districtIds = new Set<string>(town.districts.map((district) => district.id));
+
+function parseResidenceMapping(
+  value: unknown,
+  listingDistrictId: string,
+): NpcHouseResidenceMapping | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const mapping = value as Record<string, unknown>;
+  const { compound_id, obstacle_id, scene_slug, district_id } = mapping;
+  if (
+    typeof compound_id !== "string" || !compound_id.trim() ||
+    typeof obstacle_id !== "string" || !obstacle_id.trim() ||
+    typeof scene_slug !== "string" || !scene_slug.trim() ||
+    typeof district_id !== "string" || !districtIds.has(district_id) ||
+    district_id !== listingDistrictId ||
+    compound_id !== `${district_id}:${scene_slug}:${obstacle_id}`
+  ) return null;
+  return {
+    compoundId: compound_id,
+    obstacleId: obstacle_id,
+    sceneSlug: scene_slug,
+    districtId: district_id as PopulationDistrictId,
+  };
+}
 
 /** Normalize active listings from the existing property catalogue. */
 export function parseNpcHouseOffers(
@@ -59,6 +92,7 @@ export function parseNpcHouseOffers(
       districtId: districtId as PopulationDistrictId,
       purchasePrice: row.purchase_price!,
       active: true,
+      residenceMapping: parseResidenceMapping(metadata["residential_compound"], districtId),
     }];
   });
 }
@@ -133,6 +167,7 @@ export function purchaseNpcHouse(
       districtId: offer.districtId,
       purchasePrice: offer.purchasePrice,
       purchasedAtMinute: transaction.minute,
+      residenceMapping: offer.residenceMapping,
     },
     reason: null,
   };
