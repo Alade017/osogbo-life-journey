@@ -5,7 +5,7 @@ import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import type { PopulationFoodStock } from "@/game/npc-population-food-catalogue";
 
 // Synthetic fixture, not a production recipe or an invented game catalogue entry.
-const recipe: PopulationRecipe = { mealId: "jollof", ingredients: [{ itemId: "raw", quantity: 2 }],
+const recipe: PopulationRecipe = { mealId: "jollof", ingredients: [{ itemIds: ["raw"], quantity: 2 }],
   outputQuantity: 1, output: { id: "meal", slug: "meal", name: "Test meal", category: "food", icon: "",
     usable: true, effects: { stat_changes: { hunger: -35 }, time_minutes: 3 }, buy_price: 1, max_stack: 4, stackable: true } };
 const stock: readonly PopulationFoodStock[] = [{ itemId: "raw", name: "Raw ingredient", quantity: 3, preparation: "ingredient" }];
@@ -22,6 +22,27 @@ describe("NPC cooking inventory transaction", () => {
     expect(preparePopulationRecipe(stock, { ...recipe, ingredients: [...recipe.ingredients, ...recipe.ingredients] })).toBeNull();
     expect(preparePopulationRecipe(stock, { ...recipe, outputQuantity: 5 })).toBeNull();
     expect(preparePopulationRecipe(stock, { ...recipe, output: { ...recipe.output, effects: {} } })).toBeNull();
+  });
+
+  it("skips unavailable optional ingredients and uses the configured fish substitute", () => {
+    const optionalRecipe = {
+      ...recipe,
+      ingredients: [
+        { itemIds: ["raw"], quantity: 2 },
+        { itemIds: ["optional"], quantity: 1, optional: true },
+      ],
+    };
+    expect(preparePopulationRecipe(stock, optionalRecipe)?.[0]?.quantity).toBe(1);
+
+    const fishRecipe = {
+      ...recipe,
+      ingredients: [{ itemIds: ["fish-id", "fresh-catfish-id"], quantity: 1 }],
+    };
+    const fishStock: readonly PopulationFoodStock[] = [
+      { itemId: "fresh-catfish-id", name: "Fresh catfish", quantity: 1, preparation: "ingredient" },
+    ];
+    expect(preparePopulationRecipe(fishStock, fishRecipe)?.some(item => item.itemId === "fresh-catfish-id")).toBe(false);
+    expect(preparePopulationRecipe(fishStock, fishRecipe)?.some(item => item.itemId === "meal")).toBe(true);
   });
   it("requires verified kitchen access, elapsed duration and a single completion", () => {
     const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
