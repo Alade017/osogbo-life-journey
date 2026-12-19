@@ -5,7 +5,9 @@ import {
   runtimeSocialAction,
   runtimeCompleteNpcWork,
   runtimeNpcPurchase,
+  runtimeNpcCataloguePurchase,
 } from "@/game/npc-population-commands";
+import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
 
 const scene = {
@@ -92,6 +94,87 @@ describe("population commands", () => {
     const restored = { ...state, agents: [restoredAgent] };
     expect(runtimeCompleteNpcWork(restored, npcId, execution, evidence).accepted).toBe(false);
   });
+  it("records a verified non-food shop purchase in NPC inventory and reserves finite stock", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const shopExecution: PopulationVenueExecution = {
+      ...execution,
+      activity: "shop",
+      startedAt: now,
+      decisionMinute: now,
+    };
+    const shoppingAgent = {
+      ...agent,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      venueExecution: shopExecution,
+    };
+    const shopping = { ...state, agents: [shoppingAgent] };
+    const row: PopulationFoodCatalogueRow = {
+      id: "household-offer",
+      is_available: true,
+      buy_price: 100,
+      minimum_quantity: 1,
+      stock: 1,
+      item: {
+        id: "item-bucket", slug: "household-bucket", name: "Household Bucket",
+        category: "household", icon: "bucket", usable: false, effects: null,
+        buy_price: 100, max_stack: 10, stackable: true,
+      },
+      shop: {
+        id: "household-shop", slug: "oja-oba-market", location_id: "location-1",
+        is_open: true, opening_hour: 0, closing_hour: 24,
+      },
+    };
+    const evidence = {
+      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "stall",
+      minute: now, arrived: true, stationAvailable: true,
+    };
+    const bought = runtimeNpcCataloguePurchase(
+      shopping, npcId, shopExecution, row, "household-purchase-1", evidence,
+    );
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]!.ownedItems).toEqual([{
+      itemId: "item-bucket", name: "Household Bucket", quantity: 1, maxStack: 10, stackable: true,
+    }]);
+    expect(bought.state.npcShopStockPurchases).toEqual([{ offerId: "household-offer", quantity: 1 }]);
+    expect(bought.state.agents[0]!.budget.cash).toBe(agent.budget.cash - 100);
+    expect(runtimeNpcCataloguePurchase(
+      bought.state, npcId, shopExecution, row, "household-purchase-1", evidence,
+    ).accepted).toBe(false);
+  });
+
+  it("rejects non-food purchases without confirmed fixture access or sufficient stock", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const shopExecution: PopulationVenueExecution = {
+      ...execution, activity: "shop", startedAt: now, decisionMinute: now,
+    };
+    const shopping = { ...state, agents: [{
+      ...agent,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      venueExecution: shopExecution,
+    }] };
+    const row: PopulationFoodCatalogueRow = {
+      id: "out-of-stock", is_available: true, buy_price: 100, minimum_quantity: 1, stock: 0,
+      item: {
+        id: "item-chair", slug: "household-chair", name: "Chair", category: "household",
+        icon: "chair", usable: false, effects: null, buy_price: 100, max_stack: 1, stackable: false,
+      },
+      shop: {
+        id: "household-shop", slug: "oja-oba-market", location_id: "location-1",
+        is_open: true, opening_hour: 0, closing_hour: 24,
+      },
+    };
+    const evidence = {
+      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "stall",
+      minute: now, arrived: true, stationAvailable: true,
+    };
+    expect(runtimeNpcCataloguePurchase(
+      shopping, npcId, shopExecution, row, "out-of-stock-purchase", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcCataloguePurchase(
+      shopping, npcId, shopExecution, row, "wrong-fixture", { ...evidence, arrived: false },
+    ).accepted).toBe(false);
+  });
+
   it("requires a shopping intention and rejects repeated purchases", () => {
     const offers = [{ id: "food", category: "food", price: 100, available: true }] as const;
     expect(runtimeNpcPurchase(state, npcId, scene, offers, "food", "purchase-1").accepted).toBe(
