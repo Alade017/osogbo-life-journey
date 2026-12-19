@@ -105,7 +105,7 @@ describe("NPC residential ownership", () => {
     expect(result.home).toMatchObject({
       propertyId: offer.propertyId,
       houseTypeId: offer.houseTypeId,
-      residenceMapping: null,
+      residenceMapping: offer.residenceMapping,
     });
     expect(result.budget.cash).toBeGreaterThanOrEqual(npcEssentialReserve());
     expect(result.budget.cash + result.budget.savings).toBe(
