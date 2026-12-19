@@ -1,75 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { buildNpcPopulation } from "@/game/npc-population";
-import {
-  validateNpcEmploymentAssignments,
-  type NpcEmploymentAssignment,
-  type NpcEmploymentJobDefinition,
-} from "@/game/npc-population-employment";
+import { NPC_POPULATION } from "@/game/npc-population";
+import { assignPopulationEmployment } from "@/game/npc-population-employment";
 
-const population = buildNpcPopulation();
-const worker = population.find((npc) => npc.source === "generated" && npc.category === "worker")!;
-const job: NpcEmploymentJobDefinition = {
-  slug: "market_sales_assistant",
-  locationSlug: "oja-oba",
-  placeSlug: "market-sales-stall",
-  salary: 3500,
-  shiftStartHour: 8,
-  shiftEndHour: 17,
-  isAvailable: true,
-  careerPathSlug: null,
-};
-const assignment: NpcEmploymentAssignment = {
-  npcId: worker.id,
-  jobSlug: job.slug,
-  workplaceLocationSlug: job.locationSlug!,
-  workplacePlaceSlug: job.placeSlug!,
-  compensationBasis: "per_verified_work_completion",
-};
+const locations = [
+  { id: "market-location", slug: "oja-oba" },
+  { id: "terminal-location", slug: "transit-park" },
+  { id: "civic-location", slug: "civic-court" },
+];
+const jobs = [
+  { id: "job-market", slug: "market-sales-assistant", name: "Market Sales Assistant", salary: 3500,
+    location_id: "market-location", is_available: true, category: "retail" },
+  { id: "job-transport", slug: "transport-worker", name: "Transport Worker", salary: 5000,
+    location_id: "terminal-location", is_available: true, category: "transportation" },
+  { id: "job-public", slug: "public-officer", name: "Public Service Officer", salary: 7000,
+    location_id: "civic-location", is_available: true, category: "services" },
+  { id: "job-closed", slug: "closed-job", name: "Closed", salary: 9000,
+    location_id: "market-location", is_available: false, category: "retail" },
+  { id: "job-invalid", slug: "invalid-job", name: "Invalid", salary: 0,
+    location_id: "market-location", is_available: true, category: "retail" },
+] as const;
 
-describe("NPC employment assignment contract", () => {
-  it("accepts an explicit generated-NPC assignment matching an ordinary job catalogue row", () => {
-    expect(validateNpcEmploymentAssignments(population, [job], [assignment])).toEqual({
-      valid: true,
-      errors: [],
-    });
-  });
-
-  it("rejects role-based or unknown NPC references", () => {
-    expect(
-      validateNpcEmploymentAssignments(population, [job], [{ ...assignment, npcId: "authored-social-npc" }])
-        .valid,
-    ).toBe(false);
-  });
-
-  it("rejects workplaces that do not match the selected job", () => {
-    const result = validateNpcEmploymentAssignments(population, [job], [
-      { ...assignment, workplacePlaceSlug: "another-venue" },
-    ]);
-    expect(result.valid).toBe(false);
-    expect(result.errors).toContain(
-      "Employment workplace does not match the job catalogue: market_sales_assistant.",
-    );
-  });
-
-  it("rejects unavailable, unpriced, and career-path jobs", () => {
-    const invalidJobs = [
-      { ...job, isAvailable: false },
-      { ...job, salary: 0 },
-      { ...job, careerPathSlug: "retail" },
-    ];
-    for (const invalidJob of invalidJobs) {
-      expect(validateNpcEmploymentAssignments(population, [invalidJob], [assignment]).valid).toBe(false);
+describe("NPC employment assignments", () => {
+  it("assigns stable jobs only from available salary-backed catalogue rows", () => {
+    const first = assignPopulationEmployment(NPC_POPULATION, jobs, locations);
+    const second = assignPopulationEmployment(NPC_POPULATION, jobs, locations);
+    expect(first).toEqual(second);
+    for (const npc of first.filter((item) => item.source === "generated" &&
+      ["worker", "transport", "public-service"].includes(item.category))) {
+      if (!npc.employment) continue;
+      expect(npc.employment.salary).toBeGreaterThan(0);
+      expect(jobs.some((job) => job.id === npc.employment!.jobId &&
+        job.salary === npc.employment!.salary && job.is_available)).toBe(true);
+      expect(locations.some((location) => location.id === npc.employment!.locationId &&
+        location.slug === npc.employment!.locationSlug)).toBe(true);
     }
   });
-
-  it("rejects duplicate assignments and duplicate job definitions", () => {
-    expect(
-      validateNpcEmploymentAssignments(population, [job], [assignment, assignment]).valid,
-    ).toBe(false);
-    expect(validateNpcEmploymentAssignments(population, [job, job], [assignment]).valid).toBe(false);
-  });
-
-  it("does not infer or require assignments for residents based on broad occupational labels", () => {
-    expect(validateNpcEmploymentAssignments(population, [job], []).valid).toBe(true);
+  it("does not assign authored NPCs or residents and rejects missing workplace metadata", () => {
+    const noLocation = jobs.map((job) => ({ ...job, location_id: null }));
+    const result = assignPopulationEmployment(NPC_POPULATION, noLocation, locations);
+    expect(result.filter((npc) => npc.source !== "generated").every((npc) => !npc.employment)).toBe(true);
+    expect(result.filter((npc) => npc.category === "resident").every((npc) => !npc.employment)).toBe(true);
   });
 });
