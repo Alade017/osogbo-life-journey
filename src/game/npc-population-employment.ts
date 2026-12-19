@@ -19,6 +19,7 @@ export type PopulationEmployment = Readonly<{
   landmarkId: string;
   shiftStartHour: number;
   shiftEndHour: number;
+  durationMinutes: number;
 }>;
 
 export type NpcEmploymentJobDefinition = Readonly<{
@@ -34,6 +35,7 @@ export type NpcEmploymentJobDefinition = Readonly<{
   salary: number;
   shiftStartHour: number;
   shiftEndHour: number;
+  durationMinutes: number;
   isAvailable: boolean;
   /** Career-path jobs use a separate rank/shift payment model and are not eligible here. */
   careerPathSlug: string | null;
@@ -160,7 +162,9 @@ export function assignPopulationEmployment(
     landmarks.get(job.locationSlug)?.districtId === job.districtId &&
     Number.isInteger(job.shiftStartHour) && job.shiftStartHour >= 0 && job.shiftStartHour <= 23 &&
     Number.isInteger(job.shiftEndHour) && job.shiftEndHour >= 1 && job.shiftEndHour <= 24 &&
-    job.shiftStartHour !== job.shiftEndHour,
+    job.shiftStartHour < job.shiftEndHour &&
+    Number.isInteger(job.durationMinutes) && job.durationMinutes > 0 &&
+    job.shiftStartHour * 60 + job.durationMinutes <= 1440,
   ).sort((a, b) => a.slug.localeCompare(b.slug));
 
   return population.map((npc) => {
@@ -184,6 +188,7 @@ export function assignPopulationEmployment(
         landmarkId: job.landmarkId!,
         shiftStartHour: job.shiftStartHour,
         shiftEndHour: job.shiftEndHour,
+      durationMinutes: job.durationMinutes,
       },
     };
   });
@@ -238,6 +243,7 @@ export function populationEmploymentJobsFromCatalog(
       salary: typeof row.salary === "number" ? row.salary : 0,
       shiftStartHour: typeof row.shift_start_hour === "number" ? row.shift_start_hour : -1,
       shiftEndHour: typeof row.shift_end_hour === "number" ? row.shift_end_hour : -1,
+      durationMinutes: typeof row.duration_minutes === "number" ? row.duration_minutes : 0,
       isAvailable: row.is_available === true,
       careerPathSlug: careerPathForJob(slug),
     } satisfies NpcEmploymentJobDefinition];
