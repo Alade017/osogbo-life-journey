@@ -126,6 +126,27 @@ describe("NPC residential database scene data", () => {
     })).toBeNull();
   });
 
+  it("does not treat upstairs furniture as reachable through the ground-floor portal", () => {
+    const upstairsBed = { ...base.fixtures[0], floor: 1 };
+    expect(parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [upstairsBed, base.fixtures[1]],
+    })).toBeNull();
+
+    const record = parseNpcResidentialSceneRecord({
+      ...base,
+      fixtures: [base.fixtures[0], base.fixtures[1], {
+        ...base.fixtures[0],
+        id: "upstairs-bed",
+        slot_id: "upstairs-bed",
+        floor: 1,
+      }],
+    });
+    expect(record).not.toBeNull();
+    expect(toNpcResidentialRestStations(record!)).toHaveLength(2);
+    expect(record?.placements).toHaveLength(3);
+  });
+
   it("builds rest stations from authored fixture coordinates and resident access", () => {
     const record = parseNpcResidentialSceneRecord(base)!;
     const stations = toNpcResidentialRestStations(record);
