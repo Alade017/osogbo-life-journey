@@ -712,6 +712,27 @@ export function FurnitureFallback({
           <boxGeometry args={[0.055, 0.025, 0.09]} />
           <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} />
         </mesh>
+        {/* Integrated task chair: its seat faces the monitor at local -Z. */}
+        <mesh castShadow receiveShadow position={[0, 0.22, 0.72]}>
+          <cylinderGeometry args={[0.24, 0.25, 0.08, 16]} />
+          <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} roughness={0.78} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, 0.47, 0.72]}>
+          <boxGeometry args={[0.56, 0.1, 0.52]} />
+          <meshStandardMaterial color={FURNITURE_COLOURS.sofaCushion} roughness={0.9} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, 0.82, 0.96]}>
+          <boxGeometry args={[0.56, 0.62, 0.1]} />
+          <meshStandardMaterial color={FURNITURE_COLOURS.sofaCushion} roughness={0.9} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, 0.34, 0.72]}>
+          <cylinderGeometry args={[0.045, 0.06, 0.24, 12]} />
+          <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} metalness={0.35} roughness={0.5} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, 0.08, 0.72]}>
+          <cylinderGeometry args={[0.28, 0.28, 0.05, 5]} />
+          <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} metalness={0.35} roughness={0.5} />
+        </mesh>
       </group>
     );
   if (kind === "television" || kind === "computer")

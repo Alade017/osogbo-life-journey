@@ -197,7 +197,15 @@ export function furnitureObstacle(
   const angle = ((p.rotation_deg ?? 0) * Math.PI) / 180;
   const c = Math.abs(Math.cos(angle)),
     s = Math.abs(Math.sin(angle));
-  return { x: point[0], z: point[2], w: w! * c + d! * s, d: w! * s + d! * c };
+  // The computer's integrated chair extends only toward local +Z; centre its
+  // collision envelope over the complete desk-and-chair assembly, not the desk.
+  const localZOffset = profile === "computer" ? 0.365 : 0;
+  return {
+    x: point[0] - Math.sin(angle) * localZOffset,
+    z: point[2] + Math.cos(angle) * localZOffset,
+    w: w! * c + d! * s,
+    d: w! * s + d! * c,
+  };
 }
 /** Operating-space envelope; local +Z is the service/access side before rotation. */
 export function furnitureOperatingObstacle(
