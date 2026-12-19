@@ -143,6 +143,61 @@ describe("population commands", () => {
     ).accepted).toBe(false);
   });
 
+  it("reserves the last catalogue unit across different NPC shoppers", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const second = base.agents.find((candidate) => candidate.identity.source === "generated" &&
+      candidate.identity.id !== npcId)!;
+    const makeExecution = (id: string): PopulationVenueExecution => ({
+      ...execution,
+      activity: "shop",
+      startedAt: now,
+      decisionMinute: now,
+      assignment: { ...execution.assignment, npcId: id, fixtureId: "household-0" },
+    });
+    const firstExecution = makeExecution(npcId);
+    const secondExecution = makeExecution(second.identity.id);
+    const makeAgent = (source: typeof agent, executionForNpc: PopulationVenueExecution) => ({
+      ...source,
+      location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
+      destination: scene,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      venueExecution: executionForNpc,
+    });
+    const shared = {
+      ...base,
+      agents: [
+        makeAgent(agent, firstExecution),
+        makeAgent(second, secondExecution),
+      ],
+    };
+    const row: PopulationFoodCatalogueRow = {
+      id: "single-stock-offer", is_available: true, buy_price: 100,
+      minimum_quantity: 1, stock: 1,
+      item: {
+        id: "single-stock-item", slug: "household-item", name: "Household Item",
+        category: "household", icon: "box", usable: false, effects: null,
+        buy_price: 100, max_stack: 5, stackable: true,
+      },
+      shop: {
+        id: "market-shop", slug: "oja-oba-market", location_id: "location-1",
+        is_open: true, opening_hour: 0, closing_hour: 23,
+      },
+    };
+    const evidence = {
+      locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
+      minute: now, arrived: true, stationAvailable: true,
+    };
+    const firstPurchase = runtimeNpcCataloguePurchase(
+      shared, npcId, firstExecution, row, "first-npc-purchase", evidence,
+    );
+    expect(firstPurchase.accepted).toBe(true);
+    const secondPurchase = runtimeNpcCataloguePurchase(
+      firstPurchase.state, second.identity.id, secondExecution, row, "second-npc-purchase", evidence,
+    );
+    expect(secondPurchase.accepted).toBe(false);
+    expect(secondPurchase.state).toBe(firstPurchase.state);
+  });
+
   it("rejects non-food purchases without confirmed fixture access or sufficient stock", () => {
     const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
     const shopExecution: PopulationVenueExecution = {
