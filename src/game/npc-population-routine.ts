@@ -29,6 +29,29 @@ const resident = day([
   [1080, "rest", "home"],
   [1320, "sleep", "home"],
 ]);
+function employedWorkerDay(npc: PopulationIdentity): readonly RoutineBlock[] | undefined {
+  const employment = npc.employment;
+  if (!employment) return undefined;
+  const start = employment.shiftStartHour * 60;
+  const end = employment.shiftEndHour * 60;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > 1440) {
+    return undefined;
+  }
+  const transitions: Transition[] = [
+    [0, "sleep", "home"],
+    [Math.max(0, start - 90), "prepare", "home"],
+    [Math.max(0, start - 30), "commute", "street"],
+    [start, "work", "workplace"],
+    [end, "commute", "street"],
+    [Math.min(1320, end + 30), "rest", "home"],
+    [1320, "sleep", "home"],
+  ];
+  const ordered = transitions
+    .sort((a, b) => a[0] - b[0])
+    .filter((transition, index, values) => index === 0 || transition[0] > values[index - 1]![0]);
+  return day(ordered);
+}
+
 const worker = day([
   [0, "sleep", "home"],
   [360, "prepare", "home"],
@@ -100,7 +123,7 @@ export function populationRoutine(
     return weekend;
   switch (npc.category) {
     case "worker":
-      return worker;
+      return employedWorkerDay(npc) ?? worker;
     case "student":
       return student;
     case "transport":
