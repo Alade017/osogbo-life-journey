@@ -90,10 +90,7 @@ export function confirmPopulationNeighborhoodReturn(
   tolerance: number,
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === npcId);
-  if (
-    agent?.residentialHome?.sceneSlug === sceneSlug &&
-    Math.hypot(target.x - agent.residentialHome.approach.x, target.y - agent.residentialHome.approach.y) > tolerance
-  ) return state;
+  const home = agent?.residentialHome;
   if (
     !agent?.neighborhoodReturn ||
     agent.neighborhoodReturn.status !== "walking" ||
@@ -105,9 +102,10 @@ export function confirmPopulationNeighborhoodReturn(
     ![position.x, position.y, target.x, target.y].every(Number.isFinite) ||
     !Number.isFinite(tolerance) ||
     tolerance <= 0 ||
+    (home?.sceneSlug === sceneSlug &&
+      Math.hypot(target.x - home.approach.x, target.y - home.approach.y) > tolerance) ||
     Math.hypot(position.x - target.x, position.y - target.y) > tolerance
-  )
-    return state;
+  ) return state;
   return {
     ...state,
     agents: state.agents.map((item) =>
@@ -128,6 +126,7 @@ export function confirmPopulationResidentialDoorArrival(
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const home = agent?.residentialHome;
+  const previous = agent?.neighborhoodReturn?.position;
   if (
     !agent ||
     agent.identity.source !== "generated" ||
@@ -135,18 +134,16 @@ export function confirmPopulationResidentialDoorArrival(
     home.sceneSlug !== sceneSlug ||
     agent.neighborhoodReturn?.sceneSlug !== sceneSlug ||
     agent.neighborhoodReturn.status !== "arrived" ||
-    !agent.neighborhoodReturn.position ||
-    Math.hypot(
-      agent.neighborhoodReturn.position.x - home.approach.x,
-      agent.neighborhoodReturn.position.y - home.approach.y,
-    ) > tolerance ||
+    !previous ||
     !agent.location ||
     agent.location.journey ||
     agent.location.endpoint.destination.kind !== "district" ||
     agent.location.endpoint.destination.districtId !== home.districtId ||
-    ![position.x, position.y, home.entrance.x, home.entrance.y].every(Number.isFinite) ||
+    ![position.x, position.y, home.approach.x, home.approach.y,
+      home.entrance.x, home.entrance.y, previous.x, previous.y].every(Number.isFinite) ||
     !Number.isFinite(tolerance) ||
     tolerance <= 0 ||
+    Math.hypot(previous.x - home.approach.x, previous.y - home.approach.y) > tolerance ||
     Math.hypot(position.x - home.entrance.x, position.y - home.entrance.y) > tolerance
   ) return state;
   return {
