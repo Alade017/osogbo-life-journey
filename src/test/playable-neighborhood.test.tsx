@@ -567,7 +567,8 @@ it("reports a bounded timeout when joining never resolves", async () => {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15_000);
   });
-  expect(screen.getByRole("button", { name: "Retry connection" })).toBeEnabled();
+  expect(screen.getByText("Offline")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Retry connection" })).not.toBeInTheDocument();
   expect(screen.queryByText(/Connected ·/)).not.toBeInTheDocument();
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1_500);
@@ -661,9 +662,9 @@ it("stops a failed route without sending direct movement through the blocked des
 it("shows the destination while the room is unavailable without accepting local movement", async () => {
   state.join.mockRejectedValue(new Error("Failed to fetch"));
   show();
-  await screen.findByText("Connection unavailable");
+  await screen.findByText("Offline");
   expect(screen.getByText("R3F neighbourhood")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Retry connection" })).toBeEnabled();
+  expect(screen.queryByRole("button", { name: "Retry connection" })).not.toBeInTheDocument();
   expect(state.scene.mock.lastCall?.[0].interactionTargets).toEqual([]);
   expect(state.scene.mock.lastCall?.[0].playersRef.current).toEqual([]);
   await act(async () => state.scene.mock.lastCall?.[0].onGroundTap({ x: 500, y: 300 }));
@@ -687,11 +688,14 @@ it("discards held keys and stale taps when the room disconnects, requiring fresh
     true,
   );
   await act(async () => first.listeners.leave?.(1006));
-  expect(screen.getByText("Connection unavailable")).toBeInTheDocument();
+  expect(screen.getByText("Offline")).toBeInTheDocument();
   act(() => fireEvent.keyDown(window, { code: "ArrowLeft" }));
   await act(async () => previousTap?.({ x: 500, y: 300 }));
   expect(state.scene.mock.lastCall?.[0].groundTarget).toBeNull();
-  await act(async () => screen.getByRole("button", { name: "Retry connection" }).click());
+  // Reconnection is automatic: the browser reporting it is back online triggers a retry.
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 250));
   });

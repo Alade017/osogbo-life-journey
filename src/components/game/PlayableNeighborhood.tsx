@@ -547,6 +547,17 @@ export function PlayableNeighborhood() {
     },
     [area.objects, area.obstacles, area.roads, district],
   );
+  // Reconnect automatically while offline: on a timer and as soon as the browser reports it is back online.
+  useEffect(() => {
+    if (connectionState !== "unavailable") return;
+    const retry = () => setConnectionAttempt((current) => current + 1);
+    const timer = window.setInterval(retry, 5000);
+    window.addEventListener("online", retry);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", retry);
+    };
+  }, [connectionState]);
 
   useEffect(() => {
     if (!player || !district) return;
@@ -1576,60 +1587,14 @@ export function PlayableNeighborhood() {
                 presentation="screen"
                 title={loadingStage.title}
                 detail={loadingStage.detail}
-                action={
-                  loadingStage.retry ? (
-                    <button
-                      type="button"
-                      className="world-loading-retry"
-                      onClick={() => setConnectionAttempt((current) => current + 1)}
-                    >
-                      Retry now
-                    </button>
-                  ) : undefined
-                }
               />
             </div>
           )}
-          {connectionState !== "connected" && (
-            <details className="neighborhood-connection-notice">
-              <summary
-                title={
-                  connectionState === "unavailable"
-                    ? "Connection unavailable"
-                    : "Connecting to the streets"
-                }
-              >
-                {connectionState === "unavailable" ? (
-                  <WifiOff size={17} aria-hidden="true" />
-                ) : (
-                  <Wifi size={17} aria-hidden="true" />
-                )}
-                <span role="status">
-                  {connectionState === "unavailable" ? "Offline" : "Connecting…"}
-                </span>
-              </summary>
-              <div className="neighborhood-connection-panel">
-                <strong>
-                  {connectionState === "unavailable"
-                    ? "Connection unavailable"
-                    : "Connecting to the streets…"}
-                </strong>
-                <p>
-                  {connectionState === "unavailable"
-                    ? connectionError
-                    : "Your destination is open. Movement becomes available when the server connects."}
-                </p>
-                {connectionState === "unavailable" && (
-                  <button
-                    type="button"
-                    onClick={() => setConnectionAttempt((current) => current + 1)}
-                  >
-                    Retry connection
-                  </button>
-                )}
-                <Link to="/map">City map</Link>
-              </div>
-            </details>
+          {connectionState === "unavailable" && (
+            <div className="neighborhood-connection-notice" role="status">
+              <WifiOff size={17} aria-hidden="true" />
+              <span>Offline</span>
+            </div>
           )}
           {district && (
             <>
