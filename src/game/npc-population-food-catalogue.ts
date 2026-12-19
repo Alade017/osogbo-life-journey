@@ -5,7 +5,7 @@ import type { ItemDefinition } from "@/lib/player-state";
 import type { PopulationFoodFacility, PopulationFoodPurpose } from "./npc-population-food";
 import type { PopulationAgent } from "./npc-population-runtime";
 
-type FoodItem = Pick<ItemDefinition, "id" | "slug" | "name" | "category" | "icon" |
+export type PopulationFoodItem = Pick<ItemDefinition, "id" | "slug" | "name" | "category" | "icon" |
   "usable" | "effects" | "buy_price" | "max_stack" | "stackable">;
 export type PopulationFoodCatalogueRow = Readonly<{
   id: string;
@@ -13,7 +13,7 @@ export type PopulationFoodCatalogueRow = Readonly<{
   buy_price: number | null;
   minimum_quantity: number;
   stock: number | null;
-  item: FoodItem | null;
+  item: PopulationFoodItem | null;
   shop: Readonly<{
     id: string; slug: string; location_id: string; is_open: boolean;
     opening_hour: number; closing_hour: number;
@@ -28,7 +28,7 @@ export type PopulationFoodStock = Readonly<{
 }>;
 export type PopulationFoodOffer = Readonly<{
   id: string;
-  item: FoodItem;
+  item: PopulationFoodItem;
   preparation: PopulationFoodStock["preparation"];
   quantity: number;
   total: number;
