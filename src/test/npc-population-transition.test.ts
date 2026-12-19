@@ -106,7 +106,7 @@ describe("NPC portal transitions", () => {
                 purchasePrice: 250_000,
                 purchasedAtMinute: 10,
                 residenceMapping: {
-                  compoundId: `${item.identity.homeDistrictId}: ${mappedSceneSlug}:lot-1`.replace(": ", ":"),
+                  compoundId: `${item.identity.homeDistrictId}:${mappedSceneSlug}:lot-1`,
                   obstacleId: "lot-1",
                   sceneSlug: mappedSceneSlug,
                   districtId: item.identity.homeDistrictId!,
