@@ -676,7 +676,8 @@ grant select on public.npc_residential_compounds,
   public.npc_residence_fixtures
 to authenticated;
 
-grant select on public.npc_residential_scene_data to authenticated;
+revoke all on public.npc_residential_scene_data from anon, authenticated, service_role;
+grant select on public.npc_residential_scene_data to authenticated, service_role;
 -- The invoker-security scene view joins the existing public catalogues.
 grant select on public.house_types, public.content_items to authenticated;
 
