@@ -108,10 +108,10 @@ describe("scene-scaled NPC path clearance", () => {
     const destination = { x: 2, y: 0 };
 
     expect(neighborhoodNpcPathWithFallback(
-      start, destination, wall, bounds, [], 0.15, 0.1,
+      start, destination, wall, bounds, [], 0.25, 0.1,
     )).not.toBeNull();
     expect(neighborhoodNpcPathWithFallback(
-      start, destination, wall, bounds, [], 0.15, 0.825,
+      start, destination, wall, bounds, [], 0.25, 0.825,
     )).toBeNull();
   });
 
