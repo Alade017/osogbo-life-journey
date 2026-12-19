@@ -1224,7 +1224,10 @@ export function R3FNeighborhoodSurface({
                 if (!thresholdTarget) continue;
                 target = thresholdTarget;
               }
-            } else if (activity === "prepare") {
+            } else if (
+              populationNeighborhoodHomeIntent(runtime, npcId, area.slug) &&
+              activity === "prepare"
+            ) {
               const alreadyCooked = agent.completedCookingIds?.includes(
                 JSON.stringify([npcId, "cook", agent.effectiveDecision?.startedAt]),
               ) ?? false;
