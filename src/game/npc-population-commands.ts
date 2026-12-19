@@ -287,7 +287,7 @@ export function runtimeNpcCataloguePurchase(
       !stall || (stall.sector !== "household" && stall.sector !== "textiles") ||
       row.shop.slug !== ojaObaSectors[stall.sector].shopSlug || isDiningItem(item) ||
       !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
-      !confirmPopulationVenueArrival(execution, agent, evidence.position, state.time, evidence.stationAvailable))
+      !Number.isSafeInteger(confirmPopulationVenueArrival(execution, agent, evidence.position, state.time, evidence.stationAvailable)?.startedAt))
     return reject(state, "NPC shop purchase access not confirmed.");
 
   const id = JSON.stringify(["catalogue-purchase", purchaseId]);
