@@ -36,7 +36,6 @@ describe("local population return", () => {
     expect(route?.target).toEqual(target);
     expect(visited.every((point) => point === target)).toBe(true);
   });
-  });
   it("accepts only a nearby arrival for the current neighborhood owner", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const agent = state.agents.find((item) => item.identity.homeDistrictId === "oja-oba")!;
