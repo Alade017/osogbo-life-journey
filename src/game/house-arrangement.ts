@@ -103,6 +103,7 @@ function furnitureRelationshipPenalty(
   item: HousePlacement,
   candidate: HousePlacement,
   placed: HousePlacement[],
+  room: HouseRoomView,
   slots: HouseSlot[],
   width: number,
   depth: number,
@@ -111,7 +112,11 @@ function furnitureRelationshipPenalty(
   const point = placementPoint(candidate, slots, width, depth);
   const angle = ((candidate.rotation_deg ?? 0) * Math.PI) / 180;
   const forward: readonly [number, number] = [-Math.sin(angle), Math.cos(angle)];
-  const sameFloor = placed.filter((anchor) => (anchor.floor ?? 0) === (candidate.floor ?? 0));
+  const sameFloor = placed.filter((anchor) => {
+    if ((anchor.floor ?? 0) !== (candidate.floor ?? 0)) return false;
+    const anchorPoint = placementPoint(anchor, slots, width, depth);
+    return roomViewContains(room, anchorPoint[0], anchorPoint[2]);
+  });
   const penalties: number[] = [];
 
   const addAgainst = (
@@ -393,7 +398,7 @@ export function planHouseArrangement(
                 // Backed furniture should meet a wall at its rear, not merely
                 // be close to any wall with its usable face pointing into it.
                 backWallDistance * 2 +
-                furnitureRelationshipPenalty(item, candidate, placed, slots, width, depth) +
+                furnitureRelationshipPenalty(item, candidate, placed, room, slots, width, depth) +
                 nearWall +
                 rotation / 10000 +
                 floor / 1000,
