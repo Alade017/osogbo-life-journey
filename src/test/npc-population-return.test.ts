@@ -3,6 +3,7 @@ import { neighborhoodAreaForSlug } from "@/game/neighborhood-model";
 import {
   populationNeighborhoodReturnRoute,
   confirmPopulationNeighborhoodReturn,
+  confirmPopulationResidentialDoorArrival,
 } from "@/game/npc-population-neighborhood";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
@@ -89,4 +90,57 @@ describe("local population return", () => {
         ?.status,
     ).toBe("arrived");
   });
+  it("confirms the assigned doorway only after a physical second-leg arrival", () => {
+    const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const agent = base.agents.find((item) => item.identity.homeDistrictId === "oja-oba")!;
+    const home = {
+      npcId: agent.identity.id,
+      compoundId: "compound-oja-oba-01",
+      sceneSlug: "oja-oba",
+      districtId: "oja-oba" as const,
+      approach: { x: 100, y: 200 },
+      entrance: { x: 104, y: 206 },
+      entranceIndex: 0 as const,
+    };
+    const state = {
+      ...base,
+      agents: base.agents.map((item) =>
+        item === agent
+          ? {
+              ...item,
+              residentialHome: home,
+              location: {
+                endpoint: {
+                  destination: {
+                    kind: "district" as const,
+                    districtId: "oja-oba",
+                    locationSlug: null,
+                    landmarkId: null,
+                  },
+                  accessCell: [24, 2] as const,
+                },
+                journey: null,
+              },
+              neighborhoodReturn: {
+                sceneSlug: "oja-oba",
+                status: "arrived" as const,
+                position: home.approach,
+              },
+            }
+          : item,
+      ),
+    };
+    expect(confirmPopulationResidentialDoorArrival(
+      state, agent.identity.id, "wrong-scene", home.entrance, 0.2,
+    )).toBe(state);
+    expect(confirmPopulationResidentialDoorArrival(
+      state, agent.identity.id, "oja-oba", { x: 90, y: 190 }, 0.2,
+    )).toBe(state);
+    const arrived = confirmPopulationResidentialDoorArrival(
+      state, agent.identity.id, "oja-oba", home.entrance, 0.2,
+    );
+    expect(arrived.agents.find((item) => item.identity.id === agent.identity.id)
+      ?.neighborhoodReturn?.position).toEqual(home.entrance);
+  });
+
 });
