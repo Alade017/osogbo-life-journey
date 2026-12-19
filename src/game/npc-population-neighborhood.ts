@@ -46,10 +46,11 @@ export function populationNeighborhoodOwnsActor(
 export function populationNeighborhoodReturnRoute(
   area: NeighborhoodArea,
   canRoute: (from: NpcPoint, to: NpcPoint) => boolean,
+  residentialApproach?: NpcPoint,
 ): { start: NpcPoint; target: NpcPoint } | null {
   const market = area.objects.find((object) => object.kind === "market");
   const home = area.objects.find((object) => object.kind === "home");
-  if (!market || !home || !area.paths?.length) return null;
+  if (!market || (!home && !residentialApproach) || !area.paths?.length) return null;
   const distance = (a: NpcPoint, b: NpcPoint) => Math.hypot(a.x - b.x, a.y - b.y);
   const approaches = (object: NpcPoint) =>
     [...area.paths!]
@@ -64,9 +65,18 @@ export function populationNeighborhoodReturnRoute(
           : [path.to, path.from],
       );
   // Use the nearest reachable pair, never fall back to arbitrary points or a different scene.
+  const targets = residentialApproach
+    ? [residentialApproach]
+    : home
+      ? approaches(home)
+      : [];
   for (const start of approaches(market))
-    for (const target of approaches(home)) {
-      if (distance(start, target) > 0 && canRoute(start, target)) return { start, target };
+    for (const target of targets) {
+      if (
+        [target.x, target.y].every(Number.isFinite) &&
+        distance(start, target) > 0 &&
+        canRoute(start, target)
+      ) return { start, target };
     }
   return null;
 }
