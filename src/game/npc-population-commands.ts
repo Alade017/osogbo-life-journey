@@ -390,7 +390,14 @@ export function runtimeNpcHousePurchase(
   npcId: string,
   offer: NpcHouseOffer,
   purchaseId: string,
-  evidence: Readonly<{ propertyId: string; districtId: string; minute: number; arrived: boolean }>,
+  evidence: Readonly<{
+    propertyId: string;
+    districtId: string;
+    compoundId: string;
+    sceneSlug: string;
+    minute: number;
+    arrived: boolean;
+  }>,
 ): PopulationCommandResult {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const now = minute(state);
@@ -401,6 +408,9 @@ export function runtimeNpcHousePurchase(
     !evidence.arrived ||
     evidence.propertyId !== offer.propertyId ||
     evidence.districtId !== offer.districtId ||
+    !offer.residenceMapping ||
+    evidence.compoundId !== offer.residenceMapping.compoundId ||
+    evidence.sceneSlug !== offer.residenceMapping.sceneSlug ||
     evidence.minute !== now ||
     !agent.location ||
     agent.location.journey ||
