@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { createPopulationRuntime, type PopulationRuntime } from "@/game/npc-population-runtime";
 import {
   observeResidentialCooking,
   type ResidentialCookingAssignment,
@@ -83,7 +83,7 @@ describe("residential NPC cooking observer", () => {
         lastTransitionMinute: now,
       },
     };
-    let state = { ...base, agents: base.agents.map((item) => item.identity.id === agent.identity.id ? agent : item) };
+    let state: PopulationRuntime = { ...base, agents: base.agents.map((item) => item.identity.id === agent.identity.id ? agent : item) };
     const assignment: ResidentialCookingAssignment = {
       npcId: agent.identity.id,
       station,
