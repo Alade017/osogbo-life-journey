@@ -20,6 +20,12 @@ describe("home furniture actions", () => {
     expect(homeFurnitureAction("three-seater-sofa")).toBe("relax_sofa");
   });
 
+  it("keeps eating off the stove and maps it only to the dining chair", () => {
+    expect(homeFurnitureActions("stove")).toEqual(["cook"]);
+    expect(homeFurnitureActions("two-burner-cooker")).toEqual(["cook"]);
+    expect(homeFurnitureActions("dining-chair")).toEqual(["eat"]);
+  });
+
   it("lists the sofa stretch alongside relax for the three-seater", () => {
     expect(homeFurnitureActions("three-seater-sofa")).toEqual(["relax_sofa", "stretch_sofa"]);
   });

@@ -90,6 +90,12 @@ it("opens the recipe list from Cook and returns to all actions", async () => {
   expect(screen.getByText("Available actions")).toBeVisible();
 });
 
+it("does not expose Eat on the stove", () => {
+  render(<HomeFurniturePanel {...props(stove)} />);
+  expect(screen.queryByRole("button", { name: new RegExp(ACTION_CATALOG.eat.name) })).toBeNull();
+  expect(screen.getByRole("button", { name: new RegExp(ACTION_CATALOG.cook.name) })).toBeVisible();
+});
+
 it("disables eat until a ready meal is in the fridge", async () => {
   fridge.rows = [];
   render(<HomeFurniturePanel {...props(diningChair)} />);
