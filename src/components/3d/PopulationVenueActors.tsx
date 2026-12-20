@@ -1,4 +1,4 @@
-import { purchaseAtOjaObaGroceryStall, purchaseAtOjaObaNonFoodStall } from "@/game/npc-population-grocery";
+import { purchaseAtOjaObaGroceryStall, purchaseAtOjaObaNonFoodStall, purchaseAtRetailVenue } from "@/game/npc-population-grocery";
 import { observeDiningMeal, clearDiningMealProgress } from "@/game/npc-population-dining-observer";
 import type { PopulationFoodShopAccess } from "@/game/npc-population-food-catalogue";
 import { useOptionalGameTime } from "@/components/game/GameTimeProvider";
@@ -28,8 +28,9 @@ import {
 type Props = {
   slug: string;
   groceryLocationId?: string | undefined;
+  retailLocationId?: string | undefined;
   initialPortal?: PopulationScenePortal | null;
-  kind: "market" | "workplace" | "ojaObaMarket" | "food";
+  kind: "market" | "workplace" | "ojaObaMarket" | "food" | "retail";
   foodAccess?: PopulationFoodShopAccess | null | undefined;
   fixtures: readonly VenueFixture[];
   entry: WalkPoint;
@@ -54,6 +55,7 @@ export function PopulationVenueActors({
   initialPortal,
   foodAccess,
   groceryLocationId,
+  retailLocationId,
 }: Props) {
   const population = useNpcPopulation();
   const runtime = population?.runtime;
@@ -220,6 +222,7 @@ export function PopulationVenueActors({
           initialPortal={initialPortal}
           foodAccess={foodAccess}
           groceryLocationId={groceryLocationId}
+          retailLocationId={retailLocationId}
           reservedFixture={reservedFixture}
           fixtures={fixtures}
           isActive={isActive}
@@ -242,6 +245,7 @@ function PopulationVenueAgentActor({
   initialPortal,
   foodAccess,
   groceryLocationId,
+  retailLocationId,
   reservedFixture,
   fixtures,
   isActive,
@@ -258,6 +262,7 @@ function PopulationVenueAgentActor({
   initialPortal: PopulationScenePortal | null | undefined;
   foodAccess: PopulationFoodShopAccess | null | undefined;
   groceryLocationId: string | undefined;
+  retailLocationId: string | undefined;
   reservedFixture: string;
   fixtures: readonly VenueFixture[];
   isActive: ((slug: string) => boolean) | undefined;
@@ -366,6 +371,8 @@ function PopulationVenueAgentActor({
       blockers={blockers}
       foodAccess={foodAccess}
       groceryLocationId={groceryLocationId}
+      retailLocationId={retailLocationId}
+      retailFixtureKind={fixtures.find((fixture) => fixture.id === execution.assignment.fixtureId)?.kind}
       stationAvailable={stationAvailable}
       onPosition={checkpoint}
       onArrive={(position) =>
@@ -400,11 +407,15 @@ export function VenueActor({
   stationAvailable = true,
   foodAccess,
   groceryLocationId,
+  retailLocationId,
+  retailFixtureKind,
 }: {
   agent: PopulationAgent;
   execution: PopulationVenueExecution;
   stationAvailable?: boolean;
   groceryLocationId?: string | undefined;
+  retailLocationId?: string | undefined;
+  retailFixtureKind?: VenueFixture["kind"] | undefined;
   foodAccess?: PopulationFoodShopAccess | null | undefined;
   entry: WalkPoint;
   playerPosition: Props["playerPosition"];
@@ -459,6 +470,14 @@ export function VenueActor({
           if (dining) return observeDiningMeal(current, execution, {
             session, minute: observedMinute, position, stationAvailable: available,
           }, foodAccess, population?.foodCatalogue);
+          if (execution.activity === "shop" && retailLocationId && retailFixtureKind &&
+              population?.foodCatalogue) {
+            const purchased = purchaseAtRetailVenue(current, execution, retailLocationId, slug,
+              population.foodCatalogue, retailFixtureKind, position, available, observedMinute);
+            return observePopulationVenueActivity(purchased, execution, {
+              session, minute: observedMinute, position, stationAvailable: available,
+            });
+          }
           if (execution.activity === "shop" && groceryLocationId && population?.foodCatalogue) {
             const groceryPurchased = purchaseAtOjaObaGroceryStall(current, execution, groceryLocationId,
               population.foodCatalogue, position, available, observedMinute);
