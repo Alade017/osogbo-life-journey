@@ -11,7 +11,7 @@ function fixture() {
   const minute = (initial.time.day - 1) * 1440 + initial.time.hour * 60 + initial.time.minute;
   const resident = {
     ...agent,
-    residentialHome: { npcId: agent.identity.id, compoundId: "residence-1", sceneSlug: "home-scene",
+    residentialHome: { npcId: agent.identity.id, compoundId: "olaiya:home-scene:compound-1", sceneSlug: "home-scene",
       districtId, approach: { x: 10, y: 9 }, entrance: { x: 10, y: 10 }, entranceIndex: 0 },
     location: { endpoint: { destination: scene, accessCell: [0, 0] as const }, journey: null },
     destination: scene,
@@ -21,7 +21,7 @@ function fixture() {
   };
   const state = { ...initial, agents: initial.agents.map((item) => item.identity.id === agent.identity.id ? resident : item) };
   const portal: NpcResidentialPortal = {
-    residenceId: "residence-1", householdId: "residence-1", lotId: "residence-1",
+    residenceId: "residence-1", compoundId: "olaiya:home-scene:compound-1", householdId: "household-1", lotId: "lot-1",
     districtId, sceneSlug: "home-scene", houseTypeId: "single-room", floor: 0,
     gate: { x: 10, y: 10 }, courtyardApproach: { x: 10, y: 9 }, interiorThreshold: [0, 0.06, 1],
     restStation: { id: "residence-1:bed-1", residenceId: "residence-1", authorizedNpcIds: [agent.identity.id] },
