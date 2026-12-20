@@ -1,7 +1,7 @@
 import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtime";
 
 export type NpcResidentialPortal = Readonly<{
-  residenceId: string; householdId: string; lotId: string; districtId: string;
+  residenceId: string; compoundId: string; householdId: string; lotId: string; districtId: string;
   sceneSlug: string; houseTypeId: string; floor: 0;
   gate: { x: number; y: number }; courtyardApproach: { x: number; y: number };
   interiorThreshold: readonly [number, number, number];
@@ -23,7 +23,7 @@ export type NpcResidentialVisitCommand =
 const validMinute = (minute: number) => Number.isSafeInteger(minute) && minute >= 0;
 const runtimeMinute = (time: PopulationRuntime["time"]) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 const samePortal = (visit: NpcResidentialVisit, portal: NpcResidentialPortal) =>
-  visit.residenceId === portal.residenceId && visit.householdId === portal.householdId &&
+  visit.residenceId === portal.residenceId && visit.compoundId === portal.compoundId && visit.householdId === portal.householdId &&
   visit.lotId === portal.lotId && visit.districtId === portal.districtId &&
   visit.sceneSlug === portal.sceneSlug &&
   visit.houseTypeId === portal.houseTypeId && visit.floor === portal.floor;
@@ -35,7 +35,7 @@ function canStartEntry(agent: PopulationAgent, portal: NpcResidentialPortal) {
   const location = agent.location;
   const assignment = agent.residentialHome;
   return agent.identity.source === "generated" && !!assignment &&
-    assignment.npcId === agent.identity.id && assignment.compoundId === portal.residenceId &&
+    assignment.npcId === agent.identity.id && assignment.compoundId === portal.compoundId &&
     assignment.sceneSlug === portal.sceneSlug && assignment.districtId === portal.districtId && agent.reaction === "routine" &&
     homeActivity(agent) && !!agent.effectiveDecision && !!agent.destination &&
     agent.destination.kind === "district" && agent.destination.districtId === portal.districtId &&
@@ -63,7 +63,7 @@ export function applyNpcResidentialVisitCommand(state: PopulationRuntime, comman
     case "begin-entry": {
       if (visit || !command.atCourtyardApproach || !canStartEntry(agent, command.portal) || !agent.effectiveDecision) return state;
       return updateAgent(state, agent, {
-        residenceId: command.portal.residenceId, householdId: command.portal.householdId,
+        residenceId: command.portal.residenceId, compoundId: command.portal.compoundId, householdId: command.portal.householdId,
         lotId: command.portal.lotId, districtId: command.portal.districtId,
         sceneSlug: command.portal.sceneSlug,
         houseTypeId: command.portal.houseTypeId, floor: 0, phase: "entering",
