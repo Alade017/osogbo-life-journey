@@ -129,7 +129,7 @@ create function public.validate_npc_residence_access()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 declare
   residence_household uuid;
   household_role text;
@@ -157,7 +157,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger npc_residence_access_validate
 before insert or update of residence_id, npc_id, access_level
@@ -398,7 +398,7 @@ create function public.npc_purchase_residence(
 returns jsonb
 language plpgsql
 set search_path = public
-as $
+as $$
 declare
   account public.npc_economy_accounts%rowtype;
   prior public.npc_residence_purchases%rowtype;
@@ -570,7 +570,7 @@ begin
     'purchase_price_minor', property_row.purchase_price
   );
 end;
-$;
+$$;
 
 -- Safe client read model. The view contains only active world-residence data.
 create or replace view public.npc_residential_scene_data
