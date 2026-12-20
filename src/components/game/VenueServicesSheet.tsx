@@ -1,6 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import "./scene-sheet.css";
 
 /**
  * The venue's activities and services, shown in a bottom sheet when the player enters the
@@ -21,18 +23,29 @@ export function VenueServicesSheet({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="destination-sheet-overlay" />
-        <Dialog.Content className="destination-sheet venue-services-sheet">
-          <Dialog.Title className="font-bold">{title}</Dialog.Title>
-          <Dialog.Description className="text-xs text-muted-foreground">
-            Activities and services here
-          </Dialog.Description>
-          <div className="destination-body space-y-4 pt-3">{children}</div>
-          <div className="flex justify-end pt-4">
-            <Dialog.Close asChild>
-              <Button type="button" variant="outline" size="sm">
-                Cancel
-              </Button>
+        <Dialog.Content className="scene-sheet venue-services-sheet">
+          <header className="scene-sheet-heading">
+            <div className="scene-sheet-title">
+              <Dialog.Title asChild>
+                <h2>{title}</h2>
+              </Dialog.Title>
+              <Dialog.Description asChild>
+                <p>Activities and services here</p>
+              </Dialog.Description>
+            </div>
+            <Dialog.Close className="scene-sheet-close" aria-label="Close activities">
+              <X size={20} aria-hidden="true" />
             </Dialog.Close>
+          </header>
+          <div className="scene-sheet-body">
+            <div className="space-y-4">{children}</div>
+            <div className="flex justify-end pt-4">
+              <Dialog.Close asChild>
+                <Button type="button" variant="outline" size="sm">
+                  Cancel
+                </Button>
+              </Dialog.Close>
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

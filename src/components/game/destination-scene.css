@@ -717,9 +717,3 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-/* Services sheet: cap the height on phones and scroll inside it, so the scene stays visible. */
-.destination-sheet.venue-services-sheet {
-  max-height: 70dvh;
-  overflow-y: auto;
-}
