@@ -27,6 +27,8 @@ type DetailsProps = Omit<
 >;
 type Props = {
   open: boolean;
+  /** False when this place is not open for travel yet. The sheet explains why. */
+  available?: boolean;
   landmark: { id: string; label: string; category: string };
   districtName: string;
   accountId?: string | undefined;
@@ -110,6 +112,8 @@ export function MapTravelSelector(props: Props) {
     status = { message: "Reconnect to check access and travel.", tone: "blocked" };
   else if (props.isLoadingDestination)
     status = { message: "Loading destination…", tone: "loading" };
+  else if (props.available === false)
+    status = { message: "This place is not open for travel yet.", tone: "blocked" };
   else if (props.destinationLoadError)
     status = {
       message: "Destination information could not be loaded.",

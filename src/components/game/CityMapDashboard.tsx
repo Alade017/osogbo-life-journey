@@ -378,20 +378,25 @@ export function CityMapDashboard(
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
-      if (id === bukaLocation.id) {
-        if (canVisitBuka) void navigate(bukaDestination());
+      // Places you can enter directly go straight in. Everything else opens the travel sheet, which
+      // explains why a place cannot be reached yet, instead of doing nothing.
+      if (id === bukaLocation.id && canVisitBuka) {
+        void navigate(bukaDestination());
         return;
       }
-      if (id === BEAUTY_SPA_ID) {
-        if (canVisitBeautySpa) void navigate(beautySpaDestination());
+      if (id === BEAUTY_SPA_ID && canVisitBeautySpa) {
+        void navigate(beautySpaDestination());
         return;
       }
       if (id === artCraftGallery.slug && !galleryHasMapTravel) {
         void navigate({ to: "/location/$slug", params: { slug: artCraftGallery.slug } });
         return;
       }
-      if (!availablePlaceIds.includes(id)) return;
-      if (id === SALON_TAILOR_SLUG && !availableLandmarks.data?.includes(id)) {
+      if (
+        id === SALON_TAILOR_SLUG &&
+        availablePlaceIds.includes(id) &&
+        !availableLandmarks.data?.includes(id)
+      ) {
         void navigate({
           to: "/location/$slug",
           params: { slug: SALON_TAILOR_DISTRICT },
@@ -591,6 +596,7 @@ export function CityMapDashboard(
       {mapLevel === "town" && selectedLandmark && (
         <MapTravelSelector
           open
+          available={availableLandmarkIds.includes(selectedLandmark.id)}
           landmark={selectedLandmark}
           districtName={selectedLandmark.district.name}
           accountId={character.data?.user_id}
