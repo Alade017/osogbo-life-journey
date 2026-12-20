@@ -3,6 +3,7 @@ import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
+  RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
   residentialCompoundCollisionFootprints,
   residentialCompoundDoorLayout,
 } from "@/game/neighborhood-geometry";
@@ -63,7 +64,7 @@ describe("district residential compound registry", () => {
     expect(forward).not.toBeNull();
     expect(forward?.gate).toEqual({ x: 240, y: 196 });
     expect(forward?.entrance.x).toBeCloseTo(
-      240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335,
+      240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
     );
     expect(forward?.entrance.y).toBeCloseTo(160 + 0.26 / 0.0375);
 
@@ -71,7 +72,7 @@ describe("district residential compound registry", () => {
     expect(reversed).not.toBeNull();
     expect(reversed?.gate).toEqual({ x: 360, y: 124 });
     expect(reversed?.entrance.x).toBeCloseTo(
-      360 - 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335,
+      360 - 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
     );
     expect(reversed?.entrance.y).toBeCloseTo(160 - 0.26 / 0.0375);
     expect(residentialCompoundAccessGeometry(compounds[0]!, 0)).toBeNull();
@@ -148,7 +149,7 @@ describe("district residential compound registry", () => {
     expect(assignments.length).toBe(residents.length);
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
     expect(assignments.every((item) => item.entranceIndex === 0)).toBe(true);
-    expect(assignments.every((item) => item.entrance.x === 240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335 && item.entrance.y === 160 + 0.26 / sceneUnit)).toBe(true);
+    expect(assignments.every((item) => item.entrance.x === 240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO && item.entrance.y === 160 + 0.26 / sceneUnit)).toBe(true);
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
