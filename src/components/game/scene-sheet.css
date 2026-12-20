@@ -4,7 +4,8 @@
  */
 .scene-sheet {
   position: fixed;
-  z-index: 90;
+  /* Above the bottom bar (dialog layer + 20) and its profile avatar. */
+  z-index: calc(var(--game-dialog-layer, 140) + 30);
   inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
@@ -64,7 +65,7 @@
 }
 .scene-sheet-body {
   min-height: 0;
-  padding: 16px;
+  padding: 16px max(16px, env(safe-area-inset-bottom));
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
