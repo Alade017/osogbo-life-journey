@@ -1169,210 +1169,93 @@ function BasicLocationVenueScene({
               <p className="mt-1 text-sm text-muted-foreground">
                 The scene could not load. Your controls remain available.
               </p>
+              {venue.fixtures.length > 0 && (
+                <div
+                  className="mt-3 flex flex-wrap justify-center gap-2"
+                  role="group"
+                  aria-label="Venue features"
+                >
+                  {venue.fixtures.map((fixture) => (
+                    <button
+                      key={fixture.id}
+                      type="button"
+                      aria-pressed={fixture.id === selectedFixture}
+                      onClick={() => handleFixtureSelect(fixture.id)}
+                      className="rounded-full border border-edge bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+                    >
+                      {fixture.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
       </div>
 
-      <details
-        data-venue-controls
-        name={immersive ? "destination-panels" : undefined}
-        open={!immersive}
-      >
-        <summary>Scene actions</summary>
-        <div>
-          {furnitureReadiness && (
-            <VenueFurnitureStatus
-              pending={furnitureReadiness.pending}
-              failed={furnitureReadiness.failed}
-            />
-          )}
-
-          {venue.transportPark && (
-            <section aria-label="Plan a journey" className="space-y-3">
-              <details>
-                <summary className="cursor-pointer rounded-lg border border-edge p-3 text-sm font-semibold">
-                  Preferred transport
-                  {preferredMode ? " · " + TRAVEL_MODE_DETAILS[preferredMode].label : ""}
-                </summary>
-                <div
-                  role="group"
-                  aria-label="Preferred transport"
-                  className="mt-2 flex flex-wrap gap-2"
-                >
-                  {allowedTravelModes(TRAVEL_MODES, ownsCar).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={preferredMode === mode}
-                      onClick={() => setPreferredMode(mode)}
-                      className="rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                    >
-                      {TRAVEL_MODE_DETAILS[mode].label}
-                    </button>
-                  ))}
-                </div>
-              </details>
-              <p className="text-sm text-muted-foreground">
-                Choose a destination to check routes, transport availability and fares before
-                confirming.
-              </p>
-              <a
-                href={transportMapHref(preferredMode)}
-                onClick={cancelVenueMovement}
-                className="inline-flex rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
-              >
-                Choose destination
-              </a>
-            </section>
-          )}
-          {venue.scene === "workplace" && (
-            <nav aria-label="Workplace links" className="flex flex-wrap gap-2">
-              <Link
-                to="/jobs"
-                onClick={cancelVenueMovement}
-                className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
-              >
-                Jobs & shifts
-              </Link>
-              <Link
-                to="/education"
-                onClick={cancelVenueMovement}
-                className="rounded-lg border border-edge bg-card px-4 py-3 text-sm font-semibold"
-              >
-                Courses
-              </Link>
-            </nav>
-          )}
-          {venue.bankInterior && onBankServices && (
-            <button
-              type="button"
-              onClick={() => {
-                cancelVenueMovement();
-                onBankServices();
-              }}
-              className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
-            >
-              Access bank services
-            </button>
-          )}
-          {(venue.scene === "market" || venue.retailInterior) && onBrowseMarket && (
-            <button
-              type="button"
-              onClick={() => {
-                cancelVenueMovement();
-                onBrowseMarket();
-              }}
-              className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
-            >
-              {venue.retailInterior ? "Browse shop catalogue" : "Browse market offers"}
-            </button>
-          )}
-          {onExit && (
-            <button
-              type="button"
-              onClick={handleExit}
-              className="rounded-lg border border-edge bg-card px-3 py-2 text-sm font-semibold"
-            >
-              Exit venue
-            </button>
-          )}
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,0.8fr)]">
-            <div>
-              <h3 className="mb-2 text-sm font-bold">Explore a feature</h3>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Venue features">
-                {venue.fixtures.map((fixture) => (
-                  <button
-                    key={fixture.id}
-                    type="button"
-                    aria-pressed={fixture.id === selectedFixture}
-                    onClick={() => handleFixtureSelect(fixture.id)}
-                    className="rounded-lg border border-edge bg-card px-3 py-2 text-sm font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    style={
-                      fixture.id === selectedFixture
-                        ? {
-                            borderColor: venue.accentColor,
-                            boxShadow: `inset 0 0 0 1px ${venue.accentColor}`,
-                          }
-                        : undefined
-                    }
-                  >
-                    {fixture.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2">
-              {(sceneKind === "generic" ||
-                sceneKind === "market" ||
-                sceneKind === "bank" ||
-                sceneKind === "workplace" ||
-                sceneKind === "civic" ||
-                sceneKind === "transport" ||
-                sceneKind === "healthcare" ||
-                sceneKind === "food" ||
-                sceneKind === "retail" ||
-                sceneKind === "environment") && (
-                <p className="text-xs text-muted-foreground" role="status">
-                  {movementMessage}
-                </p>
-              )}
-              {activityLandmarkId && (
-                <VenueActivitiesSheet
-                  open={venueSheetOpen}
-                  onOpenChange={setVenueSheetOpen}
-                  landmarkId={activityLandmarkId}
-                />
-              )}
-              {sheetFixture && (
-                <SceneObjectSheet
-                  title={sheetFixture.label}
-                  subtitle={sceneSheetSubtitle(sheetFixture.kind)}
-                  actions={sheetActions}
-                  receipt={sceneReceipt}
-                  onAction={handleSceneAction}
-                  onClose={() => setSheetFixtureId(null)}
-                />
-              )}
-              {fixtureViewText && (
-                <p className="text-sm" role="status">
-                  {fixtureViewText}
-                </p>
-              )}
-              <p className="min-h-12 rounded-lg bg-muted/50 p-3 text-sm" aria-live="polite">
-                {selected?.detail}
-              </p>
-              {selectedAction &&
-              ((sceneKind !== "generic" &&
-                sceneKind !== "market" &&
-                sceneKind !== "bank" &&
-                sceneKind !== "workplace" &&
-                sceneKind !== "retail") ||
-                arrivedFixture === selectedFixture) ? (
-                <a
-                  href={selectedAction.href}
-                  onClick={cancelVenueMovement}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {selectedAction.label}
-                </a>
-              ) : sceneKind === "transport" ? (
-                <a
-                  href={transportMapHref(preferredMode)}
-                  onClick={cancelVenueMovement}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  Choose destination and transport
-                </a>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Information only — no direct action is configured for this feature yet.
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </details>
+      {furnitureReadiness && (
+        <VenueFurnitureStatus
+          pending={furnitureReadiness.pending}
+          failed={furnitureReadiness.failed}
+        />
+      )}
+      <div data-venue-controls className="flex flex-wrap items-center gap-2 px-3 py-2">
+        {venue.bankInterior && onBankServices && (
+          <button
+            type="button"
+            onClick={() => {
+              cancelVenueMovement();
+              onBankServices();
+            }}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            Bank services
+          </button>
+        )}
+        {(venue.scene === "market" || venue.retailInterior) && onBrowseMarket && (
+          <button
+            type="button"
+            onClick={() => {
+              cancelVenueMovement();
+              onBrowseMarket();
+            }}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            {venue.retailInterior ? "Shop catalogue" : "Market offers"}
+          </button>
+        )}
+        {onExit && (
+          <button
+            type="button"
+            onClick={handleExit}
+            className="rounded-full border border-edge bg-card px-4 py-2 text-sm font-semibold"
+          >
+            Exit venue
+          </button>
+        )}
+      </div>
+      {sheetFixture && (
+        <SceneObjectSheet
+          title={sheetFixture.label}
+          subtitle={sceneSheetSubtitle(sheetFixture.kind)}
+          actions={sheetActions}
+          receipt={sceneReceipt}
+          onAction={handleSceneAction}
+          onClose={() => setSheetFixtureId(null)}
+        />
+      )}
+      {(fixtureViewText || movementMessage) && (
+        <p className="px-3 pb-2 text-xs text-muted-foreground" role="status">
+          {fixtureViewText || movementMessage}
+        </p>
+      )}
+      {activityLandmarkId && (
+        <VenueActivitiesSheet
+          open={venueSheetOpen}
+          onOpenChange={setVenueSheetOpen}
+          landmarkId={activityLandmarkId}
+        />
+      )}
     </section>
   );
 }
