@@ -26,7 +26,7 @@ import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef } from "react";
 import { toast } from "sonner";
 import { requestMapTimedCommand } from "@/lib/map-api";
 import { GraduationCap, Utensils } from "lucide-react";
@@ -59,6 +59,7 @@ import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { CityEventParticipation } from "@/components/game/CityEventParticipation";
 import { LocationActivities } from "@/components/game/LocationActivities";
 import { VenueServicesSheet } from "@/components/game/VenueServicesSheet";
+import { useVenueServicesSheet } from "@/hooks/use-venue-services-sheet";
 import { PartyVenuePanel } from "@/components/game/PartyVenuePanel";
 import { LocationVenueScene } from "@/components/game/LocationVenueScene";
 import {
@@ -209,8 +210,6 @@ function LocationPage() {
   const isHere = hasAuthoritativeLocationArrival(character?.current_location_id, loc?.id);
   const localGalleryVisit = locationsReady && !loc && slug === artCraftGallery.slug;
   const destinationFrame = useDestinationSceneFrame(isHere || localGalleryVisit);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const servicesShownFor = useRef<string | null>(null);
   const hasSceneActivities =
     isStation ||
     sceneSlug === SALON_TAILOR_SLUG ||
@@ -229,22 +228,21 @@ function LocationPage() {
     ),
   );
   const hasMeals = localPlaces.some((place) => place.meal_price !== null);
-  const hasVenueServices =
-    hasBankService ||
-    hasShops ||
-    hasMeals ||
-    ["uniosun-main-campus", "youth-arts-centre", "osogbo-high-court"].includes(slug);
-  // Open the venue's services once per visit, when the player enters the scene.
-  const locationId = loc?.id;
-  useEffect(() => {
-    if (!isHere) {
-      servicesShownFor.current = null;
-      return;
-    }
-    if (!locationId || !hasVenueServices || servicesShownFor.current === locationId) return;
-    servicesShownFor.current = locationId;
-    setServicesOpen(true);
-  }, [isHere, locationId, hasVenueServices]);
+  const serviceCount = [
+    hasBankService,
+    hasShops,
+    slug === "uniosun-main-campus",
+    hasMeals,
+    slug === "osogbo-high-court",
+    slug === "youth-arts-centre",
+  ].filter(Boolean).length;
+  const hasVenueServices = serviceCount > 0;
+  // The services sheet opens once per visit, when the player enters the venue.
+  const [servicesOpen, setServicesOpen] = useVenueServicesSheet({
+    isHere,
+    locationId: loc?.id,
+    hasServices: hasVenueServices,
+  });
   const travel = useGameAction(rpc.travelToLocation, {
     onSuccess: (r) => {
       dispatchTravel({ type: "arrive", estimatedMinutes: r.travel_minutes });
@@ -579,7 +577,7 @@ function LocationPage() {
       {isHere && hasVenueServices && (
         <div className="flex justify-end px-3 pt-2">
           <Button type="button" size="sm" variant="outline" onClick={() => setServicesOpen(true)}>
-            Activities
+            {serviceCount > 1 ? `Activities (${serviceCount})` : "Activities"}
           </Button>
         </div>
       )}
