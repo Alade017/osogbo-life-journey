@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { OKE_FIA_AREA, type NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
@@ -17,6 +17,17 @@ const style: NeighborhoodArea["style"] = {
 };
 
 describe("district residential compound registry", () => {
+  it("registers the fifteen authored Oke-Fia estate house plots as residential compounds", () => {
+    const compounds = residentialCompoundsForArea(OKE_FIA_AREA);
+    expect(compounds).toHaveLength(15);
+    expect(compounds.every((compound) => compound.districtId === "oke-fia")).toBe(true);
+    expect(compounds.every((compound) => compound.sceneSlug === "oke-fia")).toBe(true);
+    expect(compounds.every((compound) => compound.frontage !== null)).toBe(true);
+    expect(compounds.every((compound) => compound.roadsideApproach !== null)).toBe(true);
+    expect(new Set(compounds.map((compound) => compound.id)).size).toBe(15);
+  });
+
+
   it("exposes explicitly classified compound footprints with stable district identities", () => {
     const area: NeighborhoodArea = {
       slug: "community-clinic",
