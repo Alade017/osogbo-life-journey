@@ -55,6 +55,8 @@ type Props = {
   onCancel: () => void;
   onRetryArrival: () => void;
   onEnterVenue?: (() => void) | undefined;
+  /** A place you enter without travel: the sheet opens on Details with an Enter button. */
+  directEntry?: { label: string; onEnter: () => void } | null;
   detailsProps: DetailsProps;
 };
 /** Data/eligibility adapter. The visual sheet receives no network or transaction dependencies. */
@@ -173,8 +175,10 @@ export function MapTravelSelector(props: Props) {
       districtName={props.districtName}
       originName={props.originName}
       destinationName={props.destination?.name ?? props.districtName}
-      tab={props.state.tab}
-      onTabChange={props.onTabChange}
+      tab={props.directEntry ? "details" : props.state.tab}
+      onTabChange={props.directEntry ? () => {} : props.onTabChange}
+      directOnly={!!props.directEntry}
+      enterLabel={props.directEntry?.label}
       selectedMode={props.state.mode}
       onModeChange={props.onModeChange}
       options={options}
@@ -184,14 +188,20 @@ export function MapTravelSelector(props: Props) {
       status={status}
       phase={props.state.phase}
       error={props.state.error}
-      canChooseMode={canChoose}
-      canTravel={canChoose && affordable}
+      canChooseMode={!props.directEntry && canChoose}
+      canTravel={!props.directEntry && canChoose && affordable}
       onConfirm={() => {
         if (canChoose && affordable && selected) props.onConfirm(selected.id);
       }}
       onClose={props.onCancel}
       onRetryArrival={props.onRetryArrival}
-      onEnterVenue={canEnterVenue ? props.onEnterVenue : undefined}
+      onEnterVenue={
+        props.directEntry
+          ? props.directEntry.onEnter
+          : canEnterVenue
+            ? props.onEnterVenue
+            : undefined
+      }
       details={
         <LandmarkDetailsContent
           {...props.detailsProps}

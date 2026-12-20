@@ -275,6 +275,9 @@ describe("isometric town map", () => {
       { name: /^Beauty Salon & Spa,/i },
     );
     fireEvent.click(pin);
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: "city-centre" },
@@ -290,6 +293,9 @@ describe("isometric town map", () => {
       { name: /^Mama Sikira Buka Kitchen,/i },
     );
     fireEvent.click(pin);
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: "city-centre" },
@@ -330,6 +336,9 @@ describe("isometric town map", () => {
     renderDashboard("residential");
     await screen.findByRole("button", { name: /^Hair Salon and Tailor,/i });
     openPlace("Hair Salon and Tailor");
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: "oja-oba" },
@@ -509,6 +518,9 @@ describe("isometric town map", () => {
     renderDashboard(undefined, false, []);
     await screen.findByRole("button", { name: /^Art and Craft Gallery,/i });
     openPlace(artCraftGallery.name);
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: artCraftGallery.slug },
