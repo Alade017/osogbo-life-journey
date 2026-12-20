@@ -127,6 +127,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
+      fixtureKind: "counter", venueKind: "ojaObaMarket", sceneSlug: "oja-oba",
       minute: now, position: shopExecution.assignment.target, stationAvailable: true,
     };
     const bought = runtimeNpcCataloguePurchase(
@@ -141,6 +142,61 @@ describe("population commands", () => {
     expect(runtimeNpcCataloguePurchase(
       bought.state, npcId, shopExecution, row, "household-purchase-1", evidence,
     ).accepted).toBe(false);
+  });
+
+  it("accepts a catalogue-backed non-food purchase in an explicitly mounted retail venue", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const retailScene = {
+      kind: "venue" as const, districtId: "ogo-oluwa",
+      locationSlug: "electronics-depot", landmarkId: "electronics-depot",
+    };
+    const retailExecution: PopulationVenueExecution = {
+      ...execution,
+      scene: retailScene,
+      activity: "shop",
+      startedAt: now,
+      decisionMinute: now,
+      assignment: {
+        ...execution.assignment,
+        fixtureId: "electronics-shelf-1",
+        task: { label: "Browse goods", motion: "Interact", fixtureKinds: ["shelf"] },
+      },
+    };
+    const retailAgent = {
+      ...agent,
+      location: { endpoint: { destination: retailScene, accessCell: [0, 0] as const }, journey: null },
+      destination: retailScene,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      venueExecution: retailExecution,
+    };
+    const retailState = { ...state, agents: [retailAgent] };
+    const row: PopulationFoodCatalogueRow = {
+      id: "electronics-offer", is_available: true, buy_price: 250,
+      minimum_quantity: 1, stock: 3,
+      item: {
+        id: "usb-cable", slug: "usb-cable", name: "USB Cable",
+        category: "electronics", icon: "cable", usable: false, effects: null,
+        buy_price: 250, max_stack: 10, stackable: true,
+      },
+      shop: {
+        id: "electronics-shop", slug: "electronics-depot-shop", location_id: "electronics-location",
+        is_open: true, opening_hour: 0, closing_hour: 23,
+      },
+    };
+    const evidence = {
+      locationId: "electronics-location", shopSlug: "electronics-depot-shop",
+      fixtureId: "electronics-shelf-1", fixtureKind: "shelf",
+      venueKind: "retail" as const, sceneSlug: "electronics-depot",
+      minute: now, position: retailExecution.assignment.target, stationAvailable: true,
+    };
+    const bought = runtimeNpcCataloguePurchase(
+      retailState, npcId, retailExecution, row, "electronics-purchase-1", evidence,
+    );
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]!.ownedItems?.[0]).toMatchObject({
+      itemId: "usb-cable", quantity: 1, name: "USB Cable",
+    });
+    expect(bought.state.agents[0]!.budget.cash).toBe(agent.budget.cash - 250);
   });
 
   it("reserves the last catalogue unit across different NPC shoppers", () => {
@@ -185,6 +241,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
+      fixtureKind: "counter", venueKind: "ojaObaMarket", sceneSlug: "oja-oba",
       minute: now, position: firstExecution.assignment.target, stationAvailable: true,
     };
     const firstPurchase = runtimeNpcCataloguePurchase(
@@ -222,6 +279,7 @@ describe("population commands", () => {
     };
     const evidence = {
       locationId: "location-1", shopSlug: "oja-oba-market", fixtureId: "household-0",
+      fixtureKind: "counter", venueKind: "ojaObaMarket", sceneSlug: "oja-oba",
       minute: now, position: shopExecution.assignment.target, stationAvailable: true,
     };
     expect(runtimeNpcCataloguePurchase(
