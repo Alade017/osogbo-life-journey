@@ -197,6 +197,14 @@ describe("population commands", () => {
       itemId: "usb-cable", quantity: 1, name: "USB Cable",
     });
     expect(bought.state.agents[0]!.budget.cash).toBe(agent.budget.cash - 250);
+    expect(runtimeNpcCataloguePurchase(
+      retailState, npcId, retailExecution, row, "wrong-scene",
+      { ...evidence, sceneSlug: "another-store" },
+    ).accepted).toBe(false);
+    expect(runtimeNpcCataloguePurchase(
+      retailState, npcId, retailExecution, row, "wrong-fixture-kind",
+      { ...evidence, fixtureKind: "planter" },
+    ).accepted).toBe(false);
   });
 
   it("reserves the last catalogue unit across different NPC shoppers", () => {
