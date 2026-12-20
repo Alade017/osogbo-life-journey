@@ -52,7 +52,10 @@ describe("district residential compound registry", () => {
       districtId: "isale-aro",
       name: "Compound geometry",
       objects: [],
-      roads: [{ id: "road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
+      roads: [
+        { id: "south-road", axis: "horizontal", offset: 220, width: 24, type: "street", start: 200, end: 280 },
+        { id: "north-road", axis: "horizontal", offset: 100, width: 24, type: "street", start: 320, end: 400 },
+      ],
       obstacles: [
         { id: "north-facing", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
         { id: "south-facing", kind: "compound", residential: true, x: 360, y: 160, width: 72, height: 72 },
