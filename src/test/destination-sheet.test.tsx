@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DestinationSheet } from "@/components/map/DestinationSheet";
 import type { TravelMode } from "@/lib/transport-service";
 import type { MapTravelPhase } from "@/components/map/map-travel-state";
+
 afterEach(cleanup);
+
 function Harness({
   wallet = 1000,
   phase = "editing",
@@ -15,7 +17,6 @@ function Harness({
   retry?: () => void;
 }) {
   const [open, setOpen] = useState(false),
-    [tab, setTab] = useState<"travel" | "details">("travel"),
     [mode, setMode] = useState<TravelMode | null>(null);
   const selectedFare = mode === "walking" ? 0 : 75;
   return (
@@ -31,8 +32,6 @@ function Harness({
         districtName="Central crossing"
         originName="Your home"
         destinationName="Olaiya"
-        tab={tab}
-        onTabChange={setTab}
         selectedMode={mode}
         onModeChange={setMode}
         options={[
@@ -52,24 +51,30 @@ function Harness({
         onConfirm={() => {}}
         onClose={() => setOpen(false)}
         onRetryArrival={retry}
-        details={<p>Market stalls and eateries</p>}
       />
     </>
   );
 }
+
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Open destination" }));
+
 describe("destination travel sheet", () => {
-  it("keeps one dialog and preserves the selected native radio across tabs", () => {
+  it("shows only the transport choices, with no Travel or Details tabs", () => {
     render(<Harness />);
     open();
-    const dialog = screen.getByRole("dialog");
-    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("tab", { name: /Details/ }));
-    expect(screen.getByText("Market stalls and eateries")).toBeVisible();
-    fireEvent.click(screen.getByRole("tab", { name: "Travel" }));
-    expect(screen.getByRole("radio", { name: /Danfo/ })).toBeChecked();
-    expect(screen.getByRole("dialog")).toBe(dialog);
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.getByRole("radio", { name: /Walk/ })).toBeVisible();
+    expect(screen.getByRole("radio", { name: /Danfo/ })).toBeVisible();
   });
+
+  it("keeps the chosen transport selected", () => {
+    render(<Harness />);
+    open();
+    fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
+    expect(screen.getByRole("radio", { name: /Danfo/ })).toBeChecked();
+  });
+
   it("explains the fare shortfall and keeps the free walking option usable", () => {
     render(<Harness wallet={20} />);
     open();
@@ -80,36 +85,28 @@ describe("destination travel sheet", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm and travel" })).toBeEnabled();
   });
+
   it("contains focus, locks background scrolling and restores the opener on close", async () => {
     render(<Harness />);
     const opener = screen.getByRole("button", { name: "Open destination" });
     const outside = screen.getByRole("button", { name: "Outside button" });
     opener.focus();
     open();
-    expect(screen.getByRole("tab", { name: "Travel" })).toHaveFocus();
     expect(document.body).toHaveAttribute("data-scroll-locked");
     outside.focus();
     expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(opener).toHaveFocus());
   });
-  it("supports arrow-key navigation between Travel and Details", () => {
-    render(<Harness />);
-    open();
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Travel" }), {
-      key: "ArrowRight",
-    });
-    expect(screen.getByRole("tab", { name: /Details/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: /Details/ })).toHaveFocus();
-  });
+
   it("prevents dismissal during submission", () => {
     render(<Harness phase="submitting" />);
     open();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByRole("dialog")).toBeVisible();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
-    expect(screen.getByRole("tab", { name: /Details/ })).toBeDisabled();
   });
+
   it("offers loading recovery instead of another confirmation after travel is accepted", () => {
     const retry = vi.fn();
     render(<Harness phase="sync-error" retry={retry} />);

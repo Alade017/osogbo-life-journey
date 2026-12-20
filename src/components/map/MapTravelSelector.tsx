@@ -14,8 +14,8 @@ import {
 } from "@/lib/transport-service";
 import { adjustedTripMinutes } from "@/lib/world-simulation";
 import { DestinationSheet, type DestinationSheetStatus } from "./DestinationSheet";
-import { LandmarkDetailsContent } from "./LandmarkDetailsContent";
-import { mapTravelBusy, type MapTravelState, type MapTravelTab } from "./map-travel-state";
+import type { LandmarkDetailsContent } from "./LandmarkDetailsContent";
+import { mapTravelBusy, type MapTravelState } from "./map-travel-state";
 
 type Destination = Pick<
   Location,
@@ -49,14 +49,11 @@ type Props = {
     MapTravelState<unknown>,
     "tab" | "mode" | "phase" | "error" | "confirmedDestinationId"
   >;
-  onTabChange: (tab: MapTravelTab) => void;
   onModeChange: (mode: TravelMode) => void;
   onConfirm: (mode: TravelMode) => void;
   onCancel: () => void;
   onRetryArrival: () => void;
   onEnterVenue?: (() => void) | undefined;
-  /** A place you enter without travel: the sheet opens on Details with an Enter button. */
-  directEntry?: { label: string; onEnter: () => void } | null;
   detailsProps: DetailsProps;
 };
 /** Data/eligibility adapter. The visual sheet receives no network or transaction dependencies. */
@@ -79,7 +76,7 @@ export function MapTravelSelector(props: Props) {
     },
     enabled: props.open && !!props.accountId && !!props.characterId && !props.offline,
     staleTime: 15_000,
-    refetchInterval: props.state.tab === "details" ? 15_000 : false,
+    refetchInterval: false,
     refetchIntervalInBackground: false,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
@@ -175,10 +172,6 @@ export function MapTravelSelector(props: Props) {
       districtName={props.districtName}
       originName={props.originName}
       destinationName={props.destination?.name ?? props.districtName}
-      tab={props.directEntry ? "details" : props.state.tab}
-      onTabChange={props.directEntry ? () => {} : props.onTabChange}
-      directOnly={!!props.directEntry}
-      enterLabel={props.directEntry?.label}
       selectedMode={props.state.mode}
       onModeChange={props.onModeChange}
       options={options}
@@ -188,30 +181,14 @@ export function MapTravelSelector(props: Props) {
       status={status}
       phase={props.state.phase}
       error={props.state.error}
-      canChooseMode={!props.directEntry && canChoose}
-      canTravel={!props.directEntry && canChoose && affordable}
+      canChooseMode={canChoose}
+      canTravel={canChoose && affordable}
       onConfirm={() => {
         if (canChoose && affordable && selected) props.onConfirm(selected.id);
       }}
       onClose={props.onCancel}
       onRetryArrival={props.onRetryArrival}
-      onEnterVenue={
-        props.directEntry
-          ? props.directEntry.onEnter
-          : canEnterVenue
-            ? props.onEnterVenue
-            : undefined
-      }
-      details={
-        <LandmarkDetailsContent
-          {...props.detailsProps}
-          detailsQuery={detailsQuery}
-          landmark={props.landmark}
-          accountId={props.accountId}
-          characterId={props.characterId}
-          offline={props.offline}
-        />
-      }
+      onEnterVenue={canEnterVenue ? props.onEnterVenue : undefined}
     />
   );
 }

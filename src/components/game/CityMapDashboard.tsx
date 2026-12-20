@@ -372,56 +372,16 @@ export function CityMapDashboard(
     return () => window.clearInterval(id);
   }, [timerEndsAt, timedAccountId, completeTimedAction]);
 
-  const [directEntry, setDirectEntry] = useState<{
-    landmarkId: string;
-    label: string;
-    go: () => void;
-  } | null>(null);
-  const closeTravelController = travelController.close;
-  const closeTravelSelector = useCallback(() => {
-    setDirectEntry(null);
-    closeTravelController();
-  }, [closeTravelController]);
+  const closeTravelSelector = travelController.close;
   const selectDestination = travelController.select;
   const selectPreferredMode = travelController.selectMode;
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
-      // Every tapped place opens its bottom sheet. Places you enter without travelling (Buka, the
-      // beauty spa, the art gallery, Salon Tailor) open an Enter-only sheet. Places that cannot be
-      // reached yet open the travel sheet, which explains why.
-      const direct: { go: () => void } | null =
-        id === bukaLocation.id && canVisitBuka
-          ? { go: () => void navigate(bukaDestination()) }
-          : id === BEAUTY_SPA_ID && canVisitBeautySpa
-            ? { go: () => void navigate(beautySpaDestination()) }
-            : id === artCraftGallery.slug && !galleryHasMapTravel
-              ? {
-                  go: () =>
-                    void navigate({
-                      to: "/location/$slug",
-                      params: { slug: artCraftGallery.slug },
-                    }),
-                }
-              : id === SALON_TAILOR_SLUG &&
-                  availablePlaceIds.includes(id) &&
-                  !availableLandmarks.data?.includes(id)
-                ? {
-                    go: () =>
-                      void navigate({
-                        to: "/location/$slug",
-                        params: { slug: SALON_TAILOR_DISTRICT },
-                        search: { landmark: SALON_TAILOR_SLUG },
-                      }),
-                  }
-                : null;
-
+      // Every tapped place opens the same travel sheet. A place that cannot be reached yet says so
+      // inside the sheet.
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
-
       if (found) {
-        setDirectEntry(
-          direct ? { landmarkId: id, label: `Enter ${found.label}`, go: direct.go } : null,
-        );
         selectDestination(found);
         if (preferredTransport) selectPreferredMode(preferredTransport);
         setActionError("");
@@ -631,18 +591,12 @@ export function CityMapDashboard(
           }
           offline={offline}
           state={travelController.state}
-          onTabChange={travelController.setTab}
           onModeChange={travelController.selectMode}
           onConfirm={(mode) => {
             if (selectedDestination) void travelController.confirm(selectedDestination.id, mode);
           }}
           onCancel={closeTravelSelector}
           onRetryArrival={() => void travelController.retryArrival()}
-          directEntry={
-            directEntry && selectedLandmark?.id === directEntry.landmarkId
-              ? { label: directEntry.label, onEnter: directEntry.go }
-              : null
-          }
           onEnterVenue={
             stationArrival && selectedDestination
               ? () =>

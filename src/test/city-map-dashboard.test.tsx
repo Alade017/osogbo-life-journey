@@ -277,12 +277,7 @@ describe("isometric town map", () => {
     fireEvent.click(pin);
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.navigate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "city-centre" },
-      search: { landmark: "olaiya-barber" },
-    });
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -295,12 +290,7 @@ describe("isometric town map", () => {
     fireEvent.click(pin);
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.navigate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "city-centre" },
-      search: { landmark: "olaiya-buka" },
-    });
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -327,8 +317,8 @@ describe("isometric town map", () => {
         name: /Youth Arts Centre,/i,
       }),
     );
-    fireEvent.click(await screen.findByRole("tab", { name: "Details & activities" }));
-    expect(await screen.findByText(/Youth Arts Open Day · Until/)).toBeVisible();
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(screen.queryByRole("tab")).toBeNull();
   });
 
   it("opens the salon's Oja-Oba arrival route when the venue has no dedicated map record", async () => {
@@ -338,12 +328,7 @@ describe("isometric town map", () => {
     openPlace("Hair Salon and Tailor");
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.navigate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "oja-oba" },
-      search: { landmark: "hair-salon-tailor" },
-    });
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -411,7 +396,7 @@ describe("isometric town map", () => {
   it("allows entering Ataoja without paying again when already at the district", async () => {
     renderDashboard("government-area");
     openPlace("Ataoja Police Station");
-    fireEvent.click(await screen.findByRole("button", { name: "Enter station" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Enter" }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: "government-area" },
@@ -520,11 +505,7 @@ describe("isometric town map", () => {
     openPlace(artCraftGallery.name);
     expect(await screen.findByRole("dialog")).toBeVisible();
     expect(testState.navigate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /^Enter /i }));
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: artCraftGallery.slug },
-    });
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
