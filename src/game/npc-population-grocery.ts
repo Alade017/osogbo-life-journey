@@ -68,6 +68,58 @@ export function purchaseAtOjaObaNonFoodStall(
   return state;
 }
 
+/** Purchase non-food goods from a catalogue-backed, authored retail interior.
+ * The caller supplies the actual scene fixture kind; the command rechecks the
+ * NPC's active shop assignment, scene, location-scoped offer and physical arrival.
+ */
+export function purchaseAtRetailVenue(
+  state: PopulationRuntime,
+  execution: PopulationVenueExecution,
+  locationId: string,
+  sceneSlug: string,
+  rows: readonly PopulationFoodCatalogueRow[],
+  fixtureKind: string,
+  position: WalkPoint,
+  stationAvailable: boolean,
+  observedMinute: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === execution.assignment.npcId);
+  const current = agent?.venueExecution;
+  const decision = agent?.effectiveDecision;
+  const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+  if (!agent || agent.identity.source !== "generated" ||
+      !current || current.startedAt === null || current.activity !== "shop" ||
+      decision?.activity !== "shop" || current.decisionMinute !== decision.startedAt ||
+      observedMinute !== now || current.scene.kind !== "venue" ||
+      current.scene.locationSlug !== sceneSlug || !sameVenueExecution(current, execution))
+    return state;
+  const confirmed = confirmPopulationVenueArrival(current, agent, position, state.time, stationAvailable);
+  if (!confirmed || confirmed.startedAt === null) return state;
+  const availableCash = Math.max(0, agent.budget.cash - npcEssentialReserve());
+  const candidates = rows.flatMap((row) => {
+    const item = row.item;
+    if (!row.is_available || !item || !row.shop ||
+        row.shop.location_id !== locationId || !row.shop.is_open ||
+        isDiningItem(item) ||
+        !Number.isSafeInteger(row.minimum_quantity) || row.minimum_quantity < 1 ||
+        (row.stock !== null && row.stock < row.minimum_quantity)) return [];
+    const price = row.buy_price ?? item.buy_price;
+    if (typeof price !== "number" || !Number.isSafeInteger(item.max_stack) || item.max_stack < 1 ||
+        typeof item.stackable !== "boolean") return [];
+    const quote = purchaseTotal(price, row.minimum_quantity, availableCash);
+    return quote.error ? [] : [{ row, total: quote.total }];
+  }).sort((a, b) => a.total - b.total || a.row.id.localeCompare(b.row.id));
+  for (const candidate of candidates) {
+    const result = runtimeNpcCataloguePurchase(state, agent.identity.id, execution, candidate.row,
+      JSON.stringify([agent.identity.id, "retail", sceneSlug, decision.startedAt]), {
+        locationId, shopSlug: candidate.row.shop!.slug, fixtureId: execution.assignment.fixtureId,
+        fixtureKind, venueKind: "retail", sceneSlug, minute: observedMinute, position, stationAvailable,
+      });
+    if (result.accepted) return result.state;
+  }
+  return state;
+}
+
 /** Scene adapter verifies exact fixture, current minute and real arrival. Never
  * purchase from a fashion/household stall or from a different location's shop. */
 export function purchaseAtOjaObaGroceryStall(
