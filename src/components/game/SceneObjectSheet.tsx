@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUp,
   Armchair,
@@ -10,10 +11,19 @@ import {
   ClipboardList,
   ShieldAlert,
   Sparkles,
+  Coffee,
+  CupSoda,
+  DoorOpen,
+  Footprints,
+  Mountain,
+  Orbit,
+  Target,
+  Waves,
   X,
   type LucideIcon,
 } from "lucide-react";
 import type { SceneAction } from "@/lib/scene-object-actions";
+import "./scene-sheet.css";
 
 const ACTION_ICONS: Record<string, LucideIcon> = {
   "sit-down": Armchair,
@@ -25,6 +35,15 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   "file-case": FilePlus,
   "case-status": FileText,
   hearing: Gavel,
+  swing: Orbit,
+  "cool-off": Waves,
+  "order-snack": Coffee,
+  "park-menu": ClipboardList,
+  "order-drink": CupSoda,
+  "use-restroom": DoorOpen,
+  "play-hopscotch": Footprints,
+  "kick-ball": Target,
+  "climb-frame": Mountain,
 };
 
 type Props = {
@@ -81,23 +100,25 @@ export function SceneObjectSheet({
     };
   }, []);
 
-  return (
+  // Portalled to the body: the venue scene is its own stacking context, so the sheet must sit
+  // outside it to rise above the bottom bar.
+  return createPortal(
     <section
       ref={panel}
-      className="home-furniture-panel app-bottom-sheet scene-object-sheet"
+      className="scene-sheet scene-object-sheet"
       role="region"
       aria-label={`${title} actions`}
       tabIndex={-1}
     >
-      <header className="home-furniture-heading">
-        <div className="home-furniture-title">
+      <header className="scene-sheet-heading">
+        <div className="scene-sheet-title">
           <h2>{title}</h2>
           <p>{subtitle}</p>
         </div>
         <button
           ref={closeButton}
           type="button"
-          className="home-furniture-close"
+          className="scene-sheet-close"
           aria-label="Close actions"
           onClick={onClose}
         >
@@ -105,25 +126,25 @@ export function SceneObjectSheet({
         </button>
       </header>
 
-      <div className="home-furniture-body">
-        <div className="home-action-grid">
+      <div className="scene-sheet-body">
+        <div className="scene-action-grid">
           {actions.map((action) => {
             const Icon = ACTION_ICONS[action.id] ?? Sparkles;
             return (
               <button
                 key={action.id}
                 type="button"
-                className="home-action-card"
+                className="scene-action-card"
                 disabled={busy}
                 onClick={() => onAction(action)}
               >
-                <span className="home-action-top">
-                  <span className="home-action-icon">
+                <span className="scene-action-top">
+                  <span className="scene-action-icon">
                     <Icon size={22} aria-hidden="true" />
                   </span>
                 </span>
-                <span className="home-action-name">{action.label}</span>
-                <span className="home-action-price">{action.description}</span>
+                <span className="scene-action-name">{action.label}</span>
+                <span className="scene-action-description">{action.description}</span>
               </button>
             );
           })}
@@ -144,11 +165,12 @@ export function SceneObjectSheet({
           </div>
         )}
         {receipt && (
-          <p className="home-task-notice" role="status">
+          <p className="scene-task-notice" role="status">
             {receipt}
           </p>
         )}
       </div>
-    </section>
+    </section>,
+    document.body,
   );
 }

@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SceneObjectSheet } from "@/components/game/SceneObjectSheet";
 import { sceneObjectActions } from "@/lib/scene-object-actions";
 
 afterEach(() => {
-  document.body.innerHTML = "";
+  cleanup();
 });
 
 const receptionActions = sceneObjectActions({

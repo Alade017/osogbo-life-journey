@@ -31,13 +31,7 @@ import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
 const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.04, z];
 
-export function FreedomParkVenue({
-  locationName,
-  onOpenActivities,
-}: {
-  locationName: string;
-  onOpenActivities?: (() => void) | undefined;
-}) {
+export function FreedomParkVenue({ locationName }: { locationName: string }) {
   const { data: character } = useQuery(q.character());
   const civicProject = useCivicProject(character?.id, freedomPark.slug);
   const { data: equipment } = useQuery(q.equipment());
@@ -98,12 +92,8 @@ export function FreedomParkVenue({
     setStatus("");
     if ((await walker.walk(route.map(worldPoint))) && stop) {
       setStatus(stop.label);
-      if (stop.id === "playground") {
-        onOpenActivities?.();
-      } else {
-        setSheetReceipt("");
-        setSheetStop(stop);
-      }
+      setSheetReceipt("");
+      setSheetStop(stop);
     }
   }
 
