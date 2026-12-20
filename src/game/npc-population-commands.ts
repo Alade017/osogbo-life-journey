@@ -4,6 +4,7 @@ import type { PopulationAgent, PopulationRuntime } from "./npc-population-runtim
 import type { PopulationDestination } from "./npc-population-movement";
 import { confirmPopulationVenueArrival, samePopulationScene, sameVenueExecution, type PopulationVenueExecution } from "./npc-population-scene";
 import type { WalkPoint } from "./grid-walk-path";
+import type { VenueFixture } from "@/lib/location-venue-designs";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { isDiningItem } from "@/lib/food-venue";
 import { ojaObaSectors, ojaObaStalls } from "./oja-oba-market";
@@ -259,6 +260,9 @@ export function runtimeNpcCataloguePurchase(
     locationId: string;
     shopSlug: string;
     fixtureId: string;
+    fixtureKind: string;
+    venueKind: "ojaObaMarket" | "retail";
+    sceneSlug: string;
     minute: number;
     position: WalkPoint;
     stationAvailable: boolean;
@@ -270,6 +274,14 @@ export function runtimeNpcCataloguePurchase(
   const item = row.item;
   const stall = ojaObaStalls.find((candidate) => candidate.id === execution.assignment.fixtureId);
   const decision = agent?.effectiveDecision;
+  const ojaObaAccess = evidence.venueKind === "ojaObaMarket" &&
+    scene.locationSlug === "oja-oba" &&
+    !!stall && (stall.sector === "household" || stall.sector === "textiles") &&
+    row.shop?.slug === ojaObaSectors[stall.sector].shopSlug;
+  const retailAccess = evidence.venueKind === "retail" &&
+    !!evidence.sceneSlug && scene.locationSlug === evidence.sceneSlug &&
+    ["counter", "shelf", "display", "table"].includes(evidence.fixtureKind) &&
+    execution.assignment.task.fixtureKinds.includes(evidence.fixtureKind as VenueFixture["kind"]);
   if (!agent || agent.identity.source !== "generated" || !purchaseId.trim() ||
       !row.id.trim() || !item || !item.id.trim() || !item.name.trim() || !row.is_available || !row.shop ||
       !evidence.stationAvailable || evidence.minute !== now ||
@@ -283,9 +295,8 @@ export function runtimeNpcCataloguePurchase(
       !agent.destination || !samePopulationScene(agent.destination, scene) ||
       decision?.activity !== "shop" || decision.startedAt !== execution.decisionMinute ||
       row.shop.location_id !== evidence.locationId || row.shop.slug !== evidence.shopSlug ||
-      scene.kind !== "venue" || scene.locationSlug !== "oja-oba" ||
-      !stall || (stall.sector !== "household" && stall.sector !== "textiles") ||
-      row.shop.slug !== ojaObaSectors[stall.sector].shopSlug || isDiningItem(item) ||
+      scene.kind !== "venue" || (!ojaObaAccess && !retailAccess) ||
+      isDiningItem(item) ||
       !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
       !Number.isSafeInteger(confirmPopulationVenueArrival(execution, agent, evidence.position, state.time, evidence.stationAvailable)?.startedAt))
     return reject(state, "NPC shop purchase access not confirmed.");
