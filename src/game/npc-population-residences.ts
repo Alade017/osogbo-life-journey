@@ -120,6 +120,49 @@ export function residentialCompoundsForArea(
 }
 
 
+export type ResidentialCompoundAccessGeometry = Readonly<{
+  gate: Readonly<{ x: number; y: number }>;
+  courtyardApproach: Readonly<{ x: number; y: number }>;
+  entrance: Readonly<{ x: number; y: number }>;
+}>;
+
+/**
+ * Resolve the existing compoundParts gate and NPC doorway in neighbourhood coordinates.
+ * The 180-degree renderer rotation mirrors both axes, so the frontage side is applied
+ * to the NPC doorway's horizontal offset as well as the south-facing depth offset.
+ */
+export function residentialCompoundAccessGeometry(
+  compound: ResidentialCompoundDefinition,
+  sceneUnit: number,
+): ResidentialCompoundAccessGeometry | null {
+  if (
+    !Number.isFinite(sceneUnit) || sceneUnit <= 0 ||
+    !compound.frontage ||
+    ![compound.position.x, compound.position.y, compound.footprint.width,
+      compound.footprint.depth].every(Number.isFinite) ||
+    compound.footprint.width <= 0 || compound.footprint.depth <= 0
+  ) return null;
+
+  const side = compound.frontage.side;
+  const gate = {
+    x: compound.position.x,
+    y: compound.position.y + side * compound.footprint.depth / 2,
+  };
+  const courtyardApproach = {
+    x: gate.x,
+    y: gate.y + side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 6),
+  };
+  const entrance = {
+    x: compound.position.x + side * compound.footprint.width *
+      RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
+    y: compound.position.y + side * (0.26 / sceneUnit),
+  };
+  if (![gate.x, gate.y, courtyardApproach.x, courtyardApproach.y,
+    entrance.x, entrance.y].every(Number.isFinite)) return null;
+  return { gate, courtyardApproach, entrance };
+}
+
+
 export type ResidentialHomeAssignment = Readonly<{
   npcId: string;
   compoundId: string;
@@ -183,24 +226,9 @@ export function planResidentialHomeAssignments(
       : populationSeed(identity.id) % candidates.length;
     for (let step = 0; step < candidates.length; step += 1) {
       const compound = candidates[(offset + step) % candidates.length]!;
-      const frontage = compound.frontage!;
-      // compoundParts places the NPC-only door at its shared layout ratio along the facade.
-      // Its facade is 0.26 scene units from the compound centre (wall thickness,
-      // house setback and door offset); convert that authored model offset back
-      // into neighbourhood coordinates. A 180° rotation mirrors both axes.
-      const entrance = {
-        x: compound.position.x + frontage.side * compound.footprint.width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * RESIDENTIAL_NPC_DOOR_CENTER_RATIO,
-        y: compound.position.y + frontage.side * (0.26 / sceneUnit),
-      };
-      // The planner verifies the roadside approach; the neighbourhood actor executes the gate-to-door leg.
-      const gate = {
-        x: compound.position.x,
-        y: compound.position.y + frontage.side * compound.footprint.depth / 2,
-      };
-      const approach = {
-        x: gate.x,
-        y: gate.y + frontage.side * (NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE + 6),
-      };
+      const access = residentialCompoundAccessGeometry(compound, sceneUnit);
+      if (!access) continue;
+      const { entrance, courtyardApproach: approach } = access;
       const verified = anchors.some((anchor) => {
         const path = route(anchor, approach);
         if (!path?.length || !path.every((point) =>
