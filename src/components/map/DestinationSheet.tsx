@@ -58,6 +58,9 @@ export type DestinationSheetProps = {
   onClose: () => void;
   onRetryArrival: () => void;
   onEnterVenue?: (() => void) | undefined;
+  /** Enter-only mode for places with no travel: hides the Travel tab and shows Details. */
+  directOnly?: boolean;
+  enterLabel?: string | undefined;
   details: ReactNode;
 };
 const TRANSPORT_ICONS = {
@@ -172,35 +175,37 @@ export function DestinationSheet(props: DestinationSheetProps) {
               </button>
             </div>
           </header>
-          <div className="destination-tabs" role="tablist" aria-label="Destination information">
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-travel-tab`}
-              aria-controls={`${id}-travel-panel`}
-              aria-selected={props.tab === "travel"}
-              tabIndex={props.tab === "travel" ? 0 : -1}
-              disabled={locked}
-              onKeyDown={tabKey}
-              onClick={() => switchTab("travel")}
-            >
-              Travel
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-details-tab`}
-              aria-controls={`${id}-details-panel`}
-              aria-selected={props.tab === "details"}
-              tabIndex={props.tab === "details" ? 0 : -1}
-              disabled={locked}
-              onKeyDown={tabKey}
-              onClick={() => switchTab("details")}
-            >
-              Details & activities
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </button>
-          </div>
+          {!props.directOnly && (
+            <div className="destination-tabs" role="tablist" aria-label="Destination information">
+              <button
+                type="button"
+                role="tab"
+                id={`${id}-travel-tab`}
+                aria-controls={`${id}-travel-panel`}
+                aria-selected={props.tab === "travel"}
+                tabIndex={props.tab === "travel" ? 0 : -1}
+                disabled={locked}
+                onKeyDown={tabKey}
+                onClick={() => switchTab("travel")}
+              >
+                Travel
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id={`${id}-details-tab`}
+                aria-controls={`${id}-details-panel`}
+                aria-selected={props.tab === "details"}
+                tabIndex={props.tab === "details" ? 0 : -1}
+                disabled={locked}
+                onKeyDown={tabKey}
+                onClick={() => switchTab("details")}
+              >
+                Details & activities
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <div className="destination-body">
             <section
               role="tabpanel"
@@ -349,7 +354,7 @@ export function DestinationSheet(props: DestinationSheetProps) {
                 disabled={locked}
                 onClick={props.onEnterVenue}
               >
-                Enter station
+                {props.enterLabel ?? "Enter station"}
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             ) : (
