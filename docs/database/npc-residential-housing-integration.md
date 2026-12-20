@@ -369,6 +369,12 @@ begin
     raise exception 'NPC_RESIDENCE_FIXTURE_SLOT_MISMATCH';
   end if;
 
+  if new.floor >= (
+    select h.floors from public.house_types h where h.id = residence_house_type
+  ) then
+    raise exception 'NPC_RESIDENCE_FIXTURE_FLOOR_UNAVAILABLE';
+  end if;
+
   if (new.fixture_kind = 'bed' and item_slot_type <> 'bed')
     or (new.fixture_kind = 'seat' and item_slot_type <> 'seat') then
     raise exception 'NPC_RESIDENCE_REST_STATION_KIND_MISMATCH';
