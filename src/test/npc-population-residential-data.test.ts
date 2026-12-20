@@ -172,6 +172,7 @@ describe("NPC residential database scene data", () => {
     });
     expect(portal).toMatchObject({
       residenceId: "residence-1",
+      compoundId: "olaiya:neighborhood-a:compound-1",
       householdId: "household-1",
       lotId: "lot-1",
       districtId: "olaiya",
