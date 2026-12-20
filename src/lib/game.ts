@@ -128,6 +128,7 @@ export type FridgeRow = {
 };
 type LooseQuery<T> = PromiseLike<LooseResult<T[]>> & {
   eq: (column: string, value: string) => PromiseLike<LooseResult<T[]>>;
+  in: (column: string, values: string[]) => PromiseLike<LooseResult<T[]>>;
 };
 const looseSupabase = supabase as unknown as {
   rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<LooseResult<unknown>>;
@@ -183,6 +184,34 @@ export async function fetchPendingCookMeals(): Promise<
   return rows
     .filter((row) => row.eaten_at === null)
     .map((row) => ({ requestId: row.request_id, action: row.action }));
+}
+
+/** Of these request IDs, the ones the server recorded as started (the player's own receipts). */
+export async function fetchStartedRequestIds(requestIds: string[]): Promise<Set<string>> {
+  if (requestIds.length === 0) return new Set();
+  const res = await looseSupabase
+    .from("simulation_action_receipts")
+    .select<{ request_id: string }>("request_id")
+    .in("request_id", requestIds);
+  const rows = unwrap({ data: res.data ?? [], error: res.error });
+  return new Set(rows.map((row) => row.request_id));
+}
+
+/**
+ * A saved cook or eat choice is only eaten when its timer really started. A choice whose timer
+ * never started (the app closed before the start finished) is discarded, so no meal is cooked.
+ */
+export function splitPendingCookMeals(
+  pending: { requestId: string; action: MealAction }[],
+  started: ReadonlySet<string>,
+): { toEat: { requestId: string; action: MealAction }[]; toDiscard: string[] } {
+  const toEat: { requestId: string; action: MealAction }[] = [];
+  const toDiscard: string[] = [];
+  for (const row of pending) {
+    if (started.has(row.requestId)) toEat.push(row);
+    else toDiscard.push(row.requestId);
+  }
+  return { toEat, toDiscard };
 }
 
 /** Finished dishes in the player's fridge that have not expired yet. */
