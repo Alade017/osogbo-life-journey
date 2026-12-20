@@ -994,6 +994,18 @@ function BasicLocationVenueScene({
                     navigation={navigation}
                   />
                 )}
+                {sceneKind === "retail" && locationId && (
+                  <PopulationVenueActors
+                    slug={slug}
+                    kind="retail"
+                    retailLocationId={locationId}
+                    fixtures={venue.fixtures}
+                    entry={[playerSpawn[0], playerSpawn[2]]}
+                    playerPosition={walker.positionRef}
+                    reservedFixture={selectedFixture}
+                    navigation={navigation}
+                  />
+                )}
                 {sceneKind === "food" &&
                   foodNavigation &&
                   foodPortal &&
