@@ -259,6 +259,7 @@ export function toNpcResidentialPortal(
   ) return null;
   return {
     residenceId: record.residenceId,
+    compoundId: record.compoundId,
     householdId: record.householdId,
     lotId: record.lotId,
     districtId: record.districtId,
