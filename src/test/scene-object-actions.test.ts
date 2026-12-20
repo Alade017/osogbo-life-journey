@@ -324,12 +324,20 @@ describe("freedom park objects", () => {
     expect(park("restrooms")).toEqual(["use-restroom"]);
   });
 
-  it("leaves the playground to its own activities panel", () => {
-    expect(park("playground")).toEqual([]);
+  it("offers playground games", () => {
+    expect(park("playground")).toEqual(["play-hopscotch", "kick-ball", "climb-frame"]);
   });
 
   it("gives every park action a receipt", () => {
-    for (const stopId of ["swings", "seating", "lounge", "snack", "splash", "restrooms"]) {
+    for (const stopId of [
+      "swings",
+      "seating",
+      "lounge",
+      "snack",
+      "splash",
+      "restrooms",
+      "playground",
+    ]) {
       for (const id of park(stopId, true)) {
         expect(sceneActionReceipt(id)).not.toBe("");
       }

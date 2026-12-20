@@ -206,6 +206,9 @@ const RECEIPTS: Record<string, string> = {
   "park-menu": "The snack bar shows today's menu.",
   "order-drink": "Your drink order is noted. Payment is not connected yet.",
   "use-restroom": "You use the restroom.",
+  "play-hopscotch": "You finish a round of hopscotch.",
+  "kick-ball": "You play a game of ball with the other children.",
+  "climb-frame": "You climb the frame and come back down.",
   "bank-deposit": "Deposits are not connected yet.",
   "bank-enquiry": "Account enquiries are not connected yet.",
   "bank-open": "Account opening is not connected yet.",
@@ -288,8 +291,17 @@ const SWING: SceneAction = {
   description: "Swing for 10 seconds.",
 };
 
-/** Park objects by stop id. The playground keeps its own activities panel and has no sheet. */
+/** Park objects by stop id. */
 const PARK_ACTIONS: Record<string, readonly SceneAction[]> = {
+  playground: [
+    {
+      id: "play-hopscotch",
+      label: "Play hopscotch",
+      description: "Jump through a round of hopscotch.",
+    },
+    { id: "kick-ball", label: "Kick a ball", description: "Join a game with the other children." },
+    { id: "climb-frame", label: "Climb the frame", description: "Climb the playground frame." },
+  ],
   swings: [SWING],
   splash: [{ id: "cool-off", label: "Cool off", description: "Cool off at the splash pad." }],
   snack: [
@@ -312,7 +324,6 @@ export function parkStopActions(input: {
   stopId: string;
   seated: boolean;
 }): readonly SceneAction[] {
-  if (input.stopId === "playground") return [];
   if (PARK_SEAT_STOPS.has(input.stopId)) {
     const base = [input.seated ? STAND_UP : SIT_DOWN];
     return input.stopId === "lounge" ? [...base, ...PARK_LOUNGE_EXTRA] : base;

@@ -1714,7 +1714,7 @@ function OpenLocationVenueScene(props: {
             />
           }
         >
-          <FreedomParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+          <FreedomParkVenue locationName={venue.name} />
         </Suspense>
       </VenueSceneBoundary>
     );
