@@ -8,7 +8,9 @@ Status: **design and migration SQL proposal only**. This file is not an applied 
 - `map_location_districts` is the canonical location-to-district mapping. It has one row per location. Do not infer district IDs from display names or legacy `metadata.home_district`.
 - `house_types` owns the shared house catalogue and slot definitions.
 - `content_items`, `home_items`, `player_houses`, and `house_placements` are player-home systems. NPC housing must not write to those player-owned tables.
-- There are currently 59 active `game_properties` rows and **zero** rows with `metadata.residential_compound`. Existing listings therefore cannot safely be assigned to a compound yet.
+- The live catalogue currently has 59 `game_properties` rows (51 active), including 50 active purchasable residential listings: 10 each for `bungalow`, `duplex`, `mini-flat`, `single-room`, and `studio-flat`.
+- **Zero** active residential listings have `metadata.residential_compound`, and no property-to-compound mapping table exists yet. Existing listings therefore cannot safely be assigned to a compound.
+- `map_location_districts` currently maps 46 locations. `npc_definitions` contains 60 rows, but only 4 have `home_location_id`; the generated in-game population therefore cannot be assumed to be identical to the database NPC catalogue.
 - The current catalogue has no NPC household, compound registry, NPC residence, NPC fixture, or NPC residence access tables.
 
 ## Proposed data model
@@ -384,7 +386,7 @@ end;
 $$;
 
 create trigger npc_residence_fixture_validate
-before insert or update of residence_id, item_id, slot_id, fixture_kind
+before insert or update of residence_id, item_id, slot_id, fixture_kind, floor
 on public.npc_residence_fixtures
 for each row execute function public.validate_npc_residence_fixture();
 
