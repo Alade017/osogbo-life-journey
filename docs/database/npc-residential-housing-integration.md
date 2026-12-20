@@ -717,6 +717,35 @@ revoke all on function public.validate_npc_residence_fixture() from public, anon
 revoke all on function public.validate_npc_residence_access() from public, anon, authenticated;
 ```
 
+## Scene-source audit (2026-12-20)
+
+The current scene code was inspected before authoring any database compound rows. The runtime registry in `src/game/npc-population-residences.ts` deliberately accepts only obstacles where all of the following hold:
+
+- `kind = 'compound'`;
+- `residential = true`;
+- the obstacle has a non-empty stable ID and finite positive dimensions;
+- its scene has a canonical `districtId` and non-empty `slug`.
+
+The source audit found these distinct cases:
+
+| Scene source | Current obstacle IDs / behaviour | Registry status |
+|---|---|---|
+| `addHouseBlocks` in `src/game/district-streets.ts` | Emits `district-house-0` through `district-house-5`, each explicitly marked `residential: true`. It emits up to six, depending on available clear space. | Eligible only in areas where `addHouseBlocks` is actually applied and where road frontage/path validation succeeds. |
+| `townNeighborhoodArea` in `src/game/town-neighborhood.ts` | Emits `town-plot-x-z` obstacles from `town.grid.plotCells` as `kind: 'compound'`, but does not mark them residential. | Not eligible. A plot cell is not sufficient evidence that a completed residential compound exists. |
+| `generatedNeighborhoodArea` in `src/game/neighborhood-model.ts` | Emits `district-community-compound` as a generic compound without `residential: true`. | Not eligible. |
+| `OKE_FIA_AREA` in `src/game/neighborhood-model.ts` | Contains 15 named compound obstacles, including `oke-fia-compound-ne`, `oke-fia-compound-se`, and the other estate blocks. None is currently marked `residential: true`. | Not eligible until the scene author explicitly classifies and verifies these footprints. |
+| `OJA_OBA_AREA` and `CITY_CENTRE_AREA` | Hand-built market/Olaiya obstacle layouts; no explicit residential compound classification was found in the inspected obstacle definitions. | No verified residential compounds identified from these definitions. |
+
+Important implications:
+
+1. Do not convert every `town-plot-x-z` plot into a residence automatically. The current data does not distinguish built homes from vacant or other plots.
+2. Do not infer that all 15 Oke-Fia compound footprints are residential simply because the scene is named as a residential district. They need confirmation against the authored GLB/collision geometry and the intended house layout.
+3. `addHouseBlocks` is conditional: `neighborhood-model.ts` applies it only when `DISTRICT_FEATURES[slug]` exists. Its six-house maximum is not proof that every one of the ten districts has six eligible compounds.
+4. The property catalogue has 50 active listings, but the code audit does not establish 50 distinct, verified, purchasable residential lots. No property-to-compound rows should be seeded from the current obstacle IDs yet.
+5. The runtime compound ID remains `districtId:sceneSlug:obstacleId`. The `location_id` for a listing must resolve to the exact scene slug used by the neighbourhood entry point; matching a district label alone is insufficient.
+
+**Authoring blocker:** there is not yet a complete, verified one-to-one inventory of residential lots for the ten district scenes. The next safe implementation step is to explicitly classify the intended existing house footprints in their scene source (including the Oke-Fia estate blocks if confirmed), then add tests asserting the exact per-scene compound inventory. Only after that inventory is reviewed should the location-to-scene and property-to-compound data be authored.
+
 ## Required data authoring and backfill
 
 Do **not** generate mapping rows from property names, district labels, `mapPlot`, or guessed obstacle IDs.
