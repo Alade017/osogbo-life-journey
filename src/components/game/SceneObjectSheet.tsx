@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUp,
   Armchair,
@@ -99,7 +100,9 @@ export function SceneObjectSheet({
     };
   }, []);
 
-  return (
+  // Portalled to the body: the venue scene is its own stacking context, so the sheet must sit
+  // outside it to rise above the bottom bar.
+  return createPortal(
     <section
       ref={panel}
       className="scene-sheet scene-object-sheet"
@@ -167,6 +170,7 @@ export function SceneObjectSheet({
           </p>
         )}
       </div>
-    </section>
+    </section>,
+    document.body,
   );
 }
