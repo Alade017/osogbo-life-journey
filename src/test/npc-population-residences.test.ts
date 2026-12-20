@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
-import { residentialCompoundsForArea, planResidentialHomeAssignments } from "@/game/npc-population-residences";
+import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
   residentialCompoundCollisionFootprints,
@@ -43,6 +43,38 @@ describe("district residential compound registry", () => {
       houseTypeId: null,
     });
     expect(residentialCompoundsForArea(area)).toEqual(first);
+  });
+
+  it("resolves gate, courtyard approach, and NPC door from the same rendered compound geometry", () => {
+    const area: NeighborhoodArea = {
+      slug: "compound-geometry",
+      districtId: "isale-aro",
+      name: "Compound geometry",
+      objects: [],
+      roads: [{ id: "road", axis: "horizontal", offset: 220, width: 24, type: "street" }],
+      obstacles: [
+        { id: "north-facing", kind: "compound", residential: true, x: 240, y: 160, width: 72, height: 72 },
+        { id: "south-facing", kind: "compound", residential: true, x: 360, y: 160, width: 72, height: 72 },
+      ],
+      style,
+    };
+    const compounds = residentialCompoundsForArea(area);
+    const forward = residentialCompoundAccessGeometry(compounds[0]!, 0.0375);
+    expect(forward).not.toBeNull();
+    expect(forward?.gate).toEqual({ x: 240, y: 196 });
+    expect(forward?.entrance.x).toBeCloseTo(
+      240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335,
+    );
+    expect(forward?.entrance.y).toBeCloseTo(160 + 0.26 / 0.0375);
+
+    const reversed = residentialCompoundAccessGeometry(compounds[1]!, 0.0375);
+    expect(reversed).not.toBeNull();
+    expect(reversed?.gate).toEqual({ x: 360, y: 124 });
+    expect(reversed?.entrance.x).toBeCloseTo(
+      360 - 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335,
+    );
+    expect(reversed?.entrance.y).toBeCloseTo(160 - 0.26 / 0.0375);
+    expect(residentialCompoundAccessGeometry(compounds[0]!, 0)).toBeNull();
   });
 
   it("leaves roadside approach absent when no road graph is authored", () => {
@@ -116,7 +148,7 @@ describe("district residential compound registry", () => {
     expect(assignments.length).toBe(residents.length);
     expect(assignments.every((item) => item.compoundId.endsWith("house-a"))).toBe(true);
     expect(assignments.every((item) => item.entranceIndex === 0)).toBe(true);
-    expect(assignments.every((item) => item.entrance.x === 252.96 && item.entrance.y === 160 + 0.26 / sceneUnit)).toBe(true);
+    expect(assignments.every((item) => item.entrance.x === 240 + 72 * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO * 0.335 && item.entrance.y === 160 + 0.26 / sceneUnit)).toBe(true);
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
