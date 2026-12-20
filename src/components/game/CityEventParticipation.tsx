@@ -31,6 +31,10 @@ export function CityEventParticipation({
     retry: false,
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["cityEvents"] }),
   });
+  // A venue with no known city event stays quiet when the events feed fails. An event venue, or
+  // the courtyard venue that shows availability, reports the failure and offers a retry.
+  const knowsEvent = !!query.data?.events.some((e) => e.locationSlug === slug);
+  if (query.isError && !knowsEvent && !showAvailability) return null;
   if (query.isError)
     return (
       <section className="game-panel p-4" aria-label="City events">

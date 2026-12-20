@@ -362,11 +362,9 @@ export function DestinationSheet(props: DestinationSheetProps) {
                         ? selected.fare === 0
                           ? "Free"
                           : formatMapNaira(selected.fare)
-                        : "—"}
+                        : "Select an option"}
                     </strong>
-                    {selected && (
-                      <span>{formatGameMinutesWait(selected.minutes)} · estimate</span>
-                    )}
+                    {selected && <span>{formatGameMinutesWait(selected.minutes)} · estimate</span>}
                   </div>
                   <button
                     type="button"
