@@ -472,7 +472,7 @@ export function VenueActor({
           }, foodAccess, population?.foodCatalogue);
           if (execution.activity === "shop" && retailLocationId && retailFixtureKind &&
               population?.foodCatalogue) {
-            const purchased = purchaseAtRetailVenue(current, execution, retailLocationId, slug,
+            const purchased = purchaseAtRetailVenue(current, execution, retailLocationId, execution.scene.locationSlug ?? "",
               population.foodCatalogue, retailFixtureKind, position, available, observedMinute);
             return observePopulationVenueActivity(purchased, execution, {
               session, minute: observedMinute, position, stationAvailable: available,
