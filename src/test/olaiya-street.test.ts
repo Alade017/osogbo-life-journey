@@ -18,7 +18,7 @@ const town = JSON.parse(readFileSync(join("src/data/osogbo-town.json"), "utf8"))
   landmarks: TownLandmark[];
 };
 const townOlaiyaIds = town.landmarks
-  .filter((landmark) => landmark.districtId === "olaiya")
+  .filter((landmark) => landmark.districtId === "olaiya" && landmark.id !== "olaiya-central")
   .map((landmark) => landmark.id)
   .sort();
 const spotIds = Object.keys(OLAIYA_SPOTS).sort();
@@ -62,9 +62,9 @@ describe("Olaiya street", () => {
     expect([...spotIds, "meridian-bank"].sort()).toEqual(townOlaiyaIds);
   });
 
-  it("does not expose the excluded Olaiya Central landmark", () => {
+  it("keeps Olaiya Central as an internal map anchor, not a street venue", () => {
+    expect(town.landmarks.some((landmark) => landmark.id === "olaiya-central")).toBe(true);
     expect(spotIds).not.toContain("olaiya-central");
-    expect(townOlaiyaIds).not.toContain("olaiya-central");
   });
 
   it.each(spotIds.map((id) => [id] as const))("%s is reached from a road", (id) => {
