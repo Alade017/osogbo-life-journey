@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OKE_FIA_AREA, neighborhoodAreaForLocation, neighborhoodAreaForSlug, type NeighborhoodArea } from "@/game/neighborhood-model";
+import { CITY_CENTRE_AREA, OKE_FIA_AREA, neighborhoodAreaForLocation, neighborhoodAreaForSlug, type NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
@@ -41,13 +41,38 @@ describe("district residential compound registry", () => {
       });
       const compounds = residentialCompoundsForArea(area);
       if (district.id === "olaiya") {
-        // Olaiya's bespoke 1600 x 1200 market environment has no authored residential footprints.
-        expect(compounds).toHaveLength(0);
-        continue;
+        expect(compounds).toHaveLength(5);
+        expect(compounds.every((compound) => compound.frontage !== null)).toBe(true);
+        expect(compounds.every((compound) => compound.roadsideApproach !== null)).toBe(true);
+      } else {
+        expect(compounds.length, district.id).toBeGreaterThan(0);
       }
-      expect(compounds.length, district.id).toBeGreaterThan(0);
       expect(compounds.every((compound) => compound.districtId === district.id)).toBe(true);
       expect(compounds.every((compound) => compound.sceneSlug === district.neighborhoodSlug)).toBe(true);
+    }
+  });
+
+  it("registers five Olaiya NPC plots with clear footprints and approaches on existing roads", () => {
+    const compounds = residentialCompoundsForArea(CITY_CENTRE_AREA);
+    expect(compounds).toHaveLength(5);
+    expect(new Set(compounds.map((compound) => compound.id)).size).toBe(5);
+    for (const compound of compounds) {
+      expect(compound.districtId).toBe("olaiya");
+      expect(compound.sceneSlug).toBe("city-centre");
+      expect(compound.footprint.width).toBeGreaterThanOrEqual(5.6 / 0.0375);
+      expect(compound.footprint.depth).toBeGreaterThanOrEqual(5.7 / 0.0375);
+      expect(compound.frontage?.axis).toBe("horizontal");
+      expect(compound.roadsideApproach).not.toBeNull();
+      const approach = compound.roadsideApproach!;
+      expect((CITY_CENTRE_AREA.roads ?? []).some((road) =>
+        road.axis === "horizontal" &&
+        Math.abs(approach.y - road.offset) <= road.width / 2
+      )).toBe(true);
+      expect((CITY_CENTRE_AREA.obstacles ?? []).some((other) =>
+        other.id !== compound.obstacleId &&
+        Math.abs(approach.x - other.x) < other.width / 2 &&
+        Math.abs(approach.y - other.y) < other.height / 2
+      )).toBe(false);
     }
   });
 
