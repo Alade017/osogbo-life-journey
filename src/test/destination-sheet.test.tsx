@@ -80,10 +80,10 @@ describe("destination travel sheet", () => {
     open();
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
     expect(screen.getByRole("alert")).toHaveTextContent("₦55");
-    expect(screen.getByRole("button", { name: "Confirm and travel" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Go ·/ })).toBeDisabled();
     fireEvent.click(screen.getByRole("radio", { name: /Walk/ }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm and travel" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^Go ·/ })).toBeEnabled();
   });
 
   it("contains focus, locks background scrolling and restores the opener on close", async () => {
@@ -95,7 +95,7 @@ describe("destination travel sheet", () => {
     expect(document.body).toHaveAttribute("data-scroll-locked");
     outside.focus();
     expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel travel selection" }));
     await waitFor(() => expect(opener).toHaveFocus());
   });
 
@@ -104,14 +104,14 @@ describe("destination travel sheet", () => {
     open();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByRole("dialog")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel travel selection" })).toBeDisabled();
   });
 
   it("offers loading recovery instead of another confirmation after travel is accepted", () => {
     const retry = vi.fn();
     render(<Harness phase="sync-error" retry={retry} />);
     open();
-    expect(screen.queryByRole("button", { name: "Confirm and travel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Go ·/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Retry destination loading" }));
     expect(retry).toHaveBeenCalledOnce();
   });

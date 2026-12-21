@@ -277,38 +277,20 @@ export function DestinationSheet(props: DestinationSheetProps) {
               </button>
             ) : (
               <>
-                <div className="destination-booking">
-                  <div className="destination-total">
-                    <small>{selected ? selected.label : "Transport"}</small>
-                    <strong>
-                      {selected
-                        ? selected.fare === 0
-                          ? "Free"
-                          : formatMapNaira(selected.fare)
-                        : "Pick one"}
-                    </strong>
-                    {selected && <span>{formatGameMinutesWait(selected.minutes)} · estimate</span>}
-                  </div>
-                  <button
-                    type="button"
-                    className="destination-primary"
-                    disabled={!props.canTravel || locked}
-                    onClick={props.onConfirm}
-                  >
-                    {props.phase === "departing"
-                      ? "Leaving home…"
-                      : busy
-                        ? "Confirming travel…"
-                        : "Confirm and travel"}
-                    <ArrowRight size={17} aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="destination-footer-note">
-                  <span>Fare and time are estimates</span>
-                  <button type="button" disabled={locked} onClick={props.onClose}>
-                    Cancel
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="destination-primary destination-go"
+                  disabled={!props.canTravel || locked}
+                  onClick={props.onConfirm}
+                >
+                  {props.phase === "departing"
+                    ? "Leaving home…"
+                    : busy
+                      ? "Confirming travel…"
+                      : selected
+                        ? `Go · ${selected.fare === 0 ? "Free" : formatMapNaira(selected.fare)}`
+                        : "Pick a transport"}
+                </button>
               </>
             )}
           </footer>
