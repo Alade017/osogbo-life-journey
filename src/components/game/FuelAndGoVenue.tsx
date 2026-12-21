@@ -110,7 +110,7 @@ export function FuelAndGoVenue({
     const attempt = () => {
       const [x, , z] = walker.positionRef.current;
       populationDispatch((current) =>
-        initializeFuelMartPopulation(current, npcAccess, roadAccess, activePopulation, [x, z]),
+        initializeFuelMartPopulation(current, npcAccess, roadAccess, activePopulation, [x, z], catalogue ?? []),
       );
     };
     attempt();
