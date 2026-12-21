@@ -27,6 +27,7 @@ export function initializeFuelMartPopulation(
   roads: readonly PopulationRoadAccess[],
   isActive: (slug: string) => boolean,
   player: WalkPoint,
+  rows: readonly PopulationFoodCatalogueRow[] = [],
 ): PopulationRuntime {
   const scene = access.facility.destination;
   if (scene.locationSlug !== "fuel-and-go" || !isActive(scene.locationSlug) ||
