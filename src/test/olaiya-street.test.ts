@@ -62,6 +62,11 @@ describe("Olaiya street", () => {
     expect([...spotIds, "meridian-bank"].sort()).toEqual(townOlaiyaIds);
   });
 
+  it("does not expose the excluded Olaiya Central landmark", () => {
+    expect(spotIds).not.toContain("olaiya-central");
+    expect(townOlaiyaIds).not.toContain("olaiya-central");
+  });
+
   it.each(spotIds.map((id) => [id] as const))("%s is reached from a road", (id) => {
     expect(onRoad(spotFor(id).accessPoint)).toBe(true);
   });
