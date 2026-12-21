@@ -102,7 +102,7 @@ describe("population commands", () => {
     });
     expect(bought.state.agents[0]?.budget.cash).toBe(agent.budget.cash - 450);
     expect(runtimeNpcMallCataloguePurchase(
-      bought.state, npcId, row, "mall-purchase-1", evidence,
+      bought.state, npcId, row, "mall-purchase-1", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcMallCataloguePurchase(
       mallState, npcId, { ...row, shop: { ...row.shop!, slug: "other-shop" } },
@@ -158,17 +158,17 @@ describe("population commands", () => {
       { offerId: "fuel-mart-household-offer", quantity: 1 },
     ]);
     expect(runtimeNpcFuelMartCataloguePurchase(
-      bought.state, npcId, row, "fuel-mart-purchase-1", evidence,
+      bought.state, npcId, row, "fuel-mart-purchase-1", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
       fuelState, npcId, { ...row, shop: { ...row.shop!, slug: "different-shop" } },
       "wrong-shop", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
-      fuelState, npcId, { ...row, stock: 0 }, "out-of-stock", evidence,
+      fuelState, npcId, { ...row, stock: 0 }, "out-of-stock", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
-      fuelState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] as const },
+      fuelState, npcId, row, "wrong-position", access, { ...evidence, position: [0, 0] as const },
     ).accepted).toBe(false);
   });
 
