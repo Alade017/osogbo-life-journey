@@ -1,6 +1,6 @@
-"""Residential neighbourhood environments for Osun Life.
+"""Hillview residential neighbourhood environment for Osun Life.
 
-Single source of truth for two hand-built areas:
+Single source of truth for the Blender-authored area:
   * oke-fia -> Hillview Quarter (GRA executive duplexes; spec Tier 3)
 
 The layout (roads, plots, shops, kiosks, trees, home/market/work points) is exported from the
@@ -60,23 +60,7 @@ DECOR = {
         lamps=[(-28.5, -15.65), (-1.5, -6.85), (-16.9, -15.65), (-13.1, -6.85)],
         features=[("Eateries", 60, 120), ("Small Shops", 330, 530), ("Gym", 150, 160)],
     ),
-    "city-centre": dict(
-        prefix="olj_", out="olaiya.glb",
-        houses={
-            "npc-01": "bungalow",
-            "npc-02": "flat",
-            "npc-03": "duplex",
-            "npc-04": "bungalow",
-            "npc-05": "flat",
-        },  # Five NPC compounds are generated from the canonical city-centre collision layout.
-        benches=[(2.0, 5.0)],
-        bins=[(-21.0, 9.0), (3.0, -1.0)],
-        poles=[],  # no utility poles in the market street: the redesign keeps the view open
-        palms=[(27.0, -18.0), (27.0, 4.0), (27.0, 17.0)],
-        # Three street lamps along the north side of the market road; the rest of the street is open.
-        lamps=[(-19.0, -12.8), (-1.0, -12.8), (10.0, -12.8)],
-        features=[],
-    ),
+
 }
 
 
@@ -96,7 +80,6 @@ def load_area(slug):
 
 
 HILLVIEW = load_area("oke-fia")
-CITY = load_area("city-centre")
 
 # ---------------- Blender helpers ----------------
 _mats = {}
@@ -455,38 +438,6 @@ def _produce_pile(prefix, i, x, z):
         sph(f"{prefix}_fruit_{i}_{j}", x + dx, z, 0.14, PRODUCE[(i + j) % 4], y0=1.0)
 
 
-def _city_dressing(pre):
-    """Market-street dressing for Olaiya: planters, produce, lantern strings and extra shade trees."""
-    for i, (x, z) in enumerate([(-20.0, -1.5), (-12.0, -1.5), (-4.0, -1.5), (4.0, -1.5),
-                                (-20.0, 8.5), (-4.0, 9.0), (6.0, 9.0), (18.0, 9.0)]):
-        _planter(pre, i, x, z)
-    for i, (x, z) in enumerate([(-11.6, -2.9), (-6.2, -2.9), (-0.6, -2.9), (3.8, -2.9),
-                                (14.7, -17.8), (7.7, -17.8)]):
-        _crates(pre, i, x, z)
-    # Two lantern festoons over the market road and the transit lane, like the night market reference.
-    _string_lights(pre, -26.0, 17.0, -11.25)
-    _string_lights(pre, -18.0, 16.0, 1.875)
-    # Zebra crossings across the main road and the east road, kerbs along the market road and the south road.
-    for i, z in enumerate([-4.0, -2.4, -0.8]):
-        _zebra(pre, i, -27.75, z - 4.0 + 0.0, 3.6, stripes=5)
-    for i in range(3):
-        _zebra(pre, 10 + i, 18.75, 4.0 + i * 3.6 - 3.6, 3.6, stripes=5)
-    _kerb(pre, "market-north", -6.0, -13.05, 44.0, 0.15)
-    _kerb(pre, "market-south", -6.0, -9.45, 44.0, 0.15)
-    _kerb(pre, "south-north", -6.0, 11.3, 44.0, 0.15)
-    _kerb(pre, "south-south", -6.0, 14.95, 44.0, 0.15)
-    # Hedge line along the south edge, like the hedged frontages in the boulevard reference.
-    box(f"{pre}_hedge_south", 0.0, 15.6, 44.0, 0.8, 0.7, P["hedge"], y0=0.0)
-    # Chalkboards and produce piles at the stall fronts.
-    for i, (x, z) in enumerate([(-11.6, -2.2), (-0.6, -2.2), (9.7, -2.2)]):
-        _chalkboard(pre, i, x, z)
-    for i, (x, z) in enumerate([(-13.1, -4.8), (-8.45, -4.8), (-3.75, -4.8), (9.75, -4.8)]):
-        _produce_pile(pre, i, x, z)
-    # Extra shade trees on the verges and between the stalls.
-    for i, (x, z) in enumerate([(-15.5, 16.2), (3.5, 16.3), (22.5, 4.5), (22.5, -6.0), (-22.0, -6.0)]):
-        _tree(pre, 100 + i, x, z)
-
-
 def build(area):
     global FIELD_W, FIELD_D
     FIELD_W, FIELD_D = area["frame"]["width_m"], area["frame"]["depth_m"]
@@ -538,8 +489,6 @@ def build(area):
         box(f"{pre}bin_{i}", x, z, 0.6, 0.6, 0.7, P["drainage"])
     for i, (x, z) in enumerate(area["lamps"]):
         _lamp(pre, i, x, z)
-    if area["slug"] == "city-centre":
-        _city_dressing(pre)
 
 
 # ---------------- Export ----------------
@@ -562,7 +511,7 @@ def clear(prefix):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out_dir = argv[0] if argv else None
-    for area in (HILLVIEW, CITY):
+    for area in (HILLVIEW,):
         clear(area["prefix"])
         build(area)
         if out_dir:
