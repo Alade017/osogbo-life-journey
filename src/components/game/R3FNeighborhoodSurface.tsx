@@ -1041,7 +1041,7 @@ export function R3FNeighborhoodSurface({
         })),
     [area, point, unit, residentialCompounds],
   );
-  // Market umbrellas, jerrycans, tanks, vats and palms declared by the area; decorative only.
+  // Procedural street props share their authored ground dimensions with NPC movement collision.
   const dressingSpots = useMemo(
     () =>
       (area.dressing ?? []).map((item) => ({
