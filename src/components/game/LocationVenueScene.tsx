@@ -251,6 +251,7 @@ function BasicLocationVenueScene({
 }) {
   const quality = WORLD_RENDER_QUALITY[useRenderQuality()];
   const { data: character } = useQuery(q.character());
+  const { data: workplacePlaces } = useQuery({ ...q.places(), enabled: !!locationId });
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
@@ -267,6 +268,11 @@ function BasicLocationVenueScene({
     [design, slug, locationName],
   );
   const sceneKind = resolveVenueScene(slug, venue);
+  const workplacePlaceSlug = useMemo(() => {
+    if (!locationId) return undefined;
+    const matches = (workplacePlaces ?? []).filter((place) => place.location_id === locationId);
+    return matches.length === 1 ? matches[0]?.slug : undefined;
+  }, [workplacePlaces, locationId]);
   const bankLayout = venue.bankInterior ? BANK_INTERIORS[venue.bankInterior] : null;
   const venueWidth = bankLayout?.width ?? venue.sceneBounds?.width ?? venue.sceneSize?.width ?? 11;
   const venueDepth = bankLayout?.depth ?? venue.sceneBounds?.depth ?? venue.sceneSize?.depth ?? 8;
@@ -987,6 +993,8 @@ function BasicLocationVenueScene({
                   <PopulationVenueActors
                     slug={slug}
                     kind={sceneKind}
+                    workplaceLocationId={locationId}
+                    workplacePlaceSlug={workplacePlaceSlug}
                     fixtures={venue.fixtures}
                     entry={[playerSpawn[0], playerSpawn[2]]}
                     playerPosition={walker.positionRef}
@@ -999,6 +1007,8 @@ function BasicLocationVenueScene({
                     slug={slug}
                     kind="retail"
                     retailLocationId={locationId}
+                    workplaceLocationId={locationId}
+                    workplacePlaceSlug={workplacePlaceSlug}
                     fixtures={venue.fixtures}
                     entry={[playerSpawn[0], playerSpawn[2]]}
                     playerPosition={walker.positionRef}
