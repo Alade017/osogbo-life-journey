@@ -717,3 +717,25 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Venue cards that remain (with live notices) sit on the left, clear of the wallet pill on the right. */
+.destination-scene[data-venue] .destination-venue-root > header {
+  max-width: calc(100% - 150px);
+  margin-right: auto;
+  padding: 4px 0;
+}
+.destination-scene[data-venue] .destination-venue-root > header h2 {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.destination-scene[data-venue] .destination-venue-root > header > span,
+.destination-scene[data-venue] .destination-venue-root > header > p {
+  display: block;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
