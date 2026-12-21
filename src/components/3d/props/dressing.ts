@@ -5,8 +5,8 @@ import {
   jerrycanStackParts,
   marketUmbrellaParts,
   palmTreeParts,
-  waterTankParts,
   PROCEDURAL_PROP_FOOTPRINT_RATIOS,
+  waterTankParts,
   type PropPart,
 } from "./procedural-props";
 
@@ -56,18 +56,25 @@ export function dressingCollisionSize(
     }
     case "water-tank": {
       const { tankRadius } = DRESSING_DIMENSIONS["water-tank"];
-      const radius = tankRadius * (PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportOffset + PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportRadius);
-      const diameter = radius * 2;
+      const supportRadius =
+        tankRadius *
+        (PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportOffset +
+          PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportRadius);
+      const diameter = supportRadius * 2;
       return { width: diameter, depth: diameter };
     }
     case "dye-vat": {
       const diameter =
-        DRESSING_DIMENSIONS["dye-vat"].radius * PROCEDURAL_PROP_FOOTPRINT_RATIOS.dyeVatRimRadius * 2;
+        DRESSING_DIMENSIONS["dye-vat"].radius *
+        PROCEDURAL_PROP_FOOTPRINT_RATIOS.dyeVatRimRadius *
+        2;
       return { width: diameter, depth: diameter };
     }
     case "palm": {
       const diameter =
-        DRESSING_DIMENSIONS.palm.height * PROCEDURAL_PROP_FOOTPRINT_RATIOS.palmTrunkBaseRadius * 2;
+        DRESSING_DIMENSIONS.palm.height *
+        PROCEDURAL_PROP_FOOTPRINT_RATIOS.palmTrunkBaseRadius *
+        2;
       return { width: diameter, depth: diameter };
     }
   }
