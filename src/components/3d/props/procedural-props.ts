@@ -291,14 +291,22 @@ export function bankTowerParts({
  * a pitched roof of rusted corrugated sheet, and a water drum. Metres, base at y = 0,
  * centred on x and z.
  */
-export function compoundParts({ width, depth }: { width: number; depth: number }): PropPart[] {
+export function compoundParts({
+  width,
+  depth,
+  archetype = "bungalow",
+}: {
+  width: number;
+  depth: number;
+  archetype?: "bungalow" | "flat" | "duplex";
+}): PropPart[] {
   const wallT = 0.2;
   const wallH = 1.8;
   const gate = Math.min(1.2, width * 0.35);
   const side = (width - gate) / 2;
   const houseW = width * RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO;
   const houseD = depth * 0.5;
-  const houseH = 2.6;
+  const houseH = archetype === "duplex" ? 4.8 : 2.6;
   const houseZ = -depth / 2 + wallT + houseD / 2 + 0.05;
   const run = houseD / 2 + 0.08;
   const rise = 0.6;
@@ -338,6 +346,55 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     }),
     ...frontWallParts,
   ];
+  const windowLevels = archetype === "duplex" ? [2.05, 3.85] : [1.85];
+  const windowParts = windowLevels.flatMap((level) =>
+    [-1, 1].flatMap((side) => {
+      const x = side * houseW * 0.27;
+      const z = houseZ + houseD / 2 - wallT / 2 + 0.025;
+      return [
+        part("timber", new BoxGeometry(0.78, 0.58, 0.06), { at: [x, level, z] }),
+        part("glass", new BoxGeometry(0.64, 0.44, 0.035), { at: [x, level, z: z + 0.04] }),
+      ];
+    }),
+  );
+  const roofParts: PropPart[] =
+    archetype === "flat"
+      ? [
+          part("concrete", new BoxGeometry(houseW + 0.35, 0.18, houseD + 0.35), {
+            at: [0, houseH + 0.09, houseZ],
+          }),
+          part("wall", new BoxGeometry(houseW + 0.35, 0.32, 0.12), {
+            at: [0, houseH + 0.25, houseZ + houseD / 2],
+          }),
+          part("wall", new BoxGeometry(0.12, 0.32, houseD + 0.35), {
+            at: [-houseW / 2, houseH + 0.25, houseZ],
+          }),
+          part("wall", new BoxGeometry(0.12, 0.32, houseD + 0.35), {
+            at: [houseW / 2, houseH + 0.25, houseZ],
+          }),
+        ]
+      : [
+          // Pitched roof of rusted sheet: two slopes meeting at a ridge.
+          part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+            at: [0, houseH + rise / 2, houseZ + run / 2],
+            rotation: [angle, 0, 0],
+          }),
+          part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
+            at: [0, houseH + rise / 2, houseZ - run / 2],
+            rotation: [-angle, 0, 0],
+          }),
+        ];
+  const duplexBalcony: PropPart[] =
+    archetype === "duplex"
+      ? [
+          part("concrete", new BoxGeometry(houseW * 0.88, 0.12, 0.72), {
+            at: [0, 2.85, houseZ + houseD / 2 + 0.32],
+          }),
+          part("metal", new BoxGeometry(houseW * 0.84, 0.62, 0.06), {
+            at: [0, 3.2, houseZ + houseD / 2 + 0.62],
+          }),
+        ]
+      : [];
   const parts: PropPart[] = [
     // Boundary walls: north, east, west, and the south wall split around the gate.
     part("wall", new BoxGeometry(width, wallH, wallT), {
@@ -364,6 +421,8 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     }),
     // Open house shell: the two authored doorways are real facade gaps.
     ...houseWallParts,
+    ...windowParts,
+    ...duplexBalcony,
     part("concrete", new BoxGeometry(houseW + 0.3, 0.1, 0.5), {
       at: [0, 0.05, houseZ + houseD / 2 + 0.25],
     }),
@@ -384,15 +443,7 @@ export function compoundParts({ width, depth }: { width: number; depth: number }
     part("timber", new BoxGeometry(0.08, 2.3, 0.08), {
       at: [houseW / 2 + 0.1, 1.15, houseZ + houseD / 2 + 0.45],
     }),
-    // Pitched roof of rusted sheet: two slopes meeting at a ridge.
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
-      at: [0, houseH + rise / 2, houseZ + run / 2],
-      rotation: [angle, 0, 0],
-    }),
-    part("rust", new BoxGeometry(houseW + 0.3, 0.06, slope), {
-      at: [0, houseH + rise / 2, houseZ - run / 2],
-      rotation: [-angle, 0, 0],
-    }),
+    ...roofParts,
     // Water drum beside the wall.
     part("metal", new CylinderGeometry(0.25, 0.25, 0.8, 10), {
       at: [width * 0.36, 0.4, -depth / 2 + wallT + 0.3],
