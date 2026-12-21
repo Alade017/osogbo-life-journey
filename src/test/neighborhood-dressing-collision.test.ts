@@ -1,57 +1,59 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import {
-  neighborhoodDressingFootprint,
-  NEIGHBORHOOD_DRESSING_METRICS,
-} from "../game/neighborhood-geometry";
+import { dressingCollisionSize } from "../components/3d/props/dressing";
+import { neighborhoodDressingFootprint } from "../game/neighborhood-geometry";
 
 describe("neighborhood dressing footprints", () => {
   it("uses the umbrella canopy footprint", () => {
     const footprint = neighborhoodDressingFootprint(
-      { kind: "umbrella", x: 20, y: 30 },
+      { x: 20, y: 30 },
       0.025,
+      dressingCollisionSize("umbrella"),
     );
-    expect(footprint).toEqual({ left: 20 - 36, top: 30 - 36, width: 72, height: 72 });
+    expect(footprint).toEqual({ left: -16, top: -6, width: 72, height: 72 });
   });
 
-  it("uses the full dye-vat footprint", () => {
-    const footprint = neighborhoodDressingFootprint(
-      { kind: "dye-vat", x: 10, y: 12 },
-      0.5,
-    );
-    expect(footprint?.width).toBeCloseTo(3.6);
-    expect(footprint?.height).toBeCloseTo(3.6);
+  it("includes the dye-vat rim in its collision footprint", () => {
+    const size = dressingCollisionSize("dye-vat");
+    expect(size.width).toBeCloseTo(1.872);
+    expect(size.depth).toBeCloseTo(1.872);
   });
 
   it("keeps jerrycan stacks rectangular and expands their bounds when rotated", () => {
-    const footprint = neighborhoodDressingFootprint(
-      { kind: "jerrycans", x: 0, y: 0 },
-      1,
-    );
+    const size = dressingCollisionSize("jerrycans");
+    const footprint = neighborhoodDressingFootprint({ x: 0, y: 0 }, 1, size);
     const rotated = neighborhoodDressingFootprint(
-      { kind: "jerrycans", x: 0, y: 0, rotation: Math.PI / 2 },
+      { x: 0, y: 0, rotation: Math.PI / 2 },
       1,
+      size,
     );
-    const { columns, rows, canWidth, canDepth, spacing } = NEIGHBORHOOD_DRESSING_METRICS.jerrycans;
-    const stackWidth = columns * canWidth + (columns - 1) * spacing;
-    const stackDepth = rows * canDepth + (rows - 1) * spacing;
-    expect(footprint?.width).toBeCloseTo(stackWidth);
-    expect(footprint?.height).toBeCloseTo(stackDepth);
+    expect(size).toEqual({ width: 0.64, depth: 0.28 });
+    expect(footprint?.width).toBeCloseTo(size.width);
+    expect(footprint?.height).toBeCloseTo(size.depth);
     expect(rotated?.width).toBeCloseTo(footprint!.height);
     expect(rotated?.height).toBeCloseTo(footprint!.width);
   });
 
   it("uses the palm trunk rather than its canopy for collision", () => {
-    const footprint = neighborhoodDressingFootprint(
-      { kind: "palm", x: 0, y: 0 },
-      1,
-    );
-    expect(footprint?.width).toBeCloseTo(0.52);
-    expect(footprint?.height).toBeCloseTo(0.52);
+    const size = dressingCollisionSize("palm");
+    expect(size.width).toBeCloseTo(0.5202);
+    expect(size.depth).toBeCloseTo(0.5202);
   });
 
-  it("rejects invalid scene scales and non-finite placements", () => {
-    expect(neighborhoodDressingFootprint({ kind: "umbrella", x: 0, y: 0 }, 0)).toBeNull();
-    expect(neighborhoodDressingFootprint({ kind: "palm", x: Number.NaN, y: 0 }, 1)).toBeNull();
+  it("uses the tank body and rejects invalid scene scales or dimensions", () => {
+    expect(dressingCollisionSize("water-tank")).toEqual({ width: 1.2, depth: 1.2 });
+    expect(
+      neighborhoodDressingFootprint({ x: 0, y: 0 }, 0, dressingCollisionSize("umbrella")),
+    ).toBeNull();
+    expect(
+      neighborhoodDressingFootprint(
+        { x: Number.NaN, y: 0 },
+        1,
+        dressingCollisionSize("palm"),
+      ),
+    ).toBeNull();
+    expect(
+      neighborhoodDressingFootprint({ x: 0, y: 0 }, 1, { width: 0, depth: 1 }),
+    ).toBeNull();
   });
 });
