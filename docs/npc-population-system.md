@@ -331,7 +331,7 @@ Generated worker, transport and public-service identities are assigned determini
 
 The ordinary player job flow advances game time by the configured `duration_minutes` and credits the configured `jobs.salary` once per completed work action. NPC settlement follows that same duration and salary basis, but requires consecutive mounted work observations, the exact assigned scene, fixture, shift window and a replay-safe local economy event.
 
-**Place binding safeguard:** a job is eligible for the NPC employment adapter only when its location has exactly one live `game_places` row. The mounted venue scene passes that exact location ID and place slug into the settlement command. Locations with multiple places are deliberately excluded until a scene-specific place-to-fixture bridge exists; a location match alone is not enough to pay an NPC.
+**Place binding safeguard:** a job is eligible for the NPC employment adapter only when its location has exactly one live `game_places` row. The mounted venue scene passes that exact location ID and place slug into the settlement command. Assignments are further limited to the currently mounted market, workplace and retail actor types with a compatible authored work fixture. Locations with multiple places are deliberately excluded until a scene-specific place-to-fixture bridge exists; a location match alone is not enough to pay an NPC.
 
 This remains a client-side simulation and browser-profile persistence, not server-authoritative employment or a shared multiplayer payroll. Workplaces without a mounted compatible venue actor do not produce wage credits. Tests are authored but remain unexecuted pending the final verification pass.
 
