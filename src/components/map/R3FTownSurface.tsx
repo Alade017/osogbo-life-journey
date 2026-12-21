@@ -149,7 +149,11 @@ export function R3FTownSurface(props: Props) {
     if (!props.searchTarget) return;
     const targetId =
       typeof props.searchTarget === "string" ? props.searchTarget : props.searchTarget.id;
-    const landmark = targetId === "olaiya-central" ? undefined : props.places.find((p) => p.id === targetId);
+    if (targetId === "olaiya-central") {
+      setSelectedTarget(null);
+      return;
+    }
+    const landmark = props.places.find((p) => p.id === targetId);
     if (landmark) {
       const [x, , z] = placeAnchor(landmark);
       setSelectedTarget({ id: landmark.id, position: [x, 0, z] });
@@ -157,7 +161,10 @@ export function R3FTownSurface(props: Props) {
   }, [props.searchTarget, props.places]);
   useEffect(() => {
     if (props.selectedLandmarkId === undefined) return;
-    if (props.selectedLandmarkId === null || props.selectedLandmarkId === "olaiya-central") {
+    if (
+      props.selectedLandmarkId === null ||
+      props.selectedLandmarkId === "olaiya-central"
+    ) {
       setCameraActive(false);
       setSelectedTarget(null);
       return;
