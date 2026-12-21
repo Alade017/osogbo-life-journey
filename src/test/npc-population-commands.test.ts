@@ -7,9 +7,11 @@ import {
   runtimeNpcPurchase,
   runtimeNpcCataloguePurchase,
   runtimeNpcFuelMartCataloguePurchase,
+  runtimeNpcMallCataloguePurchase,
 } from "@/game/npc-population-commands";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
+import { mallStopById } from "@/game/osun-mall-complex";
 
 const scene = {
   kind: "venue",
@@ -56,6 +58,58 @@ const execution: PopulationVenueExecution = {
   },
 };
 describe("population commands", () => {
+  it("records Osun Mall non-food purchases only at the queued supermarket stop", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const mallScene = {
+      kind: "venue" as const, districtId: "olaiya",
+      locationSlug: "osun-mall", landmarkId: "osun-mall",
+    };
+    const stop = mallStopById.supermarket.point;
+    const mallAgent = {
+      ...agent,
+      location: { endpoint: { destination: mallScene, accessCell: [0, 0] as const }, journey: null },
+      destination: mallScene,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      groceryVisit: { kind: "mall" as const, leg: 0, waypoint: 0, position: stop,
+        decisionMinute: now, queueOrder: 0 },
+    };
+    const mallState = { ...state, agents: [mallAgent] };
+    const row: PopulationFoodCatalogueRow = {
+      id: "mall-household-offer", is_available: true, buy_price: 450,
+      minimum_quantity: 1, stock: 2,
+      item: {
+        id: "storage-basket", slug: "storage-basket", name: "Storage Basket",
+        category: "household", icon: "basket", usable: false, effects: null,
+        buy_price: 450, max_stack: 5, stackable: true,
+      },
+      shop: {
+        id: "mall-wholesale", slug: "osun-mall-wholesale", location_id: "mall-location",
+        is_open: true, opening_hour: 0, closing_hour: 23,
+      },
+    };
+    const evidence = {
+      locationId: "mall-location", minute: now, position: stop, stationAvailable: true,
+    };
+    const bought = runtimeNpcMallCataloguePurchase(
+      mallState, npcId, row, "mall-purchase-1", evidence,
+    );
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]?.ownedItems?.[0]).toMatchObject({
+      itemId: "storage-basket", quantity: 1, name: "Storage Basket",
+    });
+    expect(bought.state.agents[0]?.budget.cash).toBe(agent.budget.cash - 450);
+    expect(runtimeNpcMallCataloguePurchase(
+      bought.state, npcId, row, "mall-purchase-1", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcMallCataloguePurchase(
+      mallState, npcId, { ...row, shop: { ...row.shop!, slug: "other-shop" } },
+      "wrong-shop", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcMallCataloguePurchase(
+      mallState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] as const },
+    ).accepted).toBe(false);
+  });
+
   it("records Fuel & Go custom-checkout purchases only for an active shop visit", () => {
     const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
     const fuelScene = {
