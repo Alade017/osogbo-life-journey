@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { WorldMaterial } from "@/components/3d/WorldScene";
+import { olaiyaVulcanizerTireCenterOffset } from "@/game/neighborhood-geometry";
 
 type OlaiyaStreetArchitectureProps = {
   id: string;
@@ -23,6 +24,7 @@ export function OlaiyaStreetArchitecture({
   const post = Math.min(0.12, w * 0.035, d * 0.035);
   const canopyHeight = 2.55;
   const canopyDepth = Math.min(d * 0.72, 2.2);
+  const vulcanizerTireOffset = olaiyaVulcanizerTireCenterOffset(d) ?? 0;
 
   let architecture: ReactNode = null;
 
@@ -71,7 +73,7 @@ export function OlaiyaStreetArchitecture({
             <WorldMaterial tone="roof" />
           </mesh>
           {[-1, 1].map((side) => (
-            <group key={side} position={[side * w * 0.28, 0.38, d * 0.42]}>
+            <group key={side} position={[side * w * 0.28, 0.38, vulcanizerTireOffset]}>
               {[0, 1].map((layer) => (
                 <mesh key={layer} position={[0, layer * 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
                   <torusGeometry args={[0.27, 0.085, 8, 16]} />
