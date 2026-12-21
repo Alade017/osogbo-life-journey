@@ -17,6 +17,14 @@ import {
 } from "@/game/neighborhood-geometry";
 
 /** One merged piece of a prop, drawn with the scene's material for its tone. */
+/** Ratios shared by procedural prop geometry and its ground collision footprints. */
+export const PROCEDURAL_PROP_FOOTPRINT_RATIOS = {
+  palmTrunkBaseRadius: 0.045,
+  dyeVatRimRadius: 1.04,
+  waterTankSupportOffset: 0.7,
+  waterTankSupportRadius: 0.08,
+} as const;
+
 export type PropPart = { tone: WorldTone; geometry: BufferGeometry };
 
 type Transform = {
@@ -77,7 +85,7 @@ export function palmTreeParts({
   frondCount?: number;
 }): PropPart[] {
   const parts: PropPart[] = [
-    part("timber", new CylinderGeometry(height * 0.025, height * 0.045, height, 7), {
+    part("timber", new CylinderGeometry(height * 0.025, height * PROCEDURAL_PROP_FOOTPRINT_RATIOS.palmTrunkBaseRadius, height, 7), {
       at: [0, height / 2, 0],
     }),
   ];
@@ -187,8 +195,8 @@ export function waterTankParts({
   tankRadius: number;
 }): PropPart[] {
   const legHeight = height * 0.65;
-  const legRadius = tankRadius * 0.08;
-  const legOffset = tankRadius * 0.7;
+  const legRadius = tankRadius * PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportRadius;
+  const legOffset = tankRadius * PROCEDURAL_PROP_FOOTPRINT_RATIOS.waterTankSupportOffset;
   const parts: PropPart[] = [];
   for (const [x, z] of [
     [legOffset, legOffset],
@@ -234,7 +242,7 @@ export function dyeVatParts({ radius, height }: { radius: number; height: number
     part("concrete", new CylinderGeometry(radius, radius * 0.92, height, 12, 1, true), {
       at: [0, height / 2, 0],
     }),
-    part("concrete", new CylinderGeometry(radius * 1.04, radius * 1.04, height * 0.08, 12), {
+    part("concrete", new CylinderGeometry(radius * PROCEDURAL_PROP_FOOTPRINT_RATIOS.dyeVatRimRadius, radius * PROCEDURAL_PROP_FOOTPRINT_RATIOS.dyeVatRimRadius, height * 0.08, 12), {
       at: [0, height, 0],
     }),
     part("indigo", new CylinderGeometry(radius * 0.9, radius * 0.9, height * 0.04, 12), {
