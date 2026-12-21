@@ -10,6 +10,7 @@ import {
   neighborhoodDressingFootprint,
   neighborhoodObstacleFootprint,
   neighborhoodWorldHouseFootprintSize,
+  olaiyaVulcanizerTireCenterOffset,
 } from "../game/neighborhood-geometry";
 import { WORLD_SCALE } from "../components/3d/world-theme";
 import { dressingCollisionSize } from "../components/3d/props/dressing";
@@ -94,6 +95,21 @@ describe("Olaiya street", () => {
     }
     expect(neighborhoodWorldHouseFootprintSize(0.2, 0.2, "services")).toBeNull();
     expect(neighborhoodWorldHouseFootprintSize(Number.NaN, 1, "bank")).toBeNull();
+  });
+
+  it("keeps the vulcanizer tyre stacks inside the authored landmark footprint", () => {
+    const vulcanizer = (CITY_CENTRE_AREA.obstacles ?? []).find(
+      (item) => item.id === "olaiya-vulcanizer",
+    );
+    expect(vulcanizer).toBeDefined();
+    const width = vulcanizer!.width * WORLD_SCALE.neighborhoodUnit;
+    const depth = vulcanizer!.height * WORLD_SCALE.neighborhoodUnit;
+    const offset = olaiyaVulcanizerTireCenterOffset(depth);
+    expect(offset).not.toBeNull();
+    const tireOuterRadius = 0.27 + 0.085;
+    expect(offset! + tireOuterRadius).toBeLessThanOrEqual(depth / 2);
+    expect(width * 0.28 + tireOuterRadius).toBeLessThanOrEqual(width / 2);
+    expect(olaiyaVulcanizerTireCenterOffset(Number.NaN)).toBeNull();
   });
 
   it("keeps Olaiya Central as an internal map anchor, not a street venue", () => {
