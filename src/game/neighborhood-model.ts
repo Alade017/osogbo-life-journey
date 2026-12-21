@@ -1052,7 +1052,7 @@ function townAreaForSlug(slug: string): NeighborhoodArea | null {
   // District-root town scenes need residential plots even when they have no extra feature blocks.
   const features = DISTRICT_FEATURES[slug];
   const isDistrictRoot = townDistrictForNeighborhoodSlug(slug) !== null;
-  const area = features || isDistrictRoot
+  const area = (features || isDistrictRoot)
     ? addHouseBlocks(addFeatureBlocks(town, features ?? []))
     : town;
   townAreaCache.set(anchor.id, area);
