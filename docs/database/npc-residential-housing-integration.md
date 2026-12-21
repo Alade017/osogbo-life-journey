@@ -855,8 +855,7 @@ where hm.npc_id is null;
 
 - Added five 7 m × 7 m NPC compound footprints to the canonical `city-centre` collision layout. The plots meet the existing 5.6 m × 5.7 m NPC minimum plot contract.
 - The five lots are positioned clear of the existing Olaiya roads, named street places, and authored trees; their gates face existing horizontal roads. No roads, shops, kiosks, or landmarks were moved or added.
-- The Blender city-centre configuration now assigns existing house archetypes to those five lots. The layout exporter carries an optional per-compound frontage side while preserving the existing first-arterial default for all older plots.
-- The committed `scripts/blender/layouts/city-centre.json` is updated to match the authored TypeScript footprints.
+- The TypeScript scene data assigns bungalow, flat-roof, and duplex archetypes to the five plots. The procedural compound renderer builds each house form, facade windows, roof, duplex balcony, gate, and boundary walls directly from code.
 - **Visual gate:** Olaiya no longer depends on `olaiya.glb`; its roads, buildings, compound walls/houses, paths, street furniture, and decorative props are rendered by the R3F scene from TypeScript data. Visually inspect the in-game procedural scene and verify the five house frontages/access points before enabling NPC residence or property mapping rows.
 - No Supabase schema, property mapping, household, or residence rows were changed.
 
