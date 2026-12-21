@@ -9,7 +9,7 @@ import { FISH_MARKET } from "./fish-market-lot";
 import { decideNpcActivity } from "./npc-population-needs";
 import { resolvePopulationDestination } from "./npc-population-movement";
 import { samePopulationScene } from "./npc-population-scene";
-import { runtimeNpcFoodPurchase } from "./npc-population-commands";
+import { runtimeNpcFoodPurchase, runtimeNpcMallCataloguePurchase } from "./npc-population-commands";
 import {
   populationFoodOffers,
   type PopulationFoodCatalogueRow,
@@ -18,6 +18,10 @@ import {
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import type { WalkPoint } from "./grid-walk-path";
+import { isDiningItem } from "@/lib/food-venue";
+import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
+import { npcEssentialReserve } from "./npc-population-economy";
+import { OSUN_MALL_GROCERY_SHOP, MALL_GROCERY_STOP } from "./npc-population-grocery-venues";
 export type GroceryVenueKind = "mall" | "fish";
 export type GroceryVisit = Readonly<{
   kind: GroceryVenueKind;
@@ -104,10 +108,27 @@ export function initializeGroceryVisit(
     if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
     if (
-      decision?.activity !== "shop" ||
-      !populationFoodOffers(agent, access, rows, "groceries", state.time.hour).length
+      decision?.activity !== "shop"
     )
       continue;
+    const foodOffers = populationFoodOffers(agent, access, rows, "groceries", state.time.hour);
+    const nonFoodOffer = kind === "mall" && rows.some((row) => {
+      const item = row.item;
+      const shop = row.shop;
+      if (!row.is_available || !item || !shop || !access.shopIds.includes(shop.id) ||
+          shop.location_id !== access.locationId || shop.slug !== OSUN_MALL_GROCERY_SHOP ||
+          !shopIsOpen(shop.is_open, shop.opening_hour, shop.closing_hour, state.time.hour) ||
+          isDiningItem(item) || !Number.isSafeInteger(row.minimum_quantity) || row.minimum_quantity < 1 ||
+          (row.stock !== null && (!Number.isSafeInteger(row.stock) || row.stock < row.minimum_quantity)) ||
+          !Number.isSafeInteger(item.max_stack) || item.max_stack < 1 || typeof item.stackable !== "boolean")
+        return false;
+      const owned = agent.ownedItems?.find((entry) => entry.itemId === item.id)?.quantity ?? 0;
+      const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) - owned;
+      const price = row.buy_price ?? item.buy_price;
+      return row.minimum_quantity <= capacity &&
+        !purchaseTotal(price, row.minimum_quantity, Math.max(0, agent.budget.cash - npcEssentialReserve())).error;
+    });
+    if (!foodOffers.length && !nonFoodOffer) continue;
     const destination = resolvePopulationDestination(agent.identity, decision, isActive);
     if (!destination || !samePopulationScene(destination, scene)) continue;
     return {
@@ -173,24 +194,38 @@ export function recordGroceryVisitCheckpoint(
     return state;
   const ownsCheckout = complete && visit.leg === checkout &&
     groceryCheckoutOwner(state, visit.kind) === npcId;
-  const checkoutResult = ownsCheckout && access &&
-      agent.effectiveDecision?.activity === "shop" &&
-      agent.effectiveDecision.startedAt === visit.decisionMinute
+  const canShop = ownsCheckout && access &&
+    agent.effectiveDecision?.activity === "shop" &&
+    agent.effectiveDecision.startedAt === visit.decisionMinute;
+  const hasFoodOffer = canShop && populationFoodOffers(agent, access!, rows, "groceries", state.time.hour).length > 0;
+  const mallRetailRows = canShop && visit.kind === "mall" && !hasFoodOffer
+    ? rows.filter((row) => row.is_available && row.item && row.shop &&
+        row.shop.location_id === access!.locationId && row.shop.slug === OSUN_MALL_GROCERY_SHOP &&
+        access!.shopIds.includes(row.shop.id) && !isDiningItem(row.item) &&
+        shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour))
+        .sort((a, b) => (a.buy_price ?? a.item!.buy_price) - (b.buy_price ?? b.item!.buy_price) ||
+          a.id.localeCompare(b.id))
+    : [];
+  let checkoutResult = canShop && hasFoodOffer
     ? runtimeNpcFoodPurchase(
-        state,
-        npcId,
-        access,
-        rows,
-        "groceries",
+        state, npcId, access!, rows, "groceries",
         JSON.stringify([npcId, "groceries", visit.decisionMinute]),
-        {
-          facilityId: access.facility.id,
-          minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
-          arrived: true,
-          stationAvailable: true,
-        },
+        { facilityId: access!.facility.id, minute: (state.time.day - 1) * 1440 +
+          state.time.hour * 60 + state.time.minute, arrived: true, stationAvailable: true },
       )
     : null;
+  if (canShop && !hasFoodOffer && visit.kind === "mall") {
+    for (const row of mallRetailRows) {
+      const purchase = runtimeNpcMallCataloguePurchase(
+        state, npcId, row,
+        JSON.stringify([npcId, "osun-mall-retail", visit.decisionMinute, row.id]),
+        { locationId: access!.locationId,
+          minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
+          position, stationAvailable: true },
+      );
+      if (purchase.accepted) { checkoutResult = purchase; break; }
+    }
+  }
   // A failed checkout must not be recorded as a successful shopping visit.
   // Release the queue position and send the NPC back out without adding stock.
   const checkoutFailed = ownsCheckout && checkoutResult?.accepted !== true;
