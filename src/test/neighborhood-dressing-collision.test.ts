@@ -32,8 +32,11 @@ describe("neighborhood dressing footprints", () => {
       { kind: "jerrycans", x: 0, y: 0, rotation: Math.PI / 2 },
       1,
     );
-    expect(footprint?.width).toBeCloseTo(NEIGHBORHOOD_DRESSING_METRICS.jerrycans.width);
-    expect(footprint?.height).toBeCloseTo(NEIGHBORHOOD_DRESSING_METRICS.jerrycans.depth);
+    const { columns, rows, canWidth, canDepth, spacing } = NEIGHBORHOOD_DRESSING_METRICS.jerrycans;
+    const stackWidth = columns * canWidth + (columns - 1) * spacing;
+    const stackDepth = rows * canDepth + (rows - 1) * spacing;
+    expect(footprint?.width).toBeCloseTo(stackWidth);
+    expect(footprint?.height).toBeCloseTo(stackDepth);
     expect(rotated?.width).toBeCloseTo(footprint!.height);
     expect(rotated?.height).toBeCloseTo(footprint!.width);
   });
