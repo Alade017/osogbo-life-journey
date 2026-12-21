@@ -1,4 +1,5 @@
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
+import { OlaiyaStreetArchitecture } from "@/components/3d/OlaiyaStreetArchitecture";
 import { ScreenCaptureBridge } from "@/components/3d/ScreenCaptureBridge";
 import { InteractionMarker } from "@/components/3d/InteractionMarker";
 import {
@@ -1229,10 +1230,25 @@ export function R3FNeighborhoodSurface({
               rotation={item.rotation}
             />
           ))}
+          {area.slug === "city-centre" &&
+            (area.obstacles ?? [])
+              .filter((obstacle) => obstacle.kind === "landmark")
+              .map((landmark) => (
+                <OlaiyaStreetArchitecture
+                  key={landmark.id}
+                  id={landmark.id}
+                  position={point(landmark.x, landmark.y)}
+                  width={landmark.width * unit}
+                  depth={landmark.height * unit}
+                />
+              ))}
           <WorldStreetFurniture
             items={(area.obstacles ?? [])
               .filter(
-                (o) => !o.visualManaged && !["tree", "compound", "shop", "kiosk"].includes(o.kind),
+                (o) =>
+                  !o.visualManaged &&
+                  !(area.slug === "city-centre" && o.kind === "landmark") &&
+                  !["tree", "compound", "shop", "kiosk"].includes(o.kind),
               )
               .map((o) => ({
                 kind: o.kind,
