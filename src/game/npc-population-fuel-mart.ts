@@ -3,12 +3,15 @@ import { planFuelMartPopulationAccess, planFuelMartPopulationExit, advanceFoodAc
 import { resolvePopulationDestination } from "./npc-population-movement";
 import { decideNpcActivity } from "./npc-population-needs";
 import { samePopulationScene } from "./npc-population-scene";
-import { runtimeNpcFoodPurchase } from "./npc-population-commands";
+import { runtimeNpcFoodPurchase, runtimeNpcFuelMartCataloguePurchase } from "./npc-population-commands";
 import { runtimeConsumeNpcMeal } from "./npc-population-consumption";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationFoodShopAccess, PopulationFoodCatalogueRow } from "./npc-population-food-catalogue";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import type { WalkPoint } from "./grid-walk-path";
+import { isDiningItem } from "@/lib/food-venue";
+import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
+import { npcEssentialReserve } from "./npc-population-economy";
 
 export function fuelMartVisitLegs() {
   const enter = planFuelMartPopulationAccess(FUEL_AND_GO.spawn);
@@ -36,7 +39,25 @@ export function initializeFuelMartPopulation(
   for (const agent of state.agents) {
     if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
-    if (decision?.activity !== "eat" || agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0)) continue;
+    const hasMeal = agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0);
+    const hasNonFoodOffer = decision?.activity === "shop" && rows.some((row) => {
+      const item = row.item;
+      const shop = row.shop;
+      if (!row.is_available || !item || !shop || !access.shopIds.includes(shop.id) ||
+          shop.location_id !== access.locationId || shop.slug !== FUEL_AND_GO.shopSlug ||
+          !shopIsOpen(shop.is_open, shop.opening_hour, shop.closing_hour, state.time.hour) ||
+          isDiningItem(item) || !Number.isSafeInteger(row.minimum_quantity) || row.minimum_quantity < 1 ||
+          (row.stock !== null && (!Number.isSafeInteger(row.stock) || row.stock < row.minimum_quantity)) ||
+          !Number.isSafeInteger(item.max_stack) || item.max_stack < 1 || typeof item.stackable !== "boolean")
+        return false;
+      const owned = agent.ownedItems?.find((entry) => entry.itemId === item.id)?.quantity ?? 0;
+      const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) - owned;
+      const price = row.buy_price ?? item.buy_price;
+      return row.minimum_quantity <= capacity &&
+        !purchaseTotal(price, row.minimum_quantity, Math.max(0, agent.budget.cash - npcEssentialReserve())).error;
+    });
+    if (!decision || (decision.activity === "eat" && hasMeal) ||
+        (decision.activity !== "eat" && !(decision.activity === "shop" && hasNonFoodOffer))) continue;
     const destination = resolvePopulationDestination(agent.identity, decision, isActive);
     if (!destination || !samePopulationScene(destination, scene)) continue;
     return { ...state, agents: state.agents.map((item) => item === agent ? {
@@ -150,6 +171,27 @@ export function recordFuelMartCheckpoint(
   const nextLeg = complete ? advanceFoodAccessLeg(legs!, leg, position, doorOpen) : leg;
   if (complete && nextLeg === leg) return state;
   let next = state;
+  if (leg === 3 && complete && agent.effectiveDecision?.activity === "shop" &&
+      agent.effectiveDecision.startedAt === decisionMinute && access) {
+    const candidates = rows.filter((row) => row.is_available && row.item && row.shop &&
+      row.shop.location_id === access.locationId && row.shop.slug === FUEL_AND_GO.shopSlug &&
+      access.shopIds.includes(row.shop.id) && !isDiningItem(row.item) &&
+      shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour))
+      .sort((a, b) => (a.buy_price ?? a.item!.buy_price) - (b.buy_price ?? b.item!.buy_price) ||
+        a.id.localeCompare(b.id));
+    for (const row of candidates) {
+      const purchase = runtimeNpcFuelMartCataloguePurchase(state, npcId, row,
+        JSON.stringify([npcId, "fuel-and-go-retail", decisionMinute, row.id]), {
+          locationId: access.locationId,
+          minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
+          position, stationAvailable: true,
+        });
+      if (purchase.accepted) {
+        next = purchase.state;
+        break;
+      }
+    }
+  }
   if (leg === 3 && complete && agent.effectiveDecision?.startedAt === decisionMinute) {
     const checkout = martFixtures.find((item) => item.id === "checkout");
     const atCheckout = !!checkout &&
