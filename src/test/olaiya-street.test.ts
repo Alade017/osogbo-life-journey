@@ -9,6 +9,7 @@ import {
   neighborhoodBuildingFootprint,
   neighborhoodDressingFootprint,
   neighborhoodObstacleFootprint,
+  neighborhoodWorldHouseFootprintSize,
 } from "../game/neighborhood-geometry";
 import { WORLD_SCALE } from "../components/3d/world-theme";
 import { dressingCollisionSize } from "../components/3d/props/dressing";
@@ -69,6 +70,30 @@ describe("Olaiya street", () => {
     expect(byId.get("olaiya-buka")?.architectureVariant).toBe("food");
     expect(byId.get("olaiya-barber")?.architectureVariant).toBe("services");
     expect(byId.get("olaiya-accessory")?.architectureVariant).toBe("market");
+  });
+
+  it("keeps Olaiya shop roof and eave overhangs inside their movement footprints", () => {
+    const shops = (CITY_CENTRE_AREA.obstacles ?? []).filter((item) => item.kind === "shop");
+    expect(shops.length).toBeGreaterThan(0);
+    for (const shop of shops) {
+      const variant = shop.architectureVariant ?? "services";
+      const size = neighborhoodWorldHouseFootprintSize(
+        shop.width * WORLD_SCALE.neighborhoodUnit,
+        shop.height * WORLD_SCALE.neighborhoodUnit,
+        variant,
+      );
+      expect(size, shop.id).not.toBeNull();
+      const widthOverhang = 0.16;
+      const depthOverhang = variant === "market" || variant === "food" ? 0.205 : 0.16;
+      expect(size!.width + widthOverhang * 2).toBeLessThanOrEqual(
+        shop.width * WORLD_SCALE.neighborhoodUnit + 1e-9,
+      );
+      expect(size!.depth + depthOverhang * 2).toBeLessThanOrEqual(
+        shop.height * WORLD_SCALE.neighborhoodUnit + 1e-9,
+      );
+    }
+    expect(neighborhoodWorldHouseFootprintSize(0.2, 0.2, "services")).toBeNull();
+    expect(neighborhoodWorldHouseFootprintSize(Number.NaN, 1, "bank")).toBeNull();
   });
 
   it("keeps Olaiya Central as an internal map anchor, not a street venue", () => {
