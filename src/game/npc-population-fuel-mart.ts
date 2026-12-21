@@ -196,7 +196,7 @@ export function recordFuelMartCheckpoint(
     const checkout = martFixtures.find((item) => item.id === "checkout");
     const atCheckout = !!checkout &&
       Math.hypot(position[0]-checkout.approach[0], position[1]-checkout.approach[1]) <= 0.15;
-    if (atCheckout && access &&
+    if (atCheckout && access && agent.effectiveDecision?.activity === "eat" &&
         !agent.foodInventory?.some((item) =>
           item.preparation === "consumable" && Number.isSafeInteger(item.quantity) && item.quantity > 0 &&
           !!item.mealEffect && Number.isInteger(item.mealEffect.durationMinutes) &&
