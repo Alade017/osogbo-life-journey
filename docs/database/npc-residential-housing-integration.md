@@ -850,3 +850,12 @@ where hm.npc_id is null;
 5. Add the typed client reader and trusted server purchase adapter against the new view/tables.
 6. Run NPC residential, scene movement, purchase idempotency, and RLS integration tests.
 7. Only then enable NPC house purchasing in the live simulation.
+
+## Olaiya residential footprint authoring — 2026-12-21
+
+- Added five 7 m × 7 m NPC compound footprints to the canonical `city-centre` collision layout. The plots meet the existing 5.6 m × 5.7 m NPC minimum plot contract.
+- The five lots are positioned clear of the existing Olaiya roads, named street places, and authored trees; their gates face existing horizontal roads. No roads, shops, kiosks, or landmarks were moved or added.
+- The Blender city-centre configuration now assigns existing house archetypes to those five lots. The layout exporter carries an optional per-compound frontage side while preserving the existing first-arterial default for all older plots.
+- The committed `scripts/blender/layouts/city-centre.json` is updated to match the authored TypeScript footprints.
+- **Asset gate:** regenerate `public/models/environments/neighborhoods/olaiya.glb` with the Blender pipeline and visually inspect the five houses before enabling any NPC residence or property mapping rows. Source geometry and collision data alone do not prove that the GLB contains the new homes.
+- No Supabase schema, property mapping, household, or residence rows were changed.
