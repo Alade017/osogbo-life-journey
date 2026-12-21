@@ -42,6 +42,7 @@ export function WorldLoadingIndicator({
   presentation = "inline",
   visual = "ball",
   action,
+  animated = true,
 }: {
   title: string;
   detail?: string;
@@ -49,6 +50,8 @@ export function WorldLoadingIndicator({
   presentation?: "inline" | "screen";
   visual?: LoadingVisual;
   action?: ReactNode;
+  /** Static loaders keep their text but drop the spinner, ball and house animation. */
+  animated?: boolean;
 }) {
   // Layout effect: the full-page screen mounts before the browser paints, so the
   // page underneath never shows for a frame.
@@ -59,15 +62,15 @@ export function WorldLoadingIndicator({
   const isDeterminate = typeof progress === "number";
   const value = isDeterminate ? Math.max(0, Math.min(100, progress)) : undefined;
   const isScreen = presentation === "screen";
-  const showBar = isScreen || isDeterminate;
+  const showBar = (isScreen && animated) || isDeterminate;
   const indicator = (
     <div
       className={isScreen ? "world-loading-indicator is-screen" : "world-loading-indicator"}
       role="status"
       aria-live="polite"
     >
-      {!isScreen && <LoadingSpinner className="world-loading-spinner" />}
-      {isScreen && <ScreenVisual visual={visual} />}
+      {!isScreen && animated && <LoadingSpinner className="world-loading-spinner" />}
+      {isScreen && animated && <ScreenVisual visual={visual} />}
       <strong>{title}</strong>
       {showBar && (
         <div

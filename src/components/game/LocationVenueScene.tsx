@@ -1053,6 +1053,7 @@ function BasicLocationVenueScene({
         {sceneStatus === "loading" && (
           <div className="absolute inset-0 grid place-items-center bg-background/70 p-4">
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the venue"
               detail={
                 slowLoading
@@ -1358,7 +1359,9 @@ function OpenLocationVenueScene(props: {
     }[sceneKind];
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title={`Opening ${venue.name}`} />}
+        >
           <DepotVenue venue={venue} immersive={Boolean(props.immersive)} />
         </Suspense>
       </VenueSceneBoundary>
@@ -1367,7 +1370,9 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "bukaCompound") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title={`Opening ${venue.name}`} />}
+        >
           <BukaCompoundVenue
             fromNeighborhood={Boolean(props.bukaFromNeighborhood)}
             onOpenFoodMenu={props.onOpenFoodMenu}
@@ -1379,7 +1384,9 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "eleganceTechHub") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title={`Opening ${venue.name}`} />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title={`Opening ${venue.name}`} />}
+        >
           <EleganceTechHubVenue onStationChange={props.onStationChange} />
         </Suspense>
       </VenueSceneBoundary>
@@ -1388,7 +1395,11 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "ataojaStation") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Ataoja Police Station" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Opening Ataoja Police Station" />
+          }
+        >
           <AtaojaStationVenue
             venue={venue}
             immersive={Boolean(props.immersive)}
@@ -1402,7 +1413,9 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "salonTailor") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Hair Salon & Tailor" />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title="Opening Hair Salon & Tailor" />}
+        >
           <SalonTailorVenue
             venue={venue}
             immersive={Boolean(props.immersive)}
@@ -1418,7 +1431,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Entering the mall" detail="Opening the shopping hall…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Entering the mall"
+              detail="Opening the shopping hall…"
+            />
           }
         >
           <OsunMallVenue locationId={props.locationId} locationName={props.locationName} />
@@ -1430,7 +1447,11 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "communityEventCentre") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Community Event Centre" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Opening Community Event Centre" />
+          }
+        >
           <CommunityEventCentreVenue
             venue={venue}
             immersive={props.immersive ?? false}
@@ -1447,6 +1468,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the arts centre"
               detail="Preparing the courtyard…"
             />
@@ -1464,7 +1486,11 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "ojaObaMarket" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Entering Oja-Oba Central Market" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Entering Oja-Oba Central Market" />
+          }
+        >
           <OjaObaMarketVenue locationId={props.locationId} />
         </Suspense>
       </VenueSceneBoundary>
@@ -1477,6 +1503,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the Fish Market"
               detail="Preparing the courtyard…"
             />
@@ -1491,7 +1518,11 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "stadium" && props.immersive) {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Entering Osogbo Township Stadium" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Entering Osogbo Township Stadium" />
+          }
+        >
           <StadiumVenue />
         </Suspense>
       </VenueSceneBoundary>
@@ -1503,6 +1534,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the sports ground"
               detail="Preparing the compound…"
             />
@@ -1523,6 +1555,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening Lantern Club"
               detail="Preparing the dance floor…"
             />
@@ -1543,6 +1576,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the gallery"
               detail="Preparing the sculpture courtyard…"
             />
@@ -1560,6 +1594,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the university campus"
               detail="Preparing the UNIOSUN main gate…"
             />
@@ -1577,6 +1612,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the civic headquarters"
               detail="Preparing the forecourt…"
             />
@@ -1591,7 +1627,9 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "electronicsWorld") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Electronics World" />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title="Opening Electronics World" />}
+        >
           <ElectronicsWorldVenue
             venue={venue}
             immersive={Boolean(props.immersive)}
@@ -1608,6 +1646,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening Freedom Park"
               detail="Preparing the park grounds…"
             />
@@ -1622,7 +1661,11 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "fireRescueHq") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening the Fire and Rescue Station" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Opening the Fire and Rescue Station" />
+          }
+        >
           <FireRescueHqVenue
             locationName={venue.name}
             venue={venue}
@@ -1639,7 +1682,9 @@ function OpenLocationVenueScene(props: {
         key={sceneIdentity}
         fallback={<SpecializedVenueFallback locationName={venue.name} venue={venue} />}
       >
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Osun High Court" />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title="Opening Osun High Court" />}
+        >
           <OsunHighCourtVenue
             venue={venue}
             immersive={props.immersive ?? false}
@@ -1653,7 +1698,9 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "riversideFoodCourt") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening Riverside Food Court" />}>
+        <Suspense
+          fallback={<WorldLoadingIndicator animated={false} title="Opening Riverside Food Court" />}
+        >
           <RiversideFoodCourtVenue
             venue={venue}
             immersive={props.immersive ?? false}
@@ -1670,7 +1717,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening the terminal" detail="Preparing the bus bays…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening the terminal"
+              detail="Preparing the bus bays…"
+            />
           }
         >
           <EastTransitTerminalVenue
@@ -1687,7 +1738,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening PrimeRide" detail="Preparing the showroom…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening PrimeRide"
+              detail="Preparing the showroom…"
+            />
           }
         >
           <DealershipVenue slug="car-dealership" />
@@ -1702,6 +1757,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening Fuel &amp; Go"
               detail="Preparing the forecourt…"
             />
@@ -1719,6 +1775,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening Lagoon Hotel"
               detail="Preparing the hotel entrance…"
             />
@@ -1735,7 +1792,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening Cinema Star" detail="Preparing the cinema…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening Cinema Star"
+              detail="Preparing the cinema…"
+            />
           }
         >
           <CinemaStarVenue locationName={props.locationName} />
@@ -1750,6 +1811,7 @@ function OpenLocationVenueScene(props: {
         <Suspense
           fallback={
             <WorldLoadingIndicator
+              animated={false}
               title="Opening the post office"
               detail="Preparing the forecourt…"
             />
@@ -1766,7 +1828,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening the library" detail="Preparing the forecourt…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening the library"
+              detail="Preparing the forecourt…"
+            />
           }
         >
           <OldTownLibraryVenue locationName={props.locationName} />
@@ -1780,7 +1846,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening the pharmacy" detail="Preparing the courtyard…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening the pharmacy"
+              detail="Preparing the courtyard…"
+            />
           }
         >
           <CommunityPharmacyVenue locationName={props.locationName} />
@@ -1795,7 +1865,11 @@ function OpenLocationVenueScene(props: {
         key={sceneIdentity}
         fallback={<SpecializedVenueFallback locationName={veterinaryClinic.name} venue={venue} />}
       >
-        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Veterinary Clinic" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Entering Osun Veterinary Clinic" />
+          }
+        >
           <VeterinaryClinicVenue />
         </Suspense>
       </VenueSceneBoundary>
@@ -1807,7 +1881,11 @@ function OpenLocationVenueScene(props: {
         key={sceneIdentity}
         fallback={<SpecializedVenueFallback locationName={specialistHospital.name} venue={venue} />}
       >
-        <Suspense fallback={<WorldLoadingIndicator title="Entering Osun Specialist Hospital" />}>
+        <Suspense
+          fallback={
+            <WorldLoadingIndicator animated={false} title="Entering Osun Specialist Hospital" />
+          }
+        >
           <SpecialistHospitalVenue immersive={props.immersive} />
         </Suspense>
       </VenueSceneBoundary>
@@ -1816,7 +1894,7 @@ function OpenLocationVenueScene(props: {
   if (sceneKind === "beautySpa") {
     return (
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
-        <Suspense fallback={<WorldLoadingIndicator title="Opening the salon" />}>
+        <Suspense fallback={<WorldLoadingIndicator animated={false} title="Opening the salon" />}>
           <BeautySpaVenue venue={venue} immersive={Boolean(props.immersive)} />
         </Suspense>
       </VenueSceneBoundary>
@@ -1828,7 +1906,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening the clinic" detail="Preparing the rooms…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening the clinic"
+              detail="Preparing the rooms…"
+            />
           }
         >
           <ClinicVenue
@@ -1846,7 +1928,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Entering the prayer hall" detail="Preparing the hall…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Entering the prayer hall"
+              detail="Preparing the hall…"
+            />
           }
         >
           <WorshipVenue slug={props.slug} locationName={props.locationName} />
@@ -1860,7 +1946,11 @@ function OpenLocationVenueScene(props: {
       <VenueSceneBoundary key={sceneIdentity} fallback={specializedFallback}>
         <Suspense
           fallback={
-            <WorldLoadingIndicator title="Opening the campus" detail="Preparing the grounds…" />
+            <WorldLoadingIndicator
+              animated={false}
+              title="Opening the campus"
+              detail="Preparing the grounds…"
+            />
           }
         >
           <SchoolCampusVenue
