@@ -29,7 +29,10 @@ type TownLandmark = {
 
 type TownBuilding = { placeId: string; x: number; z: number; buildingType?: string };
 
+type TownDistrict = { id: string; name: string; theme: string; neighborhoodSlug: string };
+
 type TownData = {
+  districts: readonly TownDistrict[];
   landmarks: readonly TownLandmark[];
   grid: {
     rows: readonly string[];
@@ -40,6 +43,11 @@ type TownData = {
 };
 
 const town = townData as unknown as TownData;
+
+/** Canonical district metadata for the location slug that opens its district neighbourhood. */
+export function townDistrictForNeighborhoodSlug(slug: string): TownDistrict | null {
+  return town.districts.find((district) => district.neighborhoodSlug === slug) ?? null;
+}
 
 export const TOWN_TILE_SIZE = 80;
 /** Scene centre, where the player stands. */
