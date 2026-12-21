@@ -59,6 +59,11 @@ export function neighborhoodWorldHouseFootprintSize(
     : null;
 }
 
+/** Front-to-back centre offset for the vulcanizer's stacked tyre props. */
+export function olaiyaVulcanizerTireCenterOffset(depth: number): number | null {
+  return Number.isFinite(depth) && depth > 0 ? depth * 0.32 : null;
+}
+
 export function projectNeighborhood(x: number, y: number) {
   const p = NEIGHBORHOOD_PROJECTION;
   return { x: p.originX + (x - y) * p.x, y: p.originY + (x + y) * p.y };
