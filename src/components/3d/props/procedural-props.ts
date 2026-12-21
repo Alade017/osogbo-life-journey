@@ -353,7 +353,7 @@ export function compoundParts({
       const z = houseZ + houseD / 2 - wallT / 2 + 0.025;
       return [
         part("timber", new BoxGeometry(0.78, 0.58, 0.06), { at: [x, level, z] }),
-        part("glass", new BoxGeometry(0.64, 0.44, 0.035), { at: [x, level, z: z + 0.04] }),
+        part("glass", new BoxGeometry(0.64, 0.44, 0.035), { at: [x, level, z + 0.04] }),
       ];
     }),
   );
