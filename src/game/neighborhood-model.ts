@@ -376,10 +376,10 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     };
   }),
   dressing: [
-    { id: "olaiya-market-umbrella-west", kind: "umbrella", x: 360, y: 430, rotation: 0.2 },
-    { id: "olaiya-market-umbrella-east", kind: "umbrella", x: 1120, y: 430, rotation: -0.15 },
-    { id: "olaiya-adire-dye-vat", kind: "dye-vat", x: 390, y: 450, rotation: 0.1 },
-    { id: "olaiya-water-jerrycans", kind: "jerrycans", x: 520, y: 470, rotation: 0 },
+    { id: "olaiya-market-umbrella-west", kind: "umbrella", x: 300, y: 550, rotation: 0.2 },
+    { id: "olaiya-market-umbrella-east", kind: "umbrella", x: 1120, y: 550, rotation: -0.15 },
+    { id: "olaiya-adire-dye-vat", kind: "dye-vat", x: 420, y: 550, rotation: 0.1 },
+    { id: "olaiya-water-jerrycans", kind: "jerrycans", x: 520, y: 550, rotation: 0 },
     { id: "olaiya-north-palm", kind: "palm", x: 220, y: 220, rotation: 0.4 },
     { id: "olaiya-east-palm", kind: "palm", x: 1420, y: 260, rotation: -0.3 },
   ],
