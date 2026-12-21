@@ -111,3 +111,18 @@ export function mapArrivalSearch(
   if (shared) return { landmark: shared };
   return ataojaArrivalSearch(slug, landmarkId);
 }
+
+/** Olaiya street objects: shown only in the 3D street view, not as map places. */
+export const STREET_OBJECT_LANDMARK_IDS: ReadonlySet<string> = new Set([
+  "olaiya-fuel-pumps",
+  "olaiya-mini-mart",
+  "olaiya-vulcanizer",
+  "olaiya-atm",
+  "olaiya-bank-lobby",
+  "olaiya-adire-vats",
+  "olaiya-adire-racks",
+  "olaiya-market-stalls",
+  "olaiya-pos",
+  "olaiya-accessory",
+  "olaiya-transit",
+]);

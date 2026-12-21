@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { STREET_OBJECT_LANDMARK_IDS } from "@/components/map/map-location-links";
 import townData from "@/data/osogbo-town.json";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
@@ -95,7 +96,9 @@ export function MapCanvas({
   const availablePlaces = useMemo(
     () =>
       townData.landmarks.filter(
-        (place) => availableLandmarkIds === undefined || availableLandmarkIds.includes(place.id),
+        (place) =>
+          !STREET_OBJECT_LANDMARK_IDS.has(place.id) &&
+          (availableLandmarkIds === undefined || availableLandmarkIds.includes(place.id)),
       ),
     [availableLandmarkIds],
   );
@@ -106,7 +109,9 @@ export function MapCanvas({
         ? []
         : townData.landmarks.filter(
             (place) =>
-              !availableLandmarkIds.includes(place.id) && place.mapObjectType !== "junction",
+              !STREET_OBJECT_LANDMARK_IDS.has(place.id) &&
+              !availableLandmarkIds.includes(place.id) &&
+              place.mapObjectType !== "junction",
           ),
     [availableLandmarkIds],
   );
