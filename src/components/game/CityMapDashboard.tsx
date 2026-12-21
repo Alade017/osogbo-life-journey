@@ -1,6 +1,5 @@
 import { bukaDestination, bukaLocation } from "@/game/buka-compound";
 import { artCraftGallery } from "@/game/art-craft-gallery";
-import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
 import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID, beautySpaDestination } from "@/game/beauty-spa";
 import { transportPreference } from "@/lib/transport-park";
@@ -23,6 +22,7 @@ import { OsunStateOverview } from "@/components/map/OsunStateOverview";
 import {
   MAP_LANDMARK_LOCATION_SLUG,
   resolveWorkplaceLandmark,
+  mapArrivalSearch,
 } from "@/components/map/map-location-links";
 import townData from "@/data/osogbo-town.json";
 import { q, rpc } from "@/lib/game";
@@ -199,7 +199,7 @@ export function CityMapDashboard(
     character.data &&
     selectedDestination.id === character.data.current_location_id &&
     !character.data.inside_home_property_id
-      ? ataojaArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      ? mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
       : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {

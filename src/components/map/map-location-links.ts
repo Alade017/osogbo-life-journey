@@ -1,3 +1,6 @@
+import { ATAOJA_STATION_LANDMARK, ataojaArrivalSearch } from "@/game/ataoja-station";
+import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID } from "@/game/beauty-spa";
+import { bukaLocation } from "@/game/buka-compound";
 /** Explicit links connect fictional map markers to stable server location slugs. */
 export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "art-craft-gallery": "art-craft-gallery",
@@ -70,4 +73,18 @@ export function resolveWorkplaceLandmark<T extends { id: string }>(
     matches.find((candidate) => candidate.id === slug) ??
     (matches.length === 1 ? matches[0]! : null)
   );
+}
+
+/** Travel arrival search: direct-entry venues need their landmark so the venue opens, not the district. */
+export function mapArrivalSearch(
+  slug: string,
+  landmarkId?: string | null,
+):
+  | { landmark: typeof ATAOJA_STATION_LANDMARK | typeof BEAUTY_SPA_ID | typeof bukaLocation.id }
+  | undefined {
+  if (landmarkId === bukaLocation.id && slug === bukaLocation.district)
+    return { landmark: bukaLocation.id };
+  if (landmarkId === BEAUTY_SPA_ID && slug === BEAUTY_SPA_DISTRICT)
+    return { landmark: BEAUTY_SPA_ID };
+  return ataojaArrivalSearch(slug, landmarkId);
 }

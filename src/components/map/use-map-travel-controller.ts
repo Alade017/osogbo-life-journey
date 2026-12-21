@@ -1,4 +1,7 @@
-import { ATAOJA_STATION_LANDMARK, ataojaArrivalSearch } from "@/game/ataoja-station";
+import { ATAOJA_STATION_LANDMARK } from "@/game/ataoja-station";
+import { mapArrivalSearch } from "@/components/map/map-location-links";
+import { BEAUTY_SPA_ID } from "@/game/beauty-spa";
+import { bukaLocation } from "@/game/buka-compound";
 import { toast } from "sonner";
 import { useCallback, useLayoutEffect, useReducer, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -29,7 +32,10 @@ export function useMapTravelController<T extends { id: string }>({
       | {
           to: "/location/$slug";
           params: { slug: string };
-          search?: { landmark: typeof ATAOJA_STATION_LANDMARK };
+          search?: {
+            landmark:
+              typeof ATAOJA_STATION_LANDMARK | typeof BEAUTY_SPA_ID | typeof bukaLocation.id;
+          };
         },
   ) => Promise<unknown>;
 }) {
@@ -92,7 +98,7 @@ export function useMapTravelController<T extends { id: string }>({
       if (!current()) return;
       const destination = locations?.find((location) => location.id === destinationId);
       if (!destination?.slug) throw new Error("Saved destination is unavailable.");
-      const search = ataojaArrivalSearch(destination.slug, state.landmark?.id);
+      const search = mapArrivalSearch(destination.slug, state.landmark?.id);
       await navigate({
         to: "/location/$slug",
         params: { slug: destination.slug },
