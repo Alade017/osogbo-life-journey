@@ -129,6 +129,8 @@ export function runtimeCompleteNpcWork(
     completedMinute: number;
     requiredMinutes: number;
     pay: number;
+    workplaceLocationId: string;
+    workplacePlaceSlug: string;
   }>,
 ): PopulationCommandResult {
   const agent = state.agents.find((a) => a.identity.id === npcId);
@@ -146,6 +148,8 @@ export function runtimeCompleteNpcWork(
     agent.identity.employment.locationSlug !== execution.scene.locationSlug ||
     agent.identity.employment.landmarkId !== execution.scene.landmarkId ||
     agent.identity.employment.districtId !== execution.scene.districtId ||
+    agent.identity.employment.locationId !== evidence.workplaceLocationId ||
+    agent.identity.employment.placeSlug !== evidence.workplacePlaceSlug ||
     !Number.isSafeInteger(evidence.pay) ||
     evidence.pay !== agent.identity.employment.salary ||
     execution.assignment.npcId !== npcId ||
