@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { CITY_CENTRE_AREA, OLAIYA_SPOTS } from "../game/neighborhood-model";
 import { NEIGHBORHOOD_LANDMARKS } from "../data/neighborhoodLocations";
 import { findInteractableZone } from "../game/neighborhood-interactions";
+import { neighborhoodDressingFootprint } from "../game/neighborhood-geometry";
+import { WORLD_SCALE } from "../components/3d/world-theme";
 
 type TownLandmark = { id: string; districtId: string };
 const town = JSON.parse(readFileSync(join("src/data/osogbo-town.json"), "utf8")) as {
@@ -38,6 +40,18 @@ function insideObstacle(point: { x: number; y: number }) {
     .some((o) => Math.abs(point.x - o.x) < o.width / 2 && Math.abs(point.y - o.y) < o.height / 2);
 }
 
+function overlaps(
+  a: { left: number; top: number; width: number; height: number },
+  b: { left: number; top: number; width: number; height: number },
+) {
+  return (
+    a.left < b.left + b.width &&
+    a.left + a.width > b.left &&
+    a.top < b.top + b.height &&
+    a.top + a.height > b.top
+  );
+}
+
 describe("Olaiya street", () => {
   it("covers Olaiya Junction with the street scene and the standalone Meridian Bank venue", () => {
     expect([...spotIds, "meridian-bank"].sort()).toEqual(townOlaiyaIds);
@@ -49,6 +63,40 @@ describe("Olaiya street", () => {
 
   it.each(spotIds.map((id) => [id] as const))("%s access point is not inside a building", (id) => {
     expect(insideObstacle(spotFor(id).accessPoint)).toBe(false);
+  });
+
+  it("keeps procedural dressing clear of venues, compounds, trees and other props", () => {
+    const dressing = (CITY_CENTRE_AREA.dressing ?? []).map((item) => {
+      const footprint = neighborhoodDressingFootprint(item, WORLD_SCALE.neighborhoodUnit);
+      expect(footprint, item.id).not.toBeNull();
+      return { id: item.id, footprint: footprint! };
+    });
+    const obstacles = (CITY_CENTRE_AREA.obstacles ?? []).map((obstacle) => ({
+      id: obstacle.id,
+      footprint: {
+        left: obstacle.x - obstacle.width / 2,
+        top: obstacle.y - obstacle.height / 2,
+        width: obstacle.width,
+        height: obstacle.height,
+      },
+    }));
+
+    for (const item of dressing) {
+      for (const obstacle of obstacles) {
+        expect(
+          overlaps(item.footprint, obstacle.footprint),
+          `${item.id} overlaps ${obstacle.id}`,
+        ).toBe(false);
+      }
+    }
+    for (let index = 0; index < dressing.length; index += 1) {
+      for (let other = index + 1; other < dressing.length; other += 1) {
+        expect(
+          overlaps(dressing[index].footprint, dressing[other].footprint),
+          `${dressing[index].id} overlaps ${dressing[other].id}`,
+        ).toBe(false);
+      }
+    }
   });
 
   it("renders Olaiya from the procedural game scene without a GLB dependency", () => {
