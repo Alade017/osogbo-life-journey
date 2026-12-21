@@ -6,7 +6,7 @@ export type GroundRect = { left: number; top: number; width: number; height: num
 /** Physical dimensions shared by procedural dressing meshes and movement footprints (metres). */
 export const NEIGHBORHOOD_DRESSING_METRICS = {
   umbrella: { radius: 0.9 },
-  jerrycans: { width: 0.64, depth: 0.28 },
+  jerrycans: { columns: 3, rows: 2, canWidth: 0.2, canDepth: 0.13, spacing: 0.02 },
   "water-tank": { radius: 0.6 },
   "dye-vat": { radius: 0.9 },
   palm: { trunkRadius: 0.26 },
@@ -44,8 +44,10 @@ export function neighborhoodDressingFootprint(
   } else {
     const cosine = Math.abs(Math.cos(item.rotation ?? 0));
     const sine = Math.abs(Math.sin(item.rotation ?? 0));
-    width = metrics.width * cosine + metrics.depth * sine;
-    depth = metrics.width * sine + metrics.depth * cosine;
+    const stackWidth = metrics.columns * metrics.canWidth + (metrics.columns - 1) * metrics.spacing;
+    const stackDepth = metrics.rows * metrics.canDepth + (metrics.rows - 1) * metrics.spacing;
+    width = stackWidth * cosine + stackDepth * sine;
+    depth = stackWidth * sine + stackDepth * cosine;
   }
 
   width /= sceneUnit;
