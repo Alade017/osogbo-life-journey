@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LAYOUT_AREAS, layoutJson } from "../../scripts/blender/export-layouts";
-import { CITY_CENTRE_AREA, OLAIYA_SPOTS } from "../game/neighborhood-model";
+import { existsSync } from "node:fs";
+import { CITY_CENTRE_AREA, OLAIYA_PLACES, OLAIYA_SPOTS } from "../game/neighborhood-model";
 import { NEIGHBORHOOD_LANDMARKS } from "../data/neighborhoodLocations";
 import { findInteractableZone } from "../game/neighborhood-interactions";
 
@@ -52,20 +52,15 @@ describe("Olaiya street", () => {
     expect(insideObstacle(spotFor(id).accessPoint)).toBe(false);
   });
 
-  it("exports every place to the Blender layout", () => {
-    const json = layoutJson(CITY_CENTRE_AREA);
-    const exported = json.places.map((place) => place.id).sort();
-    expect(exported).toEqual(spotIds);
-    expect(json.frame).toEqual({ width_m: 60, depth_m: 45 });
-  });
-
-  it("is one of the exported layouts", () => {
-    expect(LAYOUT_AREAS.map((area) => area.slug)).toContain(CITY_CENTRE_AREA.slug);
-    const committed = readFileSync(
-      join("scripts/blender/layouts/city-centre.json"),
-      "utf8",
-    ).replace(/\r\n/g, "\n");
-    expect(committed).toBe(`${JSON.stringify(layoutJson(CITY_CENTRE_AREA), null, 2)}\n`);
+  it("renders Olaiya from the procedural game scene without a GLB dependency", () => {
+    expect(CITY_CENTRE_AREA.environment).toBeUndefined();
+    expect(
+      existsSync(join("public/models/environments/neighborhoods/olaiya.glb")),
+    ).toBe(false);
+    expect(CITY_CENTRE_AREA.obstacles?.filter((item) => item.kind === "compound")).toHaveLength(5);
+    expect(CITY_CENTRE_AREA.paths?.filter((path) => path.id.endsWith("-pedestrian-approach"))).toHaveLength(
+      OLAIYA_PLACES.length,
+    );
   });
 
   it.each(NEIGHBORHOOD_LANDMARKS.map((landmark) => [landmark.id, landmark] as const))(
