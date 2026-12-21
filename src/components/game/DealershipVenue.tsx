@@ -324,9 +324,6 @@ export default function DealershipVenue({ slug }: { slug: DealershipId }) {
 
   return (
     <section className="destination-venue-root" aria-label={showroomDestinations[slug].name}>
-      <header>
-        <h2>{showroomDestinations[slug].name}</h2>
-      </header>
       <div data-venue-viewport>
         {sceneFailed ? (
           <p role="alert">The 3D environment could not load. Use Retry scene below.</p>

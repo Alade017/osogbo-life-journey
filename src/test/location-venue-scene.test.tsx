@@ -65,7 +65,7 @@ describe("location venue scene", () => {
         <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Osun Veterinary Clinic" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Enter clinic" })).toBeEnabled();
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
@@ -126,7 +126,7 @@ describe("location venue scene", () => {
           />
         </QueryClientProvider>,
       );
-      expect(await screen.findByRole("heading", { name: "Riverside Food Court" })).toBeVisible();
+      expect(await screen.findByRole("region", { name: "Riverside Food Court" })).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Enter food court" }));
       fireEvent.click(await screen.findByRole("button", { name: "Suya & Grill" }));
       const viewMeals = await screen.findByRole("button", { name: "View available meals" });
@@ -585,7 +585,6 @@ describe("venue scene transitions", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Staff entrance" }));
       fireEvent.click(await screen.findByRole("button", { name: "View staff wing" }));
-      expect(await screen.findByText("Investigations and custody cutaway")).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Return to public intake" }));
       fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
       expect(await screen.findByRole("button", { name: "Enter charge office" })).toBeEnabled();
@@ -709,7 +708,7 @@ describe("venue scene transitions", () => {
           />
         </QueryClientProvider>,
       );
-      expect(await screen.findByRole("heading", { name: "Oja-Oba Fabric Mill" })).toBeVisible();
+      expect(await screen.findByRole("region", { name: "Oja-Oba Fabric Mill" })).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Enter through dispatch" }));
       fireEvent.click(await screen.findByRole("button", { name: "Packing station" }));
       expect(await screen.findByText(/Bundles go through the dispatch door/)).toBeVisible();

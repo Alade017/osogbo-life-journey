@@ -123,10 +123,6 @@ export function AtaojaStationVenue({
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-4"}
       aria-label={ATAOJA_STATION_NAME}
     >
-      <header>
-        <h2 className="font-bold">{ATAOJA_STATION_NAME}</h2>
-        <span className="text-xs text-muted-foreground">{areaLabels[showArea]}</span>
-      </header>
       <div data-venue-viewport className="relative h-72 overflow-hidden rounded-lg sm:h-96">
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

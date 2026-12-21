@@ -82,9 +82,6 @@ export default function HarvestTechHubVenue({ venue }: { venue: LocationVenueDes
     "inline-flex min-h-11 items-center rounded-lg bg-primary px-3 font-semibold text-primary-foreground";
   return (
     <section className="destination-venue-root" aria-label={venue.name}>
-      <header>
-        <h2>{venue.name}</h2>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={onError}>
           <WorldCanvas

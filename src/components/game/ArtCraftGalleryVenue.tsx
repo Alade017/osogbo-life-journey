@@ -103,10 +103,6 @@ export function ArtCraftGalleryVenue({ localVisit = false }: { localVisit?: bool
 
   return (
     <section className="destination-venue-root" aria-label={artCraftGallery.name}>
-      <header>
-        <h2 className="font-bold">{artCraftGallery.name}</h2>
-        <span className="text-xs text-muted-foreground">{galleryAreas[area]}</span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={() => setFailed(true)}>
           <WorldCanvas

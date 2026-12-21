@@ -257,12 +257,6 @@ export function OsunMallComplex({
 
   return (
     <section className="destination-venue-root" aria-label={name}>
-      <header>
-        <h2 className="font-bold">{name}</h2>
-        <span className="text-xs text-muted-foreground">
-          {exterior ? "Forecourt" : MALL_LEVELS[level].name}
-        </span>
-      </header>
       <div
         data-venue-viewport
         ref={viewport}

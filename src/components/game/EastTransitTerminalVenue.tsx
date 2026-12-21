@@ -124,12 +124,6 @@ export function EastTransitTerminalVenue({
 
   return (
     <section className="destination-venue-root" aria-label={locationName}>
-      <header>
-        <h2 className="font-bold">{locationName}</h2>
-        <span className="text-xs text-muted-foreground">
-          {inside ? "Ticketing hall" : "Forecourt"}
-        </span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed} fallback={<p>The 3D terminal could not load.</p>}>
           <WorldCanvas

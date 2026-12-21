@@ -91,10 +91,6 @@ export function UniosunCampusVenue() {
   const visit = (station: CampusStop) => void walk(station.point, station);
   return (
     <section className="destination-venue-root" aria-label={uniosunCampus.name}>
-      <header>
-        <h2 className="font-bold">{uniosunCampus.name}</h2>
-        <span className="text-xs text-muted-foreground">{campusAreas[area]}</span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={() => setFailure(true)}>
           <WorldCanvas

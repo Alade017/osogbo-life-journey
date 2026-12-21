@@ -179,18 +179,6 @@ export function FishMarketVenue({
 
   return (
     <section className="destination-venue-root" aria-label={locationName}>
-      <header>
-        <h2 className="font-bold">{inDepot ? FISH_DEPOT_NAME : locationName}</h2>
-        <span className="text-xs text-muted-foreground">
-          {inDepot
-            ? "Wholesale and dispatch"
-            : inside
-              ? "Trading hall"
-              : open
-                ? "Courtyard · Open 7 AM–7 PM"
-                : "Courtyard · Trading closed"}
-        </span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

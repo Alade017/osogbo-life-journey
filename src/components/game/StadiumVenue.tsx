@@ -85,9 +85,6 @@ export function StadiumVenue() {
 
   return (
     <section className="destination-venue-root" aria-label="Osogbo Township Stadium">
-      <header>
-        <h2 className="font-bold">Osogbo Township Stadium</h2>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={onFailure}>
           <WorldCanvas

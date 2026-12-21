@@ -114,12 +114,6 @@ export function VeterinaryClinicVenue() {
 
   return (
     <section className="destination-venue-root" aria-label={veterinaryClinic.name}>
-      <header>
-        <h2 className="font-bold">{veterinaryClinic.name}</h2>
-        <span className="text-xs text-muted-foreground">
-          {inside ? "Clinic interior" : inRun ? "Pet run" : "Courtyard"}
-        </span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas
