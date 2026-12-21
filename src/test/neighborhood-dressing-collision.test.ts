@@ -40,8 +40,9 @@ describe("neighborhood dressing footprints", () => {
     expect(size.depth).toBeCloseTo(0.5202);
   });
 
-  it("uses the tank body and rejects invalid scene scales or dimensions", () => {
-    expect(dressingCollisionSize("water-tank")).toEqual({ width: 0.936, depth: 0.936 });
+  it("uses the tank support footprint and rejects invalid scene scales or dimensions", () => {
+    expect(dressingCollisionSize("water-tank").width).toBeCloseTo(0.936);
+    expect(dressingCollisionSize("water-tank").depth).toBeCloseTo(0.936);
     expect(
       neighborhoodDressingFootprint({ x: 0, y: 0 }, 0, dressingCollisionSize("umbrella")),
     ).toBeNull();
@@ -54,6 +55,13 @@ describe("neighborhood dressing footprints", () => {
     ).toBeNull();
     expect(
       neighborhoodDressingFootprint({ x: 0, y: 0 }, 1, { width: 0, depth: 1 }),
+    ).toBeNull();
+    expect(
+      neighborhoodDressingFootprint(
+        { x: 0, y: 0, rotation: Number.NaN },
+        1,
+        dressingCollisionSize("jerrycans"),
+      ),
     ).toBeNull();
   });
 });
