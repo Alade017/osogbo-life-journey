@@ -6,6 +6,7 @@ import {
   runtimeCompleteNpcWork,
   runtimeNpcPurchase,
   runtimeNpcCataloguePurchase,
+  runtimeNpcFuelMartCataloguePurchase,
 } from "@/game/npc-population-commands";
 import type { PopulationFoodCatalogueRow } from "@/game/npc-population-food-catalogue";
 import type { PopulationVenueExecution } from "@/game/npc-population-scene";
@@ -55,6 +56,63 @@ const execution: PopulationVenueExecution = {
   },
 };
 describe("population commands", () => {
+  it("records Fuel & Go custom-checkout purchases only for an active shop visit", () => {
+    const now = (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute;
+    const fuelScene = {
+      kind: "venue" as const, districtId: "olaiya",
+      locationSlug: "fuel-and-go", landmarkId: "fuel-and-go",
+    };
+    const fuelAgent = {
+      ...agent,
+      location: { endpoint: { destination: fuelScene, accessCell: [0, 0] as const }, journey: null },
+      destination: fuelScene,
+      effectiveDecision: { ...decision, activity: "shop" as const, place: "market" as const, startedAt: now },
+      fuelMartVisit: { leg: 3, waypoint: 0, position: [4.5, -5] as const, decisionMinute: now },
+    };
+    const fuelState = { ...state, agents: [fuelAgent] };
+    const row: PopulationFoodCatalogueRow = {
+      id: "fuel-mart-household-offer", is_available: true, buy_price: 300,
+      minimum_quantity: 1, stock: 2,
+      item: {
+        id: "batteries", slug: "aa-batteries", name: "AA Batteries",
+        category: "electronics", icon: "battery", usable: false, effects: null,
+        buy_price: 300, max_stack: 10, stackable: true,
+      },
+      shop: {
+        id: "fuel-mart-shop", slug: "fuel-and-go-forecourt", location_id: "fuel-location",
+        is_open: true, opening_hour: 0, closing_hour: 23,
+      },
+    };
+    const evidence = {
+      locationId: "fuel-location", minute: now,
+      position: [4.5, -5] as const, stationAvailable: true,
+    };
+    const bought = runtimeNpcFuelMartCataloguePurchase(
+      fuelState, npcId, row, "fuel-mart-purchase-1", evidence,
+    );
+    expect(bought.accepted).toBe(true);
+    expect(bought.state.agents[0]?.ownedItems).toEqual([{
+      itemId: "batteries", name: "AA Batteries", quantity: 1, maxStack: 10, stackable: true,
+    }]);
+    expect(bought.state.agents[0]?.budget.cash).toBe(agent.budget.cash - 300);
+    expect(bought.state.npcShopStockPurchases).toEqual([
+      { offerId: "fuel-mart-household-offer", quantity: 1 },
+    ]);
+    expect(runtimeNpcFuelMartCataloguePurchase(
+      bought.state, npcId, row, "fuel-mart-purchase-1", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcFuelMartCataloguePurchase(
+      fuelState, npcId, { ...row, shop: { ...row.shop!, slug: "different-shop" } },
+      "wrong-shop", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcFuelMartCataloguePurchase(
+      fuelState, npcId, { ...row, stock: 0 }, "out-of-stock", evidence,
+    ).accepted).toBe(false);
+    expect(runtimeNpcFuelMartCataloguePurchase(
+      fuelState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] },
+    ).accepted).toBe(false);
+  });
+
   it("updates only the targeted relationship and rejects distant or repeated interactions", () => {
     const first = runtimeSocialAction(state, npcId, "greet", context);
     expect(first.accepted).toBe(true);
