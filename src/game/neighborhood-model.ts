@@ -85,7 +85,7 @@ export type NeighborhoodPath = {
   to: WorldPoint;
   width: number;
 };
-/** Decorative props placed in an area. They never block movement. */
+/** Procedural street props; their ground footprints participate in NPC and ambient movement collision. */
 export type NeighborhoodDressingKind = "umbrella" | "jerrycans" | "water-tank" | "dye-vat" | "palm";
 
 export type NeighborhoodDressing = {
