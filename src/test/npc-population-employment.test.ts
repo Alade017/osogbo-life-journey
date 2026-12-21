@@ -51,8 +51,9 @@ describe("NPC employment assignments", () => {
       expect(jobs.some((job) => job.id === npc.employment!.jobId &&
         job.salary === npc.employment!.salary && job.isAvailable)).toBe(true);
     }
-    expect(first.some((npc) => npc.category === "transport" && npc.employment?.jobSlug === "transport-worker")).toBe(true);
-    expect(first.some((npc) => npc.category === "public-service" && npc.employment?.jobSlug === "public-officer")).toBe(true);
+    expect(first.some((npc) => npc.category === "worker" && npc.employment?.jobSlug === "market-sales-assistant")).toBe(true);
+    expect(first.some((npc) => npc.category === "transport" && npc.employment?.jobSlug === "transport-worker")).toBe(false);
+    expect(first.some((npc) => npc.category === "public-service" && npc.employment?.jobSlug === "public-officer")).toBe(false);
   });
 
   it("normalizes live job, location and place rows without inventing workplace data", () => {
