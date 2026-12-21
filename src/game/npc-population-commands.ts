@@ -364,7 +364,8 @@ export function runtimeNpcFuelMartCataloguePurchase(
   npcId: string,
   row: PopulationFoodCatalogueRow,
   purchaseId: string,
-  evidence: Readonly<{ locationId: string; minute: number; position: WalkPoint; stationAvailable: boolean }>,
+  access: PopulationFoodShopAccess,
+  evidence: Readonly<{ minute: number; position: WalkPoint; stationAvailable: boolean }>,
 ): PopulationCommandResult {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const visit = agent?.fuelMartVisit;
@@ -379,10 +380,13 @@ export function runtimeNpcFuelMartCataloguePurchase(
       agent.effectiveDecision?.activity !== "shop" || !scene || scene.kind !== "venue" ||
       scene.locationSlug !== "fuel-and-go" || !agent.location || agent.location.journey ||
       !agent.destination || !samePopulationScene(agent.destination, scene) ||
+      !samePopulationScene(access.facility.destination, scene) ||
+      access.facility.destination.locationSlug !== "fuel-and-go" ||
+      !access.facility.purposes.includes("groceries") ||
       evidence.minute !== now || !evidence.stationAvailable || !atCheckout ||
       !purchaseId.trim() || !row.id.trim() || !row.is_available || !item ||
-      !row.shop || row.shop.location_id !== evidence.locationId ||
-      row.shop.slug !== FUEL_AND_GO.shopSlug ||
+      !row.shop || row.shop.location_id !== access.locationId ||
+      !access.shopIds.includes(row.shop.id) || row.shop.slug !== FUEL_AND_GO.shopSlug ||
       !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
       isDiningItem(item))
     return reject(state, "Fuel & Go purchase access not confirmed.");
@@ -446,7 +450,8 @@ export function runtimeNpcMallCataloguePurchase(
   npcId: string,
   row: PopulationFoodCatalogueRow,
   purchaseId: string,
-  evidence: Readonly<{ locationId: string; minute: number; position: WalkPoint; stationAvailable: boolean }>,
+  access: PopulationFoodShopAccess,
+  evidence: Readonly<{ minute: number; position: WalkPoint; stationAvailable: boolean }>,
 ): PopulationCommandResult {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const visit = agent?.groceryVisit;
@@ -466,10 +471,14 @@ export function runtimeNpcMallCataloguePurchase(
       agent.effectiveDecision?.activity !== "shop" || queueOwner !== npcId ||
       !scene || scene.kind !== "venue" || scene.locationSlug !== "osun-mall" ||
       !agent.location || agent.location.journey || !agent.destination ||
-      !samePopulationScene(agent.destination, scene) || evidence.minute !== now ||
+      !samePopulationScene(agent.destination, scene) ||
+      !samePopulationScene(access.facility.destination, scene) ||
+      access.facility.destination.locationSlug !== "osun-mall" ||
+      !access.facility.purposes.includes("groceries") || evidence.minute !== now ||
       !evidence.stationAvailable || !atSupermarket || !purchaseId.trim() ||
       !row.id.trim() || !row.is_available || !item || !row.shop ||
-      row.shop.location_id !== evidence.locationId || row.shop.slug !== OSUN_MALL_GROCERY_SHOP ||
+      row.shop.location_id !== access.locationId || !access.shopIds.includes(row.shop.id) ||
+      row.shop.slug !== OSUN_MALL_GROCERY_SHOP ||
       !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
       isDiningItem(item))
     return reject(state, "Osun Mall supermarket purchase access not confirmed.");
