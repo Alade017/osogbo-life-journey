@@ -136,9 +136,9 @@ export const NEIGHBORHOOD_SCENE_BOUNDS = {
  * keeps the name for the default fallback and for callers that want the Olaiya layout directly.
  */
 /**
- * Olaiya, hand-built as a 60 x 45 m district like the Oke-Fia district. Every place from the
- * town data (osogbo-town.json, district "olaiya") stands on the street; the Olaiya test checks it.
- * Each place has a spot: its position and the road point in front of it where players stand.
+ * Olaiya's procedural street layout. Walkable places are authored from the town data, while
+ * the internal Olaiya Central district anchor is deliberately not rendered as a street venue.
+ * Each included place has a position and a road access point where players can stand.
  */
 const OLAIYA_NORTH = 276; // road point on the north side of the market road
 const OLAIYA_SOUTH = 324; // road point on the south side of the market road
