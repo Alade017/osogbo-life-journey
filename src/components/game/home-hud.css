@@ -376,12 +376,12 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: 64px;
-  height: 64px;
+  width: 46px;
+  height: 46px;
   border: 1px solid var(--home-edge);
-  border-radius: 24px;
-  background: var(--home-blue-glass);
-  color: var(--primary-foreground);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
   box-shadow: var(--home-shadow);
   list-style: none;
   cursor: pointer;
@@ -1914,4 +1914,24 @@
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
   order: -1;
+}
+
+/* Top row pills stay separate: the time pill sits in flow at the left edge of the row. */
+.game-shell.city-game.navigation-redesign.home-hud > .world-environment {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 50%;
+  min-height: 40px;
+  border-radius: 999px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
+  top: 0;
 }
