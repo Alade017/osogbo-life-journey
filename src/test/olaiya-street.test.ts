@@ -62,6 +62,15 @@ describe("Olaiya street", () => {
     expect([...spotIds, "meridian-bank"].sort()).toEqual(townOlaiyaIds);
   });
 
+  it("assigns venue-specific facade variants to existing Olaiya shops", () => {
+    const byId = new Map((CITY_CENTRE_AREA.obstacles ?? []).map((item) => [item.id, item]));
+    expect(byId.get("olaiya-mini-mart")?.architectureVariant).toBe("market");
+    expect(byId.get("olaiya-bank-lobby")?.architectureVariant).toBe("bank");
+    expect(byId.get("olaiya-buka")?.architectureVariant).toBe("food");
+    expect(byId.get("olaiya-barber")?.architectureVariant).toBe("services");
+    expect(byId.get("olaiya-accessory")?.architectureVariant).toBe("market");
+  });
+
   it("keeps Olaiya Central as an internal map anchor, not a street venue", () => {
     expect(town.landmarks.some((landmark) => landmark.id === "olaiya-central")).toBe(true);
     expect(spotIds).not.toContain("olaiya-central");
