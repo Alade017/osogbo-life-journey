@@ -1028,7 +1028,7 @@ export function R3FNeighborhoodSurface({
         .map((o) => ({
           id: o.id,
           position: point(o.x, o.y),
-          parts: compoundParts({ width: o.width * unit, depth: o.height * unit }),
+          parts: compoundParts({ width: o.width * unit, depth: o.height * unit, archetype: o.residentialArchetype }),
           // The existing compound gate/door is on the south facade. Face it toward the
           // verified roadside approach without changing the authored footprint.
           rotation: residentialCompounds.find((compound) => compound.obstacleId === o.id)
