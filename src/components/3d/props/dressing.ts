@@ -1,6 +1,5 @@
 import type { NeighborhoodDressingKind } from "../../../game/neighborhood-model";
 import { WORLD_SCALE } from "../world-theme";
-import { NEIGHBORHOOD_DRESSING_METRICS } from "../../../game/neighborhood-geometry";
 import {
   dyeVatParts,
   jerrycanStackParts,
@@ -9,6 +8,23 @@ import {
   waterTankParts,
   type PropPart,
 } from "./procedural-props";
+
+const DRESSING_DIMENSIONS = {
+  umbrella: { height: 1.9, radius: 0.9 },
+  jerrycans: {
+    columns: 3,
+    rows: 2,
+    layers: 2,
+    spacing: 0.02,
+    can: { width: 0.2, height: 0.3, depth: 0.13 },
+  },
+  "water-tank": { height: 3.2, tankRadius: 0.6 },
+  "dye-vat": { radius: 0.9, height: 0.7 },
+  palm: {
+    height: WORLD_SCALE.character * 3.4,
+    frondLength: WORLD_SCALE.character * 1.5,
+  },
+} as const;
 
 const cache = new Map<NeighborhoodDressingKind, PropPart[]>();
 
@@ -21,20 +37,48 @@ export function dressingPartsFor(kind: NeighborhoodDressingKind): PropPart[] {
   return parts;
 }
 
+/** Exact conservative ground footprint in metres for the rendered prop. */
+export function dressingCollisionSize(
+  kind: NeighborhoodDressingKind,
+): Readonly<{ width: number; depth: number }> {
+  switch (kind) {
+    case "umbrella": {
+      const diameter = DRESSING_DIMENSIONS.umbrella.radius * 2;
+      return { width: diameter, depth: diameter };
+    }
+    case "jerrycans": {
+      const { columns, rows, spacing, can } = DRESSING_DIMENSIONS.jerrycans;
+      return {
+        width: columns * can.width + (columns - 1) * spacing,
+        depth: rows * can.depth + (rows - 1) * spacing,
+      };
+    }
+    case "water-tank": {
+      const diameter = DRESSING_DIMENSIONS["water-tank"].tankRadius * 2;
+      return { width: diameter, depth: diameter };
+    }
+    case "dye-vat": {
+      const diameter = DRESSING_DIMENSIONS["dye-vat"].radius * 2 * 1.04;
+      return { width: diameter, depth: diameter };
+    }
+    case "palm": {
+      const diameter = DRESSING_DIMENSIONS.palm.height * 0.09;
+      return { width: diameter, depth: diameter };
+    }
+  }
+}
+
 function buildDressing(kind: NeighborhoodDressingKind): PropPart[] {
   switch (kind) {
     case "umbrella":
-      return marketUmbrellaParts({ height: 1.9, radius: NEIGHBORHOOD_DRESSING_METRICS.umbrella.radius });
+      return marketUmbrellaParts(DRESSING_DIMENSIONS.umbrella);
     case "jerrycans":
-      return jerrycanStackParts({ columns: 3, rows: 2, layers: 2, can: { width: NEIGHBORHOOD_DRESSING_METRICS.jerrycans.canWidth, height: 0.3, depth: NEIGHBORHOOD_DRESSING_METRICS.jerrycans.canDepth } });
+      return jerrycanStackParts(DRESSING_DIMENSIONS.jerrycans);
     case "water-tank":
-      return waterTankParts({ height: 3.2, tankRadius: NEIGHBORHOOD_DRESSING_METRICS["water-tank"].radius });
+      return waterTankParts(DRESSING_DIMENSIONS["water-tank"]);
     case "dye-vat":
-      return dyeVatParts({ radius: NEIGHBORHOOD_DRESSING_METRICS["dye-vat"].radius / 1.04, height: 0.7 });
+      return dyeVatParts(DRESSING_DIMENSIONS["dye-vat"]);
     case "palm":
-      return palmTreeParts({
-        height: WORLD_SCALE.character * 3.4,
-        frondLength: WORLD_SCALE.character * 1.5,
-      });
+      return palmTreeParts(DRESSING_DIMENSIONS.palm);
   }
 }
