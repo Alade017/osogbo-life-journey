@@ -1,5 +1,6 @@
 import type { NeighborhoodDressingKind } from "../../../game/neighborhood-model";
 import { WORLD_SCALE } from "../world-theme";
+import { NEIGHBORHOOD_DRESSING_METRICS } from "../../../game/neighborhood-geometry";
 import {
   dyeVatParts,
   jerrycanStackParts,
@@ -23,13 +24,13 @@ export function dressingPartsFor(kind: NeighborhoodDressingKind): PropPart[] {
 function buildDressing(kind: NeighborhoodDressingKind): PropPart[] {
   switch (kind) {
     case "umbrella":
-      return marketUmbrellaParts({ height: 1.9, radius: 0.9 });
+      return marketUmbrellaParts({ height: 1.9, radius: NEIGHBORHOOD_DRESSING_METRICS.umbrella.radius });
     case "jerrycans":
-      return jerrycanStackParts({ columns: 3, rows: 2, layers: 2 });
+      return jerrycanStackParts({ columns: 3, rows: 2, layers: 2, can: { width: NEIGHBORHOOD_DRESSING_METRICS.jerrycans.width / 3.2, height: 0.3, depth: NEIGHBORHOOD_DRESSING_METRICS.jerrycans.depth / 2.15 } });
     case "water-tank":
-      return waterTankParts({ height: 3.2, tankRadius: 0.6 });
+      return waterTankParts({ height: 3.2, tankRadius: NEIGHBORHOOD_DRESSING_METRICS["water-tank"].radius });
     case "dye-vat":
-      return dyeVatParts({ radius: 0.9, height: 0.7 });
+      return dyeVatParts({ radius: NEIGHBORHOOD_DRESSING_METRICS["dye-vat"].radius / 1.04, height: 0.7 });
     case "palm":
       return palmTreeParts({
         height: WORLD_SCALE.character * 3.4,
