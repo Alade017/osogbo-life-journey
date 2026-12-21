@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OKE_FIA_AREA, type NeighborhoodArea } from "@/game/neighborhood-model";
+import { OKE_FIA_AREA, neighborhoodAreaForLocation, type NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
@@ -8,7 +8,8 @@ import {
   residentialCompoundDoorLayout,
 } from "@/game/neighborhood-geometry";
 import { buildNpcPopulation } from "@/game/npc-population";
-import { townAnchorForSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
+import { townAnchorForSlug, townDistrictForNeighborhoodSlug, townNeighborhoodArea } from "@/game/town-neighborhood";
+import town from "@/data/osogbo-town.json";
 
 const style: NeighborhoodArea["style"] = {
   ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
@@ -17,6 +18,38 @@ const style: NeighborhoodArea["style"] = {
 };
 
 describe("district residential compound registry", () => {
+  it("resolves all ten canonical district scene slugs to their exact district identity", () => {
+    expect(town.districts).toHaveLength(10);
+    for (const district of town.districts) {
+      const sceneSlug = district.neighborhoodSlug;
+      expect(townDistrictForNeighborhoodSlug(sceneSlug)?.id).toBe(district.id);
+      const area = neighborhoodAreaForLocation({
+        slug: sceneSlug,
+        name: district.name,
+      });
+      expect(area.slug).toBe(sceneSlug);
+      expect(area.districtId).toBe(district.id);
+    }
+  });
+
+  it("exposes verified residential plots in district scenes where the source layout contains them", () => {
+    for (const district of town.districts) {
+      const area = neighborhoodAreaForLocation({
+        slug: district.neighborhoodSlug,
+        name: district.name,
+      });
+      const compounds = residentialCompoundsForArea(area);
+      if (district.id === "olaiya") {
+        // Olaiya's bespoke 1600 x 1200 market environment has no authored residential footprints.
+        expect(compounds).toHaveLength(0);
+        continue;
+      }
+      expect(compounds.length, district.id).toBeGreaterThan(0);
+      expect(compounds.every((compound) => compound.districtId === district.id)).toBe(true);
+      expect(compounds.every((compound) => compound.sceneSlug === district.neighborhoodSlug)).toBe(true);
+    }
+  });
+
   it("registers the fifteen authored Oke-Fia estate house plots as residential compounds", () => {
     const compounds = residentialCompoundsForArea(OKE_FIA_AREA);
     expect(compounds).toHaveLength(15);
