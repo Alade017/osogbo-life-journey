@@ -1,11 +1,11 @@
 import town from "@/data/osogbo-town.json";
 import { isPlayableLocationRecord } from "./playable-district";
 import type { RouteCell } from "./town-route";
+import { neighborhoodAreaForSlug } from "./neighborhood-model";
 import { UNIOSUN_CAMPUS_POPULATION_PLACE } from "./npc-population-campus";
 import {
   TOWN_TILE_SIZE,
   townAnchorForSlug,
-  townNeighborhoodArea,
   townSpotFor,
 } from "./town-neighborhood";
 
@@ -141,7 +141,8 @@ function verifiedTownNeighborhoodApproach(
   const entryCell: RouteCell = [entryX, entryZ];
   if (!inWindow(entryCell, anchor)) return null;
 
-  const area = townNeighborhoodArea(anchorLandmark);
+  // Match the final area returned to the renderer, including district feature and house blocks.
+  const area = neighborhoodAreaForSlug(slug);
   const obstacles = area.obstacles ?? [];
   const routeFor = (roadCell: RouteCell) =>
     findTownPedestrianRoute({
