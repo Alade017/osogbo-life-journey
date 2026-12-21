@@ -57,6 +57,8 @@ export type NeighborhoodObstacle = {
     | "sign"
     | "landmark";
   label?: string;
+  /** Venue-specific procedural facade style; independent of interaction or property data. */
+  architectureVariant?: "market" | "food" | "bank" | "services";
   /** Marks a compound as a residential home rather than a decorative or unclassified compound. */
   residential?: boolean;
   /** Explicit south-facing-model orientation for a compound's gate, when it differs from the first arterial. */
@@ -157,6 +159,7 @@ const OLAIYA_PLACES = [
     id: "olaiya-mini-mart",
     label: "Fuel & Go Mini-Mart",
     kind: "shop",
+    architectureVariant: "market",
     x: 575,
     y: 160,
     width: 110,
@@ -187,6 +190,7 @@ const OLAIYA_PLACES = [
     id: "olaiya-bank-lobby",
     label: "Meridian Bank Customer Lobby",
     kind: "shop",
+    architectureVariant: "bank",
     x: 1060,
     y: 150,
     width: 150,
@@ -227,6 +231,7 @@ const OLAIYA_PLACES = [
     id: "olaiya-buka",
     label: "Mama Sikira Buka Kitchen",
     kind: "shop",
+    architectureVariant: "food",
     x: 700,
     y: 450,
     width: 110,
@@ -237,6 +242,7 @@ const OLAIYA_PLACES = [
     id: "olaiya-barber",
     label: "Beauty Salon & Spa",
     kind: "shop",
+    architectureVariant: "services",
     x: 825,
     y: 450,
     width: 100,
@@ -257,6 +263,7 @@ const OLAIYA_PLACES = [
     id: "olaiya-accessory",
     label: "Iya Adire Style & Accessories",
     kind: "shop",
+    architectureVariant: "market",
     x: 1060,
     y: 450,
     width: 110,
@@ -330,6 +337,7 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     ...OLAIYA_PLACES.map((place) => ({
       id: place.id,
       kind: place.kind,
+      ...(place.architectureVariant ? { architectureVariant: place.architectureVariant } : {}),
       label: place.label,
       x: place.x,
       y: place.y,
