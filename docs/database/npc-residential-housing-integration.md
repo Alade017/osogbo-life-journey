@@ -746,6 +746,39 @@ Important implications:
 
 **Authoring blocker:** Oke-Fia now contributes 15 verified residential compound IDs, and feature-generated areas may contribute up to six explicitly classified houses where `addHouseBlocks` is applied. This is not yet a complete inventory for the ten districts, and it does not establish the required 50 compatible property lots. The remaining scenes need the same source-to-collision audit, followed by an exterior/type compatibility pass and exact location-to-scene resolution. Do not seed property-to-compound rows yet.
 
+## Canonical district-scene identity and property inventory (2026-12-21)
+
+The ten district roots now declare their canonical neighbourhood scene slug in `src/data/osogbo-town.json` via `districts[].neighborhoodSlug`. This is the stable bridge between the district model and the location rows used by gameplay:
+
+| District ID | District location / scene slug | Residential scene source |
+|---|---|---|
+| `olaiya` | `city-centre` | Bespoke Olaiya environment; no residential compound footprints are authored there yet. |
+| `oja-oba` | `oja-oba` | Existing market scene; residential house blocks are now generated from its road-clearance layout. |
+| `isale-aro` | `isale-aro` | Generated district area; generated house blocks are now associated with canonical district identity. |
+| `ogo-oluwa` | `ogo-oluwa` | Generated district area; generated house blocks are now associated with canonical district identity. |
+| `oke-fia` | `oke-fia` | Bespoke Hillview/Oke-Fia scene with 15 explicitly authored residential compounds. |
+| `old-garage` | `old-garage` | Existing generated district area; generated house blocks are now associated with canonical district identity. |
+| `abere-ring-road` | `abere-ring-road` | Generated district area; generated house blocks are now associated with canonical district identity. |
+| `ota-efun-testing-ground` | `ota-efun-testing-ground` | Generated district area; generated house blocks are now associated with canonical district identity. |
+| `riverside` | `riverside` | Generated district area; generated house blocks are now associated with canonical district identity. |
+| `oke-baale` | `oke-baale` | Existing town-landmark scene; the district-root scene now receives generated house blocks. |
+
+The runtime scene resolver now carries district identity into generated areas using this authored mapping. District-root town scenes receive residential house blocks even when they have no additional feature blocks. Oja-Oba's existing hand-built area is passed through the same road-clearance house-block generator. No map landmarks were added or renamed.
+
+### Live property/location facts
+
+A read-only query against the current Supabase project verified:
+
+- `locations` and `map_location_districts` contain 46 mapped locations.
+- There are 50 active residential property listings: five per canonical district.
+- Each district has one active listing for each of the five house types: bungalow, duplex, mini-flat, single-room, and studio-flat.
+- None of the 50 active listings has `metadata.residential_compound`.
+- The five Olaiya listings use the `city-centre` location; the other district listings use their district-root location slug.
+
+The source and test changes now cover canonical district identity and expect residential compounds in every district except Olaiya. Olaiya remains a deliberate blocker: its current bespoke 1600 x 1200 market environment has no authored residential compound footprints, and the generic 640 x 560 house-block generator must not be applied to it with incorrect scale. Do not map Olaiya's five properties to another district or fabricate plot positions.
+
+**Backfill status:** no property-to-compound mapping rows are ready to seed yet. The other nine district scenes still need their exact generated compound counts checked against the five-listing requirement, and Olaiya needs a properly scaled, scene-authored residential footprint solution. Once those checks pass, mapping can use the exact `location_id`, `district_id`, `scene_slug`, and obstacle IDs without inferring from labels.
+
 ## Required data authoring and backfill
 
 Do **not** generate mapping rows from property names, district labels, `mapPlot`, or guessed obstacle IDs.
