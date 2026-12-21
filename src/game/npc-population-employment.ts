@@ -1,6 +1,9 @@
 import town from "@/data/osogbo-town.json";
 import { populationSeed, type PopulationIdentity } from "./npc-population";
 import { careerPathForJob } from "@/lib/career-rules";
+import { getLocationVenueDesign } from "@/lib/location-venue-designs";
+import { resolveVenueScene } from "@/lib/venue-scene-resolver";
+import { venueWorkFixtureKinds } from "./npc-population-venue";
 
 /**
  * Normalized read-only view of an ordinary job catalogue row.
@@ -153,12 +156,25 @@ export function assignPopulationEmployment(
       ? [[landmark.locationSlug, landmark] as const]
       : [],
   ));
+  const workplaceSupport = new Map<string, boolean>();
+  const hasMountedWorkplace = (locationSlug: string) => {
+    const cached = workplaceSupport.get(locationSlug);
+    if (cached !== undefined) return cached;
+    const design = getLocationVenueDesign(locationSlug, locationSlug);
+    const sceneKind = resolveVenueScene(locationSlug, design);
+    const fixtureKinds = venueWorkFixtureKinds(sceneKind);
+    const supported = fixtureKinds.length > 0 &&
+      design.fixtures.some((fixture) => fixtureKinds.includes(fixture.kind));
+    workplaceSupport.set(locationSlug, supported);
+    return supported;
+  };
   const eligible = jobs.filter((job) =>
     job.isAvailable && !job.careerPathSlug &&
     Number.isSafeInteger(job.salary) && job.salary > 0 &&
     job.id.trim() && job.slug.trim() && job.name.trim() &&
     job.locationId && job.locationSlug && job.placeSlug && job.districtId &&
-    job.landmarkId && landmarks.get(job.locationSlug)?.id === job.landmarkId &&
+    hasMountedWorkplace(job.locationSlug) &&
+    landmarks.get(job.locationSlug)?.id === job.landmarkId &&
     landmarks.get(job.locationSlug)?.districtId === job.districtId &&
     Number.isInteger(job.shiftStartHour) && job.shiftStartHour >= 0 && job.shiftStartHour <= 23 &&
     Number.isInteger(job.shiftEndHour) && job.shiftEndHour >= 1 && job.shiftEndHour <= 24 &&
