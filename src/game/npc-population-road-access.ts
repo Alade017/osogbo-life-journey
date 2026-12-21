@@ -29,9 +29,9 @@ const CENTRE = { x: 320, y: 300 };
 const WINDOW = { left: 4, right: 3, up: 3, down: 3 } as const;
 const HAND_BUILT_SLUGS = new Set(["fuel-and-go", "oja-oba", "oke-fia", "city-centre"]);
 
-export type VerifiedTownSceneAccess = Readonly<{
-  sceneEntryPoint: Readonly<{ x: number; y: number }>;
-  entryCell: RouteCell;
+export type VerifiedTownNeighborhoodApproach = Readonly<{
+  approachPoint: Readonly<{ x: number; y: number }>;
+  approachCell: RouteCell;
   exteriorRoadCell: RouteCell;
   pedestrianRoute: readonly RouteCell[];
 }>;
@@ -41,9 +41,10 @@ export type PopulationRoadAccess = Readonly<{
   locationSlug: string;
   districtId: string;
   roadCells: readonly RouteCell[];
-  /** True only when a town-generated scene has a continuous, obstacle-free approach. */
-  entranceVerified: boolean;
-  sceneAccess?: VerifiedTownSceneAccess | null;
+  /** A road-to-neighborhood approach is not proof of a venue/interior entrance. */
+  entranceVerified: false;
+  neighborhoodApproachVerified: boolean;
+  neighborhoodApproach: VerifiedTownNeighborhoodApproach | null;
 }>;
 
 const key = ([x, z]: RouteCell) => `${x}:${z}`;
@@ -118,11 +119,11 @@ export function findTownPedestrianRoute(args: {
   return null;
 }
 
-function verifiedTownSceneAccess(
+function verifiedTownNeighborhoodApproach(
   slug: string,
   landmarkId: string,
   roadCells: readonly RouteCell[],
-): VerifiedTownSceneAccess | null {
+): VerifiedTownNeighborhoodApproach | null {
   if (HAND_BUILT_SLUGS.has(slug)) return null;
   const anchorLandmark = townAnchorForSlug(slug);
   const anchor = anchorLandmark?.grid;
@@ -161,8 +162,8 @@ function verifiedTownSceneAccess(
   if (!selected) return null;
 
   return {
-    sceneEntryPoint: spot.accessPoint,
-    entryCell,
+    approachPoint: spot.accessPoint,
+    approachCell: entryCell,
     exteriorRoadCell: selected.cell,
     pedestrianRoute: selected.route,
   };
@@ -212,14 +213,15 @@ export function populationRoadAccess(
       add(x, z - 1);
       add(x, z + 1);
     }
-    const sceneAccess = verifiedTownSceneAccess(landmark.locationSlug, landmark.id, cells);
+    const neighborhoodApproach = verifiedTownNeighborhoodApproach(landmark.locationSlug, landmark.id, cells);
     return [{
       landmarkId: landmark.id,
       locationSlug: landmark.locationSlug,
       districtId: landmark.districtId,
       roadCells: cells,
-      entranceVerified: sceneAccess !== null,
-      sceneAccess,
+      entranceVerified: false as const,
+      neighborhoodApproachVerified: neighborhoodApproach !== null,
+      neighborhoodApproach,
     }];
   });
 }
