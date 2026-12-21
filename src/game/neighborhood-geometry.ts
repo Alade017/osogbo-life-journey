@@ -39,6 +39,26 @@ export function neighborhoodDressingFootprint(
   };
 }
 
+/**
+ * WorldHouse roof/eave geometry extends beyond its body. For Olaiya shop obstacles,
+ * reduce the body dimensions so those visible overhangs remain inside the authored
+ * obstacle footprint used by movement collision.
+ */
+export function neighborhoodWorldHouseFootprintSize(
+  width: number,
+  depth: number,
+  variant: string,
+): Readonly<{ width: number; depth: number }> | null {
+  if (![width, depth].every(Number.isFinite) || width <= 0 || depth <= 0) return null;
+  const widthOverhang = 0.16;
+  const depthOverhang = variant === "market" || variant === "food" ? 0.205 : 0.16;
+  const fittedWidth = width - widthOverhang * 2;
+  const fittedDepth = depth - depthOverhang * 2;
+  return fittedWidth > 0 && fittedDepth > 0
+    ? { width: fittedWidth, depth: fittedDepth }
+    : null;
+}
+
 export function projectNeighborhood(x: number, y: number) {
   const p = NEIGHBORHOOD_PROJECTION;
   return { x: p.originX + (x - y) * p.x, y: p.originY + (x + y) * p.y };
