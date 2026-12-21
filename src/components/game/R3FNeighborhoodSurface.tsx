@@ -59,6 +59,7 @@ import {
 import {
   neighborhoodBuildingFootprint,
   neighborhoodObstacleFootprint,
+  neighborhoodDressingFootprint,
   NEIGHBORHOOD_TILE_SIZE,
   residentialCompoundCollisionFootprints,
 } from "@/game/neighborhood-geometry";
@@ -848,6 +849,10 @@ export function R3FNeighborhoodSurface({
           });
         }
         return [neighborhoodObstacleFootprint(obstacle)];
+      }),
+      ...(area.dressing ?? []).flatMap((item) => {
+        const footprint = neighborhoodDressingFootprint(item, unit);
+        return footprint ? [footprint] : [];
       }),
     ];
     return footprints.map((footprint) => {
