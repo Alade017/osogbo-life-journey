@@ -229,20 +229,20 @@
   flex: 0 1 390px;
   gap: 14px;
   min-width: 0;
-  min-height: 72px;
-  padding: 10px 18px;
+  min-height: 46px;
+  padding: 6px 14px;
   border: 1px solid var(--home-edge);
-  border-radius: 24px;
+  border-radius: 999px;
   background: var(--home-glass);
   box-shadow: var(--home-shadow);
   backdrop-filter: blur(16px);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area > svg {
   box-sizing: content-box;
-  width: 28px;
-  height: 28px;
-  padding: 10px;
-  border-radius: 18px;
+  width: 20px;
+  height: 20px;
+  padding: 6px;
+  border-radius: 999px;
   color: var(--primary);
   background: color-mix(in srgb, var(--primary) 10%, var(--card));
 }
@@ -263,26 +263,26 @@
 .game-shell.city-game.navigation-redesign.home-hud
   .home-dashboard
   :is(.hd-icon-button, .hd-balance) {
-  min-height: 72px;
+  min-height: 46px;
   border: 1px solid var(--home-edge);
-  border-radius: 24px;
+  border-radius: 999px;
   background: var(--home-glass);
   box-shadow: var(--home-shadow);
   backdrop-filter: blur(16px);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  width: 72px;
+  width: 46px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button svg {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
   order: initial;
   gap: 14px;
-  max-width: min(260px, 28vw);
+  max-width: min(220px, 28vw);
   margin: 0;
-  padding: 0 22px;
+  padding: 0 16px;
   background: var(--primary);
   color: var(--primary-foreground);
   font-size: clamp(15px, 1.4vw, 22px);
@@ -1017,9 +1017,9 @@
     gap: 7px;
     width: auto;
     max-width: min(40vw, 170px);
-    min-height: 56px;
-    padding: 8px 12px;
-    border-radius: 18px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-size: 13px;
     pointer-events: auto;
   }
@@ -1031,9 +1031,9 @@
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
-    width: 44px;
-    min-height: 44px;
-    border-radius: 15px;
+    width: 40px;
+    min-height: 40px;
+    border-radius: 999px;
     pointer-events: auto;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button:first-child {
