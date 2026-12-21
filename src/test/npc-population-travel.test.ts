@@ -52,6 +52,28 @@ describe("population journeys", () => {
       }),
     ).not.toBeNull();
   });
+  it("rejects pedestrian paths that jump cells, cross blocked tiles or leave the map", () => {
+    const walking = { ...args, mode: "walking" as const };
+    expect(
+      planPopulationJourney({
+        ...walking,
+        pedestrianRoute: [[0, 0], [0, 1], [3, 1], [3, 0]],
+      }),
+    ).toBeNull();
+    expect(
+      planPopulationJourney({
+        ...walking,
+        rows: ["rwr", "rrr"],
+        pedestrianRoute: [[0, 0], [1, 0], [2, 0]],
+      }),
+    ).toBeNull();
+    expect(
+      planPopulationJourney({
+        ...walking,
+        pedestrianRoute: [[0, 0], [0, 1], [0, 2], [3, 0]],
+      }),
+    ).toBeNull();
+  });
   it("assigns only one scene owner through boarding, travel and arrival across midnight", () => {
     const journey = planPopulationJourney(args)!;
     expect(populationJourneyAt(journey, time)).toMatchObject({
