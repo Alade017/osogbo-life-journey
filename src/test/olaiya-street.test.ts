@@ -2,11 +2,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CITY_CENTRE_AREA, OLAIYA_SPOTS } from "../game/neighborhood-model";
+import { CITY_CENTRE_AREA, NEIGHBORHOOD_AREAS, OLAIYA_SPOTS } from "../game/neighborhood-model";
 import { NEIGHBORHOOD_LANDMARKS } from "../data/neighborhoodLocations";
 import { findInteractableZone } from "../game/neighborhood-interactions";
-import { neighborhoodDressingFootprint } from "../game/neighborhood-geometry";
+import {
+  neighborhoodBuildingFootprint,
+  neighborhoodDressingFootprint,
+  neighborhoodObstacleFootprint,
+} from "../game/neighborhood-geometry";
 import { WORLD_SCALE } from "../components/3d/world-theme";
+import { dressingCollisionSize } from "../components/3d/props/dressing";
 
 type TownLandmark = { id: string; districtId: string };
 const town = JSON.parse(readFileSync(join("src/data/osogbo-town.json"), "utf8")) as {
@@ -65,36 +70,82 @@ describe("Olaiya street", () => {
     expect(insideObstacle(spotFor(id).accessPoint)).toBe(false);
   });
 
-  it("keeps procedural dressing clear of venues, compounds, trees and other props", () => {
-    const dressing = (CITY_CENTRE_AREA.dressing ?? []).map((item) => {
-      const footprint = neighborhoodDressingFootprint(item, WORLD_SCALE.neighborhoodUnit);
-      expect(footprint, item.id).not.toBeNull();
-      return { id: item.id, footprint: footprint! };
-    });
-    const obstacles = (CITY_CENTRE_AREA.obstacles ?? []).map((obstacle) => ({
-      id: obstacle.id,
-      footprint: {
-        left: obstacle.x - obstacle.width / 2,
-        top: obstacle.y - obstacle.height / 2,
-        width: obstacle.width,
-        height: obstacle.height,
-      },
-    }));
+  it("keeps every authored street prop clear of structures, paths and roads", () => {
+    const areas = [
+      CITY_CENTRE_AREA,
+      NEIGHBORHOOD_AREAS["oja-oba"],
+      NEIGHBORHOOD_AREAS["fuel-and-go"],
+    ];
+    for (const area of areas) {
+      const dressing = (area.dressing ?? []).map((item) => {
+        const footprint = neighborhoodDressingFootprint(
+          item,
+          WORLD_SCALE.neighborhoodUnit,
+          dressingCollisionSize(item.kind),
+        );
+        expect(footprint, `${area.slug}:${item.id}`).not.toBeNull();
+        return { id: item.id, footprint: footprint! };
+      });
+      const structures = [
+        ...(area.obstacles ?? []).map((obstacle) => ({
+          id: obstacle.id,
+          footprint: neighborhoodObstacleFootprint(obstacle),
+        })),
+        ...area.objects
+          .filter((object) => object.kind !== "npc" && !object.walkIn)
+          .map((object) => ({
+            id: object.id,
+            footprint: neighborhoodBuildingFootprint(object),
+          })),
+      ];
 
-    for (const item of dressing) {
-      for (const obstacle of obstacles) {
-        expect(
-          overlaps(item.footprint, obstacle.footprint),
-          `${item.id} overlaps ${obstacle.id}`,
-        ).toBe(false);
+      for (const item of dressing) {
+        for (const structure of structures) {
+          expect(
+            overlaps(item.footprint, structure.footprint),
+            `${area.slug}:${item.id} overlaps structure ${structure.id}`,
+          ).toBe(false);
+        }
+        for (const road of area.roads ?? []) {
+          const acrossStart = road.axis === "vertical" ? item.footprint.left : item.footprint.top;
+          const acrossEnd =
+            road.axis === "vertical"
+              ? item.footprint.left + item.footprint.width
+              : item.footprint.top + item.footprint.height;
+          const alongStart = road.axis === "vertical" ? item.footprint.top : item.footprint.left;
+          const alongEnd =
+            road.axis === "vertical"
+              ? item.footprint.top + item.footprint.height
+              : item.footprint.left + item.footprint.width;
+          const roadStart = road.start ?? Number.NEGATIVE_INFINITY;
+          const roadEnd = road.end ?? Number.POSITIVE_INFINITY;
+          const overlapsRoad =
+            acrossStart < road.offset + road.width / 2 &&
+            acrossEnd > road.offset - road.width / 2 &&
+            alongStart < roadEnd &&
+            alongEnd > roadStart;
+          expect(overlapsRoad, `${area.slug}:${item.id} overlaps road ${road.id}`).toBe(false);
+        }
+        for (const path of area.paths ?? []) {
+          const pathFootprint = {
+            left: Math.min(path.from.x, path.to.x) - path.width / 2,
+            top: Math.min(path.from.y, path.to.y) - path.width / 2,
+            width: Math.abs(path.to.x - path.from.x) + path.width,
+            height: Math.abs(path.to.y - path.from.y) + path.width,
+          };
+          expect(
+            overlaps(item.footprint, pathFootprint),
+            `${area.slug}:${item.id} overlaps pedestrian path ${path.id}`,
+          ).toBe(false);
+        }
       }
-    }
-    for (let index = 0; index < dressing.length; index += 1) {
-      for (let other = index + 1; other < dressing.length; other += 1) {
-        expect(
-          overlaps(dressing[index].footprint, dressing[other].footprint),
-          `${dressing[index].id} overlaps ${dressing[other].id}`,
-        ).toBe(false);
+      for (let index = 0; index < dressing.length; index += 1) {
+        for (let other = index + 1; other < dressing.length; other += 1) {
+          expect(
+            overlaps(dressing[index].footprint, dressing[other].footprint),
+            `${area.slug}:${dressing[index].id} overlaps ${dressing[other].id}`,
+          ).toBe(false);
+        }
       }
     }
   });
