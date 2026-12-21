@@ -43,9 +43,12 @@ describe("population journeys", () => {
       planPopulationJourney({
         ...args,
         mode: "walking",
+        rows: ["rrrr", "rrrr"],
         pedestrianRoute: [
           [0, 0],
           [0, 1],
+          [1, 1],
+          [2, 1],
           [3, 1],
           [3, 0],
         ],
