@@ -752,7 +752,7 @@ The ten district roots now declare their canonical neighbourhood scene slug in `
 
 | District ID | District location / scene slug | Residential scene source |
 |---|---|---|
-| `olaiya` | `city-centre` | Bespoke Olaiya environment; no residential compound footprints are authored there yet. |
+| `olaiya` | `city-centre` | Five scene-authored NPC compound footprints in the procedural Olaiya street scene. |
 | `oja-oba` | `oja-oba` | Existing market scene; residential house blocks are now generated from its road-clearance layout. |
 | `isale-aro` | `isale-aro` | Generated district area; generated house blocks are now associated with canonical district identity. |
 | `ogo-oluwa` | `ogo-oluwa` | Generated district area; generated house blocks are now associated with canonical district identity. |
@@ -775,9 +775,9 @@ A read-only query against the current Supabase project verified:
 - None of the 50 active listings has `metadata.residential_compound`.
 - The five Olaiya listings use the `city-centre` location; the other district listings use their district-root location slug.
 
-The source and test changes now cover canonical district identity and expect residential compounds in every district except Olaiya. Olaiya remains a deliberate blocker: its current bespoke 1600 x 1200 market environment has no authored residential compound footprints, and the generic 640 x 560 house-block generator must not be applied to it with incorrect scale. Do not map Olaiya's five properties to another district or fabricate plot positions.
+The source and test changes cover canonical district identity and scene-authored residential footprints in Olaiya. Olaiya uses its own 1600 x 1200 coordinate space; the generic 640 x 560 house-block generator must not be applied to it with incorrect scale. Do not map listings until the rendered compounds and their access points have been visually verified.
 
-**Backfill status:** no property-to-compound mapping rows are ready to seed yet. The other nine district scenes still need their exact generated compound counts checked against the five-listing requirement, and Olaiya needs a properly scaled, scene-authored residential footprint solution. Once those checks pass, mapping can use the exact `location_id`, `district_id`, `scene_slug`, and obstacle IDs without inferring from labels.
+**Backfill status:** no property-to-compound mapping rows are ready to seed yet. The other nine district scenes still need their exact generated compound counts checked against the five-listing requirement. Olaiya's five code-authored footprints now exist, but their procedural 3D appearance and access geometry must be verified before mapping. Once those checks pass, mapping can use the exact `location_id`, `district_id`, `scene_slug`, and obstacle IDs without inferring from labels.
 
 ## Required data authoring and backfill
 
@@ -857,5 +857,14 @@ where hm.npc_id is null;
 - The five lots are positioned clear of the existing Olaiya roads, named street places, and authored trees; their gates face existing horizontal roads. No roads, shops, kiosks, or landmarks were moved or added.
 - The Blender city-centre configuration now assigns existing house archetypes to those five lots. The layout exporter carries an optional per-compound frontage side while preserving the existing first-arterial default for all older plots.
 - The committed `scripts/blender/layouts/city-centre.json` is updated to match the authored TypeScript footprints.
-- **Asset gate:** regenerate `public/models/environments/neighborhoods/olaiya.glb` with the Blender pipeline and visually inspect the five houses before enabling any NPC residence or property mapping rows. Source geometry and collision data alone do not prove that the GLB contains the new homes.
+- **Visual gate:** Olaiya no longer depends on `olaiya.glb`; its roads, buildings, compound walls/houses, paths, street furniture, and decorative props are rendered by the R3F scene from TypeScript data. Visually inspect the in-game procedural scene and verify the five house frontages/access points before enabling NPC residence or property mapping rows.
 - No Supabase schema, property mapping, household, or residence rows were changed.
+
+
+## Olaiya procedural scene conversion — 2026-12-21
+
+- Removed `public/models/environments/neighborhoods/olaiya.glb` and its Blender-only `city-centre.json` export.
+- Removed the Olaiya GLB environment reference from `CITY_CENTRE_AREA`. The existing R3F neighbourhood renderer now renders its canonical roads, sidewalks, road markings, crossings, shops, landmarks, trees, residential compounds, and street furniture directly from code.
+- Added code-authored pedestrian approaches from the existing road access points to each named Olaiya street place, plus market/adire dressing props using the existing procedural prop system.
+- The Blender layout exporter and generator now remain responsible for Hillview only; Olaiya is no longer regenerated as a separate GLB.
+- This is the first procedural conversion pass, not final visual sign-off. The in-game scene still needs visual review for scale, clipping, street flow, compound facade direction, and mobile performance before property mappings or NPC home activation.
