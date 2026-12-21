@@ -177,7 +177,9 @@ describe("population commands", () => {
     );
   });
   it("requires observer-confirmed completion and credits a work event once", () => {
-    const evidence = { completed: true, completedMinute: 480, requiredMinutes: 60, pay: 3500 };
+    const evidence = { completed: true, completedMinute: 480, requiredMinutes: 60, pay: 3500,
+      workplaceLocationId: agent.identity.employment!.locationId,
+      workplacePlaceSlug: agent.identity.employment!.placeSlug };
     const withoutObserver = { ...state, agents: [{ ...agent, lastVenueCompletion: undefined }] };
     expect(runtimeCompleteNpcWork(withoutObserver, npcId, execution, evidence).accepted).toBe(false);
     expect(
@@ -187,6 +189,12 @@ describe("population commands", () => {
     expect(paid.accepted).toBe(true);
     expect(paid.state.agents[0]!.budget.cash).toBe(worker.budget.cash + 3500);
     expect(runtimeCompleteNpcWork(state, npcId, execution, { ...evidence, pay: 3501 }).accepted).toBe(false);
+    expect(runtimeCompleteNpcWork(state, npcId, execution, {
+      ...evidence, workplaceLocationId: "different-location",
+    }).accepted).toBe(false);
+    expect(runtimeCompleteNpcWork(state, npcId, execution, {
+      ...evidence, workplacePlaceSlug: "different-place",
+    }).accepted).toBe(false);
     expect(
       runtimeCompleteNpcWork(
         { ...paid.state, time: advanceGameTime(state.time, 5) },
