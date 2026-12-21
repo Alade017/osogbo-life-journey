@@ -341,7 +341,7 @@ def _open_stall(name, x, z, w, d, roof):
 
 
 def _place(pre, p):
-    """Visual for one named street place (shop, kiosk or landmark) on the Olaiya layout."""
+    """Visual for one named place in the Hillview layout."""
     x, z, w, d, pid, kind = p["x"], p["z"], p["w"], p["d"], p["id"], p["kind"]
     name = f"{pre}place_{pid}"
     if pid.endswith("fuel-pumps"):
@@ -442,7 +442,7 @@ def build(area):
     global FIELD_W, FIELD_D
     FIELD_W, FIELD_D = area["frame"]["width_m"], area["frame"]["depth_m"]
     pre = area["prefix"]
-    ground = {"oke-fia": P["lawn"], "city-centre": P["pavers"]}.get(area["slug"], P["ground"])
+    ground = {"oke-fia": P["lawn"]}.get(area["slug"], P["ground"])
     box(f"{pre}ground", 0, 0, FIELD_W, FIELD_D, 0.1, ground, y0=-0.1)
     road_color = P["road"]
     for r in area["roads"]:
