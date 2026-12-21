@@ -149,18 +149,20 @@ export function jerrycanStackParts({
   rows,
   layers,
   can = { width: 0.2, height: 0.3, depth: 0.13 },
+  spacing = 0.02,
 }: {
   columns: number;
   rows: number;
   layers: number;
   can?: { width: number; height: number; depth: number };
+  spacing?: number;
 }): PropPart[] {
   const parts: PropPart[] = [];
   for (let layer = 0; layer < layers; layer += 1) {
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < columns; column += 1) {
-        const x = (column - (columns - 1) / 2) * (can.width + 0.02);
-        const z = (row - (rows - 1) / 2) * (can.depth + 0.02);
+        const x = (column - (columns - 1) / 2) * (can.width + spacing);
+        const z = (row - (rows - 1) / 2) * (can.depth + spacing);
         const y = layer * can.height + can.height / 2;
         parts.push(
           part("jerrycan", new BoxGeometry(can.width, can.height, can.depth), { at: [x, y, z] }),
