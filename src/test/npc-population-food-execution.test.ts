@@ -19,6 +19,8 @@ describe("food venue execution boundary", () => {
       districtId: "riverside",
       roadCells: [[1, 1]],
       entranceVerified: false,
+      neighborhoodApproachVerified: false,
+      neighborhoodApproach: null,
     },
   ];
   it("requires matching frontage and walkable entry without inventing a journey", () => {
