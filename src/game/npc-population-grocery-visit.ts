@@ -21,7 +21,7 @@ import type { WalkPoint } from "./grid-walk-path";
 import { isDiningItem } from "@/lib/food-venue";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { npcEssentialReserve } from "./npc-population-economy";
-import { OSUN_MALL_GROCERY_SHOP, MALL_GROCERY_STOP } from "./npc-population-grocery-venues";
+import { OSUN_MALL_GROCERY_SHOP } from "./npc-population-grocery-venues";
 export type GroceryVenueKind = "mall" | "fish";
 export type GroceryVisit = Readonly<{
   kind: GroceryVenueKind;
