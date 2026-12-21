@@ -57,4 +57,17 @@ describe("compound parts", () => {
     expect(b.maxY).toBeGreaterThan(2.6);
     expect(b.maxY).toBeLessThan(3.6);
   });
+
+  it("builds a flat-roof house without a pitched sheet roof", () => {
+    const flat = compoundParts({ width, depth, archetype: "flat" });
+    expect(flat.some((part) => part.tone === "rust")).toBe(false);
+    expect(bounds(flat).maxY).toBeGreaterThan(2.8);
+  });
+
+  it("builds a two-storey duplex with upper-floor windows and a balcony", () => {
+    const duplex = compoundParts({ width, depth, archetype: "duplex" });
+    expect(bounds(duplex).maxY).toBeGreaterThan(5);
+    expect(duplex.some((part) => part.tone === "glass")).toBe(true);
+    expect(duplex.some((part) => part.tone === "metal")).toBe(true);
+  });
 });
