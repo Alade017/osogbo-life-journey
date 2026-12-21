@@ -29,6 +29,8 @@ type Props = {
   slug: string;
   groceryLocationId?: string | undefined;
   retailLocationId?: string | undefined;
+  workplaceLocationId?: string | undefined;
+  workplacePlaceSlug?: string | undefined;
   initialPortal?: PopulationScenePortal | null;
   kind: "market" | "workplace" | "ojaObaMarket" | "food" | "retail";
   foodAccess?: PopulationFoodShopAccess | null | undefined;
@@ -56,6 +58,8 @@ export function PopulationVenueActors({
   foodAccess,
   groceryLocationId,
   retailLocationId,
+  workplaceLocationId,
+  workplacePlaceSlug,
 }: Props) {
   const population = useNpcPopulation();
   const runtime = population?.runtime;
@@ -223,6 +227,8 @@ export function PopulationVenueActors({
           foodAccess={foodAccess}
           groceryLocationId={groceryLocationId}
           retailLocationId={retailLocationId}
+          workplaceLocationId={workplaceLocationId}
+          workplacePlaceSlug={workplacePlaceSlug}
           reservedFixture={reservedFixture}
           fixtures={fixtures}
           isActive={isActive}
@@ -263,6 +269,8 @@ function PopulationVenueAgentActor({
   foodAccess: PopulationFoodShopAccess | null | undefined;
   groceryLocationId: string | undefined;
   retailLocationId: string | undefined;
+  workplaceLocationId: string | undefined;
+  workplacePlaceSlug: string | undefined;
   reservedFixture: string;
   fixtures: readonly VenueFixture[];
   isActive: ((slug: string) => boolean) | undefined;
@@ -372,6 +380,8 @@ function PopulationVenueAgentActor({
       foodAccess={foodAccess}
       groceryLocationId={groceryLocationId}
       retailLocationId={retailLocationId}
+      workplaceLocationId={workplaceLocationId}
+      workplacePlaceSlug={workplacePlaceSlug}
       retailFixtureKind={fixtures.find((fixture) => fixture.id === execution.assignment.fixtureId)?.kind}
       stationAvailable={stationAvailable}
       onPosition={checkpoint}
@@ -408,6 +418,8 @@ export function VenueActor({
   foodAccess,
   groceryLocationId,
   retailLocationId,
+  workplaceLocationId,
+  workplacePlaceSlug,
   retailFixtureKind,
 }: {
   agent: PopulationAgent;
@@ -415,6 +427,8 @@ export function VenueActor({
   stationAvailable?: boolean;
   groceryLocationId?: string | undefined;
   retailLocationId?: string | undefined;
+  workplaceLocationId?: string | undefined;
+  workplacePlaceSlug?: string | undefined;
   retailFixtureKind?: VenueFixture["kind"] | undefined;
   foodAccess?: PopulationFoodShopAccess | null | undefined;
   entry: WalkPoint;
@@ -496,12 +510,15 @@ export function VenueActor({
           ])) return observed;
           const requiredMinutes = execution.progress?.requiredMinutes;
           const salary = agent.identity.employment?.salary;
-          if (!Number.isSafeInteger(requiredMinutes) || !Number.isSafeInteger(salary)) return observed;
+          if (!workplaceLocationId || !workplacePlaceSlug ||
+              !Number.isSafeInteger(requiredMinutes) || !Number.isSafeInteger(salary)) return observed;
           const paid = runtimeCompleteNpcWork(observed, npcId, execution, {
             completed: true,
             completedMinute: completed.completedMinute,
             requiredMinutes: requiredMinutes!,
             pay: salary!,
+            workplaceLocationId,
+            workplacePlaceSlug,
           });
           return paid.accepted ? paid.state : observed;
         });
