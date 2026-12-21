@@ -59,9 +59,9 @@ describe("population access and planning mode", () => {
     ).toBeNull();
     expect(
       findTownPedestrianRoute({
-        rows: ["ggggg", "ggggg", "rgggg", "ggggg", "ggggg"],
+        rows: ["ggggggg", "ggggggg", "rgggggg", "ggggggg", "ggggggg"],
         start: [0, 2],
-        end: [4, 2],
+        end: [6, 2],
         anchor: { x: 2, z: 2 },
       }),
     ).toBeNull();
