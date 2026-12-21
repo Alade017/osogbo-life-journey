@@ -16,7 +16,6 @@ import {
   residentialCompoundDoorLayout,
 } from "@/game/neighborhood-geometry";
 
-/** One merged piece of a prop, drawn with the scene's material for its tone. */
 /** Ratios shared by procedural prop geometry and its ground collision footprints. */
 export const PROCEDURAL_PROP_FOOTPRINT_RATIOS = {
   palmTrunkBaseRadius: 0.045,
@@ -25,6 +24,7 @@ export const PROCEDURAL_PROP_FOOTPRINT_RATIOS = {
   waterTankSupportRadius: 0.08,
 } as const;
 
+/** One merged piece of a prop, drawn with the scene's material for its tone. */
 export type PropPart = { tone: WorldTone; geometry: BufferGeometry };
 
 type Transform = {
