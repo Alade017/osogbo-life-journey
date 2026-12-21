@@ -1,4 +1,5 @@
-import { Building2, Zap } from "lucide-react";
+import { Building2, ChevronDown, ChevronUp, Clock, X, Zap } from "lucide-react";
+import { useState } from "react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
@@ -9,6 +10,7 @@ import { useGameAudioEvents } from "@/hooks/use-game-audio-events";
 import { useGameScreenAlerts } from "@/hooks/use-game-screen-alerts";
 
 export function WorldEnvironment({ immersive = false }: { immersive?: boolean }) {
+  const [todayOpen, setTodayOpen] = useState(false);
   useGameAudioEvents();
   useGameScreenAlerts();
   const world = useWorldClock();
@@ -59,7 +61,47 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       data-world-weather={weather}
       aria-label="Current world conditions"
     >
-      {immersive ? <div className="home-world-conditions">{conditions}</div> : conditions}
+      {immersive ? (
+        <>
+          <div className="home-world-conditions">
+            <Clock size={16} aria-hidden="true" />
+            <span className="world-clock-label">{formatGameTime(time)}</span>
+          </div>
+          <button
+            type="button"
+            className="home-today-toggle"
+            aria-expanded={todayOpen}
+            aria-label={todayOpen ? "Close today panel" : "Open today panel"}
+            onClick={() => setTodayOpen((value) => !value)}
+          >
+            {todayOpen ? (
+              <ChevronUp size={18} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={18} aria-hidden="true" />
+            )}
+          </button>
+          {todayOpen && (
+            <section className="home-today-panel" aria-label="Today in Osogbo">
+              <div className="home-today-head">
+                <span className="world-clock-label">
+                  <Building2 size={18} aria-hidden="true" />
+                  CITY · {formatGameTime(time)}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close today panel"
+                  onClick={() => setTodayOpen(false)}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <LiveOsogboWeather />
+            </section>
+          )}
+        </>
+      ) : (
+        conditions
+      )}
       {outage && (
         <span className="world-condition world-outage">
           <Zap size={15} /> {power.districtName} power out · until {power.endsAt}
