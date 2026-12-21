@@ -1,7 +1,7 @@
 import { OSOGBO_WORLD_NODES, type WorldMapCategory } from "../lib/city-world.ts";
 import { DISTRICT_FEATURES } from "./district-features";
 import { addFeatureBlocks, addHouseBlocks } from "./district-streets";
-import { townAnchorForSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
+import { townAnchorForSlug, townDistrictForNeighborhoodSlug, townNeighborhoodArea } from "./town-neighborhood.ts";
 import { townNameForSlug } from "../lib/town-names.ts";
 
 /** District or place name from the town layout; falls back to the slug when the town has none. */
@@ -695,8 +695,10 @@ function generatedNeighborhoodArea(
   const furnitureY = seed % 3 === 0 ? 100 : 500;
   const pedestrianY = horizontalMain + (seed % 2 === 0 ? 62 : -62);
   const npcNames = [`Neighbour in ${name}`, `Shopper in ${name}`, `Street vendor in ${name}`];
+  const district = townDistrictForNeighborhoodSlug(slug);
   const area: NeighborhoodArea = {
     slug,
+    ...(district ? { districtId: district.id } : {}),
     name,
     roads: [
       {
@@ -1020,7 +1022,7 @@ export const NEIGHBORHOOD_AREAS: Readonly<Record<string, NeighborhoodArea>> = {
   [FUEL_AND_GO_AREA.slug]: FUEL_AND_GO_AREA,
   [OKE_FIA_AREA.slug]: OKE_FIA_AREA,
   [CITY_CENTRE_AREA.slug]: CITY_CENTRE_AREA,
-  [OJA_OBA_AREA.slug]: OJA_OBA_AREA,
+  [OJA_OBA_AREA.slug]: addHouseBlocks(OJA_OBA_AREA),
 };
 export const NEIGHBORHOOD_OBJECTS = CITY_CENTRE_AREA.objects;
 
@@ -1047,9 +1049,12 @@ function townAreaForSlug(slug: string): NeighborhoodArea | null {
     anchor,
     slug === CITY_CENTRE_AREA.slug ? CITY_CENTRE_AREA.name : (node?.name ?? anchor.label),
   );
-  // Districts with features get the same feature blocks and houses as generated districts.
+  // District-root town scenes need residential plots even when they have no extra feature blocks.
   const features = DISTRICT_FEATURES[slug];
-  const area = features ? addHouseBlocks(addFeatureBlocks(town, features)) : town;
+  const isDistrictRoot = townDistrictForNeighborhoodSlug(slug) !== null;
+  const area = features || isDistrictRoot
+    ? addHouseBlocks(addFeatureBlocks(town, features ?? []))
+    : town;
   townAreaCache.set(anchor.id, area);
   return area;
 }
@@ -1058,8 +1063,29 @@ export function neighborhoodAreaForSlug(slug: string | null | undefined): Neighb
   if (slug) {
     const fromTown = townAreaForSlug(slug);
     if (fromTown) return fromTown;
+    const known = NEIGHBORHOOD_AREAS[slug];
+    if (known) return known;
+    const district = townDistrictForNeighborhoodSlug(slug);
+    if (district) return generatedNeighborhoodArea(
+      slug,
+      district.name,
+      categoryForDistrictTheme(district.theme),
+    );
   }
-  return (slug && NEIGHBORHOOD_AREAS[slug]) || CITY_CENTRE_AREA;
+  return CITY_CENTRE_AREA;
+}
+
+const DISTRICT_THEME_CATEGORIES: Readonly<Record<string, WorldMapCategory>> = {
+  transport: "transport",
+  market: "commercial",
+  residential: "residential",
+  outskirts: "water_nature",
+  school: "education",
+  leisure: "recreation",
+};
+
+function categoryForDistrictTheme(theme: string | undefined): WorldMapCategory {
+  return (theme && DISTRICT_THEME_CATEGORIES[theme]) || DEFAULT_AREA_CATEGORY;
 }
 
 const WORLD_MAP_CATEGORIES: readonly WorldMapCategory[] = [
@@ -1093,9 +1119,15 @@ export function neighborhoodAreaForLocation(location: {
   if (known) return known;
   const cached = locationAreaCache.get(location.slug);
   if (cached) return cached;
+  const district = townDistrictForNeighborhoodSlug(location.slug);
   const category =
-    WORLD_MAP_CATEGORIES.find((value) => value === location.map_category) ?? DEFAULT_AREA_CATEGORY;
-  const area = generatedNeighborhoodArea(location.slug, location.name ?? location.slug, category);
+    WORLD_MAP_CATEGORIES.find((value) => value === location.map_category) ??
+    categoryForDistrictTheme(district?.theme);
+  const area = generatedNeighborhoodArea(
+    location.slug,
+    location.name ?? district?.name ?? location.slug,
+    category,
+  );
   locationAreaCache.set(location.slug, area);
   return area;
 }
