@@ -14,11 +14,15 @@ describe("population access and planning mode", () => {
     expect(access).toHaveLength(1);
     expect(access[0]!.roadCells.length).toBeGreaterThan(0);
     expect(access[0]!.roadCells.every(([x, z]) => town.grid.rows[z]?.[x] === "r")).toBe(true);
-    expect(access[0]!.entranceVerified).toBe(access[0]!.sceneAccess !== null);
-    if (access[0]!.sceneAccess) {
-      const { pedestrianRoute, entryCell, exteriorRoadCell } = access[0]!.sceneAccess;
+    expect(access[0]!.entranceVerified).toBe(false);
+    expect(access[0]!.neighborhoodApproachVerified).toBe(
+      access[0]!.neighborhoodApproach !== null,
+    );
+    if (access[0]!.neighborhoodApproach) {
+      const { pedestrianRoute, approachCell, exteriorRoadCell } =
+        access[0]!.neighborhoodApproach;
       expect(pedestrianRoute[0]).toEqual(exteriorRoadCell);
-      expect(pedestrianRoute.at(-1)).toEqual(entryCell);
+      expect(pedestrianRoute[pedestrianRoute.length - 1]).toEqual(approachCell);
       expect(
         pedestrianRoute.slice(1).every((cell, index) => {
           const previous = pedestrianRoute[index]!;
@@ -38,7 +42,7 @@ describe("population access and planning mode", () => {
       blocked: ([x, z]) => x === 2 && z === 2,
     });
     expect(route?.[0]).toEqual([0, 2]);
-    expect(route?.at(-1)).toEqual([4, 2]);
+    expect(route?.[route.length - 1]).toEqual([4, 2]);
     expect(route).not.toContainEqual([2, 2]);
     expect(
       route?.slice(1).every((cell, index) => {
