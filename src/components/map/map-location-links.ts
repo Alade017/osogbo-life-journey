@@ -35,6 +35,7 @@ export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "oke-baale-local-government-hq": "oke-baale",
   "osogbo-township-stadium": "stadium",
   "oke-fia-flyover": "oke-fia",
+  // Internal district anchor only; R3FTownSurface deliberately hides its marker.
   "olaiya-central": "city-centre",
   "olaiya-fuel-pumps": null,
   "olaiya-mini-mart": null,
