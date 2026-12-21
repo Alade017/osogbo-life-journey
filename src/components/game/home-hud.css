@@ -113,14 +113,14 @@
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: 18px;
-  min-height: 58px;
+  gap: 12px;
+  min-height: 40px;
   max-width: 55%;
-  padding: 6px 18px;
+  padding: 4px 14px;
   border: 1px solid var(--home-edge);
-  border-radius: 26px;
-  background: var(--home-blue-glass);
-  color: var(--primary-foreground);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
   box-shadow: var(--home-shadow);
   backdrop-filter: blur(16px);
 }
@@ -283,8 +283,9 @@
   max-width: min(220px, 28vw);
   margin: 0;
   padding: 0 16px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  border-color: var(--home-edge);
+  background: var(--card);
+  color: var(--foreground);
   font-size: clamp(15px, 1.4vw, 22px);
 }
 .game-shell.city-game.navigation-redesign.home-hud .hd-balance > span {
