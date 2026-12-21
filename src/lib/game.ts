@@ -94,6 +94,18 @@ export function formatNaira(n: number | bigint | null | undefined) {
   return "\u20A6" + Number(n ?? 0).toLocaleString("en-NG");
 }
 
+/** Short money for HUD pills: ₦40.7M, ₦16.9K. Full figures stay on the wallet page. */
+export function formatNairaShort(n: number | bigint | null | undefined) {
+  const value = Number(n ?? 0);
+  const abs = Math.abs(value);
+  const short = (divisor: number, suffix: string) =>
+    "\u20A6" + (value / divisor).toFixed(1).replace(/\.0$/, "") + suffix;
+  if (abs >= 1_000_000_000) return short(1_000_000_000, "B");
+  if (abs >= 1_000_000) return short(1_000_000, "M");
+  if (abs >= 10_000) return short(1_000, "K");
+  return formatNaira(value);
+}
+
 export { careerShiftPay } from "@/lib/economy-service";
 
 export function xpProgress(xp: number) {

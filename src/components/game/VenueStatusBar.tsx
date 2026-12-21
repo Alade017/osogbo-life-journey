@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Wallet } from "lucide-react";
-import { formatNaira, q } from "@/lib/game";
+import { formatNairaShort, q } from "@/lib/game";
 
 // Status bar shown over destination scenes: wallet only. Location pills are not shown in the game.
 export function VenueStatusBar() {
   const { data: wallet } = useQuery(q.wallet());
-  const balance = formatNaira(wallet?.balance ?? 0);
+  const balance = formatNairaShort(wallet?.balance ?? 0);
 
   return (
     <div className="home-dashboard venue-status-bar">

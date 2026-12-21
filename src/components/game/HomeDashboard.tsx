@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, Wallet } from "lucide-react";
-import { formatNaira } from "@/lib/game";
+import { formatNaira, formatNairaShort } from "@/lib/game";
 import {
   openNotificationsPopup,
   useNotificationsPopup,
@@ -49,7 +49,7 @@ export function HomeDashboard({
               aria-label={`Wallet ${formatNaira(player.cash)}`}
             >
               <Wallet size={24} aria-hidden="true" />
-              <span>{formatNaira(player.cash)}</span>
+              <span>{formatNairaShort(player.cash)}</span>
             </Link>
           </div>
         </header>
