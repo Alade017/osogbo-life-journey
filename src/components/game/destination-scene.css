@@ -363,9 +363,9 @@
   flex: 0 1 auto;
   min-width: 0;
   max-width: 55%;
-  min-height: 52px;
-  padding: 8px 12px;
-  border-radius: 14px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
 }
 .destination-scene[data-venue] .venue-status-bar .hd-area-copy {
   display: grid;
@@ -390,11 +390,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 36px;
   max-width: 46vw;
-  padding: 0 9px;
+  padding: 0 12px;
   border-color: var(--scene-hud-wallet-edge);
-  border-radius: 13px;
+  border-radius: 999px;
   background: var(--scene-hud-wallet-bg);
   color: var(--scene-hud-wallet-text);
   font-size: clamp(11px, 2.7vw, 16px);
