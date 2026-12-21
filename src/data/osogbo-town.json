@@ -18,6 +18,7 @@
   "districts": [
     {
       "id": "olaiya",
+      "neighborhoodSlug": "city-centre",
       "name": "Olaiya Junction",
       "theme": "transport",
       "traffic": "high",
@@ -57,6 +58,7 @@
     },
     {
       "id": "oja-oba",
+      "neighborhoodSlug": "oja-oba",
       "name": "Oja-Oba",
       "theme": "market",
       "traffic": "high",
@@ -90,6 +92,7 @@
     },
     {
       "id": "isale-aro",
+      "neighborhoodSlug": "isale-aro",
       "name": "Isale-Aro",
       "theme": "residential",
       "traffic": "high",
@@ -159,6 +162,7 @@
     },
     {
       "id": "ogo-oluwa",
+      "neighborhoodSlug": "ogo-oluwa",
       "name": "Ogo-Oluwa",
       "theme": "market",
       "traffic": "medium",
@@ -234,6 +238,7 @@
     },
     {
       "id": "oke-fia",
+      "neighborhoodSlug": "oke-fia",
       "name": "Oke-Fia",
       "theme": "transport",
       "traffic": "medium",
@@ -261,6 +266,7 @@
     },
     {
       "id": "old-garage",
+      "neighborhoodSlug": "old-garage",
       "name": "Old Garage",
       "theme": "transport",
       "traffic": "high",
@@ -288,6 +294,7 @@
     },
     {
       "id": "abere-ring-road",
+      "neighborhoodSlug": "abere-ring-road",
       "name": "Abere & Ring Road",
       "theme": "outskirts",
       "traffic": "low",
@@ -315,6 +322,7 @@
     },
     {
       "id": "ota-efun-testing-ground",
+      "neighborhoodSlug": "ota-efun-testing-ground",
       "name": "Ota-Efun & Testing Ground",
       "theme": "school",
       "traffic": "medium",
@@ -372,6 +380,7 @@
     },
     {
       "id": "riverside",
+      "neighborhoodSlug": "riverside",
       "name": "Riverside (Osun Grove Axis)",
       "theme": "leisure",
       "traffic": "low",
@@ -405,6 +414,7 @@
     },
     {
       "id": "oke-baale",
+      "neighborhoodSlug": "oke-baale",
       "name": "Oke-Baale",
       "theme": "residential",
       "traffic": "medium",
