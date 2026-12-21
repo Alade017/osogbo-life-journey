@@ -252,6 +252,8 @@ function PopulationVenueAgentActor({
   foodAccess,
   groceryLocationId,
   retailLocationId,
+  workplaceLocationId,
+  workplacePlaceSlug,
   reservedFixture,
   fixtures,
   isActive,
