@@ -87,11 +87,14 @@ describe("population commands", () => {
         is_open: true, opening_hour: 0, closing_hour: 23,
       },
     };
-    const evidence = {
-      locationId: "mall-location", minute: now, position: stop, stationAvailable: true,
+    const access = {
+      facility: { id: "osun-mall", label: "Osun Mall", destination: mallScene, zoneId: null,
+        purposes: ["groceries", "ready-to-eat"] as const, requiresCatalogue: true },
+      locationId: "mall-location", shopIds: ["mall-wholesale"],
     };
+    const evidence = { minute: now, position: stop, stationAvailable: true };
     const bought = runtimeNpcMallCataloguePurchase(
-      mallState, npcId, row, "mall-purchase-1", evidence,
+      mallState, npcId, row, "mall-purchase-1", access, evidence,
     );
     expect(bought.accepted).toBe(true);
     expect(bought.state.agents[0]?.ownedItems?.[0]).toMatchObject({
@@ -103,10 +106,10 @@ describe("population commands", () => {
     ).accepted).toBe(false);
     expect(runtimeNpcMallCataloguePurchase(
       mallState, npcId, { ...row, shop: { ...row.shop!, slug: "other-shop" } },
-      "wrong-shop", evidence,
+      "wrong-shop", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcMallCataloguePurchase(
-      mallState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] as const },
+      mallState, npcId, row, "wrong-position", access, { ...evidence, position: [0, 0] as const },
     ).accepted).toBe(false);
   });
 
@@ -137,12 +140,14 @@ describe("population commands", () => {
         is_open: true, opening_hour: 0, closing_hour: 23,
       },
     };
-    const evidence = {
-      locationId: "fuel-location", minute: now,
-      position: [4.5, -5] as const, stationAvailable: true,
+    const access = {
+      facility: { id: "fuel-and-go", label: "Fuel & Go", destination: fuelScene, zoneId: null,
+        purposes: ["ready-to-eat", "groceries"] as const, requiresCatalogue: true },
+      locationId: "fuel-location", shopIds: ["fuel-mart-shop"],
     };
+    const evidence = { minute: now, position: [4.5, -5] as const, stationAvailable: true };
     const bought = runtimeNpcFuelMartCataloguePurchase(
-      fuelState, npcId, row, "fuel-mart-purchase-1", evidence,
+      fuelState, npcId, row, "fuel-mart-purchase-1", access, evidence,
     );
     expect(bought.accepted).toBe(true);
     expect(bought.state.agents[0]?.ownedItems).toEqual([{
@@ -157,7 +162,7 @@ describe("population commands", () => {
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
       fuelState, npcId, { ...row, shop: { ...row.shop!, slug: "different-shop" } },
-      "wrong-shop", evidence,
+      "wrong-shop", access, evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
       fuelState, npcId, { ...row, stock: 0 }, "out-of-stock", evidence,
