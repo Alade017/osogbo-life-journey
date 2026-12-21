@@ -62,15 +62,16 @@ describe("district residential compound registry", () => {
     const overlaps = (
       a: { x: number; y: number; width: number; height: number },
       b: { x: number; y: number; width: number; height: number },
+      clearance = 0,
     ) =>
-      Math.abs(a.x - b.x) < (a.width + b.width) / 2 &&
-      Math.abs(a.y - b.y) < (a.height + b.height) / 2;
+      Math.abs(a.x - b.x) < (a.width + b.width) / 2 + clearance &&
+      Math.abs(a.y - b.y) < (a.height + b.height) / 2 + clearance;
     for (const compoundObstacle of residentialObstacles) {
       for (const road of CITY_CENTRE_AREA.roads ?? []) {
         const roadRect = road.axis === "horizontal"
           ? { x: 800, y: road.offset, width: 1600, height: road.width }
           : { x: road.offset, y: 600, width: road.width, height: 1200 };
-        expect(overlaps(compoundObstacle, roadRect)).toBe(false);
+        expect(overlaps(compoundObstacle, roadRect, 8)).toBe(false);
       }
       for (const other of CITY_CENTRE_AREA.obstacles ?? []) {
         if (other.id === compoundObstacle.id) continue;
