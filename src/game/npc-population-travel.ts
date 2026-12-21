@@ -30,6 +30,23 @@ const MODE_TIMING: Record<PopulationTravelMode, readonly [number, number, number
 };
 const minute = (time: GameTime) => (time.day - 1) * 1440 + time.hour * 60 + time.minute;
 const sameCell = (a: RouteCell, b: RouteCell) => a[0] === b[0] && a[1] === b[1];
+const validRoute = (
+  route: readonly RouteCell[],
+  rows: readonly string[],
+  mode: PopulationTravelMode,
+) => {
+  if (!route.length) return false;
+  return route.every((cell, index) => {
+    const [x, z] = cell;
+    if (!Number.isInteger(x) || !Number.isInteger(z) || z < 0 || z >= rows.length) return false;
+    const tile = rows[z]?.[x];
+    if (tile === undefined || tile === "w" || tile === "p") return false;
+    if (mode !== "walking" && tile !== "r") return false;
+    if (index === 0) return true;
+    const previous = route[index - 1]!;
+    return Math.abs(x - previous[0]) + Math.abs(z - previous[1]) === 1;
+  });
+};
 
 /** Caller supplies confirmed access points and mode eligibility, including vehicle access.
  * Walking requires an independently validated pedestrian path, never the road-only vehicle path.
@@ -52,7 +69,7 @@ export function planPopulationJourney(args: {
     mode === "walking"
       ? args.pedestrianRoute
       : findTownRoute(rows, origin.accessCell, destination.accessCell)?.cells;
-  if (!route?.length || !route.every((cell) => cell.every(Number.isFinite))) return null;
+  if (!route || !validRoute(route, rows, mode)) return null;
   // No silent snapping or unvalidated access legs.
   if (
     !sameCell(route[0]!, origin.accessCell) ||
