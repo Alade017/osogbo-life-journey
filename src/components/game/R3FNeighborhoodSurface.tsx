@@ -60,6 +60,7 @@ import {
   neighborhoodBuildingFootprint,
   neighborhoodObstacleFootprint,
   neighborhoodDressingFootprint,
+  neighborhoodWorldHouseFootprintSize,
   NEIGHBORHOOD_TILE_SIZE,
   residentialCompoundCollisionFootprints,
 } from "@/game/neighborhood-geometry";
@@ -1213,21 +1214,28 @@ export function R3FNeighborhoodSurface({
           {area.obstacles
             ?.filter((o) => !o.visualManaged && ["shop", "kiosk"].includes(o.kind))
             .filter((o) => !insideEnvironment(area.environment, o))
-            .map((o) => (
-              <WorldHouse
-                detailed
-                key={o.id}
-                position={point(o.x, o.y)}
-                width={o.width * unit}
-                depth={o.height * unit}
-                height={WORLD_SCALE.neighborhoodBuildingHeight}
-                shop={o.kind !== "compound"}
-                variant={
-                  o.architectureVariant ??
-                  (o.kind === "compound" ? "residential" : o.kind === "kiosk" ? "market" : "services")
-                }
-              />
-            ))}
+            .map((o) => {
+              const variant =
+                o.architectureVariant ??
+                (o.kind === "compound" ? "residential" : o.kind === "kiosk" ? "market" : "services");
+              const footprintSize =
+                area.slug === "city-centre" && o.kind === "shop"
+                  ? neighborhoodWorldHouseFootprintSize(o.width * unit, o.height * unit, variant)
+                  : { width: o.width * unit, depth: o.height * unit };
+              if (!footprintSize) return null;
+              return (
+                <WorldHouse
+                  detailed
+                  key={o.id}
+                  position={point(o.x, o.y)}
+                  width={footprintSize.width}
+                  depth={footprintSize.depth}
+                  height={WORLD_SCALE.neighborhoodBuildingHeight}
+                  shop={o.kind !== "compound"}
+                  variant={variant}
+                />
+              );
+            })}
           {compoundSpots.map((item) => (
             <ProceduralProp
               key={item.id}
