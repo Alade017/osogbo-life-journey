@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, MapPin, Wallet } from "lucide-react";
+import { Bell, Wallet } from "lucide-react";
 import { formatNaira } from "@/lib/game";
 import {
   openNotificationsPopup,
@@ -27,14 +27,6 @@ export function HomeDashboard({
     <section className="home-dashboard" aria-label="Player dashboard">
       <div className="hd-stage">
         <header className="hd-status" aria-label="Player status">
-          <div className="hd-area">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hd-area-copy">
-              <strong className="truncate">{location}</strong>
-              <small>Level {player.level}</small>
-            </span>
-          </div>
-
           <div className="hd-status-actions">
             {showNotifications && (
               <button

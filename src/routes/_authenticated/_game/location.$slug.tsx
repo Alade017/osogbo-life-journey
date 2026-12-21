@@ -442,7 +442,7 @@ function LocationPage() {
     return (
       <div ref={destinationFrame} className="destination-scene">
         <h1 className="sr-only">{artCraftGallery.name}</h1>
-        <VenueStatusBar name={artCraftGallery.name} />
+        <VenueStatusBar />
         <LocationVenueScene
           slug={artCraftGallery.slug}
           locationName={artCraftGallery.name}
@@ -509,7 +509,7 @@ function LocationPage() {
           onCancel={() => cancelActivity.mutate()}
         />
       )}
-      {isHere && <VenueStatusBar name={destinationName} />}
+      {isHere && <VenueStatusBar />}
       {isHere ? (
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
