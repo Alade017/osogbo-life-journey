@@ -1223,7 +1223,8 @@ export function R3FNeighborhoodSurface({
                 height={WORLD_SCALE.neighborhoodBuildingHeight}
                 shop={o.kind !== "compound"}
                 variant={
-                  o.kind === "compound" ? "residential" : o.kind === "kiosk" ? "market" : "services"
+                  o.architectureVariant ??
+                  (o.kind === "compound" ? "residential" : o.kind === "kiosk" ? "market" : "services")
                 }
               />
             ))}
