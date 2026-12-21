@@ -216,7 +216,7 @@ export function recordFuelMartCheckpoint(
       item.mealEffect.durationMinutes >= 1 && item.mealEffect.durationMinutes <= 60 &&
       Number.isInteger(item.mealEffect.hungerRestore) && item.mealEffect.hungerRestore > 0 &&
       item.mealEffect.hungerRestore <= 100);
-    if (atCheckout && hasMeal) {
+    if (atCheckout && hasMeal && agent.effectiveDecision?.activity === "eat") {
       return {
         ...next,
         agents: next.agents.map((item) => item.identity.id !== npcId || !item.fuelMartVisit ? item : {
