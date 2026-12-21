@@ -921,9 +921,9 @@ export const FUEL_AND_GO_AREA: NeighborhoodArea = {
 };
 
 /**
- * Residential districts built from scripts/blender/neighborhood_environments.py. The collision
- * obstacles below are the same footprints the GLB environment was authored on, so the model and
- * movement agree. Regenerate both together rather than editing one by hand.
+ * Hillview's residential layout is exported to the Blender environment pipeline. Olaiya is
+ * rendered procedurally by R3F from its obstacle, road, path, and dressing data; keep those
+ * authored footprints aligned with the same collision and movement coordinates.
  */
 export const OKE_FIA_AREA: NeighborhoodArea = {
   slug: "oke-fia",
