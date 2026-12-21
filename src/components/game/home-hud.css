@@ -341,9 +341,9 @@
   font-weight: 700;
 }
 .game-shell.city-game.navigation-redesign.home-hud .house-room-views button.is-active {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
+  border-color: var(--home-edge);
+  background: var(--card);
+  color: var(--foreground);
 }
 .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-controls {
   position: absolute;
@@ -511,8 +511,8 @@
   padding-inline: 2px;
   border: 2px solid var(--card);
   border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--card);
+  color: var(--foreground);
   font-size: 12px;
   font-weight: 800;
 }
