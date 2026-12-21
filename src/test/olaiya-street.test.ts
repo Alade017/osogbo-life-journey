@@ -57,6 +57,11 @@ describe("Olaiya street", () => {
       existsSync(join("public/models/environments/neighborhoods/olaiya.glb")),
     ).toBe(false);
     expect(CITY_CENTRE_AREA.obstacles?.filter((item) => item.kind === "compound")).toHaveLength(5);
+    expect(
+      CITY_CENTRE_AREA.obstacles
+        ?.filter((item) => item.kind === "compound")
+        .map((item) => item.residentialArchetype),
+    ).toEqual(["bungalow", "flat", "duplex", "bungalow", "flat"]);
     expect(CITY_CENTRE_AREA.paths?.filter((path) => path.id.endsWith("-pedestrian-approach"))).toHaveLength(
       spotIds.length,
     );
