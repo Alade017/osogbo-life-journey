@@ -352,6 +352,88 @@ export function runtimeNpcCataloguePurchase(
   };
 }
 
+/** Fuel & Go's custom route has no PopulationVenueExecution. This command binds
+ * the purchase to its own checkpointed visit and authored checkout instead.
+ */
+export function runtimeNpcFuelMartCataloguePurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  row: PopulationFoodCatalogueRow,
+  purchaseId: string,
+  evidence: Readonly<{ locationId: string; minute: number; position: WalkPoint; stationAvailable: boolean }>,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const visit = agent?.fuelMartVisit;
+  const scene = agent?.location?.endpoint.destination;
+  const checkout = martFixtures.find((fixture) => fixture.id === "checkout");
+  const now = minute(state);
+  const item = row.item;
+  const atCheckout = !!checkout && evidence.position.every(Number.isFinite) &&
+    Math.hypot(evidence.position[0] - checkout.approach[0], evidence.position[1] - checkout.approach[1]) <= 0.15;
+  if (!agent || agent.identity.source !== "generated" || !visit || visit.leg !== 3 ||
+      visit.takingMeal || visit.decisionMinute !== agent.effectiveDecision?.startedAt ||
+      agent.effectiveDecision?.activity !== "shop" || !scene || scene.kind !== "venue" ||
+      scene.locationSlug !== "fuel-and-go" || !agent.location || agent.location.journey ||
+      !agent.destination || !samePopulationScene(agent.destination, scene) ||
+      evidence.minute !== now || !evidence.stationAvailable || !atCheckout ||
+      !purchaseId.trim() || !row.id.trim() || !row.is_available || !item ||
+      !row.shop || row.shop.location_id !== evidence.locationId ||
+      row.shop.slug !== FUEL_AND_GO.shopSlug ||
+      !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
+      isDiningItem(item))
+    return reject(state, "Fuel & Go purchase access not confirmed.");
+
+  const id = JSON.stringify(["fuel-mart-catalogue-purchase", purchaseId]);
+  if (agent.completedEconomyIds.includes(id))
+    return reject(state, "NPC purchase already recorded.");
+  const stockPurchases = state.npcShopStockPurchases ?? [];
+  const reserved = stockPurchases.filter((purchase) => purchase.offerId === row.id)
+    .reduce((total, purchase) => total + purchase.quantity, 0);
+  const quantity = row.minimum_quantity;
+  const availableStock = row.stock === null ? null : Math.max(0, row.stock - reserved);
+  const owned = agent.ownedItems ?? [];
+  const current = owned.find((entry) => entry.itemId === item.id);
+  const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) -
+    (current?.quantity ?? 0);
+  const price = row.buy_price ?? item.buy_price;
+  const availableCash = Math.max(0, agent.budget.cash - npcEssentialReserve());
+  const quote = typeof price === "number"
+    ? purchaseTotal(price, quantity, availableCash)
+    : { total: 0, error: "This item is not for sale." };
+  if (!Number.isSafeInteger(item.max_stack) || item.max_stack < 1 ||
+      typeof item.stackable !== "boolean" || !Number.isSafeInteger(quantity) ||
+      quantity < 1 || quantity > capacity ||
+      (availableStock !== null && (!Number.isSafeInteger(availableStock) || availableStock < quantity)) ||
+      quote.error || !Number.isSafeInteger(quote.total) || quote.total <= 0)
+    return reject(state, "No affordable stock or inventory capacity for this item.");
+
+  const result = applyNpcEconomyEvent(agent.identity, agent.budget, {
+    id, minute: now, kind: "expense", category: "household", amount: quote.total,
+  });
+  if (!result.accepted) return reject(state, result.reason ?? "Purchase rejected.");
+  const nextItem = {
+    itemId: item.id, name: item.name, quantity: (current?.quantity ?? 0) + quantity,
+    maxStack: item.max_stack, stackable: item.stackable,
+  };
+  const nextOwned = current
+    ? owned.map((entry) => entry.itemId === item.id ? nextItem : entry)
+    : [...owned, nextItem];
+  return {
+    accepted: true,
+    message: "Fuel & Go NPC purchase recorded.",
+    state: {
+      ...replace(state, {
+        ...agent, budget: result.budget, ownedItems: nextOwned,
+        completedEconomyIds: [...agent.completedEconomyIds, id],
+      }),
+      npcShopStockPurchases: row.stock === null ? stockPurchases : [
+        ...stockPurchases.filter((purchase) => purchase.offerId !== row.id),
+        { offerId: row.id, quantity: reserved + quantity },
+      ],
+    },
+  };
+}
+
 /** Local NPC-only purchase. A mounted scene adapter must confirm the exact
  * storefront and physical access. Finite stock is reserved only inside the active
  * NPC runtime snapshot; this does not mutate authoritative shop stock or call a
