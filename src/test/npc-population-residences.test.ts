@@ -56,6 +56,32 @@ describe("district residential compound registry", () => {
     const compounds = residentialCompoundsForArea(CITY_CENTRE_AREA);
     expect(compounds).toHaveLength(5);
     expect(new Set(compounds.map((compound) => compound.id)).size).toBe(5);
+    const residentialObstacles = (CITY_CENTRE_AREA.obstacles ?? []).filter(
+      (obstacle) => obstacle.kind === "compound" && obstacle.residential === true,
+    );
+    const overlaps = (
+      a: { x: number; y: number; width: number; height: number },
+      b: { x: number; y: number; width: number; height: number },
+    ) =>
+      Math.abs(a.x - b.x) < (a.width + b.width) / 2 &&
+      Math.abs(a.y - b.y) < (a.height + b.height) / 2;
+    for (const compoundObstacle of residentialObstacles) {
+      for (const road of CITY_CENTRE_AREA.roads ?? []) {
+        const roadRect = road.axis === "horizontal"
+          ? { x: 800, y: road.offset, width: 1600, height: road.width }
+          : { x: road.offset, y: 600, width: road.width, height: 1200 };
+        expect(overlaps(compoundObstacle, roadRect)).toBe(false);
+      }
+      for (const other of CITY_CENTRE_AREA.obstacles ?? []) {
+        if (other.id === compoundObstacle.id) continue;
+        expect(overlaps(compoundObstacle, other)).toBe(false);
+      }
+    }
+    for (let index = 0; index < residentialObstacles.length; index += 1) {
+      for (const other of residentialObstacles.slice(index + 1)) {
+        expect(overlaps(residentialObstacles[index]!, other)).toBe(false);
+      }
+    }
     for (const compound of compounds) {
       expect(compound.districtId).toBe("olaiya");
       expect(compound.sceneSlug).toBe("city-centre");
