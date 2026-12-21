@@ -55,19 +55,19 @@ const inWindow = ([x, z]: RouteCell, anchor: { x: number; z: number }) =>
   z >= anchor.z - WINDOW.up &&
   z <= anchor.z + WINDOW.down;
 
-function scenePoint(cell: RouteCell, anchor: { x: number; z: number }) {
+function neighborhoodPoint(cell: RouteCell, anchor: { x: number; z: number }) {
   return {
     x: CENTRE.x + (cell[0] - anchor.x) * TOWN_TILE_SIZE,
     y: CENTRE.y + (cell[1] - anchor.z) * TOWN_TILE_SIZE,
   };
 }
 
-function isBlockedSceneCell(
+function isBlockedNeighborhoodCell(
   cell: RouteCell,
   anchor: { x: number; z: number },
   obstacles: NonNullable<ReturnType<typeof townNeighborhoodArea>["obstacles"]>,
 ) {
-  const point = scenePoint(cell, anchor);
+  const point = neighborhoodPoint(cell, anchor);
   return obstacles.some(
     (obstacle) =>
       Math.abs(point.x - obstacle.x) < (obstacle.width ?? 0) / 2 + 18 &&
@@ -133,7 +133,7 @@ function verifiedTownNeighborhoodApproach(
   if (!anchor || !landmark?.grid || !roadCells.length) return null;
 
   const spot = townSpotFor(slug, landmarkId);
-  // townSpotFor falls back to CENTRE when no adjacent side is available; that is not an entrance.
+  // townSpotFor falls back to CENTRE when no adjacent neighborhood side is available.
   if (spot.accessPoint.x === CENTRE.x && spot.accessPoint.y === CENTRE.y) return null;
   const entryX = (spot.accessPoint.x - CENTRE.x) / TOWN_TILE_SIZE + anchor.x;
   const entryZ = (spot.accessPoint.y - CENTRE.y) / TOWN_TILE_SIZE + anchor.z;
@@ -169,7 +169,7 @@ function verifiedTownNeighborhoodApproach(
   };
 }
 
-/** Discover directly adjacent road frontage. Only promote access after a scene path is proven. */
+/** Discover road frontage and verify only the road-to-neighborhood approach, never an interior entrance. */
 export function populationRoadAccess(
   locations: readonly unknown[],
 ): readonly PopulationRoadAccess[] {
@@ -213,7 +213,11 @@ export function populationRoadAccess(
       add(x, z - 1);
       add(x, z + 1);
     }
-    const neighborhoodApproach = verifiedTownNeighborhoodApproach(landmark.locationSlug, landmark.id, cells);
+    const neighborhoodApproach = verifiedTownNeighborhoodApproach(
+      landmark.locationSlug,
+      landmark.id,
+      cells,
+    );
     return [{
       landmarkId: landmark.id,
       locationSlug: landmark.locationSlug,
