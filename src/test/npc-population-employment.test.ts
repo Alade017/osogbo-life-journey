@@ -71,6 +71,16 @@ describe("NPC employment assignments", () => {
       landmarkId: "oja-oba-market", districtId: "oja-oba", durationMinutes: 240,
     });
     expect(populationEmploymentJobsFromCatalog(
+      [{ id: "ambiguous", slug: "ambiguous", name: "Ambiguous", location_id: "market-location",
+        place_id: "market-place", salary: 3600, shift_start_hour: 8, shift_end_hour: 17,
+        duration_minutes: 240, is_available: true }],
+      [{ id: "market-location", slug: "oja-oba" }],
+      [
+        { id: "market-place", slug: "market-stall", location_id: "market-location" },
+        { id: "other-place", slug: "other-stall", location_id: "market-location" },
+      ],
+    )).toEqual([]);
+    expect(populationEmploymentJobsFromCatalog(
       [{ id: "bad", slug: "bad", name: "Bad", location_id: "market-location",
         place_id: "wrong-place", salary: 3600, shift_start_hour: 8, shift_end_hour: 17,
         duration_minutes: 240, is_available: true }],
