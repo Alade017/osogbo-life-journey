@@ -113,7 +113,7 @@ import {
   tukTukParts,
 } from "@/components/3d/props/procedural-props";
 import type { NeighborhoodArea, WorldPoint } from "@/game/neighborhood-model";
-import { dressingPartsFor } from "@/components/3d/props/dressing";
+import { dressingCollisionSize, dressingPartsFor } from "@/components/3d/props/dressing";
 import { NEIGHBORHOOD_CAMERA, WORLD_PALETTE, WORLD_SCALE } from "../3d/world-theme";
 import {
   trafficCarPoint,
@@ -851,7 +851,7 @@ export function R3FNeighborhoodSurface({
         return [neighborhoodObstacleFootprint(obstacle)];
       }),
       ...(area.dressing ?? []).flatMap((item) => {
-        const footprint = neighborhoodDressingFootprint(item, unit);
+        const footprint = neighborhoodDressingFootprint(item, unit, dressingCollisionSize(item.kind));
         return footprint ? [footprint] : [];
       }),
     ];
