@@ -174,16 +174,6 @@ const OLAIYA_PLACES = [
     access: { x: 690, y: OLAIYA_NORTH },
   },
   {
-    id: "olaiya-central",
-    label: "Olaiya Central",
-    kind: "shop",
-    x: 820,
-    y: 150,
-    width: 150,
-    height: 120,
-    access: { x: 820, y: OLAIYA_NORTH },
-  },
-  {
     id: "olaiya-atm",
     label: "Meridian Bank ATM Alcove",
     kind: "landmark",
