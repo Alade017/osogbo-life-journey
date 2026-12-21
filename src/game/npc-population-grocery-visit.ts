@@ -219,8 +219,8 @@ export function recordGroceryVisitCheckpoint(
       const purchase = runtimeNpcMallCataloguePurchase(
         state, npcId, row,
         JSON.stringify([npcId, "osun-mall-retail", visit.decisionMinute, row.id]),
-        { locationId: access!.locationId,
-          minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
+        access!,
+        { minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
           position, stationAvailable: true },
       );
       if (purchase.accepted) { checkoutResult = purchase; break; }
