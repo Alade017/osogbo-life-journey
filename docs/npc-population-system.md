@@ -318,3 +318,10 @@ NPC goods inventory and per-offer stock reservations are persisted through the e
 The Oja-Oba adapter remains limited to the household and textiles sectors. A reusable catalogue purchase path is now mounted for standard `retail` venue scenes: it binds the purchase to the scene slug, current location ID, exact assigned fixture kind, current shop decision, confirmed actor position, catalogue availability, shop hours, NPC cash reserve and inventory capacity. It accepts only non-food goods and writes to NPC-owned inventory/local stock reservations. The actor is mounted only when the location scene resolves to the standard retail scene and has a location ID. It does not add new destination routing or infer entrances for retail venues that the population travel/access index does not already resolve.
 
 Osun Mall and Fuel & Go remain separate custom scene implementations and are not covered by this standard retail actor. They require their own verified actor/fixture integration before non-food shopping can be enabled there. Food remains on its existing dedicated purchase/consumption path. Tests have been added for NPC inventory persistence, save migration, Oja-Oba purchases, generic retail command validation and cross-NPC local stock reservation; they have not yet been executed.
+
+## NPC retail purchasing — Osun Mall and Fuel & Go
+
+The custom Osun Mall supermarket and Fuel & Go mini-mart retain their own checkpointed visit routes. Non-food catalogue purchases are accepted only at the existing authored supermarket stop or mini-mart checkout, for the exact location-scoped shop slug and a current NPC shopping decision. Successful purchases deduct NPC cash, add to NPC-owned inventory, and reserve finite catalogue stock in the local household runtime. Food purchases and meal consumption remain on their existing paths.
+
+These reservations are local to the household save. They do not decrement authoritative shared shop stock, synchronize between devices, or call the authenticated player's purchase RPC. The custom integrations do not create new entrances or travel routes.
+
