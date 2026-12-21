@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
-import { populationRoadAccess } from "@/game/npc-population-road-access";
+import {
+  findTownPedestrianRoute,
+  populationRoadAccess,
+} from "@/game/npc-population-road-access";
 import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { createPopulationRuntime, advancePopulationRuntime } from "@/game/npc-population-runtime";
+
 describe("population access and planning mode", () => {
   it("only discovers road frontage for active authored locations", () => {
     const rows = [{ id: "market", slug: "fish-market", is_active: true, map_x: 20, map_y: 20 }];
@@ -10,9 +14,59 @@ describe("population access and planning mode", () => {
     expect(access).toHaveLength(1);
     expect(access[0]!.roadCells.length).toBeGreaterThan(0);
     expect(access[0]!.roadCells.every(([x, z]) => town.grid.rows[z]?.[x] === "r")).toBe(true);
-    expect(access[0]!.entranceVerified).toBe(false);
+    expect(access[0]!.entranceVerified).toBe(access[0]!.sceneAccess !== null);
+    if (access[0]!.sceneAccess) {
+      const { pedestrianRoute, entryCell, exteriorRoadCell } = access[0]!.sceneAccess;
+      expect(pedestrianRoute[0]).toEqual(exteriorRoadCell);
+      expect(pedestrianRoute.at(-1)).toEqual(entryCell);
+      expect(
+        pedestrianRoute.slice(1).every((cell, index) => {
+          const previous = pedestrianRoute[index]!;
+          return Math.abs(cell[0] - previous[0]) + Math.abs(cell[1] - previous[1]) === 1;
+        }),
+      ).toBe(true);
+    }
     expect(populationRoadAccess([{ ...rows[0], is_active: false }])).toEqual([]);
   });
+
+  it("finds a continuous pedestrian path around a blocked cell", () => {
+    const route = findTownPedestrianRoute({
+      rows: ["ggggg", "ggggg", "rgggg", "ggggg", "ggggg"],
+      start: [0, 2],
+      end: [4, 2],
+      anchor: { x: 2, z: 2 },
+      blocked: ([x, z]) => x === 2 && z === 2,
+    });
+    expect(route?.[0]).toEqual([0, 2]);
+    expect(route?.at(-1)).toEqual([4, 2]);
+    expect(route).not.toContainEqual([2, 2]);
+    expect(
+      route?.slice(1).every((cell, index) => {
+        const previous = route[index]!;
+        return Math.abs(cell[0] - previous[0]) + Math.abs(cell[1] - previous[1]) === 1;
+      }),
+    ).toBe(true);
+  });
+
+  it("rejects routes through water and outside the authored neighborhood window", () => {
+    expect(
+      findTownPedestrianRoute({
+        rows: ["ggggg", "wwwww", "rgggg", "ggggg", "ggggg"],
+        start: [0, 2],
+        end: [4, 0],
+        anchor: { x: 2, z: 2 },
+      }),
+    ).toBeNull();
+    expect(
+      findTownPedestrianRoute({
+        rows: ["ggggg", "ggggg", "rgggg", "ggggg", "ggggg"],
+        start: [0, 2],
+        end: [4, 2],
+        anchor: { x: 2, z: 2 },
+      }),
+    ).toBeNull();
+  });
+
   it("keeps needs and balances unchanged in planning-only mode", () => {
     const state = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const next = advancePopulationRuntime(state, advanceGameTime(state.time, 15), {
