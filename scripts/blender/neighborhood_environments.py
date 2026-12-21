@@ -62,7 +62,13 @@ DECOR = {
     ),
     "city-centre": dict(
         prefix="olj_", out="olaiya.glb",
-        houses={},  # Olaiya has no housing plots: its places are drawn from the layout's places list
+        houses={
+            "npc-01": "bungalow",
+            "npc-02": "flat",
+            "npc-03": "duplex",
+            "npc-04": "bungalow",
+            "npc-05": "flat",
+        },  # Five NPC compounds are generated from the canonical city-centre collision layout.
         benches=[(2.0, 5.0)],
         bins=[(-21.0, 9.0), (3.0, -1.0)],
         poles=[],  # no utility poles in the market street: the redesign keeps the view open
