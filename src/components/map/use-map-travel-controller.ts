@@ -1,4 +1,6 @@
 import { mapArrivalSearch } from "@/components/map/map-location-links";
+import { preloadVenueModule } from "@/components/game/venue-preloader";
+import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { ATAOJA_STATION_LANDMARK } from "@/game/ataoja-station";
 import { toast } from "sonner";
 import { useCallback, useLayoutEffect, useReducer, useRef } from "react";
@@ -96,6 +98,15 @@ export function useMapTravelController<T extends { id: string }>({
       const destination = locations?.find((location) => location.id === destinationId);
       if (!destination?.slug) throw new Error("Saved destination is unavailable.");
       const search = mapArrivalSearch(destination.slug, state.landmark?.id);
+      // Load the venue scene while the map shows loading; the venue opens already prepared.
+      const venueSlug = search?.landmark ?? destination.slug;
+      dispatch({ type: "prepare" });
+      await preloadVenueModule(
+        venueSlug,
+        getLocationVenueDesign(venueSlug, destination.name),
+        destination.id,
+      );
+      if (!current()) return;
       await navigate({
         to: "/location/$slug",
         params: { slug: destination.slug },

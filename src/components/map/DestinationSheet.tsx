@@ -1,4 +1,5 @@
 import { useId, useRef } from "react";
+import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
@@ -79,7 +80,7 @@ export function DestinationSheet(props: DestinationSheetProps) {
   const id = useId();
   const restoreFocus = useRef<HTMLElement | null>(null);
   const busy = mapTravelBusy(props.phase);
-  const confirmed = ["syncing", "sync-error", "arrived"].includes(props.phase);
+  const confirmed = ["preparing", "syncing", "sync-error", "arrived"].includes(props.phase);
   const locked = busy || confirmed || Boolean(props.interactionPending);
   const selected = props.options.find((option) => option.id === props.selectedMode);
   const shortage =
@@ -238,6 +239,12 @@ export function DestinationSheet(props: DestinationSheetProps) {
             )}
           </div>
           <footer className="destination-footer">
+            {props.phase === "preparing" ? (
+              <WorldLoadingIndicator
+                title={`Opening ${props.title}`}
+                detail="Loading the scene in the background…"
+              />
+            ) : null}
             {confirmed ? (
               <>
                 <p className="destination-confirmed" role="status">
