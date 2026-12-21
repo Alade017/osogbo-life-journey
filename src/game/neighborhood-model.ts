@@ -381,7 +381,7 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     { id: "olaiya-adire-dye-vat", kind: "dye-vat", x: 420, y: 550, rotation: 0.1 },
     { id: "olaiya-water-jerrycans", kind: "jerrycans", x: 520, y: 550, rotation: 0 },
     { id: "olaiya-north-palm", kind: "palm", x: 220, y: 220, rotation: 0.4 },
-    { id: "olaiya-east-palm", kind: "palm", x: 1420, y: 260, rotation: -0.3 },
+    { id: "olaiya-east-palm", kind: "palm", x: 1420, y: 220, rotation: -0.3 },
   ],
   style: TOWN_STYLE_OLAIYA,
 
