@@ -1956,23 +1956,6 @@
       "mapObjectType": "landmark"
     },
     {
-      "id": "olaiya-central",
-      "label": "Olaiya Central",
-      "category": "services",
-      "districtId": "olaiya",
-      "locationSlug": "city-centre",
-      "x": 3855,
-      "y": 145,
-      "verify": false,
-      "grid": {
-        "x": 35,
-        "z": 2
-      },
-      "actions": [],
-      "mapObjectType": "landmark",
-      "availabilityReason": "Olaiya hub linked to the Olaiya walk."
-    },
-    {
       "id": "olaiya-fuel-pumps",
       "label": "Fuel & Go Forecourt Pumps",
       "category": "transport",
