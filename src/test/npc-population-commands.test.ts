@@ -163,7 +163,7 @@ describe("population commands", () => {
       fuelState, npcId, { ...row, stock: 0 }, "out-of-stock", evidence,
     ).accepted).toBe(false);
     expect(runtimeNpcFuelMartCataloguePurchase(
-      fuelState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] },
+      fuelState, npcId, row, "wrong-position", { ...evidence, position: [0, 0] as const },
     ).accepted).toBe(false);
   });
 
