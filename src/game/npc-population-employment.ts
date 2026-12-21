@@ -207,11 +207,14 @@ export function populationEmploymentJobsFromCatalog(
     if (typeof row.id === "string" && typeof row.slug === "string") locations.set(row.id, { slug: row.slug });
   }
   const places = new Map<string, { slug: string; locationId: string | null }>();
+  const placeCountsByLocation = new Map<string, number>();
   for (const raw of placeRows) {
     if (!raw || typeof raw !== "object") continue;
     const row = raw as Record<string, unknown>;
     if (typeof row.id === "string" && typeof row.slug === "string") {
-      places.set(row.id, { slug: row.slug, locationId: typeof row.location_id === "string" ? row.location_id : null });
+      const locationId = typeof row.location_id === "string" ? row.location_id : null;
+      places.set(row.id, { slug: row.slug, locationId });
+      if (locationId) placeCountsByLocation.set(locationId, (placeCountsByLocation.get(locationId) ?? 0) + 1);
     }
   }
   const landmarks = new Map(town.landmarks.flatMap((landmark) =>
@@ -229,7 +232,8 @@ export function populationEmploymentJobsFromCatalog(
     const location = locationId ? locations.get(locationId) : undefined;
     const place = placeId ? places.get(placeId) : undefined;
     const landmark = location ? landmarks.get(location.slug) : undefined;
-    if (!id || !slug || !locationId || !location || !place || place.locationId !== locationId || !landmark) return [];
+    if (!id || !slug || !locationId || !location || !place || place.locationId !== locationId ||
+        placeCountsByLocation.get(locationId) !== 1 || !landmark) return [];
     return [{
       id,
       slug,
