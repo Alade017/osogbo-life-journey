@@ -74,8 +74,9 @@ export function layoutJson(area: NeighborhoodArea) {
     })),
     lots: named("compound").map((o) => {
       const f = footprint(o, slug, origin);
-      // Plots face the avenue (the first arterial): side +1 is the plot north of it, -1 south.
-      return { ...f, side: f.z < avenueZ ? 1 : -1 };
+      // Existing lots retain the first-arterial default. A scene may author an explicit
+      // frontage side when its plot faces a different parallel street.
+      return { ...f, side: o.frontageSide ?? (f.z < avenueZ ? 1 : -1) };
     }),
     shop: single("shop"),
     kiosk: single("kiosk"),
