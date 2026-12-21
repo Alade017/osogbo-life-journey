@@ -3,6 +3,61 @@ export const NEIGHBORHOOD_TILE_SIZE = 80;
 export const NEIGHBORHOOD_PROJECTION = { x: 0.45, y: 0.22, originX: 1180, originY: 920 } as const;
 export type GroundRect = { left: number; top: number; width: number; height: number };
 
+/** Physical dimensions shared by procedural dressing meshes and movement footprints (metres). */
+export const NEIGHBORHOOD_DRESSING_METRICS = {
+  umbrella: { radius: 0.9 },
+  jerrycans: { width: 0.64, depth: 0.28 },
+  "water-tank": { radius: 0.6 },
+  "dye-vat": { radius: 0.9 },
+  palm: { trunkRadius: 0.26 },
+} as const;
+
+export type NeighborhoodDressingFootprintInput = Readonly<{
+  kind: keyof typeof NEIGHBORHOOD_DRESSING_METRICS;
+  x: number;
+  y: number;
+  rotation?: number;
+}>;
+
+/**
+ * Conservative ground collision footprint for procedural street dressing.
+ * Returns area-coordinate units; the scene renderer converts it to world metres.
+ * Palm collision covers the trunk (the fronds are high enough to walk beneath).
+ */
+export function neighborhoodDressingFootprint(
+  item: NeighborhoodDressingFootprintInput,
+  sceneUnit: number,
+): GroundRect | null {
+  if (![item.x, item.y, sceneUnit, item.rotation ?? 0].every(Number.isFinite) || sceneUnit <= 0) {
+    return null;
+  }
+
+  const metrics = NEIGHBORHOOD_DRESSING_METRICS[item.kind];
+  let width: number;
+  let depth: number;
+  if ("radius" in metrics) {
+    width = metrics.radius * 2;
+    depth = metrics.radius * 2;
+  } else if ("trunkRadius" in metrics) {
+    width = metrics.trunkRadius * 2;
+    depth = metrics.trunkRadius * 2;
+  } else {
+    const cosine = Math.abs(Math.cos(item.rotation ?? 0));
+    const sine = Math.abs(Math.sin(item.rotation ?? 0));
+    width = metrics.width * cosine + metrics.depth * sine;
+    depth = metrics.width * sine + metrics.depth * cosine;
+  }
+
+  width /= sceneUnit;
+  depth /= sceneUnit;
+  return {
+    left: item.x - width / 2,
+    top: item.y - depth / 2,
+    width,
+    height: depth,
+  };
+}
+
 export function projectNeighborhood(x: number, y: number) {
   const p = NEIGHBORHOOD_PROJECTION;
   return { x: p.originX + (x - y) * p.x, y: p.originY + (x + y) * p.y };
