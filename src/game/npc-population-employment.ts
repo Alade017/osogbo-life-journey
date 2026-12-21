@@ -163,7 +163,9 @@ export function assignPopulationEmployment(
     const design = getLocationVenueDesign(locationSlug, locationSlug);
     const sceneKind = resolveVenueScene(locationSlug, design);
     const fixtureKinds = venueWorkFixtureKinds(sceneKind);
-    const supported = fixtureKinds.length > 0 &&
+    const mountedByCurrentVenueScene = sceneKind === "market" ||
+      sceneKind === "workplace" || sceneKind === "retail";
+    const supported = mountedByCurrentVenueScene && fixtureKinds.length > 0 &&
       design.fixtures.some((fixture) => fixtureKinds.includes(fixture.kind));
     workplaceSupport.set(locationSlug, supported);
     return supported;
