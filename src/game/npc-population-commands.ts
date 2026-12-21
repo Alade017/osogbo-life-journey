@@ -434,6 +434,93 @@ export function runtimeNpcFuelMartCataloguePurchase(
   };
 }
 
+/** Osun Mall's supermarket uses the grocery-visit route rather than the
+ * standard venue-execution actor. Accept purchases only at its authored stop.
+ */
+export function runtimeNpcMallCataloguePurchase(
+  state: PopulationRuntime,
+  npcId: string,
+  row: PopulationFoodCatalogueRow,
+  purchaseId: string,
+  evidence: Readonly<{ locationId: string; minute: number; position: WalkPoint; stationAvailable: boolean }>,
+): PopulationCommandResult {
+  const agent = state.agents.find((item) => item.identity.id === npcId);
+  const visit = agent?.groceryVisit;
+  const scene = agent?.location?.endpoint.destination;
+  const stop = mallStopById.supermarket.point;
+  const now = minute(state);
+  const item = row.item;
+  const atSupermarket = evidence.position.every(Number.isFinite) &&
+    Math.hypot(evidence.position[0] - stop[0], evidence.position[1] - stop[1]) <= 0.15;
+  const queueOwner = state.agents
+    .filter((candidate) => candidate.groceryVisit?.kind === "mall")
+    .sort((a, b) => a.groceryVisit!.queueOrder - b.groceryVisit!.queueOrder ||
+      a.groceryVisit!.decisionMinute - b.groceryVisit!.decisionMinute ||
+      a.identity.id.localeCompare(b.identity.id))[0]?.identity.id;
+  if (!agent || agent.identity.source !== "generated" || !visit || visit.kind !== "mall" ||
+      visit.leg !== 0 || visit.decisionMinute !== agent.effectiveDecision?.startedAt ||
+      agent.effectiveDecision?.activity !== "shop" || queueOwner !== npcId ||
+      !scene || scene.kind !== "venue" || scene.locationSlug !== "osun-mall" ||
+      !agent.location || agent.location.journey || !agent.destination ||
+      !samePopulationScene(agent.destination, scene) || evidence.minute !== now ||
+      !evidence.stationAvailable || !atSupermarket || !purchaseId.trim() ||
+      !row.id.trim() || !row.is_available || !item || !row.shop ||
+      row.shop.location_id !== evidence.locationId || row.shop.slug !== OSUN_MALL_GROCERY_SHOP ||
+      !shopIsOpen(row.shop.is_open, row.shop.opening_hour, row.shop.closing_hour, state.time.hour) ||
+      isDiningItem(item))
+    return reject(state, "Osun Mall supermarket purchase access not confirmed.");
+
+  const id = JSON.stringify(["mall-catalogue-purchase", purchaseId]);
+  if (agent.completedEconomyIds.includes(id))
+    return reject(state, "NPC purchase already recorded.");
+  const stockPurchases = state.npcShopStockPurchases ?? [];
+  const reserved = stockPurchases.filter((purchase) => purchase.offerId === row.id)
+    .reduce((total, purchase) => total + purchase.quantity, 0);
+  const quantity = row.minimum_quantity;
+  const availableStock = row.stock === null ? null : Math.max(0, row.stock - reserved);
+  const owned = agent.ownedItems ?? [];
+  const current = owned.find((entry) => entry.itemId === item.id);
+  const capacity = Math.min(item.max_stack, item.stackable ? item.max_stack : 1) -
+    (current?.quantity ?? 0);
+  const price = row.buy_price ?? item.buy_price;
+  const availableCash = Math.max(0, agent.budget.cash - npcEssentialReserve());
+  const quote = typeof price === "number"
+    ? purchaseTotal(price, quantity, availableCash)
+    : { total: 0, error: "This item is not for sale." };
+  if (!Number.isSafeInteger(item.max_stack) || item.max_stack < 1 ||
+      typeof item.stackable !== "boolean" || !Number.isSafeInteger(quantity) ||
+      quantity < 1 || quantity > capacity ||
+      (availableStock !== null && (!Number.isSafeInteger(availableStock) || availableStock < quantity)) ||
+      quote.error || !Number.isSafeInteger(quote.total) || quote.total <= 0)
+    return reject(state, "No affordable stock or inventory capacity for this item.");
+
+  const result = applyNpcEconomyEvent(agent.identity, agent.budget, {
+    id, minute: now, kind: "expense", category: "household", amount: quote.total,
+  });
+  if (!result.accepted) return reject(state, result.reason ?? "Purchase rejected.");
+  const nextItem = {
+    itemId: item.id, name: item.name, quantity: (current?.quantity ?? 0) + quantity,
+    maxStack: item.max_stack, stackable: item.stackable,
+  };
+  const nextOwned = current
+    ? owned.map((entry) => entry.itemId === item.id ? nextItem : entry)
+    : [...owned, nextItem];
+  return {
+    accepted: true,
+    message: "Osun Mall NPC purchase recorded.",
+    state: {
+      ...replace(state, {
+        ...agent, budget: result.budget, ownedItems: nextOwned,
+        completedEconomyIds: [...agent.completedEconomyIds, id],
+      }),
+      npcShopStockPurchases: row.stock === null ? stockPurchases : [
+        ...stockPurchases.filter((purchase) => purchase.offerId !== row.id),
+        { offerId: row.id, quantity: reserved + quantity },
+      ],
+    },
+  };
+}
+
 /** Local NPC-only purchase. A mounted scene adapter must confirm the exact
  * storefront and physical access. Finite stock is reserved only inside the active
  * NPC runtime snapshot; this does not mutate authoritative shop stock or call a
