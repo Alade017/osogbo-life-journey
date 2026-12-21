@@ -349,3 +349,12 @@
   outline: 2px solid #0e7490;
   outline-offset: 3px;
 }
+
+/* Static place-scene loaders: centre the message in the space the scene will fill. */
+.world-loading-static {
+  display: grid;
+  width: 100%;
+  min-height: 60dvh;
+  place-items: center;
+  padding: 1rem;
+}

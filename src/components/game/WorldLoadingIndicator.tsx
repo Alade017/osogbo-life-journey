@@ -88,6 +88,7 @@ export function WorldLoadingIndicator({
       {action}
     </div>
   );
+  if (!isScreen && !animated) return <div className="world-loading-static">{indicator}</div>;
   if (!isScreen) return indicator;
   return mounted && typeof document !== "undefined"
     ? createPortal(<div className="world-loading-overlay">{indicator}</div>, document.body)
