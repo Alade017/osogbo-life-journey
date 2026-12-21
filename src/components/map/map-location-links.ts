@@ -1,6 +1,5 @@
-import { ATAOJA_STATION_LANDMARK, ataojaArrivalSearch } from "@/game/ataoja-station";
-import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID } from "@/game/beauty-spa";
-import { bukaLocation } from "@/game/buka-compound";
+import { ataojaArrivalSearch } from "@/game/ataoja-station";
+import townData from "@/data/osogbo-town.json";
 /** Explicit links connect fictional map markers to stable server location slugs. */
 export const MAP_LANDMARK_LOCATION_SLUG: Record<string, string | null> = {
   "art-craft-gallery": "art-craft-gallery",
@@ -75,16 +74,40 @@ export function resolveWorkplaceLandmark<T extends { id: string }>(
   );
 }
 
-/** Travel arrival search: direct-entry venues need their landmark so the venue opens, not the district. */
+const SHARED_LOCATION_DEFAULT_LANDMARK: Record<string, string> = {
+  "city-centre": "olaiya-junction",
+};
+
+const SHARED_LOCATION_SLUGS = new Set(
+  Object.values(MAP_LANDMARK_LOCATION_SLUG).filter(
+    (slug, index, all) => slug !== null && all.indexOf(slug) !== index,
+  ),
+);
+
+/** A place that shares its location with another place needs its own venue scene. */
+export function sharedLocationLandmarkId(slug: string, landmarkId?: string | null): string | null {
+  if (!landmarkId || !SHARED_LOCATION_SLUGS.has(slug)) return null;
+  if (MAP_LANDMARK_LOCATION_SLUG[landmarkId] !== slug) return null;
+  if (SHARED_LOCATION_DEFAULT_LANDMARK[slug] === landmarkId) return null;
+  return landmarkId;
+}
+
+export function isSharedLocationPlace(landmarkId: string): boolean {
+  const slug = MAP_LANDMARK_LOCATION_SLUG[landmarkId];
+  return Boolean(slug && sharedLocationLandmarkId(slug, landmarkId));
+}
+
+export function placeLabel(landmarkId: string): string | null {
+  const landmarks = townData.landmarks as { id: string; label: string }[];
+  return landmarks.find((item) => item.id === landmarkId)?.label ?? null;
+}
+
+/** Travel arrival search: places that share a location need their landmark so their own venue opens. */
 export function mapArrivalSearch(
   slug: string,
   landmarkId?: string | null,
-):
-  | { landmark: typeof ATAOJA_STATION_LANDMARK | typeof BEAUTY_SPA_ID | typeof bukaLocation.id }
-  | undefined {
-  if (landmarkId === bukaLocation.id && slug === bukaLocation.district)
-    return { landmark: bukaLocation.id };
-  if (landmarkId === BEAUTY_SPA_ID && slug === BEAUTY_SPA_DISTRICT)
-    return { landmark: BEAUTY_SPA_ID };
+): { landmark: string } | undefined {
+  const shared = sharedLocationLandmarkId(slug, landmarkId);
+  if (shared) return { landmark: shared };
   return ataojaArrivalSearch(slug, landmarkId);
 }

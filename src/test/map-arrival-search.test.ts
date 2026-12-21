@@ -23,6 +23,13 @@ describe("mapArrivalSearch", () => {
     });
   });
 
+  it("opens Olaiya Central's own venue instead of the Olaiya Junction default", () => {
+    expect(mapArrivalSearch(BEAUTY_SPA_DISTRICT, "olaiya-central")).toEqual({
+      landmark: "olaiya-central",
+    });
+    expect(mapArrivalSearch(BEAUTY_SPA_DISTRICT, "olaiya-junction")).toBeUndefined();
+  });
+
   it("does not attach a venue to plain district arrivals", () => {
     expect(mapArrivalSearch(bukaLocation.district, "olaiya-junction")).toBeUndefined();
     expect(mapArrivalSearch(bukaLocation.district, null)).toBeUndefined();

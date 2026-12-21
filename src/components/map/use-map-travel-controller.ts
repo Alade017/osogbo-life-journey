@@ -1,7 +1,5 @@
-import { ATAOJA_STATION_LANDMARK } from "@/game/ataoja-station";
 import { mapArrivalSearch } from "@/components/map/map-location-links";
-import { BEAUTY_SPA_ID } from "@/game/beauty-spa";
-import { bukaLocation } from "@/game/buka-compound";
+import { ATAOJA_STATION_LANDMARK } from "@/game/ataoja-station";
 import { toast } from "sonner";
 import { useCallback, useLayoutEffect, useReducer, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -33,8 +31,7 @@ export function useMapTravelController<T extends { id: string }>({
           to: "/location/$slug";
           params: { slug: string };
           search?: {
-            landmark:
-              typeof ATAOJA_STATION_LANDMARK | typeof BEAUTY_SPA_ID | typeof bukaLocation.id;
+            landmark: string;
           };
         },
   ) => Promise<unknown>;

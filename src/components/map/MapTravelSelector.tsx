@@ -5,6 +5,7 @@ import type { Location } from "@/lib/game";
 import { isPlayableDistrict } from "@/game/playable-district";
 import { useOwnsCar } from "@/hooks/use-owns-car";
 import { MapApiError, requestMapLandmark } from "@/lib/map-api";
+import { isSharedLocationPlace } from "@/components/map/map-location-links";
 import {
   estimateTrip,
   allowedTravelModes,
@@ -171,7 +172,11 @@ export function MapTravelSelector(props: Props) {
       category={props.landmark.category}
       districtName={props.districtName}
       originName={props.originName}
-      destinationName={props.destination?.name ?? props.districtName}
+      destinationName={
+        props.destination && isSharedLocationPlace(props.landmark.id)
+          ? props.landmark.label
+          : (props.destination?.name ?? props.districtName)
+      }
       selectedMode={props.state.mode}
       onModeChange={props.onModeChange}
       options={options}
