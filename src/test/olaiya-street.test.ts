@@ -1,9 +1,8 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
-import { CITY_CENTRE_AREA, OLAIYA_PLACES, OLAIYA_SPOTS } from "../game/neighborhood-model";
+import { CITY_CENTRE_AREA, OLAIYA_SPOTS } from "../game/neighborhood-model";
 import { NEIGHBORHOOD_LANDMARKS } from "../data/neighborhoodLocations";
 import { findInteractableZone } from "../game/neighborhood-interactions";
 
@@ -59,7 +58,7 @@ describe("Olaiya street", () => {
     ).toBe(false);
     expect(CITY_CENTRE_AREA.obstacles?.filter((item) => item.kind === "compound")).toHaveLength(5);
     expect(CITY_CENTRE_AREA.paths?.filter((path) => path.id.endsWith("-pedestrian-approach"))).toHaveLength(
-      OLAIYA_PLACES.length,
+      spotIds.length,
     );
   });
 
