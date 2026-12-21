@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OKE_FIA_AREA, neighborhoodAreaForLocation, type NeighborhoodArea } from "@/game/neighborhood-model";
+import { OKE_FIA_AREA, neighborhoodAreaForLocation, neighborhoodAreaForSlug, type NeighborhoodArea } from "@/game/neighborhood-model";
 import { residentialCompoundsForArea, residentialCompoundAccessGeometry, planResidentialHomeAssignments } from "@/game/npc-population-residences";
 import {
   RESIDENTIAL_COMPOUND_HOUSE_WIDTH_RATIO,
@@ -29,6 +29,7 @@ describe("district residential compound registry", () => {
       });
       expect(area.slug).toBe(sceneSlug);
       expect(area.districtId).toBe(district.id);
+      expect(neighborhoodAreaForSlug(sceneSlug).districtId).toBe(district.id);
     }
   });
 
