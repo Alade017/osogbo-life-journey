@@ -182,8 +182,7 @@ export function recordFuelMartCheckpoint(
         a.id.localeCompare(b.id));
     for (const row of candidates) {
       const purchase = runtimeNpcFuelMartCataloguePurchase(state, npcId, row,
-        JSON.stringify([npcId, "fuel-and-go-retail", decisionMinute, row.id]), {
-          locationId: access.locationId,
+        JSON.stringify([npcId, "fuel-and-go-retail", decisionMinute, row.id]), access, {
           minute: (state.time.day - 1) * 1440 + state.time.hour * 60 + state.time.minute,
           position, stationAvailable: true,
         });
