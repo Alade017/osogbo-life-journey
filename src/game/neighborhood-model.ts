@@ -358,16 +358,31 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     { id: "city-centre-compound-npc-04", kind: "compound", residential: true, frontageSide: 1, x: 400, y: 793, width: 187, height: 187 },
     { id: "city-centre-compound-npc-05", kind: "compound", residential: true, frontageSide: -1, x: 1467, y: 464, width: 187, height: 187 },
   ],
-  paths: [],
-  dressing: [],
+  paths: OLAIYA_PLACES.map((place) => {
+    const northSide = place.y < OLAIYA_NORTH;
+    const southSide = place.y > OLAIYA_SOUTH;
+    const frontageY = northSide
+      ? place.y + place.height / 2 + 12
+      : southSide
+        ? place.y - place.height / 2 - 12
+        : place.access.y;
+    return {
+      id: `${place.id}-pedestrian-approach`,
+      from: { x: place.access.x, y: place.access.y },
+      to: { x: place.x, y: frontageY },
+      width: 12,
+    };
+  }),
+  dressing: [
+    { id: "olaiya-market-umbrella-west", kind: "umbrella", x: 360, y: 430, rotation: 0.2 },
+    { id: "olaiya-market-umbrella-east", kind: "umbrella", x: 1120, y: 430, rotation: -0.15 },
+    { id: "olaiya-adire-dye-vat", kind: "dye-vat", x: 390, y: 450, rotation: 0.1 },
+    { id: "olaiya-water-jerrycans", kind: "jerrycans", x: 520, y: 470, rotation: 0 },
+    { id: "olaiya-north-palm", kind: "palm", x: 220, y: 220, rotation: 0.4 },
+    { id: "olaiya-east-palm", kind: "palm", x: 1420, y: 260, rotation: -0.3 },
+  ],
   style: TOWN_STYLE_OLAIYA,
-  environment: {
-    url: "/models/environments/neighborhoods/olaiya.glb",
-    x: 800,
-    y: 600,
-    width: 1600,
-    height: 1200,
-  },
+
 };
 
 /** A second, data-backed street layout for the seeded Oja-Oba Market destination. */
