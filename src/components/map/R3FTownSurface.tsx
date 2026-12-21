@@ -327,7 +327,7 @@ export function R3FTownSurface(props: Props) {
                 radius={cell * 0.75}
               />
             )}
-            {props.places.map((place) => {
+            {props.places.filter((place) => place.id !== "olaiya-central").map((place) => {
               const [x, , z] = placeAnchor(place);
               const buildingType =
                 town.grid.buildings.find((building) => building.placeId === place.id)
