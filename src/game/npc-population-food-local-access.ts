@@ -139,7 +139,7 @@ export function fuelMartPopulationShopAccess(
   if (
     facility.destination.kind !== "venue" ||
     facility.destination.locationSlug !== "fuel-and-go" ||
-    !facility.purposes.includes("ready-to-eat")
+    (!facility.purposes.includes("ready-to-eat") && !facility.purposes.includes("groceries"))
   )
     return null;
   return explicitFoodShopAccess(facility, locationId, FUEL_AND_GO.shopSlug, rows);
