@@ -50,7 +50,7 @@ Pure local relationship transitions support personality, interests, friendship, 
 
 ## NPC-13 — Local economy foundation
 
-Generated NPCs receive deterministic local budgets derived from existing fictional game-value assumptions. A pure chronological transaction reducer validates completed-work income, expenses and savings transfers, protects essential funds from discretionary spending, and rejects stale or duplicate same-minute events. Purchase selection uses supplied available offers. Event IDs must remain stable at their original minute; this is not a durable ledger or security boundary. Actual employment completion, recurring rent, fare quotes, venue purchases, stock, persistence and population scheduler wiring remain pending. No player funds, catalog stock, property records, RPCs or backend are changed. Tests are authored but not executed.
+Generated NPCs receive deterministic local budgets derived from existing fictional game-value assumptions. A pure chronological transaction reducer validates completed-work income, expenses and savings transfers, protects essential funds from discretionary spending, and rejects stale or duplicate same-minute events. Purchase selection uses supplied available offers. Event IDs must remain stable at their original minute; this is not a durable ledger or security boundary. Employment assignments and local wage credits are connected to verified work completions. Recurring rent, fare quotes, authoritative shared stock, cross-device persistence and population scheduler activation remain pending. No player funds, catalog stock, property records, RPCs or backend are changed. Tests are authored but not executed.
 
 ## NPC-14 — Environment reactions
 
@@ -122,7 +122,7 @@ A successful market exit marks the pilot for a local return in its owning distri
 
 ## FIX-04 — Observed occupational activity
 
-Mounted venue actors now sample actual station position on game-minute changes. The existing routine block and deterministic offset define the remaining activity window; consecutive observations in one mount session are required, and gaps, invalid position or unavailable stations do not grant elapsed time. A unique last completion receipt records verified minutes only, not a full shift or wage. Stored assignments are registered before movement; task motion comes from the existing fixture assignment. Planning-only needs and economy remain unchanged. The pilot uses the current fixture reservation and player clearance; authored crowd reservations and scene-wide occupancy remain incomplete. Regression tests added; no local build or browser verification performed.
+Mounted venue actors now sample actual station position on game-minute changes. The existing routine block and deterministic offset define the remaining activity window; consecutive observations in one mount session are required, and gaps, invalid position or unavailable stations do not grant elapsed time. A unique last completion receipt records verified minutes only, not a full shift or wage. Stored assignments are registered before movement; task motion comes from the existing fixture assignment. Planning-only needs and economy remain unchanged. The pilot uses the current fixture reservation and player clearance; authored crowd reservations and scene-wide occupancy remain incomplete. Wage credit is handled separately by the employment completion guard after configured work duration and shift checks.
 
 ## FIX-05A — Verified occupational energy pilot
 
@@ -261,7 +261,7 @@ The browser household repository now uses schema v5 and stores one validated NPC
 
 The runtime hydrates generated NPC agents from the persisted budget snapshot and writes back only when balances change; ordinary clock, movement, and position updates do not rewrite the finance snapshot. Valid schema-v4 household saves migrate to v5 while preserving household assignments and owned-property records. Valid schema-v3 saves also migrate directly to v5. The old v3/v4 storage keys are retained as recovery copies. Migration seeds the same deterministic provisional balances that the runtime previously generated; these are starting game balances, not earned income, and migration does not fabricate income or expense history.
 
-This remains browser-profile persistence, not server, cross-device, or multiplayer persistence. The runtime is still planning-only. No verified work-completion observer or live expense observer currently dispatches economy events, so balances will not autonomously change through wages or purchases yet. Property purchases remain disconnected and disabled. No player wallet, player property records, database schema, migration, or backend write is involved. Tests were added but not executed; typecheck, lint, and build have not been run.
+This remains browser-profile persistence, not server, cross-device, or multiplayer persistence. The runtime is still planning-only. Verified work-completion and mounted purchase observers now dispatch local NPC economy events when their evidence checks pass. Property purchases remain disconnected and disabled. No player wallet, player property records, database schema, migration, or backend write is involved. Tests were added but not executed; typecheck, lint, and build have not been run.
 
 ## NPC-24 — Work-credit evidence hardening
 
@@ -269,7 +269,7 @@ The local NPC work-credit command now requires a matching `lastVenueCompletion` 
 
 The budget's persisted transaction high-water mark rejects a replay after runtime recreation even when the transient `completedEconomyIds` list has been reset. Tests were added for missing observer evidence, successful observed completion, and replay after hydration.
 
-This does not yet connect a live scene adapter to the work-credit command or define an authoritative NPC wage source. The existing shift-pay estimate is not used as compensation. Therefore no automatic wage credit is enabled. Actual food and medical expense reducers already debit NPC-only budgets when their mounted adapters provide verified storefront/treatment evidence; the provider persists changed balances. Their execution remains local simulation, not server-authoritative stock or medical transactions. No player economy or database changes are made. Tests were authored but not executed; typecheck, lint and build have not been run.
+This does not yet connect a live scene adapter to the work-credit command or define an authoritative NPC wage source. The existing shift-pay estimate is not used as compensation. Ordinary job wage credit is enabled only for a generated NPC with a valid live catalogue assignment and verified work completion. Food and retail purchases debit NPC-only budgets through their mounted scene adapters; the provider persists changed balances. Their execution remains local simulation, not server-authoritative stock or medical transactions. No player economy or database changes are made. Tests were authored but not executed; typecheck, lint and build have not been run.
 
 ## NPC-25 — Employment assignment and compensation audit
 
@@ -324,4 +324,14 @@ Osun Mall and Fuel & Go remain separate custom scene implementations and are not
 The custom Osun Mall supermarket and Fuel & Go mini-mart retain their own checkpointed visit routes. Non-food catalogue purchases are accepted only at the existing authored supermarket stop or mini-mart checkout, for the exact location-scoped shop slug and a current NPC shopping decision. Successful purchases deduct NPC cash, add to NPC-owned inventory, and reserve finite catalogue stock in the local household runtime. Food purchases and meal consumption remain on their existing paths.
 
 These reservations are local to the household save. They do not decrement authoritative shared shop stock, synchronize between devices, or call the authenticated player's purchase RPC. The custom integrations do not create new entrances or travel routes.
+
+## Current employment integration status
+
+Generated worker, transport and public-service identities are assigned deterministically from the live ordinary-jobs catalogue. Career-path jobs are excluded because their salary is paid through the separate career-rank workflow. Salary amounts, shift windows, duration and workplace references are read from the catalogue; no wage amounts are hardcoded.
+
+The ordinary player job flow advances game time by the configured `duration_minutes` and credits the configured `jobs.salary` once per completed work action. NPC settlement follows that same duration and salary basis, but requires consecutive mounted work observations, the exact assigned scene, fixture, shift window and a replay-safe local economy event.
+
+**Place binding safeguard:** a job is eligible for the NPC employment adapter only when its location has exactly one live `game_places` row. The mounted venue scene passes that exact location ID and place slug into the settlement command. Locations with multiple places are deliberately excluded until a scene-specific place-to-fixture bridge exists; a location match alone is not enough to pay an NPC.
+
+This remains a client-side simulation and browser-profile persistence, not server-authoritative employment or a shared multiplayer payroll. Workplaces without a mounted compatible venue actor do not produce wage credits. Tests are authored but remain unexecuted pending the final verification pass.
 
