@@ -61,6 +61,8 @@ export type NeighborhoodObstacle = {
   residential?: boolean;
   /** Explicit south-facing-model orientation for a compound's gate, when it differs from the first arterial. */
   frontageSide?: -1 | 1;
+  /** Procedural house form for a residential compound; visual only, never a property type source. */
+  residentialArchetype?: "bungalow" | "flat" | "duplex";
   /** When true, rendered by modular zone components instead of generic WorldHouse/WorldStreetFurniture. */
   visualManaged?: boolean;
   x: number;
@@ -352,11 +354,11 @@ export const CITY_CENTRE_AREA: NeighborhoodArea = {
     { id: "olaiya-tree-5", kind: "tree", x: 1200, y: 800, width: 24, height: 24 },
     // Five authored NPC residential plots. Their 7 m footprints preserve the standard
     // NPC house minimum plot and sit outside all existing roads, street places and trees.
-    { id: "city-centre-compound-npc-01", kind: "compound", residential: true, frontageSide: 1, x: 1480, y: 793, width: 187, height: 187 },
-    { id: "city-centre-compound-npc-02", kind: "compound", residential: true, frontageSide: -1, x: 227, y: 464, width: 187, height: 187 },
-    { id: "city-centre-compound-npc-03", kind: "compound", residential: true, frontageSide: 1, x: 800, y: 793, width: 187, height: 187 },
-    { id: "city-centre-compound-npc-04", kind: "compound", residential: true, frontageSide: 1, x: 400, y: 793, width: 187, height: 187 },
-    { id: "city-centre-compound-npc-05", kind: "compound", residential: true, frontageSide: -1, x: 1467, y: 464, width: 187, height: 187 },
+    { id: "city-centre-compound-npc-01", kind: "compound", residential: true, residentialArchetype: "bungalow", frontageSide: 1, x: 1480, y: 793, width: 187, height: 187 },
+    { id: "city-centre-compound-npc-02", kind: "compound", residential: true, residentialArchetype: "flat", frontageSide: -1, x: 227, y: 464, width: 187, height: 187 },
+    { id: "city-centre-compound-npc-03", kind: "compound", residential: true, residentialArchetype: "duplex", frontageSide: 1, x: 800, y: 793, width: 187, height: 187 },
+    { id: "city-centre-compound-npc-04", kind: "compound", residential: true, residentialArchetype: "bungalow", frontageSide: 1, x: 400, y: 793, width: 187, height: 187 },
+    { id: "city-centre-compound-npc-05", kind: "compound", residential: true, residentialArchetype: "flat", frontageSide: -1, x: 1467, y: 464, width: 187, height: 187 },
   ],
   paths: OLAIYA_PLACES.map((place) => {
     const northSide = place.y < OLAIYA_NORTH;
