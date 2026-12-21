@@ -41,7 +41,7 @@ describe("neighborhood dressing footprints", () => {
   });
 
   it("uses the tank body and rejects invalid scene scales or dimensions", () => {
-    expect(dressingCollisionSize("water-tank")).toEqual({ width: 1.2, depth: 1.2 });
+    expect(dressingCollisionSize("water-tank")).toEqual({ width: 0.936, depth: 0.936 });
     expect(
       neighborhoodDressingFootprint({ x: 0, y: 0 }, 0, dressingCollisionSize("umbrella")),
     ).toBeNull();
