@@ -46,6 +46,11 @@ const RECREATION = new Set<VenueSceneKind>([
   "nightclub",
 ]);
 
+/** Fixture kinds supported by the mounted NPC work-task adapter for a scene. */
+export function venueWorkFixtureKinds(scene: VenueSceneKind): readonly VenueFixture["kind"][] {
+  return WORK_TASKS[scene]?.fixtureKinds ?? [];
+}
+
 /** Visual activity only. Never invoke a player's service, reward or transaction RPC. */
 export function venueNpcTask(
   npc: PopulationIdentity,
