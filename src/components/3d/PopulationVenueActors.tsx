@@ -65,12 +65,13 @@ export function PopulationVenueActors({
   const runtime = population?.runtime;
   const dispatch = population?.dispatch;
   const isActive = population?.isActive;
+  const environmentAt = population?.environmentAt;
   const characterId = runtime?.characterId;
 
   // Initialize repeatedly while the scene is mounted. Each pass reserves fixtures
   // already claimed by NPCs and leaves player entry clearance as a separate check.
   useEffect(() => {
-    if (!initialPortal || !dispatch || !isActive || !characterId) return;
+    if (!initialPortal || !dispatch || !isActive || !environmentAt || !characterId) return;
     const attempt = () => {
       const player = playerPosition.current;
       dispatch((current) => {
@@ -96,6 +97,7 @@ export function PopulationVenueActors({
           fixtures,
           navigation,
           isActive,
+          environment: environmentAt(current.time),
           occupied,
           entryOccupied: player ? [[player[0], player[2]]] : [],
           reservedFixtureIds,
@@ -109,6 +111,7 @@ export function PopulationVenueActors({
     initialPortal,
     dispatch,
     isActive,
+    environmentAt,
     characterId,
     kind,
     fixtures,
