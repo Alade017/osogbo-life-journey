@@ -60,6 +60,7 @@ import { CityEventParticipation } from "@/components/game/CityEventParticipation
 import { LocationActivities } from "@/components/game/LocationActivities";
 import { PartyVenuePanel } from "@/components/game/PartyVenuePanel";
 import { LocationVenueScene } from "@/components/game/LocationVenueScene";
+import { tradingWindowFromRow } from "@/game/venue-trading-hours";
 import {
   MAP_LANDMARK_LOCATION_SLUG,
   placeLabel,
@@ -514,6 +515,7 @@ function LocationPage() {
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
           slug={sceneSlug}
+          tradingWindow={tradingWindowFromRow(loc)}
           locationName={destinationName}
           locationId={loc.id}
           immersive

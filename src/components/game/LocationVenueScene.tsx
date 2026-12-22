@@ -106,7 +106,7 @@ import {
 import { VenueEnvironment } from "@/components/3d/VenueEnvironment";
 import { VenueFurnitureModel } from "@/components/3d/VenueFurniture";
 import { useTradingClock } from "@/hooks/use-world-clock";
-import { venueIsOpen } from "@/game/venue-trading-hours";
+import { STANDARD_WINDOW, venueIsOpen, type TradingWindow } from "@/game/venue-trading-hours";
 import { VenueClosedDialog } from "./VenueClosedDialog";
 import { VENUE_FURNITURE } from "@/lib/venue-furniture-assets";
 import {
@@ -1259,18 +1259,21 @@ function BasicLocationVenueScene({
  * Closed venues still load their full scene, so the player sees the place, but a shield blocks
  * every tap on it and a dialog explains the trading hours.
  */
-export function LocationVenueScene(props: Parameters<typeof OpenLocationVenueScene>[0]) {
+export function LocationVenueScene({
+  tradingWindow = STANDARD_WINDOW,
+  ...props
+}: Parameters<typeof OpenLocationVenueScene>[0] & { tradingWindow?: TradingWindow }) {
   const trading = useTradingClock();
   const hour = trading.hour;
   const minute = trading.minute;
-  const closed = !venueIsOpen(props.slug, hour);
+  const closed = !venueIsOpen(tradingWindow, hour);
   return (
     <>
       <OpenLocationVenueScene {...props} />
       {closed && (
         <VenueClosedDialog
           key={props.slug}
-          slug={props.slug}
+          window={tradingWindow}
           name={props.locationName}
           hour={hour}
           minute={minute}

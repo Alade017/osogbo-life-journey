@@ -2660,6 +2660,8 @@ export type Database = {
           id: string;
           image_url: string | null;
           interaction_radius_m: number;
+          opening_hour: number | null;
+          closing_hour: number | null;
           is_active: boolean;
           job_contract_slugs: string[];
           latitude: number | null;
@@ -2693,6 +2695,8 @@ export type Database = {
           id?: string;
           image_url?: string | null;
           interaction_radius_m?: number;
+          opening_hour?: number | null;
+          closing_hour?: number | null;
           is_active?: boolean;
           job_contract_slugs?: string[];
           latitude?: number | null;
@@ -2726,6 +2730,8 @@ export type Database = {
           id?: string;
           image_url?: string | null;
           interaction_radius_m?: number;
+          opening_hour?: number | null;
+          closing_hour?: number | null;
           is_active?: boolean;
           job_contract_slugs?: string[];
           latitude?: number | null;

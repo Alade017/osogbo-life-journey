@@ -7,7 +7,11 @@ import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-popu
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
 import { isPlayableLocationRecord } from "@/game/playable-district";
-import { closedVenueSlugs } from "@/game/venue-trading-hours";
+import {
+  STANDARD_WINDOW,
+  closedVenueSlugs,
+  tradingWindowsBySlug,
+} from "@/game/venue-trading-hours";
 import { useTradingClock } from "@/hooks/use-world-clock";
 
 type PopulationContextValue = Readonly<{
@@ -38,7 +42,27 @@ export function NpcPopulationProvider({
     const active = new Set(
       (locations ?? []).filter(isPlayableLocationRecord).map((location) => location.slug),
     );
-    const closedLocationSlugs = closedVenueSlugs(active, tradingHour);
+    const windows = tradingWindowsBySlug(
+      (locations ?? []).flatMap((row) => {
+        if (!isPlayableLocationRecord(row)) return [];
+        const hours = row as unknown as {
+          opening_hour?: number | null;
+          closing_hour?: number | null;
+        };
+        return [
+          {
+            slug: row.slug,
+            opening_hour: hours.opening_hour ?? null,
+            closing_hour: hours.closing_hour ?? null,
+          },
+        ];
+      }),
+    );
+    const closedLocationSlugs = closedVenueSlugs(
+      active,
+      tradingHour,
+      (slug) => windows.get(slug) ?? STANDARD_WINDOW,
+    );
     return {
       planningOnly: false,
       isActive: (slug) => active.has(slug),
