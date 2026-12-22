@@ -9,6 +9,13 @@ import type { PopulationEnvironment } from "./npc-population-environment";
 
 export type PopulationScenePortal = Readonly<{
   exterior: JourneyEndpoint;
+  /** Verified road-to-neighborhood route; it does not prove the venue's interior doorway. */
+  exteriorApproach?: Readonly<{
+    approachPoint: Readonly<{ x: number; y: number }>;
+    approachCell: readonly [number, number];
+    exteriorRoadCell: readonly [number, number];
+    pedestrianRoute: readonly (readonly [number, number])[];
+  }> | undefined;
   interior: PopulationDestination;
   entry: WalkPoint;
   exit: WalkPoint;
