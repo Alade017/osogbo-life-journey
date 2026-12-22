@@ -8,8 +8,9 @@ import { confirmPopulationVenueArrival, samePopulationScene, sameVenueExecution 
 import { runtimeNpcFoodPurchase } from "./npc-population-commands";
 import type { WalkPoint } from "./grid-walk-path";
 
-/** Logical boundary for initial local population placement only. Road frontage is
- * not proof of a continuous exterior-to-interior journey. Ambiguous landmarks fail closed.
+/** Build a food-scene portal only when the town frontage-to-neighborhood route is
+ * verified. The caller supplies the scene's authored walkable entry threshold; this
+ * portal does not infer a door from a fixture or a nearest-walkable fallback.
  */
 export function foodPopulationPortal(
   facility: PopulationFoodFacility,
