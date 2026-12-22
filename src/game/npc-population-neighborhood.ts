@@ -221,6 +221,7 @@ export function populationNeighborhoodVenueApproaches(
       agent.reaction === "closure" ||
       agent.bukaVisit ||
       agent.location?.journey ||
+      agent.neighborhoodReturn ||
       (agent.location &&
         (agent.location.endpoint.destination.kind !== "district" ||
           agent.location.endpoint.destination.districtId !== districtId))
