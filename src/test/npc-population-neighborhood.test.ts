@@ -4,6 +4,7 @@ import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import {
   populationNeighborhoodPresence,
   populationNeighborhoodHomeIntent,
+  populationNeighborhoodOwnsActor,
   populationNeighborhoodVenueApproaches,
   confirmPopulationVenueApproach,
   populationNeighborhoodReturnRoute,
@@ -249,6 +250,13 @@ describe("hand-built Oke-Fia Fuel & Go approach", () => {
       } as const,
     };
     const state = { ...runtime, agents: [assigned] };
+    const unrelatedResident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" &&
+        agent.identity.homeDistrictId === "oke-fia" &&
+        agent.identity.id !== resident.identity.id,
+    )!;
+    expect(populationNeighborhoodOwnsActor(state, resident.identity.id, "fuel-and-go")).toBe(true);
+    expect(populationNeighborhoodOwnsActor(state, unrelatedResident.identity.id, "fuel-and-go")).toBe(false);
     const approaches = populationNeighborhoodFuelMartApproaches(state, "fuel-and-go");
     expect(approaches).toHaveLength(1);
     expect(approaches[0]).toMatchObject({
