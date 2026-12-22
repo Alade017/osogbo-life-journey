@@ -41,6 +41,14 @@ describe("food venue execution boundary", () => {
     expect(portal?.interior).toEqual(facility.destination);
     expect(portal?.exterior.accessCell).toEqual([1, 1]);
     expect(portal?.exteriorApproach?.pedestrianRoute).toEqual([[1, 1], [1, 2], [2, 2]]);
+    const brokenRoute: PopulationRoadAccess[] = [{
+      ...verifiedRoads[0]!,
+      neighborhoodApproach: {
+        ...verifiedRoads[0]!.neighborhoodApproach!,
+        pedestrianRoute: [[1, 1], [2, 2]],
+      },
+    }];
+    expect(foodPopulationPortal(facility, brokenRoute, entry, nav.canWalk)).toBeNull();
     expect(foodPopulationPortal(facility, [...verifiedRoads, ...verifiedRoads], entry, nav.canWalk)).toBeNull();
   });
   it("does not infer shop access for a neighborhood zone or missing catalogue", () => {
