@@ -250,13 +250,13 @@ describe("hand-built Oke-Fia Fuel & Go approach", () => {
         startedAt: 480,
       } as const,
     };
-    const state = { ...runtime, agents: [assigned] };
-    expect(populationForNeighborhood("fuel-and-go")?.length).toBeGreaterThan(0);
     const unrelatedResident = runtime.agents.find(
       (agent) => agent.identity.source === "generated" &&
         agent.identity.homeDistrictId === "oke-fia" &&
         agent.identity.id !== resident.identity.id,
     )!;
+    const state = { ...runtime, agents: [assigned, unrelatedResident] };
+    expect(populationForNeighborhood("fuel-and-go")?.length).toBeGreaterThan(0);
     expect(populationNeighborhoodOwnsActor(state, resident.identity.id, "fuel-and-go")).toBe(true);
     expect(populationNeighborhoodOwnsActor(state, unrelatedResident.identity.id, "fuel-and-go")).toBe(false);
     const approaches = populationNeighborhoodFuelMartApproaches(state, "fuel-and-go");
