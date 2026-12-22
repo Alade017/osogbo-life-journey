@@ -38,8 +38,27 @@ export function initializeFuelMartPopulation(
   const cell = matches.length === 1 ? matches[0]?.roadCells[0] : undefined;
   if (!cell) return state;
   for (const agent of state.agents) {
-    if (agent.location || agent.identity.homeDistrictId !== scene.districtId) continue;
+    const approach = agent.venueApproach;
+    if (
+      agent.location ||
+      agent.identity.homeDistrictId !== scene.districtId ||
+      agent.identity.source !== "generated" ||
+      agent.reaction !== "routine" ||
+      !approach ||
+      approach.status !== "arrived" ||
+      approach.sceneSlug !== "city-centre" ||
+      approach.landmarkId !== scene.landmarkId ||
+      !Number.isSafeInteger(approach.decisionMinute) ||
+      !agent.neighborhoodPosition ||
+      agent.neighborhoodPosition.sceneSlug !== approach.sceneSlug ||
+      Math.hypot(
+        agent.neighborhoodPosition.x - approach.position.x,
+        agent.neighborhoodPosition.y - approach.position.y,
+      ) > 0.001
+    ) continue;
     const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
+    if (!decision || !["shop", "eat"].includes(decision.activity) ||
+        decision.startedAt !== approach.decisionMinute) continue;
     const hasMeal = agent.foodInventory?.some((item) => item.preparation === "consumable" && item.quantity > 0);
     const hasNonFoodOffer = decision?.activity === "shop" && rows.some((row) => {
       const item = row.item;
@@ -232,6 +251,7 @@ export function recordFuelMartCheckpoint(
     ...item,
     fuelMartVisit: finished ? undefined : { ...visit, leg: nextLeg, waypoint: complete ? 0 : waypoint+1, position },
     venuePosition: finished ? undefined : position,
+    venueApproach: finished ? undefined : item.venueApproach,
     location: finished ? { endpoint: { destination: { kind: "district" as const,
       districtId: agent.location!.endpoint.destination.districtId, locationSlug: null, landmarkId: null },
       accessCell: agent.location!.endpoint.accessCell }, journey: null } : item.location,
