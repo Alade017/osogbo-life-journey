@@ -20,6 +20,30 @@ export type PopulationScenePortal = Readonly<{
   entry: WalkPoint;
   exit: WalkPoint;
 }>;
+const sameCell = (a: readonly [number, number], b: readonly [number, number]) =>
+  a[0] === b[0] && a[1] === b[1];
+
+/** Verify the complete town-road to neighborhood-side approach contract. */
+export function hasVerifiedPopulationExteriorApproach(portal: PopulationScenePortal): boolean {
+  const approach = portal.exteriorApproach;
+  const route = approach?.pedestrianRoute;
+  return !!approach &&
+    portal.exterior.destination.kind === "district" &&
+    !!route?.length &&
+    Number.isFinite(approach.approachPoint.x) &&
+    Number.isFinite(approach.approachPoint.y) &&
+    sameCell(approach.approachCell, portal.exterior.accessCell) &&
+    sameCell(route[0]!, approach.exteriorRoadCell) &&
+    sameCell(route[route.length - 1]!, approach.approachCell) &&
+    route.every((cell, index) =>
+      Number.isInteger(cell[0]) &&
+      Number.isInteger(cell[1]) &&
+      (index === 0 ||
+        Math.abs(cell[0] - route[index - 1]![0]) +
+          Math.abs(cell[1] - route[index - 1]![1]) === 1),
+    );
+}
+
 /** Explicit scene boundary, not a continuous physical path. The exterior must be
  * a confirmed endpoint and the scene adapter must validate entry and exit.
  */
@@ -33,6 +57,7 @@ export function confirmPopulationPortalEntry(args: {
 }): PopulationLocation | null {
   const { location, portal, environment } = args;
   if (
+    !hasVerifiedPopulationExteriorApproach(portal) ||
     !args.entryReady ||
     !args.canWalk(portal.entry) ||
     !args.canWalk(portal.exit) ||
@@ -64,6 +89,7 @@ export function confirmPopulationPortalExit(
   position: WalkPoint,
 ): PopulationLocation | null {
   if (
+    !hasVerifiedPopulationExteriorApproach(portal) ||
     location.journey ||
     !samePopulationScene(location.endpoint.destination, portal.interior) ||
     !position.every(Number.isFinite) ||
