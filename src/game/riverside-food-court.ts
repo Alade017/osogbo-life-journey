@@ -134,6 +134,7 @@ export function riversideHallNavigation() {
   const canWalk = (point: WalkPoint) => canWalkAtRiverside("hall", point);
   const entry = nearestWalkPoint([0, -1.2], canWalk, 12) ?? [0, -1.2];
   return {
+    entry: riverside.hallDoor,
     spawn: [entry[0], 0.06, entry[1]] as [number, number, number],
     canWalk,
     route: (from: WalkPoint, to: WalkPoint) => riversideRoute("hall", from, to),
