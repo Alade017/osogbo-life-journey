@@ -10,7 +10,10 @@ import {
   populationNeighborhoodFuelMartApproaches,
   confirmPopulationFuelMartApproach,
   FUEL_MART_POPULATION_ZONE,
+  populationNeighborhoodBukaApproaches,
+  confirmPopulationBukaApproach,
 } from "@/game/npc-population-neighborhood";
+import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "@/game/npc-population-buka";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "@/game/neighborhood-interactions";
