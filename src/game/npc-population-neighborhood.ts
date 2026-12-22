@@ -440,7 +440,7 @@ export function confirmPopulationBukaApproach(
     agent.destination.landmarkId !== null ||
     agent.location ||
     agent.venueExecution ||
-    agent.neighborhoodReturn ||
+    agent.neighborhoodReturn?.status === "walking" ||
     agent.bukaVisit ||
     assignment.sceneSlug !== BUKA_POPULATION_ZONE.neighborhoodSlug ||
     assignment.landmarkId !== zone.landmarkId ||
