@@ -1808,7 +1808,7 @@ export function R3FNeighborhoodSurface({
       !populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug) ||
       !returnRoute
     ) return false;
-    if (returning.status === "arrived") return true;
+    if (returning.status === "arrived") return agent.effectiveDecision?.activity === "home";
     const start = returning.position ?? returnRoute.start;
     const from = point(start.x, start.y);
     const to = point(returnRoute.target.x, returnRoute.target.y);
