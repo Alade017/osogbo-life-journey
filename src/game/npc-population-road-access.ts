@@ -65,7 +65,7 @@ function neighborhoodPoint(cell: RouteCell, anchor: { x: number; z: number }) {
 function isBlockedNeighborhoodCell(
   cell: RouteCell,
   anchor: { x: number; z: number },
-  obstacles: NonNullable<ReturnType<typeof townNeighborhoodArea>["obstacles"]>,
+  obstacles: NonNullable<ReturnType<typeof neighborhoodAreaForSlug>["obstacles"]>,
 ) {
   const point = neighborhoodPoint(cell, anchor);
   return obstacles.some(
@@ -150,7 +150,7 @@ function verifiedTownNeighborhoodApproach(
       start: roadCell,
       end: entryCell,
       anchor,
-      blocked: (cell) => isBlockedSceneCell(cell, anchor, obstacles),
+      blocked: (cell) => isBlockedNeighborhoodCell(cell, anchor, obstacles),
     });
   const candidates = roadCells
     .filter((cell) => grid.rows[cell[1]]?.[cell[0]] === "r" && inWindow(cell, anchor))
