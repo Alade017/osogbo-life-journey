@@ -257,7 +257,7 @@ export function confirmPopulationVenueApproach(
   tolerance: number,
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
-  const decision = agent?.effectiveDecision ?? agent?.decision;
+  const decision = agent?.effectiveDecision;
   const access = assignment.access;
   const approach = access.neighborhoodApproach;
   if (
