@@ -420,7 +420,7 @@ export function confirmPopulationBukaApproach(
     !agent ||
     !zone ||
     agent.identity.source !== "generated" ||
-    agent.identity.homeDistrictId !== "olaiya" ||
+    agent.identity.homeDistrictId !== BUKA_POPULATION_ZONE.districtId ||
     agent.reaction !== "routine" ||
     decision?.activity !== "eat" ||
     decision.startedAt !== assignment.decisionMinute ||
