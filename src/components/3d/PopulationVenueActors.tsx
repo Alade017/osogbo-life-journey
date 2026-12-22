@@ -68,8 +68,8 @@ export function PopulationVenueActors({
   const environmentAt = population?.environmentAt;
   const characterId = runtime?.characterId;
 
-  // Initialize repeatedly while the scene is mounted. Each pass reserves fixtures
-  // already claimed by NPCs and leaves player entry clearance as a separate check.
+  // Retry the scene boundary while mounted, but only residents with a confirmed
+  // neighborhood approach can transfer. Existing owners reserve their own fixtures.
   useEffect(() => {
     if (!initialPortal || !dispatch || !isActive || !environmentAt || !characterId) return;
     const attempt = () => {
