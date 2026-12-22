@@ -228,7 +228,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
     )!;
     const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
       (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
-        item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+        item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
     )!;
     const assigned = {
       ...resident,
@@ -266,7 +266,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
     const arrived = confirmPopulationFuelMartApproach(state, approach, zone.accessPoint, 0.35);
     expect(arrived.agents[0]!.venueApproach).toMatchObject({
       sceneSlug: "city-centre",
-      landmarkId: "olaiya-mini-mart",
+      landmarkId: "fuel-and-go",
       decisionMinute: 480,
       status: "arrived",
     });
