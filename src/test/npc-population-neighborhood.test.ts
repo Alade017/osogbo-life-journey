@@ -284,5 +284,25 @@ describe("hand-built Olaiya Buka approach", () => {
       status: "arrived",
     });
     expect(arrived.agents[0]!.location).toBeNull();
+
+    const completedReturn = {
+      ...state,
+      agents: [{
+        ...assigned,
+        neighborhoodReturn: {
+          sceneSlug: "city-centre",
+          status: "arrived" as const,
+          position: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+        },
+      }],
+    };
+    const retry = populationNeighborhoodBukaApproaches(completedReturn, "city-centre")[0]!;
+    const reconfirmed = confirmPopulationBukaApproach(
+      completedReturn,
+      retry,
+      { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      0.35,
+    );
+    expect(reconfirmed.agents[0]!.neighborhoodReturn).toBeUndefined();
   });
 });
