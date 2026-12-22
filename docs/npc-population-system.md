@@ -335,3 +335,16 @@ The ordinary player job flow advances game time by the configured `duration_minu
 
 This remains a client-side simulation and browser-profile persistence, not server-authoritative employment or a shared multiplayer payroll. Workplaces without a mounted compatible venue actor do not produce wage credits. Tests are authored but remain unexecuted pending the final verification pass.
 
+## NPC-29 — Verified neighborhood approaches and scene-entry gating
+
+Town-generated neighborhood venues now derive a local approach point from the same landmark anchor and tile transform used to build the rendered neighborhood. A bounded four-direction BFS verifies a route from an adjacent authored road cell to that approach point. The route is rejected when it leaves the neighborhood window, crosses non-walkable tiles, or intersects the final rendered neighborhood's obstacles. Hand-built Fuel & Go, Oja-Oba, Oke-Fia and City Centre scenes are not passed through this transform.
+
+The neighborhood renderer now routes eligible generated residents with a same-district venue intention to the verified approach point using its existing local pathfinder. The actor records arrival only after reaching that point. The runtime retains district ownership at the approach; it does not claim venue ownership merely because a destination was selected.
+
+Food-scene portals now bind the exterior endpoint to the reached neighborhood approach cell and the interior endpoint to the scene's authored walkable entry threshold. Venue initialization requires the matching generated NPC, current decision minute, confirmed approach, exact district endpoint, continuous route evidence, walkable entry/exit, active location, and a live environment snapshot. Closed venues and unsafe districts reject entry. The Riverside food court uses its authored hall-door threshold; other food scenes use their existing front-edge entry point from scene navigation.
+
+Olaiya's hand-built Buka is handled separately. Residents route to the existing zone-buka-stall access point in the city-centre neighborhood. The Buka actor cannot start a visit until that approach is confirmed, after which the existing forecourt-to-hall door-crossing adapter owns the interior transition. Completing the visit clears the approach marker.
+
+Oja-Oba remains blocked from generated venue ownership because its current audit verifies separate road and compound routes but not a continuous exterior-to-interior connector. No access point or doorway was invented to bypass that gap. Other hand-built venues remain unverified until they expose equivalent authored access contracts.
+
+The runtime remains planning-only. This work does not enable need decay, cross-district travel, automatic venue entry while a scene is unmounted, medical treatment, or a global NPC scheduler. Tests were updated/added for route continuity, actor arrival, portal gating, closed/unsafe entry, Buka access and transition evidence, but were not run as final verification is still deferred. No database changes, migrations, backend calls, merges or deployments were made.
