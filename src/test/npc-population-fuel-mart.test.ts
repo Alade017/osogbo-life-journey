@@ -7,7 +7,7 @@ import { FUEL_AND_GO_AREA } from "@/game/neighborhood-model";
 
 const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
 const generated = base.agents.find((item) => item.identity.source === "generated")!;
-const scene = { kind: "venue", districtId: "olaiya", locationSlug: "fuel-and-go", landmarkId: "fuel-and-go" } as const;
+const scene = { kind: "venue", districtId: "oke-fia", locationSlug: "fuel-and-go", landmarkId: "fuel-and-go" } as const;
 const checkout = martFixtures.find((item) => item.id === "checkout")!.approach;
 const meal = { itemId: "snack-meal", name: "Ready meal", quantity: 1, preparation: "consumable" as const,
   mealEffect: { hungerRestore: 30, durationMinutes: 3 } };
