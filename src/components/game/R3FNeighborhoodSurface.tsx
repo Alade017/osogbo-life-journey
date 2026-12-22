@@ -43,6 +43,8 @@ import {
   populationNeighborhoodReturnRoute,
   confirmPopulationNeighborhoodReturn,
   confirmPopulationNeighborhoodPosition,
+  populationNeighborhoodVenueApproaches,
+  confirmPopulationVenueApproach,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
@@ -1735,6 +1737,19 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, unit, npcResidenceObstacleIds, residentialRoomViews, activeResidentialObstacleIds]);
+  const venueApproaches = useMemo(
+    () =>
+      populationNeighborhoodVenueApproaches(
+        population?.runtime ?? null,
+        area.slug,
+        population?.roadAccess ?? [],
+      ),
+    [area.slug, population?.runtime, population?.roadAccess],
+  );
+  const venueApproachByNpc = useMemo(
+    () => new Map(venueApproaches.map((approach) => [approach.npcId, approach])),
+    [venueApproaches],
+  );
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
@@ -2345,7 +2360,8 @@ export function R3FNeighborhoodSurface({
                   ? { x: saved.x, y: saved.y }
                   : resident.start;
                 const homeNavigation = npcResidentialNavigation.get(resident.id) ?? null;
-                const homeTarget = homeNavigation?.target ?? null;
+                const venueApproach = homeNavigation ? null : venueApproachByNpc.get(resident.id) ?? null;
+                const homeTarget = homeNavigation?.target ?? venueApproach?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2361,6 +2377,23 @@ export function R3FNeighborhoodSurface({
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
                     const runtime = population?.runtime;
+                    if (!navigation && venueApproach && runtime && population) {
+                      const actual = actorPositions.current.get(resident.id);
+                      if (!actual) return;
+                      const confirmed = {
+                        x: centerX + actual.x / unit,
+                        y: centerZ + actual.y / unit,
+                      };
+                      population.dispatch((current) =>
+                        confirmPopulationVenueApproach(
+                          current,
+                          venueApproach,
+                          confirmed,
+                          0.35,
+                        ),
+                      );
+                      return;
+                    }
                     if (!navigation || !runtime || !population) return;
                     const minute = (runtime.time.day - 1) * 1440 +
                       runtime.time.hour * 60 + runtime.time.minute;
