@@ -79,8 +79,8 @@ export function applyPopulationPortalCommand(
                     sceneSlug: command.portal.interior.locationSlug,
                     status: "walking" as const,
                     ...(item.venueApproach?.status === "arrived" &&
-                    item.venueApproach.sceneSlug === command.portal.interior.locationSlug &&
-                    item.venueApproach.landmarkId === command.portal.interior.landmarkId
+                      item.venueApproach.sceneSlug === command.portal.interior.locationSlug &&
+                      item.venueApproach.landmarkId === command.portal.interior.landmarkId
                       ? { position: item.venueApproach.position }
                       : {}),
                   }
