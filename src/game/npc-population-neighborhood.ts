@@ -199,7 +199,7 @@ export function populationNeighborhoodVenueApproaches(
   const districtId = neighborhoodDistrictId(sceneSlug);
   return runtime.agents.flatMap((agent) => {
     const destination = agent.destination;
-    const decision = agent.effectiveDecision ?? agent.decision;
+    const decision = agent.effectiveDecision;
     if (
       agent.identity.source !== "generated" ||
       agent.identity.homeDistrictId !== districtId ||
