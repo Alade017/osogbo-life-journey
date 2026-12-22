@@ -1,5 +1,5 @@
 import town from "@/data/osogbo-town.json";
-import { osogboDistrictForPlace } from "./playable-district";
+import { osogboDistrictForPlace } from "@/lib/osogbo-districts";
 import { NPC_CATALOG } from "@/lib/npc-simulation";
 import { NEIGHBORHOOD_ZONE_NPCS } from "@/game/neighborhood-interactions";
 
