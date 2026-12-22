@@ -454,6 +454,7 @@ export function confirmPopulationBukaApproach(
   ) return state;
 
   if (
+    !agent.neighborhoodReturn &&
     agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
     agent.venueApproach.landmarkId === assignment.landmarkId &&
     agent.venueApproach.decisionMinute === assignment.decisionMinute &&
