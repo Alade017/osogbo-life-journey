@@ -73,7 +73,13 @@ export function applyPopulationPortalCommand(
               command.kind === "exit" &&
               command.portal.interior.locationSlug &&
               location.endpoint.destination.districtId === item.identity.homeDistrictId
-                ? { sceneSlug: command.portal.interior.locationSlug, status: "walking" as const }
+                ? {
+                    sceneSlug: command.portal.interior.locationSlug,
+                    status: "walking" as const,
+                    ...(item.venueApproach?.sceneSlug === command.portal.interior.locationSlug
+                      ? { position: item.venueApproach.position }
+                      : {}),
+                  }
                 : undefined,
           }
         : item,
