@@ -50,24 +50,26 @@ export function BukaPopulationActor({
     if (!ready || !runtime || !dispatch ||
       runtime.agents.filter((item) => item.bukaVisit).length >= diningFixtures.length) return;
     const candidate = runtime.agents
-      .filter((agent) =>
-        agent.identity.source === "generated" &&
-        agent.identity.homeDistrictId === BUKA_POPULATION_ZONE.districtId &&
-        agent.reaction === "routine" &&
-        agent.effectiveDecision?.activity === "eat" &&
-        agent.venueApproach?.status === "arrived" &&
-        agent.venueApproach.sceneSlug === BUKA_POPULATION_ZONE.neighborhoodSlug &&
-        agent.venueApproach.landmarkId === BUKA_POPULATION_ZONE.landmarkId &&
-        agent.venueApproach.decisionMinute === agent.effectiveDecision.startedAt &&
-        agent.destination?.kind === "district" &&
-        agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
-        !agent.destination.locationSlug &&
-        !agent.destination.landmarkId &&
-        !agent.location &&
-        !agent.venueExecution &&
-        !agent.neighborhoodReturn &&
-        !agent.bukaVisit,
-      )
+      .filter((agent) => {
+        const approach = agent.venueApproach;
+        const decision = agent.effectiveDecision;
+        return agent.identity.source === "generated" &&
+          agent.identity.homeDistrictId === BUKA_POPULATION_ZONE.districtId &&
+          agent.reaction === "routine" &&
+          decision?.activity === "eat" &&
+          approach?.status === "arrived" &&
+          approach.sceneSlug === BUKA_POPULATION_ZONE.neighborhoodSlug &&
+          approach.landmarkId === BUKA_POPULATION_ZONE.landmarkId &&
+          approach.decisionMinute === decision.startedAt &&
+          agent.destination?.kind === "district" &&
+          agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
+          !agent.destination.locationSlug &&
+          !agent.destination.landmarkId &&
+          !agent.location &&
+          !agent.venueExecution &&
+          !agent.neighborhoodReturn &&
+          !agent.bukaVisit;
+      })
       .sort((a, b) =>
         a.needs.hunger - b.needs.hunger || a.identity.id.localeCompare(b.identity.id),
       )[0];
