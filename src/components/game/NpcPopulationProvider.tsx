@@ -9,6 +9,7 @@ import { usePopulationRuntime } from "@/hooks/use-population-runtime";
 import type { PopulationRuntime, PopulationRuntimeInputs } from "@/game/npc-population-runtime";
 import { populationRoadAccess, type PopulationRoadAccess } from "@/game/npc-population-road-access";
 import { populationEnvironmentFromSnapshots } from "@/game/npc-population-environment-inputs";
+import type { PopulationEnvironment } from "@/game/npc-population-environment";
 import { isPlayableLocationRecord } from "@/game/playable-district";
 import { closedVenueSlugs } from "@/game/venue-trading-hours";
 import { NEIGHBORHOOD_SIZE } from "@/game/neighborhood-model";
@@ -60,6 +61,7 @@ type PopulationContextValue = Readonly<{
   /** Validated adapter over the existing food_recipes and inventory_items rows. */
   foodRecipes: readonly PopulationRecipe[] | undefined;
   isActive: (slug: string) => boolean;
+  environmentAt: (time: import("@/lib/game-time").GameTime) => PopulationEnvironment;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
   transitionResidentialVisit: (command: NpcResidentialVisitCommand) => void;
 }>;
@@ -260,6 +262,7 @@ export function NpcPopulationProvider({
       dispatch,
       transitionResidentialVisit,
       isActive: inputs.isActive,
+      environmentAt: inputs.environmentAt,
       foodCatalogue,
       foodRecipes,
     }),
