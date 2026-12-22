@@ -2700,3 +2700,46 @@
   font-size: 0.8rem;
   box-shadow: none;
 }
+
+/* Profile tab, venue style: avatar and essentials only. Long text and progress bars are hidden. */
+.pi-profile .pi-eyebrow,
+.pi-profile .pi-sub,
+.pi-profile .pi-xp-label,
+.pi-profile .pi-xp,
+.pi-profile .pi-stage-foot,
+.pi-profile .pi-stat-hint,
+.pi-profile .pi-progress-summary,
+.pi-profile .pi-badge-progress,
+.pi-profile .pi-badge-bar,
+.pi-profile .pi-badge-state,
+.pi-profile .pi-badge-totals,
+.pi-profile .pi-section-heading > span,
+.pi-profile .pi-quick > * > small {
+  display: none !important;
+}
+.pi-profile .pi-masthead {
+  padding: 0.6rem 0.85rem;
+}
+.pi-profile .pi-masthead h1 {
+  font-size: 1.15rem;
+}
+.pi-profile .pi-stage {
+  padding: 0.5rem;
+  min-height: 0;
+}
+.pi-profile .pi-stage canvas,
+.pi-profile .pi-stage .pi-canvas {
+  height: 150px !important;
+}
+.pi-profile .pi-stat {
+  padding: 0.5rem 0.7rem;
+}
+.pi-profile .pi-stat-value {
+  font-size: 0.95rem;
+}
+.pi-profile .pi-badges-disclosure > summary {
+  padding: 0.55rem 0.75rem;
+}
+.pi-profile .pi-badges .pi-badge {
+  padding: 0.35rem;
+}
