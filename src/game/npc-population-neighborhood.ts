@@ -4,7 +4,7 @@ import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
-import { BUKA_POPULATION_DESTINATION } from "./npc-population-buka";
+import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "./npc-population-buka";
 
 const neighborhoodDistrictId = (sceneSlug: string) =>
   sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
@@ -353,8 +353,8 @@ export function confirmPopulationVenueApproach(
 
 export type PopulationNeighborhoodBukaApproach = Readonly<{
   npcId: string;
-  sceneSlug: "city-centre";
-  landmarkId: "olaiya-buka";
+  sceneSlug: typeof BUKA_POPULATION_ZONE.neighborhoodSlug;
+  landmarkId: typeof BUKA_POPULATION_ZONE.landmarkId;
   decisionMinute: number;
   target: NpcPoint;
   arrived: boolean;
@@ -365,9 +365,9 @@ export function populationNeighborhoodBukaApproaches(
   runtime: PopulationRuntime | null,
   sceneSlug: string,
 ): readonly PopulationNeighborhoodBukaApproach[] {
-  if (!runtime || sceneSlug !== "city-centre") return [];
+  if (!runtime || sceneSlug !== BUKA_POPULATION_ZONE.neighborhoodSlug) return [];
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-    (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+    (item) => item.id === "zone-buka-stall" && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
   );
   if (!zone) return [];
   return runtime.agents.flatMap((agent) => {
@@ -396,7 +396,7 @@ export function populationNeighborhoodBukaApproaches(
     return [{
       npcId: agent.identity.id,
       sceneSlug,
-      landmarkId: "olaiya-buka",
+      landmarkId: BUKA_POPULATION_ZONE.landmarkId,
       decisionMinute: decision.startedAt,
       target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
       arrived,
@@ -433,7 +433,7 @@ export function confirmPopulationBukaApproach(
     agent.venueExecution ||
     agent.neighborhoodReturn ||
     agent.bukaVisit ||
-    assignment.sceneSlug !== "city-centre" ||
+    assignment.sceneSlug !== BUKA_POPULATION_ZONE.neighborhoodSlug ||
     assignment.landmarkId !== zone.landmarkId ||
     ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
     tolerance <= 0 ||
