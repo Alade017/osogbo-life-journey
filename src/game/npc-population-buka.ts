@@ -87,7 +87,11 @@ export function startBukaPopulationVisit(
     approach.sceneSlug !== "city-centre" ||
     approach.landmarkId !== BUKA_POPULATION_ZONE.landmarkId ||
     approach.decisionMinute !== decisionMinute ||
-    !closeTo([approach.position.x, approach.position.y], [zone.accessPoint.x, zone.accessPoint.y]) ||
+    ![approach.position.x, approach.position.y].every(Number.isFinite) ||
+    Math.hypot(
+      approach.position.x - zone.accessPoint.x,
+      approach.position.y - zone.accessPoint.y,
+    ) > 0.35 ||
     state.agents.filter((item) => item.bukaVisit).length >=
       bukaStops.hall.filter((stop) => stop.kind === "table").length ||
     !canWalkInBuka("forecourt", bukaSpawn)
