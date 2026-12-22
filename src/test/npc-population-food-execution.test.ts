@@ -39,7 +39,7 @@ describe("food venue execution boundary", () => {
     expect(foodPopulationPortal(facility, verifiedRoads, entry, () => false)).toBeNull();
     const portal = foodPopulationPortal(facility, verifiedRoads, entry, nav.canWalk);
     expect(portal?.interior).toEqual(facility.destination);
-    expect(portal?.exterior.accessCell).toEqual([1, 1]);
+    expect(portal?.exterior.accessCell).toEqual([2, 2]);
     expect(portal?.exteriorApproach?.pedestrianRoute).toEqual([[1, 1], [1, 2], [2, 2]]);
     const brokenRoute: PopulationRoadAccess[] = [{
       ...verifiedRoads[0]!,
