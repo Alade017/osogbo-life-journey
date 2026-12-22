@@ -1,5 +1,8 @@
 import type { PopulationRuntime, PopulationAgent } from "./npc-population-runtime";
-import type { PopulationScenePortal } from "./npc-population-portal";
+import {
+  hasVerifiedPopulationExteriorApproach,
+  type PopulationScenePortal,
+} from "./npc-population-portal";
 import {
   samePopulationScene,
   sameVenueExecution,
@@ -35,25 +38,7 @@ export function initializePopulationVenue(
 ): PopulationRuntime {
   const { portal, navigation } = args;
   const scene = portal.interior;
-  const approach = portal.exteriorApproach;
-  const route = approach?.pedestrianRoute;
-  const routeVerified =
-    !!approach &&
-    !!route?.length &&
-    portal.exterior.destination.kind === "district" &&
-    approach.approachCell[0] === portal.exterior.accessCell[0] &&
-    approach.approachCell[1] === portal.exterior.accessCell[1] &&
-    route[0]![0] === approach.exteriorRoadCell[0] &&
-    route[0]![1] === approach.exteriorRoadCell[1] &&
-    route[route.length - 1]![0] === approach.approachCell[0] &&
-    route[route.length - 1]![1] === approach.approachCell[1] &&
-    route.every((cell, index) =>
-      Number.isInteger(cell[0]) &&
-      Number.isInteger(cell[1]) &&
-      (index === 0 ||
-        Math.abs(cell[0] - route[index - 1]![0]) +
-          Math.abs(cell[1] - route[index - 1]![1]) === 1),
-    );
+  const routeVerified = hasVerifiedPopulationExteriorApproach(portal);
   if (
     !scene.locationSlug ||
     !scene.landmarkId ||
