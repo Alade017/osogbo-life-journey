@@ -47,6 +47,12 @@ describe("venue portal transition dispatch", () => {
           ? {
               ...item,
               destination: portal.interior,
+              effectiveDecision: {
+                activity: "shop" as const,
+                place: "market" as const,
+                reason: "schedule" as const,
+                startedAt: 0,
+              },
               location: { endpoint: portal.exterior, journey: null },
               venueApproach: {
                 sceneSlug: portal.interior.locationSlug!,
