@@ -23,7 +23,30 @@ export function foodPopulationPortal(
     road.locationSlug === scene.locationSlug && road.districtId === scene.districtId);
   const match = matches.length === 1 ? matches[0] : undefined;
   const approach = match?.neighborhoodApproachVerified ? match.neighborhoodApproach : null;
-  if (!match || !approach) return null;
+  const route = approach?.pedestrianRoute;
+  const startsAtRoad = !!approach && match?.roadCells.some(
+    (cell) => cell[0] === approach.exteriorRoadCell[0] && cell[1] === approach.exteriorRoadCell[1],
+  );
+  const routeIsContinuous = !!approach && !!route?.length &&
+    route[0]![0] === approach.exteriorRoadCell[0] &&
+    route[0]![1] === approach.exteriorRoadCell[1] &&
+    route[route.length - 1]![0] === approach.approachCell[0] &&
+    route[route.length - 1]![1] === approach.approachCell[1] &&
+    route.every((cell, index) =>
+      Number.isInteger(cell[0]) &&
+      Number.isInteger(cell[1]) &&
+      (index === 0 ||
+        Math.abs(cell[0] - route[index - 1]![0]) +
+          Math.abs(cell[1] - route[index - 1]![1]) === 1),
+    );
+  if (
+    !match ||
+    !approach ||
+    !startsAtRoad ||
+    !routeIsContinuous ||
+    !Number.isFinite(approach.approachPoint.x) ||
+    !Number.isFinite(approach.approachPoint.y)
+  ) return null;
   return {
     exterior: {
       destination: { kind: "district", districtId: scene.districtId, locationSlug: null, landmarkId: null },
