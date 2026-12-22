@@ -385,5 +385,6 @@ describe("Buka local-zone ownership", () => {
     const atSpawn = confirmBukaPopulationPosition(started, npcId, "forecourt", bukaSpawn);
     const finished = finishBukaPopulationVisit(atSpawn, npcId);
     expect(finished.agents.find((item) => item.identity.id === npcId)?.bukaVisit).toBeUndefined();
+    expect(finished.agents.find((item) => item.identity.id === npcId)?.venueApproach).toBeUndefined();
   });
 });
