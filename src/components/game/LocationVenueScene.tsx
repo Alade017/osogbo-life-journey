@@ -1026,7 +1026,7 @@ function BasicLocationVenueScene({
                       initialPortal={foodPortal}
                       foodAccess={foodAccess}
                       fixtures={venue.fixtures}
-                      entry={[foodNavigation.spawn[0], foodNavigation.spawn[2]]}
+                      entry={foodPortal.entry}
                       playerPosition={walker.positionRef}
                       reservedFixture={selectedFixture}
                       navigation={foodNavigation}
