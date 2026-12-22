@@ -17,7 +17,9 @@ export type PopulationScenePortal = Readonly<{
     pedestrianRoute: readonly (readonly [number, number])[];
   }> | undefined;
   interior: PopulationDestination;
+  /** Authored, walkable threshold inside the destination scene (not a fixture target). */
   entry: WalkPoint;
+  /** Authored return threshold in the same destination scene. */
   exit: WalkPoint;
 }>;
 const sameCell = (a: readonly [number, number], b: readonly [number, number]) =>
