@@ -56,6 +56,10 @@ export function initializePopulationVenue(
     const arrived = agent.venueApproach;
     if (
       !location ||
+      agent.identity.source !== "generated" ||
+      agent.reaction === "safety" ||
+      agent.reaction === "closure" ||
+      agent.bukaVisit ||
       location.journey ||
       !samePopulationScene(location.endpoint.destination, portal.exterior.destination) ||
       location.endpoint.accessCell[0] !== portal.exterior.accessCell[0] ||
