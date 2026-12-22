@@ -81,8 +81,15 @@ export function populationNeighborhoodReturnRoute(
 ): { start: NpcPoint; target: NpcPoint } | null {
   const market = area.objects.find((object) => object.kind === "market");
   const home = area.objects.find((object) => object.kind === "home");
-  if (!market || !home || !area.paths?.length) return null;
+  if (!market || !home) return null;
   const distance = (a: NpcPoint, b: NpcPoint) => Math.hypot(a.x - b.x, a.y - b.y);
+  // Town-generated areas intentionally have no authored path list; use their authored
+  // market/home access objects and require the rendered neighborhood pathfinder to connect them.
+  if (!area.paths?.length) {
+    const start = { x: market.x, y: market.y };
+    const target = { x: home.x, y: home.y };
+    return distance(start, target) > 0 && canRoute(start, target) ? { start, target } : null;
+  }
   const approaches = (object: NpcPoint) =>
     [...area.paths!]
       .sort(
