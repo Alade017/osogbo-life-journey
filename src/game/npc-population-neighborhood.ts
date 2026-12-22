@@ -304,6 +304,7 @@ export function confirmPopulationVenueApproach(
     agent.reaction === "safety" ||
     agent.reaction === "closure" ||
     agent.bukaVisit ||
+    agent.neighborhoodReturn?.status === "walking" ||
     agent.location?.journey ||
     (agent.location &&
       (agent.location.endpoint.destination.kind !== "district" ||
@@ -317,6 +318,7 @@ export function confirmPopulationVenueApproach(
 
   const confirmedPosition = { x: position.x, y: position.y };
   if (
+    !agent.neighborhoodReturn &&
     agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
     agent.venueApproach.landmarkId === assignment.landmarkId &&
     agent.venueApproach.decisionMinute === assignment.decisionMinute &&
