@@ -4,6 +4,8 @@ import {
   findTownPedestrianRoute,
   populationRoadAccess,
 } from "@/game/npc-population-road-access";
+import { neighborhoodAreaForSlug } from "@/game/neighborhood-model";
+import { TOWN_TILE_SIZE, townAnchorForSlug } from "@/game/town-neighborhood";
 import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { createPopulationRuntime, advancePopulationRuntime } from "@/game/npc-population-runtime";
 
