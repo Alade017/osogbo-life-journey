@@ -221,7 +221,7 @@ export function populationNeighborhoodVenueApproaches(
       agent.reaction === "closure" ||
       agent.bukaVisit ||
       agent.location?.journey ||
-      agent.neighborhoodReturn ||
+      agent.neighborhoodReturn?.status === "walking" ||
       (agent.location &&
         (agent.location.endpoint.destination.kind !== "district" ||
           agent.location.endpoint.destination.districtId !== districtId))
@@ -341,6 +341,7 @@ export function confirmPopulationVenueApproach(
             sceneSlug: assignment.sceneSlug,
             ...confirmedPosition,
           },
+          neighborhoodReturn: undefined,
           location: {
             endpoint: {
               destination: {
@@ -392,7 +393,7 @@ export function populationNeighborhoodBukaApproaches(
       agent.destination.landmarkId !== null ||
       agent.location ||
       agent.venueExecution ||
-      agent.neighborhoodReturn ||
+      agent.neighborhoodReturn?.status === "walking" ||
       agent.bukaVisit
     ) return [];
     const previous = agent.venueApproach;
@@ -477,6 +478,7 @@ export function confirmPopulationBukaApproach(
             sceneSlug: assignment.sceneSlug,
             ...confirmedPosition,
           },
+          neighborhoodReturn: undefined,
         }
       : item),
   };
