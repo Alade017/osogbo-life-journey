@@ -413,7 +413,7 @@ export function populationNeighborhoodFuelMartApproaches(
     const previous = agent.venueApproach;
     const arrived =
       previous?.sceneSlug === sceneSlug &&
-      previous.landmarkId === zone.landmarkId &&
+      previous.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId &&
       previous.decisionMinute === decision.startedAt &&
       previous.status === "arrived";
     return [{
@@ -438,7 +438,7 @@ export function confirmPopulationFuelMartApproach(
   const decision = agent?.effectiveDecision;
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
     (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
-      item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+      item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
   );
   const destination = agent?.destination;
   if (
