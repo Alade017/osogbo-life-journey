@@ -263,6 +263,22 @@ export function confirmPopulationVenueApproach(
     agent.identity.source !== "generated" ||
     !approach ||
     !access.neighborhoodApproachVerified ||
+    !access.roadCells.some((cell) =>
+      cell[0] === approach.exteriorRoadCell[0] &&
+      cell[1] === approach.exteriorRoadCell[1],
+    ) ||
+    !approach.pedestrianRoute.length ||
+    approach.pedestrianRoute[0]![0] !== approach.exteriorRoadCell[0] ||
+    approach.pedestrianRoute[0]![1] !== approach.exteriorRoadCell[1] ||
+    approach.pedestrianRoute[approach.pedestrianRoute.length - 1]![0] !== approach.approachCell[0] ||
+    approach.pedestrianRoute[approach.pedestrianRoute.length - 1]![1] !== approach.approachCell[1] ||
+    !approach.pedestrianRoute.every((cell, index) =>
+      Number.isInteger(cell[0]) &&
+      Number.isInteger(cell[1]) &&
+      (index === 0 ||
+        Math.abs(cell[0] - approach.pedestrianRoute[index - 1]![0]) +
+          Math.abs(cell[1] - approach.pedestrianRoute[index - 1]![1]) === 1),
+    ) ||
     access.locationSlug !== assignment.sceneSlug ||
     access.landmarkId !== assignment.landmarkId ||
     access.districtId !== neighborhoodDistrictId(assignment.sceneSlug) ||
