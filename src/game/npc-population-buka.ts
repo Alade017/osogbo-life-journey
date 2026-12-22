@@ -21,6 +21,7 @@ export const BUKA_POPULATION_DESTINATION: PopulationDestination = Object.freeze(
 });
 export const BUKA_POPULATION_ZONE = Object.freeze({
   landmarkId: "olaiya-buka",
+  zoneId: "zone-buka-stall",
   sceneId: bukaLocation.id,
   neighborhoodSlug: "city-centre",
   districtId: "olaiya",
@@ -65,7 +66,7 @@ export function startBukaPopulationVisit(
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const decisionMinute = agent?.effectiveDecision?.startedAt;
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-    (item) => item.id === "zone-buka-stall" && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
+    (item) => item.id === BUKA_POPULATION_ZONE.zoneId && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
   );
   const approach = agent?.venueApproach;
   if (
