@@ -11,6 +11,7 @@ import {
 import { bukaDiningFixtures } from "@/game/npc-population-food-local-access";
 import { sameExecutionIntent } from "@/game/npc-population-interruption";
 import { populationNeighborhoodOwnsActor, populationNeighborhoodPresence } from "@/game/npc-population-neighborhood";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "@/game/neighborhood-interactions";
 import {
   BUKA_POPULATION_DESTINATION,
   BUKA_POPULATION_ZONE,
@@ -26,6 +27,7 @@ function eligibleRuntime() {
     (item) => item.identity.source === "generated" && item.identity.homeDistrictId === "olaiya",
   );
   if (!agent) throw new Error("Expected a generated Olaiya resident.");
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) => item.id === "zone-buka-stall")!;
   return {
     state: {
       ...state,
@@ -41,6 +43,18 @@ function eligibleRuntime() {
                 reason: "hunger" as const,
                 startedAt: 480,
               },
+              venueApproach: {
+                sceneSlug: "city-centre",
+                landmarkId: "olaiya-buka",
+                decisionMinute: 480,
+                status: "arrived" as const,
+                position: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+              },
+              neighborhoodPosition: {
+                sceneSlug: "city-centre",
+                x: zone.accessPoint.x,
+                y: zone.accessPoint.y,
+              },
             }
           : item,
       ),
@@ -52,6 +66,13 @@ function eligibleRuntime() {
 describe("Buka local-zone ownership", () => {
   it("starts only an eligible generated Olaiya resident in the authored forecourt", () => {
     const { state, npcId } = eligibleRuntime();
+    const withoutApproach = {
+      ...state,
+      agents: state.agents.map((item) =>
+        item.identity.id === npcId ? { ...item, venueApproach: undefined } : item,
+      ),
+    };
+    expect(startBukaPopulationVisit(withoutApproach, npcId)).toBe(withoutApproach);
     const started = startBukaPopulationVisit(state, npcId);
     const visit = started.agents.find((item) => item.identity.id === npcId)?.bukaVisit;
     expect(visit).toEqual({
