@@ -63,8 +63,8 @@ export function BukaPopulationActor({
           approach.decisionMinute === decision.startedAt &&
           agent.destination?.kind === "district" &&
           agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
-          !agent.destination.locationSlug &&
-          !agent.destination.landmarkId &&
+          agent.destination.locationSlug === null &&
+          agent.destination.landmarkId === null &&
           !agent.location &&
           !agent.venueExecution &&
           !agent.neighborhoodReturn &&
