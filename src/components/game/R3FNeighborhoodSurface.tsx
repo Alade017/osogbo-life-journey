@@ -1801,11 +1801,27 @@ export function R3FNeighborhoodSurface({
       unit,
     ],
   );
-  const returningAgents = (population?.runtime?.agents ?? []).filter(
-    (agent) =>
-      agent.neighborhoodReturn?.sceneSlug === area.slug &&
-      populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug),
-  );
+  const returningAgents = (population?.runtime?.agents ?? []).filter((agent) => {
+    const returning = agent.neighborhoodReturn;
+    if (
+      returning?.sceneSlug !== area.slug ||
+      !populationNeighborhoodOwnsActor(population?.runtime ?? null, agent.identity.id, area.slug) ||
+      !returnRoute
+    ) return false;
+    if (returning.status === "arrived") return true;
+    const start = returning.position ?? returnRoute.start;
+    const from = point(start.x, start.y);
+    const to = point(returnRoute.target.x, returnRoute.target.y);
+    return !!neighborhoodNpcPathWithFallback(
+      { x: from[0], y: from[2] },
+      { x: to[0], y: to[2] },
+      movementObstacles,
+      movementBounds,
+      [],
+      (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+      NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * unit,
+    );
+  });
   const returnIds = new Set(returningAgents.map((agent) => agent.identity.id));
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
