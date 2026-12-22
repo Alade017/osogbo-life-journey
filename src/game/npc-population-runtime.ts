@@ -98,6 +98,14 @@ export type PopulationAgent = Readonly<{
     | undefined;
   /** Last confirmed neighborhood position in authored scene coordinates, never road-grid coordinates. */
   neighborhoodPosition?: Readonly<{ sceneSlug: string; x: number; y: number }> | undefined;
+  /** Arrival at a verified outdoor venue approach; this is not venue/interior ownership. */
+  venueApproach?: Readonly<{
+    sceneSlug: string;
+    landmarkId: string;
+    decisionMinute: number;
+    status: "arrived";
+    position: Readonly<{ x: number; y: number }>;
+  }> | undefined;
   /** Last confirmed local scene position, in the venue's own coordinate system. */
   venuePosition?: readonly [number, number] | undefined;
   /** Frontend-only Buka zone ownership; never encoded as a road-grid location. */
