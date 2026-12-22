@@ -220,7 +220,7 @@ describe("hand-built Olaiya Buka approach", () => {
       (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "olaiya",
     )!;
     const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-      (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+      (item) => item.id === BUKA_POPULATION_ZONE.zoneId && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
     )!;
     const assigned = {
       ...resident,
