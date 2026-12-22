@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fuelMartVisitLegs, observeFuelMartTakeawayMeal, recordFuelMartCheckpoint } from "@/game/npc-population-fuel-mart";
+import { fuelMartVisitLegs, initializeFuelMartPopulation, observeFuelMartTakeawayMeal, recordFuelMartCheckpoint } from "@/game/npc-population-fuel-mart";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME, advanceGameTime } from "@/lib/game-time";
 import { FUEL_AND_GO, martFixtures } from "@/game/fuel-and-go-lot";
+import { FUEL_AND_GO_AREA } from "@/game/neighborhood-model";
 
 const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
 const generated = base.agents.find((item) => item.identity.source === "generated")!;
@@ -23,6 +24,39 @@ const takeawayAgent = {
 const takeawayState = { ...base, agents: [takeawayAgent] };
 
 describe("Fuel & Go round trip", () => {
+  it("does not spawn an NPC in the venue without confirmed arrival at its authored neighborhood entrance", () => {
+    const resident = base.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "oke-fia",
+    )!;
+    const state = { ...base, agents: [resident] };
+    const access = {
+      facility: {
+        id: "fuel-and-go",
+        label: "Fuel & Go",
+        destination: scene,
+        zoneId: null,
+        purposes: ["ready-to-eat", "groceries"] as const,
+        requiresCatalogue: true,
+      },
+      locationId: "fuel-location",
+      shopIds: [],
+    };
+    const entrance = FUEL_AND_GO_AREA.paths?.find(
+      (path) => path.id === "fuel-forecourt-walkway",
+    )?.from;
+    expect(entrance).toBeDefined();
+    const roads = [{
+      landmarkId: "fuel-and-go",
+      locationSlug: "fuel-and-go",
+      districtId: "oke-fia",
+      roadCells: [[1, 1] as const],
+      entranceVerified: false,
+      neighborhoodApproachVerified: false,
+      neighborhoodApproach: null,
+    }];
+    expect(initializeFuelMartPopulation(state, access, roads, () => true, [10, 10], [])).toBe(state);
+  });
+
   it("holds the NPC at checkout when a valid takeaway meal is available", () => {
     const legs = fuelMartVisitLegs()!;
     const checkoutWaypoint = legs[3]!.route.length - 1;
