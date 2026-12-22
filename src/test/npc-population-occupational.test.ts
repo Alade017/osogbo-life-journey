@@ -7,8 +7,50 @@ import { observePopulationVenueActivity } from "@/game/npc-population-scene";
 
 describe("observed occupational execution", () => {
   it("counts consecutive samples, rejects clock gaps and never changes funds", () => {
-    const portal = createOjaObaPopulationPortal()!;
-    const placed = initializePopulationVenue(createPopulationRuntime("player", {...INITIAL_GAME_TIME, hour:10}), {
+    const authoredPortal = createOjaObaPopulationPortal()!;
+    const approachCell = authoredPortal.exterior.accessCell;
+    const exteriorRoadCell = [approachCell[0] - 1, approachCell[1]] as const;
+    const portal = {
+      ...authoredPortal,
+      exteriorApproach: {
+        approachPoint: { x: 400, y: 300 },
+        approachCell,
+        exteriorRoadCell,
+        pedestrianRoute: [exteriorRoadCell, approachCell],
+      },
+    };
+    const base = createPopulationRuntime("player", {...INITIAL_GAME_TIME, hour:10});
+    const resident = base.agents.find(item => item.identity.source === "generated")!;
+    const agent = {
+      ...resident,
+      identity: { ...resident.identity, homeDistrictId: portal.interior.districtId },
+      destination: portal.interior,
+      effectiveDecision: {
+        activity: "shop" as const,
+        place: "market" as const,
+        reason: "schedule" as const,
+        startedAt: 600,
+      },
+      location: {
+        endpoint: {
+          destination: portal.exterior.destination,
+          accessCell: portal.exterior.accessCell,
+        },
+        journey: null,
+      },
+      venueApproach: {
+        sceneSlug: portal.interior.locationSlug!,
+        landmarkId: portal.interior.landmarkId!,
+        decisionMinute: 600,
+        status: "arrived" as const,
+        position: { x: 400, y: 300 },
+      },
+    };
+    const state = {
+      ...base,
+      agents: base.agents.map(item => item.identity.id === resident.identity.id ? agent : item),
+    };
+    const placed = initializePopulationVenue(state, {
       portal, kind:"ojaObaMarket", fixtures:ojaObaPopulationFixtures,
       navigation:ojaObaPopulationNavigation, isActive:slug=>slug===portal.interior.locationSlug,
       occupied:[], reservedFixtureIds:new Set<string>(),
