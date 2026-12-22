@@ -1,4 +1,5 @@
 import town from "@/data/osogbo-town.json";
+import { osogboDistrictForPlace } from "./playable-district";
 import { NPC_CATALOG } from "@/lib/npc-simulation";
 import { NEIGHBORHOOD_ZONE_NPCS } from "@/game/neighborhood-interactions";
 
@@ -196,7 +197,9 @@ export function populationForDistrict(
  * Other destination scenes retain their existing anonymous crowds until travel integration.
  */
 export function populationForNeighborhood(slug: string): readonly PopulationIdentity[] | undefined {
-  const districtId = slug === "city-centre" ? "olaiya" : slug;
+  const districtId = slug === "city-centre"
+    ? "olaiya"
+    : osogboDistrictForPlace(slug, slug) ?? slug;
   if (slug === "olaiya" || !town.districts.some((district) => district.id === districtId))
     return undefined;
   return populationForDistrict(districtId).filter((npc) => npc.source === "generated");
