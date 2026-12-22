@@ -71,7 +71,11 @@ export function initializePopulationVenue(
       arrived.status !== "arrived" ||
       arrived.sceneSlug !== scene.locationSlug ||
       arrived.landmarkId !== scene.landmarkId ||
-      arrived.decisionMinute !== decision.startedAt
+      arrived.decisionMinute !== decision.startedAt ||
+      Math.hypot(
+        arrived.position.x - portal.exteriorApproach!.approachPoint.x,
+        arrived.position.y - portal.exteriorApproach!.approachPoint.y,
+      ) > 0.35
     )
       continue;
 
