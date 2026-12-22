@@ -78,7 +78,7 @@ export function startBukaPopulationVisit(
     !Number.isSafeInteger(decisionMinute) ||
     agent.location ||
     agent.venueExecution ||
-    agent.neighborhoodReturn ||
+    agent.neighborhoodReturn?.status === "walking" ||
     agent.bukaVisit ||
     agent.destination?.kind !== "district" ||
     agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
