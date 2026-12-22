@@ -13,7 +13,7 @@ import { isDiningItem } from "@/lib/food-venue";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { npcEssentialReserve } from "./npc-population-economy";
 import { FUEL_MART_POPULATION_ZONE } from "./npc-population-neighborhood";
-import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
+import { FUEL_AND_GO_AREA } from "./neighborhood-model";
 
 export function fuelMartVisitLegs() {
   const enter = planFuelMartPopulationAccess(FUEL_AND_GO.spawn);
@@ -32,14 +32,14 @@ export function initializeFuelMartPopulation(
   rows: readonly PopulationFoodCatalogueRow[] = [],
 ): PopulationRuntime {
   const scene = access.facility.destination;
-  const neighborhoodZone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) =>
-    item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
-    item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
-  );
+  const neighborhoodEntrance = FUEL_AND_GO_AREA.paths?.find(
+    (path) => path.id === FUEL_MART_POPULATION_ZONE.entrancePathId,
+  )?.from;
   if (scene.locationSlug !== FUEL_MART_POPULATION_ZONE.venueSlug ||
       scene.districtId !== FUEL_MART_POPULATION_ZONE.districtId ||
       scene.landmarkId !== FUEL_MART_POPULATION_ZONE.landmarkId ||
-      !neighborhoodZone ||
+      !neighborhoodEntrance ||
+      ![neighborhoodEntrance.x, neighborhoodEntrance.y].every(Number.isFinite) ||
       !isActive(scene.locationSlug) ||
       !fuelMartVisitLegs() ||
       Math.hypot(player[0]-FUEL_AND_GO.spawn[0], player[1]-FUEL_AND_GO.spawn[1]) < 0.8 ||
@@ -62,8 +62,8 @@ export function initializeFuelMartPopulation(
       !Number.isSafeInteger(approach.decisionMinute) ||
       ![approach.position.x, approach.position.y].every(Number.isFinite) ||
       Math.hypot(
-        approach.position.x - neighborhoodZone.accessPoint.x,
-        approach.position.y - neighborhoodZone.accessPoint.y,
+        approach.position.x - neighborhoodEntrance.x,
+        approach.position.y - neighborhoodEntrance.y,
       ) > 0.35 ||
       !agent.neighborhoodPosition ||
       agent.neighborhoodPosition.sceneSlug !== approach.sceneSlug ||
