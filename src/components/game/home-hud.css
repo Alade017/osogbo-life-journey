@@ -2056,3 +2056,68 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-today-stat strong {
   font-size: 15px;
 }
+
+/* House screen restyle: game palette (porcelain, cream, mist, royal, ink) with compact pills and cards. */
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--brand-royal);
+  stroke: currentColor;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgb(20 33 61 / 0.08);
+  font-weight: 700;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle,
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button,
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgb(20 33 61 / 0.08);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+  color: var(--brand-ink);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  background: var(--card);
+  color: var(--brand-ink);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgb(20 33 61 / 0.12);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-name {
+  color: var(--brand-ink);
+  font-weight: 800;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter {
+  background: var(--muted);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter > span,
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter > i {
+  background: var(--brand-royal);
+}
+.game-shell.city-game.navigation-redesign.home-hud .house-scene-exit,
+.game-shell.city-game.navigation-redesign.home-hud .house-room-views button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--brand-ink);
+  box-shadow: 0 6px 16px rgb(20 33 61 / 0.1);
+  font-size: 13px;
+  font-weight: 700;
+}
+.game-shell.city-game.navigation-redesign.home-hud .house-scene-exit svg {
+  color: var(--brand-royal);
+}
+.game-shell.city-game.navigation-redesign.home-hud .house-scene-exit:disabled,
+.game-shell.city-game.navigation-redesign.home-hud .house-room-views button:disabled {
+  opacity: 0.6;
+}
