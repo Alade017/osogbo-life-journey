@@ -41,6 +41,8 @@ export function applyPopulationPortalCommand(
       confirmed.landmarkId !== command.portal.interior.landmarkId ||
       confirmed.decisionMinute !== decision?.startedAt ||
       !decision ||
+      agent.identity.homeDistrictId !== command.portal.interior.districtId ||
+      ![confirmed.position.x, confirmed.position.y].every(Number.isFinite) ||
       !agent.destination ||
       !samePopulationScene(agent.destination, command.portal.interior) ||
       Math.hypot(
