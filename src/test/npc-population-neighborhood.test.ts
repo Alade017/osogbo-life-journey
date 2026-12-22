@@ -13,6 +13,7 @@ import {
 } from "@/game/npc-population-neighborhood";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "@/game/neighborhood-interactions";
 describe("neighborhood population planning", () => {
   it("preserves fallback crowd behavior and gates registered wandering by local street intent", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
@@ -236,7 +237,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
         kind: "venue" as const,
         districtId: "olaiya",
         locationSlug: "fuel-and-go",
-        landmarkId: "olaiya-mini-mart",
+        landmarkId: "fuel-and-go",
       },
       effectiveDecision: {
         activity: "shop",
@@ -251,7 +252,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
     expect(approaches[0]).toMatchObject({
       npcId: resident.identity.id,
       sceneSlug: "city-centre",
-      landmarkId: "olaiya-mini-mart",
+      landmarkId: "fuel-and-go",
       decisionMinute: 480,
       target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
       arrived: false,
@@ -269,7 +270,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
       decisionMinute: 480,
       status: "arrived",
     });
-    expect(arrived.agents[0]!.location).toBeUndefined();
+    expect(arrived.agents[0]!.location).toBeNull();
     const stale = {
       ...state,
       agents: [{
