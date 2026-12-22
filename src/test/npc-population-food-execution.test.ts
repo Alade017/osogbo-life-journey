@@ -23,13 +23,25 @@ describe("food venue execution boundary", () => {
       neighborhoodApproach: null,
     },
   ];
-  it("requires matching frontage and walkable entry without inventing a journey", () => {
+  const verifiedRoads: PopulationRoadAccess[] = [{
+    ...roads[0]!,
+    neighborhoodApproachVerified: true,
+    neighborhoodApproach: {
+      approachPoint: { x: 400, y: 300 },
+      approachCell: [2, 2],
+      exteriorRoadCell: [1, 1],
+      pedestrianRoute: [[1, 1], [1, 2], [2, 2]],
+    },
+  }];
+  it("requires a verified neighborhood approach and walkable venue entry", () => {
     expect(foodPopulationPortal(facility, [], entry, nav.canWalk)).toBeNull();
-    expect(foodPopulationPortal(facility, roads, entry, () => false)).toBeNull();
-    expect(foodPopulationPortal(facility, roads, entry, nav.canWalk)?.interior).toEqual(
-      facility.destination,
-    );
-    expect(foodPopulationPortal(facility, [...roads, ...roads], entry, nav.canWalk)).toBeNull();
+    expect(foodPopulationPortal(facility, roads, entry, nav.canWalk)).toBeNull();
+    expect(foodPopulationPortal(facility, verifiedRoads, entry, () => false)).toBeNull();
+    const portal = foodPopulationPortal(facility, verifiedRoads, entry, nav.canWalk);
+    expect(portal?.interior).toEqual(facility.destination);
+    expect(portal?.exterior.accessCell).toEqual([1, 1]);
+    expect(portal?.exteriorApproach?.pedestrianRoute).toEqual([[1, 1], [1, 2], [2, 2]]);
+    expect(foodPopulationPortal(facility, [...verifiedRoads, ...verifiedRoads], entry, nav.canWalk)).toBeNull();
   });
   it("does not infer shop access for a neighborhood zone or missing catalogue", () => {
     expect(foodVenueShopAccess(facility, "location", [])).toBeNull();
