@@ -27,7 +27,7 @@ function eligibleRuntime() {
     (item) => item.identity.source === "generated" && item.identity.homeDistrictId === "olaiya",
   );
   if (!agent) throw new Error("Expected a generated Olaiya resident.");
-  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) => item.id === "zone-buka-stall")!;
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) => item.id === BUKA_POPULATION_ZONE.zoneId)!;
   return {
     state: {
       ...state,
