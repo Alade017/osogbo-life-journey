@@ -54,8 +54,9 @@ function nextBukaSpawnPosition(state: PopulationRuntime): WalkPoint | null {
   ) ?? null;
 }
 
-/** Buka is a local scene zone, not a road-grid venue endpoint.
- * Only generated Olaiya residents with a live eat decision can claim it.
+/** Buka is a hand-built local scene zone, not a town-grid venue endpoint.
+ * A generated Olaiya resident must first reach the authored neighborhood access point;
+ * the existing forecourt-to-hall door actor then owns the interior crossing.
  */
 export function startBukaPopulationVisit(
   state: PopulationRuntime,
