@@ -2,6 +2,7 @@ import type { NeighborhoodArea } from "./neighborhood-model";
 import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
+import type { PopulationRoadAccess } from "./npc-population-road-access";
 
 const neighborhoodDistrictId = (sceneSlug: string) =>
   sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
@@ -170,5 +171,142 @@ export function confirmPopulationNeighborhoodPosition(
         ? { ...item, neighborhoodPosition: { sceneSlug, x: position.x, y: position.y } }
         : item,
     ),
+  };
+}
+
+
+export type PopulationNeighborhoodVenueApproach = Readonly<{
+  npcId: string;
+  sceneSlug: string;
+  landmarkId: string;
+  decisionMinute: number;
+  target: NpcPoint;
+  access: PopulationRoadAccess;
+  arrived: boolean;
+}>;
+
+/** Local same-district venue approaches only. Cross-district movement still needs a
+ * confirmed town journey and is deliberately not inferred from neighborhood coordinates.
+ */
+export function populationNeighborhoodVenueApproaches(
+  runtime: PopulationRuntime | null,
+  sceneSlug: string,
+  roadAccess: readonly PopulationRoadAccess[],
+): readonly PopulationNeighborhoodVenueApproach[] {
+  if (!runtime) return [];
+  const districtId = neighborhoodDistrictId(sceneSlug);
+  return runtime.agents.flatMap((agent) => {
+    const destination = agent.destination;
+    const decision = agent.effectiveDecision ?? agent.decision;
+    if (
+      agent.identity.source !== "generated" ||
+      agent.identity.homeDistrictId !== districtId ||
+      !destination ||
+      destination.kind !== "venue" ||
+      destination.districtId !== districtId ||
+      destination.locationSlug !== sceneSlug ||
+      !destination.landmarkId ||
+      !decision ||
+      !["work", "shop", "eat"].includes(decision.activity) ||
+      agent.reaction === "safety" ||
+      agent.reaction === "closure" ||
+      agent.bukaVisit ||
+      agent.location?.journey ||
+      (agent.location &&
+        (agent.location.endpoint.destination.kind !== "district" ||
+          agent.location.endpoint.destination.districtId !== districtId))
+    ) return [];
+
+    const matches = roadAccess.filter((row) =>
+      row.landmarkId === destination.landmarkId &&
+      row.locationSlug === sceneSlug &&
+      row.districtId === districtId &&
+      row.neighborhoodApproachVerified &&
+      row.neighborhoodApproach !== null,
+    );
+    if (matches.length !== 1) return [];
+    const access = matches[0]!;
+    const target = access.neighborhoodApproach!.approachPoint;
+    const previous = agent.venueApproach;
+    const arrived =
+      previous?.sceneSlug === sceneSlug &&
+      previous.landmarkId === destination.landmarkId &&
+      previous.decisionMinute === decision.startedAt &&
+      previous.status === "arrived";
+    return [{
+      npcId: agent.identity.id,
+      sceneSlug,
+      landmarkId: destination.landmarkId,
+      decisionMinute: decision.startedAt,
+      target: { x: target.x, y: target.y },
+      access,
+      arrived,
+    }];
+  });
+}
+
+/** Record an exterior arrival only when the mounted neighborhood actor reaches the
+ * exact access point for its current venue intention. This does not enter the venue.
+ */
+export function confirmPopulationVenueApproach(
+  state: PopulationRuntime,
+  assignment: PopulationNeighborhoodVenueApproach,
+  position: NpcPoint,
+  tolerance: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
+  const decision = agent?.effectiveDecision ?? agent?.decision;
+  const access = assignment.access;
+  const approach = access.neighborhoodApproach;
+  if (
+    !agent ||
+    agent.identity.source !== "generated" ||
+    !approach ||
+    !access.neighborhoodApproachVerified ||
+    access.locationSlug !== assignment.sceneSlug ||
+    access.landmarkId !== assignment.landmarkId ||
+    access.districtId !== neighborhoodDistrictId(assignment.sceneSlug) ||
+    agent.identity.homeDistrictId !== access.districtId ||
+    !agent.destination ||
+    agent.destination.kind !== "venue" ||
+    agent.destination.locationSlug !== assignment.sceneSlug ||
+    agent.destination.landmarkId !== assignment.landmarkId ||
+    agent.destination.districtId !== access.districtId ||
+    !decision ||
+    decision.startedAt !== assignment.decisionMinute ||
+    !["work", "shop", "eat"].includes(decision.activity) ||
+    agent.reaction === "safety" ||
+    agent.reaction === "closure" ||
+    agent.bukaVisit ||
+    agent.location?.journey ||
+    (agent.location &&
+      (agent.location.endpoint.destination.kind !== "district" ||
+        agent.location.endpoint.destination.districtId !== access.districtId)) ||
+    ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
+    tolerance <= 0 ||
+    Math.hypot(position.x - assignment.target.x, position.y - assignment.target.y) > tolerance ||
+    Math.abs(assignment.target.x - approach.approachPoint.x) > 0.001 ||
+    Math.abs(assignment.target.y - approach.approachPoint.y) > 0.001
+  ) return state;
+
+  const confirmedPosition = { x: position.x, y: position.y };
+  return {
+    ...state,
+    agents: state.agents.map((item) => item === agent
+      ? {
+          ...item,
+          venueApproach: {
+            sceneSlug: assignment.sceneSlug,
+            landmarkId: assignment.landmarkId,
+            decisionMinute: assignment.decisionMinute,
+            status: "arrived" as const,
+            position: confirmedPosition,
+          },
+          neighborhoodPosition: {
+            sceneSlug: assignment.sceneSlug,
+            ...confirmedPosition,
+          },
+        }
+      : item),
   };
 }
