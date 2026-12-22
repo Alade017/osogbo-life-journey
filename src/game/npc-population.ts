@@ -199,7 +199,9 @@ export function populationForDistrict(
 export function populationForNeighborhood(slug: string): readonly PopulationIdentity[] | undefined {
   const districtId = slug === "city-centre"
     ? "olaiya"
-    : osogboDistrictForPlace(slug, slug) ?? slug;
+    : slug === "fuel-and-go"
+      ? osogboDistrictForPlace(slug, slug) ?? slug
+      : slug;
   if (slug === "olaiya" || !town.districts.some((district) => district.id === districtId))
     return undefined;
   return populationForDistrict(districtId).filter((npc) => npc.source === "generated");
