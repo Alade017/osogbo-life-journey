@@ -19,6 +19,11 @@ export const BUKA_POPULATION_DESTINATION: PopulationDestination = Object.freeze(
   locationSlug: null,
   landmarkId: null,
 });
+export const BUKA_POPULATION_ZONE = Object.freeze({
+  landmarkId: "olaiya-buka",
+  sceneId: bukaLocation.id,
+  districtId: "olaiya",
+});
 
 const closeTo = (a: WalkPoint, b: WalkPoint) =>
   a.every(Number.isFinite) &&
@@ -194,9 +199,3 @@ export function finishBukaPopulationVisit(
   };
 }
 
-/** The local zone is tied to the existing landmark, never a fabricated location slug. */
-export const BUKA_POPULATION_ZONE = Object.freeze({
-  landmarkId: "olaiya-buka",
-  sceneId: bukaLocation.id,
-  districtId: "olaiya",
-});
