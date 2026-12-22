@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
 import { populationFoodFacilities } from "@/game/npc-population-food";
-import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { riverside, riversideHallNavigation } from "@/game/riverside-food-court";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
 
@@ -9,7 +8,6 @@ describe("food venue execution boundary", () => {
   const facility = populationFoodFacilities(() => true).find(
     (item) => item.id === "riverside-food-court",
   )!;
-  const design = getLocationVenueDesign("riverside-food-court", "Food court");
   const nav = riversideHallNavigation();
   const entry = nav.entry;
   const roads: PopulationRoadAccess[] = [
