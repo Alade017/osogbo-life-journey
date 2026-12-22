@@ -9469,11 +9469,32 @@
   background: var(--brand-porcelain);
 }
 
+/* World time of day. One set of tokens drives the city, venue scenes, house and the top bar.
+   Day is the porcelain base. Night is a softer dusk tint, so rooms stay readable. */
+body:has(.world-environment[data-world-phase]) {
+  --world-bg: var(--brand-porcelain);
+  --world-bar: color-mix(in srgb, var(--brand-cream) 92%, transparent);
+  --world-tint: transparent;
+}
+body:has(.world-environment[data-world-phase="sunrise"]) {
+  --world-bg: color-mix(in srgb, #f3c9a6 22%, var(--brand-porcelain));
+  --world-bar: color-mix(in srgb, #f3c9a6 30%, var(--brand-cream));
+  --world-tint: color-mix(in srgb, #f3c9a6 16%, transparent);
+}
+body:has(.world-environment[data-world-phase="sunset"]) {
+  --world-bg: color-mix(in srgb, #e8a35f 24%, var(--brand-porcelain));
+  --world-bar: color-mix(in srgb, #e8a35f 30%, var(--brand-cream));
+  --world-tint: color-mix(in srgb, #e8a35f 18%, transparent);
+}
+body:has(.world-environment[data-world-phase="night"]) {
+  --world-bg: color-mix(in srgb, var(--brand-ink) 30%, var(--brand-porcelain));
+  --world-bar: color-mix(in srgb, var(--brand-ink) 22%, var(--brand-cream));
+  --world-tint: color-mix(in srgb, var(--brand-ink) 22%, transparent);
+}
 .city-game:has(.world-environment[data-world-phase]) {
   color: var(--color-text);
-  background: var(--brand-porcelain);
+  background: var(--world-bg);
 }
-
 .world-environment,
 .world-environment[data-world-phase],
 .world-environment[data-world-phase="night"],
@@ -9481,7 +9502,21 @@
 .world-environment[data-world-phase="sunset"] {
   border-bottom-color: var(--border);
   color: var(--color-text);
-  background: color-mix(in srgb, var(--brand-cream) 92%, transparent);
+  background: var(--world-bar);
+}
+body:has(.world-environment[data-world-phase]) .destination-scene {
+  background: var(--world-bg);
+}
+body:has(.world-environment[data-world-phase]) .house-3d-scene {
+  position: relative;
+}
+body:has(.world-environment[data-world-phase]) .house-3d-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--world-tint);
+  pointer-events: none;
 }
 
 .world-event,
