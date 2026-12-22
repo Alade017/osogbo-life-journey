@@ -2,7 +2,7 @@
 .login-location-card {
   position: fixed;
   z-index: 60;
-  top: 96px;
+  top: calc(var(--home-top, 96px) + 112px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;

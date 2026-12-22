@@ -45,6 +45,7 @@ vi.mock("@/lib/game", () => {
   const query = (key: string) => () => ({ queryKey: [key], queryFn: async () => [] });
   return {
     formatNaira: (value: number) => `₦${value}`,
+    formatNairaShort: (value: number) => `₦${value}`,
     // Any query key resolves to an empty query, so the mock does not drift from the routes.
     q: new Proxy({} as Record<string, unknown>, {
       get: (_target, key) => query(String(key)),

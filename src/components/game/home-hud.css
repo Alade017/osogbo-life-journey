@@ -984,7 +984,7 @@
     min-height: 28px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-    top: calc(var(--home-top) + 50px);
+    top: var(--home-top);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
@@ -1227,7 +1227,7 @@
     font-size: 11px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-    top: calc(var(--home-top) + 46px);
+    top: var(--home-top);
   }
   .game-shell.city-game.navigation-redesign.home-hud
     .home-dashboard
@@ -1295,7 +1295,7 @@
       align-content: center;
     }
     & .home-dashboard .hd-status {
-      top: calc(var(--home-top) + 54px);
+      top: var(--home-top);
     }
     & .home-dashboard .hd-area {
       flex-basis: 210px;
@@ -1934,4 +1934,11 @@
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
   top: 0;
+}
+
+/* Time pill text stays dark on the cream pill (it inherited white before). */
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions * {
+  color: var(--foreground);
+  opacity: 1;
 }
