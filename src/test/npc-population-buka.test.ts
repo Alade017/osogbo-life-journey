@@ -73,6 +73,15 @@ describe("Buka local-zone ownership", () => {
       ),
     };
     expect(startBukaPopulationVisit(withoutApproach, npcId)).toBe(withoutApproach);
+    const wrongApproach = {
+      ...state,
+      agents: state.agents.map((item) =>
+        item.identity.id === npcId && item.venueApproach
+          ? { ...item, venueApproach: { ...item.venueApproach, position: { x: item.venueApproach.position.x + 1, y: item.venueApproach.position.y } } }
+          : item,
+      ),
+    };
+    expect(startBukaPopulationVisit(wrongApproach, npcId)).toBe(wrongApproach);
     const started = startBukaPopulationVisit(state, npcId);
     const visit = started.agents.find((item) => item.identity.id === npcId)?.bukaVisit;
     expect(visit).toEqual({
