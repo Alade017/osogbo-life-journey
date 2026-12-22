@@ -21,11 +21,18 @@ export function foodPopulationPortal(
   if (facility.zoneId || scene.kind !== "venue" || !facility.purposes.includes("dine") || !canWalk(entry)) return null;
   const matches = roads.filter((road) => road.landmarkId === scene.landmarkId &&
     road.locationSlug === scene.locationSlug && road.districtId === scene.districtId);
-  const accessCell = matches.length === 1 ? matches[0]?.roadCells[0] : undefined;
-  if (!accessCell) return null;
+  const match = matches.length === 1 ? matches[0] : undefined;
+  const approach = match?.neighborhoodApproachVerified ? match.neighborhoodApproach : null;
+  if (!match || !approach) return null;
   return {
-    exterior: { destination: { kind: "district", districtId: scene.districtId, locationSlug: null, landmarkId: null }, accessCell },
-    interior: scene, entry, exit: entry,
+    exterior: {
+      destination: { kind: "district", districtId: scene.districtId, locationSlug: null, landmarkId: null },
+      accessCell: approach.exteriorRoadCell,
+    },
+    exteriorApproach: approach,
+    interior: scene,
+    entry,
+    exit: entry,
   };
 }
 
