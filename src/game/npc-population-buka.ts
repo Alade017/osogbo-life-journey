@@ -11,6 +11,7 @@ import {
 } from "./buka-compound";
 import type { WalkPoint } from "./grid-walk-path";
 import type { PopulationDestination } from "./npc-population-movement";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 
 export const BUKA_POPULATION_DESTINATION: PopulationDestination = Object.freeze({
   kind: "district",
@@ -56,6 +57,10 @@ export function startBukaPopulationVisit(
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === npcId);
   const decisionMinute = agent?.effectiveDecision?.startedAt;
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) => item.id === "zone-buka-stall" && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
+  );
+  const approach = agent?.venueApproach;
   if (
     !agent ||
     agent.identity.source !== "generated" ||
@@ -71,6 +76,13 @@ export function startBukaPopulationVisit(
     agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
     agent.destination.locationSlug !== null ||
     agent.destination.landmarkId !== null ||
+    !zone ||
+    !approach ||
+    approach.status !== "arrived" ||
+    approach.sceneSlug !== "city-centre" ||
+    approach.landmarkId !== BUKA_POPULATION_ZONE.landmarkId ||
+    approach.decisionMinute !== decisionMinute ||
+    !closeTo([approach.position.x, approach.position.y], [zone.accessPoint.x, zone.accessPoint.y]) ||
     state.agents.filter((item) => item.bukaVisit).length >=
       bukaStops.hall.filter((stop) => stop.kind === "table").length ||
     !canWalkInBuka("forecourt", bukaSpawn)
@@ -174,6 +186,7 @@ export function finishBukaPopulationVisit(
             bukaVisit: undefined,
             venueExecution: undefined,
             venuePosition: undefined,
+            venueApproach: undefined,
             diningMealProgress: undefined,
           }
         : item,
