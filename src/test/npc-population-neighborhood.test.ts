@@ -6,7 +6,9 @@ import {
   populationNeighborhoodHomeIntent,
   populationNeighborhoodVenueApproaches,
   confirmPopulationVenueApproach,
+  populationNeighborhoodReturnRoute,
 } from "@/game/npc-population-neighborhood";
+import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
 describe("neighborhood population planning", () => {
   it("preserves fallback crowd behavior and gates registered wandering by local street intent", () => {
@@ -212,6 +214,27 @@ describe("local NPC venue approach movement", () => {
   });
 });
 
+
+describe("generated neighborhood return path", () => {
+  it("uses authored market and home access objects when town areas have no path list", () => {
+    const area = {
+      slug: "fish-market",
+      name: "Fish Market",
+      objects: [
+        { id: "market", name: "Market", kind: "market", walkIn: true, x: 120, y: 200 },
+        { id: "home", name: "Homes", kind: "home", walkIn: true, x: 320, y: 300 },
+      ],
+      obstacles: [],
+      roads: [],
+      paths: [],
+    } as unknown as NeighborhoodArea;
+    expect(populationNeighborhoodReturnRoute(area, () => true)).toEqual({
+      start: { x: 120, y: 200 },
+      target: { x: 320, y: 300 },
+    });
+    expect(populationNeighborhoodReturnRoute(area, () => false)).toBeNull();
+  });
+});
 
 describe("hand-built Olaiya Buka approach", () => {
   it("routes only an eligible Olaiya eater to the authored Buka zone access point", () => {
