@@ -193,7 +193,8 @@ export function populationForDistrict(
   return NPC_POPULATION.filter((npc) => npc.homeDistrictId === districtId);
 }
 
-/** Only one canonical neighborhood scene per district owns its registered residents.
+/** Canonical district neighborhoods own their registered residents. Fuel & Go is the
+ * one explicit hand-built destination-area exception with its own verified local approach.
  * Other destination scenes retain their existing anonymous crowds until travel integration.
  */
 export function populationForNeighborhood(slug: string): readonly PopulationIdentity[] | undefined {
