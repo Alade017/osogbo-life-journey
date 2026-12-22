@@ -362,6 +362,142 @@ export function confirmPopulationVenueApproach(
 }
 
 
+export const FUEL_MART_POPULATION_ZONE = Object.freeze({
+  landmarkId: "olaiya-mini-mart",
+  zoneId: "zone-mini-mart",
+  neighborhoodSlug: "city-centre",
+  districtId: "olaiya",
+  venueSlug: "fuel-and-go",
+});
+
+export type PopulationNeighborhoodFuelMartApproach = Readonly<{
+  npcId: string;
+  sceneSlug: typeof FUEL_MART_POPULATION_ZONE.neighborhoodSlug;
+  landmarkId: typeof FUEL_MART_POPULATION_ZONE.landmarkId;
+  decisionMinute: number;
+  target: NpcPoint;
+  arrived: boolean;
+}>;
+
+/** Fuel & Go is hand-built: route to its existing mini-mart zone, not the town-grid transform. */
+export function populationNeighborhoodFuelMartApproaches(
+  runtime: PopulationRuntime | null,
+  sceneSlug: string,
+): readonly PopulationNeighborhoodFuelMartApproach[] {
+  if (!runtime || sceneSlug !== FUEL_MART_POPULATION_ZONE.neighborhoodSlug) return [];
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
+      item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+  );
+  if (!zone) return [];
+  return runtime.agents.flatMap((agent) => {
+    const decision = agent.effectiveDecision;
+    const destination = agent.destination;
+    if (
+      agent.identity.source !== "generated" ||
+      agent.identity.homeDistrictId !== FUEL_MART_POPULATION_ZONE.districtId ||
+      agent.reaction !== "routine" ||
+      !decision ||
+      !["shop", "eat"].includes(decision.activity) ||
+      destination?.kind !== "venue" ||
+      destination.districtId !== FUEL_MART_POPULATION_ZONE.districtId ||
+      destination.locationSlug !== FUEL_MART_POPULATION_ZONE.venueSlug ||
+      destination.landmarkId !== FUEL_MART_POPULATION_ZONE.landmarkId ||
+      agent.location ||
+      agent.venueExecution ||
+      agent.fuelMartVisit ||
+      agent.bukaVisit ||
+      agent.neighborhoodReturn?.status === "walking"
+    ) return [];
+    const previous = agent.venueApproach;
+    const arrived =
+      previous?.sceneSlug === sceneSlug &&
+      previous.landmarkId === zone.landmarkId &&
+      previous.decisionMinute === decision.startedAt &&
+      previous.status === "arrived";
+    return [{
+      npcId: agent.identity.id,
+      sceneSlug,
+      landmarkId: zone.landmarkId,
+      decisionMinute: decision.startedAt,
+      target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      arrived,
+    }];
+  });
+}
+
+/** Confirm arrival at the authored mini-mart frontage before a Fuel & Go scene visit can start. */
+export function confirmPopulationFuelMartApproach(
+  state: PopulationRuntime,
+  assignment: PopulationNeighborhoodFuelMartApproach,
+  position: NpcPoint,
+  tolerance: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
+  const decision = agent?.effectiveDecision;
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
+      item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+  );
+  const destination = agent?.destination;
+  if (
+    !agent ||
+    !zone ||
+    agent.identity.source !== "generated" ||
+    agent.identity.homeDistrictId !== FUEL_MART_POPULATION_ZONE.districtId ||
+    agent.reaction !== "routine" ||
+    !decision ||
+    !["shop", "eat"].includes(decision.activity) ||
+    decision.startedAt !== assignment.decisionMinute ||
+    destination?.kind !== "venue" ||
+    destination.districtId !== FUEL_MART_POPULATION_ZONE.districtId ||
+    destination.locationSlug !== FUEL_MART_POPULATION_ZONE.venueSlug ||
+    destination.landmarkId !== FUEL_MART_POPULATION_ZONE.landmarkId ||
+    agent.location ||
+    agent.venueExecution ||
+    agent.fuelMartVisit ||
+    agent.bukaVisit ||
+    agent.neighborhoodReturn?.status === "walking" ||
+    assignment.sceneSlug !== FUEL_MART_POPULATION_ZONE.neighborhoodSlug ||
+    assignment.landmarkId !== zone.landmarkId ||
+    ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
+    tolerance <= 0 ||
+    Math.hypot(position.x - assignment.target.x, position.y - assignment.target.y) > tolerance ||
+    Math.abs(assignment.target.x - zone.accessPoint.x) > 0.001 ||
+    Math.abs(assignment.target.y - zone.accessPoint.y) > 0.001
+  ) return state;
+
+  const confirmedPosition = { x: position.x, y: position.y };
+  if (
+    !agent.neighborhoodReturn &&
+    agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
+    agent.venueApproach.landmarkId === assignment.landmarkId &&
+    agent.venueApproach.decisionMinute === assignment.decisionMinute &&
+    agent.venueApproach.status === "arrived" &&
+    agent.neighborhoodPosition?.sceneSlug === assignment.sceneSlug &&
+    agent.neighborhoodPosition.x === confirmedPosition.x &&
+    agent.neighborhoodPosition.y === confirmedPosition.y
+  ) return state;
+  return {
+    ...state,
+    agents: state.agents.map((item) => item === agent
+      ? {
+          ...item,
+          venueApproach: {
+            sceneSlug: assignment.sceneSlug,
+            landmarkId: assignment.landmarkId,
+            decisionMinute: assignment.decisionMinute,
+            status: "arrived" as const,
+            position: confirmedPosition,
+          },
+          neighborhoodPosition: { sceneSlug: assignment.sceneSlug, ...confirmedPosition },
+          neighborhoodReturn: undefined,
+        }
+      : item),
+  };
+}
+
+
 export type PopulationNeighborhoodBukaApproach = Readonly<{
   npcId: string;
   sceneSlug: typeof BUKA_POPULATION_ZONE.neighborhoodSlug;
