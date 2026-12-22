@@ -28,7 +28,7 @@ import { HousingChooser } from "@/components/game/housing/HousingChooser";
 import { HousingRepossessionNotice } from "@/components/game/housing/HousingRepossessionNotice";
 import { GameTimeProvider } from "@/components/game/GameTimeProvider";
 import { OutsideTransition } from "@/components/game/OutsideTransition";
-import { WorldEnvironment } from "@/components/game/WorldEnvironment";
+import { HomeTopLead, WorldEnvironment } from "@/components/game/WorldEnvironment";
 import { LoginStreakProvider } from "@/components/game/LoginStreakProvider";
 import { NpcPopulationProvider } from "@/components/game/NpcPopulationProvider";
 import { gameTimeFromCharacter } from "@/lib/game-time";
@@ -338,6 +338,7 @@ function GameLayout() {
                         location={currentLocation?.name ?? "Osogbo"}
                         unread={unread}
                         showNotifications={pathname !== "/neighborhood"}
+                        topLead={homeHud ? <HomeTopLead /> : undefined}
                       >
                         <LoginLocationCard locationName={currentLocation?.name} />
                         <Outlet />

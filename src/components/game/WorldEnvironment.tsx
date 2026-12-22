@@ -9,8 +9,53 @@ import { useDistrictPower } from "@/hooks/use-district-power";
 import { useGameAudioEvents } from "@/hooks/use-game-audio-events";
 import { useGameScreenAlerts } from "@/hooks/use-game-screen-alerts";
 
-export function WorldEnvironment({ immersive = false }: { immersive?: boolean }) {
+/** Home top row, left and centre: the city time pill and the today chevron with its panel. */
+export function HomeTopLead() {
   const [todayOpen, setTodayOpen] = useState(false);
+  const world = useWorldClock();
+  const time = world.data ?? INITIAL_GAME_TIME;
+  return (
+    <>
+      <div className="home-world-conditions">
+        <Clock size={16} aria-hidden="true" />
+        <span className="world-clock-label">{formatGameTime(time)}</span>
+      </div>
+      <button
+        type="button"
+        className="home-today-toggle"
+        aria-expanded={todayOpen}
+        aria-label={todayOpen ? "Close today panel" : "Open today panel"}
+        onClick={() => setTodayOpen((value) => !value)}
+      >
+        {todayOpen ? (
+          <ChevronUp size={18} aria-hidden="true" />
+        ) : (
+          <ChevronDown size={18} aria-hidden="true" />
+        )}
+      </button>
+      {todayOpen && (
+        <section className="home-today-panel" aria-label="Today in Osogbo">
+          <div className="home-today-head">
+            <span className="world-clock-label">
+              <Building2 size={18} aria-hidden="true" />
+              CITY · {formatGameTime(time)}
+            </span>
+            <button
+              type="button"
+              aria-label="Close today panel"
+              onClick={() => setTodayOpen(false)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <LiveOsogboWeather />
+        </section>
+      )}
+    </>
+  );
+}
+
+export function WorldEnvironment({ immersive = false }: { immersive?: boolean }) {
   useGameAudioEvents();
   useGameScreenAlerts();
   const world = useWorldClock();
@@ -61,47 +106,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       data-world-weather={weather}
       aria-label="Current world conditions"
     >
-      {immersive ? (
-        <>
-          <div className="home-world-conditions">
-            <Clock size={16} aria-hidden="true" />
-            <span className="world-clock-label">{formatGameTime(time)}</span>
-          </div>
-          <button
-            type="button"
-            className="home-today-toggle"
-            aria-expanded={todayOpen}
-            aria-label={todayOpen ? "Close today panel" : "Open today panel"}
-            onClick={() => setTodayOpen((value) => !value)}
-          >
-            {todayOpen ? (
-              <ChevronUp size={18} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={18} aria-hidden="true" />
-            )}
-          </button>
-          {todayOpen && (
-            <section className="home-today-panel" aria-label="Today in Osogbo">
-              <div className="home-today-head">
-                <span className="world-clock-label">
-                  <Building2 size={18} aria-hidden="true" />
-                  CITY · {formatGameTime(time)}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Close today panel"
-                  onClick={() => setTodayOpen(false)}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
-              <LiveOsogboWeather />
-            </section>
-          )}
-        </>
-      ) : (
-        conditions
-      )}
+      {!immersive && conditions}
       {outage && (
         <span className="world-condition world-outage">
           <Zap size={15} /> {power.districtName} power out · until {power.endsAt}

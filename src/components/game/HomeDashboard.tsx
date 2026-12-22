@@ -14,12 +14,14 @@ export function HomeDashboard({
   location,
   unread,
   showNotifications = true,
+  topLead,
   children,
 }: {
   player: PlayerState;
   location: string;
   unread: number;
   showNotifications?: boolean;
+  topLead?: ReactNode;
   children: ReactNode;
 }) {
   const notificationsPopup = useNotificationsPopup();
@@ -27,6 +29,7 @@ export function HomeDashboard({
     <section className="home-dashboard" aria-label="Player dashboard">
       <div className="hd-stage">
         <header className="hd-status" aria-label="Player status">
+          <div className="hd-lead">{topLead}</div>
           <div className="hd-status-actions">
             {showNotifications && (
               <button
