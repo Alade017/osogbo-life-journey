@@ -66,6 +66,14 @@ export function populationNeighborhoodOwnsActor(
   if (!runtime || !agent) return true;
   if (agent.bukaVisit) return false;
   const districtId = neighborhoodDistrictId(sceneSlug);
+  // Fuel & Go is a separate hand-built location area inside Oke-Fia. Do not
+  // duplicate every Oke-Fia resident into that scene; only its current visitors own it.
+  if (
+    sceneSlug === FUEL_MART_POPULATION_ZONE.neighborhoodSlug &&
+    (agent.destination?.kind !== "venue" ||
+      agent.destination.districtId !== districtId ||
+      agent.destination.locationSlug !== sceneSlug)
+  ) return false;
   if (!agent.location) {
     if (agent.neighborhoodPosition) return agent.neighborhoodPosition.sceneSlug === sceneSlug;
     return agent.identity.homeDistrictId === districtId;
