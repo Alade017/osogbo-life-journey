@@ -53,6 +53,12 @@ describe("observed occupational execution", () => {
     const placed = initializePopulationVenue(state, {
       portal, kind:"ojaObaMarket", fixtures:ojaObaPopulationFixtures,
       navigation:ojaObaPopulationNavigation, isActive:slug=>slug===portal.interior.locationSlug,
+      environment: {
+        weather: "sunny" as const,
+        events: [],
+        closedLocationSlugs: new Set<string>(),
+        unsafeDistrictIds: new Set<string>(),
+      },
       occupied:[], reservedFixtureIds:new Set<string>(),
     });
     const agent = placed.agents.find(item=>item.venueExecution)!;
