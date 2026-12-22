@@ -7,6 +7,9 @@ import {
   populationNeighborhoodVenueApproaches,
   confirmPopulationVenueApproach,
   populationNeighborhoodReturnRoute,
+  populationNeighborhoodFuelMartApproaches,
+  confirmPopulationFuelMartApproach,
+  FUEL_MART_POPULATION_ZONE,
 } from "@/game/npc-population-neighborhood";
 import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
@@ -214,6 +217,69 @@ describe("local NPC venue approach movement", () => {
   });
 });
 
+
+
+describe("hand-built Olaiya Fuel & Go approach", () => {
+  it("routes only a current Fuel & Go shop/eat intention to the authored mini-mart frontage", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "olaiya",
+    )!;
+    const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+      (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
+        item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+    )!;
+    const assigned = {
+      ...resident,
+      reaction: "routine" as const,
+      destination: {
+        kind: "venue" as const,
+        districtId: "olaiya",
+        locationSlug: "fuel-and-go",
+        landmarkId: "olaiya-mini-mart",
+      },
+      effectiveDecision: {
+        activity: "shop",
+        place: "market",
+        reason: "need",
+        startedAt: 480,
+      } as const,
+    };
+    const state = { ...runtime, agents: [assigned] };
+    const approaches = populationNeighborhoodFuelMartApproaches(state, "city-centre");
+    expect(approaches).toHaveLength(1);
+    expect(approaches[0]).toMatchObject({
+      npcId: resident.identity.id,
+      sceneSlug: "city-centre",
+      landmarkId: "olaiya-mini-mart",
+      decisionMinute: 480,
+      target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      arrived: false,
+    });
+    expect(populationNeighborhoodFuelMartApproaches(state, "fuel-and-go")).toEqual([]);
+    const approach = approaches[0]!;
+    expect(confirmPopulationFuelMartApproach(state, approach, {
+      x: zone.accessPoint.x + 1,
+      y: zone.accessPoint.y,
+    }, 0.35)).toBe(state);
+    const arrived = confirmPopulationFuelMartApproach(state, approach, zone.accessPoint, 0.35);
+    expect(arrived.agents[0]!.venueApproach).toMatchObject({
+      sceneSlug: "city-centre",
+      landmarkId: "olaiya-mini-mart",
+      decisionMinute: 480,
+      status: "arrived",
+    });
+    expect(arrived.agents[0]!.location).toBeUndefined();
+    const stale = {
+      ...state,
+      agents: [{
+        ...assigned,
+        effectiveDecision: { ...assigned.effectiveDecision, startedAt: 481 },
+      }],
+    };
+    expect(confirmPopulationFuelMartApproach(stale, approach, zone.accessPoint, 0.35)).toBe(stale);
+  });
+});
 
 describe("generated neighborhood return path", () => {
   it("uses authored market and home access objects when town areas have no path list", () => {
