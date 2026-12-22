@@ -19,8 +19,27 @@ describe("population access and planning mode", () => {
       access[0]!.neighborhoodApproach !== null,
     );
     if (access[0]!.neighborhoodApproach) {
-      const { pedestrianRoute, approachCell, exteriorRoadCell } =
+      const { pedestrianRoute, approachCell, approachPoint, exteriorRoadCell } =
         access[0]!.neighborhoodApproach;
+      const anchor = townAnchorForSlug(access[0]!.locationSlug)!.grid!;
+      expect(approachPoint).toEqual({
+        x: 320 + (approachCell[0] - anchor.x) * TOWN_TILE_SIZE,
+        y: 300 + (approachCell[1] - anchor.z) * TOWN_TILE_SIZE,
+      });
+      const obstacles = neighborhoodAreaForSlug(access[0]!.locationSlug).obstacles ?? [];
+      expect(
+        pedestrianRoute.every(([x, z]) => {
+          const point = {
+            x: 320 + (x - anchor.x) * TOWN_TILE_SIZE,
+            y: 300 + (z - anchor.z) * TOWN_TILE_SIZE,
+          };
+          return !obstacles.some(
+            (obstacle) =>
+              Math.abs(point.x - obstacle.x) < (obstacle.width ?? 0) / 2 + 18 &&
+              Math.abs(point.y - obstacle.y) < (obstacle.height ?? 0) / 2 + 18,
+          );
+        }),
+      ).toBe(true);
       expect(pedestrianRoute[0]).toEqual(exteriorRoadCell);
       expect(pedestrianRoute[pedestrianRoute.length - 1]).toEqual(approachCell);
       expect(
