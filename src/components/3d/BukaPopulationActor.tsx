@@ -67,7 +67,7 @@ export function BukaPopulationActor({
           agent.destination.landmarkId === null &&
           !agent.location &&
           !agent.venueExecution &&
-          !agent.neighborhoodReturn &&
+          agent.neighborhoodReturn?.status !== "walking" &&
           !agent.bukaVisit;
       })
       .sort((a, b) =>
