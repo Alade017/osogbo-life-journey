@@ -319,7 +319,7 @@ function BasicLocationVenueScene({
         ? foodPopulationPortal(
             foodFacility,
             population.roadAccess,
-            [dineNavigation.spawn[0], dineNavigation.spawn[2]],
+            dineNavigation.entry,
             dineNavigation.canWalk,
           )
         : null,
