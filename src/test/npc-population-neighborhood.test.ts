@@ -14,9 +14,8 @@ import {
   confirmPopulationBukaApproach,
 } from "@/game/npc-population-neighborhood";
 import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "@/game/npc-population-buka";
-import type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { FUEL_AND_GO_AREA, type NeighborhoodArea } from "@/game/neighborhood-model";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
-import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "@/game/neighborhood-interactions";
 describe("neighborhood population planning", () => {
   it("preserves fallback crowd behavior and gates registered wandering by local street intent", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
@@ -223,22 +222,22 @@ describe("local NPC venue approach movement", () => {
 
 
 
-describe("hand-built Olaiya Fuel & Go approach", () => {
-  it("routes only a current Fuel & Go shop/eat intention to the authored mini-mart frontage", () => {
+describe("hand-built Oke-Fia Fuel & Go approach", () => {
+  it("routes only a current Fuel & Go intention to the authored forecourt entrance", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
     const resident = runtime.agents.find(
-      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "olaiya",
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "oke-fia",
     )!;
-    const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-      (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
-        item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
-    )!;
+    const entrance = FUEL_AND_GO_AREA.paths?.find(
+      (path) => path.id === FUEL_MART_POPULATION_ZONE.entrancePathId,
+    )?.from;
+    expect(entrance).toBeDefined();
     const assigned = {
       ...resident,
       reaction: "routine" as const,
       destination: {
         kind: "venue" as const,
-        districtId: "olaiya",
+        districtId: "oke-fia",
         locationSlug: "fuel-and-go",
         landmarkId: "fuel-and-go",
       },
@@ -250,25 +249,25 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
       } as const,
     };
     const state = { ...runtime, agents: [assigned] };
-    const approaches = populationNeighborhoodFuelMartApproaches(state, "city-centre");
+    const approaches = populationNeighborhoodFuelMartApproaches(state, "fuel-and-go");
     expect(approaches).toHaveLength(1);
     expect(approaches[0]).toMatchObject({
       npcId: resident.identity.id,
-      sceneSlug: "city-centre",
+      sceneSlug: "fuel-and-go",
       landmarkId: "fuel-and-go",
       decisionMinute: 480,
-      target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      target: entrance,
       arrived: false,
     });
-    expect(populationNeighborhoodFuelMartApproaches(state, "fuel-and-go")).toEqual([]);
+    expect(populationNeighborhoodFuelMartApproaches(state, "city-centre")).toEqual([]);
     const approach = approaches[0]!;
     expect(confirmPopulationFuelMartApproach(state, approach, {
-      x: zone.accessPoint.x + 1,
-      y: zone.accessPoint.y,
+      x: entrance!.x + 1,
+      y: entrance!.y,
     }, 0.35)).toBe(state);
-    const arrived = confirmPopulationFuelMartApproach(state, approach, zone.accessPoint, 0.35);
+    const arrived = confirmPopulationFuelMartApproach(state, approach, entrance!, 0.35);
     expect(arrived.agents[0]!.venueApproach).toMatchObject({
-      sceneSlug: "city-centre",
+      sceneSlug: "fuel-and-go",
       landmarkId: "fuel-and-go",
       decisionMinute: 480,
       status: "arrived",
@@ -281,7 +280,7 @@ describe("hand-built Olaiya Fuel & Go approach", () => {
         effectiveDecision: { ...assigned.effectiveDecision, startedAt: 481 },
       }],
     };
-    expect(confirmPopulationFuelMartApproach(stale, approach, zone.accessPoint, 0.35)).toBe(stale);
+    expect(confirmPopulationFuelMartApproach(stale, approach, entrance!, 0.35)).toBe(stale);
   });
 });
 
