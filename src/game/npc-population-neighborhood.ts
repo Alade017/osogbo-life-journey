@@ -3,6 +3,8 @@ import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
+import { BUKA_POPULATION_DESTINATION } from "./npc-population-buka";
 
 const neighborhoodDistrictId = (sceneSlug: string) =>
   sceneSlug === "city-centre" ? "olaiya" : sceneSlug;
@@ -342,6 +344,130 @@ export function confirmPopulationVenueApproach(
               accessCell: approach.approachCell,
             },
             journey: null,
+          },
+        }
+      : item),
+  };
+}
+
+
+export type PopulationNeighborhoodBukaApproach = Readonly<{
+  npcId: string;
+  sceneSlug: "city-centre";
+  landmarkId: "olaiya-buka";
+  decisionMinute: number;
+  target: NpcPoint;
+  arrived: boolean;
+}>;
+
+/** Hand-built Olaiya uses its existing authored Buka zone access point, not the town-grid transform. */
+export function populationNeighborhoodBukaApproaches(
+  runtime: PopulationRuntime | null,
+  sceneSlug: string,
+): readonly PopulationNeighborhoodBukaApproach[] {
+  if (!runtime || sceneSlug !== "city-centre") return [];
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+  );
+  if (!zone) return [];
+  return runtime.agents.flatMap((agent) => {
+    const decision = agent.effectiveDecision;
+    if (
+      agent.identity.source !== "generated" ||
+      agent.identity.homeDistrictId !== "olaiya" ||
+      agent.reaction !== "routine" ||
+      decision?.activity !== "eat" ||
+      !agent.destination ||
+      agent.destination.kind !== BUKA_POPULATION_DESTINATION.kind ||
+      agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
+      agent.destination.locationSlug !== null ||
+      agent.destination.landmarkId !== null ||
+      agent.location ||
+      agent.venueExecution ||
+      agent.neighborhoodReturn ||
+      agent.bukaVisit
+    ) return [];
+    const previous = agent.venueApproach;
+    const arrived =
+      previous?.sceneSlug === sceneSlug &&
+      previous.landmarkId === zone.landmarkId &&
+      previous.decisionMinute === decision.startedAt &&
+      previous.status === "arrived";
+    return [{
+      npcId: agent.identity.id,
+      sceneSlug,
+      landmarkId: "olaiya-buka",
+      decisionMinute: decision.startedAt,
+      target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      arrived,
+    }];
+  });
+}
+
+/** Confirm the exact authored Olaiya Buka zone approach before its separate door actor can start. */
+export function confirmPopulationBukaApproach(
+  state: PopulationRuntime,
+  assignment: PopulationNeighborhoodBukaApproach,
+  position: NpcPoint,
+  tolerance: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
+  const decision = agent?.effectiveDecision;
+  const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+    (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+  );
+  if (
+    !agent ||
+    !zone ||
+    agent.identity.source !== "generated" ||
+    agent.identity.homeDistrictId !== "olaiya" ||
+    agent.reaction !== "routine" ||
+    decision?.activity !== "eat" ||
+    decision.startedAt !== assignment.decisionMinute ||
+    !agent.destination ||
+    agent.destination.kind !== BUKA_POPULATION_DESTINATION.kind ||
+    agent.destination.districtId !== BUKA_POPULATION_DESTINATION.districtId ||
+    agent.destination.locationSlug !== null ||
+    agent.destination.landmarkId !== null ||
+    agent.location ||
+    agent.venueExecution ||
+    agent.neighborhoodReturn ||
+    agent.bukaVisit ||
+    assignment.sceneSlug !== "city-centre" ||
+    assignment.landmarkId !== zone.landmarkId ||
+    ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
+    tolerance <= 0 ||
+    Math.hypot(position.x - assignment.target.x, position.y - assignment.target.y) > tolerance ||
+    Math.abs(assignment.target.x - zone.accessPoint.x) > 0.001 ||
+    Math.abs(assignment.target.y - zone.accessPoint.y) > 0.001
+  ) return state;
+
+  if (
+    agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
+    agent.venueApproach.landmarkId === assignment.landmarkId &&
+    agent.venueApproach.decisionMinute === assignment.decisionMinute &&
+    agent.venueApproach.status === "arrived" &&
+    agent.neighborhoodPosition?.sceneSlug === assignment.sceneSlug &&
+    agent.neighborhoodPosition.x === position.x &&
+    agent.neighborhoodPosition.y === position.y
+  ) return state;
+
+  const confirmedPosition = { x: position.x, y: position.y };
+  return {
+    ...state,
+    agents: state.agents.map((item) => item === agent
+      ? {
+          ...item,
+          venueApproach: {
+            sceneSlug: assignment.sceneSlug,
+            landmarkId: assignment.landmarkId,
+            decisionMinute: assignment.decisionMinute,
+            status: "arrived" as const,
+            position: confirmedPosition,
+          },
+          neighborhoodPosition: {
+            sceneSlug: assignment.sceneSlug,
+            ...confirmedPosition,
           },
         }
       : item),
