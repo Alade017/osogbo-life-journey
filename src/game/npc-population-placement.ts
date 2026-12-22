@@ -10,8 +10,6 @@ import {
 import type { WalkPoint } from "./grid-walk-path";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
-import { resolvePopulationDestination } from "./npc-population-movement";
-import { decideNpcActivity } from "./npc-population-needs";
 
 type Navigation = {
   canWalk: (point: WalkPoint) => boolean;
@@ -37,28 +35,63 @@ export function initializePopulationVenue(
 ): PopulationRuntime {
   const { portal, navigation } = args;
   const scene = portal.interior;
+  const approach = portal.exteriorApproach;
+  const route = approach?.pedestrianRoute;
+  const routeVerified =
+    !!approach &&
+    !!route?.length &&
+    portal.exterior.destination.kind === "district" &&
+    approach.approachCell[0] === portal.exterior.accessCell[0] &&
+    approach.approachCell[1] === portal.exterior.accessCell[1] &&
+    route[0]![0] === approach.exteriorRoadCell[0] &&
+    route[0]![1] === approach.exteriorRoadCell[1] &&
+    route[route.length - 1]![0] === approach.approachCell[0] &&
+    route[route.length - 1]![1] === approach.approachCell[1] &&
+    route.every((cell, index) =>
+      Number.isInteger(cell[0]) &&
+      Number.isInteger(cell[1]) &&
+      (index === 0 ||
+        Math.abs(cell[0] - route[index - 1]![0]) +
+          Math.abs(cell[1] - route[index - 1]![1]) === 1),
+    );
   if (
     !scene.locationSlug ||
+    !scene.landmarkId ||
     !args.isActive(scene.locationSlug) ||
+    !routeVerified ||
     !navigation.canWalk(portal.entry) ||
+    !navigation.canWalk(portal.exit) ||
     args.entryOccupied?.some((point) => distance(point, portal.entry) < 0.8)
   )
     return state;
+
   for (const agent of state.agents) {
+    const decision = agent.effectiveDecision;
+    const location = agent.location;
+    const arrived = agent.venueApproach;
     if (
-      agent.location ||
-      agent.neighborhoodReturn?.sceneSlug === scene.locationSlug ||
-      agent.identity.homeDistrictId !== scene.districtId
-    ) continue;
-    const decision = decideNpcActivity(agent.identity, agent.needs, state.time, agent.decision);
-    if (!decision || !(args.kind === "food" ? decision.activity === "eat" : ["shop", "work"].includes(decision.activity))) continue;
-    const destination = resolvePopulationDestination(agent.identity, decision, args.isActive);
-    if (!destination || !samePopulationScene(destination, scene)) continue;
+      !location ||
+      location.journey ||
+      !samePopulationScene(location.endpoint.destination, portal.exterior.destination) ||
+      location.endpoint.accessCell[0] !== portal.exterior.accessCell[0] ||
+      location.endpoint.accessCell[1] !== portal.exterior.accessCell[1] ||
+      agent.identity.homeDistrictId !== scene.districtId ||
+      !agent.destination ||
+      !samePopulationScene(agent.destination, scene) ||
+      !decision ||
+      !(args.kind === "food"
+        ? decision.activity === "eat"
+        : ["shop", "work"].includes(decision.activity)) ||
+      !arrived ||
+      arrived.status !== "arrived" ||
+      arrived.sceneSlug !== scene.locationSlug ||
+      arrived.landmarkId !== scene.landmarkId ||
+      arrived.decisionMinute !== decision.startedAt
+    )
+      continue;
+
     const placed: PopulationAgent = {
       ...agent,
-      decision,
-      effectiveDecision: decision,
-      destination,
       location: {
         endpoint: { destination: scene, accessCell: portal.exterior.accessCell },
         journey: null,
