@@ -1,8 +1,10 @@
 import type { PopulationRuntime, PopulationAgent } from "./npc-population-runtime";
 import {
   hasVerifiedPopulationExteriorApproach,
+  confirmPopulationPortalEntry,
   type PopulationScenePortal,
 } from "./npc-population-portal";
+import type { PopulationEnvironment } from "./npc-population-environment";
 import {
   samePopulationScene,
   sameVenueExecution,
@@ -31,6 +33,7 @@ export function initializePopulationVenue(
     fixtures: readonly VenueFixture[];
     navigation: Navigation;
     isActive: (slug: string) => boolean;
+    environment: PopulationEnvironment;
     occupied: readonly WalkPoint[];
     entryOccupied?: readonly WalkPoint[];
     reservedFixtureIds: ReadonlySet<string>;
@@ -83,12 +86,18 @@ export function initializePopulationVenue(
     )
       continue;
 
+    const enteredLocation = confirmPopulationPortalEntry({
+      location,
+      portal,
+      time: state.time,
+      environment: args.environment,
+      canWalk: navigation.canWalk,
+      entryReady: true,
+    });
+    if (!enteredLocation) continue;
     const placed: PopulationAgent = {
       ...agent,
-      location: {
-        endpoint: { destination: scene, accessCell: portal.exterior.accessCell },
-        journey: null,
-      },
+      location: enteredLocation,
       venuePosition: portal.entry,
     };
     const execution = planPopulationVenueExecution({
