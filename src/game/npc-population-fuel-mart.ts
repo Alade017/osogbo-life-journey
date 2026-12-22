@@ -12,6 +12,8 @@ import type { WalkPoint } from "./grid-walk-path";
 import { isDiningItem } from "@/lib/food-venue";
 import { purchaseTotal, shopIsOpen } from "@/lib/economy-service";
 import { npcEssentialReserve } from "./npc-population-economy";
+import { FUEL_MART_POPULATION_ZONE } from "./npc-population-neighborhood";
+import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 
 export function fuelMartVisitLegs() {
   const enter = planFuelMartPopulationAccess(FUEL_AND_GO.spawn);
@@ -30,8 +32,17 @@ export function initializeFuelMartPopulation(
   rows: readonly PopulationFoodCatalogueRow[] = [],
 ): PopulationRuntime {
   const scene = access.facility.destination;
-  if (scene.locationSlug !== "fuel-and-go" || !isActive(scene.locationSlug) ||
-      !fuelMartVisitLegs() || Math.hypot(player[0]-FUEL_AND_GO.spawn[0], player[1]-FUEL_AND_GO.spawn[1]) < 0.8 ||
+  const neighborhoodZone = NEIGHBORHOOD_INTERACTABLE_ZONES.find((item) =>
+    item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
+    item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
+  );
+  if (scene.locationSlug !== FUEL_MART_POPULATION_ZONE.venueSlug ||
+      scene.districtId !== FUEL_MART_POPULATION_ZONE.districtId ||
+      scene.landmarkId !== FUEL_MART_POPULATION_ZONE.landmarkId ||
+      !neighborhoodZone ||
+      !isActive(scene.locationSlug) ||
+      !fuelMartVisitLegs() ||
+      Math.hypot(player[0]-FUEL_AND_GO.spawn[0], player[1]-FUEL_AND_GO.spawn[1]) < 0.8 ||
       state.agents.some((agent) => agent.location && samePopulationScene(agent.location.endpoint.destination, scene))) return state;
   const matches = roads.filter((road) => road.landmarkId === scene.landmarkId &&
     road.locationSlug === scene.locationSlug && road.districtId === scene.districtId);
@@ -46,11 +57,17 @@ export function initializeFuelMartPopulation(
       agent.reaction !== "routine" ||
       !approach ||
       approach.status !== "arrived" ||
-      approach.sceneSlug !== "city-centre" ||
+      approach.sceneSlug !== FUEL_MART_POPULATION_ZONE.neighborhoodSlug ||
       approach.landmarkId !== scene.landmarkId ||
       !Number.isSafeInteger(approach.decisionMinute) ||
+      ![approach.position.x, approach.position.y].every(Number.isFinite) ||
+      Math.hypot(
+        approach.position.x - neighborhoodZone.accessPoint.x,
+        approach.position.y - neighborhoodZone.accessPoint.y,
+      ) > 0.35 ||
       !agent.neighborhoodPosition ||
       agent.neighborhoodPosition.sceneSlug !== approach.sceneSlug ||
+      ![agent.neighborhoodPosition.x, agent.neighborhoodPosition.y].every(Number.isFinite) ||
       Math.hypot(
         agent.neighborhoodPosition.x - approach.position.x,
         agent.neighborhoodPosition.y - approach.position.y,
