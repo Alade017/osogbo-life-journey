@@ -290,6 +290,15 @@ export function confirmPopulationVenueApproach(
   ) return state;
 
   const confirmedPosition = { x: position.x, y: position.y };
+  if (
+    agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
+    agent.venueApproach.landmarkId === assignment.landmarkId &&
+    agent.venueApproach.decisionMinute === assignment.decisionMinute &&
+    agent.venueApproach.status === "arrived" &&
+    agent.neighborhoodPosition?.sceneSlug === assignment.sceneSlug &&
+    agent.neighborhoodPosition.x === confirmedPosition.x &&
+    agent.neighborhoodPosition.y === confirmedPosition.y
+  ) return state;
   return {
     ...state,
     agents: state.agents.map((item) => item === agent
