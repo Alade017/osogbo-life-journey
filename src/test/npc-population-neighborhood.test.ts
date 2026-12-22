@@ -211,3 +211,55 @@ describe("local NPC venue approach movement", () => {
     expect(arrived.agents[0]!.venueExecution).toBeUndefined();
   });
 });
+
+
+describe("hand-built Olaiya Buka approach", () => {
+  it("routes only an eligible Olaiya eater to the authored Buka zone access point", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId === "olaiya",
+    )!;
+    const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
+      (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+    )!;
+    const assigned = {
+      ...resident,
+      reaction: "routine" as const,
+      destination: BUKA_POPULATION_DESTINATION,
+      effectiveDecision: {
+        activity: "eat",
+        place: "home",
+        reason: "hunger",
+        startedAt: 480,
+      } as const,
+    };
+    const state = { ...runtime, agents: [assigned] };
+    const approaches = populationNeighborhoodBukaApproaches(state, "city-centre");
+    expect(approaches).toHaveLength(1);
+    expect(approaches[0]).toMatchObject({
+      npcId: resident.identity.id,
+      sceneSlug: "city-centre",
+      landmarkId: "olaiya-buka",
+      decisionMinute: 480,
+      target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
+      arrived: false,
+    });
+    expect(populationNeighborhoodBukaApproaches(state, "oja-oba")).toEqual([]);
+    const approach = approaches[0]!;
+    expect(confirmPopulationBukaApproach(state, approach, {
+      x: zone.accessPoint.x + 1,
+      y: zone.accessPoint.y,
+    }, 0.35)).toBe(state);
+    const arrived = confirmPopulationBukaApproach(state, approach, {
+      x: zone.accessPoint.x,
+      y: zone.accessPoint.y,
+    }, 0.35);
+    expect(arrived.agents[0]!.venueApproach).toMatchObject({
+      sceneSlug: "city-centre",
+      landmarkId: "olaiya-buka",
+      decisionMinute: 480,
+      status: "arrived",
+    });
+    expect(arrived.agents[0]!.location).toBeNull();
+  });
+});
