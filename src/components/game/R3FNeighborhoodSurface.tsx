@@ -45,6 +45,8 @@ import {
   confirmPopulationNeighborhoodPosition,
   populationNeighborhoodVenueApproaches,
   confirmPopulationVenueApproach,
+  populationNeighborhoodBukaApproaches,
+  confirmPopulationBukaApproach,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
@@ -1750,6 +1752,14 @@ export function R3FNeighborhoodSurface({
     () => new Map(venueApproaches.map((approach) => [approach.npcId, approach])),
     [venueApproaches],
   );
+  const bukaApproaches = useMemo(
+    () => populationNeighborhoodBukaApproaches(population?.runtime ?? null, area.slug),
+    [area.slug, population?.runtime],
+  );
+  const bukaApproachByNpc = useMemo(
+    () => new Map(bukaApproaches.map((approach) => [approach.npcId, approach])),
+    [bukaApproaches],
+  );
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
@@ -2361,7 +2371,10 @@ export function R3FNeighborhoodSurface({
                   : resident.start;
                 const homeNavigation = npcResidentialNavigation.get(resident.id) ?? null;
                 const venueApproach = homeNavigation ? null : venueApproachByNpc.get(resident.id) ?? null;
-                const homeTarget = homeNavigation?.target ?? venueApproach?.target ?? null;
+                const bukaApproach = homeNavigation || venueApproach
+                  ? null
+                  : bukaApproachByNpc.get(resident.id) ?? null;
+                const homeTarget = homeNavigation?.target ?? venueApproach?.target ?? bukaApproach?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2388,6 +2401,23 @@ export function R3FNeighborhoodSurface({
                         confirmPopulationVenueApproach(
                           current,
                           venueApproach,
+                          confirmed,
+                          0.35,
+                        ),
+                      );
+                      return;
+                    }
+                    if (!navigation && bukaApproach && runtime && population) {
+                      const actual = actorPositions.current.get(resident.id);
+                      if (!actual) return;
+                      const confirmed = {
+                        x: centerX + actual.x / unit,
+                        y: centerZ + actual.y / unit,
+                      };
+                      population.dispatch((current) =>
+                        confirmPopulationBukaApproach(
+                          current,
+                          bukaApproach,
                           confirmed,
                           0.35,
                         ),
