@@ -54,6 +54,10 @@ export function BukaPopulationActor({
         agent.identity.homeDistrictId === "olaiya" &&
         agent.reaction === "routine" &&
         agent.effectiveDecision?.activity === "eat" &&
+        agent.venueApproach?.status === "arrived" &&
+        agent.venueApproach.sceneSlug === "city-centre" &&
+        agent.venueApproach.landmarkId === "olaiya-buka" &&
+        agent.venueApproach.decisionMinute === agent.effectiveDecision.startedAt &&
         agent.destination?.kind === "district" &&
         agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
         !agent.destination.locationSlug &&
