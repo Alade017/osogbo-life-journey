@@ -367,14 +367,14 @@ export function populationNeighborhoodBukaApproaches(
 ): readonly PopulationNeighborhoodBukaApproach[] {
   if (!runtime || sceneSlug !== BUKA_POPULATION_ZONE.neighborhoodSlug) return [];
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-    (item) => item.id === "zone-buka-stall" && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
+    (item) => item.id === BUKA_POPULATION_ZONE.zoneId && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
   );
   if (!zone) return [];
   return runtime.agents.flatMap((agent) => {
     const decision = agent.effectiveDecision;
     if (
       agent.identity.source !== "generated" ||
-      agent.identity.homeDistrictId !== "olaiya" ||
+      agent.identity.homeDistrictId !== BUKA_POPULATION_ZONE.districtId ||
       agent.reaction !== "routine" ||
       decision?.activity !== "eat" ||
       !agent.destination ||
@@ -414,7 +414,7 @@ export function confirmPopulationBukaApproach(
   const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
   const decision = agent?.effectiveDecision;
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
-    (item) => item.id === "zone-buka-stall" && item.landmarkId === "olaiya-buka",
+    (item) => item.id === BUKA_POPULATION_ZONE.zoneId && item.landmarkId === BUKA_POPULATION_ZONE.landmarkId,
   );
   if (
     !agent ||
