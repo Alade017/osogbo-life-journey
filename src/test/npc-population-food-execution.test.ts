@@ -12,8 +12,6 @@ describe("food venue execution boundary", () => {
   const design = getLocationVenueDesign("riverside-food-court", "Food court");
   const nav = riversideHallNavigation();
   const entry = nav.entry;
-  expect(nav.entry).toEqual(riverside.hallDoor);
-  expect(nav.canWalk(nav.entry)).toBe(true);
   const roads: PopulationRoadAccess[] = [
     {
       landmarkId: facility.id,
@@ -36,6 +34,8 @@ describe("food venue execution boundary", () => {
     },
   }];
   it("requires a verified neighborhood approach and walkable venue entry", () => {
+    expect(nav.entry).toEqual(riverside.hallDoor);
+    expect(nav.canWalk(nav.entry)).toBe(true);
     expect(foodPopulationPortal(facility, [], entry, nav.canWalk)).toBeNull();
     expect(foodPopulationPortal(facility, roads, entry, nav.canWalk)).toBeNull();
     expect(foodPopulationPortal(facility, verifiedRoads, entry, () => false)).toBeNull();
