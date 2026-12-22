@@ -75,7 +75,10 @@ export function populationNeighborhoodOwnsActor(
       agent.destination.locationSlug !== sceneSlug)
   ) return false;
   if (!agent.location) {
-    if (agent.neighborhoodPosition) return agent.neighborhoodPosition.sceneSlug === sceneSlug;
+    if (agent.neighborhoodPosition) {
+      return agent.neighborhoodPosition.sceneSlug === sceneSlug ||
+        sceneSlug === FUEL_MART_POPULATION_ZONE.neighborhoodSlug;
+    }
     return agent.identity.homeDistrictId === districtId;
   }
   const owner = populationLocationOwner(agent.location, runtime.time);
