@@ -25,6 +25,12 @@ describe("initial market population placement", () => {
       fixtures: ojaObaPopulationFixtures,
       navigation: ojaObaPopulationNavigation,
       isActive: (slug: string) => slug === authoredPortal.interior.locationSlug,
+      environment: {
+        weather: "sunny" as const,
+        events: [],
+        closedLocationSlugs: new Set<string>(),
+        unsafeDistrictIds: new Set<string>(),
+      },
       occupied: [],
       entryOccupied: [],
       reservedFixtureIds: new Set<string>(),
