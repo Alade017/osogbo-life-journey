@@ -11,7 +11,7 @@ describe("food venue execution boundary", () => {
   )!;
   const design = getLocationVenueDesign("riverside-food-court", "Food court");
   const nav = riversideHallNavigation();
-  const entry = [nav.spawn[0], nav.spawn[2]] as const;
+  const entry = nav.entry;
   const roads: PopulationRoadAccess[] = [
     {
       landmarkId: facility.id,
