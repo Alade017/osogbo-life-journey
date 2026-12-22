@@ -29,11 +29,26 @@ export function applyPopulationPortalCommand(
 ): PopulationRuntime {
   const agent = state.agents.find((item) => item.identity.id === command.npcId);
   if (!agent?.location || agent.identity.source !== "generated") return state;
-  if (
-    command.kind === "enter" &&
-    (!agent.destination || !samePopulationScene(agent.destination, command.portal.interior))
-  )
-    return state;
+  if (command.kind === "enter") {
+    const approach = command.portal.exteriorApproach;
+    const confirmed = agent.venueApproach;
+    const decision = agent.effectiveDecision;
+    if (
+      !approach ||
+      !confirmed ||
+      confirmed.status !== "arrived" ||
+      confirmed.sceneSlug !== command.portal.interior.locationSlug ||
+      confirmed.landmarkId !== command.portal.interior.landmarkId ||
+      confirmed.decisionMinute !== decision?.startedAt ||
+      !decision ||
+      !agent.destination ||
+      !samePopulationScene(agent.destination, command.portal.interior) ||
+      Math.hypot(
+        confirmed.position.x - approach.approachPoint.x,
+        confirmed.position.y - approach.approachPoint.y,
+      ) > 0.35
+    ) return state;
+  }
   const location =
     command.kind === "enter"
       ? confirmPopulationPortalEntry({
