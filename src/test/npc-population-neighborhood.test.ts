@@ -201,7 +201,13 @@ describe("local NPC venue approach movement", () => {
     const state = { ...runtime, agents: [assigned] };
     const approach = populationNeighborhoodVenueApproaches(state, districtId, [fixture(districtId)])[0]!;
     const arrived = confirmPopulationVenueApproach(state, approach, { x: 400, y: 300 }, 0.35);
-    expect(arrived.agents[0]!.location).toBeNull();
+    expect(arrived.agents[0]!.location?.endpoint.destination).toEqual({
+      kind: "district",
+      districtId,
+      locationSlug: null,
+      landmarkId: null,
+    });
+    expect(arrived.agents[0]!.location?.endpoint.accessCell).toEqual([5, 5]);
     expect(arrived.agents[0]!.venueExecution).toBeUndefined();
   });
 });
