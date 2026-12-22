@@ -15,6 +15,7 @@ import {
 } from "@/game/buka-compound";
 import {
   BUKA_POPULATION_DESTINATION,
+  BUKA_POPULATION_ZONE,
   confirmBukaPopulationDoorCrossing,
   confirmBukaPopulationPosition,
   startBukaPopulationVisit,
@@ -51,12 +52,12 @@ export function BukaPopulationActor({
     const candidate = runtime.agents
       .filter((agent) =>
         agent.identity.source === "generated" &&
-        agent.identity.homeDistrictId === "olaiya" &&
+        agent.identity.homeDistrictId === BUKA_POPULATION_ZONE.districtId &&
         agent.reaction === "routine" &&
         agent.effectiveDecision?.activity === "eat" &&
         agent.venueApproach?.status === "arrived" &&
-        agent.venueApproach.sceneSlug === "city-centre" &&
-        agent.venueApproach.landmarkId === "olaiya-buka" &&
+        agent.venueApproach.sceneSlug === BUKA_POPULATION_ZONE.neighborhoodSlug &&
+        agent.venueApproach.landmarkId === BUKA_POPULATION_ZONE.landmarkId &&
         agent.venueApproach.decisionMinute === agent.effectiveDecision.startedAt &&
         agent.destination?.kind === "district" &&
         agent.destination.districtId === BUKA_POPULATION_DESTINATION.districtId &&
