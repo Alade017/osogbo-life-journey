@@ -22,6 +22,7 @@ export const BUKA_POPULATION_DESTINATION: PopulationDestination = Object.freeze(
 export const BUKA_POPULATION_ZONE = Object.freeze({
   landmarkId: "olaiya-buka",
   sceneId: bukaLocation.id,
+  neighborhoodSlug: "city-centre",
   districtId: "olaiya",
 });
 
@@ -84,7 +85,7 @@ export function startBukaPopulationVisit(
     !zone ||
     !approach ||
     approach.status !== "arrived" ||
-    approach.sceneSlug !== "city-centre" ||
+    approach.sceneSlug !== BUKA_POPULATION_ZONE.neighborhoodSlug ||
     approach.landmarkId !== BUKA_POPULATION_ZONE.landmarkId ||
     approach.decisionMinute !== decisionMinute ||
     ![approach.position.x, approach.position.y].every(Number.isFinite) ||
