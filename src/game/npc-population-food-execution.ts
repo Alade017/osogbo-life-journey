@@ -50,7 +50,8 @@ export function foodPopulationPortal(
   return {
     exterior: {
       destination: { kind: "district", districtId: scene.districtId, locationSlug: null, landmarkId: null },
-      accessCell: approach.exteriorRoadCell,
+      // The local actor reaches the neighborhood-side approach cell, not the road-frontage start.
+      accessCell: approach.approachCell,
     },
     exteriorApproach: approach,
     interior: scene,
