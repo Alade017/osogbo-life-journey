@@ -315,6 +315,18 @@ export function confirmPopulationVenueApproach(
             sceneSlug: assignment.sceneSlug,
             ...confirmedPosition,
           },
+          location: {
+            endpoint: {
+              destination: {
+                kind: "district" as const,
+                districtId: access.districtId,
+                locationSlug: null,
+                landmarkId: null,
+              },
+              accessCell: approach.approachCell,
+            },
+            journey: null,
+          },
         }
       : item),
   };
