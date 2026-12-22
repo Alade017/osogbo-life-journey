@@ -4,7 +4,10 @@ import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import {
   populationNeighborhoodPresence,
   populationNeighborhoodHomeIntent,
+  populationNeighborhoodVenueApproaches,
+  confirmPopulationVenueApproach,
 } from "@/game/npc-population-neighborhood";
+import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
 describe("neighborhood population planning", () => {
   it("preserves fallback crowd behavior and gates registered wandering by local street intent", () => {
     const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
@@ -70,5 +73,135 @@ describe("neighborhood population planning", () => {
     expect(
       populationNeighborhoodPresence({ ...runtime, agents: [street] }, agent.identity.id, district),
     ).toBe(true);
+  });
+});
+
+
+describe("local NPC venue approach movement", () => {
+  const fixture = (districtId: string): PopulationRoadAccess => ({
+    landmarkId: "local-workplace",
+    locationSlug: districtId,
+    districtId,
+    roadCells: [[4, 5]],
+    entranceVerified: false,
+    neighborhoodApproachVerified: true,
+    neighborhoodApproach: {
+      approachPoint: { x: 400, y: 300 },
+      approachCell: [5, 5],
+      exteriorRoadCell: [4, 5],
+      pedestrianRoute: [[4, 5], [5, 5]],
+    },
+  });
+
+  it("assigns only same-district residents to the verified local approach", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId,
+    )!;
+    const districtId = resident.identity.homeDistrictId!;
+    const assigned = {
+      ...resident,
+      destination: {
+        kind: "venue" as const,
+        districtId,
+        locationSlug: districtId,
+        landmarkId: "local-workplace",
+      },
+      effectiveDecision: {
+        activity: "work",
+        place: "workplace",
+        reason: "schedule",
+        startedAt: 15,
+      } as const,
+    };
+    const state = { ...runtime, agents: [assigned] };
+    const approaches = populationNeighborhoodVenueApproaches(state, districtId, [fixture(districtId)]);
+    expect(approaches).toHaveLength(1);
+    expect(approaches[0]).toMatchObject({
+      npcId: resident.identity.id,
+      sceneSlug: districtId,
+      landmarkId: "local-workplace",
+      decisionMinute: 15,
+      target: { x: 400, y: 300 },
+      arrived: false,
+    });
+    expect(populationNeighborhoodVenueApproaches(state, "another-district", [fixture(districtId)])).toEqual([]);
+    expect(populationNeighborhoodVenueApproaches(state, districtId, [{
+      ...fixture(districtId),
+      neighborhoodApproachVerified: false,
+      neighborhoodApproach: null,
+    }])).toEqual([]);
+  });
+
+  it("records arrival only at the exact current venue approach", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId,
+    )!;
+    const districtId = resident.identity.homeDistrictId!;
+    const assigned = {
+      ...resident,
+      destination: {
+        kind: "venue" as const,
+        districtId,
+        locationSlug: districtId,
+        landmarkId: "local-workplace",
+      },
+      effectiveDecision: {
+        activity: "work",
+        place: "workplace",
+        reason: "schedule",
+        startedAt: 15,
+      } as const,
+    };
+    const state = { ...runtime, agents: [assigned] };
+    const approach = populationNeighborhoodVenueApproaches(state, districtId, [fixture(districtId)])[0]!;
+    expect(confirmPopulationVenueApproach(state, approach, { x: 401, y: 300 }, 0.35)).toBe(state);
+    const arrived = confirmPopulationVenueApproach(state, approach, { x: 400.1, y: 300 }, 0.35);
+    expect(arrived.agents[0]!.venueApproach).toMatchObject({
+      sceneSlug: districtId,
+      landmarkId: "local-workplace",
+      decisionMinute: 15,
+      status: "arrived",
+    });
+    expect(
+      populationNeighborhoodVenueApproaches(arrived, districtId, [fixture(districtId)])[0]?.arrived,
+    ).toBe(true);
+    const stale = {
+      ...state,
+      agents: [{
+        ...assigned,
+        effectiveDecision: { ...assigned.effectiveDecision, startedAt: 16 },
+      }],
+    };
+    expect(confirmPopulationVenueApproach(stale, approach, { x: 400, y: 300 }, 0.35)).toBe(stale);
+  });
+
+  it("does not treat an exterior approach as venue or interior ownership", () => {
+    const runtime = createPopulationRuntime("player", INITIAL_GAME_TIME);
+    const resident = runtime.agents.find(
+      (agent) => agent.identity.source === "generated" && agent.identity.homeDistrictId,
+    )!;
+    const districtId = resident.identity.homeDistrictId!;
+    const assigned = {
+      ...resident,
+      destination: {
+        kind: "venue" as const,
+        districtId,
+        locationSlug: districtId,
+        landmarkId: "local-workplace",
+      },
+      effectiveDecision: {
+        activity: "work",
+        place: "workplace",
+        reason: "schedule",
+        startedAt: 15,
+      } as const,
+    };
+    const state = { ...runtime, agents: [assigned] };
+    const approach = populationNeighborhoodVenueApproaches(state, districtId, [fixture(districtId)])[0]!;
+    const arrived = confirmPopulationVenueApproach(state, approach, { x: 400, y: 300 }, 0.35);
+    expect(arrived.agents[0]!.location).toBeNull();
+    expect(arrived.agents[0]!.venueExecution).toBeUndefined();
   });
 });
