@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { foodPopulationPortal, foodVenueShopAccess } from "@/game/npc-population-food-execution";
 import { populationFoodFacilities } from "@/game/npc-population-food";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
-import { riversideHallNavigation } from "@/game/riverside-food-court";
+import { riverside, riversideHallNavigation } from "@/game/riverside-food-court";
 import type { PopulationRoadAccess } from "@/game/npc-population-road-access";
 
 describe("food venue execution boundary", () => {
@@ -12,6 +12,8 @@ describe("food venue execution boundary", () => {
   const design = getLocationVenueDesign("riverside-food-court", "Food court");
   const nav = riversideHallNavigation();
   const entry = nav.entry;
+  expect(nav.entry).toEqual(riverside.hallDoor);
+  expect(nav.canWalk(nav.entry)).toBe(true);
   const roads: PopulationRoadAccess[] = [
     {
       landmarkId: facility.id,
