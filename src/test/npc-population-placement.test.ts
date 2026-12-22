@@ -16,30 +16,79 @@ import {
   populationNeighborhoodPresence,
 } from "@/game/npc-population-neighborhood";
 describe("initial market population placement", () => {
-  it("waits for a clear entry, fills distinct authored fixtures, and records actual station arrival", () => {
-    const portal = createOjaObaPopulationPortal()!;
+  it("requires a confirmed exterior approach before entering a venue", () => {
+    const authoredPortal = createOjaObaPopulationPortal()!;
     const state = createPopulationRuntime("player", { ...INITIAL_GAME_TIME, hour: 10 });
-    const args = {
-      portal,
+    const unverifiedArgs = {
+      portal: authoredPortal,
       kind: "ojaObaMarket" as const,
       fixtures: ojaObaPopulationFixtures,
       navigation: ojaObaPopulationNavigation,
-      isActive: (slug: string) => slug === portal.interior.locationSlug,
+      isActive: (slug: string) => slug === authoredPortal.interior.locationSlug,
       occupied: [],
       entryOccupied: [],
       reservedFixtureIds: new Set<string>(),
     };
-    expect(initializePopulationVenue(state, { ...args, entryOccupied: [portal.entry] })).toBe(state);
-    const placed = initializePopulationVenue(state, args);
-    const agent = placed.agents.find((item) => item.venueExecution);
-    expect(agent).toBeDefined();
-    expect(
-      populationNeighborhoodOwnsActor(placed, agent!.identity.id, portal.interior.districtId),
-    ).toBe(false);
-    const execution = agent!.venueExecution!;
+    // Oja-Oba currently reports continuousEntranceVerified=false, so its portal
+    // must not create a venue owner by placing an NPC at the interior spawn.
+    expect(initializePopulationVenue(state, unverifiedArgs)).toBe(state);
+
+    const approachCell = authoredPortal.exterior.accessCell;
+    const exteriorRoadCell = [approachCell[0] - 1, approachCell[1]] as const;
+    const portal = {
+      ...authoredPortal,
+      exteriorApproach: {
+        approachPoint: { x: 400, y: 300 },
+        approachCell,
+        exteriorRoadCell,
+        pedestrianRoute: [exteriorRoadCell, approachCell],
+      },
+    };
+    const residents = state.agents
+      .filter((item) => item.identity.source === "generated")
+      .slice(0, 2);
+    const eligible = residents.map((agent) => ({
+      ...agent,
+      identity: { ...agent.identity, homeDistrictId: portal.interior.districtId },
+      destination: portal.interior,
+      effectiveDecision: {
+        activity: "shop",
+        place: "market",
+        reason: "schedule",
+        startedAt: 600,
+      } as const,
+      location: {
+        endpoint: {
+          destination: portal.exterior.destination,
+          accessCell: portal.exterior.accessCell,
+        },
+        journey: null,
+      },
+      venueApproach: {
+        sceneSlug: portal.interior.locationSlug!,
+        landmarkId: portal.interior.landmarkId!,
+        decisionMinute: 600,
+        status: "arrived" as const,
+        position: { x: 400, y: 300 },
+      },
+    }));
+    const ready = {
+      ...state,
+      agents: state.agents.map((agent) =>
+        eligible.find((candidate) => candidate.identity.id === agent.identity.id) ?? agent,
+      ),
+    };
+    const args = { ...unverifiedArgs, portal };
+    expect(initializePopulationVenue(ready, { ...args, entryOccupied: [portal.entry] })).toBe(ready);
+    const placed = initializePopulationVenue(ready, args);
+    const first = placed.agents.find((item) => item.venueExecution);
+    expect(first).toBeDefined();
+    expect(populationNeighborhoodOwnsActor(placed, first!.identity.id, portal.interior.districtId)).toBe(false);
+
+    const execution = first!.venueExecution!;
     const secondPlacement = initializePopulationVenue(placed, {
       ...args,
-      occupied: [agent!.venuePosition!, execution.assignment.target],
+      occupied: [first!.venuePosition!, execution.assignment.target],
       reservedFixtureIds: new Set([execution.assignment.fixtureId]),
     });
     const venueOwners = secondPlacement.agents.filter((item) =>
@@ -48,15 +97,9 @@ describe("initial market population placement", () => {
     expect(venueOwners).toHaveLength(2);
     expect(new Set(venueOwners.map((item) => item.venueExecution?.assignment.fixtureId)).size).toBe(2);
     expect(recordPopulationVenueArrival(placed, execution, portal.entry, true)).toBe(placed);
-    const arrived = recordPopulationVenueArrival(
-      placed,
-      execution,
-      execution.assignment.target,
-      true,
-    );
+    const arrived = recordPopulationVenueArrival(placed, execution, execution.assignment.target, true);
     expect(
-      arrived.agents.find((item) => item.identity.id === agent!.identity.id)?.venueExecution
-        ?.startedAt,
+      arrived.agents.find((item) => item.identity.id === first!.identity.id)?.venueExecution?.startedAt,
     ).not.toBeNull();
   });
   it("keeps an unlocated generated resident owned by its authored home district only", () => {
