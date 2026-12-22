@@ -68,10 +68,11 @@ export function foodVenueNavigation(variant: FoodVenueVariant, fixtures: readonl
 
   const approach = (from: WalkPoint, fixture: VenueFixture) =>
     approachVenueFixture(canWalk, route, from, fixture);
-  const spawnPoint: WalkPoint = [0, depth / 2 - 0.8];
-  const spawn = nearest(spawnPoint) ?? spawnPoint;
+  // The front-edge walk point is the authored interior threshold used by scene entry.
+  const entry: WalkPoint = nearest([0, depth / 2 - 0.8]) ?? [0, depth / 2 - 0.8];
   return {
-    spawn: [spawn[0], 0.06, spawn[1]] as [number, number, number],
+    entry,
+    spawn: [entry[0], 0.06, entry[1]] as [number, number, number],
     canWalk,
     route,
     nearest,
