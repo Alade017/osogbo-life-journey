@@ -363,7 +363,8 @@ export function confirmPopulationVenueApproach(
 
 
 export const FUEL_MART_POPULATION_ZONE = Object.freeze({
-  landmarkId: "olaiya-mini-mart",
+  landmarkId: "fuel-and-go",
+  zoneLandmarkId: "olaiya-mini-mart",
   zoneId: "zone-mini-mart",
   neighborhoodSlug: "city-centre",
   districtId: "olaiya",
@@ -387,7 +388,7 @@ export function populationNeighborhoodFuelMartApproaches(
   if (!runtime || sceneSlug !== FUEL_MART_POPULATION_ZONE.neighborhoodSlug) return [];
   const zone = NEIGHBORHOOD_INTERACTABLE_ZONES.find(
     (item) => item.id === FUEL_MART_POPULATION_ZONE.zoneId &&
-      item.landmarkId === FUEL_MART_POPULATION_ZONE.landmarkId,
+      item.landmarkId === FUEL_MART_POPULATION_ZONE.zoneLandmarkId,
   );
   if (!zone) return [];
   return runtime.agents.flatMap((agent) => {
@@ -418,7 +419,7 @@ export function populationNeighborhoodFuelMartApproaches(
     return [{
       npcId: agent.identity.id,
       sceneSlug,
-      landmarkId: zone.landmarkId,
+      landmarkId: FUEL_MART_POPULATION_ZONE.landmarkId,
       decisionMinute: decision.startedAt,
       target: { x: zone.accessPoint.x, y: zone.accessPoint.y },
       arrived,
@@ -459,7 +460,7 @@ export function confirmPopulationFuelMartApproach(
     agent.bukaVisit ||
     agent.neighborhoodReturn?.status === "walking" ||
     assignment.sceneSlug !== FUEL_MART_POPULATION_ZONE.neighborhoodSlug ||
-    assignment.landmarkId !== zone.landmarkId ||
+    assignment.landmarkId !== FUEL_MART_POPULATION_ZONE.landmarkId ||
     ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
     tolerance <= 0 ||
     Math.hypot(position.x - assignment.target.x, position.y - assignment.target.y) > tolerance ||
