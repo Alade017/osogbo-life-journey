@@ -55,7 +55,7 @@ export function RiversideFoodCourtVenue({
     const initialPortal = foodPopulationPortal(
       facility,
       population.roadAccess,
-      [navigation.spawn[0], navigation.spawn[2]],
+      navigation.entry,
       navigation.canWalk,
     );
     if (!initialPortal) return null;
@@ -66,7 +66,7 @@ export function RiversideFoodCourtVenue({
         ? foodVenueShopAccess(facility, locationId, population.foodCatalogue)
         : null,
       fixtures: venue.fixtures,
-      entry: [navigation.spawn[0], navigation.spawn[2]] as WalkPoint,
+      entry: initialPortal.entry,
       navigation,
     };
   }, [population, locationId, immersive, venue.fixtures]);
