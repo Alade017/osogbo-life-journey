@@ -1,6 +1,10 @@
 import { Building2, ChevronDown, ChevronUp, Clock, X, Zap } from "lucide-react";
 import { useState } from "react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
+import { useLoginStreak } from "@/hooks/login-streak-context";
+import { useMissions } from "@/hooks/use-missions";
+import { activeGoal } from "@/lib/mission-service";
+import { Flame, Target } from "lucide-react";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { formatGameTime } from "@/lib/game-time";
@@ -14,6 +18,11 @@ export function HomeTopLead() {
   const [todayOpen, setTodayOpen] = useState(false);
   const world = useWorldClock();
   const time = world.data ?? INITIAL_GAME_TIME;
+  const streak = useLoginStreak();
+  const missions = useMissions();
+  const goal = activeGoal(missions.data ?? []);
+  const goalTarget = Math.max(1, goal?.mission?.target ?? 1);
+  const goalProgress = Math.max(0, Math.min(goalTarget, goal?.progress ?? 0));
   return (
     <>
       <div className="home-world-conditions">
@@ -49,6 +58,20 @@ export function HomeTopLead() {
             </button>
           </div>
           <LiveOsogboWeather />
+          <div className="home-today-stats">
+            <article className="home-today-stat">
+              <Flame size={18} aria-hidden="true" />
+              <span>Login streak</span>
+              <strong>{streak?.snapshot?.streak ?? 0} days</strong>
+            </article>
+            <article className="home-today-stat">
+              <Target size={18} aria-hidden="true" />
+              <span>{goal?.mission?.title ?? "Next goal"}</span>
+              <strong>
+                {goalProgress}/{goalTarget}
+              </strong>
+            </article>
+          </div>
         </section>
       )}
     </>
