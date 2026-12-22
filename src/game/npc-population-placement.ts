@@ -21,9 +21,9 @@ type Navigation = {
   approach: (from: WalkPoint, fixture: VenueFixture) => readonly WalkPoint[] | null;
 };
 const distance = (a: WalkPoint, b: WalkPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-/** Initial population placement, NOT a journey or a portal transfer. Only previously
- * unlocated local identities with the correct scheduled destination are eligible.
- * Repeated calls may fill additional authored fixture slots; existing owners are preserved.
+/** Transfer a resident from a confirmed exterior approach into an authored venue scene.
+ * Requires the matching district endpoint, current decision, live environment and a
+ * walkable scene threshold. Repeated calls may fill additional fixture slots safely.
  */
 export function initializePopulationVenue(
   state: PopulationRuntime,
