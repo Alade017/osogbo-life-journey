@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { populationForNeighborhood } from "@/game/npc-population";
 import {
   populationNeighborhoodPresence,
   populationNeighborhoodHomeIntent,
@@ -250,6 +251,7 @@ describe("hand-built Oke-Fia Fuel & Go approach", () => {
       } as const,
     };
     const state = { ...runtime, agents: [assigned] };
+    expect(populationForNeighborhood("fuel-and-go")?.length).toBeGreaterThan(0);
     const unrelatedResident = runtime.agents.find(
       (agent) => agent.identity.source === "generated" &&
         agent.identity.homeDistrictId === "oke-fia" &&
