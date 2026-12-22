@@ -86,6 +86,20 @@ describe("initial market population placement", () => {
     };
     const args = { ...unverifiedArgs, portal };
     expect(initializePopulationVenue(ready, { ...args, entryOccupied: [portal.entry] })).toBe(ready);
+    expect(initializePopulationVenue(ready, {
+      ...args,
+      environment: {
+        ...args.environment,
+        closedLocationSlugs: new Set([portal.interior.locationSlug!]),
+      },
+    })).toBe(ready);
+    expect(initializePopulationVenue(ready, {
+      ...args,
+      environment: {
+        ...args.environment,
+        unsafeDistrictIds: new Set([portal.interior.districtId]),
+      },
+    })).toBe(ready);
     const placed = initializePopulationVenue(ready, args);
     const first = placed.agents.find((item) => item.venueExecution);
     expect(first).toBeDefined();
