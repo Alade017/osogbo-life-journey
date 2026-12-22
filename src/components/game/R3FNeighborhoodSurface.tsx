@@ -47,6 +47,8 @@ import {
   confirmPopulationVenueApproach,
   populationNeighborhoodBukaApproaches,
   confirmPopulationBukaApproach,
+  populationNeighborhoodFuelMartApproaches,
+  confirmPopulationFuelMartApproach,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
@@ -1760,6 +1762,14 @@ export function R3FNeighborhoodSurface({
     () => new Map(bukaApproaches.map((approach) => [approach.npcId, approach])),
     [bukaApproaches],
   );
+  const fuelMartApproaches = useMemo(
+    () => populationNeighborhoodFuelMartApproaches(population?.runtime ?? null, area.slug),
+    [area.slug, population?.runtime],
+  );
+  const fuelMartApproachByNpc = useMemo(
+    () => new Map(fuelMartApproaches.map((approach) => [approach.npcId, approach])),
+    [fuelMartApproaches],
+  );
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
@@ -2390,7 +2400,11 @@ export function R3FNeighborhoodSurface({
                 const bukaApproach = homeNavigation || venueApproach
                   ? null
                   : bukaApproachByNpc.get(resident.id) ?? null;
-                const homeTarget = homeNavigation?.target ?? venueApproach?.target ?? bukaApproach?.target ?? null;
+                const fuelMartApproach = homeNavigation || venueApproach || bukaApproach
+                  ? null
+                  : fuelMartApproachByNpc.get(resident.id) ?? null;
+                const homeTarget = homeNavigation?.target ?? venueApproach?.target ??
+                  bukaApproach?.target ?? fuelMartApproach?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2434,6 +2448,23 @@ export function R3FNeighborhoodSurface({
                         confirmPopulationBukaApproach(
                           current,
                           bukaApproach,
+                          confirmed,
+                          0.35,
+                        ),
+                      );
+                      return;
+                    }
+                    if (!navigation && fuelMartApproach && runtime && population) {
+                      const actual = actorPositions.current.get(resident.id);
+                      if (!actual) return;
+                      const confirmed = {
+                        x: centerX + actual.x / unit,
+                        y: centerZ + actual.y / unit,
+                      };
+                      population.dispatch((current) =>
+                        confirmPopulationFuelMartApproach(
+                          current,
+                          fuelMartApproach,
                           confirmed,
                           0.35,
                         ),
