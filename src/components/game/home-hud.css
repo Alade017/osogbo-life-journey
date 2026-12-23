@@ -109,42 +109,6 @@
   min-width: 0;
   pointer-events: auto;
 }
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  max-width: 55%;
-  padding: 4px 14px;
-  border: 1px solid var(--home-edge);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--home-shadow);
-  backdrop-filter: blur(16px);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions .world-condition {
-  display: block;
-  min-width: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 13px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions .world-condition > span {
-  display: flex;
-  flex-wrap: nowrap;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions .world-condition svg {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  color: var(--warning, var(--primary-foreground));
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions .world-condition small {
-  display: none;
-}
 .game-shell.city-game.navigation-redesign.home-hud .home-weather-copy {
   display: grid;
   min-width: 0;
@@ -204,26 +168,6 @@
   padding: 8px 12px;
   font-size: 12px;
 }
-
-/* Location and economy remain independent controls, as in the supplied reference. */
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-  position: absolute;
-  inset: var(--home-top) var(--home-gutter) auto;
-  z-index: 30;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 16px;
-  width: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  pointer-events: none;
-}
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area {
   display: flex;
   flex: 0 1 390px;
@@ -252,51 +196,6 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-area-copy small {
   font-size: 13px;
 }
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
-  display: flex;
-  flex: none;
-  gap: 12px;
-  width: auto;
-  margin-left: auto;
-  pointer-events: auto;
-}
-.game-shell.city-game.navigation-redesign.home-hud
-  .home-dashboard
-  :is(.hd-icon-button, .hd-balance) {
-  min-height: 46px;
-  border: 1px solid var(--home-edge);
-  border-radius: 999px;
-  background: var(--home-glass);
-  box-shadow: var(--home-shadow);
-  backdrop-filter: blur(16px);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  width: 46px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button svg {
-  width: 20px;
-  height: 20px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  order: initial;
-  gap: 14px;
-  max-width: min(220px, 28vw);
-  margin: 0;
-  padding: 0 16px;
-  border-color: var(--home-edge);
-  background: var(--card);
-  color: var(--foreground);
-  font-size: clamp(15px, 1.4vw, 22px);
-}
-.game-shell.city-game.navigation-redesign.home-hud .hd-balance > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.game-shell.city-game.navigation-redesign.home-hud .hd-balance > svg {
-  flex: none;
-}
-
 /* Only the controls receive pointer events; transparent HUD space permits scene swipes. */
 .game-shell.city-game.navigation-redesign.home-hud .house-toolbar {
   position: absolute;
@@ -1467,28 +1366,6 @@
   visibility: hidden;
   pointer-events: none;
 }
-
-/* Location, bell and wallet share one row and match the weather pill height. */
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard :is(.hd-area, .hd-balance) {
-  height: 36px;
-  min-height: 36px;
-  padding-block: 0;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  height: 36px;
-  min-height: 36px;
-  width: 36px;
-  padding: 0;
-}
 @media (min-width: 960px) {
   .game-shell.city-game.navigation-redesign.home-hud .home-dashboard :is(.hd-area, .hd-balance) {
     height: 44px;
@@ -1843,244 +1720,11 @@
     box-shadow: 0 -18px 48px rgb(0 0 0 / 24%);
   }
 }
-
-/* Top row on home: time pill left, chevron centred, money and bell stacked on the right. */
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  position: absolute;
-  top: var(--home-top);
-  left: var(--home-gutter);
-  z-index: 31;
-  min-height: 40px;
-  max-width: none;
-  padding: 4px 14px;
-  border-radius: 999px;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
-  position: absolute;
-  top: var(--home-top);
-  left: 50%;
-  z-index: 31;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 40px;
-  transform: translateX(-50%);
-  border: 1px solid var(--home-edge);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  pointer-events: auto;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-panel {
-  position: absolute;
-  top: calc(var(--home-top) + 48px);
-  left: var(--home-gutter);
-  right: var(--home-gutter);
-  z-index: 31;
-  display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--home-edge);
-  border-radius: 20px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--home-shadow);
-  pointer-events: auto;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-head button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  color: var(--foreground);
-}
-/* Money pill on top, notification bell under it, aligned to the right edge. */
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  order: -1;
-}
-
 /* Top row pills stay separate: the time pill sits in flow at the left edge of the row. */
 .game-shell.city-game.navigation-redesign.home-hud > .world-environment {
   flex-wrap: nowrap;
   align-items: flex-start;
   justify-content: flex-start;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  position: relative;
-  top: auto;
-  left: auto;
-  flex: 0 0 auto;
-  width: max-content;
-  max-width: 50%;
-  min-height: 40px;
-  border-radius: 999px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
-  top: 0;
-}
-
-/* Time pill text stays dark on the cream pill (it inherited white before). */
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions * {
-  color: var(--foreground);
-  opacity: 1;
-}
-
-/* Home top row: time pill (left), today chevron (centre), money pill over bell (right). */
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-rows: auto;
-  align-items: start;
-  column-gap: 8px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-lead {
-  display: contents;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  position: static;
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  white-space: nowrap;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
-  position: static;
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  z-index: 2;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
-  grid-column: 3;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  min-width: 0;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  order: -1;
-  height: 36px;
-  max-width: 100%;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  white-space: nowrap;
-  overflow: visible;
-  text-overflow: clip;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-}
-
-/* Home top row polish: legible pill text and icons, panel clears the bell, streak and goal cards. */
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg,
-.game-shell.city-game.navigation-redesign.home-hud .home-today-panel,
-.game-shell.city-game.navigation-redesign.home-hud .home-today-panel * {
-  color: var(--foreground);
-  stroke: currentColor;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-panel {
-  top: 104px;
-  padding: 12px 14px;
-  border: 1px solid var(--home-edge, var(--border));
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-  display: grid;
-  gap: 10px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-stat {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--background);
-  min-width: 0;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-stat span,
-.game-shell.city-game.navigation-redesign.home-hud .home-today-stat strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-stat strong {
-  font-size: 15px;
-}
-
-/* House screen restyle: game palette (porcelain, cream, mist, royal, ink) with compact pills and cards. */
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
-  display: block;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--brand-royal);
-  stroke: currentColor;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgb(20 33 61 / 0.08);
-  font-weight: 700;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle,
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button,
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgb(20 33 61 / 0.08);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  color: var(--brand-ink);
-  font-weight: 800;
-  letter-spacing: -0.01em;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-player-status {
   background: var(--card);
@@ -2167,16 +1811,32 @@
   width: 56px;
   height: 56px;
 }
-
-/* Home top row, premium finish. One height (42px) and one shadow language across the time, chevron, money and bell. */
+/* Home top row. One authoritative block: time pill left, chevron centred, money and bell at the right edge.
+   Every pill is 42px tall with the same finish. */
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
-  column-gap: 10px;
+  position: absolute;
+  inset: var(--home-top) var(--home-gutter) auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  column-gap: 10px;
+  z-index: 31;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-lead {
+  display: contents;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle,
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button,
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+  box-sizing: border-box;
+  height: 42px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
 .game-shell.city-game.navigation-redesign.home-hud .home-today-toggle,
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  height: 42px;
   border: 1px solid rgb(20 33 61 / 0.08);
   background: linear-gradient(180deg, #fffdfa 0%, #f4efe6 100%);
   color: var(--brand-ink);
@@ -2185,68 +1845,172 @@
     0 12px 24px -12px rgb(20 33 61 / 0.35);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
   padding: 0 16px 0 5px;
-  font-size: 13px;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  flex: none;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
   flex: none;
-  width: 32px;
-  height: 32px;
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
   padding: 8px;
   border-radius: 999px;
   background: rgb(1 75 170 / 0.1);
   color: var(--brand-royal);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
-  width: 42px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  padding: 0;
   color: var(--brand-royal);
 }
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-  width: 42px;
-  color: var(--brand-ink);
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle[aria-expanded="true"] {
+  background: var(--brand-royal);
+  color: var(--brand-cream);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  height: 42px;
+  order: 0;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  max-width: none;
   padding: 0 16px 0 10px;
   border: none;
   background: linear-gradient(135deg, #14213d 0%, #1f3260 100%);
   color: var(--brand-cream);
   font-size: 15px;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     0 14px 26px -12px rgb(20 33 61 / 0.6);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
   color: var(--brand-cream);
 }
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  padding: 0;
+  flex: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button svg {
+  width: 18px;
+  height: 18px;
+}
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-notification-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border: 2px solid var(--brand-porcelain);
+  border-radius: 999px;
+  background: #d64545;
+  color: #fff;
   font-size: 10px;
   font-weight: 800;
+  line-height: 16px;
+  text-align: center;
 }
-
-/* Time pill sizes to its content. Older width caps were clipping the time outside the pill. */
-.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .home-world-conditions {
-  width: max-content !important;
-  min-width: max-content !important;
-  max-width: none !important;
-  overflow: visible !important;
-  flex: none !important;
-  box-sizing: border-box;
+/* Today panel, under the row */
+.game-shell.city-game.navigation-redesign.home-hud .home-today-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
-.game-shell.city-game.navigation-redesign.home-hud
-  .home-dashboard
-  .home-world-conditions
-  .home-time-text {
+.game-shell.city-game.navigation-redesign.home-hud .home-today-panel,
+.game-shell.city-game.navigation-redesign.home-hud .home-today-panel * {
+  color: var(--foreground);
+  stroke: currentColor;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-head .home-time-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-head button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: var(--background);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-stat {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--background);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-stat span,
+.game-shell.city-game.navigation-redesign.home-hud .home-today-stat strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  overflow: visible;
+  font-size: 12px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-stat strong {
+  font-size: 15px;
 }
