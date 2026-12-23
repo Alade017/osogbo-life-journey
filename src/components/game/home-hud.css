@@ -2142,6 +2142,7 @@
   height: 34px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-controls {
+  right: calc(var(--home-gutter) + 42px + 10px);
   bottom: var(--home-bottom-row);
   align-items: center;
   height: 42px;
