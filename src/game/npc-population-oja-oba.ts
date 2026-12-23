@@ -89,8 +89,11 @@ export function auditOjaObaPopulationAccess() {
   return null;
 }
 
+let cachedOjaObaPopulationPortal: PopulationScenePortal | null | undefined;
+
 /** Register the Oja-Oba scene boundary using its real neighborhood path and compound gate spawn. */
 export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
+  if (cachedOjaObaPopulationPortal !== undefined) return cachedOjaObaPopulationPortal;
   const audit = auditOjaObaPopulationAccess();
   const landmark = town.landmarks.find((item) => item.id === "oja-oba-market");
   const accessCell = audit?.roadRoute.at(-1);
@@ -102,9 +105,11 @@ export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
     !audit?.neighborhoodApproach ||
     !audit.neighborhoodPath ||
     !audit.reachableStalls.length
-  )
+  ) {
+    cachedOjaObaPopulationPortal = null;
     return null;
-  return {
+  }
+  cachedOjaObaPopulationPortal = {
     exterior: {
       destination: {
         kind: "district",
@@ -135,6 +140,7 @@ export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
     entry: audit.entry,
     exit: audit.entry,
   };
+  return cachedOjaObaPopulationPortal;
 }
 
 export type PopulationNeighborhoodOjaObaApproach = Readonly<{
