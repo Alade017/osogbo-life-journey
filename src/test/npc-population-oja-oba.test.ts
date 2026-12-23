@@ -15,6 +15,7 @@ import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { initializePopulationVenue } from "@/game/npc-population-placement";
 import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
 import { hasVerifiedPopulationExteriorApproach } from "@/game/npc-population-portal";
+import { confirmPopulationNeighborhoodReturn } from "@/game/npc-population-neighborhood";
 describe("Oja-Oba population access audit", () => {
   it("keeps the road-grid and hand-built scene routes distinct while verifying the authored local connector", () => {
     const audit = auditOjaObaPopulationAccess();
@@ -114,6 +115,18 @@ describe("Oja-Oba population access audit", () => {
       status: "walking",
       position: target,
     });
+    const returned = confirmPopulationNeighborhoodReturn(
+      exited,
+      resident.identity.id,
+      "oja-oba",
+      target,
+      target,
+      0.35,
+    );
+    const revisit = populationNeighborhoodOjaObaApproaches(returned, "oja-oba");
+    expect(revisit).toHaveLength(1);
+    const reapproached = confirmPopulationOjaObaApproach(returned, revisit[0]!, target, 0.35);
+    expect(reapproached.agents[0]!.neighborhoodReturn).toBeUndefined();
     const stale = {
       ...state,
       agents: [{
