@@ -241,14 +241,14 @@ export function MissionBoard() {
       )}
 
       {done.length > 0 && (
-        <details className="missions-section missions-done">
-          <summary>Completed ({done.length})</summary>
+        <section className="missions-section">
+          <h2>Completed</h2>
           <div className="missions-list">
             {done.map((c) => (
               <ChainCard key={c.id} chain={c} claiming={false} />
             ))}
           </div>
-        </details>
+        </section>
       )}
     </div>
   );
