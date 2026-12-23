@@ -2164,3 +2164,12 @@
   height: 42px;
   border-radius: 999px;
 }
+
+/* Menu sits on the same baseline as Go outside and the profile ring. Overrides the mobile +90px offset. */
+.game-shell.city-game.navigation-redesign.home-hud .house-toolbar .home-tools-menu {
+  bottom: var(--home-bottom-row);
+}
+/* The plus icon needs the ink colour; the generic pill icon rule would make it cream on cream. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance-add > svg {
+  color: var(--brand-ink);
+}
