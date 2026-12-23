@@ -15,6 +15,13 @@ export type PopulationScenePortal = Readonly<{
     approachCell: readonly [number, number];
     exteriorRoadCell: readonly [number, number];
     pedestrianRoute: readonly (readonly [number, number])[];
+    /** Authored hand-built neighborhood path that terminates at the venue's exterior gate. */
+    localConnector?: Readonly<{
+      sceneSlug: string;
+      pathId: string;
+      from: Readonly<{ x: number; y: number }>;
+      to: Readonly<{ x: number; y: number }>;
+    }> | undefined;
   }> | undefined;
   interior: PopulationDestination;
   /** Authored, walkable threshold inside the destination scene (not a fixture target). */
@@ -43,7 +50,16 @@ export function hasVerifiedPopulationExteriorApproach(portal: PopulationScenePor
       (index === 0 ||
         Math.abs(cell[0] - route[index - 1]![0]) +
           Math.abs(cell[1] - route[index - 1]![1]) === 1),
-    );
+    ) &&
+    (!approach.localConnector ||
+      (approach.localConnector.sceneSlug === portal.interior.locationSlug &&
+        approach.localConnector.pathId.length > 0 &&
+        [approach.localConnector.from.x, approach.localConnector.from.y,
+          approach.localConnector.to.x, approach.localConnector.to.y].every(Number.isFinite) &&
+        Math.hypot(
+          approach.approachPoint.x - approach.localConnector.to.x,
+          approach.approachPoint.y - approach.localConnector.to.y,
+        ) <= 0.001));
 }
 
 /** Explicit scene boundary, not a continuous physical path. The exterior must be
