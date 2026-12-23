@@ -158,14 +158,18 @@ function BankPage() {
     },
     onError: (error) => setServiceMessage(error.message),
   });
-  const withdraw = useGameAction(rpc.withdrawCash, {
-    onSuccess: () => {
-      setTransferAmount("");
-      setServiceMessage("Withdrawal confirmed by the bank.");
-      toast.success("Cash withdrawn from your bank account.");
+  const [withdrawPin, setWithdrawPin] = useState("");
+  const withdraw = useGameAction(
+    (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
+    {
+      onSuccess: () => {
+        setTransferAmount("");
+        setServiceMessage("Withdrawal confirmed by the bank.");
+        toast.success("Cash withdrawn from your bank account.");
+      },
+      onError: (error) => setServiceMessage(error.message),
     },
-    onError: (error) => setServiceMessage(error.message),
-  });
+  );
 
   function interact(place: "teller" | "atm" | "seat") {
     setServicesOpen(true);
@@ -477,7 +481,11 @@ function BankPage() {
                       }
                       onClick={() => {
                         setServiceMessage("");
-                        withdraw.mutate(Number(transferAmount));
+                        if (!/^[0-9]{4}$/.test(withdrawPin)) {
+                          setServiceMessage("Enter your 4-digit transaction PIN");
+                          return;
+                        }
+                        withdraw.mutate({ amount: Number(transferAmount), pin: withdrawPin });
                       }}
                       className="min-h-10 rounded-lg border-2 border-edge bg-secondary px-4 py-2 font-bold disabled:cursor-not-allowed disabled:opacity-50"
                     >

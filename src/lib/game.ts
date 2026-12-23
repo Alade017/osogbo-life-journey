@@ -124,6 +124,15 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+export type BankPinStatus = { set: boolean; locked_until: string | null };
+
+/** Bank functions return { ok: false, error } for PIN failures so the attempt count is kept. */
+function bankResultOrThrow<T>(data: T): T {
+  const result = data as unknown as { ok?: boolean; error?: string } | null;
+  if (result && result.ok === false) throw new Error(result.error ?? "Bank request failed");
+  return data;
+}
+
 /**
  * Typed view of the food functions and table added after the generated Supabase types
  * were last committed. Keeps the generated types file untouched.
@@ -985,19 +994,41 @@ export const rpc = {
     unwrap(await supabase.rpc("save_dashboard_pins", { p_pins: pins })) as Json,
   depositCash: async (amount: number) =>
     unwrap(await supabase.rpc("bank_deposit_cash", { p_amount: amount })),
-  withdrawCash: async (amount: number) =>
-    unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount })),
+  withdrawCash: async (amount: number, pin: string) =>
+    bankResultOrThrow(
+      unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount, p_pin: pin })),
+    ),
+  bankPinStatus: async () =>
+    unwrap(await supabase.rpc("bank_pin_status")) as unknown as BankPinStatus,
+  setBankPin: async (args: { pin: string; currentPin?: string | null }) =>
+    bankResultOrThrow(
+      unwrap(
+        await supabase.rpc("set_bank_pin", {
+          p_pin: args.pin,
+          p_current_pin: args.currentPin ?? null,
+        }),
+      ),
+    ),
+  resetBankPin: async () => bankResultOrThrow(unwrap(await supabase.rpc("reset_bank_pin"))),
   lookupBankAccount: async (accountNumber: string) =>
     unwrap(
       await supabase.rpc("bank_lookup_account", { p_account_number: accountNumber }),
     ) as unknown as BankAccountLookup,
-  transferBankMoney: async (args: { accountNumber: string; amount: number; requestId: string }) =>
-    unwrap(
-      await supabase.rpc("bank_transfer_to_account", {
-        p_account_number: args.accountNumber,
-        p_amount: args.amount,
-        p_request_id: args.requestId,
-      }),
+  transferBankMoney: async (args: {
+    accountNumber: string;
+    amount: number;
+    requestId: string;
+    pin: string;
+  }) =>
+    bankResultOrThrow(
+      unwrap(
+        await supabase.rpc("bank_transfer_to_account", {
+          p_account_number: args.accountNumber,
+          p_amount: args.amount,
+          p_request_id: args.requestId,
+          p_pin: args.pin,
+        }),
+      ),
     ) as unknown as BankTransferResult,
   fileBankComplaint: async (args: { subject: string; details: string; requestId: string }) =>
     unwrap(

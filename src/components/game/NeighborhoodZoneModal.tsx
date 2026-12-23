@@ -144,7 +144,7 @@ export function NeighborhoodZoneModal({
     retry: false,
     mutationFn: async (args: { kind: "deposit" | "withdraw"; amount: number }) => {
       if (args.kind === "deposit") return rpc.depositCash(args.amount);
-      return rpc.withdrawCash(args.amount);
+      throw new Error("Withdraw from your bank in the Bank app. It needs your transaction PIN.");
     },
     onSuccess: async () => {
       await Promise.all([

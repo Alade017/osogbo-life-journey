@@ -6970,10 +6970,13 @@ export type Database = {
       };
       delete_player_status: { Args: { p_status_id: string }; Returns: Json };
       bank_deposit_cash: { Args: { p_amount: number }; Returns: Json };
-      bank_withdraw_cash: { Args: { p_amount: number }; Returns: Json };
+      bank_withdraw_cash: { Args: { p_amount: number; p_pin: string }; Returns: Json };
+      bank_pin_status: { Args: never; Returns: Json };
+      set_bank_pin: { Args: { p_pin: string; p_current_pin?: string | null }; Returns: Json };
+      reset_bank_pin: { Args: never; Returns: Json };
       bank_lookup_account: { Args: { p_account_number: string }; Returns: Json };
       bank_transfer_to_account: {
-        Args: { p_account_number: string; p_amount: number; p_request_id: string };
+        Args: { p_account_number: string; p_amount: number; p_request_id: string; p_pin: string };
         Returns: Json;
       };
       bank_file_complaint: {

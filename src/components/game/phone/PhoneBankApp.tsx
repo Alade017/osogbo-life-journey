@@ -6,6 +6,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   History,
+  KeyRound,
   Send,
   MessageSquareWarning,
   Wifi,
@@ -16,6 +17,8 @@ import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { amountError } from "@/lib/economy-service";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
 import { bankHistory } from "@/lib/wallet-history";
+import { BankPinField } from "@/components/game/phone/BankPinField";
+import { PhoneBankPinPanel } from "@/components/game/phone/PhoneBankPinPanel";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
 import { PhoneBankTransferPanel } from "@/components/game/phone/PhoneBankTransferPanel";
 import { PhoneBankComplaintsPanel } from "@/components/game/phone/PhoneBankComplaintsPanel";
@@ -39,8 +42,9 @@ function readNetworkStatus() {
 
 export function PhoneBankApp() {
   const [tab, setTab] = useState<
-    "overview" | "deposit" | "withdraw" | "transfer" | "complaints" | "history"
+    "overview" | "deposit" | "withdraw" | "transfer" | "complaints" | "history" | "pin"
   >("overview");
+  const [pin, setPin] = useState("");
   const [amount, setAmount] = useState("");
   const [network, setNetwork] = useState(readNetworkStatus);
   const [transferNeedsRefresh, setTransferNeedsRefresh] = useState(false);
@@ -104,21 +108,24 @@ export function PhoneBankApp() {
     },
   });
 
-  const withdraw = useGameAction(rpc.withdrawCash, {
-    onSuccess: () => {
-      setAmount("");
-      setTab("overview");
-      setTransferNeedsRefresh(false);
-      setTransferNotice({ kind: "success", message: "Withdrawal confirmed by the game server." });
+  const withdraw = useGameAction(
+    (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
+    {
+      onSuccess: () => {
+        setAmount("");
+        setTab("overview");
+        setTransferNeedsRefresh(false);
+        setTransferNotice({ kind: "success", message: "Withdrawal confirmed by the game server." });
+      },
+      onError: (err) => {
+        setTransferNeedsRefresh(true);
+        setTransferNotice({
+          kind: "error",
+          message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
+        });
+      },
     },
-    onError: (err) => {
-      setTransferNeedsRefresh(true);
-      setTransferNotice({
-        kind: "error",
-        message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
-      });
-    },
-  });
+  );
 
   const numAmount = Number(amount);
   const cashBalance = walletData?.balance ?? 0;
@@ -159,8 +166,12 @@ export function PhoneBankApp() {
       toast.error(err);
       return;
     }
+    if (!/^[0-9]{4}$/.test(pin)) {
+      setTransferNotice({ kind: "error", message: "Enter your 4-digit transaction PIN" });
+      return;
+    }
     setTransferNotice(null);
-    withdraw.mutate(numAmount);
+    withdraw.mutate({ amount: numAmount, pin });
   };
 
   const refreshAfterTransferError = async () => {
@@ -340,6 +351,14 @@ export function PhoneBankApp() {
           >
             <History className="h-4 w-4" aria-hidden="true" />
             <span>History</span>
+          </button>
+          <button
+            type="button"
+            className={tab === "pin" ? "is-active" : ""}
+            onClick={() => setTab("pin")}
+          >
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <span>PIN</span>
           </button>
         </div>
       </div>
@@ -536,6 +555,8 @@ export function PhoneBankApp() {
                 </p>
               </div>
 
+              <BankPinField value={pin} onChange={setPin} />
+
               <div>
                 <label className="text-xs font-bold block mb-1">Amount (₦)</label>
                 <input
@@ -598,6 +619,8 @@ export function PhoneBankApp() {
             online={network.online}
             hasAccount={Boolean(bankAccount)}
           />
+        ) : tab === "pin" ? (
+          <PhoneBankPinPanel />
         ) : tab === "complaints" ? (
           <PhoneBankComplaintsPanel
             online={network.online}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Clock,
   Eye,
@@ -230,14 +231,16 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
         <h3>Security</h3>
         <ul className="pw-list">
           <li>
-            <span className="pw-row-icon">
-              <Lock size={16} aria-hidden="true" />
-            </span>
-            <span className="pw-row-text">
-              <b>Transaction PIN</b>
-              <small>Not set yet</small>
-            </span>
-            <span className="pw-soon">Coming soon</span>
+            <button type="button" className="pw-row-button" onClick={() => setView("bank")}>
+              <span className="pw-row-icon">
+                <Lock size={16} aria-hidden="true" />
+              </span>
+              <span className="pw-row-text">
+                <b>Transaction PIN</b>
+                <small>Set it in the Bank app</small>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </li>
           <li>
             <span className="pw-row-icon">

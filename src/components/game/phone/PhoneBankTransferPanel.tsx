@@ -1,3 +1,4 @@
+import { BankPinField } from "@/components/game/phone/BankPinField";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { formatNaira, rpc, useGameAction, type BankAccountLookup } from "@/lib/game";
@@ -18,6 +19,7 @@ type Props = {
 export function PhoneBankTransferPanel({ bankBalance, online, hasAccount }: Props) {
   const [accountNumber, setAccountNumber] = useState("");
   const [amount, setAmount] = useState("");
+  const [pin, setPin] = useState("");
   const [recipient, setRecipient] = useState<BankAccountLookup | null>(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; message: string } | null>(null);
@@ -93,10 +95,15 @@ export function PhoneBankTransferPanel({ bankBalance, online, hasAccount }: Prop
     const request = current?.key === key ? current : { key, id: crypto.randomUUID() };
     requestRef.current = request;
     setNotice(null);
+    if (!/^[0-9]{4}$/.test(pin)) {
+      setNotice({ kind: "error", message: "Enter your 4-digit transaction PIN" });
+      return;
+    }
     transfer.mutate({
       accountNumber: recipient.account_number,
       amount: numAmount,
       requestId: request.id,
+      pin,
     });
   };
 
@@ -191,6 +198,8 @@ export function PhoneBankTransferPanel({ bankBalance, online, hasAccount }: Prop
             {amountProblem}
           </p>
         )}
+
+        <BankPinField value={pin} onChange={setPin} />
 
         <button
           type="button"

@@ -244,12 +244,13 @@ describe("PhoneBankApp network and transfer states", () => {
     fireEvent.change(await screen.findByPlaceholderText("e.g. 2000"), {
       target: { value: "500" },
     });
+    fireEvent.change(screen.getByLabelText("Transaction PIN"), { target: { value: "1234" } });
     expect(screen.getByRole("button", { name: /Withdraw ₦500/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Withdraw ₦500/ }));
 
     expect(await screen.findByText("Withdrawal confirmed by the game server.")).toBeInTheDocument();
     expect(mocks.withdraw).toHaveBeenCalledTimes(1);
-    expect(mocks.withdraw.mock.calls[0]?.[0]).toBe(500);
+    expect(mocks.withdraw.mock.calls[0]).toEqual([500, "1234"]);
   });
 
   it("sends a transfer only after the recipient is confirmed, showing the 2% fee", async () => {
@@ -280,6 +281,7 @@ describe("PhoneBankApp network and transfer states", () => {
     expect(screen.getByText("Cedar Bank")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Amount (₦)"), { target: { value: "60000" } });
+    fireEvent.change(screen.getByLabelText("Transaction PIN"), { target: { value: "1234" } });
     expect(screen.getByText("₦1,200")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Send ₦60,000" }));
 
@@ -288,6 +290,7 @@ describe("PhoneBankApp network and transfer states", () => {
     expect(mocks.transfer.mock.calls[0]?.[0]).toMatchObject({
       accountNumber: "2000000002",
       amount: 60000,
+      pin: "1234",
       requestId: expect.any(String),
     });
   });
