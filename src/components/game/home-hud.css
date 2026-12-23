@@ -1897,7 +1897,7 @@
   min-width: 0;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
-  order: 0;
+  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1922,6 +1922,7 @@
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
   position: relative;
+  order: 2;
   display: inline-grid;
   place-items: center;
   width: 42px;
