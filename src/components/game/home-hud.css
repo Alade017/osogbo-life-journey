@@ -2193,26 +2193,14 @@
   font-variant-numeric: tabular-nums;
   flex: none;
 }
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions::before {
-  content: "";
-  display: grid;
-  place-items: center;
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
+  flex: none;
   width: 32px;
   height: 32px;
+  padding: 8px;
   border-radius: 999px;
   background: rgb(1 75 170 / 0.1);
-  flex: none;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
-  position: absolute;
-  left: 13px;
-  width: 16px;
-  height: 16px;
   color: var(--brand-royal);
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  position: static;
-  padding-left: 5px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
   width: 42px;
