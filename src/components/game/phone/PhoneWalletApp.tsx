@@ -11,6 +11,7 @@ import {
   Landmark,
   Lock,
   Plus,
+  Wallet,
 } from "lucide-react";
 import { formatNaira, q } from "@/lib/game";
 import { GAME_MONEY_PER_REAL_NAIRA, MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
@@ -19,6 +20,12 @@ import { PhoneBankApp } from "@/components/game/phone/PhoneBankApp";
 import "./phone-wallet-app.css";
 
 type WalletView = "home" | "bank" | "topup";
+
+const STACK = [
+  { label: "CAC certificate", tone: "violet" },
+  { label: "C of O", tone: "amber" },
+  { label: "Driver's licence", tone: "royal" },
+] as const;
 
 const DOCUMENTS = [
   "CAC certificate",
@@ -60,12 +67,11 @@ export function PhoneWalletApp() {
         <ul className="pw-packs">
           {MONEY_PACKS.map((pack) => (
             <li key={pack.id} className="pw-pack">
-              <span>
-                <small>Pay {formatNaira(pack.realNaira)}</small>
+              <span className="pw-pack-copy">
                 <strong>+{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
                 <small>In-game currency</small>
               </span>
-              <span className="pw-soon">Coming soon</span>
+              <span className="pw-price">{formatNaira(pack.realNaira)}</span>
             </li>
           ))}
         </ul>
@@ -128,6 +134,18 @@ export function PhoneWalletApp() {
 
       <section className="pw-section">
         <h3>Documents</h3>
+        <div className="pw-stack" aria-label="Your documents">
+          {STACK.map((doc, index) => (
+            <div
+              key={doc.label}
+              className={`pw-stack-card pw-stack-${doc.tone}`}
+              style={{ top: index * 34 }}
+            >
+              <FileText size={16} aria-hidden="true" />
+              <span>{doc.label}</span>
+            </div>
+          ))}
+        </div>
         <ul className="pw-docs">
           {DOCUMENTS.map((doc) => (
             <li key={doc}>
@@ -136,6 +154,32 @@ export function PhoneWalletApp() {
               <small>Not yet created</small>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section className="pw-section">
+        <h3>Accounts</h3>
+        <ul className="pw-list">
+          <li>
+            <span className="pw-row-icon">
+              <Wallet size={16} aria-hidden="true" />
+            </span>
+            <span className="pw-row-text">
+              <b>Cash</b>
+              <small>Spend and send</small>
+            </span>
+            <span className="pw-amount">{hidden ? "••••" : formatNaira(cash)}</span>
+          </li>
+          <li>
+            <span className="pw-row-icon">
+              <Landmark size={16} aria-hidden="true" />
+            </span>
+            <span className="pw-row-text">
+              <b>Bank savings</b>
+              <small>Kept safe in your bank</small>
+            </span>
+            <span className="pw-amount">{hidden ? "••••" : formatNaira(bank)}</span>
+          </li>
         </ul>
       </section>
 
@@ -156,7 +200,7 @@ export function PhoneWalletApp() {
                     })}
                   </small>
                 </span>
-                <span className={directionTextClass(tx)}>
+                <span className={`pw-amount ${directionTextClass(tx)}`}>
                   {hidden ? "••••" : formatSignedAmount(tx, formatNaira)}
                 </span>
               </li>
@@ -172,7 +216,7 @@ export function PhoneWalletApp() {
             <span className="pw-row-icon">
               <Lock size={16} aria-hidden="true" />
             </span>
-            <span>
+            <span className="pw-row-text">
               <b>Transaction PIN</b>
               <small>Not set yet</small>
             </span>
@@ -182,7 +226,7 @@ export function PhoneWalletApp() {
             <span className="pw-row-icon">
               <HandCoins size={16} aria-hidden="true" />
             </span>
-            <span>
+            <span className="pw-row-text">
               <b>Request money</b>
               <small>Ask someone to pay you</small>
             </span>

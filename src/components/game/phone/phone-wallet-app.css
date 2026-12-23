@@ -2,7 +2,7 @@
 .pw-root {
   display: grid;
   gap: 14px;
-  padding: 4px 2px 16px;
+  padding: 6px 16px 18px;
   color: var(--brand-ink, #14213d);
 }
 .pw-head {
@@ -166,6 +166,21 @@
 .pw-docs svg {
   color: var(--brand-royal, #014baa);
 }
+.pw-row-text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pw-amount {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The bank view is reused from the bank app; its light-blue labels are unreadable on these cards. */
+.pw-root .text-blue-200 {
+  color: rgb(20 33 61 / 0.7);
+}
 .pw-list b {
   font-weight: 700;
 }
@@ -212,4 +227,50 @@
   text-transform: uppercase;
   color: rgb(20 33 61 / 0.75);
   white-space: nowrap;
+}
+
+/* Stacked document cards, as in the reference. */
+.pw-stack {
+  position: relative;
+  height: 124px;
+}
+.pw-stack-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 14px;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 18px -14px rgb(20 33 61 / 0.6);
+}
+.pw-stack-violet {
+  background: linear-gradient(135deg, #5b3fc4, #7a5ee0);
+}
+.pw-stack-amber {
+  background: linear-gradient(135deg, #c98a1b, #e8a92c);
+}
+.pw-stack-royal {
+  background: linear-gradient(135deg, #014baa, #1f6fd6);
+}
+
+.pw-price {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--brand-ink, #14213d);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pw-pack-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
 }

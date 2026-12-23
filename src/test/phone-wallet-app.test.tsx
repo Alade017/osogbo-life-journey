@@ -35,14 +35,15 @@ it("shows the total, bank and at-hand split with the balance hidden by default",
   expect(await screen.findByText("₦ ••••••")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Show balance" }));
   expect(await screen.findByText("₦1,040,800")).toBeVisible();
-  expect(screen.getByText("₦1,000,000")).toBeVisible();
-  expect(screen.getByText("₦40,800")).toBeVisible();
+  expect(screen.getAllByText("₦1,000,000")).toHaveLength(2);
+  expect(screen.getAllByText("₦40,800")).toHaveLength(2);
 });
 
 it("lists the document slots and the Security rows", async () => {
   renderApp();
-  expect(await screen.findByText("CAC certificate")).toBeVisible();
+  expect((await screen.findAllByText("CAC certificate")).length).toBe(2);
   expect(screen.getAllByText("Not yet created")).toHaveLength(7);
+  expect(screen.getByText("Bank savings")).toBeVisible();
   expect(screen.getByText("Transaction PIN")).toBeVisible();
 });
 
