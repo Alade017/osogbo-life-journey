@@ -2167,3 +2167,81 @@
   width: 56px;
   height: 56px;
 }
+
+/* Home top row, premium finish. One height (42px) and one shadow language across the time, chevron, money and bell. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
+  column-gap: 10px;
+  align-items: center;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle,
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+  height: 42px;
+  border: 1px solid rgb(20 33 61 / 0.08);
+  background: linear-gradient(180deg, #fffdfa 0%, #f4efe6 100%);
+  color: var(--brand-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 12px 24px -12px rgb(20 33 61 / 0.35);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
+  gap: 8px;
+  padding: 0 16px 0 5px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions::before {
+  content: "";
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(1 75 170 / 0.1);
+  flex: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
+  position: absolute;
+  left: 13px;
+  width: 16px;
+  height: 16px;
+  color: var(--brand-royal);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
+  position: static;
+  padding-left: 5px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
+  width: 42px;
+  color: var(--brand-royal);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
+  width: 42px;
+  color: var(--brand-ink);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+  height: 42px;
+  gap: 8px;
+  padding: 0 16px 0 10px;
+  border: none;
+  background: linear-gradient(135deg, #14213d 0%, #1f3260 100%);
+  color: var(--brand-cream);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 14px 26px -12px rgb(20 33 61 / 0.6);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance svg {
+  color: var(--brand-cream);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-notification-dot {
+  border: 2px solid var(--brand-porcelain);
+  font-size: 10px;
+  font-weight: 800;
+}
