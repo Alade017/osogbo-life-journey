@@ -104,3 +104,11 @@ export function currentMissionStep(
   }
   return null;
 }
+
+export function missionBoardCounts(chains: readonly MissionChain[]) {
+  const done = chains.filter((c) => c.claimed).length;
+  const ready = chains.filter(
+    (c) => !c.claimed && c.steps.length > 0 && c.steps.every((s) => s.completed),
+  ).length;
+  return { done, total: chains.length, ready };
+}

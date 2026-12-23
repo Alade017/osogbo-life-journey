@@ -5,6 +5,7 @@ import {
 } from "@/components/game/notifications-popup-store";
 import { useMissionClaim } from "@/hooks/use-mission-claim";
 import { useMissions } from "@/hooks/use-missions";
+import { MissionBoard } from "@/components/game/MissionBoard";
 import {
   Dialog,
   DialogClose,
@@ -696,52 +697,7 @@ export function PhoneLauncher({
             <p className="missions-intro">
               Complete goals around town and collect in-game cash and XP.
             </p>
-            {missionsLoading ? (
-              <p className="missions-state" role="status">
-                Loading missions...
-              </p>
-            ) : missionsError ? (
-              <div role="alert" className="missions-state">
-                <p>Could not load missions.</p>
-                <button
-                  type="button"
-                  className="missions-retry"
-                  onClick={() => void refetchMissions()}
-                >
-                  Try again
-                </button>
-              </div>
-            ) : missions && missions.length > 0 ? (
-              <div className="missions-list">
-                {missions.map((m) => (
-                  <div key={m.id} className="missions-card">
-                    <div className="missions-card-top">
-                      <span className="missions-title">{m.mission?.title ?? "Town Goal"}</span>
-                      <span className="missions-badge" data-status={m.status}>
-                        {m.status === "completed"
-                          ? "Ready to claim"
-                          : m.status === "claimed"
-                            ? "Claimed"
-                            : "In progress"}
-                      </span>
-                    </div>
-                    <p className="missions-desc">{m.mission?.description}</p>
-                    {m.status === "completed" && (
-                      <button
-                        type="button"
-                        disabled={claimMission.isPending}
-                        onClick={() => claimMission.mutate(m.id)}
-                        className="missions-claim"
-                      >
-                        Claim Reward
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="missions-state">No active missions right now.</p>
-            )}
+            <MissionBoard />
           </div>
         </div>
       );
