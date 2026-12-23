@@ -1,8 +1,7 @@
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { formatNaira, q } from "@/lib/game";
-import { GAME_MONEY_PER_REAL_NAIRA, MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
+import { formatNaira } from "@/lib/game";
+import { MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
 import { closeTopUpSheet, useTopUpSheetOpen } from "@/components/game/top-up-sheet-store";
 import "@/components/ui/bottom-sheet.css";
 import "@/components/game/phone/phone-wallet-app.css";
@@ -10,7 +9,6 @@ import "@/components/game/phone/phone-wallet-app.css";
 /** Top-up bottom sheet. Rendered once by the game shell, so it opens like the other sheets. */
 export function TopUpSheet() {
   const isOpen = useTopUpSheetOpen();
-  const wallet = useQuery({ ...q.wallet(), enabled: isOpen });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,14 +37,6 @@ export function TopUpSheet() {
           <X size={18} aria-hidden="true" />
         </button>
       </header>
-      <p className="pw-topup-balance">
-        <span>Balance</span>
-        <strong>{formatNaira(wallet.data?.balance ?? 0)}</strong>
-      </p>
-      <p className="pw-topup-rate">
-        <span>Exchange rate</span>
-        <strong>₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)}</strong>
-      </p>
       <ul className="pw-packs">
         {MONEY_PACKS.map((pack) => (
           <li key={pack.id}>
