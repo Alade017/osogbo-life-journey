@@ -2233,3 +2233,20 @@
   font-size: 10px;
   font-weight: 800;
 }
+
+/* Time pill sizes to its content. Older width caps were clipping the time outside the pill. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .home-world-conditions {
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+  flex: none !important;
+  box-sizing: border-box;
+}
+.game-shell.city-game.navigation-redesign.home-hud
+  .home-dashboard
+  .home-world-conditions
+  .home-time-text {
+  white-space: nowrap;
+  overflow: visible;
+}
