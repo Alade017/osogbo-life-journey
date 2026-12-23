@@ -3,6 +3,8 @@ import town from "@/data/osogbo-town.json";
 import { districtContainsCell } from "@/lib/osogbo-districts";
 import { findTownRoute, type RouteCell } from "./town-route";
 import { OJA_OBA_MARKET, ojaObaStalls, findOjaObaRoute, isOjaObaWalkable } from "./oja-oba-market";
+import { OJA_OBA_AREA } from "./neighborhood-model";
+import type { PopulationRuntime } from "./npc-population-runtime";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { WalkPoint } from "./grid-walk-path";
 
@@ -24,13 +26,26 @@ export const ojaObaPopulationNavigation = {
   },
 };
 
-/** Audit independent road and compound access legs. No claim that their coordinate
- * systems share a continuous entrance or that a vehicle can pick up passengers here.
- */
+const OJA_OBA_APPROACH_PATH_ID = "stalls-approach";
+
+function ojaObaNeighborhoodConnector() {
+  const path = OJA_OBA_AREA.paths?.find((item) => item.id === OJA_OBA_APPROACH_PATH_ID);
+  if (!path || path.width <= 0) return null;
+  const road = OJA_OBA_AREA.roads?.find(
+    (item) => item.axis === "horizontal" && item.offset === path.to.y,
+  );
+  if (!road || path.to.x < (road.start ?? 0) || path.to.x > (road.end ?? Number.POSITIVE_INFINITY))
+    return null;
+  if (![path.from.x, path.from.y, path.to.x, path.to.y].every(Number.isFinite)) return null;
+  return { pathId: path.id, from: path.from, to: path.to };
+}
+
+/** Audit the district road leg, the authored Oja-Oba neighborhood approach and the market gate separately. */
 export function auditOjaObaPopulationAccess() {
   const landmark = town.landmarks.find((item) => item.id === "oja-oba-market");
   const district = town.districts.find((item) => item.id === landmark?.districtId);
-  if (!landmark?.grid || !district) return null;
+  const localConnector = ojaObaNeighborhoodConnector();
+  if (!landmark?.grid || !district || !localConnector) return null;
   const { x, z } = landmark.grid;
   const rows = town.grid.rows;
   const frontage: RouteCell[] = [
@@ -59,28 +74,34 @@ export function auditOjaObaPopulationAccess() {
       const reachableStalls = ojaObaPopulationFixtures.filter(
         (fixture) => ojaObaPopulationNavigation.approach(entry, fixture)?.length,
       );
+      if (!isOjaObaWalkable(entry) || !reachableStalls.length) continue;
       return {
         roadRoute: route.cells,
         entry,
         reachableStalls: reachableStalls.map((f) => f.id),
+        neighborhoodApproach: localConnector.to,
+        neighborhoodPath: localConnector,
+        // The road grid and hand-built neighborhood use different coordinate systems.
+        // The local portal is explicit; this flag intentionally does not claim one continuous metric path.
         continuousEntranceVerified: false as const,
       };
     }
   return null;
 }
 
-/** Register the logical scene boundary using authored map and compound coordinates.
- * This does not authorize an NPC to spawn at the exterior or confirm departure.
- */
+/** Register the Oja-Oba scene boundary using its real neighborhood path and compound gate spawn. */
 export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
   const audit = auditOjaObaPopulationAccess();
   const landmark = town.landmarks.find((item) => item.id === "oja-oba-market");
   const accessCell = audit?.roadRoute.at(-1);
+  const exteriorRoadCell = audit?.roadRoute[0];
   if (
     !landmark?.locationSlug ||
     !accessCell ||
-    !audit?.reachableStalls.length ||
-    !isOjaObaWalkable(audit.entry)
+    !exteriorRoadCell ||
+    !audit?.neighborhoodApproach ||
+    !audit.neighborhoodPath ||
+    !audit.reachableStalls.length
   )
     return null;
   return {
@@ -93,6 +114,18 @@ export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
       },
       accessCell,
     },
+    exteriorApproach: {
+      approachPoint: audit.neighborhoodApproach,
+      approachCell: accessCell,
+      exteriorRoadCell,
+      pedestrianRoute: audit.roadRoute,
+      localConnector: {
+        sceneSlug: OJA_OBA_AREA.slug,
+        pathId: audit.neighborhoodPath.pathId,
+        from: audit.neighborhoodPath.from,
+        to: audit.neighborhoodPath.to,
+      },
+    },
     interior: {
       kind: "venue",
       districtId: landmark.districtId,
@@ -101,5 +134,134 @@ export function createOjaObaPopulationPortal(): PopulationScenePortal | null {
     },
     entry: audit.entry,
     exit: audit.entry,
+  };
+}
+
+export type PopulationNeighborhoodOjaObaApproach = Readonly<{
+  npcId: string;
+  sceneSlug: typeof OJA_OBA_AREA.slug;
+  landmarkId: "oja-oba-market";
+  decisionMinute: number;
+  target: Readonly<{ x: number; y: number }>;
+  arrived: boolean;
+}>;
+
+/** Route Oja-Oba residents to the road-side endpoint of the authored stalls approach. */
+export function populationNeighborhoodOjaObaApproaches(
+  runtime: PopulationRuntime | null,
+  sceneSlug: string,
+): readonly PopulationNeighborhoodOjaObaApproach[] {
+  if (!runtime || sceneSlug !== OJA_OBA_AREA.slug) return [];
+  const portal = createOjaObaPopulationPortal();
+  const point = portal?.exteriorApproach?.approachPoint;
+  const scene = portal?.interior;
+  if (!portal || !point || !scene) return [];
+  return runtime.agents.flatMap((agent) => {
+    const decision = agent.effectiveDecision;
+    const destination = agent.destination;
+    if (
+      agent.identity.source !== "generated" ||
+      agent.identity.homeDistrictId !== scene.districtId ||
+      agent.reaction !== "routine" ||
+      !decision ||
+      !["shop", "work"].includes(decision.activity) ||
+      destination?.kind !== "venue" ||
+      destination.districtId !== scene.districtId ||
+      destination.locationSlug !== scene.locationSlug ||
+      destination.landmarkId !== scene.landmarkId ||
+      agent.location ||
+      agent.venueExecution ||
+      agent.bukaVisit ||
+      agent.fuelMartVisit ||
+      agent.neighborhoodReturn?.status === "walking"
+    ) return [];
+    const previous = agent.venueApproach;
+    const arrived =
+      previous?.sceneSlug === sceneSlug &&
+      previous.landmarkId === scene.landmarkId &&
+      previous.decisionMinute === decision.startedAt &&
+      previous.status === "arrived";
+    return [{
+      npcId: agent.identity.id,
+      sceneSlug,
+      landmarkId: "oja-oba-market",
+      decisionMinute: decision.startedAt,
+      target: { x: point.x, y: point.y },
+      arrived,
+    }];
+  });
+}
+
+/** Record the local district endpoint only after the neighborhood actor reaches the authored approach. */
+export function confirmPopulationOjaObaApproach(
+  state: PopulationRuntime,
+  assignment: PopulationNeighborhoodOjaObaApproach,
+  position: Readonly<{ x: number; y: number }>,
+  tolerance: number,
+): PopulationRuntime {
+  const agent = state.agents.find((item) => item.identity.id === assignment.npcId);
+  const decision = agent?.effectiveDecision;
+  const portal = createOjaObaPopulationPortal();
+  const approach = portal?.exteriorApproach;
+  const scene = portal?.interior;
+  if (
+    !agent ||
+    !portal ||
+    !approach ||
+    !scene ||
+    agent.identity.source !== "generated" ||
+    agent.identity.homeDistrictId !== scene.districtId ||
+    agent.reaction !== "routine" ||
+    !decision ||
+    !["shop", "work"].includes(decision.activity) ||
+    decision.startedAt !== assignment.decisionMinute ||
+    !agent.destination ||
+    agent.destination.kind !== "venue" ||
+    agent.destination.districtId !== scene.districtId ||
+    agent.destination.locationSlug !== scene.locationSlug ||
+    agent.destination.landmarkId !== scene.landmarkId ||
+    agent.location ||
+    agent.venueExecution ||
+    agent.bukaVisit ||
+    agent.fuelMartVisit ||
+    agent.neighborhoodReturn?.status === "walking" ||
+    assignment.sceneSlug !== OJA_OBA_AREA.slug ||
+    assignment.landmarkId !== scene.landmarkId ||
+    ![position.x, position.y, assignment.target.x, assignment.target.y, tolerance].every(Number.isFinite) ||
+    tolerance <= 0 ||
+    Math.hypot(position.x - assignment.target.x, position.y - assignment.target.y) > tolerance ||
+    Math.hypot(assignment.target.x - approach.approachPoint.x, assignment.target.y - approach.approachPoint.y) > 0.001
+  ) return state;
+
+  const confirmedPosition = { x: position.x, y: position.y };
+  if (
+    agent.venueApproach?.sceneSlug === assignment.sceneSlug &&
+    agent.venueApproach.landmarkId === assignment.landmarkId &&
+    agent.venueApproach.decisionMinute === assignment.decisionMinute &&
+    agent.venueApproach.status === "arrived" &&
+    agent.neighborhoodPosition?.sceneSlug === assignment.sceneSlug &&
+    agent.neighborhoodPosition.x === confirmedPosition.x &&
+    agent.neighborhoodPosition.y === confirmedPosition.y &&
+    agent.location?.endpoint.accessCell[0] === portal.exterior.accessCell[0] &&
+    agent.location?.endpoint.accessCell[1] === portal.exterior.accessCell[1]
+  ) return state;
+
+  return {
+    ...state,
+    agents: state.agents.map((item) => item === agent
+      ? {
+          ...item,
+          location: { endpoint: portal.exterior, journey: null },
+          venueApproach: {
+            sceneSlug: assignment.sceneSlug,
+            landmarkId: assignment.landmarkId,
+            decisionMinute: assignment.decisionMinute,
+            status: "arrived" as const,
+            position: confirmedPosition,
+          },
+          neighborhoodPosition: { sceneSlug: assignment.sceneSlug, ...confirmedPosition },
+          neighborhoodReturn: undefined,
+        }
+      : item),
   };
 }
