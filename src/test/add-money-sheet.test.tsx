@@ -6,14 +6,15 @@ vi.mock("@/lib/game", () => ({
   formatNaira: (n: number) => `₦${n.toLocaleString("en-NG")}`,
 }));
 
-it("shows the rate, each pack with its game-money amount, and disabled purchase buttons", () => {
+it("shows the balance, the rate, each pack with its game-money amount, and no active purchase", () => {
   render(<AddMoneySheet balance={17500000} onClose={() => {}} />);
   expect(screen.getByRole("dialog", { name: "Add money" })).toBeVisible();
-  expect(screen.getByText("Current balance")).toBeVisible();
+  expect(screen.getByText("Total game balance")).toBeVisible();
   expect(screen.getByText("₦17,500,000")).toBeVisible();
-  expect(screen.getByText(/₦1 = ₦100 in game/)).toBeVisible();
-  expect(screen.getAllByRole("button", { name: "Coming soon" })).toHaveLength(4);
-  screen.getAllByRole("button", { name: "Coming soon" }).forEach((b) => expect(b).toBeDisabled());
+  expect(screen.getByText(/₦1 = ₦100/)).toBeVisible();
+  expect(screen.getByText("₦100,000")).toBeVisible();
+  expect(screen.getAllByText("Coming soon")).toHaveLength(4);
+  expect(screen.getByRole("button", { name: "Payments coming soon" })).toBeDisabled();
 });
 
 it("closes on the close button and on Escape", () => {

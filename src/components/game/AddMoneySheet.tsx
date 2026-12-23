@@ -21,44 +21,46 @@ export function AddMoneySheet({ balance, onClose }: { balance: number; onClose: 
       aria-modal="true"
       aria-label="Add money"
     >
-      <header className="add-money-hero">
-        <div className="add-money-hero-top">
-          <span className="add-money-icon" aria-hidden="true">
-            <Wallet size={18} />
-          </span>
-          <button type="button" aria-label="Close add money" onClick={onClose}>
-            <X size={18} aria-hidden="true" />
-          </button>
+      <header className="add-money-head">
+        <div>
+          <p className="add-money-eyebrow">Osogbo Life / Wallet</p>
+          <h2>Add money</h2>
         </div>
-        <h2>Add money</h2>
-        <p className="add-money-balance">
-          <span>Current balance</span>
-          <strong>{formatNaira(balance)}</strong>
-        </p>
-        <p className="add-money-rate">
-          <span>Exchange rate</span>
-          <strong>₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)} in game</strong>
-        </p>
+        <button type="button" aria-label="Close add money" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
+        </button>
       </header>
 
+      <div className="add-money-card">
+        <div className="add-money-card-top">
+          <span>Total game balance</span>
+          <Wallet size={18} aria-hidden="true" />
+        </div>
+        <strong className="add-money-balance">{formatNaira(balance)}</strong>
+        <div className="add-money-card-rate">
+          <span>Exchange rate</span>
+          <strong>₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)}</strong>
+        </div>
+        <button type="button" className="add-money-cta" disabled>
+          Payments coming soon
+        </button>
+      </div>
+
+      <h3 className="add-money-section">Select a top-up package</h3>
       <ul className="add-money-packs">
         {MONEY_PACKS.map((pack) => (
           <li key={pack.id} className="add-money-pack">
             <span className="add-money-pack-copy">
               <small>Pay {formatNaira(pack.realNaira)}</small>
               <strong>{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
-              <small>in game money</small>
+              <small>In-game currency</small>
             </span>
-            <button type="button" disabled>
-              Coming soon
-            </button>
+            <span className="add-money-soon">Coming soon</span>
           </li>
         ))}
       </ul>
 
-      <p className="add-money-note">
-        Payment methods will be added later. Nothing is charged from this screen.
-      </p>
+      <p className="add-money-note">Secure game economy · Nothing is charged from this screen</p>
     </section>
   );
 }
