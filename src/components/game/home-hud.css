@@ -927,22 +927,6 @@
     width: 18px;
     height: 18px;
   }
-  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    width: 40px;
-    min-height: 40px;
-    border-radius: 999px;
-    pointer-events: auto;
-  }
-  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button:first-child {
-    right: 52px;
-  }
-  .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-icon-button svg {
-    width: 22px;
-    height: 22px;
-  }
   .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-room-views {
     top: calc(var(--home-top) + 156px);
     max-width: calc(100% - 116px - 2 * var(--home-gutter));
@@ -1805,13 +1789,19 @@
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
   display: flex;
+  flex: none;
+  width: max-content;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+  margin: 0;
   min-width: 0;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
   order: 1;
+  margin: 0 !important;
+  height: 42px !important;
+  min-height: 42px !important;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1839,7 +1829,10 @@
   order: 2;
   display: inline-grid;
   place-items: center;
-  width: 42px;
+  width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
   padding: 0;
   flex: none;
 }
