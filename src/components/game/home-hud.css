@@ -1816,11 +1816,15 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status {
   position: absolute;
   inset: var(--home-top) var(--home-gutter) auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  column-gap: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   z-index: 31;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-lead {
   display: contents;
@@ -1845,9 +1849,7 @@
     0 12px 24px -12px rgb(20 33 61 / 0.35);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-world-conditions {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1861,6 +1863,11 @@
   font-weight: 700;
   letter-spacing: 0.01em;
 }
+/* Time text stays ink on the pill; older rules set it white. */
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions,
+.game-shell.city-game.navigation-redesign.home-hud .home-world-conditions * {
+  color: var(--brand-ink) !important;
+}
 .game-shell.city-game.navigation-redesign.home-hud .home-world-conditions svg {
   flex: none;
   box-sizing: content-box;
@@ -1869,12 +1876,13 @@
   padding: 8px;
   border-radius: 999px;
   background: rgb(1 75 170 / 0.1);
-  color: var(--brand-royal);
+  color: var(--brand-royal) !important;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-today-toggle {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1887,12 +1895,9 @@
   color: var(--brand-cream);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-status-actions {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   min-width: 0;
 }
