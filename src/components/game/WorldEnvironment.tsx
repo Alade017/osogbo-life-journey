@@ -23,6 +23,7 @@ export function HomeTopLead() {
   const goal = activeGoal(missions.data ?? []);
   const goalTarget = Math.max(1, goal?.mission?.target ?? 1);
   const goalProgress = Math.max(0, Math.min(goalTarget, goal?.progress ?? 0));
+  const goalPercent = Math.round((goalProgress / goalTarget) * 100);
   return (
     <>
       <div className="home-world-conditions">
@@ -45,9 +46,14 @@ export function HomeTopLead() {
       {todayOpen && (
         <section className="home-today-panel" aria-label="Today in Osogbo">
           <div className="home-today-head">
-            <span className="world-clock-label">
-              <Building2 size={18} aria-hidden="true" />
-              CITY · {formatGameTime(time)}
+            <span className="home-today-title">
+              <span className="home-today-icon">
+                <Building2 size={16} aria-hidden="true" />
+              </span>
+              <span>
+                <small>City</small>
+                <strong>{formatGameTime(time)}</strong>
+              </span>
             </span>
             <button
               type="button"
@@ -57,19 +63,32 @@ export function HomeTopLead() {
               <X size={16} aria-hidden="true" />
             </button>
           </div>
-          <LiveOsogboWeather />
+          <div className="home-today-weather">
+            <LiveOsogboWeather compact />
+          </div>
           <div className="home-today-stats">
             <article className="home-today-stat">
-              <Flame size={18} aria-hidden="true" />
-              <span>Login streak</span>
-              <strong>{streak?.snapshot?.streak ?? 0} days</strong>
+              <span className="home-today-stat-icon">
+                <Flame size={16} aria-hidden="true" />
+              </span>
+              <span className="home-today-stat-copy">
+                <small>Login streak</small>
+                <strong>{streak?.snapshot?.streak ?? 0} days</strong>
+              </span>
             </article>
             <article className="home-today-stat">
-              <Target size={18} aria-hidden="true" />
-              <span>{goal?.mission?.title ?? "Next goal"}</span>
-              <strong>
-                {goalProgress}/{goalTarget}
-              </strong>
+              <span className="home-today-stat-icon">
+                <Target size={16} aria-hidden="true" />
+              </span>
+              <span className="home-today-stat-copy">
+                <small>{goal?.mission?.title ?? "Next goal"}</small>
+                <strong>
+                  {goalProgress}/{goalTarget}
+                </strong>
+              </span>
+              <span className="home-today-bar" aria-hidden="true">
+                <span style={{ width: `${goalPercent}%` }} />
+              </span>
             </article>
           </div>
         </section>
