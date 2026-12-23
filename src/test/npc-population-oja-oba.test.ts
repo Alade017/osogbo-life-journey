@@ -11,6 +11,8 @@ import {
 import { OJA_OBA_MARKET } from "@/game/oja-oba-market";
 import { OJA_OBA_AREA } from "@/game/neighborhood-model";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { initializePopulationVenue } from "@/game/npc-population-placement";
 import { hasVerifiedPopulationExteriorApproach } from "@/game/npc-population-portal";
 describe("Oja-Oba population access audit", () => {
   it("keeps the road-grid and hand-built scene routes distinct while verifying the authored local connector", () => {
@@ -37,9 +39,7 @@ describe("Oja-Oba population access audit", () => {
     ).not.toBeNull();
   });
   it("confirms a generated resident at the authored neighborhood approach before granting the district endpoint", () => {
-    const runtime = createPopulationRuntime("player", {
-      day: 1, hour: 8, minute: 0,
-    });
+    const runtime = createPopulationRuntime("player", { ...INITIAL_GAME_TIME, hour: 8, minute: 0 });
     const resident = runtime.agents.find(
       (agent) => agent.identity.source === "generated" &&
         agent.identity.homeDistrictId === "oja-oba",
@@ -82,6 +82,25 @@ describe("Oja-Oba population access audit", () => {
       endpoint: portal.exterior,
       journey: null,
     });
+    const placed = initializePopulationVenue(arrived, {
+      portal,
+      kind: "ojaObaMarket",
+      fixtures: ojaObaPopulationFixtures,
+      navigation: ojaObaPopulationNavigation,
+      isActive: (slug) => slug === "oja-oba",
+      environment: {
+        weather: "sunny",
+        events: [],
+        closedLocationSlugs: new Set<string>(),
+        unsafeDistrictIds: new Set<string>(),
+      },
+      occupied: [],
+      entryOccupied: [],
+      reservedFixtureIds: new Set<string>(),
+    });
+    expect(placed.agents[0]!.location?.endpoint.destination).toEqual(portal.interior);
+    expect(placed.agents[0]!.venuePosition).toEqual(portal.entry);
+    expect(placed.agents[0]!.venueExecution).toBeDefined();
     const stale = {
       ...state,
       agents: [{
