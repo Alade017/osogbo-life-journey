@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";\nimport type { NeighborhoodArea } from "@/game/neighborhood-model";
+import { describe, expect, it } from "vitest";
+import type { NeighborhoodArea } from "@/game/neighborhood-model";
 import {
   parseNpcResidentialSceneRecord,
-  parseNpcResidentialSceneRecords,\n  matchNpcResidentialSceneRecordsToArea,
+  parseNpcResidentialSceneRecords,
+  matchNpcResidentialSceneRecordsToArea,
   toNpcResidentialPortal,
   toNpcResidentialRestStations,
 } from "@/game/npc-population-residential-data";
