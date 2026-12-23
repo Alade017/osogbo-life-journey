@@ -175,7 +175,14 @@ export function populationNeighborhoodOjaObaApproaches(
       destination.districtId !== scene.districtId ||
       destination.locationSlug !== scene.locationSlug ||
       destination.landmarkId !== scene.landmarkId ||
-      agent.location ||
+      (agent.location &&
+        (agent.location.journey ||
+          agent.location.endpoint.destination.kind !== "district" ||
+          agent.location.endpoint.destination.districtId !== scene.districtId ||
+          agent.location.endpoint.destination.locationSlug !== null ||
+          agent.location.endpoint.destination.landmarkId !== null ||
+          agent.location.endpoint.accessCell[0] !== portal.exterior.accessCell[0] ||
+          agent.location.endpoint.accessCell[1] !== portal.exterior.accessCell[1])) ||
       agent.venueExecution ||
       agent.bukaVisit ||
       agent.fuelMartVisit ||
@@ -226,7 +233,14 @@ export function confirmPopulationOjaObaApproach(
     agent.destination.districtId !== scene.districtId ||
     agent.destination.locationSlug !== scene.locationSlug ||
     agent.destination.landmarkId !== scene.landmarkId ||
-    agent.location ||
+    (agent.location &&
+      (agent.location.journey ||
+        agent.location.endpoint.destination.kind !== "district" ||
+        agent.location.endpoint.destination.districtId !== scene.districtId ||
+        agent.location.endpoint.destination.locationSlug !== null ||
+        agent.location.endpoint.destination.landmarkId !== null ||
+        agent.location.endpoint.accessCell[0] !== portal.exterior.accessCell[0] ||
+        agent.location.endpoint.accessCell[1] !== portal.exterior.accessCell[1])) ||
     agent.venueExecution ||
     agent.bukaVisit ||
     agent.fuelMartVisit ||
@@ -245,6 +259,7 @@ export function confirmPopulationOjaObaApproach(
     agent.venueApproach.landmarkId === assignment.landmarkId &&
     agent.venueApproach.decisionMinute === assignment.decisionMinute &&
     agent.venueApproach.status === "arrived" &&
+    !agent.neighborhoodReturn &&
     agent.neighborhoodPosition?.sceneSlug === assignment.sceneSlug &&
     agent.neighborhoodPosition.x === confirmedPosition.x &&
     agent.neighborhoodPosition.y === confirmedPosition.y &&
