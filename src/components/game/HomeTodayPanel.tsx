@@ -1,64 +1,56 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
-import { Building2, Check, Flame, Gift, Target, X } from "lucide-react";
-import { toast } from "sonner";
+import {
+  BookOpen,
+  Building2,
+  Check,
+  Flame,
+  Target,
+  Users,
+  Utensils,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
 import { useLoginStreak } from "@/hooks/login-streak-context";
 import { useMissions } from "@/hooks/use-missions";
-import {
-  claimDailyTask,
-  dailyTaskOptions,
-  dailyTasksKey,
-  type DailyTask,
-} from "@/lib/daily-task-service";
+import { dailyTaskOptions, type DailyTask } from "@/lib/daily-task-service";
 import { activeGoal } from "@/lib/mission-service";
 
-function TaskRow({
-  task,
-  busy,
-  onCollect,
-}: {
-  task: DailyTask;
-  busy: boolean;
-  onCollect: (key: string) => void;
-}) {
-  const claimable = task.completed && !task.claimed;
+const TASK_ICON: Record<DailyTask["action"], LucideIcon> = {
+  eat: Utensils,
+  study: BookOpen,
+  socialize: Users,
+};
+
+function TaskRow({ task }: { task: DailyTask }) {
+  const Icon = TASK_ICON[task.action];
   return (
     <li className="home-today-row">
       <span className="home-today-row-icon">
-        <Gift size={16} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
       </span>
       <span className="home-today-row-copy">
         <strong>{task.title}</strong>
         <small>+{task.rewardXp} XP</small>
       </span>
-      {claimable ? (
-        <button
-          type="button"
-          className="home-today-action"
-          disabled={busy}
-          onClick={() => onCollect(task.key)}
-        >
-          Collect
-        </button>
-      ) : (
-        <span className={task.claimed ? "home-today-chip is-done" : "home-today-chip"}>
-          {task.claimed ? (
-            <>
-              <Check size={13} aria-hidden="true" /> Claimed
-            </>
-          ) : (
-            "To do"
-          )}
-        </span>
-      )}
+      <span className={task.claimed ? "home-today-chip is-done" : "home-today-chip"}>
+        {task.claimed ? (
+          <>
+            <Check size={13} aria-hidden="true" /> Claimed
+          </>
+        ) : task.completed ? (
+          "Ready"
+        ) : (
+          "To do"
+        )}
+      </span>
     </li>
   );
 }
 
 export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { user } = useRouteContext({ from: "/_authenticated" });
   const streak = useLoginStreak();
   const missions = useMissions();
@@ -66,29 +58,8 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
   const goal = activeGoal(missions.data ?? []);
   const goalTarget = Math.max(1, goal?.mission?.target ?? 1);
   const goalProgress = Math.max(0, Math.min(goalTarget, goal?.progress ?? 0));
+  const goalPercent = Math.round((goalProgress / goalTarget) * 100);
   const days = streak?.snapshot?.streak ?? 0;
-
-  const claim = useMutation({
-    mutationFn: claimDailyTask,
-    retry: false,
-    onSuccess: async (result) => {
-      toast.success(`Reward claimed: +${result.rewardXp} XP`);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: dailyTasksKey(user.id) }),
-        queryClient.invalidateQueries({ queryKey: ["character"] }),
-        queryClient.invalidateQueries({ queryKey: ["missions"] }),
-      ]);
-    },
-    onError: async (error) => {
-      toast.error(error.message);
-      await queryClient.invalidateQueries({ queryKey: dailyTasksKey(user.id) });
-    },
-  });
-
-  function collect(key: string) {
-    if (!tasks.data || !navigator.onLine) return;
-    claim.mutate({ key, date: tasks.data.date });
-  }
 
   return (
     <section className="home-today-panel" aria-label="Today in Osogbo">
@@ -110,27 +81,32 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
         <LiveOsogboWeather compact />
       </div>
       <ul className="home-today-list">
-        <li className="home-today-row">
+        <li className="home-today-row is-goal">
           <span className="home-today-row-icon">
             <Target size={16} aria-hidden="true" />
           </span>
           <span className="home-today-row-copy">
             <strong>{goal?.mission?.title ?? "No active goal"}</strong>
             <small>{goal?.mission?.description ?? "Start a mission to set a goal"}</small>
+            <span className="home-today-bar" aria-hidden="true">
+              <span style={{ width: `${goalPercent}%` }} />
+            </span>
           </span>
-          <span className="home-today-chip">
-            {goalProgress}/{goalTarget}
+          <span className="home-today-row-end">
+            <span className="home-today-chip">
+              {goalProgress}/{goalTarget}
+            </span>
+            <button
+              type="button"
+              className="home-today-action"
+              onClick={() => {
+                onClose();
+                void navigate({ to: "/missions" });
+              }}
+            >
+              Open
+            </button>
           </span>
-          <button
-            type="button"
-            className="home-today-action is-ghost"
-            onClick={() => {
-              onClose();
-              void navigate({ to: "/missions" });
-            }}
-          >
-            Open
-          </button>
         </li>
         <li className="home-today-row">
           <span className="home-today-row-icon">
@@ -142,7 +118,7 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
           </span>
         </li>
         {tasks.data?.tasks.map((task) => (
-          <TaskRow key={task.key} task={task} busy={claim.isPending} onCollect={collect} />
+          <TaskRow key={task.key} task={task} />
         ))}
       </ul>
     </section>

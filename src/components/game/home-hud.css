@@ -1867,7 +1867,7 @@
   z-index: 2;
   display: grid;
   gap: 12px;
-  max-height: min(70dvh, 560px);
+  max-height: min(56dvh, 460px);
   overflow-y: auto;
   padding: 14px;
   border: 1px solid rgb(20 33 61 / 0.08);
@@ -2042,4 +2042,55 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-today-action.is-ghost {
   background: rgb(1 75 170 / 0.1);
   color: var(--brand-royal) !important;
+}
+
+/* Money pill: the amount is no longer a link. The plus button is a placeholder for adding money. */
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance {
+  cursor: default;
+  padding-right: 5px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance-add {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.game-shell.city-game.navigation-redesign.home-hud .home-today-row.is-goal {
+  align-items: start;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-row-end {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-bar {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgb(20 33 61 / 0.08);
+  overflow: hidden;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-royal);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-action {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: rgb(1 75 170 / 0.1);
+  color: var(--brand-royal) !important;
+  font-size: 12px;
+  font-weight: 800;
 }

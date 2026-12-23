@@ -2,14 +2,15 @@ import { useState } from "react";
 import { useMissionClaim } from "@/hooks/use-mission-claim";
 import { useMissions } from "@/hooks/use-missions";
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Gift } from "lucide-react";
+import { CheckCircle2, Gift, Target } from "lucide-react";
 import { formatNaira } from "@/lib/game";
-import { orderedMissions } from "@/lib/mission-service";
+import { orderedMissions, type PlayerMission } from "@/lib/mission-service";
 import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
-import { Chip, LoadingState, PageHeader, StatBar } from "@/components/game/ui";
+import { LoadingState } from "@/components/game/ui";
 import { DailyTasks } from "@/components/game/DailyTasks";
 import { LoginStreakSummary } from "@/components/game/LoginStreakSummary";
+import "@/components/game/missions-screen.css";
 
 export const Route = createFileRoute("/_authenticated/_game/missions")({
   head: () => pageMeta("Missions", "Complete missions in Osogbo to earn rewards and XP."),
@@ -31,113 +32,136 @@ function MissionsPage() {
     }
   }
   if (isLoading) return <LoadingState />;
+
   const sorted = orderedMissions(missions ?? []);
-  const readyToClaim = sorted.filter((mission) => mission.status === "completed").length;
+  const ready = sorted.filter((m) => m.status === "completed");
+  const active = sorted.filter((m) => m.status !== "completed" && m.status !== "claimed");
+  const done = sorted.filter((m) => m.status === "claimed");
+  const total = sorted.length;
+  const percent = total > 0 ? Math.round((done.length / total) * 100) : 0;
+
+  function card(pm: PlayerMission) {
+    const m = pm.mission!;
+    const money = m.slug === "earn_10000";
+    const ratio = m.target > 0 ? Math.max(0, Math.min(1, pm.progress / m.target)) : 0;
+    const claimed = pm.status === "claimed";
+    const completed = pm.status === "completed";
+    const nearly = !claimed && !completed && ratio >= 0.8;
+    const label = claimed ? "Done" : completed ? "Ready" : nearly ? "Almost there" : "In progress";
+    return (
+      <article
+        key={pm.id}
+        className={`missions-card is-${claimed ? "done" : completed ? "ready" : "active"}`}
+      >
+        <span className="missions-card-icon" aria-hidden="true">
+          {claimed ? <CheckCircle2 size={18} /> : <Target size={18} />}
+        </span>
+        <div className="missions-card-body">
+          <div className="missions-card-top">
+            <h3>{m.title}</h3>
+            <span className="missions-status">{label}</span>
+          </div>
+          <p>{m.description}</p>
+          <div
+            className="missions-bar"
+            role="progressbar"
+            aria-label={`${m.title} progress`}
+            aria-valuemin={0}
+            aria-valuemax={m.target}
+            aria-valuenow={Math.min(pm.progress, m.target)}
+          >
+            <span style={{ width: `${ratio * 100}%` }} />
+          </div>
+          <div className="missions-card-meta">
+            <span>
+              {money
+                ? `${formatNaira(pm.progress)} / ${formatNaira(m.target)}`
+                : `${pm.progress} / ${m.target}`}
+            </span>
+            <span className="missions-reward">
+              <Gift size={14} aria-hidden="true" />
+              {formatNaira(m.reward_money)}
+              {m.reward_xp ? ` · ${m.reward_xp} XP` : ""}
+            </span>
+          </div>
+          {completed && (
+            <Button
+              variant="default"
+              size="sm"
+              className="missions-claim"
+              disabled={claim.isPending}
+              aria-busy={claimingId === pm.id}
+              onClick={() => void claimReward(pm.id)}
+            >
+              {claimingId === pm.id ? "Claiming…" : "Claim reward"}
+            </Button>
+          )}
+        </div>
+      </article>
+    );
+  }
 
   return (
-    <div className="mission-progress-page">
-      <PageHeader
-        eyebrow="YOUR NEXT STEPS"
-        title="Missions"
-        subtitle={`${sorted.filter((m) => m.status === "claimed").length}/${sorted.length} completed`}
-      />
-      {readyToClaim > 0 && (
-        <p className="mission-rewards-ready" role="status">
-          <Gift size={18} aria-hidden="true" />
-          {readyToClaim} mission reward{readyToClaim === 1 ? "" : "s"} ready to claim
+    <div className="missions-screen">
+      <section className="missions-hero" aria-labelledby="missions-title">
+        <p className="missions-eyebrow">Your next steps</p>
+        <h1 id="missions-title">Missions</h1>
+        <p className="missions-count">
+          <strong>
+            {done.length}/{total}
+          </strong>{" "}
+          completed
         </p>
-      )}
-      <DailyTasks userId={user.id} />
-      <LoginStreakSummary />
-      <h2 className="mb-4 text-2xl font-bold">Lifetime missions</h2>
-      {isError && (
-        <div role="alert">
-          Could not refresh lifetime missions.{" "}
-          <Button onClick={() => void refetch()}>Try again</Button>
+        <div
+          className="missions-bar is-hero"
+          role="progressbar"
+          aria-label="Missions completed"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={done.length}
+        >
+          <span style={{ width: `${percent}%` }} />
         </div>
+        {ready.length > 0 && (
+          <p className="missions-ready" role="status">
+            <Gift size={16} aria-hidden="true" />
+            {ready.length} reward{ready.length === 1 ? "" : "s"} ready to claim
+          </p>
+        )}
+      </section>
+
+      {ready.length > 0 && (
+        <section className="missions-section">
+          <h2>Ready to claim</h2>
+          <div className="missions-list">{ready.map(card)}</div>
+        </section>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
-        {sorted.map((pm) => {
-          const m = pm.mission!;
-          const money = m.slug === "earn_10000";
-          const progressRatio = m.target > 0 ? Math.max(0, Math.min(1, pm.progress / m.target)) : 0;
-          const nearlyComplete =
-            pm.status !== "claimed" && pm.status !== "completed" && progressRatio >= 0.8;
-          return (
-            <div
-              key={pm.id}
-              className={`game-panel mission-progress-card border-l-4 p-5 ${pm.status === "completed" ? "is-ready border-l-sun" : pm.status === "claimed" ? "is-claimed border-l-transparent" : nearlyComplete ? "is-near-goal border-l-primary" : "border-l-transparent"}`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-xl font-bold">{m.title}</h3>
-                {pm.status === "claimed" ? (
-                  <Chip tone="primary">
-                    <CheckCircle2 className="h-3 w-3" /> Done
-                  </Chip>
-                ) : pm.status === "completed" ? (
-                  <Chip tone="clay">Ready!</Chip>
-                ) : (
-                  <Chip>{nearlyComplete ? "Almost there" : "In progress"}</Chip>
-                )}
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">{m.description}</p>
-              <ol className="mission-stage-path" aria-label={`${m.title} reward stages`}>
-                <li
-                  className={`mission-stage${pm.status === "completed" || pm.status === "claimed" ? " is-complete" : " is-current"}`}
-                  aria-current={
-                    pm.status !== "completed" && pm.status !== "claimed" ? "step" : undefined
-                  }
-                >
-                  <span className="mission-stage-node" aria-hidden="true" />
-                  <span>In progress</span>
-                </li>
-                <li
-                  className={`mission-stage${pm.status === "claimed" ? " is-complete" : pm.status === "completed" ? " is-current" : ""}`}
-                  aria-current={pm.status === "completed" ? "step" : undefined}
-                >
-                  <span className="mission-stage-node" aria-hidden="true" />
-                  <span>Ready to claim</span>
-                </li>
-                <li
-                  className={`mission-stage${pm.status === "claimed" ? " is-current" : ""}`}
-                  aria-current={pm.status === "claimed" ? "step" : undefined}
-                >
-                  <span className="mission-stage-node" aria-hidden="true" />
-                  <span>Claimed</span>
-                </li>
-              </ol>
-              <div className="mission-progress-track mt-4">
-                <StatBar
-                  label={
-                    money ? `${formatNaira(pm.progress)} / ${formatNaira(m.target)}` : "Progress"
-                  }
-                  value={pm.progress}
-                  max={m.target}
-                  tone="primary"
-                />
-              </div>
-              <div className="mission-reward-row mt-4 flex items-center justify-between gap-2">
-                <p className="mission-reward-value flex items-center gap-1 text-sm font-semibold">
-                  <Gift className="h-4 w-4" /> {formatNaira(m.reward_money)}
-                  {m.reward_xp ? ` · ${m.reward_xp} XP` : ""}
-                </p>
-                {pm.status === "completed" && (
-                  <Button
-                    variant="default"
-                    size="sm"
-                    className="mission-claim-action"
-                    disabled={claim.isPending}
-                    aria-busy={claimingId === pm.id}
-                    onClick={() => void claimReward(pm.id)}
-                  >
-                    {claimingId === pm.id ? "Claiming…" : "Claim reward"}
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+
+      <section className="missions-section missions-daily">
+        <DailyTasks userId={user.id} />
+      </section>
+
+      <section className="missions-section">
+        <LoginStreakSummary />
+      </section>
+
+      <section className="missions-section">
+        <h2>Lifetime missions</h2>
+        {isError && (
+          <div role="alert" className="missions-alert">
+            Could not refresh lifetime missions.{" "}
+            <Button onClick={() => void refetch()}>Try again</Button>
+          </div>
+        )}
+        <div className="missions-list">{active.map(card)}</div>
+      </section>
+
+      {done.length > 0 && (
+        <details className="missions-section missions-done">
+          <summary>Completed ({done.length})</summary>
+          <div className="missions-list">{done.map(card)}</div>
+        </details>
+      )}
     </div>
   );
 }

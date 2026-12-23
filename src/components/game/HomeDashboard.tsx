@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { Bell, Wallet } from "lucide-react";
+import { Bell, Wallet, Plus } from "lucide-react";
 import { formatNaira, formatNairaShort } from "@/lib/game";
 import {
   openNotificationsPopup,
@@ -46,14 +45,13 @@ export function HomeDashboard({
                 )}
               </button>
             )}
-            <Link
-              to="/wallet"
-              className="hd-balance"
-              aria-label={`Wallet ${formatNaira(player.cash)}`}
-            >
+            <div className="hd-balance">
               <Wallet size={24} aria-hidden="true" />
               <span>{formatNairaShort(player.cash)}</span>
-            </Link>
+              <button type="button" className="hd-balance-add" aria-label="Add money">
+                <Plus size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </header>
         <div className="hd-world">{children}</div>
