@@ -1,14 +1,19 @@
-import { Building2, ChevronDown, ChevronUp, Clock, X, Zap } from "lucide-react";
+import { Building2, ChevronDown, ChevronUp, Moon, Sun, Sunrise, Sunset, Zap } from "lucide-react";
+import type { DayPhase } from "@/lib/world-simulation";
+import { HomeTodayPanel } from "@/components/game/HomeTodayPanel";
 import { useState } from "react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
-import { useLoginStreak } from "@/hooks/login-streak-context";
-import { useMissions } from "@/hooks/use-missions";
-import { activeGoal } from "@/lib/mission-service";
-import { Flame, Target } from "lucide-react";
 import { useWorldClock } from "@/hooks/use-world-clock";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { formatGameTime } from "@/lib/game-time";
 import { dayPhaseAt, weatherForDay } from "@/lib/world-simulation";
+
+const PHASE_ICON: Record<DayPhase, typeof Sun> = {
+  sunrise: Sunrise,
+  day: Sun,
+  sunset: Sunset,
+  night: Moon,
+};
 import { useDistrictPower } from "@/hooks/use-district-power";
 import { useGameAudioEvents } from "@/hooks/use-game-audio-events";
 import { useGameScreenAlerts } from "@/hooks/use-game-screen-alerts";
@@ -18,16 +23,11 @@ export function HomeTopLead() {
   const [todayOpen, setTodayOpen] = useState(false);
   const world = useWorldClock();
   const time = world.data ?? INITIAL_GAME_TIME;
-  const streak = useLoginStreak();
-  const missions = useMissions();
-  const goal = activeGoal(missions.data ?? []);
-  const goalTarget = Math.max(1, goal?.mission?.target ?? 1);
-  const goalProgress = Math.max(0, Math.min(goalTarget, goal?.progress ?? 0));
-  const goalPercent = Math.round((goalProgress / goalTarget) * 100);
+  const PhaseIcon = PHASE_ICON[dayPhaseAt(time)];
   return (
     <>
       <div className="home-world-conditions">
-        <Clock size={16} aria-hidden="true" />
+        <PhaseIcon size={16} aria-hidden="true" />
         <span className="world-clock-label">{formatGameTime(time)}</span>
       </div>
       <button
@@ -43,56 +43,7 @@ export function HomeTopLead() {
           <ChevronDown size={18} aria-hidden="true" />
         )}
       </button>
-      {todayOpen && (
-        <section className="home-today-panel" aria-label="Today in Osogbo">
-          <div className="home-today-head">
-            <span className="home-today-title">
-              <span className="home-today-icon">
-                <Building2 size={16} aria-hidden="true" />
-              </span>
-              <span>
-                <small>City</small>
-                <strong>{formatGameTime(time)}</strong>
-              </span>
-            </span>
-            <button
-              type="button"
-              aria-label="Close today panel"
-              onClick={() => setTodayOpen(false)}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="home-today-weather">
-            <LiveOsogboWeather compact />
-          </div>
-          <div className="home-today-stats">
-            <article className="home-today-stat">
-              <span className="home-today-stat-icon">
-                <Flame size={16} aria-hidden="true" />
-              </span>
-              <span className="home-today-stat-copy">
-                <small>Login streak</small>
-                <strong>{streak?.snapshot?.streak ?? 0} days</strong>
-              </span>
-            </article>
-            <article className="home-today-stat">
-              <span className="home-today-stat-icon">
-                <Target size={16} aria-hidden="true" />
-              </span>
-              <span className="home-today-stat-copy">
-                <small>{goal?.mission?.title ?? "Next goal"}</small>
-                <strong>
-                  {goalProgress}/{goalTarget}
-                </strong>
-              </span>
-              <span className="home-today-bar" aria-hidden="true">
-                <span style={{ width: `${goalPercent}%` }} />
-              </span>
-            </article>
-          </div>
-        </section>
-      )}
+      {todayOpen && <HomeTodayPanel onClose={() => setTodayOpen(false)} />}
     </>
   );
 }
