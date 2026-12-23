@@ -128,7 +128,6 @@ export function R3FTownSurface(props: Props) {
   const [cameraActive, setCameraActive] = useState(true);
   const [cameraReset, setCameraReset] = useState(0);
   const [followPlayer, setFollowPlayer] = useState(false);
-  const [showNames, setShowNames] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   useEffect(() => {
     if (townMapValidationErrors.length > 0) onUnavailable();
@@ -226,19 +225,6 @@ export function R3FTownSurface(props: Props) {
           >
             My location
           </button>
-          <button
-            type="button"
-            aria-label="Show destination names"
-            aria-pressed={showNames}
-            onClick={() => setShowNames((value) => !value)}
-          >
-            Names
-          </button>
-        </div>
-        <div className="town-atlas-frame" aria-hidden="true" />
-        <div className="town-atlas-compass" role="img" aria-label="North is up">
-          <span aria-hidden="true">N</span>
-          <span className="town-atlas-compass-rose" aria-hidden="true" />
         </div>
         <Canvas
           orthographic
@@ -351,7 +337,7 @@ export function R3FTownSurface(props: Props) {
                   position={[x, markerHeight, z]}
                   isSelected={selectedTarget?.id === place.id}
                   isHovered={hoveredTargetId === place.id}
-                  showName={showNames}
+                  showName={selectedTarget?.id === place.id}
                   onSelectLandmark={(id) =>
                     select(undefined, () => {
                       setSelectedTarget({

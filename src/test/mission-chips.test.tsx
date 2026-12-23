@@ -2,34 +2,35 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MissionChips } from "@/components/game/MissionChips";
 
-vi.mock("@/hooks/use-missions", () => ({
-  useMissions: () => ({
-    data: [
-      {
-        id: "m1",
-        status: "in_progress",
-        progress: 1,
-        mission: {
-          title: "Market errands",
-          target: 4,
-          description: "Visit the market",
-          reward_money: 20,
-          reward_xp: 2,
-        },
-      },
-      {
-        id: "m2",
-        status: "in_progress",
-        progress: 0,
-        mission: {
-          title: "Find a book",
-          target: 1,
-          description: "Visit the library",
-          reward_money: 10,
-          reward_xp: 1,
-        },
-      },
+const chain = (id: string, title: string, description: string, done: number, total: number) => ({
+  id,
+  slug: id,
+  title,
+  description,
+  rewardMoney: 20,
+  rewardXp: 2,
+  claimed: false,
+  steps: Array.from({ length: total }, (_, i) => ({
+    id: `${id}-${i}`,
+    position: i + 1,
+    title: `Step ${i + 1}`,
+    metric: "jobs_started",
+    target: 1,
+    progress: i < done ? 1 : 0,
+    completed: i < done,
+  })),
+});
+
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({
+    chains: [
+      chain("c1", "Market errands", "Visit the market", 1, 4),
+      chain("c2", "Find a book", "Visit the library", 0, 1),
     ],
+    isError: false,
+    isPending: false,
+    isChainReady: (c: { steps: Array<{ completed: boolean }> }) =>
+      c.steps.every((s) => s.completed),
   }),
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -40,12 +41,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("@/lib/game", () => ({
-  q: { missions: () => ({ queryKey: ["missions"] }) },
   formatNaira: (amount: number) => `₦${amount}`,
 }));
 
 describe("MissionChips", () => {
-  it("keeps the map overlay to one mission and explains the additional missions", () => {
+  it("keeps the map overlay to one chain and explains the additional chains", () => {
     const { container } = render(<MissionChips />);
     expect(screen.getByText("Market errands")).toBeInTheDocument();
     expect(screen.getByText("Visit the market")).toBeVisible();

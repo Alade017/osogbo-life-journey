@@ -42,6 +42,15 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="#test">{children}</a>,
 }));
 
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({
+    data: [],
+    chains: [],
+    current: null,
+    counts: { done: 0, total: 0, ready: 0 },
+    isChainReady: () => false,
+  }),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => {
     const key = queryKey[0];

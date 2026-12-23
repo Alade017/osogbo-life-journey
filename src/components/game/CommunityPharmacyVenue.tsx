@@ -116,9 +116,6 @@ export function CommunityPharmacyVenue({ locationName }: { locationName: string 
 
   return (
     <section className="destination-venue-root" aria-label={locationName}>
-      <header>
-        <h2>{locationName}</h2>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

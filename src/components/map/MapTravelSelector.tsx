@@ -5,6 +5,7 @@ import type { Location } from "@/lib/game";
 import { isPlayableDistrict } from "@/game/playable-district";
 import { useOwnsCar } from "@/hooks/use-owns-car";
 import { MapApiError, requestMapLandmark } from "@/lib/map-api";
+import { isSharedLocationPlace } from "@/components/map/map-location-links";
 import {
   estimateTrip,
   allowedTravelModes,
@@ -14,8 +15,8 @@ import {
 } from "@/lib/transport-service";
 import { adjustedTripMinutes } from "@/lib/world-simulation";
 import { DestinationSheet, type DestinationSheetStatus } from "./DestinationSheet";
-import { LandmarkDetailsContent } from "./LandmarkDetailsContent";
-import { mapTravelBusy, type MapTravelState, type MapTravelTab } from "./map-travel-state";
+import type { LandmarkDetailsContent } from "./LandmarkDetailsContent";
+import { mapTravelBusy, type MapTravelState } from "./map-travel-state";
 
 type Destination = Pick<
   Location,
@@ -27,6 +28,8 @@ type DetailsProps = Omit<
 >;
 type Props = {
   open: boolean;
+  /** False when this place is not open for travel yet. The sheet explains why. */
+  available?: boolean;
   landmark: { id: string; label: string; category: string };
   districtName: string;
   accountId?: string | undefined;
@@ -47,7 +50,6 @@ type Props = {
     MapTravelState<unknown>,
     "tab" | "mode" | "phase" | "error" | "confirmedDestinationId"
   >;
-  onTabChange: (tab: MapTravelTab) => void;
   onModeChange: (mode: TravelMode) => void;
   onConfirm: (mode: TravelMode) => void;
   onCancel: () => void;
@@ -75,7 +77,7 @@ export function MapTravelSelector(props: Props) {
     },
     enabled: props.open && !!props.accountId && !!props.characterId && !props.offline,
     staleTime: 15_000,
-    refetchInterval: props.state.tab === "details" ? 15_000 : false,
+    refetchInterval: false,
     refetchIntervalInBackground: false,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
@@ -110,6 +112,8 @@ export function MapTravelSelector(props: Props) {
     status = { message: "Reconnect to check access and travel.", tone: "blocked" };
   else if (props.isLoadingDestination)
     status = { message: "Loading destination…", tone: "loading" };
+  else if (props.available === false)
+    status = { message: "This place is not open for travel yet.", tone: "blocked" };
   else if (props.destinationLoadError)
     status = {
       message: "Destination information could not be loaded.",
@@ -168,9 +172,11 @@ export function MapTravelSelector(props: Props) {
       category={props.landmark.category}
       districtName={props.districtName}
       originName={props.originName}
-      destinationName={props.destination?.name ?? props.districtName}
-      tab={props.state.tab}
-      onTabChange={props.onTabChange}
+      destinationName={
+        props.destination && isSharedLocationPlace(props.landmark.id)
+          ? props.landmark.label
+          : (props.destination?.name ?? props.districtName)
+      }
       selectedMode={props.state.mode}
       onModeChange={props.onModeChange}
       options={options}
@@ -188,16 +194,6 @@ export function MapTravelSelector(props: Props) {
       onClose={props.onCancel}
       onRetryArrival={props.onRetryArrival}
       onEnterVenue={canEnterVenue ? props.onEnterVenue : undefined}
-      details={
-        <LandmarkDetailsContent
-          {...props.detailsProps}
-          detailsQuery={detailsQuery}
-          landmark={props.landmark}
-          accountId={props.accountId}
-          characterId={props.characterId}
-          offline={props.offline}
-        />
-      }
     />
   );
 }

@@ -194,10 +194,6 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3"}
       aria-label={specialistHospital.name}
     >
-      <header>
-        <h2 className="font-bold">{specialistHospital.name}</h2>
-        <span className="text-xs text-muted-foreground">{areaNames[area]}</span>
-      </header>
       <div data-venue-viewport className="relative h-[64svh] min-h-72 overflow-hidden rounded-lg">
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

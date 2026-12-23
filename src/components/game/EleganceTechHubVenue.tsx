@@ -149,10 +149,6 @@ export function EleganceTechHubVenue({
   const outside = area === "forecourt";
   return (
     <section className="destination-venue-root" aria-label={hub.name}>
-      <header>
-        <h2>{hub.name}</h2>
-        <span className="text-xs text-muted-foreground">{areaLabels[area]}</span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={onError}>
           <WorldCanvas

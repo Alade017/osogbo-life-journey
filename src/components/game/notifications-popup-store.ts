@@ -38,3 +38,9 @@ export function useNotificationsPopup(): PopupState {
     () => state,
   );
 }
+
+/** Opens the popup from the home screen bell, wherever the bell was pressed. */
+export function openHomeNotificationsPopup() {
+  const bell = document.querySelector<HTMLElement>("[data-home-notifications]");
+  openNotificationsPopup(bell);
+}

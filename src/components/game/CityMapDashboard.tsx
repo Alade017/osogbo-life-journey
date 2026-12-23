@@ -1,6 +1,5 @@
 import { bukaDestination, bukaLocation } from "@/game/buka-compound";
 import { artCraftGallery } from "@/game/art-craft-gallery";
-import { ataojaArrivalSearch } from "@/game/ataoja-station";
 import { SALON_TAILOR_DISTRICT, SALON_TAILOR_SLUG } from "@/game/salon-tailor";
 import { BEAUTY_SPA_DISTRICT, BEAUTY_SPA_ID, beautySpaDestination } from "@/game/beauty-spa";
 import { transportPreference } from "@/lib/transport-park";
@@ -23,6 +22,7 @@ import { OsunStateOverview } from "@/components/map/OsunStateOverview";
 import {
   MAP_LANDMARK_LOCATION_SLUG,
   resolveWorkplaceLandmark,
+  mapArrivalSearch,
 } from "@/components/map/map-location-links";
 import townData from "@/data/osogbo-town.json";
 import { q, rpc } from "@/lib/game";
@@ -199,7 +199,7 @@ export function CityMapDashboard(
     character.data &&
     selectedDestination.id === character.data.current_location_id &&
     !character.data.inside_home_property_id
-      ? ataojaArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      ? mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
       : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {
@@ -378,30 +378,9 @@ export function CityMapDashboard(
   const setDestinationTab = travelController.setTab;
   const onLandmark = useCallback(
     (id: string) => {
-      if (id === bukaLocation.id) {
-        if (canVisitBuka) void navigate(bukaDestination());
-        return;
-      }
-      if (id === BEAUTY_SPA_ID) {
-        if (canVisitBeautySpa) void navigate(beautySpaDestination());
-        return;
-      }
-      if (id === artCraftGallery.slug && !galleryHasMapTravel) {
-        void navigate({ to: "/location/$slug", params: { slug: artCraftGallery.slug } });
-        return;
-      }
-      if (!availablePlaceIds.includes(id)) return;
-      if (id === SALON_TAILOR_SLUG && !availableLandmarks.data?.includes(id)) {
-        void navigate({
-          to: "/location/$slug",
-          params: { slug: SALON_TAILOR_DISTRICT },
-          search: { landmark: SALON_TAILOR_SLUG },
-        });
-        return;
-      }
-
+      // Every tapped place opens the same travel sheet. A place that cannot be reached yet says so
+      // inside the sheet.
       const found = landmarks.find((item) => item.id === id) ?? getQuickTravelLandmark(id);
-
       if (found) {
         selectDestination(found);
         if (preferredTransport) selectPreferredMode(preferredTransport);
@@ -591,6 +570,7 @@ export function CityMapDashboard(
       {mapLevel === "town" && selectedLandmark && (
         <MapTravelSelector
           open
+          available={availableLandmarkIds.includes(selectedLandmark.id)}
           landmark={selectedLandmark}
           districtName={selectedLandmark.district.name}
           accountId={character.data?.user_id}
@@ -611,7 +591,6 @@ export function CityMapDashboard(
           }
           offline={offline}
           state={travelController.state}
-          onTabChange={travelController.setTab}
           onModeChange={travelController.selectMode}
           onConfirm={(mode) => {
             if (selectedDestination) void travelController.confirm(selectedDestination.id, mode);

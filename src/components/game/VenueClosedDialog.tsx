@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { venueTradingWindow } from "@/game/venue-trading-hours";
+import type { TradingWindow } from "@/game/venue-trading-hours";
 
 function clock(hour: number) {
   const h = ((hour + 11) % 12) + 1;
@@ -28,18 +28,17 @@ function minutesUntilOpen(hour: number, minute: number, openHour: number) {
 
 /** Shown over a closed venue. The scene behind it stays in view but cannot be entered. */
 export function VenueClosedDialog({
-  slug,
+  window,
   name,
   hour,
   minute,
 }: {
-  slug: string;
+  window: TradingWindow;
   name: string;
   hour: number;
   minute: number;
 }) {
   const [open, setOpen] = useState(true);
-  const window = venueTradingWindow(slug);
   const wait = minutesUntilOpen(hour, minute, window.openHour);
   const waitLabel = `${Math.floor(wait / 60)} h ${String(wait % 60).padStart(2, "0")} min`;
   return (

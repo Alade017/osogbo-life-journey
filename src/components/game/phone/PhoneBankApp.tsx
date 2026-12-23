@@ -6,6 +6,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   History,
+  KeyRound,
   Send,
   MessageSquareWarning,
   Wifi,
@@ -15,6 +16,9 @@ import { toast } from "sonner";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { amountError } from "@/lib/economy-service";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
+import { bankHistory } from "@/lib/wallet-history";
+import { BankPinField } from "@/components/game/phone/BankPinField";
+import { PhoneBankPinPanel } from "@/components/game/phone/PhoneBankPinPanel";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
 import { PhoneBankTransferPanel } from "@/components/game/phone/PhoneBankTransferPanel";
 import { PhoneBankComplaintsPanel } from "@/components/game/phone/PhoneBankComplaintsPanel";
@@ -38,8 +42,9 @@ function readNetworkStatus() {
 
 export function PhoneBankApp() {
   const [tab, setTab] = useState<
-    "overview" | "deposit" | "withdraw" | "transfer" | "complaints" | "history"
+    "overview" | "deposit" | "withdraw" | "transfer" | "complaints" | "history" | "pin"
   >("overview");
+  const [pin, setPin] = useState("");
   const [amount, setAmount] = useState("");
   const [network, setNetwork] = useState(readNetworkStatus);
   const [transferNeedsRefresh, setTransferNeedsRefresh] = useState(false);
@@ -55,6 +60,7 @@ export function PhoneBankApp() {
   const { data: locations, isLoading: locationsLoading } = useQuery(q.locations());
   const { data: walletData } = wallet;
   const { data: transactions, isLoading: transactionsLoading } = txs;
+  const bankTxs = bankHistory(transactions ?? []);
   const currentLocation = locations?.find(
     (location) => location.id === character?.current_location_id,
   );
@@ -102,21 +108,24 @@ export function PhoneBankApp() {
     },
   });
 
-  const withdraw = useGameAction(rpc.withdrawCash, {
-    onSuccess: () => {
-      setAmount("");
-      setTab("overview");
-      setTransferNeedsRefresh(false);
-      setTransferNotice({ kind: "success", message: "Withdrawal confirmed by the game server." });
+  const withdraw = useGameAction(
+    (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
+    {
+      onSuccess: () => {
+        setAmount("");
+        setTab("overview");
+        setTransferNeedsRefresh(false);
+        setTransferNotice({ kind: "success", message: "Withdrawal confirmed by the game server." });
+      },
+      onError: (err) => {
+        setTransferNeedsRefresh(true);
+        setTransferNotice({
+          kind: "error",
+          message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
+        });
+      },
     },
-    onError: (err) => {
-      setTransferNeedsRefresh(true);
-      setTransferNotice({
-        kind: "error",
-        message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
-      });
-    },
-  });
+  );
 
   const numAmount = Number(amount);
   const cashBalance = walletData?.balance ?? 0;
@@ -126,7 +135,6 @@ export function PhoneBankApp() {
   const handleDeposit = () => {
     if (
       !network.online ||
-      !bankAvailable ||
       !bankAccount ||
       deposit.isPending ||
       withdraw.isPending ||
@@ -158,8 +166,12 @@ export function PhoneBankApp() {
       toast.error(err);
       return;
     }
+    if (!/^[0-9]{4}$/.test(pin)) {
+      setTransferNotice({ kind: "error", message: "Enter your 4-digit transaction PIN" });
+      return;
+    }
     setTransferNotice(null);
-    withdraw.mutate(numAmount);
+    withdraw.mutate({ amount: numAmount, pin });
   };
 
   const refreshAfterTransferError = async () => {
@@ -198,8 +210,8 @@ export function PhoneBankApp() {
         )}
         {!bankStatusLoading && !bankAvailable && (
           <p className="text-sm font-semibold text-muted-foreground" role="status">
-            Deposits and complaints need a bank branch or ATM visit. Withdrawals, transfers and
-            history work from your phone.{" "}
+            Opening an account and complaints need a bank branch visit. Deposits, withdrawals,
+            transfers and history work from your phone.{" "}
             <Link to="/map" className="text-primary underline">
               Find a bank on the map
             </Link>
@@ -339,6 +351,14 @@ export function PhoneBankApp() {
           >
             <History className="h-4 w-4" aria-hidden="true" />
             <span>History</span>
+          </button>
+          <button
+            type="button"
+            className={tab === "pin" ? "is-active" : ""}
+            onClick={() => setTab("pin")}
+          >
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <span>PIN</span>
           </button>
         </div>
       </div>
@@ -510,7 +530,6 @@ export function PhoneBankApp() {
                   numAmount <= 0 ||
                   numAmount > cashBalance ||
                   !network.online ||
-                  !bankAvailable ||
                   !bankAccount ||
                   bankStatusLoading ||
                   transferPending ||
@@ -535,6 +554,8 @@ export function PhoneBankApp() {
                   <strong className="text-foreground">{formatNaira(bankBalance)}</strong>
                 </p>
               </div>
+
+              <BankPinField value={pin} onChange={setPin} />
 
               <div>
                 <label className="text-xs font-bold block mb-1">Amount (₦)</label>
@@ -598,6 +619,8 @@ export function PhoneBankApp() {
             online={network.online}
             hasAccount={Boolean(bankAccount)}
           />
+        ) : tab === "pin" ? (
+          <PhoneBankPinPanel />
         ) : tab === "complaints" ? (
           <PhoneBankComplaintsPanel
             online={network.online}
@@ -607,13 +630,13 @@ export function PhoneBankApp() {
         ) : (
           <div className="space-y-3 p-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
-              Account Transaction History
+              Bank Transaction History
             </h4>
             {transactionsLoading ? (
               <PhoneAppLoader compact title="Loading account transaction history" />
-            ) : transactions && transactions.length > 0 ? (
+            ) : bankTxs.length > 0 ? (
               <div className="space-y-2">
-                {transactions.map((tx) => (
+                {bankTxs.map((tx) => (
                   <div
                     key={tx.id}
                     className="phone-card flex items-center justify-between p-3 gap-3"
@@ -638,7 +661,7 @@ export function PhoneBankApp() {
             ) : (
               <div className="phone-empty-state">
                 <History className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="text-xs text-muted-foreground">No transaction records found.</p>
+                <p className="text-xs text-muted-foreground">No bank transactions yet.</p>
               </div>
             )}
           </div>

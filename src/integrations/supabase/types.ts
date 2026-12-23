@@ -2647,6 +2647,24 @@ export type Database = {
           },
         ];
       };
+      venue_trading_hours: {
+        Row: {
+          closing_hour: number;
+          opening_hour: number;
+          slug: string;
+        };
+        Insert: {
+          closing_hour: number;
+          opening_hour: number;
+          slug: string;
+        };
+        Update: {
+          closing_hour?: number;
+          opening_hour?: number;
+          slug?: string;
+        };
+        Relationships: [];
+      };
       locations: {
         Row: {
           canvas_x: number;
@@ -2660,6 +2678,8 @@ export type Database = {
           id: string;
           image_url: string | null;
           interaction_radius_m: number;
+          opening_hour: number | null;
+          closing_hour: number | null;
           is_active: boolean;
           job_contract_slugs: string[];
           latitude: number | null;
@@ -2693,6 +2713,8 @@ export type Database = {
           id?: string;
           image_url?: string | null;
           interaction_radius_m?: number;
+          opening_hour?: number | null;
+          closing_hour?: number | null;
           is_active?: boolean;
           job_contract_slugs?: string[];
           latitude?: number | null;
@@ -2726,6 +2748,8 @@ export type Database = {
           id?: string;
           image_url?: string | null;
           interaction_radius_m?: number;
+          opening_hour?: number | null;
+          closing_hour?: number | null;
           is_active?: boolean;
           job_contract_slugs?: string[];
           latitude?: number | null;
@@ -6827,6 +6851,8 @@ export type Database = {
         Returns: Json;
       };
       claim_mission: { Args: { p_player_mission_id: string }; Returns: Json };
+      claim_mission_chain: { Args: { p_chain_id: string }; Returns: Json };
+      mission_chain_overview: { Args: never; Returns: Json };
       claim_party_host_reward: {
         Args: { p_date: string; p_event_id: string };
         Returns: Json;
@@ -6944,10 +6970,13 @@ export type Database = {
       };
       delete_player_status: { Args: { p_status_id: string }; Returns: Json };
       bank_deposit_cash: { Args: { p_amount: number }; Returns: Json };
-      bank_withdraw_cash: { Args: { p_amount: number }; Returns: Json };
+      bank_withdraw_cash: { Args: { p_amount: number; p_pin: string }; Returns: Json };
+      bank_pin_status: { Args: never; Returns: Json };
+      set_bank_pin: { Args: { p_pin: string; p_current_pin?: string | null }; Returns: Json };
+      reset_bank_pin: { Args: never; Returns: Json };
       bank_lookup_account: { Args: { p_account_number: string }; Returns: Json };
       bank_transfer_to_account: {
-        Args: { p_account_number: string; p_amount: number; p_request_id: string };
+        Args: { p_account_number: string; p_amount: number; p_request_id: string; p_pin: string };
         Returns: Json;
       };
       bank_file_complaint: {

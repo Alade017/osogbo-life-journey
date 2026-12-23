@@ -153,10 +153,6 @@ export function BukaCompoundVenue({
   const interactiveDoor = (id: BukaDoor) => void cross(id);
   return (
     <section className="destination-venue-root" aria-label={bukaLocation.name}>
-      <header>
-        <h2 className="font-bold">{bukaLocation.name}</h2>
-        <span className="text-xs text-muted-foreground">{areaLabels[area]}</span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={() => setFailed(true)}>
           <WorldCanvas

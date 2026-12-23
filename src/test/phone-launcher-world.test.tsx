@@ -22,7 +22,15 @@ vi.mock("@/lib/game", () => ({
 }));
 vi.mock("@/lib/game-audio", () => ({ playGameSound: vi.fn() }));
 vi.mock("@/hooks/use-live-clock", () => ({ useLiveClock: () => null }));
-vi.mock("@/hooks/use-missions", () => ({ useMissions: () => ({ data: [] }) }));
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({
+    data: [],
+    chains: [],
+    current: null,
+    counts: { done: 0, total: 0, ready: 0 },
+    isChainReady: () => false,
+  }),
+}));
 vi.mock("@/hooks/use-mission-claim", () => ({ useMissionClaim: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/components/game/CareerLifeApp", () => ({
   CareerLifeApp: () => <div>Career HUD content</div>,
@@ -132,7 +140,7 @@ it("groups launcher apps into pages of sixteen and includes optional Shortcuts",
   fireEvent.click(screen.getByRole("button", { name: "Open in-game phone" }));
 
   const pages = document.querySelectorAll(".phone-app-grid");
-  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 12]);
+  expect(Array.from(pages, (page) => page.querySelectorAll(".phone-app").length)).toEqual([16, 13]);
   expect(pages[0]?.querySelector('[aria-label="Open Shortcuts"]')).not.toBeNull();
   expect(screen.getAllByRole("button", { name: /Go to app page/ })).toHaveLength(pages.length);
   expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
@@ -181,7 +189,7 @@ it("repaginates and returns to the front when the launcher switches to compact m
         pages.querySelectorAll(".phone-app-grid"),
         (page) => page.querySelectorAll(".phone-app").length,
       ),
-    ).toEqual([9, 9, 9]);
+    ).toEqual([9, 9, 9, 1]);
     expect(pages.scrollLeft).toBe(0);
     expect(screen.getByRole("button", { name: "Go to app page 1" })).toHaveAttribute(
       "aria-current",

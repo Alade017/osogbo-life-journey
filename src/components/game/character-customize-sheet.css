@@ -1,5 +1,5 @@
 /* Wardrobe sheet sizes: on phones it rises from the bottom edge as an overlay, like the
-   Instagram comments sheet. It covers the bottom nav and is 30-50% of the viewport height,
+   Instagram comments sheet. It covers the bottom nav and is 33-55% of the viewport height,
    scrolling inside itself. Half the width and centred on tablets, and a centred panel on
    laptops. Uses the shared bottom-sheet base. */
 .pi-look-sheet.app-bottom-sheet {
@@ -8,9 +8,9 @@
   bottom: 0;
   width: 100%;
   max-width: 100%;
-  height: 50dvh;
-  min-height: 30dvh;
-  max-height: 50dvh;
+  height: 55dvh;
+  min-height: 33dvh;
+  max-height: 55dvh;
   z-index: 90;
   overflow-y: auto;
   overscroll-behavior: contain;

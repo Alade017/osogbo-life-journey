@@ -727,11 +727,19 @@ export function FurnitureFallback({
         </mesh>
         <mesh castShadow receiveShadow position={[0, 0.34, 0.72]}>
           <cylinderGeometry args={[0.045, 0.06, 0.24, 12]} />
-          <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} metalness={0.35} roughness={0.5} />
+          <meshStandardMaterial
+            color={FURNITURE_COLOURS.screenBezel}
+            metalness={0.35}
+            roughness={0.5}
+          />
         </mesh>
         <mesh castShadow receiveShadow position={[0, 0.08, 0.72]}>
           <cylinderGeometry args={[0.28, 0.28, 0.05, 5]} />
-          <meshStandardMaterial color={FURNITURE_COLOURS.screenBezel} metalness={0.35} roughness={0.5} />
+          <meshStandardMaterial
+            color={FURNITURE_COLOURS.screenBezel}
+            metalness={0.35}
+            roughness={0.5}
+          />
         </mesh>
       </group>
     );
@@ -2527,7 +2535,7 @@ export function HouseRoom3D({
               verticalOrbit={!editMode}
               polarAngle={editMode ? HOME_EDIT_POLAR_ANGLE : HOME_INTERIOR_POLAR_ANGLE}
               target={cameraFocus}
-              distanceScale={0.94}
+              distanceScale={0.6}
               minZoom={0.82}
               maxZoom={1.18}
               enabled={!inputBlocked && !activePreview}

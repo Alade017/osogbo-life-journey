@@ -13,11 +13,11 @@ const state = vi.hoisted(() => ({
     fun: 60,
     social: 60,
   },
-  missions: [] as Array<{
+  chains: [] as Array<{
     id: string;
-    progress: number;
-    status: string;
-    mission: { title: string; target: number } | null;
+    title: string;
+    claimed: boolean;
+    steps: Array<{ completed: boolean }>;
   }>,
   warning: vi.fn(),
   message: vi.fn(),
@@ -35,7 +35,14 @@ vi.mock("@/components/game/GameTimeProvider", () => ({
 }));
 
 vi.mock("@/hooks/use-missions", () => ({
-  useMissions: () => ({ characterId: state.characterId, data: state.missions }),
+  useMissions: () => ({ characterId: state.characterId }),
+}));
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({ chains: state.chains }),
+}));
+vi.mock("@/lib/mission-chain-service", () => ({
+  isChainReady: (c: { claimed: boolean; steps: Array<{ completed: boolean }> }) =>
+    !c.claimed && c.steps.length > 0 && c.steps.every((x) => x.completed),
 }));
 
 vi.mock("sonner", () => ({
@@ -45,6 +52,13 @@ vi.mock("sonner", () => ({
     success: state.success,
   },
 }));
+
+const chainFixture = (id: string, title: string, done: number, total: number) => ({
+  id,
+  title,
+  claimed: false,
+  steps: Array.from({ length: total }, (_, i) => ({ completed: i < done })),
+});
 
 describe("game screen alerts", () => {
   beforeEach(() => {
@@ -58,7 +72,7 @@ describe("game screen alerts", () => {
       fun: 60,
       social: 60,
     };
-    state.missions = [];
+    state.chains = [];
     state.warning.mockClear();
     state.message.mockClear();
     state.success.mockClear();
@@ -66,14 +80,7 @@ describe("game screen alerts", () => {
 
   it("uses the first synced needs and mission values as a silent baseline", () => {
     state.needs = { ...state.needs, hunger: 10 };
-    state.missions = [
-      {
-        id: "mission-1",
-        progress: 5,
-        status: "completed",
-        mission: { title: "First job", target: 5 },
-      },
-    ];
+    state.chains = [chainFixture("mission-1", "First job", 5, 5)];
 
     renderHook(useGameScreenAlerts);
 
@@ -83,35 +90,14 @@ describe("game screen alerts", () => {
   });
 
   it("pops up for mission progress and completion once each", () => {
-    state.missions = [
-      {
-        id: "mission-1",
-        progress: 0,
-        status: "in_progress",
-        mission: { title: "First job", target: 5 },
-      },
-    ];
+    state.chains = [chainFixture("mission-1", "First job", 0, 5)];
     const { rerender } = renderHook(useGameScreenAlerts);
 
-    state.missions = [
-      {
-        id: "mission-1",
-        progress: 1,
-        status: "in_progress",
-        mission: { title: "First job", target: 5 },
-      },
-    ];
+    state.chains = [chainFixture("mission-1", "First job", 1, 5)];
     rerender();
     expect(state.message).toHaveBeenCalledExactlyOnceWith("First job: 1/5");
 
-    state.missions = [
-      {
-        id: "mission-1",
-        progress: 5,
-        status: "completed",
-        mission: { title: "First job", target: 5 },
-      },
-    ];
+    state.chains = [chainFixture("mission-1", "First job", 5, 5)];
     rerender();
     expect(state.success).toHaveBeenCalledExactlyOnceWith("Mission complete: First job");
     rerender();

@@ -60,6 +60,12 @@ import { CityEventParticipation } from "@/components/game/CityEventParticipation
 import { LocationActivities } from "@/components/game/LocationActivities";
 import { PartyVenuePanel } from "@/components/game/PartyVenuePanel";
 import { LocationVenueScene } from "@/components/game/LocationVenueScene";
+import { tradingWindowFromRow } from "@/game/venue-trading-hours";
+import {
+  MAP_LANDMARK_LOCATION_SLUG,
+  placeLabel,
+  sharedLocationLandmarkId,
+} from "@/components/map/map-location-links";
 import {
   adjustedTripMinutes,
   travelConditionAdjustment,
@@ -75,10 +81,8 @@ import { canPreloadVenueInBrowser } from "@/lib/venue-preload-policy";
 export const Route = createFileRoute("/_authenticated/_game/location/$slug")({
   head: () => pageMeta("District", "Visit a district of Osogbo."),
   validateSearch: (search): { landmark?: string } =>
-    search["landmark"] === ATAOJA_STATION_LANDMARK ||
-    search["landmark"] === SALON_TAILOR_SLUG ||
-    search["landmark"] === BEAUTY_SPA_ID ||
-    search["landmark"] === bukaLocation.id
+    typeof search["landmark"] === "string" &&
+    Object.hasOwn(MAP_LANDMARK_LOCATION_SLUG, search["landmark"])
       ? { landmark: search["landmark"] }
       : {},
   component: LocationPage,
@@ -96,18 +100,20 @@ function LocationPage() {
   const stationSearch = ataojaArrivalSearch(slug, landmark);
   const isStation = Boolean(stationSearch);
   const isSalonDistrictVisit = slug === SALON_TAILOR_DISTRICT && landmark === SALON_TAILOR_SLUG;
+  const sharedPlaceId = sharedLocationLandmarkId(slug, landmark);
   const sceneSlug = isBukaVisit
     ? bukaLocation.id
     : isSpaVisit
       ? BEAUTY_SPA_ID
       : isSalonDistrictVisit
         ? SALON_TAILOR_SLUG
-        : (stationSearch?.landmark ?? slug);
+        : (stationSearch?.landmark ?? sharedPlaceId ?? slug);
   const [travelState, dispatchTravel] = useReducer(travelReducer, initialTravelState);
   const travelStartTimer = useRef<number | null>(null);
   const travelPreflight = useRef<object | null>(null);
   const queryClient = useQueryClient();
   const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
+  const { data: venueHours } = useQuery(q.venueTradingHours());
   const { data: character } = useQuery(q.character());
   const { data: profile } = useQuery(q.profile());
   const runningActivity = parsePlaceTimer(character?.map_timed_action);
@@ -149,7 +155,9 @@ function LocationPage() {
         ? ATAOJA_STATION_NAME
         : sceneSlug === SALON_TAILOR_SLUG
           ? SALON_TAILOR_NAME
-          : (loc?.name ?? "");
+          : sharedPlaceId
+            ? (placeLabel(sharedPlaceId) ?? loc?.name ?? "")
+            : (loc?.name ?? "");
   const availableModes = useMemo(
     () => (loc ? allowedTravelModes(getAvailableTravelModes(loc.metadata), ownsCar) : []),
     [loc, ownsCar],
@@ -240,7 +248,7 @@ function LocationPage() {
         );
       }
       const destinationName =
-        isBukaVisit || isSpaVisit || sceneSlug === SALON_TAILOR_SLUG
+        isBukaVisit || isSpaVisit || sceneSlug === SALON_TAILOR_SLUG || sharedPlaceId
           ? venueName
           : isStation
             ? ATAOJA_STATION_NAME
@@ -436,7 +444,7 @@ function LocationPage() {
     return (
       <div ref={destinationFrame} className="destination-scene">
         <h1 className="sr-only">{artCraftGallery.name}</h1>
-        <VenueStatusBar name={artCraftGallery.name} />
+        <VenueStatusBar />
         <LocationVenueScene
           slug={artCraftGallery.slug}
           locationName={artCraftGallery.name}
@@ -503,11 +511,16 @@ function LocationPage() {
           onCancel={() => cancelActivity.mutate()}
         />
       )}
-      {isHere && <VenueStatusBar name={destinationName} />}
+      {isHere && <VenueStatusBar />}
       {isHere ? (
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
           slug={sceneSlug}
+          tradingWindow={
+            venueHours?.some((row) => row.slug === sceneSlug)
+              ? tradingWindowFromRow(venueHours.find((row) => row.slug === sceneSlug))
+              : tradingWindowFromRow(loc)
+          }
           locationName={destinationName}
           locationId={loc.id}
           immersive

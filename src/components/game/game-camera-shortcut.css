@@ -89,3 +89,10 @@ body:has(.pi-look-sheet, .home-furniture-panel) .game-camera-shortcut {
     opacity: 0;
   }
 }
+
+/* Home camera uses the white card colour, matching the other home controls. */
+body:has(.home-hud) .game-camera-shortcut {
+  border-color: var(--home-edge, #dedbd1);
+  background: var(--card);
+  color: var(--foreground);
+}

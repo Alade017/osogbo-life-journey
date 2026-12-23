@@ -2616,3 +2616,130 @@
 .pi-canvas canvas {
   touch-action: pan-y !important;
 }
+
+/* Profile tab, compact to match the venue cards: white cards, pill tabs and small type. */
+.pi-profile {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.pi-profile .pi-masthead {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: none;
+}
+.pi-profile .pi-masthead::after {
+  display: none;
+}
+.pi-profile .pi-masthead h1 {
+  font-size: 1.35rem;
+  margin: 0.1rem 0;
+}
+.pi-profile .pi-eyebrow {
+  font-size: 0.7rem;
+}
+.pi-profile .pi-sub {
+  font-size: 0.8rem;
+}
+.pi-profile .pi-player-tabs button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.pi-profile .pi-player-tabs button[aria-selected="true"],
+.pi-profile .pi-player-tabs button[aria-current="page"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.pi-profile .pi-hero {
+  gap: 0.6rem;
+}
+.pi-profile .pi-stage {
+  border-radius: 16px;
+  box-shadow: none;
+  background: var(--card);
+}
+.pi-profile .pi-stats {
+  gap: 0.5rem;
+}
+.pi-profile .pi-stat {
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: none;
+}
+.pi-profile .pi-stat-label {
+  font-size: 0.68rem;
+}
+.pi-profile .pi-stat-value {
+  font-size: 1rem;
+}
+.pi-profile .pi-stat-hint {
+  font-size: 0.66rem;
+}
+.pi-profile .pi-badges-disclosure {
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: none;
+}
+.pi-profile .pi-badges-disclosure > summary {
+  padding: 0.7rem 0.85rem;
+}
+.pi-profile .pi-quick {
+  gap: 0.5rem;
+}
+.pi-profile .pi-quick > * {
+  min-height: 40px;
+  padding: 0.5rem 0.6rem;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+/* Profile tab, venue style: avatar and essentials only. Long text and progress bars are hidden. */
+.pi-profile .pi-eyebrow,
+.pi-profile .pi-sub,
+.pi-profile .pi-xp-label,
+.pi-profile .pi-xp,
+.pi-profile .pi-stage-foot,
+.pi-profile .pi-stat-hint,
+.pi-profile .pi-progress-summary,
+.pi-profile .pi-badge-progress,
+.pi-profile .pi-badge-bar,
+.pi-profile .pi-badge-state,
+.pi-profile .pi-badge-totals,
+.pi-profile .pi-section-heading > span,
+.pi-profile .pi-quick > * > small {
+  display: none !important;
+}
+.pi-profile .pi-masthead {
+  padding: 0.6rem 0.85rem;
+}
+.pi-profile .pi-masthead h1 {
+  font-size: 1.15rem;
+}
+.pi-profile .pi-stage {
+  padding: 0.5rem;
+  min-height: 0;
+}
+.pi-profile .pi-stage canvas,
+.pi-profile .pi-stage .pi-canvas {
+  height: 150px !important;
+}
+.pi-profile .pi-stat {
+  padding: 0.5rem 0.7rem;
+}
+.pi-profile .pi-stat-value {
+  font-size: 0.95rem;
+}
+.pi-profile .pi-badges-disclosure > summary {
+  padding: 0.55rem 0.75rem;
+}
+.pi-profile .pi-badges .pi-badge {
+  padding: 0.35rem;
+}

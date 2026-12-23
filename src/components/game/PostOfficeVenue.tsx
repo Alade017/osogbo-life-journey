@@ -119,12 +119,6 @@ export function PostOfficeVenue({ locationName }: { locationName: string }) {
 
   return (
     <section className="destination-venue-root" aria-label={locationName}>
-      <header>
-        <h2 className="font-bold">{locationName}</h2>
-        <span className="text-xs text-muted-foreground">
-          {inside ? "Postal hall" : "Forecourt"}
-        </span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

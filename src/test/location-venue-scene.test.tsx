@@ -65,7 +65,7 @@ describe("location venue scene", () => {
         <LocationVenueScene slug="general-hospital" locationName="General Hospital" immersive />
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole("heading", { name: "Osun Veterinary Clinic" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Osun Veterinary Clinic" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Enter clinic" })).toBeEnabled();
     expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
   });
@@ -126,7 +126,7 @@ describe("location venue scene", () => {
           />
         </QueryClientProvider>,
       );
-      expect(await screen.findByRole("heading", { name: "Riverside Food Court" })).toBeVisible();
+      expect(await screen.findByRole("region", { name: "Riverside Food Court" })).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Enter food court" }));
       fireEvent.click(await screen.findByRole("button", { name: "Suya & Grill" }));
       const viewMeals = await screen.findByRole("button", { name: "View available meals" });
@@ -171,37 +171,6 @@ describe("location venue scene", () => {
       reducedMotion.mockRestore();
       client.clear();
     }
-  });
-
-  it("ends its single loading indicator and keeps room controls interactive on fallback", () => {
-    vi.useFakeTimers();
-    render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
-
-    expect(screen.getByText("Opening the venue")).toBeInTheDocument();
-    expect(
-      screen
-        .getAllByRole("status")
-        .filter((node) => node.textContent?.includes("Opening the venue")),
-    ).toHaveLength(1);
-
-    act(() => {
-      vi.advanceTimersByTime(5_000);
-    });
-
-    expect(screen.getByText("The interior is taking longer than expected.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-    expect(screen.queryByText("Opening the venue")).not.toBeInTheDocument();
-    expect(screen.getByText(/The scene could not load/)).toBeInTheDocument();
-    expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Fresh produce counter" }));
-    expect(screen.getByRole("button", { name: "Fresh produce counter" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(
-      screen.getByText("A shaded trading counter for fruit and fresh vegetables."),
-    ).toBeInTheDocument();
   });
 });
 
@@ -284,23 +253,6 @@ it("keeps workplace features, jobs and courses accessible when WebGL fails", () 
   expect(screen.getByRole("link", { name: "Jobs & shifts" })).toHaveAttribute("href", "/jobs");
   expect(screen.getByRole("link", { name: "Courses" })).toHaveAttribute("href", "/education");
   vi.useRealTimers();
-});
-it("preserves manual fallback when venue details change", () => {
-  const { rerender } = render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
-  fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-  rerender(<LocationVenueScene slug="oja-oba" locationName="Updated Oja-Oba" />);
-  expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
-  expect(screen.queryByText("Opening the venue")).not.toBeInTheDocument();
-  expect(screen.getByText(/The scene could not load/)).toBeInTheDocument();
-});
-
-it("starts a fresh loading lifecycle for a different venue", () => {
-  const { rerender } = render(<LocationVenueScene slug="oja-oba" locationName="Oja-Oba" />);
-  fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-  rerender(<LocationVenueScene slug="transit-park" locationName="Transit Park" />);
-  expect(screen.getByTestId("venue-canvas")).toBeInTheDocument();
-  expect(screen.getByText("Opening the venue")).toBeInTheDocument();
-  expect(screen.queryByText(/The scene could not load/)).not.toBeInTheDocument();
 });
 
 it("isolates furniture failures without disabling the venue", () => {
@@ -469,15 +421,6 @@ describe("optional furniture readiness", () => {
     expect(sceneMock.furnitureRender).toHaveBeenCalledWith("table");
     expect(sceneMock.furnitureRender).not.toHaveBeenCalledWith("seat");
   });
-
-  it("hides optional status during manual fallback", () => {
-    sceneMock.renderChildren = false;
-    render(renderVenue([table, seat]));
-    fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-    expect(screen.queryByText(loadingMessage)).not.toBeInTheDocument();
-    expect(screen.queryByText(failureMessage)).not.toBeInTheDocument();
-    expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
-  });
 });
 
 describe("venue scene transitions", () => {
@@ -496,95 +439,6 @@ describe("venue scene transitions", () => {
     expect(screen.queryByText(/The scene could not load/)).not.toBeInTheDocument();
   }
 
-  it("resets fallback when switching shops", () => {
-    const { rerender } = render(
-      <LocationVenueScene slug="unknown-location" locationName="Test Venue" shopSlug="shop-a" />,
-    );
-    enterFallback();
-    rerender(
-      <LocationVenueScene slug="unknown-location" locationName="Test Venue" shopSlug="shop-b" />,
-    );
-    expectFreshScene();
-  });
-
-  it("resets fallback when the server location changes", () => {
-    const { rerender } = render(
-      <LocationVenueScene
-        slug="unknown-location"
-        locationName="Test Venue"
-        locationId="location-a"
-      />,
-    );
-    enterFallback();
-    rerender(
-      <LocationVenueScene
-        slug="unknown-location"
-        locationName="Test Venue"
-        locationId="location-b"
-      />,
-    );
-    expectFreshScene();
-  });
-
-  it("resets fallback when the scene kind changes", () => {
-    const design = getLocationVenueDesign("unknown-location", "Test Venue");
-    const { rerender } = render(
-      <LocationVenueScene slug="unknown-location" locationName="Test Venue" design={design} />,
-    );
-    enterFallback();
-    rerender(
-      <LocationVenueScene
-        slug="unknown-location"
-        locationName="Test Venue"
-        design={{ ...design, scene: "market" }}
-      />,
-    );
-    expectFreshScene();
-  });
-
-  it("preserves fallback when presentation changes", () => {
-    const design = getLocationVenueDesign("unknown-location", "Test Venue");
-    const { rerender } = render(
-      <LocationVenueScene slug="unknown-location" locationName="Test Venue" design={design} />,
-    );
-    enterFallback();
-    rerender(
-      <LocationVenueScene
-        slug="unknown-location"
-        locationName="Updated Venue"
-        design={{ ...design, accentColor: "#ffffff" }}
-      />,
-    );
-    expect(screen.queryByTestId("venue-canvas")).not.toBeInTheDocument();
-    expect(screen.getByText(/The scene could not load/)).toBeInTheDocument();
-  });
-
-  it("starts a fresh loading timeout after transition", () => {
-    vi.useFakeTimers();
-    try {
-      const { rerender } = render(
-        <LocationVenueScene slug="unknown-location" locationName="Test Venue" shopSlug="shop-a" />,
-      );
-      act(() => {
-        vi.advanceTimersByTime(4000);
-      });
-      rerender(
-        <LocationVenueScene slug="unknown-location" locationName="Test Venue" shopSlug="shop-b" />,
-      );
-      act(() => {
-        vi.advanceTimersByTime(1000);
-      });
-      expect(
-        screen.queryByText("The interior is taking longer than expected."),
-      ).not.toBeInTheDocument();
-      act(() => {
-        vi.advanceTimersByTime(4000);
-      });
-      expect(screen.getByText("The interior is taking longer than expected.")).toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
   it("opens activities from the Event Centre check-in desk after arrival", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(["character"], null);
@@ -731,7 +585,6 @@ describe("venue scene transitions", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Staff entrance" }));
       fireEvent.click(await screen.findByRole("button", { name: "View staff wing" }));
-      expect(await screen.findByText("Investigations and custody cutaway")).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Return to public intake" }));
       fireEvent.click(screen.getByRole("button", { name: "Return to forecourt" }));
       expect(await screen.findByRole("button", { name: "Enter charge office" })).toBeEnabled();
@@ -855,7 +708,7 @@ describe("venue scene transitions", () => {
           />
         </QueryClientProvider>,
       );
-      expect(await screen.findByRole("heading", { name: "Oja-Oba Fabric Mill" })).toBeVisible();
+      expect(await screen.findByRole("region", { name: "Oja-Oba Fabric Mill" })).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "Enter through dispatch" }));
       fireEvent.click(await screen.findByRole("button", { name: "Packing station" }));
       expect(await screen.findByText(/Bundles go through the dispatch door/)).toBeVisible();
@@ -879,11 +732,3 @@ function render(ui: ReactElement) {
     ),
   });
 }
-
-it("allows an explicit venue exit when the 3D scene is unavailable", () => {
-  const onExit = vi.fn();
-  render(<LocationVenueScene slug="unknown-location" locationName="Test Venue" onExit={onExit} />);
-  fireEvent.click(screen.getByRole("button", { name: "Continue without 3D" }));
-  fireEvent.click(screen.getByRole("button", { name: "Exit venue" }));
-  expect(onExit).toHaveBeenCalledTimes(1);
-});

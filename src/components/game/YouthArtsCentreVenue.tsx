@@ -160,10 +160,6 @@ export function YouthArtsCentreVenue({
 
   return (
     <section className="destination-venue-root" aria-label={locationName}>
-      <header>
-        <h2 className="font-bold">{locationName}</h2>
-        <span className="text-xs text-muted-foreground">{areaNames[area]}</span>
-      </header>
       <div data-venue-viewport>
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

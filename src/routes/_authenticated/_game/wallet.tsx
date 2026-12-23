@@ -1,3 +1,4 @@
+import { BankPinField } from "@/components/game/phone/BankPinField";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -40,18 +41,37 @@ function WalletPage() {
   const deposit = useGameAction(rpc.depositCash, {
     onSuccess: () => toast.success("Cash deposited into your bank."),
   });
-  const withdraw = useGameAction(rpc.withdrawCash, {
-    onSuccess: () => toast.success("Cash withdrawn from your bank."),
-  });
+  const [withdrawPin, setWithdrawPin] = useState("");
+  const withdraw = useGameAction(
+    (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
+    {
+      onSuccess: () => toast.success("Cash withdrawn from your bank."),
+    },
+  );
   const numericAmount = Number(amount);
   const transferError = amount ? amountError(numericAmount) : null;
   const depositError = amount ? amountError(numericAmount, funds.cash) : null;
   const withdrawError = amount ? amountError(numericAmount, funds.bank) : null;
 
-  function submitTransfer(action: typeof deposit | typeof withdraw, available: number) {
+  function submitTransfer(action: typeof deposit, available: number) {
     const error = amountError(numericAmount, available);
     if (error) return;
     action.mutate(numericAmount, { onSuccess: () => setAmount("") });
+  }
+
+  function submitWithdraw(available: number) {
+    const error = amountError(numericAmount, available);
+    if (error) return;
+    if (!/^[0-9]{4}$/.test(withdrawPin)) return;
+    withdraw.mutate(
+      { amount: numericAmount, pin: withdrawPin },
+      {
+        onSuccess: () => {
+          setAmount("");
+          setWithdrawPin("");
+        },
+      },
+    );
   }
 
   if (isLoading) return <LoadingState />;
@@ -126,6 +146,7 @@ function WalletPage() {
               {transferError ??
                 "Enter a whole naira amount to move money between cash and your bank."}
             </p>
+            <BankPinField value={withdrawPin} onChange={setWithdrawPin} />
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
@@ -139,7 +160,7 @@ function WalletPage() {
                 type="button"
                 className="wallet-action-secondary rounded-lg border-2 border-edge bg-secondary px-4 py-2 font-bold disabled:opacity-50"
                 disabled={!amount || !!withdrawError || withdraw.isPending}
-                onClick={() => submitTransfer(withdraw, funds.bank)}
+                onClick={() => submitWithdraw(funds.bank)}
               >
                 Withdraw cash
               </button>

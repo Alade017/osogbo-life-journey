@@ -1,10 +1,10 @@
 import { gameWorldHref, type PhoneHudTarget } from "@/lib/game-hud-search";
 import {
-  openNotificationsPopup,
+  openHomeNotificationsPopup,
   useNotificationsPopup,
 } from "@/components/game/notifications-popup-store";
-import { useMissionClaim } from "@/hooks/use-mission-claim";
-import { useMissions } from "@/hooks/use-missions";
+import { useMissionChains } from "@/hooks/use-mission-chains";
+import { MissionBoard } from "@/components/game/MissionBoard";
 import {
   Dialog,
   DialogClose,
@@ -48,6 +48,7 @@ import {
   SlidersHorizontal,
   X,
   type LucideIcon,
+  Wallet as WalletIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
@@ -106,6 +107,9 @@ const PlayerSocial = lazy(() =>
 const PhoneMarketApp = lazy(() => import("@/components/game/phone/PhoneMarketApp"));
 const PhonePartyApp = lazy(() => import("@/components/game/phone/PhonePartyApp"));
 const PhoneBankApp = lazy(() => import("@/components/game/phone/PhoneBankApp"));
+const PhoneWalletApp = lazy(() =>
+  import("@/components/game/phone/PhoneWalletApp").then((m) => ({ default: m.PhoneWalletApp })),
+);
 const SettingsPage = lazy(() =>
   import("@/routes/_authenticated/_game/settings").then((module) => ({
     default: module.SettingsPage,
@@ -169,6 +173,7 @@ type PhoneAppDefinition = {
 
 const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Bank", icon: Landmark, tone: "phone-app-blue", emphasis: "important" },
+  { label: "Wallet", icon: WalletIcon, tone: "phone-app-gold", emphasis: "important" },
   { label: "Billboards", icon: PanelsTopLeft, tone: "phone-app-gold" },
   { label: "Businesses", icon: Building2, tone: "phone-app-green" },
   { label: "Calendar", icon: CalendarDays, tone: "phone-app-blue", emphasis: "utility" },
@@ -441,26 +446,14 @@ export function PhoneLauncher({
     }
   }, [dialogOpen]);
 
-  const {
-    data: missions,
-    userId,
-    characterId,
-    isLoading: missionsLoading,
-    isError: missionsError,
-    refetch: refetchMissions,
-  } = useMissions();
-  const claimMission = useMissionClaim(userId, characterId);
+  const { chains: missionChains, counts: missionCounts } = useMissionChains();
   const { data: notifications } = useQuery(q.notifications());
   const { data: profile } = useQuery(q.profile());
   const tileStyle = parseAppTileStyle(profile?.app_tile_style);
   const unreadCount = notifications?.filter((n) => !n.read_at).length ?? 0;
 
-  const missionCount = (missions ?? []).filter(
-    (mission) => mission.status === "in_progress" || mission.status === "completed",
-  ).length;
-  const claimableMissionCount = (missions ?? []).filter(
-    (mission) => mission.status === "completed",
-  ).length;
+  const missionCount = missionChains.filter((chain) => !chain.claimed).length;
+  const claimableMissionCount = missionCounts.ready;
 
   const openWorld = useCallback(
     (href: string) => {
@@ -647,6 +640,10 @@ export function PhoneLauncher({
       return <PhoneBankApp />;
     }
 
+    if (appName === "Wallet") {
+      return <PhoneWalletApp onClosePhone={() => onOpenChange?.(false)} />;
+    }
+
     if (appName === "Jobs and Career" || appName === "Career Life" || appName === "Jobs")
       return <CareerLifeApp phone opportunities={<PhoneJobList />} />;
 
@@ -696,52 +693,7 @@ export function PhoneLauncher({
             <p className="missions-intro">
               Complete goals around town and collect in-game cash and XP.
             </p>
-            {missionsLoading ? (
-              <p className="missions-state" role="status">
-                Loading missions...
-              </p>
-            ) : missionsError ? (
-              <div role="alert" className="missions-state">
-                <p>Could not load missions.</p>
-                <button
-                  type="button"
-                  className="missions-retry"
-                  onClick={() => void refetchMissions()}
-                >
-                  Try again
-                </button>
-              </div>
-            ) : missions && missions.length > 0 ? (
-              <div className="missions-list">
-                {missions.map((m) => (
-                  <div key={m.id} className="missions-card">
-                    <div className="missions-card-top">
-                      <span className="missions-title">{m.mission?.title ?? "Town Goal"}</span>
-                      <span className="missions-badge" data-status={m.status}>
-                        {m.status === "completed"
-                          ? "Ready to claim"
-                          : m.status === "claimed"
-                            ? "Claimed"
-                            : "In progress"}
-                      </span>
-                    </div>
-                    <p className="missions-desc">{m.mission?.description}</p>
-                    {m.status === "completed" && (
-                      <button
-                        type="button"
-                        disabled={claimMission.isPending}
-                        onClick={() => claimMission.mutate(m.id)}
-                        className="missions-claim"
-                      >
-                        Claim Reward
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="missions-state">No active missions right now.</p>
-            )}
+            <MissionBoard />
           </div>
         </div>
       );
@@ -807,7 +759,10 @@ export function PhoneLauncher({
               className="phone-notification-button"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
               style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
-              onClick={(event) => openNotificationsPopup(event.currentTarget)}
+              onClick={() => {
+                onOpenChange?.(false);
+                openHomeNotificationsPopup();
+              }}
             >
               <Bell size={20} aria-hidden="true" />
               {unreadCount > 0 && (

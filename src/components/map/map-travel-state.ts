@@ -4,6 +4,7 @@ export type MapTravelPhase =
   | "editing"
   | "submitting"
   | "departing"
+  | "preparing"
   | "syncing"
   | "sync-error"
   | "submit-error"
@@ -26,6 +27,7 @@ export type MapTravelAction<T> =
   | { type: "start"; departing?: boolean }
   | { type: "confirmed"; destinationId: string }
   | { type: "sync" }
+  | { type: "prepare" }
   | { type: "arrived" }
   | { type: "fail"; message: string };
 export function initialMapTravelState<T>(): MapTravelState<T> {
@@ -39,7 +41,7 @@ export function initialMapTravelState<T>(): MapTravelState<T> {
   };
 }
 export function mapTravelBusy(phase: MapTravelPhase) {
-  return ["submitting", "departing", "syncing"].includes(phase);
+  return ["submitting", "departing", "preparing", "syncing"].includes(phase);
 }
 export function reduceMapTravelState<T>(
   state: MapTravelState<T>,
@@ -84,6 +86,8 @@ export function reduceMapTravelState<T>(
         confirmedDestinationId: action.destinationId,
         error: null,
       };
+    case "prepare":
+      return state.confirmedDestinationId ? { ...state, phase: "preparing", error: null } : state;
     case "sync":
       return state.confirmedDestinationId ? { ...state, phase: "syncing", error: null } : state;
     case "arrived":

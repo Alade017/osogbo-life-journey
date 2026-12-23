@@ -14,7 +14,8 @@ import {
   Zap,
 } from "lucide-react";
 import { useGameTime } from "@/components/game/GameTimeProvider";
-import { useMissions } from "@/hooks/use-missions";
+import { useMissionChains } from "@/hooks/use-mission-chains";
+import { isChainReady } from "@/lib/mission-chain-service";
 import { q } from "@/lib/game";
 import { normalizeAvatarAppearance, type Appearance } from "@/game/avatar-appearance";
 import type { PlayerState } from "@/lib/player-state";
@@ -80,7 +81,7 @@ export function PlayerLifeHub({
   const { data: npcs } = useQuery(q.npcs());
   const { data: jobs } = useQuery(q.jobs());
   const { data: employment } = useQuery(q.myJobs());
-  const { data: missions } = useMissions();
+  const { chains: missionChains } = useMissionChains();
   const gender = player.gender ?? "nonbinary";
   const appearance = useMemo(
     () =>
@@ -167,12 +168,8 @@ export function PlayerLifeHub({
   }, [open, onClose]);
 
   if (!open) return null;
-  const activeMissions = (missions ?? []).filter(
-    (mission) => mission.status !== "completed" && !mission.completed_at && !mission.claimed_at,
-  );
-  const completedMissions = (missions ?? []).filter(
-    (mission) => mission.status === "completed" || mission.completed_at || mission.claimed_at,
-  );
+  const activeMissions = missionChains.filter((chain) => !chain.claimed);
+  const completedMissions = missionChains.filter((chain) => chain.claimed);
   const skillRows = skills ?? [];
   const relationshipRows = relationships ?? [];
   const npcRows = npcs ?? [];
@@ -365,19 +362,14 @@ export function PlayerLifeHub({
                 <span>Completed</span>
               </div>
               {activeMissions.length ? (
-                activeMissions.map((playerMission) => (
-                  <article className="player-hub-record" key={playerMission.id}>
+                activeMissions.map((chain) => (
+                  <article className="player-hub-record" key={chain.id}>
                     <Target size={18} />
                     <div>
-                      <strong>{readable(playerMission.mission?.title, "Mission")}</strong>
-                      <p>
-                        {readable(
-                          playerMission.mission?.description,
-                          "Mission details unavailable.",
-                        )}
-                      </p>
+                      <strong>{readable(chain.title, "Mission")}</strong>
+                      <p>{readable(chain.description, "Mission details unavailable.")}</p>
                     </div>
-                    <span>In progress</span>
+                    <span>{isChainReady(chain) ? "Ready" : "In progress"}</span>
                   </article>
                 ))
               ) : (

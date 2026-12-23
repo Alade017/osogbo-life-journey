@@ -1,13 +1,22 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import { playGameSound } from "@/lib/game-audio";
-import { useMissions } from "@/hooks/use-missions";
+import { useMissionChains } from "@/hooks/use-mission-chains";
+import { isChainReady } from "@/lib/mission-chain-service";
 
 /** Observe server character updates; never infer rewards from optimistic UI. */
 export function useGameAudioEvents() {
   const { data: character } = useQuery(q.character());
-  const { data: missions } = useMissions();
+  const { chains } = useMissionChains();
+  const missions = useMemo(
+    () =>
+      chains.map((chain) => ({
+        id: chain.id,
+        status: chain.claimed ? "claimed" : isChainReady(chain) ? "completed" : "in_progress",
+      })),
+    [chains],
+  );
   const previous = useRef<{
     id: string;
     level: number;

@@ -122,10 +122,6 @@ export function FireRescueHqVenue({
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-4"}
       aria-label={locationName}
     >
-      <header>
-        <h2 className="font-bold">{locationName}</h2>
-        <span className="text-xs text-muted-foreground">{labels[area]}</span>
-      </header>
       <div data-venue-viewport className="relative h-72 overflow-hidden rounded-lg sm:h-96">
         <VenueSceneBoundary onError={markFailed}>
           <WorldCanvas

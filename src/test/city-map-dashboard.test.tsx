@@ -242,7 +242,7 @@ describe("isometric town map", () => {
     expect(await screen.findByRole("dialog")).toBeVisible();
     await screen.findByText("Destination access confirmed.");
     expect(testState.travelToLocation).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel travel selection" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
@@ -275,11 +275,9 @@ describe("isometric town map", () => {
       { name: /^Beauty Salon & Spa,/i },
     );
     fireEvent.click(pin);
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "city-centre" },
-      search: { landmark: "olaiya-barber" },
-    });
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -290,11 +288,9 @@ describe("isometric town map", () => {
       { name: /^Mama Sikira Buka Kitchen,/i },
     );
     fireEvent.click(pin);
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "city-centre" },
-      search: { landmark: "olaiya-buka" },
-    });
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -321,8 +317,8 @@ describe("isometric town map", () => {
         name: /Youth Arts Centre,/i,
       }),
     );
-    fireEvent.click(await screen.findByRole("tab", { name: "Details & activities" }));
-    expect(await screen.findByText(/Youth Arts Open Day · Until/)).toBeVisible();
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(screen.queryByRole("tab")).toBeNull();
   });
 
   it("opens the salon's Oja-Oba arrival route when the venue has no dedicated map record", async () => {
@@ -330,11 +326,9 @@ describe("isometric town map", () => {
     renderDashboard("residential");
     await screen.findByRole("button", { name: /^Hair Salon and Tailor,/i });
     openPlace("Hair Salon and Tailor");
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: "oja-oba" },
-      search: { landmark: "hair-salon-tailor" },
-    });
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
@@ -342,7 +336,7 @@ describe("isometric town map", () => {
     renderDashboard("residential");
     openPlace("Cedar Bank");
     expect(await screen.findByRole("dialog")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel travel selection" }));
     expect(testState.travelToLocation).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   }, 15_000);
@@ -361,7 +355,7 @@ describe("isometric town map", () => {
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    const confirmButton = screen.getByRole("button", { name: "Confirm and travel" });
+    const confirmButton = screen.getByRole("button", { name: /^Go ·/ });
     fireEvent.click(confirmButton);
     fireEvent.click(confirmButton);
 
@@ -388,7 +382,7 @@ describe("isometric town map", () => {
     openPlace("Ataoja Police Station");
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
     await vi.waitFor(() =>
       expect(testState.navigate).toHaveBeenCalledWith({
         to: "/location/$slug",
@@ -402,7 +396,7 @@ describe("isometric town map", () => {
   it("allows entering Ataoja without paying again when already at the district", async () => {
     renderDashboard("government-area");
     openPlace("Ataoja Police Station");
-    fireEvent.click(await screen.findByRole("button", { name: "Enter station" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Enter" }));
     expect(testState.navigate).toHaveBeenCalledWith({
       to: "/location/$slug",
       params: { slug: "government-area" },
@@ -425,7 +419,7 @@ describe("isometric town map", () => {
     openPlace(label);
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
 
     await vi.waitFor(() =>
       expect(testState.navigate).toHaveBeenCalledWith({
@@ -445,7 +439,7 @@ describe("isometric town map", () => {
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
 
     await vi.waitFor(() => expect(testState.travelToLocation).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole("alert")).toHaveTextContent("You do not have enough money");
@@ -459,7 +453,7 @@ describe("isometric town map", () => {
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
 
     await vi.waitFor(() => expect(testState.navigate).toHaveBeenCalledWith({ to: "/house" }));
     await vi.waitFor(() => expect(peekPendingDepartureFromHome()).toBeNull());
@@ -472,7 +466,7 @@ describe("isometric town map", () => {
     openPlace("Cedar Bank");
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm and travel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
 
     await vi.waitFor(() => expect(testState.navigate).toHaveBeenCalledWith({ to: "/house" }));
     expect(takeDepartureFromHome()).toEqual({
@@ -489,7 +483,7 @@ describe("isometric town map", () => {
         name: /Cedar Bank,/i,
       }),
     );
-    await screen.findByRole("button", { name: "Confirm and travel" });
+    await screen.findByRole("button", { name: /^(Go ·|Pick a transport)/ });
     expect(screen.queryByText(/does not have a playable neighborhood/i)).not.toBeInTheDocument();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   }, 15_000);
@@ -509,10 +503,9 @@ describe("isometric town map", () => {
     renderDashboard(undefined, false, []);
     await screen.findByRole("button", { name: /^Art and Craft Gallery,/i });
     openPlace(artCraftGallery.name);
-    expect(testState.navigate).toHaveBeenCalledWith({
-      to: "/location/$slug",
-      params: { slug: artCraftGallery.slug },
-    });
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(testState.navigate).not.toHaveBeenCalled();
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 

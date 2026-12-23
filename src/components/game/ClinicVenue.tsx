@@ -90,12 +90,6 @@ export function ClinicVenue({
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3 md:p-5"}
       aria-labelledby={heading}
     >
-      <header>
-        <p className="text-sm text-muted-foreground">{locationName}</p>
-        <h2 id={heading} className="text-xl font-bold">
-          {exterior ? "Clinic grounds" : "Clinic interior"}
-        </h2>
-      </header>
       <div data-venue-toolbar role="group" aria-label="Clinic view" className="flex gap-2">
         {[false, true].map((value) => (
           <button

@@ -94,6 +94,18 @@ export function formatNaira(n: number | bigint | null | undefined) {
   return "\u20A6" + Number(n ?? 0).toLocaleString("en-NG");
 }
 
+/** Short money for HUD pills: ₦40.7M, ₦16.9K. Full figures stay on the wallet page. */
+export function formatNairaShort(n: number | bigint | null | undefined) {
+  const value = Number(n ?? 0);
+  const abs = Math.abs(value);
+  const short = (divisor: number, suffix: string) =>
+    "\u20A6" + (value / divisor).toFixed(1).replace(/\.0$/, "") + suffix;
+  if (abs >= 1_000_000_000) return short(1_000_000_000, "B");
+  if (abs >= 1_000_000) return short(1_000_000, "M");
+  if (abs >= 10_000) return short(1_000, "K");
+  return formatNaira(value);
+}
+
 export { careerShiftPay } from "@/lib/economy-service";
 
 export function xpProgress(xp: number) {
@@ -110,6 +122,15 @@ export function xpProgress(xp: number) {
 function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data;
+}
+
+export type BankPinStatus = { set: boolean; locked_until: string | null };
+
+/** Bank functions return { ok: false, error } for PIN failures so the attempt count is kept. */
+function bankResultOrThrow<T>(data: T): T {
+  const result = data as unknown as { ok?: boolean; error?: string } | null;
+  if (result && result.ok === false) throw new Error(result.error ?? "Bank request failed");
+  return data;
 }
 
 /**
@@ -447,6 +468,15 @@ export const q = {
     queryOptions({
       queryKey: ["playerSkills"],
       queryFn: async () => unwrap(await supabase.from("player_skills").select("*")),
+    }),
+  venueTradingHours: () =>
+    queryOptions({
+      queryKey: ["venueTradingHours"],
+      staleTime: 5 * 60_000,
+      queryFn: async () =>
+        unwrap(
+          await supabase.from("venue_trading_hours").select("slug, opening_hour, closing_hour"),
+        ) ?? [],
     }),
   locations: () =>
     queryOptions({
@@ -964,19 +994,41 @@ export const rpc = {
     unwrap(await supabase.rpc("save_dashboard_pins", { p_pins: pins })) as Json,
   depositCash: async (amount: number) =>
     unwrap(await supabase.rpc("bank_deposit_cash", { p_amount: amount })),
-  withdrawCash: async (amount: number) =>
-    unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount })),
+  withdrawCash: async (amount: number, pin: string) =>
+    bankResultOrThrow(
+      unwrap(await supabase.rpc("bank_withdraw_cash", { p_amount: amount, p_pin: pin })),
+    ),
+  bankPinStatus: async () =>
+    unwrap(await supabase.rpc("bank_pin_status")) as unknown as BankPinStatus,
+  setBankPin: async (args: { pin: string; currentPin?: string | null }) =>
+    bankResultOrThrow(
+      unwrap(
+        await supabase.rpc("set_bank_pin", {
+          p_pin: args.pin,
+          p_current_pin: args.currentPin ?? null,
+        }),
+      ),
+    ),
+  resetBankPin: async () => bankResultOrThrow(unwrap(await supabase.rpc("reset_bank_pin"))),
   lookupBankAccount: async (accountNumber: string) =>
     unwrap(
       await supabase.rpc("bank_lookup_account", { p_account_number: accountNumber }),
     ) as unknown as BankAccountLookup,
-  transferBankMoney: async (args: { accountNumber: string; amount: number; requestId: string }) =>
-    unwrap(
-      await supabase.rpc("bank_transfer_to_account", {
-        p_account_number: args.accountNumber,
-        p_amount: args.amount,
-        p_request_id: args.requestId,
-      }),
+  transferBankMoney: async (args: {
+    accountNumber: string;
+    amount: number;
+    requestId: string;
+    pin: string;
+  }) =>
+    bankResultOrThrow(
+      unwrap(
+        await supabase.rpc("bank_transfer_to_account", {
+          p_account_number: args.accountNumber,
+          p_amount: args.amount,
+          p_request_id: args.requestId,
+          p_pin: args.pin,
+        }),
+      ),
     ) as unknown as BankTransferResult,
   fileBankComplaint: async (args: { subject: string; details: string; requestId: string }) =>
     unwrap(

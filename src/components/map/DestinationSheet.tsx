@@ -1,16 +1,14 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef } from "react";
+import { WorldLoadingIndicator } from "@/components/game/WorldLoadingIndicator";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock3,
-  Footprints,
+  Bike,
   Bus,
   Car,
-  Bike,
+  Check,
+  Clock3,
+  Footprints,
   MapPin,
   Wallet,
   X,
@@ -18,7 +16,7 @@ import {
 import type { TravelMode } from "@/lib/transport-service";
 import { formatMapNaira } from "./map-ui-utils";
 import { formatGameMinutesWait } from "@/lib/time-policy";
-import { mapTravelBusy, type MapTravelPhase, type MapTravelTab } from "./map-travel-state";
+import { mapTravelBusy, type MapTravelPhase } from "./map-travel-state";
 import "./destination-sheet.css";
 
 export type DestinationTransportOption = {
@@ -41,8 +39,6 @@ export type DestinationSheetProps = {
   districtName: string;
   originName: string;
   destinationName: string;
-  tab: MapTravelTab;
-  onTabChange: (tab: MapTravelTab) => void;
   selectedMode: TravelMode | null;
   onModeChange: (mode: TravelMode) => void;
   options: DestinationTransportOption[];
@@ -58,7 +54,6 @@ export type DestinationSheetProps = {
   onClose: () => void;
   onRetryArrival: () => void;
   onEnterVenue?: (() => void) | undefined;
-  details: ReactNode;
 };
 const TRANSPORT_ICONS = {
   walking: Footprints,
@@ -82,35 +77,15 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 /** Controlled destination UI. It never submits an RPC or owns payment/arrival state. */
 export function DestinationSheet(props: DestinationSheetProps) {
-  const [expanded, setExpanded] = useState(false);
   const id = useId();
   const restoreFocus = useRef<HTMLElement | null>(null);
   const busy = mapTravelBusy(props.phase);
-  const confirmed = ["syncing", "sync-error", "arrived"].includes(props.phase);
+  const confirmed = ["preparing", "syncing", "sync-error", "arrived"].includes(props.phase);
   const locked = busy || confirmed || Boolean(props.interactionPending);
   const selected = props.options.find((option) => option.id === props.selectedMode);
   const shortage =
     selected && props.walletBalance !== null ? Math.max(0, selected.fare - props.walletBalance) : 0;
   const paidBalanceUnknown = !!selected && selected.fare > 0 && props.walletBalance === null;
-  const switchTab = (tab: MapTravelTab) => {
-    if (locked) return;
-    props.onTabChange(tab);
-    if (tab === "details") setExpanded(true);
-  };
-  const tabKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (locked || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const tab =
-      event.key === "Home"
-        ? "travel"
-        : event.key === "End"
-          ? "details"
-          : props.tab === "travel"
-            ? "details"
-            : "travel";
-    switchTab(tab);
-    document.getElementById(`${id}-${tab}-tab`)?.focus();
-  };
   return (
     <Dialog.Root
       open={props.open}
@@ -121,13 +96,11 @@ export function DestinationSheet(props: DestinationSheetProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="destination-sheet-overlay" />
         <Dialog.Content
-          className={`destination-sheet${expanded ? " is-expanded" : ""}`}
+          className="destination-sheet"
           aria-describedby={`${id}-description`}
           onOpenAutoFocus={(event) => {
             restoreFocus.current =
               document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            event.preventDefault();
-            document.getElementById(`${id}-${props.tab}-tab`)?.focus();
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -147,20 +120,11 @@ export function DestinationSheet(props: DestinationSheetProps) {
             <div className="destination-heading">
               <p>{props.districtName}</p>
               <Dialog.Title>{props.title}</Dialog.Title>
-              <Dialog.Description id={`${id}-description`}>
-                Choose how to get here or explore what’s available.
+              <Dialog.Description id={`${id}-description`} className="sr-only">
+                Transport options
               </Dialog.Description>
             </div>
             <div className="destination-header-actions">
-              <button
-                type="button"
-                className="destination-expand"
-                aria-label={expanded ? "Collapse travel sheet" : "Expand travel sheet"}
-                aria-expanded={expanded}
-                onClick={() => setExpanded((value) => !value)}
-              >
-                {expanded ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
-              </button>
               <button
                 type="button"
                 className="destination-close"
@@ -172,43 +136,8 @@ export function DestinationSheet(props: DestinationSheetProps) {
               </button>
             </div>
           </header>
-          <div className="destination-tabs" role="tablist" aria-label="Destination information">
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-travel-tab`}
-              aria-controls={`${id}-travel-panel`}
-              aria-selected={props.tab === "travel"}
-              tabIndex={props.tab === "travel" ? 0 : -1}
-              disabled={locked}
-              onKeyDown={tabKey}
-              onClick={() => switchTab("travel")}
-            >
-              Travel
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-details-tab`}
-              aria-controls={`${id}-details-panel`}
-              aria-selected={props.tab === "details"}
-              tabIndex={props.tab === "details" ? 0 : -1}
-              disabled={locked}
-              onKeyDown={tabKey}
-              onClick={() => switchTab("details")}
-            >
-              Details & activities
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </button>
-          </div>
           <div className="destination-body">
-            <section
-              role="tabpanel"
-              id={`${id}-travel-panel`}
-              aria-labelledby={`${id}-travel-tab`}
-              hidden={props.tab !== "travel"}
-              className="destination-panel"
-            >
+            <section className="destination-panel">
               <div className="destination-route">
                 <MapPin size={16} aria-hidden="true" />
                 <span>{props.originName}</span>
@@ -273,10 +202,7 @@ export function DestinationSheet(props: DestinationSheetProps) {
                 <div className="destination-shortfall" role="alert">
                   <Wallet size={16} aria-hidden="true" />
                   <span>
-                    You need {formatMapNaira(shortage)} more for {selected?.label}.{" "}
-                    {props.options.some((option) => option.id === "walking")
-                      ? "Walking is free."
-                      : "Choose a cheaper ride or add money to your pocket."}
+                    You need {formatMapNaira(shortage)} more for {selected?.label}.
                   </span>
                 </div>
               )}
@@ -306,15 +232,6 @@ export function DestinationSheet(props: DestinationSheetProps) {
                 </strong>
               </div>
             </section>
-            <section
-              role="tabpanel"
-              id={`${id}-details-panel`}
-              aria-labelledby={`${id}-details-tab`}
-              hidden={props.tab !== "details"}
-              className="destination-panel"
-            >
-              {props.tab === "details" && props.details}
-            </section>
             {props.error && (
               <p className="destination-error" role="alert">
                 {props.error}
@@ -322,6 +239,12 @@ export function DestinationSheet(props: DestinationSheetProps) {
             )}
           </div>
           <footer className="destination-footer">
+            {props.phase === "preparing" ? (
+              <WorldLoadingIndicator
+                title={`Opening ${props.title}`}
+                detail="Loading the scene in the background…"
+              />
+            ) : null}
             {confirmed ? (
               <>
                 <p className="destination-confirmed" role="status">
@@ -349,45 +272,25 @@ export function DestinationSheet(props: DestinationSheetProps) {
                 disabled={locked}
                 onClick={props.onEnterVenue}
               >
-                Enter station
+                Enter
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             ) : (
               <>
-                <div className="destination-booking">
-                  <div className="destination-total">
-                    <small>{selected ? selected.label : "Choose a transport"}</small>
-                    <strong>
-                      {selected
-                        ? selected.fare === 0
-                          ? "Free"
-                          : formatMapNaira(selected.fare)
-                        : "—"}
-                    </strong>
-                    {selected && (
-                      <span>{formatGameMinutesWait(selected.minutes)} · estimate</span>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className="destination-primary"
-                    disabled={!props.canTravel || locked}
-                    onClick={props.onConfirm}
-                  >
-                    {props.phase === "departing"
-                      ? "Leaving home…"
-                      : busy
-                        ? "Confirming travel…"
-                        : "Confirm and travel"}
-                    <ArrowRight size={17} aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="destination-footer-note">
-                  <span>Fare and time are estimates</span>
-                  <button type="button" disabled={locked} onClick={props.onClose}>
-                    Cancel
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="destination-primary destination-go"
+                  disabled={!props.canTravel || locked}
+                  onClick={props.onConfirm}
+                >
+                  {props.phase === "departing"
+                    ? "Leaving home…"
+                    : busy
+                      ? "Confirming travel…"
+                      : selected
+                        ? `Go · ${selected.fare === 0 ? "Free" : formatMapNaira(selected.fare)}`
+                        : "Pick a transport"}
+                </button>
               </>
             )}
           </footer>

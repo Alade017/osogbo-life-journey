@@ -8,12 +8,12 @@ import { q } from "@/lib/game";
 import { GameDataUnavailable, LoadingState } from "@/components/game/ui";
 import { gateLoadingCopy } from "@/lib/game-loading-copy";
 import { cn } from "@/lib/utils";
-import { LoginLocationCard } from "@/components/game/LoginLocationCard";
 import { useOfflineCareerSettlement } from "@/hooks/use-offline-career-settlement";
 import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
+import { TopUpSheet } from "@/components/game/TopUpSheet";
 import { NotificationBanner } from "@/components/game/NotificationBanner";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
@@ -28,7 +28,7 @@ import { HousingChooser } from "@/components/game/housing/HousingChooser";
 import { HousingRepossessionNotice } from "@/components/game/housing/HousingRepossessionNotice";
 import { GameTimeProvider } from "@/components/game/GameTimeProvider";
 import { OutsideTransition } from "@/components/game/OutsideTransition";
-import { WorldEnvironment } from "@/components/game/WorldEnvironment";
+import { HomeTopLead, WorldEnvironment } from "@/components/game/WorldEnvironment";
 import { LoginStreakProvider } from "@/components/game/LoginStreakProvider";
 import { NpcPopulationProvider } from "@/components/game/NpcPopulationProvider";
 import { gameTimeFromCharacter } from "@/lib/game-time";
@@ -338,8 +338,8 @@ function GameLayout() {
                         location={currentLocation?.name ?? "Osogbo"}
                         unread={unread}
                         showNotifications={pathname !== "/neighborhood"}
+                        topLead={homeHud ? <HomeTopLead /> : undefined}
                       >
-                        <LoginLocationCard locationName={currentLocation?.name} />
                         <Outlet />
                       </HomeDashboard>
                     ) : (
@@ -380,6 +380,7 @@ function GameLayout() {
                 />
               </div>
               <NotificationsPopup />
+              <TopUpSheet />
               <NotificationBanner />
               <HousingChooser
                 open={housingOpen}
