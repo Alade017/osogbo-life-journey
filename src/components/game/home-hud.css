@@ -2173,3 +2173,11 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-dashboard .hd-balance-add > svg {
   color: var(--brand-ink);
 }
+
+/* Panel: keep the scrollbar in its own gutter so it never sits on the chips. Hide the camera button while the panel is open. */
+.game-shell.city-game.navigation-redesign.home-hud .home-today-panel {
+  scrollbar-gutter: stable;
+}
+.game-shell.city-game.navigation-redesign.home-hud:has(.home-today-panel) .game-camera-shortcut {
+  visibility: hidden;
+}

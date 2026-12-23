@@ -100,14 +100,18 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
             <span className="home-today-row-copy">
               <strong>{goalTitle}</strong>
               <small>{goalDetail}</small>
-              <span className="home-today-bar" aria-hidden="true">
-                <span style={{ width: `${goalPercent}%` }} />
-              </span>
+              {current && (
+                <span className="home-today-bar" aria-hidden="true">
+                  <span style={{ width: `${goalPercent}%` }} />
+                </span>
+              )}
             </span>
             <span className="home-today-row-end">
-              <span className="home-today-chip">
-                {goalProgress}/{goalTarget}
-              </span>
+              {current && (
+                <span className="home-today-chip">
+                  {goalProgress}/{goalTarget}
+                </span>
+              )}
               <ChevronRight size={16} aria-hidden="true" />
             </span>
           </Link>

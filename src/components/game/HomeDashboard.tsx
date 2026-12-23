@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Bell, Wallet, Plus } from "lucide-react";
 import { formatNaira, formatNairaShort } from "@/lib/game";
 import {
@@ -6,6 +6,7 @@ import {
   useNotificationsPopup,
 } from "@/components/game/notifications-popup-store";
 import type { PlayerState } from "@/lib/player-state";
+import { AddMoneySheet } from "@/components/game/AddMoneySheet";
 import "@/components/game/home-dashboard-view.css";
 
 export function HomeDashboard({
@@ -23,6 +24,7 @@ export function HomeDashboard({
   topLead?: ReactNode;
   children: ReactNode;
 }) {
+  const [addMoneyOpen, setAddMoneyOpen] = useState(false);
   const notificationsPopup = useNotificationsPopup();
   return (
     <section className="home-dashboard" aria-label="Player dashboard">
@@ -48,7 +50,12 @@ export function HomeDashboard({
             <div className="hd-balance">
               <Wallet size={24} aria-hidden="true" />
               <span>{formatNairaShort(player.cash)}</span>
-              <button type="button" className="hd-balance-add" aria-label="Add money">
+              <button
+                type="button"
+                className="hd-balance-add"
+                aria-label="Add money"
+                onClick={() => setAddMoneyOpen(true)}
+              >
                 <Plus size={16} aria-hidden="true" />
               </button>
             </div>
@@ -56,6 +63,9 @@ export function HomeDashboard({
         </header>
         <div className="hd-world">{children}</div>
       </div>
+      {addMoneyOpen && (
+        <AddMoneySheet balance={player.cash} onClose={() => setAddMoneyOpen(false)} />
+      )}
     </section>
   );
 }
