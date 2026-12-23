@@ -278,8 +278,8 @@
 /* Top-up bottom sheet, after the reference: title, balance, rate, then pack rows. */
 .app-bottom-sheet.app-bottom-sheet.pw-topup {
   z-index: 200;
-  height: 50dvh;
-  max-height: 50dvh;
+  height: 60dvh;
+  max-height: 60dvh;
   min-height: 0;
   display: grid;
   gap: 12px;
