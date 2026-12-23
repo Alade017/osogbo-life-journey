@@ -17,6 +17,12 @@ import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { amountError } from "@/lib/economy-service";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
 import { bankHistory } from "@/lib/wallet-history";
+import {
+  amountFromResult,
+  depositDoneMessage,
+  refreshFailedMessage,
+  withdrawDoneMessage,
+} from "@/lib/bank-messages";
 import { BankPinField } from "@/components/game/phone/BankPinField";
 import { PhoneBankPinPanel } from "@/components/game/phone/PhoneBankPinPanel";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
@@ -93,17 +99,20 @@ export function PhoneBankApp() {
   }, []);
 
   const deposit = useGameAction(rpc.depositCash, {
-    onSuccess: () => {
+    onSuccess: (result) => {
       setAmount("");
       setTab("overview");
       setTransferNeedsRefresh(false);
-      setTransferNotice({ kind: "success", message: "Deposit confirmed by the game server." });
+      setTransferNotice({
+        kind: "success",
+        message: depositDoneMessage(amountFromResult(result, 0)),
+      });
     },
     onError: (err) => {
       setTransferNeedsRefresh(true);
       setTransferNotice({
         kind: "error",
-        message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
+        message: err.message,
       });
     },
   });
@@ -111,17 +120,20 @@ export function PhoneBankApp() {
   const withdraw = useGameAction(
     (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
     {
-      onSuccess: () => {
+      onSuccess: (result) => {
         setAmount("");
         setTab("overview");
         setTransferNeedsRefresh(false);
-        setTransferNotice({ kind: "success", message: "Withdrawal confirmed by the game server." });
+        setTransferNotice({
+          kind: "success",
+          message: withdrawDoneMessage(amountFromResult(result, 0)),
+        });
       },
       onError: (err) => {
         setTransferNeedsRefresh(true);
         setTransferNotice({
           kind: "error",
-          message: `${err.message} Refresh your account and transaction history before starting another transfer. No automatic retry was made.`,
+          message: err.message,
         });
       },
     },
@@ -180,7 +192,7 @@ export function PhoneBankApp() {
     if (walletResult.isError || transactionsResult.isError) {
       setTransferNotice({
         kind: "error",
-        message: "Account refresh failed. Reconnect and refresh before making another transfer.",
+        message: refreshFailedMessage,
       });
       return;
     }
