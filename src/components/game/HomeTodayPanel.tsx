@@ -14,9 +14,8 @@ import {
 } from "lucide-react";
 import { LiveOsogboWeather } from "@/components/game/LiveOsogboWeather";
 import { useLoginStreak } from "@/hooks/login-streak-context";
-import { useMissions } from "@/hooks/use-missions";
 import { dailyTaskOptions, type DailyTask } from "@/lib/daily-task-service";
-import { activeGoal } from "@/lib/mission-service";
+import { currentMissionStep, missionChainOptions } from "@/lib/mission-chain-service";
 
 const TASK_ICON: Record<DailyTask["action"], LucideIcon> = {
   eat: Utensils,
@@ -53,11 +52,18 @@ function TaskRow({ task }: { task: DailyTask }) {
 export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const streak = useLoginStreak();
-  const missions = useMissions();
   const tasks = useQuery(dailyTaskOptions(user.id));
-  const goal = activeGoal(missions.data ?? []);
-  const goalTarget = Math.max(1, goal?.mission?.target ?? 1);
-  const goalProgress = Math.max(0, Math.min(goalTarget, goal?.progress ?? 0));
+  const chains = useQuery(missionChainOptions());
+  const current = currentMissionStep(chains.data ?? []);
+  const goalStep = current?.step ?? null;
+  const goalTitle = current ? `${current.chain.title}` : "No active missions";
+  const goalDetail = goalStep
+    ? goalStep.title
+    : current
+      ? "Ready to claim on Missions"
+      : "Check back for new missions";
+  const goalTarget = Math.max(1, goalStep?.target ?? 1);
+  const goalProgress = goalStep ? Math.min(goalStep.progress, goalTarget) : current ? 1 : 0;
   const goalPercent = Math.round((goalProgress / goalTarget) * 100);
   const days = streak?.snapshot?.streak ?? 0;
 
@@ -85,15 +91,15 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
           <Link
             to="/missions"
             className="home-today-row is-goal"
-            aria-label={`Open missions: ${goal?.mission?.title ?? "no active goal"}`}
+            aria-label={`Open missions: ${goalTitle}`}
             onClick={onClose}
           >
             <span className="home-today-row-icon">
               <Target size={16} aria-hidden="true" />
             </span>
             <span className="home-today-row-copy">
-              <strong>{goal?.mission?.title ?? "No active goal"}</strong>
-              <small>{goal?.mission?.description ?? "Start a mission to set a goal"}</small>
+              <strong>{goalTitle}</strong>
+              <small>{goalDetail}</small>
               <span className="home-today-bar" aria-hidden="true">
                 <span style={{ width: `${goalPercent}%` }} />
               </span>

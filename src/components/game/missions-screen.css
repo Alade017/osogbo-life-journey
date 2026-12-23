@@ -210,3 +210,47 @@
 .missions-daily article button:disabled {
   opacity: 0.45;
 }
+
+/* Mission chains: step list inside each card. */
+.missions-steps {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.missions-steps li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.missions-step-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgb(20 33 61 / 0.06);
+  font-size: 12px;
+  font-weight: 800;
+  color: rgb(20 33 61 / 0.7);
+}
+.missions-steps li.is-done .missions-step-dot {
+  background: var(--brand-royal);
+  color: var(--brand-cream);
+}
+.missions-step-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.missions-step-copy > span:first-child {
+  font-size: 14px;
+  font-weight: 700;
+}
+.missions-step-meta {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(20 33 61 / 0.6);
+}

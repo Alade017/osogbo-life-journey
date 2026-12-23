@@ -6851,6 +6851,8 @@ export type Database = {
         Returns: Json;
       };
       claim_mission: { Args: { p_player_mission_id: string }; Returns: Json };
+      claim_mission_chain: { Args: { p_chain_id: string }; Returns: Json };
+      mission_chain_overview: { Args: never; Returns: Json };
       claim_party_host_reward: {
         Args: { p_date: string; p_event_id: string };
         Returns: Json;
