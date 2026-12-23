@@ -1878,6 +1878,7 @@ export function R3FNeighborhoodSurface({
           ...residentialMealActors.map((actor) => actor.agent.identity.id),
           ...residentialSanitationActors.map((actor) => actor.agent.identity.id),
           ...residentialRestActors.map((actor) => actor.agent.identity.id),
+          ...ojaObaApproaches.map((approach) => approach.npcId),
         ];
         const ids = selectPopulationRenderIds(
           candidates,
@@ -1906,6 +1907,7 @@ export function R3FNeighborhoodSurface({
     residentialMealActors,
     residentialSanitationActors,
     residentialRestActors,
+    ojaObaApproaches,
   ]);
   const target: [number, number, number] =
     follow && selfPoint ? point(selfPoint.x, selfPoint.y) : [0, 0, 0];
