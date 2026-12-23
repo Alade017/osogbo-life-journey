@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import {
   BookOpen,
   Building2,
   Check,
+  ChevronRight,
   Flame,
   Target,
   Users,
@@ -50,7 +51,6 @@ function TaskRow({ task }: { task: DailyTask }) {
 }
 
 export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
-  const navigate = useNavigate();
   const { user } = useRouteContext({ from: "/_authenticated" });
   const streak = useLoginStreak();
   const missions = useMissions();
@@ -81,32 +81,30 @@ export function HomeTodayPanel({ onClose }: { onClose: () => void }) {
         <LiveOsogboWeather compact />
       </div>
       <ul className="home-today-list">
-        <li className="home-today-row is-goal">
-          <span className="home-today-row-icon">
-            <Target size={16} aria-hidden="true" />
-          </span>
-          <span className="home-today-row-copy">
-            <strong>{goal?.mission?.title ?? "No active goal"}</strong>
-            <small>{goal?.mission?.description ?? "Start a mission to set a goal"}</small>
-            <span className="home-today-bar" aria-hidden="true">
-              <span style={{ width: `${goalPercent}%` }} />
+        <li className="home-today-row-link">
+          <Link
+            to="/missions"
+            className="home-today-row is-goal"
+            aria-label={`Open missions: ${goal?.mission?.title ?? "no active goal"}`}
+            onClick={onClose}
+          >
+            <span className="home-today-row-icon">
+              <Target size={16} aria-hidden="true" />
             </span>
-          </span>
-          <span className="home-today-row-end">
-            <span className="home-today-chip">
-              {goalProgress}/{goalTarget}
+            <span className="home-today-row-copy">
+              <strong>{goal?.mission?.title ?? "No active goal"}</strong>
+              <small>{goal?.mission?.description ?? "Start a mission to set a goal"}</small>
+              <span className="home-today-bar" aria-hidden="true">
+                <span style={{ width: `${goalPercent}%` }} />
+              </span>
             </span>
-            <button
-              type="button"
-              className="home-today-action"
-              onClick={() => {
-                onClose();
-                void navigate({ to: "/missions" });
-              }}
-            >
-              Open
-            </button>
-          </span>
+            <span className="home-today-row-end">
+              <span className="home-today-chip">
+                {goalProgress}/{goalTarget}
+              </span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
         </li>
         <li className="home-today-row">
           <span className="home-today-row-icon">

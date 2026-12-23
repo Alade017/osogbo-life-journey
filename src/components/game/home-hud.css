@@ -2094,3 +2094,21 @@
   font-size: 12px;
   font-weight: 800;
 }
+
+.game-shell.city-game.navigation-redesign.home-hud .home-today-row-link {
+  display: block;
+  min-width: 0;
+}
+.game-shell.city-game.navigation-redesign.home-hud a.home-today-row {
+  color: inherit;
+  text-decoration: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-row-end {
+  align-items: center;
+  justify-items: unset;
+  display: flex;
+  gap: 6px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-today-row-end > svg {
+  color: var(--brand-royal) !important;
+}
