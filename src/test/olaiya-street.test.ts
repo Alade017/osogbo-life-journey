@@ -125,6 +125,33 @@ describe("Olaiya street", () => {
     expect(insideObstacle(spotFor(id).accessPoint)).toBe(false);
   });
 
+  it("keeps every Olaiya pedestrian approach clear of unrelated obstacles", () => {
+    const obstacles = CITY_CENTRE_AREA.obstacles ?? [];
+    const paths = CITY_CENTRE_AREA.paths ?? [];
+    expect(paths.length).toBe(spotIds.length);
+
+    for (const path of paths) {
+      const targetId = path.id.replace(/-pedestrian-approach$/, "");
+      const target = obstacles.find((obstacle) => obstacle.id === targetId);
+      expect(target, path.id).toBeDefined();
+
+      const footprint = {
+        left: Math.min(path.from.x, path.to.x) - path.width / 2,
+        top: Math.min(path.from.y, path.to.y) - path.width / 2,
+        width: Math.abs(path.to.x - path.from.x) + path.width,
+        height: Math.abs(path.to.y - path.from.y) + path.width,
+      };
+
+      for (const obstacle of obstacles) {
+        if (obstacle.id === targetId) continue;
+        expect(
+          overlaps(footprint, neighborhoodObstacleFootprint(obstacle)),
+          `${path.id} crosses unrelated obstacle ${obstacle.id}`,
+        ).toBe(false);
+      }
+    }
+  });
+
   it("keeps every authored street prop clear of structures, paths and roads", () => {
     const areas = [
       CITY_CENTRE_AREA,
