@@ -14,7 +14,8 @@ import {
   Plus,
   Wallet,
 } from "lucide-react";
-import { formatNaira, q } from "@/lib/game";
+import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
+import { toast } from "sonner";
 import { openTopUpSheet } from "@/components/game/top-up-sheet-store";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
 import { walletCashInHistory } from "@/lib/wallet-history";
@@ -23,21 +24,7 @@ import "./phone-wallet-app.css";
 
 type WalletView = "home" | "bank" | "history";
 
-const STACK = [
-  { label: "CAC certificate", tone: "violet" },
-  { label: "C of O", tone: "amber" },
-  { label: "Driver's licence", tone: "royal" },
-] as const;
-
-const DOCUMENTS = [
-  "CAC certificate",
-  "C of O",
-  "Driver's licence",
-  "NIN slip",
-  "University degree",
-  "Marriage certificate",
-  "Nigerian passport",
-] as const;
+const STACK_TONES = ["violet", "amber", "royal"] as const;
 
 function formatWhen(value: string) {
   return new Date(value).toLocaleDateString("en-NG", { hour: "2-digit", minute: "2-digit" });
@@ -56,6 +43,19 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
   const [hidden, setHidden] = useState(true);
   const wallet = useQuery(q.wallet());
   const txs = useQuery(q.transactions());
+  const documents = useQuery({
+    queryKey: ["documentOverview"],
+    queryFn: () => rpc.documentOverview(),
+  });
+  const issue = useGameAction((slug: string) => rpc.issueDocument(slug), {
+    onSuccess: (result) => {
+      const title = (result as { title?: string } | null)?.title ?? "Document";
+      toast.success(`${title} is ready. The fee was paid from your cash.`);
+      void documents.refetch();
+      void wallet.refetch();
+      void txs.refetch();
+    },
+  });
 
   if (view === "bank") {
     return (
@@ -114,6 +114,7 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
     },
   ];
   const recent = (txs.data ?? []).slice(0, 4);
+  const issued = (documents.data ?? []).filter((doc) => doc.issued);
 
   return (
     <div className="pw-root">
@@ -158,23 +159,40 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
       <section className="pw-section">
         <h3>Documents</h3>
         <div className="pw-stack" aria-label="Your documents">
-          {STACK.map((doc, index) => (
+          {issued.slice(0, 3).map((doc, index) => (
             <div
-              key={doc.label}
-              className={`pw-stack-card pw-stack-${doc.tone}`}
+              key={doc.slug}
+              className={`pw-stack-card pw-stack-${STACK_TONES[index % STACK_TONES.length]}`}
               style={{ top: index * 34 }}
             >
               <FileText size={16} aria-hidden="true" />
-              <span>{doc.label}</span>
+              <span>{doc.title}</span>
             </div>
           ))}
+          {issued.length === 0 && (
+            <p className="pw-muted">No documents yet. Visit an office to get one.</p>
+          )}
         </div>
         <ul className="pw-docs">
-          {DOCUMENTS.map((doc) => (
-            <li key={doc}>
+          {(documents.data ?? []).map((doc) => (
+            <li key={doc.slug}>
               <FileText size={16} aria-hidden="true" />
-              <span>{doc}</span>
-              <small>Not yet created</small>
+              <span className="pw-row-text">
+                <b>{doc.title}</b>
+                <small>{doc.issued ? "Ready" : `${doc.office} · ${formatNaira(doc.fee)}`}</small>
+              </span>
+              {doc.issued ? (
+                <span className="pw-soon pw-ready">Ready</span>
+              ) : (
+                <button
+                  type="button"
+                  className="pw-get"
+                  disabled={issue.isPending}
+                  onClick={() => issue.mutate(doc.slug)}
+                >
+                  Get
+                </button>
+              )}
             </li>
           ))}
         </ul>

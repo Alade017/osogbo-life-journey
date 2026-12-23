@@ -388,3 +388,21 @@ body:has(.pw-topup) .gbb {
 .pw-row-button .pw-row-text {
   flex: 1;
 }
+
+.pw-get {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-royal, #014baa);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pw-get:disabled {
+  opacity: 0.5;
+}
+.pw-ready {
+  background: rgb(22 163 74 / 0.14);
+  color: rgb(21 128 61);
+}

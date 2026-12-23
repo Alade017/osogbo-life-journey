@@ -4,8 +4,46 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { PhoneWalletApp } from "@/components/game/phone/PhoneWalletApp";
 import { TopUpSheet } from "@/components/game/TopUpSheet";
 
+const documentRows = [
+  {
+    slug: "cac-certificate",
+    title: "CAC certificate",
+    office: "Civic court",
+    office_slug: "civic-court",
+    fee: 10000,
+    issued: true,
+    issued_at: "2026-12-20T10:00:00Z",
+  },
+  {
+    slug: "c-of-o",
+    title: "C of O",
+    office: "Civic court",
+    office_slug: "civic-court",
+    fee: 50000,
+    issued: false,
+    issued_at: null,
+  },
+  {
+    slug: "nin-slip",
+    title: "NIN slip",
+    office: "Post Office",
+    office_slug: "post-office",
+    fee: 2000,
+    issued: false,
+    issued_at: null,
+  },
+];
+
 vi.mock("@/lib/game", () => ({
   formatNaira: (n: number) => `₦${n.toLocaleString("en-NG")}`,
+  rpc: {
+    documentOverview: async () => documentRows,
+    issueDocument: async () => ({ ok: true, title: "C of O" }),
+  },
+  useGameAction: (fn: (arg: unknown) => Promise<unknown>) => ({
+    mutate: (arg: unknown) => void fn(arg),
+    isPending: false,
+  }),
   q: {
     wallet: () => ({
       queryKey: ["wallet"],
@@ -40,11 +78,11 @@ it("shows the total, bank and at-hand split with the balance hidden by default",
   expect(screen.getAllByText("₦40,800")).toHaveLength(2);
 });
 
-it("lists the document slots and the Security rows", async () => {
+it("lists the documents with their status and a Get button for each one not issued", async () => {
   renderApp();
   expect((await screen.findAllByText("CAC certificate")).length).toBe(2);
-  expect(screen.getAllByText("Not yet created")).toHaveLength(7);
-  expect(screen.getByText("Bank savings")).toBeVisible();
+  expect(screen.getAllByRole("button", { name: "Get" })).toHaveLength(2);
+  expect(screen.getByText("Civic court · ₦50,000")).toBeVisible();
   expect(screen.getByText("Transaction PIN")).toBeVisible();
 });
 
