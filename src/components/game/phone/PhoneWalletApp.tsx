@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -12,14 +12,12 @@ import {
   Lock,
   Plus,
   Wallet,
-  X,
 } from "lucide-react";
 import { formatNaira, q } from "@/lib/game";
-import { GAME_MONEY_PER_REAL_NAIRA, MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
+import { openTopUpSheet } from "@/components/game/top-up-sheet-store";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
 import { walletCashInHistory } from "@/lib/wallet-history";
 import { PhoneBankApp } from "@/components/game/phone/PhoneBankApp";
-import "@/components/ui/bottom-sheet.css";
 import "./phone-wallet-app.css";
 
 type WalletView = "home" | "bank" | "history";
@@ -52,21 +50,11 @@ function WalletBack({ onBack, label = "Wallet" }: { onBack: () => void; label?: 
   );
 }
 
-export function PhoneWalletApp() {
+export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) {
   const [view, setView] = useState<WalletView>("home");
   const [hidden, setHidden] = useState(true);
-  const [topUpOpen, setTopUpOpen] = useState(false);
   const wallet = useQuery(q.wallet());
   const txs = useQuery(q.transactions());
-
-  useEffect(() => {
-    if (!topUpOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setTopUpOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [topUpOpen]);
 
   if (view === "bank") {
     return (
@@ -115,7 +103,14 @@ export function PhoneWalletApp() {
     { label: "Send", icon: ArrowUpRight, onClick: () => setView("bank") },
     { label: "Bank", icon: Landmark, onClick: () => setView("bank") },
     { label: "History", icon: Clock, onClick: () => setView("history") },
-    { label: "Top up", icon: Plus, onClick: () => setTopUpOpen(true) },
+    {
+      label: "Top up",
+      icon: Plus,
+      onClick: () => {
+        onClosePhone?.();
+        openTopUpSheet();
+      },
+    },
   ];
   const recent = (txs.data ?? []).slice(0, 4);
 
@@ -256,47 +251,6 @@ export function PhoneWalletApp() {
           </li>
         </ul>
       </section>
-
-      {topUpOpen && (
-        <section
-          className="app-bottom-sheet pw-topup"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Top up wallet"
-        >
-          <header className="pw-topup-head">
-            <div>
-              <p className="pw-topup-eyebrow">Wallet</p>
-              <h2>Top up wallet</h2>
-            </div>
-            <button type="button" aria-label="Close top up" onClick={() => setTopUpOpen(false)}>
-              <X size={18} aria-hidden="true" />
-            </button>
-          </header>
-          <p className="pw-topup-balance">
-            <span>Balance</span>
-            <strong>{formatNaira(cash)}</strong>
-          </p>
-          <p className="pw-topup-rate">
-            <span>Exchange rate</span>
-            <strong>₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)}</strong>
-          </p>
-          <ul className="pw-packs">
-            {MONEY_PACKS.map((pack) => (
-              <li key={pack.id}>
-                <span className="pw-pack-copy">
-                  <strong>+{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
-                  <small>In-game currency</small>
-                </span>
-                <button type="button" className="pw-price" disabled>
-                  {formatNaira(pack.realNaira)}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="pw-note">Payment methods will be added later. Nothing is charged here.</p>
-        </section>
-      )}
     </div>
   );
 }

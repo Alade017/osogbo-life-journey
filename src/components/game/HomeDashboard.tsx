@@ -39,6 +39,7 @@ export function HomeDashboard({
                 aria-label={`Notifications, ${unread} unread`}
                 title="Notifications"
                 style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
+                data-home-notifications=""
                 onClick={(event) => openNotificationsPopup(event.currentTarget)}
               >
                 <Bell className="h-4.5 w-4.5" aria-hidden="true" />

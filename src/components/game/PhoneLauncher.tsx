@@ -1,6 +1,6 @@
 import { gameWorldHref, type PhoneHudTarget } from "@/lib/game-hud-search";
 import {
-  openNotificationsPopup,
+  openHomeNotificationsPopup,
   useNotificationsPopup,
 } from "@/components/game/notifications-popup-store";
 import { useMissionChains } from "@/hooks/use-mission-chains";
@@ -641,7 +641,7 @@ export function PhoneLauncher({
     }
 
     if (appName === "Wallet") {
-      return <PhoneWalletApp />;
+      return <PhoneWalletApp onClosePhone={() => onOpenChange?.(false)} />;
     }
 
     if (appName === "Jobs and Career" || appName === "Career Life" || appName === "Jobs")
@@ -759,7 +759,10 @@ export function PhoneLauncher({
               className="phone-notification-button"
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
               style={notificationsPopup.open ? { visibility: "hidden" } : undefined}
-              onClick={(event) => openNotificationsPopup(event.currentTarget)}
+              onClick={() => {
+                onOpenChange?.(false);
+                openHomeNotificationsPopup();
+              }}
             >
               <Bell size={20} aria-hidden="true" />
               {unreadCount > 0 && (

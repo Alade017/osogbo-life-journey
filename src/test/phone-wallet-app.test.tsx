@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, expect, it, vi } from "vitest";
 import { PhoneWalletApp } from "@/components/game/phone/PhoneWalletApp";
+import { TopUpSheet } from "@/components/game/TopUpSheet";
 
 vi.mock("@/lib/game", () => ({
   formatNaira: (n: number) => `₦${n.toLocaleString("en-NG")}`,
@@ -47,10 +48,19 @@ it("lists the document slots and the Security rows", async () => {
   expect(screen.getByText("Transaction PIN")).toBeVisible();
 });
 
-it("opens top-up as a bottom sheet with disabled packs and closes it", async () => {
-  renderApp();
+it("closes the phone and opens the shared top-up sheet", async () => {
+  const onClosePhone = vi.fn();
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <PhoneWalletApp onClosePhone={onClosePhone} />
+      <TopUpSheet />
+    </QueryClientProvider>,
+  );
   fireEvent.click(await screen.findByRole("button", { name: /Top up/ }));
-  const sheet = screen.getByRole("dialog", { name: "Top up wallet" });
+  expect(onClosePhone).toHaveBeenCalledTimes(1);
+  const sheet = await screen.findByRole("dialog", { name: "Top up wallet" });
   expect(sheet).toBeVisible();
   expect(screen.getByText("+₦100,000")).toBeVisible();
   expect(screen.getAllByRole("button", { name: "₦1,000" })[0]).toBeDisabled();

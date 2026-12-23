@@ -13,6 +13,7 @@ import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
+import { TopUpSheet } from "@/components/game/TopUpSheet";
 import { NotificationBanner } from "@/components/game/NotificationBanner";
 import { GameCameraShortcut } from "@/components/game/GameCameraShortcut";
 import { HomeDistrictPopup } from "@/components/game/housing/HomeDistrictPopup";
@@ -379,6 +380,7 @@ function GameLayout() {
                 />
               </div>
               <NotificationsPopup />
+              <TopUpSheet />
               <NotificationBanner />
               <HousingChooser
                 open={housingOpen}
