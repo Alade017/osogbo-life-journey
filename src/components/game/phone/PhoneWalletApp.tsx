@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -12,14 +12,17 @@ import {
   Lock,
   Plus,
   Wallet,
+  X,
 } from "lucide-react";
 import { formatNaira, q } from "@/lib/game";
 import { GAME_MONEY_PER_REAL_NAIRA, MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
+import { walletCashInHistory } from "@/lib/wallet-history";
 import { PhoneBankApp } from "@/components/game/phone/PhoneBankApp";
+import "@/components/ui/bottom-sheet.css";
 import "./phone-wallet-app.css";
 
-type WalletView = "home" | "bank" | "topup";
+type WalletView = "home" | "bank" | "history";
 
 const STACK = [
   { label: "CAC certificate", tone: "violet" },
@@ -37,45 +40,39 @@ const DOCUMENTS = [
   "Nigerian passport",
 ] as const;
 
+function formatWhen(value: string) {
+  return new Date(value).toLocaleDateString("en-NG", { hour: "2-digit", minute: "2-digit" });
+}
+
+function WalletBack({ onBack, label = "Wallet" }: { onBack: () => void; label?: string }) {
+  return (
+    <button type="button" className="pw-back" onClick={onBack}>
+      <ArrowLeft size={16} aria-hidden="true" /> {label}
+    </button>
+  );
+}
+
 export function PhoneWalletApp() {
   const [view, setView] = useState<WalletView>("home");
   const [hidden, setHidden] = useState(true);
+  const [topUpOpen, setTopUpOpen] = useState(false);
   const wallet = useQuery(q.wallet());
   const txs = useQuery(q.transactions());
+
+  useEffect(() => {
+    if (!topUpOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTopUpOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [topUpOpen]);
 
   if (view === "bank") {
     return (
       <div className="pw-root">
-        <button type="button" className="pw-back" onClick={() => setView("home")}>
-          <ArrowLeft size={16} aria-hidden="true" /> Wallet
-        </button>
+        <WalletBack onBack={() => setView("home")} />
         <PhoneBankApp />
-      </div>
-    );
-  }
-
-  if (view === "topup") {
-    return (
-      <div className="pw-root">
-        <button type="button" className="pw-back" onClick={() => setView("home")}>
-          <ArrowLeft size={16} aria-hidden="true" /> Wallet
-        </button>
-        <h2 className="pw-title">Top up wallet</h2>
-        <p className="pw-muted">
-          Exchange rate ₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)} in game money
-        </p>
-        <ul className="pw-packs">
-          {MONEY_PACKS.map((pack) => (
-            <li key={pack.id} className="pw-pack">
-              <span className="pw-pack-copy">
-                <strong>+{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
-                <small>In-game currency</small>
-              </span>
-              <span className="pw-price">{formatNaira(pack.realNaira)}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="pw-note">Payment methods will be added later. Nothing is charged here.</p>
       </div>
     );
   }
@@ -83,14 +80,44 @@ export function PhoneWalletApp() {
   const cash = wallet.data?.balance ?? 0;
   const bank = wallet.data?.bank_balance ?? 0;
   const total = cash + bank;
-  const recent = (txs.data ?? []).slice(0, 4);
+
+  if (view === "history") {
+    const cashIn = walletCashInHistory(txs.data ?? []);
+    return (
+      <div className="pw-root">
+        <WalletBack onBack={() => setView("home")} />
+        <h2 className="pw-title">Wallet history</h2>
+        <p className="pw-muted">
+          Money that came into your cash from the game. Bank activity is in the Bank app.
+        </p>
+        {cashIn.length === 0 ? (
+          <p className="pw-muted">No money has come into your cash yet.</p>
+        ) : (
+          <ul className="pw-list">
+            {cashIn.map((tx) => (
+              <li key={tx.id}>
+                <span className="pw-row-text">
+                  <b>{tx.description || tx.kind}</b>
+                  <small>{formatWhen(tx.created_at)}</small>
+                </span>
+                <span className={`pw-amount ${directionTextClass(tx)}`}>
+                  {hidden ? "••••" : formatSignedAmount(tx, formatNaira)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
   const actions = [
     { label: "Send", icon: ArrowUpRight, onClick: () => setView("bank") },
     { label: "Bank", icon: Landmark, onClick: () => setView("bank") },
-    { label: "History", icon: Clock, onClick: () => setView("bank") },
-    { label: "Top up", icon: Plus, onClick: () => setView("topup") },
+    { label: "History", icon: Clock, onClick: () => setView("history") },
+    { label: "Top up", icon: Plus, onClick: () => setTopUpOpen(true) },
   ];
+  const recent = (txs.data ?? []).slice(0, 4);
 
   return (
     <div className="pw-root">
@@ -191,14 +218,9 @@ export function PhoneWalletApp() {
           <ul className="pw-list">
             {recent.map((tx) => (
               <li key={tx.id}>
-                <span>
+                <span className="pw-row-text">
                   <b>{tx.description || tx.kind}</b>
-                  <small>
-                    {new Date(tx.created_at).toLocaleDateString("en-NG", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </small>
+                  <small>{formatWhen(tx.created_at)}</small>
                 </span>
                 <span className={`pw-amount ${directionTextClass(tx)}`}>
                   {hidden ? "••••" : formatSignedAmount(tx, formatNaira)}
@@ -234,6 +256,47 @@ export function PhoneWalletApp() {
           </li>
         </ul>
       </section>
+
+      {topUpOpen && (
+        <section
+          className="app-bottom-sheet pw-topup"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Top up wallet"
+        >
+          <header className="pw-topup-head">
+            <div>
+              <p className="pw-topup-eyebrow">Wallet</p>
+              <h2>Top up wallet</h2>
+            </div>
+            <button type="button" aria-label="Close top up" onClick={() => setTopUpOpen(false)}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
+          <p className="pw-topup-balance">
+            <span>Balance</span>
+            <strong>{formatNaira(cash)}</strong>
+          </p>
+          <p className="pw-topup-rate">
+            <span>Exchange rate</span>
+            <strong>₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)}</strong>
+          </p>
+          <ul className="pw-packs">
+            {MONEY_PACKS.map((pack) => (
+              <li key={pack.id}>
+                <span className="pw-pack-copy">
+                  <strong>+{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
+                  <small>In-game currency</small>
+                </span>
+                <button type="button" className="pw-price" disabled>
+                  {formatNaira(pack.realNaira)}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="pw-note">Payment methods will be added later. Nothing is charged here.</p>
+        </section>
+      )}
     </div>
   );
 }

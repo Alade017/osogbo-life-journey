@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { formatNaira, q, rpc, useGameAction } from "@/lib/game";
 import { amountError } from "@/lib/economy-service";
 import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
+import { bankHistory } from "@/lib/wallet-history";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
 import { PhoneBankTransferPanel } from "@/components/game/phone/PhoneBankTransferPanel";
 import { PhoneBankComplaintsPanel } from "@/components/game/phone/PhoneBankComplaintsPanel";
@@ -55,6 +56,7 @@ export function PhoneBankApp() {
   const { data: locations, isLoading: locationsLoading } = useQuery(q.locations());
   const { data: walletData } = wallet;
   const { data: transactions, isLoading: transactionsLoading } = txs;
+  const bankTxs = bankHistory(transactions ?? []);
   const currentLocation = locations?.find(
     (location) => location.id === character?.current_location_id,
   );
@@ -126,7 +128,6 @@ export function PhoneBankApp() {
   const handleDeposit = () => {
     if (
       !network.online ||
-      !bankAvailable ||
       !bankAccount ||
       deposit.isPending ||
       withdraw.isPending ||
@@ -198,8 +199,8 @@ export function PhoneBankApp() {
         )}
         {!bankStatusLoading && !bankAvailable && (
           <p className="text-sm font-semibold text-muted-foreground" role="status">
-            Deposits and complaints need a bank branch or ATM visit. Withdrawals, transfers and
-            history work from your phone.{" "}
+            Opening an account and complaints need a bank branch visit. Deposits, withdrawals,
+            transfers and history work from your phone.{" "}
             <Link to="/map" className="text-primary underline">
               Find a bank on the map
             </Link>
@@ -510,7 +511,6 @@ export function PhoneBankApp() {
                   numAmount <= 0 ||
                   numAmount > cashBalance ||
                   !network.online ||
-                  !bankAvailable ||
                   !bankAccount ||
                   bankStatusLoading ||
                   transferPending ||
@@ -607,13 +607,13 @@ export function PhoneBankApp() {
         ) : (
           <div className="space-y-3 p-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
-              Account Transaction History
+              Bank Transaction History
             </h4>
             {transactionsLoading ? (
               <PhoneAppLoader compact title="Loading account transaction history" />
-            ) : transactions && transactions.length > 0 ? (
+            ) : bankTxs.length > 0 ? (
               <div className="space-y-2">
-                {transactions.map((tx) => (
+                {bankTxs.map((tx) => (
                   <div
                     key={tx.id}
                     className="phone-card flex items-center justify-between p-3 gap-3"
@@ -638,7 +638,7 @@ export function PhoneBankApp() {
             ) : (
               <div className="phone-empty-state">
                 <History className="h-8 w-8 text-muted-foreground mb-2" />
-                <p className="text-xs text-muted-foreground">No transaction records found.</p>
+                <p className="text-xs text-muted-foreground">No bank transactions yet.</p>
               </div>
             )}
           </div>

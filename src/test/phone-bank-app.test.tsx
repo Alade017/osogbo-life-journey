@@ -175,7 +175,7 @@ describe("PhoneBankApp network and transfer states", () => {
     renderBankApp();
 
     expect(
-      await screen.findByText(/Deposits and complaints need a bank branch/),
+      await screen.findByText(/Opening an account and complaints need a bank branch visit/),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Deposit$/ }));
     expect(screen.getByRole("button", { name: /Deposit Funds/ })).toBeDisabled();

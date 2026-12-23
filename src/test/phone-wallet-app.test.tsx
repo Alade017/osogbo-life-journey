@@ -47,11 +47,20 @@ it("lists the document slots and the Security rows", async () => {
   expect(screen.getByText("Transaction PIN")).toBeVisible();
 });
 
-it("opens top-up inside the wallet with disabled packs and returns home", async () => {
+it("opens top-up as a bottom sheet with disabled packs and closes it", async () => {
   renderApp();
   fireEvent.click(await screen.findByRole("button", { name: /Top up/ }));
-  expect(screen.getByText("Top up wallet")).toBeVisible();
+  const sheet = screen.getByRole("dialog", { name: "Top up wallet" });
+  expect(sheet).toBeVisible();
   expect(screen.getByText("+₦100,000")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: /Wallet/ }));
-  expect(await screen.findByLabelText("Total balance")).toBeVisible();
+  expect(screen.getAllByRole("button", { name: "₦1,000" })[0]).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Close top up" }));
+  expect(screen.queryByRole("dialog", { name: "Top up wallet" })).toBeNull();
+});
+
+it("shows only money that came into cash in the wallet history", async () => {
+  renderApp();
+  fireEvent.click(await screen.findByRole("button", { name: /History/ }));
+  expect(screen.getByText("Wallet history")).toBeVisible();
+  expect(screen.getByText("No money has come into your cash yet.")).toBeVisible();
 });
