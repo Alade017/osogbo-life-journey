@@ -1,5 +1,5 @@
 /** Real-money top-ups for the in-game wallet. Rates and pack sizes are placeholders until the payment flow is agreed. */
-export const GAME_MONEY_PER_REAL_NAIRA = 1;
+export const GAME_MONEY_PER_REAL_NAIRA = 10;
 
 export const MONEY_PACKS = [
   { id: "pack-1000", realNaira: 1000 },
