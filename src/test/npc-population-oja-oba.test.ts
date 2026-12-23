@@ -13,6 +13,7 @@ import { OJA_OBA_AREA } from "@/game/neighborhood-model";
 import { createPopulationRuntime } from "@/game/npc-population-runtime";
 import { INITIAL_GAME_TIME } from "@/lib/game-time";
 import { initializePopulationVenue } from "@/game/npc-population-placement";
+import { applyPopulationPortalCommand } from "@/game/npc-population-transition";
 import { hasVerifiedPopulationExteriorApproach } from "@/game/npc-population-portal";
 describe("Oja-Oba population access audit", () => {
   it("keeps the road-grid and hand-built scene routes distinct while verifying the authored local connector", () => {
@@ -101,6 +102,18 @@ describe("Oja-Oba population access audit", () => {
     expect(placed.agents[0]!.location?.endpoint.destination).toEqual(portal.interior);
     expect(placed.agents[0]!.venuePosition).toEqual(portal.entry);
     expect(placed.agents[0]!.venueExecution).toBeDefined();
+    const exited = applyPopulationPortalCommand(placed, {
+      kind: "exit",
+      npcId: resident.identity.id,
+      portal,
+      position: portal.exit,
+    });
+    expect(exited.agents[0]!.location?.endpoint.destination).toEqual(portal.exterior.destination);
+    expect(exited.agents[0]!.neighborhoodReturn).toMatchObject({
+      sceneSlug: "oja-oba",
+      status: "walking",
+      position: target,
+    });
     const stale = {
       ...state,
       agents: [{
