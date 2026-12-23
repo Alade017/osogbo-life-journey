@@ -368,3 +368,17 @@ The Oja-Oba market access adapter now binds three existing pieces of geometry wi
 Generated Oja-Oba residents with a current same-district shop/work intention are routed by the mounted neighborhood actor to the authored path endpoint. Only measured arrival at that exact endpoint records the district-side location and approach marker. The existing `PopulationVenueActors` portal initializer then validates the road-route evidence, local connector, current intention, active venue, environment and walkable market spawn before transferring the NPC into the market scene. The market actor continues to use the authored compound gate, existing stall fixtures and existing pathfinding; it does not spawn NPCs directly at stalls.
 
 The existing portal exit returns the resident to the recorded neighborhood approach and uses the mounted neighborhood pathfinder for the return leg. No vehicle journey or cross-district travel is inferred. The road route and local connector are still separate scene legs, so `continuousEntranceVerified` remains false. Tests were added for portal construction, local connector identity, measured arrival and stale-decision rejection; final test/typecheck/lint/build verification remains deferred. No database changes, migrations, backend calls, merges or deployments were made.
+
+
+## NPC-32 — Remaining hand-built entrance audit
+
+The hand-built neighborhood registry contains four special cases: City Centre/Olaiya, Oja-Oba, Fuel & Go, and Oke-Fia. Their current NPC access paths are now accounted for as follows:
+
+- **City Centre / Olaiya:** Buka uses the existing `zone-buka-stall` access point and its own forecourt-to-hall door actor. The other Olaiya interaction zones remain player-facing local interactions; they are not treated as venue interiors.
+- **Oja-Oba:** Uses the newly connected `stalls-approach` local portal and the existing market compound gate/spawn. District-road and neighborhood-scene coordinates remain separate.
+- **Fuel & Go:** Uses the existing `fuel-forecourt-walkway` road-side endpoint and the existing forecourt-to-mart actor. Travel from the main Oke-Fia district scene into the separate Fuel & Go area is still not simulated.
+- **Oke-Fia residential:** Uses the shared assignable-compound gate and house-threshold pipeline. No separate residential entrance state machine is needed.
+
+The Oke-Fia neighborhood's displayed `Oke-Fia Mini-Mart` is currently an area object/obstacle with no matching town landmark, location slug, shop slug, catalogue binding or authored interior doorway. It is therefore not a valid NPC shopping venue. The separate Olaiya `zone-mini-mart` is bound to `olaiya-mini-mart` and must not be reused as the Oke-Fia Fuel & Go entrance. No shop or entrance was invented to fill this gap.
+
+No other hand-built neighborhood area is registered in `HAND_BUILT_SLUGS`; ordinary generated neighborhoods continue to use the town-grid approach adapter. This audit does not enable cross-district travel, unmounted-scene execution or `planningOnly: false`. Final tests, typecheck, lint and build remain deferred until the remaining simulation work is complete.
