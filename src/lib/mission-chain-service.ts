@@ -112,3 +112,7 @@ export function missionBoardCounts(chains: readonly MissionChain[]) {
   ).length;
   return { done, total: chains.length, ready };
 }
+
+export function isChainReady(chain: MissionChain): boolean {
+  return !chain.claimed && chain.steps.length > 0 && chain.steps.every((s) => s.completed);
+}

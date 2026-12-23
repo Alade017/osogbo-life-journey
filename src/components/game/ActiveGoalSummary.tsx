@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMissions } from "@/hooks/use-missions";
-import { activeGoal } from "@/lib/mission-service";
+import { useMissionChains } from "@/hooks/use-mission-chains";
 import { formatNaira } from "@/lib/game";
 
 export function ActiveGoalSummary() {
-  const query = useMissions();
+  const query = useMissionChains();
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -16,14 +15,15 @@ export function ActiveGoalSummary() {
       window.removeEventListener("offline", update);
     };
   }, []);
-  const goal = activeGoal(query.data ?? []);
-  const definition = goal?.mission;
-  const target = Math.max(1, definition?.target ?? 1);
-  const progress = Math.max(0, Math.min(target, goal?.progress ?? 0));
+  const chain = query.current?.chain ?? null;
+  const step = query.current?.step ?? null;
+  const target = Math.max(1, step?.target ?? 1);
+  const progress = step ? Math.min(step.progress, target) : chain ? target : 0;
+  const ready = chain !== null && step === null;
   return (
     <section className="home-active-goal game-panel" aria-label="Active goal">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <strong>{definition?.title ?? "Your next goal"}</strong>
+        <strong>{chain?.title ?? "Your next goal"}</strong>
         <Link
           to="/missions"
           className="inline-flex min-h-11 items-center font-semibold text-primary"
@@ -50,13 +50,15 @@ export function ActiveGoalSummary() {
         </p>
       )}
       {!query.data && !query.isError && online && <p role="status">Loading your goal…</p>}
-      {definition && goal && (
+      {chain && (
         <>
-          <p className="text-sm text-muted-foreground">{definition.description}</p>
+          <p className="text-sm text-muted-foreground">
+            {ready ? "Ready to claim in Missions" : step?.title}
+          </p>
           <div
             className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
             role="meter"
-            aria-label={`${definition.title} progress`}
+            aria-label={`${chain.title} progress`}
             aria-valuemin={0}
             aria-valuemax={target}
             aria-valuenow={progress}
@@ -64,22 +66,19 @@ export function ActiveGoalSummary() {
             <div className="h-full bg-primary" style={{ width: `${(progress / target) * 100}%` }} />
           </div>
           <p className="mt-2 text-sm">
-            {definition.slug === "earn_10000"
+            {step?.metric === "income_earned"
               ? `${formatNaira(progress)} / ${formatNaira(target)}`
               : `${progress} / ${target}`}{" "}
-            · Reward: {formatNaira(definition.reward_money)}
-            {definition.reward_xp ? ` · ${definition.reward_xp} XP` : ""}
+            · Reward: {formatNaira(chain.rewardMoney)}
+            {chain.rewardXp ? ` · ${chain.rewardXp} XP` : ""}
           </p>
-          {goal.status === "completed" && (
-            <p className="text-sm font-semibold text-primary">Ready to claim in Missions</p>
-          )}
         </>
       )}
-      {query.data && !goal && (
+      {query.data && !chain && (
         <p className="text-sm">
-          {query.data.length
-            ? "All lifetime goals claimed. Explore daily tasks in Missions."
-            : "No lifetime goals available yet."}
+          {query.chains.length
+            ? "All missions claimed. Explore daily tasks in Missions."
+            : "No missions available yet."}
         </p>
       )}
     </section>

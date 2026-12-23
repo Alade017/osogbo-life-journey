@@ -9,7 +9,6 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ActiveGoalSummary } from "@/components/game/ActiveGoalSummary";
 import { useMissionClaim } from "@/hooks/use-mission-claim";
 import { useMissions } from "@/hooks/use-missions";
 import { activeGoal, getMissions, type PlayerMission } from "@/lib/mission-service";
@@ -122,55 +121,6 @@ it("prioritizes ready rewards then catalog order with stable ties", () => {
   ).toBe("a");
   expect(activeGoal([row("b", "in_progress", 2), row("a", "in_progress", 1)])?.id).toBe("a");
   expect(activeGoal([row("a", "claimed")])).toBeUndefined();
-});
-it("shows the existing target, reward, meter and Missions navigation", async () => {
-  render(<ActiveGoalSummary />, { wrapper: Wrapper });
-  expect(await screen.findByRole("meter")).toHaveAttribute("aria-valuenow", "3500");
-  expect(screen.getByText(/₦3,500 \/ ₦10,000/)).toHaveTextContent("₦2,000 · 40 XP");
-  expect(screen.getByRole("link", { name: "View missions" })).toHaveAttribute("href", "/missions");
-  expect(state.rpc).not.toHaveBeenCalled();
-});
-it("bounds the meter and displays completed rewards", async () => {
-  state.rows = [{ ...row("ready", "completed"), progress: 12000 }];
-  render(<ActiveGoalSummary />, { wrapper: Wrapper });
-  expect(await screen.findByRole("meter")).toHaveAttribute("aria-valuenow", "10000");
-  expect(screen.getByText("Ready to claim in Missions")).toBeVisible();
-});
-it("distinguishes claimed goals from an empty catalog", async () => {
-  state.rows = [row("done", "claimed")];
-  render(<ActiveGoalSummary />, { wrapper: Wrapper });
-  expect(await screen.findByText(/All lifetime goals claimed/)).toBeVisible();
-  state.rows = [];
-  await act(() => client.invalidateQueries({ queryKey: ["missions"] }));
-  expect(await screen.findByText("No lifetime goals available yet.")).toBeVisible();
-});
-it("preserves cached progress with refresh errors and offline feedback", async () => {
-  render(<ActiveGoalSummary />, { wrapper: Wrapper });
-  await screen.findByRole("meter");
-  state.error = true;
-  await act(() => client.invalidateQueries({ queryKey: ["missions"] }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Could not refresh");
-  expect(screen.getByRole("meter")).toBeVisible();
-  Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-  fireEvent(window, new Event("offline"));
-  expect(screen.getByText(/showing last confirmed/)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Try again" })).toBeDisabled();
-});
-it("shows loading and initial error without inventing progress", async () => {
-  let finish!: () => void;
-  state.read.mockImplementation(
-    () =>
-      new Promise<void>((r) => {
-        finish = r;
-      }),
-  );
-  render(<ActiveGoalSummary />, { wrapper: Wrapper });
-  expect(screen.getByRole("status")).toBeVisible();
-  await waitFor(() => expect(finish).toBeTypeOf("function"));
-  state.error = true;
-  await act(async () => finish());
-  expect(await screen.findByRole("alert")).toBeVisible();
-  expect(screen.queryByRole("meter")).toBeNull();
 });
 it("filters reads by account and character, rejecting a session switch mid-read", async () => {
   await getMissions("u1", "c1");

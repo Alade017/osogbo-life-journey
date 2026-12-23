@@ -1,4 +1,4 @@
-import { useMissions } from "@/hooks/use-missions";
+import { useMissionChains } from "@/hooks/use-mission-chains";
 import { CharacterViewPanel } from "@/components/game/CharacterViewPanel";
 import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -52,7 +52,7 @@ export function ProfilePage() {
   const { data: jobs } = useQuery(q.jobs());
   const { data: locations } = useQuery(q.locations());
   const { data: equipment } = useQuery(q.equipment());
-  const { data: missions } = useMissions();
+  const { chains: missionChains } = useMissionChains();
   const [activeSection, setActiveSection] = useState<"profile" | "inventory">("profile");
 
   if (characterQuery.isError)
@@ -78,9 +78,7 @@ export function ProfilePage() {
   const xpPercent = xp.needed > 0 ? Math.min(100, Math.round((xp.into / xp.needed) * 100)) : 0;
   const occupation =
     jobs?.find((job) => job.slug === c.occupation_preference)?.name ?? "Exploring options";
-  const missionsCompleted = (missions ?? []).filter(
-    (mission) => mission.completed_at || mission.claimed_at,
-  ).length;
+  const missionsCompleted = missionChains.filter((chain) => chain.claimed).length;
   const badges = profileBadges({
     missionsCompleted,
     level: player.level,

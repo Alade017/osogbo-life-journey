@@ -59,18 +59,35 @@ vi.mock("@/components/game/GameTimeProvider", () => ({
     },
   }),
 }));
-vi.mock("@/hooks/use-missions", () => ({
-  useMissions: () => ({
-    data: [
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => {
+    const chains = [
       {
-        id: "player-mission-1",
-        status: "in_progress",
-        completed_at: null,
-        claimed_at: null,
-        mission: { title: "Visit the market", description: "Explore the local market." },
+        id: "chain-1",
+        title: "Visit the market",
+        description: "Explore the local market.",
+        claimed: false,
+        steps: [
+          {
+            id: "step-1",
+            position: 1,
+            title: "Visit the market",
+            metric: "distinct_locations",
+            target: 1,
+            progress: 0,
+            completed: false,
+          },
+        ],
       },
-    ],
-  }),
+    ];
+    return {
+      data: chains,
+      chains,
+      current: null,
+      counts: { done: 0, total: 1, ready: 0 },
+      isChainReady: () => false,
+    };
+  },
 }));
 vi.mock("@/lib/game", () => ({
   q: {

@@ -22,7 +22,15 @@ vi.mock("@/lib/game", () => ({
 }));
 vi.mock("@/lib/game-audio", () => ({ playGameSound: vi.fn() }));
 vi.mock("@/hooks/use-live-clock", () => ({ useLiveClock: () => null }));
-vi.mock("@/hooks/use-missions", () => ({ useMissions: () => ({ data: [] }) }));
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({
+    data: [],
+    chains: [],
+    current: null,
+    counts: { done: 0, total: 0, ready: 0 },
+    isChainReady: () => false,
+  }),
+}));
 vi.mock("@/hooks/use-mission-claim", () => ({ useMissionClaim: () => ({ mutate: vi.fn() }) }));
 vi.mock("@/components/game/CareerLifeApp", () => ({
   CareerLifeApp: () => <div>Career HUD content</div>,

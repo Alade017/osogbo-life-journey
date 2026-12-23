@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { useGameTime } from "@/components/game/GameTimeProvider";
+import { useMissionChains } from "@/hooks/use-mission-chains";
 import { useMissions } from "@/hooks/use-missions";
 import { NEED_NAMES, NEED_RULES, statusForNeed } from "@/lib/life-simulation";
+import { isChainReady } from "@/lib/mission-chain-service";
 
 type MissionSnapshot = {
   progress: number;
@@ -13,7 +15,21 @@ type MissionSnapshot = {
 
 export function useGameScreenAlerts() {
   const { simulation, ready } = useGameTime();
-  const { data: missions, characterId } = useMissions();
+  const { characterId } = useMissions();
+  const { chains } = useMissionChains();
+  const missions = useMemo(
+    () =>
+      chains
+        .filter((chain) => !chain.claimed)
+        .map((chain) => ({
+          id: chain.id,
+          status: isChainReady(chain) ? "completed" : "in_progress",
+          progress: chain.steps.filter((step) => step.completed).length,
+          title: chain.title,
+          target: Math.max(1, chain.steps.length),
+        })),
+    [chains],
+  );
   const previousNeeds = useRef<{ characterId: string; values: typeof simulation.needs } | null>(
     null,
   );
@@ -51,13 +67,13 @@ export function useGameScreenAlerts() {
     }
 
     const current = new Map(
-      missions.map((playerMission) => [
-        playerMission.id,
+      missions.map((mission) => [
+        mission.id,
         {
-          progress: playerMission.progress,
-          status: playerMission.status,
-          title: playerMission.mission?.title ?? "Mission",
-          target: playerMission.mission?.target ?? 1,
+          progress: mission.progress,
+          status: mission.status,
+          title: mission.title,
+          target: mission.target,
         },
       ]),
     );

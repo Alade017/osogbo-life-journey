@@ -1,26 +1,43 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useGameAudioEvents } from "../hooks/use-game-audio-events";
-vi.mock("@/hooks/use-missions", () => ({ useMissions: () => ({ data: state.missions }) }));
+
 const state = vi.hoisted(() => ({
   character: { id: "a", level: 1, xp: 10, health: 50, energy: 40 },
-  missions: [{ id: "m1", status: "active" }],
+  chains: [] as Array<{ id: string; claimed: boolean; steps: Array<{ completed: boolean }> }>,
   play: vi.fn(),
 }));
+
+const chain = (id: string, status: "active" | "ready" | "claimed") => ({
+  id,
+  claimed: status === "claimed",
+  steps:
+    status === "active"
+      ? [{ completed: true }, { completed: false }]
+      : [{ completed: true }, { completed: true }],
+});
+
+vi.mock("@/hooks/use-mission-chains", () => ({
+  useMissionChains: () => ({ chains: state.chains }),
+}));
+vi.mock("@/lib/mission-chain-service", () => ({
+  isChainReady: (c: { claimed: boolean; steps: Array<{ completed: boolean }> }) =>
+    !c.claimed && c.steps.length > 0 && c.steps.every((s) => s.completed),
+}));
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: (query: { kind: string }) => ({
-    data: query.kind === "character" ? state.character : state.missions,
-  }),
+  useQuery: (query: { kind: string }) => ({ data: state.character, kind: query.kind }),
 }));
 vi.mock("@/lib/game", () => ({
-  q: { character: () => ({ kind: "character" }), missions: () => ({ kind: "missions" }) },
+  q: { character: () => ({ kind: "character" }) },
 }));
 vi.mock("@/lib/game-audio", () => ({ playGameSound: state.play }));
+
 beforeEach(() => {
   state.character = { id: "a", level: 1, xp: 10, health: 50, energy: 40 };
-  state.missions = [{ id: "m1", status: "active" }];
+  state.chains = [chain("m1", "active")];
   state.play.mockClear();
 });
+
 it("plays XP and recovery effects only after confirmed increases", () => {
   const { rerender } = renderHook(useGameAudioEvents);
   expect(state.play).not.toHaveBeenCalled();
@@ -40,6 +57,7 @@ it("plays XP and recovery effects only after confirmed increases", () => {
   rerender();
   expect(state.play).not.toHaveBeenCalled();
 });
+
 it("prioritizes level-up and ignores character switches and resource decreases", () => {
   const { rerender } = renderHook(useGameAudioEvents);
   state.character = { ...state.character, level: 2, xp: 30 };
@@ -53,32 +71,34 @@ it("prioritizes level-up and ignores character switches and resource decreases",
   rerender();
   expect(state.play).not.toHaveBeenCalled();
 });
-it("sounds once on mission completion and confirmed reward collection", () => {
+
+it("sounds once when a chain becomes ready and once when its reward is claimed", () => {
   const { rerender } = renderHook(useGameAudioEvents);
-  state.missions = [{ id: "m1", status: "completed" }];
+  state.chains = [chain("m1", "ready")];
   rerender();
   expect(state.play).toHaveBeenCalledExactlyOnceWith("mission-complete");
   state.play.mockClear();
-  state.missions = [...state.missions];
+  state.chains = [...state.chains];
   rerender();
   expect(state.play).not.toHaveBeenCalled();
-  state.missions = [{ id: "m1", status: "claimed" }];
+  state.chains = [chain("m1", "claimed")];
   rerender();
   expect(state.play).toHaveBeenCalledExactlyOnceWith("reward");
   state.play.mockClear();
-  state.missions = [...state.missions];
+  state.chains = [...state.chains];
   rerender();
   expect(state.play).not.toHaveBeenCalled();
 });
-it("skips completed missions on initial load, newly loaded rows and character changes", () => {
-  state.missions = [{ id: "m1", status: "completed" }];
+
+it("skips ready chains on initial load, newly loaded chains and character changes", () => {
+  state.chains = [chain("m1", "ready")];
   const { rerender } = renderHook(useGameAudioEvents);
   expect(state.play).not.toHaveBeenCalled();
-  state.missions = [...state.missions, { id: "m2", status: "completed" }];
+  state.chains = [...state.chains, chain("m2", "ready")];
   rerender();
   expect(state.play).not.toHaveBeenCalled();
   state.character = { ...state.character, id: "b" };
-  state.missions = [{ id: "m1", status: "claimed" }];
+  state.chains = [chain("m1", "claimed")];
   rerender();
   expect(state.play).not.toHaveBeenCalled();
 });

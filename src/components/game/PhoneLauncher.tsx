@@ -3,8 +3,7 @@ import {
   openNotificationsPopup,
   useNotificationsPopup,
 } from "@/components/game/notifications-popup-store";
-import { useMissionClaim } from "@/hooks/use-mission-claim";
-import { useMissions } from "@/hooks/use-missions";
+import { useMissionChains } from "@/hooks/use-mission-chains";
 import { MissionBoard } from "@/components/game/MissionBoard";
 import {
   Dialog,
@@ -442,26 +441,14 @@ export function PhoneLauncher({
     }
   }, [dialogOpen]);
 
-  const {
-    data: missions,
-    userId,
-    characterId,
-    isLoading: missionsLoading,
-    isError: missionsError,
-    refetch: refetchMissions,
-  } = useMissions();
-  const claimMission = useMissionClaim(userId, characterId);
+  const { chains: missionChains, counts: missionCounts } = useMissionChains();
   const { data: notifications } = useQuery(q.notifications());
   const { data: profile } = useQuery(q.profile());
   const tileStyle = parseAppTileStyle(profile?.app_tile_style);
   const unreadCount = notifications?.filter((n) => !n.read_at).length ?? 0;
 
-  const missionCount = (missions ?? []).filter(
-    (mission) => mission.status === "in_progress" || mission.status === "completed",
-  ).length;
-  const claimableMissionCount = (missions ?? []).filter(
-    (mission) => mission.status === "completed",
-  ).length;
+  const missionCount = missionChains.filter((chain) => !chain.claimed).length;
+  const claimableMissionCount = missionCounts.ready;
 
   const openWorld = useCallback(
     (href: string) => {

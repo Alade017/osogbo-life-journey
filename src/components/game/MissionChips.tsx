@@ -1,68 +1,61 @@
-import { useMissions } from "@/hooks/use-missions";
 import { ArrowUpRight, Gift, ListChecks } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { formatNaira } from "@/lib/game";
-import { orderedMissions } from "@/lib/mission-service";
+import { useMissionChains } from "@/hooks/use-mission-chains";
 
 export function MissionChips() {
-  const { data: missions, isError, isPending } = useMissions();
-  const activeMissions = orderedMissions(missions ?? [])
-    .filter((playerMission) => playerMission.status !== "claimed")
-    .sort((a, b) => Number(b.status === "completed") - Number(a.status === "completed"));
+  const { chains, isError, isPending, isChainReady } = useMissionChains();
+  const active = chains
+    .filter((chain) => !chain.claimed)
+    .sort((a, b) => Number(isChainReady(b)) - Number(isChainReady(a)));
 
-  if (!missions && isError) return <Link to="/missions">Open Missions to retry loading goals</Link>;
-  if (!missions && isPending) return <p role="status">Loading goals…</p>;
+  if (!chains.length && isError)
+    return <Link to="/missions">Open Missions to retry loading goals</Link>;
+  if (!chains.length && isPending) return <p role="status">Loading goals…</p>;
+  if (!active.length) return null;
+  const [first] = active;
+  if (!first) return null;
 
-  if (!activeMissions.length) return null;
-  const visibleMissions = activeMissions.slice(0, 1);
+  const done = first.steps.filter((s) => s.completed).length;
+  const percent = Math.round((done / Math.max(1, first.steps.length)) * 100);
+  const ready = isChainReady(first);
 
   return (
     <section className="city-mission-chips" aria-label="Active missions">
-      {visibleMissions.map(({ id, progress, mission }) => {
-        if (!mission) return null;
-        const target = Math.max(1, mission.target);
-        const current = Math.max(0, Math.min(progress, target));
-        const percent = Math.round((current / target) * 100);
-        return (
-          <article className="city-mission-chip" key={id}>
-            <div className="city-mission-heading">
-              <span className="city-mission-icon">
-                <ListChecks size={16} aria-hidden="true" />
-              </span>
-              <span className="city-mission-title">{mission.title}</span>
-              <span className="city-mission-progress">{percent}%</span>
-            </div>
-            <div className="city-mission-detail">
-              <p>{mission.description}</p>
-              {missions?.find((m) => m.id === id)?.status === "completed" && (
-                <p>Ready to claim in Missions</p>
-              )}
-              <span className="city-mission-reward">
-                <Gift size={14} aria-hidden="true" />
-                {formatNaira(mission.reward_money)}
-                {mission.reward_xp ? ` · ${mission.reward_xp} XP` : ""}
-              </span>
-              <span
-                className="city-mission-track"
-                role="meter"
-                aria-label={`${mission.title} progress`}
-                aria-valuemin={0}
-                aria-valuemax={target}
-                aria-valuenow={current}
-              >
-                <i style={{ width: `${percent}%` }} />
-              </span>
-              <Link to="/missions" className="city-mission-link">
-                View missions <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
-        );
-      })}
-      {activeMissions.length > visibleMissions.length && (
+      <article className="city-mission-chip" key={first.id}>
+        <div className="city-mission-heading">
+          <span className="city-mission-icon">
+            <ListChecks size={16} aria-hidden="true" />
+          </span>
+          <span className="city-mission-title">{first.title}</span>
+          <span className="city-mission-progress">{percent}%</span>
+        </div>
+        <div className="city-mission-detail">
+          <p>{first.description}</p>
+          {ready && <p>Ready to claim in Missions</p>}
+          <span className="city-mission-reward">
+            <Gift size={14} aria-hidden="true" />
+            {formatNaira(first.rewardMoney)}
+            {first.rewardXp ? ` · ${first.rewardXp} XP` : ""}
+          </span>
+          <span
+            className="city-mission-track"
+            role="meter"
+            aria-label={`${first.title} progress`}
+            aria-valuemin={0}
+            aria-valuemax={first.steps.length}
+            aria-valuenow={done}
+          >
+            <i style={{ width: `${percent}%` }} />
+          </span>
+          <Link to="/missions" className="city-mission-link">
+            View missions <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      </article>
+      {active.length > 1 && (
         <Link to="/missions" className="city-mission-more">
-          View {activeMissions.length - visibleMissions.length} other active mission
-          {activeMissions.length - visibleMissions.length === 1 ? "" : "s"}
+          View {active.length - 1} other active mission{active.length - 1 === 1 ? "" : "s"}
         </Link>
       )}
     </section>
