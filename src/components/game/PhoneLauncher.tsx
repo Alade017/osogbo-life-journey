@@ -48,6 +48,7 @@ import {
   SlidersHorizontal,
   X,
   type LucideIcon,
+  Wallet as WalletIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PhoneAppLoader } from "@/components/game/phone/PhoneAppLoader";
@@ -106,6 +107,9 @@ const PlayerSocial = lazy(() =>
 const PhoneMarketApp = lazy(() => import("@/components/game/phone/PhoneMarketApp"));
 const PhonePartyApp = lazy(() => import("@/components/game/phone/PhonePartyApp"));
 const PhoneBankApp = lazy(() => import("@/components/game/phone/PhoneBankApp"));
+const PhoneWalletApp = lazy(() =>
+  import("@/components/game/phone/PhoneWalletApp").then((m) => ({ default: m.PhoneWalletApp })),
+);
 const SettingsPage = lazy(() =>
   import("@/routes/_authenticated/_game/settings").then((module) => ({
     default: module.SettingsPage,
@@ -169,6 +173,7 @@ type PhoneAppDefinition = {
 
 const PHONE_APPS: readonly PhoneAppDefinition[] = [
   { label: "Bank", icon: Landmark, tone: "phone-app-blue", emphasis: "important" },
+  { label: "Wallet", icon: WalletIcon, tone: "phone-app-gold", emphasis: "important" },
   { label: "Billboards", icon: PanelsTopLeft, tone: "phone-app-gold" },
   { label: "Businesses", icon: Building2, tone: "phone-app-green" },
   { label: "Calendar", icon: CalendarDays, tone: "phone-app-blue", emphasis: "utility" },
@@ -633,6 +638,10 @@ export function PhoneLauncher({
 
     if (appName === "Bank") {
       return <PhoneBankApp />;
+    }
+
+    if (appName === "Wallet") {
+      return <PhoneWalletApp />;
     }
 
     if (appName === "Jobs and Career" || appName === "Career Life" || appName === "Jobs")

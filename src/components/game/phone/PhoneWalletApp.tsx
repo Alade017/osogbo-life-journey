@@ -1,0 +1,195 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Clock,
+  Eye,
+  EyeOff,
+  FileText,
+  HandCoins,
+  Landmark,
+  Lock,
+  Plus,
+} from "lucide-react";
+import { formatNaira, q } from "@/lib/game";
+import { GAME_MONEY_PER_REAL_NAIRA, MONEY_PACKS, gameMoneyFor } from "@/lib/game-money-packs";
+import { formatSignedAmount, directionTextClass } from "@/lib/transaction-direction";
+import { PhoneBankApp } from "@/components/game/phone/PhoneBankApp";
+import "./phone-wallet-app.css";
+
+type WalletView = "home" | "bank" | "topup";
+
+const DOCUMENTS = [
+  "CAC certificate",
+  "C of O",
+  "Driver's licence",
+  "NIN slip",
+  "University degree",
+  "Marriage certificate",
+  "Nigerian passport",
+] as const;
+
+export function PhoneWalletApp() {
+  const [view, setView] = useState<WalletView>("home");
+  const [hidden, setHidden] = useState(true);
+  const wallet = useQuery(q.wallet());
+  const txs = useQuery(q.transactions());
+
+  if (view === "bank") {
+    return (
+      <div className="pw-root">
+        <button type="button" className="pw-back" onClick={() => setView("home")}>
+          <ArrowLeft size={16} aria-hidden="true" /> Wallet
+        </button>
+        <PhoneBankApp />
+      </div>
+    );
+  }
+
+  if (view === "topup") {
+    return (
+      <div className="pw-root">
+        <button type="button" className="pw-back" onClick={() => setView("home")}>
+          <ArrowLeft size={16} aria-hidden="true" /> Wallet
+        </button>
+        <h2 className="pw-title">Top up wallet</h2>
+        <p className="pw-muted">
+          Exchange rate ₦1 = {formatNaira(GAME_MONEY_PER_REAL_NAIRA)} in game money
+        </p>
+        <ul className="pw-packs">
+          {MONEY_PACKS.map((pack) => (
+            <li key={pack.id} className="pw-pack">
+              <span>
+                <small>Pay {formatNaira(pack.realNaira)}</small>
+                <strong>+{formatNaira(gameMoneyFor(pack.realNaira))}</strong>
+                <small>In-game currency</small>
+              </span>
+              <span className="pw-soon">Coming soon</span>
+            </li>
+          ))}
+        </ul>
+        <p className="pw-note">Payment methods will be added later. Nothing is charged here.</p>
+      </div>
+    );
+  }
+
+  const cash = wallet.data?.balance ?? 0;
+  const bank = wallet.data?.bank_balance ?? 0;
+  const total = cash + bank;
+  const recent = (txs.data ?? []).slice(0, 4);
+
+  const actions = [
+    { label: "Send", icon: ArrowUpRight, onClick: () => setView("bank") },
+    { label: "Bank", icon: Landmark, onClick: () => setView("bank") },
+    { label: "History", icon: Clock, onClick: () => setView("bank") },
+    { label: "Top up", icon: Plus, onClick: () => setView("topup") },
+  ];
+
+  return (
+    <div className="pw-root">
+      <header className="pw-head">
+        <h2 className="pw-title">Wallet</h2>
+        <button
+          type="button"
+          className="pw-icon-btn"
+          aria-label={hidden ? "Show balance" : "Hide balance"}
+          onClick={() => setHidden((value) => !value)}
+        >
+          {hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        </button>
+      </header>
+
+      <section className="pw-balance" aria-label="Total balance">
+        <span>Total balance</span>
+        <strong>{hidden ? "₦ ••••••" : formatNaira(total)}</strong>
+        <div className="pw-split">
+          <div>
+            <small>Bank</small>
+            <b>{hidden ? "••••" : formatNaira(bank)}</b>
+          </div>
+          <div>
+            <small>At hand</small>
+            <b>{hidden ? "••••" : formatNaira(cash)}</b>
+          </div>
+        </div>
+      </section>
+
+      <nav className="pw-actions" aria-label="Wallet actions">
+        {actions.map((action) => (
+          <button key={action.label} type="button" onClick={action.onClick}>
+            <span>
+              <action.icon size={18} aria-hidden="true" />
+            </span>
+            {action.label}
+          </button>
+        ))}
+      </nav>
+
+      <section className="pw-section">
+        <h3>Documents</h3>
+        <ul className="pw-docs">
+          {DOCUMENTS.map((doc) => (
+            <li key={doc}>
+              <FileText size={16} aria-hidden="true" />
+              <span>{doc}</span>
+              <small>Not yet created</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="pw-section">
+        <h3>Recent</h3>
+        {recent.length === 0 ? (
+          <p className="pw-muted">No transactions recorded yet.</p>
+        ) : (
+          <ul className="pw-list">
+            {recent.map((tx) => (
+              <li key={tx.id}>
+                <span>
+                  <b>{tx.description || tx.kind}</b>
+                  <small>
+                    {new Date(tx.created_at).toLocaleDateString("en-NG", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </small>
+                </span>
+                <span className={directionTextClass(tx)}>
+                  {hidden ? "••••" : formatSignedAmount(tx, formatNaira)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="pw-section">
+        <h3>Security</h3>
+        <ul className="pw-list">
+          <li>
+            <span className="pw-row-icon">
+              <Lock size={16} aria-hidden="true" />
+            </span>
+            <span>
+              <b>Transaction PIN</b>
+              <small>Not set yet</small>
+            </span>
+            <span className="pw-soon">Coming soon</span>
+          </li>
+          <li>
+            <span className="pw-row-icon">
+              <HandCoins size={16} aria-hidden="true" />
+            </span>
+            <span>
+              <b>Request money</b>
+              <small>Ask someone to pay you</small>
+            </span>
+            <span className="pw-soon">Coming soon</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}
