@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Menu } from "lucide-react";
+import { TextAlignStart } from "lucide-react";
 
 /** Native disclosure keeps the light, rearrange and wall controls reachable by keyboard. */
 export function HomeToolsMenu({ children }: { children: ReactNode }) {
@@ -35,7 +35,7 @@ export function HomeToolsMenu({ children }: { children: ReactNode }) {
       }}
     >
       <summary aria-label="Home tools" title="Home tools">
-        <Menu size={24} aria-hidden="true" />
+        <TextAlignStart size={22} aria-hidden="true" />
       </summary>
       <div
         className="home-tools-content"

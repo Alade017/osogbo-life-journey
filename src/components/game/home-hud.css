@@ -2120,3 +2120,46 @@
 .game-shell.city-game.navigation-redesign.home-hud .home-today-row-end > svg {
   color: var(--brand-royal) !important;
 }
+
+/* Bottom row: profile ring, Go outside pill and menu share one baseline and height. */
+.game-shell.city-game.navigation-redesign.home-hud {
+  --home-bottom-row: var(--home-bottom);
+}
+@media (max-width: 1199px) {
+  .game-shell.city-game.navigation-redesign.home-hud {
+    --home-bottom-row: calc(var(--home-bottom) + var(--home-dock-height) + 14px);
+  }
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  bottom: var(--home-bottom-row);
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status .home-player-portrait {
+  width: 44px;
+  height: 44px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-controls {
+  bottom: var(--home-bottom-row);
+  align-items: center;
+  height: 52px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-exit {
+  height: 52px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-tools-menu {
+  bottom: var(--home-bottom-row);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-tools-menu > summary {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+}
