@@ -51,6 +51,10 @@ import {
   confirmPopulationFuelMartApproach,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
+import {
+  populationNeighborhoodOjaObaApproaches,
+  confirmPopulationOjaObaApproach,
+} from "@/game/npc-population-oja-oba";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
@@ -1770,6 +1774,14 @@ export function R3FNeighborhoodSurface({
     () => new Map(fuelMartApproaches.map((approach) => [approach.npcId, approach])),
     [fuelMartApproaches],
   );
+  const ojaObaApproaches = useMemo(
+    () => populationNeighborhoodOjaObaApproaches(population?.runtime ?? null, area.slug),
+    [area.slug, population?.runtime],
+  );
+  const ojaObaApproachByNpc = useMemo(
+    () => new Map(ojaObaApproaches.map((approach) => [approach.npcId, approach])),
+    [ojaObaApproaches],
+  );
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
@@ -2403,8 +2415,11 @@ export function R3FNeighborhoodSurface({
                 const fuelMartApproach = homeNavigation || venueApproach || bukaApproach
                   ? null
                   : fuelMartApproachByNpc.get(resident.id) ?? null;
+                const ojaObaApproach = homeNavigation || venueApproach || bukaApproach || fuelMartApproach
+                  ? null
+                  : ojaObaApproachByNpc.get(resident.id) ?? null;
                 const homeTarget = homeNavigation?.target ?? venueApproach?.target ??
-                  bukaApproach?.target ?? fuelMartApproach?.target ?? null;
+                  bukaApproach?.target ?? fuelMartApproach?.target ?? ojaObaApproach?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2465,6 +2480,23 @@ export function R3FNeighborhoodSurface({
                         confirmPopulationFuelMartApproach(
                           current,
                           fuelMartApproach,
+                          confirmed,
+                          0.35,
+                        ),
+                      );
+                      return;
+                    }
+                    if (!navigation && ojaObaApproach && runtime && population) {
+                      const actual = actorPositions.current.get(resident.id);
+                      if (!actual) return;
+                      const confirmed = {
+                        x: centerX + actual.x / unit,
+                        y: centerZ + actual.y / unit,
+                      };
+                      population.dispatch((current) =>
+                        confirmPopulationOjaObaApproach(
+                          current,
+                          ojaObaApproach,
                           confirmed,
                           0.35,
                         ),
