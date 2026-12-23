@@ -35,8 +35,8 @@ describe("initial market population placement", () => {
       entryOccupied: [],
       reservedFixtureIds: new Set<string>(),
     };
-    // Oja-Oba currently reports continuousEntranceVerified=false, so its portal
-    // must not create a venue owner by placing an NPC at the interior spawn.
+    // A registered portal alone is insufficient: no NPC may be placed until
+    // the matching generated resident has reached its authored neighborhood approach.
     expect(initializePopulationVenue(state, unverifiedArgs)).toBe(state);
 
     const approachCell = authoredPortal.exterior.accessCell;
