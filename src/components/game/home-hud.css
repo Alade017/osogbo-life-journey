@@ -2145,3 +2145,25 @@
   min-width: 96px;
   border-radius: 999px;
 }
+
+/* Profile button, as on the district screen: avatar in a ring with the level badge. Name and energy are hidden. */
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  background: var(--card);
+  box-shadow: 0 8px 20px rgb(20 33 61 / 0.14);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status .home-player-energy {
+  display: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status .home-player-portrait {
+  width: 56px;
+  height: 56px;
+}
