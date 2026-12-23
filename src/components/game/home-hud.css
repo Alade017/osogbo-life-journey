@@ -2121,3 +2121,27 @@
 .game-shell.city-game.navigation-redesign.home-hud .house-room-views button:disabled {
   opacity: 0.6;
 }
+
+/* Bottom player card, slim: avatar, name and level, with the energy as a thin bar. */
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  min-height: 0;
+  padding: 4px 12px 4px 4px;
+  gap: 8px;
+  border-radius: 999px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
+  width: 44px;
+  height: 44px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-name {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-row {
+  gap: 6px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter {
+  height: 4px;
+  min-width: 96px;
+  border-radius: 999px;
+}
