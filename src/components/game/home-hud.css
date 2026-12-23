@@ -839,7 +839,7 @@
     box-sizing: border-box;
     width: 100%;
     max-width: none;
-    min-height: 44px;
+    min-height: 42px;
     padding: 5px 12px;
     border-radius: 18px;
   }
@@ -1170,9 +1170,17 @@
 
 @media (min-width: 960px) {
   .game-shell.city-game.navigation-redesign.home-hud {
-    & .home-world-conditions,
+    & .home-world-conditions {
+      min-height: 42px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      align-content: center;
+    }
     & > .world-environment > :is(.world-event, [role="status"], .world-outage) {
       min-height: 44px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      align-content: center;
       padding: 4px 14px;
       border-radius: 999px;
       align-content: center;
