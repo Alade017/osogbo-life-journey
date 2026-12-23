@@ -2121,7 +2121,7 @@
   color: var(--brand-royal) !important;
 }
 
-/* Bottom row: profile ring, Go outside pill and menu share one baseline and height. */
+/* Bottom row: profile ring, Go outside pill and menu share one baseline and a 42px height. */
 .game-shell.city-game.navigation-redesign.home-hud {
   --home-bottom-row: var(--home-bottom);
 }
@@ -2132,23 +2132,23 @@
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-player-status {
   bottom: var(--home-bottom-row);
-  width: 52px;
-  height: 52px;
-  min-height: 52px;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
   padding: 0;
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-player-status .home-player-portrait {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-controls {
   bottom: var(--home-bottom-row);
   align-items: center;
-  height: 52px;
+  height: 42px;
 }
 .game-shell.city-game.navigation-redesign.home-hud .house-toolbar .house-scene-exit {
-  height: 52px;
-  min-height: 52px;
+  height: 42px;
+  min-height: 42px;
   padding: 0 22px;
   border-radius: 999px;
   display: inline-flex;
@@ -2159,7 +2159,7 @@
   bottom: var(--home-bottom-row);
 }
 .game-shell.city-game.navigation-redesign.home-hud .home-tools-menu > summary {
-  width: 52px;
-  height: 52px;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
 }
