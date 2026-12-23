@@ -126,6 +126,16 @@ function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
 
 export type BankPinStatus = { set: boolean; locked_until: string | null };
 
+export type CharacterDocument = {
+  slug: string;
+  title: string;
+  office: string;
+  office_slug: string;
+  fee: number;
+  issued: boolean;
+  issued_at: string | null;
+};
+
 /** Bank functions return { ok: false, error } for PIN failures so the attempt count is kept. */
 function bankResultOrThrow<T>(data: T): T {
   const result = data as unknown as { ok?: boolean; error?: string } | null;
@@ -1010,6 +1020,10 @@ export const rpc = {
       ),
     ),
   resetBankPin: async () => bankResultOrThrow(unwrap(await supabase.rpc("reset_bank_pin"))),
+  documentOverview: async () =>
+    unwrap(await supabase.rpc("document_overview")) as unknown as CharacterDocument[],
+  issueDocument: async (slug: string) =>
+    bankResultOrThrow(unwrap(await supabase.rpc("issue_document", { p_slug: slug }))),
   lookupBankAccount: async (accountNumber: string) =>
     unwrap(
       await supabase.rpc("bank_lookup_account", { p_account_number: accountNumber }),
