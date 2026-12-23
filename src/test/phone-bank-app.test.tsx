@@ -133,8 +133,8 @@ describe("PhoneBankApp network and transfer states", () => {
     onlineManager.setOnline(true);
     mocks.atBank = true;
     mocks.bankAccountExists = true;
-    mocks.deposit.mockReset().mockResolvedValue(undefined);
-    mocks.withdraw.mockReset().mockResolvedValue(undefined);
+    mocks.deposit.mockReset().mockResolvedValue({ amount: 500 });
+    mocks.withdraw.mockReset().mockResolvedValue({ amount: 500 });
     mocks.lookup.mockReset();
     mocks.transfer.mockReset();
     mocks.complaint.mockReset();
@@ -208,7 +208,10 @@ describe("PhoneBankApp network and transfer states", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Deposit ₦500/ }));
 
-    expect(await screen.findByText("Deposit confirmed by the game server.")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/₦500 has moved from your cash into your bank account/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Your bank has confirmed the deposit/)).toBeInTheDocument();
     expect(mocks.deposit).toHaveBeenCalledTimes(1);
     expect(mocks.deposit.mock.calls[0]?.[0]).toBe(500);
   });
@@ -223,9 +226,7 @@ describe("PhoneBankApp network and transfer states", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Deposit ₦500/ }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Refresh your account and transaction history",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Connection interrupted");
     expect(mocks.deposit).toHaveBeenCalledTimes(1);
     fireEvent.click(
       screen.getByRole("button", { name: "Refresh account and transaction history" }),
@@ -248,7 +249,10 @@ describe("PhoneBankApp network and transfer states", () => {
     expect(screen.getByRole("button", { name: /Withdraw ₦500/ })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /Withdraw ₦500/ }));
 
-    expect(await screen.findByText("Withdrawal confirmed by the game server.")).toBeInTheDocument();
+    expect(
+      await screen.findByText(/₦500 has been debited from your bank account/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Your bank has confirmed the withdrawal/)).toBeInTheDocument();
     expect(mocks.withdraw).toHaveBeenCalledTimes(1);
     expect(mocks.withdraw.mock.calls[0]).toEqual([500, "1234"]);
   });
@@ -285,7 +289,12 @@ describe("PhoneBankApp network and transfer states", () => {
     expect(screen.getByText("₦1,200")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Send ₦60,000" }));
 
-    expect(await screen.findByText(/Sent ₦60,000 to Ade Bola/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /₦60,000 has been debited from your bank account and sent to Ade Bola/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Your bank has confirmed the transfer/)).toBeInTheDocument();
     expect(mocks.transfer).toHaveBeenCalledTimes(1);
     expect(mocks.transfer.mock.calls[0]?.[0]).toMatchObject({
       accountNumber: "2000000002",

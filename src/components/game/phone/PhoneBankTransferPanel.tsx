@@ -1,4 +1,5 @@
 import { BankPinField } from "@/components/game/phone/BankPinField";
+import { transferAlreadySentMessage, transferSentMessage } from "@/lib/bank-messages";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { formatNaira, rpc, useGameAction, type BankAccountLookup } from "@/lib/game";
@@ -46,16 +47,14 @@ export function PhoneBankTransferPanel({ bankBalance, online, hasAccount }: Prop
       setNotice({
         kind: "success",
         message: result.duplicate
-          ? "This transfer was already sent. Nothing was sent again."
-          : `Sent ${formatNaira(result.amount)} to ${result.to_name}.${
-              result.fee > 0 ? ` Transfer fee ${formatNaira(result.fee)}.` : ""
-            }`,
+          ? transferAlreadySentMessage
+          : transferSentMessage({ amount: result.amount, toName: result.to_name, fee: result.fee }),
       });
     },
     onError: (err) => {
       setNotice({
         kind: "error",
-        message: `${err.message} Check your transaction history before sending again.`,
+        message: err.message,
       });
     },
   });

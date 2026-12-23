@@ -1,4 +1,5 @@
 import { BankPinField } from "@/components/game/phone/BankPinField";
+import { amountFromResult, depositDoneMessage, withdrawDoneMessage } from "@/lib/bank-messages";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -39,13 +40,15 @@ function WalletPage() {
       false);
   const funds = moneySummary(wallet?.balance, wallet?.bank_balance);
   const deposit = useGameAction(rpc.depositCash, {
-    onSuccess: () => toast.success("Cash deposited into your bank."),
+    onSuccess: (result) =>
+      toast.success(depositDoneMessage(amountFromResult(result, numericAmount))),
   });
   const [withdrawPin, setWithdrawPin] = useState("");
   const withdraw = useGameAction(
     (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
     {
-      onSuccess: () => toast.success("Cash withdrawn from your bank."),
+      onSuccess: (result) =>
+        toast.success(withdrawDoneMessage(amountFromResult(result, numericAmount))),
     },
   );
   const numericAmount = Number(amount);

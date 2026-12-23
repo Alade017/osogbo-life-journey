@@ -1,4 +1,5 @@
 import { bukaLocation } from "@/game/buka-compound";
+import { transferUnsureMessage } from "@/lib/bank-messages";
 import { BEAUTY_SPA_ZONE, beautySpaDestination } from "@/game/beauty-spa";
 import { AdireCraftingPanel } from "./AdireCraftingPanel";
 import { NeighborhoodPersonalService } from "./NeighborhoodPersonalService";
@@ -155,9 +156,7 @@ export function NeighborhoodZoneModal({
     },
     onError: (error) => {
       setBankNeedsRefresh(true);
-      toast.error(
-        `${error instanceof Error ? error.message : "Transfer could not be confirmed."} Refresh your account before another transfer; no automatic retry was made.`,
-      );
+      toast.error(`${error instanceof Error ? error.message : transferUnsureMessage}`);
     },
     onSettled: () => {
       bankLock.current = false;

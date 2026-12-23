@@ -1,4 +1,5 @@
 import { useDestinationSceneFrame } from "@/hooks/use-destination-scene-frame";
+import { amountFromResult, depositDoneMessage, withdrawDoneMessage } from "@/lib/bank-messages";
 import "@/components/game/destination-scene.css";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -151,10 +152,10 @@ function BankPage() {
     onError: (error) => setServiceMessage(error.message),
   });
   const deposit = useGameAction(rpc.depositCash, {
-    onSuccess: () => {
+    onSuccess: (result) => {
       setTransferAmount("");
-      setServiceMessage("Deposit confirmed by the bank.");
-      toast.success("Cash deposited into your bank account.");
+      setServiceMessage(depositDoneMessage(amountFromResult(result, 0)));
+      toast.success(depositDoneMessage(amountFromResult(result, 0)));
     },
     onError: (error) => setServiceMessage(error.message),
   });
@@ -162,10 +163,10 @@ function BankPage() {
   const withdraw = useGameAction(
     (args: { amount: number; pin: string }) => rpc.withdrawCash(args.amount, args.pin),
     {
-      onSuccess: () => {
+      onSuccess: (result) => {
         setTransferAmount("");
-        setServiceMessage("Withdrawal confirmed by the bank.");
-        toast.success("Cash withdrawn from your bank account.");
+        setServiceMessage(withdrawDoneMessage(amountFromResult(result, 0)));
+        toast.success(withdrawDoneMessage(amountFromResult(result, 0)));
       },
       onError: (error) => setServiceMessage(error.message),
     },
@@ -425,8 +426,8 @@ function BankPage() {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Account opened at {bankAccount.data.branch_name}. Transfers are confirmed by the
-                  game server and take 3 in-game minutes.
+                  Account opened at {bankAccount.data.branch_name}. Transfers are confirmed by your
+                  bank and take 3 in-game minutes.
                 </p>
                 {wallet.isError && (
                   <p role="alert" className="text-sm text-destructive">
