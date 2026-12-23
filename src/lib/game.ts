@@ -460,6 +460,15 @@ export const q = {
       queryKey: ["playerSkills"],
       queryFn: async () => unwrap(await supabase.from("player_skills").select("*")),
     }),
+  venueTradingHours: () =>
+    queryOptions({
+      queryKey: ["venueTradingHours"],
+      staleTime: 5 * 60_000,
+      queryFn: async () =>
+        unwrap(
+          await supabase.from("venue_trading_hours").select("slug, opening_hour, closing_hour"),
+        ) ?? [],
+    }),
   locations: () =>
     queryOptions({
       queryKey: ["locations"],

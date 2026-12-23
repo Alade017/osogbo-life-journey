@@ -113,6 +113,7 @@ function LocationPage() {
   const travelPreflight = useRef<object | null>(null);
   const queryClient = useQueryClient();
   const { data: locations, isLoading, isSuccess: locationsReady } = useQuery(q.locations());
+  const { data: venueHours } = useQuery(q.venueTradingHours());
   const { data: character } = useQuery(q.character());
   const { data: profile } = useQuery(q.profile());
   const runningActivity = parsePlaceTimer(character?.map_timed_action);
@@ -515,7 +516,11 @@ function LocationPage() {
         <LocationVenueScene
           key={`${loc.id}:${sceneSlug}`}
           slug={sceneSlug}
-          tradingWindow={tradingWindowFromRow(loc)}
+          tradingWindow={
+            venueHours?.some((row) => row.slug === sceneSlug)
+              ? tradingWindowFromRow(venueHours.find((row) => row.slug === sceneSlug))
+              : tradingWindowFromRow(loc)
+          }
           locationName={destinationName}
           locationId={loc.id}
           immersive

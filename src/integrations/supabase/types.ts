@@ -2647,6 +2647,24 @@ export type Database = {
           },
         ];
       };
+      venue_trading_hours: {
+        Row: {
+          closing_hour: number;
+          opening_hour: number;
+          slug: string;
+        };
+        Insert: {
+          closing_hour: number;
+          opening_hour: number;
+          slug: string;
+        };
+        Update: {
+          closing_hour?: number;
+          opening_hour?: number;
+          slug?: string;
+        };
+        Relationships: [];
+      };
       locations: {
         Row: {
           canvas_x: number;
