@@ -1,4 +1,5 @@
 import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { SceneHeader } from "@/components/game/scene-shell/SceneHeader";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { useQuery } from "@tanstack/react-query";
@@ -598,17 +599,12 @@ function BasicLocationVenueScene({
       className={immersive ? "destination-venue-root" : "game-panel space-y-4 p-4 md:p-6"}
       aria-labelledby="location-venue-title"
     >
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            {locationName} · venue interior
-          </p>
-          <h2 id="location-venue-title" className="text-2xl font-bold">
-            {venue.name}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{venue.description}</p>
-        </div>
-      </header>
+      <SceneHeader
+        eyebrow={`${locationName} · venue interior`}
+        title={venue.name}
+        titleId="location-venue-title"
+        description={venue.description}
+      />
 
       <div
         data-venue-viewport
