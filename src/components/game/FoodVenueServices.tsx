@@ -47,7 +47,7 @@ export function FridgeMeals() {
             </span>
             <button
               type="button"
-              className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm text-primary-foreground disabled:opacity-50"
+              className="rounded-full border border-edge bg-primary px-4 py-3 text-sm text-primary-foreground disabled:opacity-50"
               disabled={eat.isPending}
               onClick={() => eat.mutate({ stockId: row.id, requestId: crypto.randomUUID() })}
             >
@@ -116,7 +116,7 @@ function FoodBag() {
                 </span>
                 <button
                   type="button"
-                  className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm text-primary-foreground disabled:opacity-50"
+                  className="rounded-full border border-edge bg-primary px-4 py-3 text-sm text-primary-foreground disabled:opacity-50"
                   disabled={!!error || !effect || eat.isPending}
                   title={error ?? undefined}
                   onClick={() => {

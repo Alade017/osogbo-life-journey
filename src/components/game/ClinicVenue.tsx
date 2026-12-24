@@ -97,7 +97,7 @@ export function ClinicVenue({
             type="button"
             aria-pressed={exterior === value}
             onClick={() => setExterior(value)}
-            className="rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {value ? "Clinic grounds" : "Inside clinic"}
           </button>
@@ -194,7 +194,7 @@ export function ClinicVenue({
                           walk.walkTo(target);
                         }
                       }}
-                      className="rounded-lg border border-edge bg-card px-3 py-3 text-sm disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                      className="rounded-full border border-edge bg-card px-3 py-3 text-sm disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     >
                       {item.name}
                       {!CLINIC_ROOM_APPROACH[item.id] ? " · Staff only" : ""}

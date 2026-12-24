@@ -247,7 +247,7 @@ export function ResidentialCompoundVenue({
                 type="button"
                 aria-pressed={feature.id === item.id}
                 onClick={() => handleFeatureSelect(item.id)}
-                className="rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
                 {item.label}
               </button>
@@ -266,7 +266,7 @@ export function ResidentialCompoundVenue({
             disabled={enteringHome || approachingHome}
             aria-busy={enteringHome || approachingHome}
             onClick={enterHomeFromCompound}
-            className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             {enteringHome
               ? "Entering home…"
