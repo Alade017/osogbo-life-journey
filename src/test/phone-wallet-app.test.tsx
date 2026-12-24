@@ -13,6 +13,9 @@ const documentRows = [
     fee: 10000,
     issued: true,
     issued_at: "2026-12-20T10:00:00Z",
+    open_now: true,
+    open_hour: 8,
+    close_hour: 17,
   },
   {
     slug: "c-of-o",
@@ -22,6 +25,9 @@ const documentRows = [
     fee: 50000,
     issued: false,
     issued_at: null,
+    open_now: false,
+    open_hour: 8,
+    close_hour: 17,
   },
   {
     slug: "nin-slip",
@@ -31,6 +37,9 @@ const documentRows = [
     fee: 2000,
     issued: false,
     issued_at: null,
+    open_now: true,
+    open_hour: 8,
+    close_hour: 17,
   },
 ];
 
@@ -84,6 +93,15 @@ it("lists the documents with their status and a Get button for each one not issu
   expect(screen.getAllByRole("button", { name: "Get" })).toHaveLength(2);
   expect(screen.getByText("Civic court · ₦50,000")).toBeVisible();
   expect(screen.getByText("Transaction PIN")).toBeVisible();
+});
+
+it("shows when an office is closed and disables Get until it opens", async () => {
+  renderApp();
+  expect(await screen.findByText("Closed now · open Mon–Fri, 8:00–17:00")).toBeVisible();
+  expect(screen.getByText("Open now")).toBeVisible();
+  const buttons = screen.getAllByRole("button", { name: "Get" });
+  expect(buttons[0]).toBeDisabled();
+  expect(buttons[1]).toBeEnabled();
 });
 
 it("closes the phone and opens the shared top-up sheet", async () => {

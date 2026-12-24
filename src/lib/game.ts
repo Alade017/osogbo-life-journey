@@ -134,6 +134,10 @@ export type CharacterDocument = {
   fee: number;
   issued: boolean;
   issued_at: string | null;
+  /** Whether the office is open at this moment (Lagos time). */
+  open_now: boolean;
+  open_hour: number;
+  close_hour: number;
 };
 
 /** Bank functions return { ok: false, error } for PIN failures so the attempt count is kept. */

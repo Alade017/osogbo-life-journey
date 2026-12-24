@@ -402,6 +402,12 @@ body:has(.pw-topup) .gbb {
 .pw-get:disabled {
   opacity: 0.5;
 }
+.pw-office-open {
+  color: rgb(21 128 61);
+}
+.pw-office-closed {
+  color: rgb(180 83 9);
+}
 .pw-ready {
   background: rgb(22 163 74 / 0.14);
   color: rgb(21 128 61);
