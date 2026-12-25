@@ -269,3 +269,27 @@
   color: var(--color-ink) !important;
   border-radius: 9999px;
 }
+
+/* Venue top bar: the time is fully visible in ink, with no faint divider or fade */
+.game-shell .venue-status-bar .home-world-conditions {
+  opacity: 1 !important;
+  border-left: 0 !important;
+}
+.game-shell .venue-status-bar .home-world-conditions .world-clock-label,
+.game-shell .venue-status-bar .home-world-conditions .world-clock-label * {
+  color: var(--color-ink) !important;
+  border-left: 0 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+.game-shell .venue-status-bar .home-world-conditions svg {
+  color: var(--color-ink) !important;
+}
+
+/* Every dark bg-background/90 panel in the game shell becomes the home cream card */
+.game-shell [class*="bg-background/90"] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink) !important;
+}

@@ -75,6 +75,9 @@ export function WorldEnvironment({
     </>
   );
 
+  // Where the screen has its own top bar, the strip only exists for outage or event messages.
+  if (!showConditions && !outage) return null;
+
   if (!world.data)
     return (
       <div className="world-environment" role="status">
