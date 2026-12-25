@@ -201,3 +201,37 @@
 .game-shell.home-hud:has(.venue-status-bar) .world-environment > * {
   pointer-events: auto;
 }
+
+/* Venue headers, toolbars and control panels: cream cards from the home screen, not the dark scene surface */
+.game-shell .destination-scene > section > header,
+.game-shell .destination-scene [data-venue-toolbar],
+.game-shell .destination-scene [data-venue-controls],
+.game-shell .destination-scene[data-venue] > section > header,
+.game-shell .destination-scene[data-venue] [data-venue-toolbar],
+.game-shell .destination-scene[data-venue] [data-venue-controls] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--elevation-card) !important;
+  backdrop-filter: none;
+  color: var(--color-ink) !important;
+  border-radius: var(--radius-xl);
+}
+
+.game-shell .destination-scene [data-venue-controls] summary,
+.game-shell .destination-scene [data-venue-controls] > summary {
+  color: var(--color-ink) !important;
+}
+
+/* Time text in the top bar stays ink, not white */
+.game-shell .venue-status-bar .home-world-conditions,
+.game-shell .venue-status-bar .home-world-conditions * {
+  color: var(--color-ink) !important;
+}
+
+/* Camera: the house screen styling everywhere */
+.game-shell .game-camera-shortcut {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink) !important;
+}
