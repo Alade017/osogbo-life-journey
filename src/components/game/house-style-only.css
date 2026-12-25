@@ -97,3 +97,29 @@
   border: 0;
   box-shadow: none;
 }
+
+/* Avatar: home screen card and round portrait. The blue ring and blue level badge are removed. */
+.game-shell .home-player-status {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+.game-shell .home-player-portrait {
+  background: var(--color-card);
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none;
+}
+
+.game-shell .home-player-level {
+  background: var(--color-card);
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-ink);
+}
+
+/* "Enter my home" sits clear of the avatar in the bottom-left corner */
+.game-shell button.rounded-full.bg-primary {
+  margin-left: 96px;
+}
