@@ -1,0 +1,237 @@
+import { WORLD_PALETTE } from "@/components/3d/world-theme";
+
+export type ClinicPoint = readonly [number, number];
+export type ClinicRect = Readonly<{ x: number; z: number; width: number; depth: number }>;
+export type ClinicDoorSide = "north" | "south" | "east" | "west";
+export type ClinicRoom = ClinicRect & Readonly<{
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  door: Readonly<{ side: ClinicDoorSide; center: ClinicPoint; width: number }>;
+  approach: ClinicPoint;
+}>;
+
+/**
+ * Blueprint-derived single-storey plan. Coordinates are scene metres, centred on the building.
+ * The drawing has no dimension scale; these proportions preserve its room adjacency and circulation.
+ */
+export const CLINIC_BUILDING = {
+  width: 44,
+  depth: 36,
+  wallHeight: 3.1,
+  cutawayWallHeight: 2.15,
+  wallThickness: 0.16,
+} as const;
+
+export const CLINIC_ROOMS: readonly ClinicRoom[] = [
+  {
+    id: "doctor-consultation-1",
+    name: "Doctor's Consultation Room 1",
+    description: "Private consultation desk and examination couch.",
+    x: -22, z: -18, width: 8, depth: 10,
+    door: { side: "south", center: [-18, -8], width: 1.8 },
+    approach: [-18, -9.35],
+    color: WORLD_PALETTE.tileBath,
+  },
+  {
+    id: "doctor-consultation-2",
+    name: "Doctor's Consultation Room 2",
+    description: "Second private consultation room.",
+    x: -14, z: -18, width: 8, depth: 10,
+    door: { side: "south", center: [-10, -8], width: 1.8 },
+    approach: [-10, -9.35],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "emergency-treatment",
+    name: "Emergency Treatment Room",
+    description: "Treatment bed, trolley and clinical storage beside the ambulance side of the facility.",
+    x: -6, z: -18, width: 8, depth: 10,
+    door: { side: "south", center: [-2, -8], width: 1.8 },
+    approach: [-2, -9.35],
+    color: WORLD_PALETTE.tileBathShade,
+  },
+  {
+    id: "nurses-station",
+    name: "Nurses' Station",
+    description: "Central nursing desk serving consultation, treatment and observation rooms.",
+    x: 2, z: -18, width: 10, depth: 10,
+    door: { side: "south", center: [7, -8], width: 1.8 },
+    approach: [7, -9.35],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "laboratory-diagnostics",
+    name: "Laboratory / Diagnostic Room",
+    description: "Diagnostic bench, sample storage and laboratory equipment.",
+    x: 12, z: -18, width: 10, depth: 10,
+    door: { side: "south", center: [17, -8], width: 1.8 },
+    approach: [17, -9.35],
+    color: WORLD_PALETTE.tileBath,
+  },
+  {
+    id: "patient-waiting",
+    name: "Patient Waiting Area",
+    description: "Visitor seating with a direct route to reception and the main corridor.",
+    x: -22, z: -4, width: 10, depth: 8,
+    door: { side: "south", center: [-17, 4], width: 2 },
+    approach: [-17, 2.55],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "patient-observation",
+    name: "Patient Observation Ward",
+    description: "A multi-bed observation space with clear access from the main corridor.",
+    x: 2, z: -4, width: 20, depth: 8,
+    door: { side: "south", center: [12, 4], width: 2 },
+    approach: [12, 2.55],
+    color: WORLD_PALETTE.tileBath,
+  },
+  {
+    id: "triage-records",
+    name: "Triage & Records Desk",
+    description: "Initial assessment and patient-records counter beside the public entrance.",
+    x: -22, z: 8, width: 8, depth: 10,
+    door: { side: "north", center: [-18, 8], width: 1.8 },
+    approach: [-18, 9.35],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "reception",
+    name: "Patient Reception",
+    description: "Main information and check-in counter.",
+    x: -14, z: 8, width: 8, depth: 10,
+    door: { side: "north", center: [-10, 8], width: 1.8 },
+    approach: [-10, 9.35],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "pharmacy-dispensary",
+    name: "Pharmacy Dispensary",
+    description: "Dispensary counter and medicine shelving. No unsupported medicine sale is simulated.",
+    x: -6, z: 8, width: 8, depth: 10,
+    door: { side: "north", center: [-2, 8], width: 1.8 },
+    approach: [-2, 9.35],
+    color: WORLD_PALETTE.cityLawn,
+  },
+  {
+    id: "maternity-observation",
+    name: "Maternity & Observation Unit",
+    description: "Maternity beds and screened observation spaces.",
+    x: 6, z: 8, width: 8, depth: 10,
+    door: { side: "north", center: [10, 8], width: 1.8 },
+    approach: [10, 9.35],
+    color: WORLD_PALETTE.tileBath,
+  },
+  {
+    id: "diagnostics-staff",
+    name: "Diagnostics & Staff",
+    description: "Staff workstations and diagnostic support area.",
+    x: 14, z: 8, width: 8, depth: 10,
+    door: { side: "north", center: [18, 8], width: 1.8 },
+    approach: [18, 9.35],
+    color: WORLD_PALETTE.concrete,
+  },
+];
+
+export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
+  { x: -22, z: -8, width: 44, depth: 4 },
+  { x: -22, z: 4, width: 44, depth: 4 },
+  { x: -2, z: -4, width: 4, depth: 8 },
+  { x: 2, z: 8, width: 4, depth: 10 },
+];
+
+export const CLINIC_SPAWN: ClinicPoint = [4, 16];
+export const CLINIC_ENTRY = { x: 4, z: 18, width: 4 } as const;
+
+export const CLINIC_ROOM_APPROACH: Readonly<Record<string, ClinicPoint>> = {
+  // Stable aliases consumed by the existing player visit and NPC medical-care adapters.
+  reception: [-10, 9.35],
+  waiting: [-17, 2.55],
+  exam: [-18, -9.35],
+  "doctor-consultation-1": [-18, -9.35],
+  "doctor-consultation-2": [-10, -9.35],
+  "emergency-treatment": [-2, -9.35],
+  "nurses-station": [7, -9.35],
+  "laboratory-diagnostics": [17, -9.35],
+  "patient-waiting": [-17, 2.55],
+  "patient-observation": [12, 2.55],
+  "triage-records": [-18, 9.35],
+  "pharmacy-dispensary": [-2, 9.35],
+  "maternity-observation": [10, 9.35],
+  "diagnostics-staff": [18, 9.35],
+};
+
+export const CLINIC_ROOM_ACTIONS: Readonly<Record<string, readonly string[]>> = {
+  reception: ["clinic-information", "clinic-careers"],
+  "triage-records": ["clinic-information"],
+  "patient-waiting": ["clinic-waiting-area", "clinic-wellness"],
+  "maternity-observation": ["clinic-wellness"],
+};
+
+export const CLINIC_MAP_ACTION_IDS = [
+  "clinic-information",
+  "clinic-wellness",
+  "clinic-careers",
+  "clinic-waiting-area",
+] as const;
+
+export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
+  "clinic-reception": "reception",
+  "clinic-triage-records": "triage-records",
+  "clinic-waiting-seats": "patient-waiting",
+  "clinic-consultation-1": "doctor-consultation-1",
+  "clinic-consultation-2": "doctor-consultation-2",
+  "clinic-emergency-bed": "emergency-treatment",
+  "clinic-nurses-station": "nurses-station",
+  "clinic-lab-bench": "laboratory-diagnostics",
+  "clinic-observation-beds": "patient-observation",
+  "clinic-pharmacy": "pharmacy-dispensary",
+  "clinic-maternity-beds": "maternity-observation",
+  "clinic-diagnostics-desk": "diagnostics-staff",
+};
+
+export const CLINIC_SOLIDS: readonly ClinicRect[] = [
+  { x: -19.5, z: 12.8, width: 3, depth: 0.9 },
+  { x: -11.5, z: 12.8, width: 3, depth: 0.9 },
+  { x: -4, z: 12.8, width: 3.4, depth: 0.9 },
+  { x: -19.5, z: -0.4, width: 3, depth: 0.75 },
+  { x: -19.5, z: -2.1, width: 3, depth: 0.75 },
+  { x: -3, z: -14.2, width: 1.5, depth: 2.2 },
+  { x: 5.5, z: -14.2, width: 2.8, depth: 0.85 },
+  { x: 15.5, z: -14.2, width: 3, depth: 0.85 },
+  { x: 6.2, z: -0.7, width: 1.5, depth: 2.2 },
+  { x: 12.2, z: -0.7, width: 1.5, depth: 2.2 },
+  { x: 18.2, z: -0.7, width: 1.5, depth: 2.2 },
+  { x: 7.1, z: 12.8, width: 1.5, depth: 2.2 },
+  { x: 11.2, z: 12.8, width: 1.5, depth: 2.2 },
+  { x: 16.5, z: 12.8, width: 3, depth: 0.85 },
+];
+
+export const CLINIC_PARKING = [
+  { x: 23, z: 14, width: 3, depth: 6 },
+  { x: 27, z: 14, width: 3, depth: 6 },
+  { x: 23, z: 6, width: 3, depth: 6 },
+  { x: 27, z: 6, width: 3, depth: 6 },
+] as const;
+
+export const CLINIC_EXTERIOR = {
+  yardWidth: 68,
+  yardDepth: 58,
+  waterTower: [27, -19] as ClinicPoint,
+  ambulance: [-28, -3] as ClinicPoint,
+  securityPost: [1, 25] as ClinicPoint,
+  visitorGateX: 4,
+  ambulanceGateX: -26,
+} as const;
+
+export function clinicRoomAt(x: number, z: number) {
+  return CLINIC_ROOMS.find(
+    (room) =>
+      x >= room.x &&
+      x < room.x + room.width &&
+      z >= room.z &&
+      z < room.z + room.depth,
+  );
+}
