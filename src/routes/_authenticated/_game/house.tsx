@@ -456,7 +456,8 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     x: number;
     y: number;
   } | null>(null);
-  const [rearrangePreview, setRearrangePreview] = useState<ReturnType<typeof planHouseArrangement>>(null);
+  const [rearrangePreview, setRearrangePreview] =
+    useState<ReturnType<typeof planHouseArrangement>>(null);
   const [usingPlacementId, setUsingPlacementId] = useState<string | null>(null);
   const [activityError, setActivityError] = useState("");
   const [apiError, setApiError] = useState("");
@@ -859,7 +860,15 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
   );
   /** Walk to the stairs, climb them, then switch to the other floor at the far end. */
   const climbStairs = async (): Promise<boolean> => {
-    if (!stairs || editing || rearrangePreview || taskBusy || isOffline || !isInsideHome || interactionLock.current)
+    if (
+      !stairs ||
+      editing ||
+      rearrangePreview ||
+      taskBusy ||
+      isOffline ||
+      !isInsideHome ||
+      interactionLock.current
+    )
       return false;
     interactionLock.current = true;
     setClimbingStairs(true);
@@ -1803,11 +1812,16 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
     ? placementPoint(activePlacement, slots, roomWidth, roomDepth)
     : null;
   const characterHeight = 1.7 * ([0.92, 1, 1.06][appearance.stature ?? 1] ?? 1);
-  const seatedPose = activePlacement && currentActivity
-    ? furnitureSeatedPose(activePlacement, slots, roomWidth, roomDepth, characterHeight)
-    : null;
-  const seated = !!seatedPose && !!currentActivity &&
-    ["toilet", "relax_sofa", "study_computer", "browse_computer"].includes(currentActivity.actionId);
+  const seatedPose =
+    activePlacement && currentActivity
+      ? furnitureSeatedPose(activePlacement, slots, roomWidth, roomDepth, characterHeight)
+      : null;
+  const seated =
+    !!seatedPose &&
+    !!currentActivity &&
+    ["toilet", "relax_sofa", "study_computer", "browse_computer"].includes(
+      currentActivity.actionId,
+    );
   const performingPosition: RoomPoint =
     taskPoint && currentActivity?.animation === "sleeping"
       ? [taskPoint[0], 0.45, taskPoint[2]]
@@ -2038,7 +2052,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
               type="button"
               className="house-icon-button house-walls-switch"
               aria-label={
-                rearrangePreview ? "Cancel furniture layout preview" : "Preview furniture rearrangement"
+                rearrangePreview
+                  ? "Cancel furniture layout preview"
+                  : "Preview furniture rearrangement"
               }
               title={rearrangePreview ? "Cancel preview" : "Preview a furniture layout"}
               disabled={
@@ -2062,7 +2078,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 }
                 const preview = planHouseArrangement(house.house_type_id, placements, slots);
                 if (!preview) {
-                  toast.error("There isn't enough room for every item. Store a few items, then try again.");
+                  toast.error(
+                    "There isn't enough room for every item. Store a few items, then try again.",
+                  );
                   return;
                 }
                 setSelectedPlacement(null);
@@ -2148,8 +2166,12 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             }}
           >
             {rearrangePreview
-              ? activeFloor === 0 ? "Preview upstairs ↑" : "Preview downstairs ↓"
-              : activeFloor === 0 ? "Go upstairs ↑" : "Go downstairs ↓"}
+              ? activeFloor === 0
+                ? "Preview upstairs ↑"
+                : "Preview downstairs ↓"
+              : activeFloor === 0
+                ? "Go upstairs ↑"
+                : "Go downstairs ↓"}
           </button>
         )}
       </div>
@@ -2172,7 +2194,9 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
           lightOn={lightOn}
           wallsClosed={editing ? wallsSetting : false}
           accessoryBand={canonicalHome?.accessoryBand ?? "basic"}
-          showCharacter={isInsideHome && !rearrangePreview && (outside.kind !== "entering" || doorSequence)}
+          showCharacter={
+            isInsideHome && !rearrangePreview && (outside.kind !== "entering" || doorSequence)
+          }
           characterName={character?.name ?? "Your character"}
           appearance={appearance}
           gender={character?.gender ?? "nonbinary"}
@@ -2321,9 +2345,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             />
           </div>
         )}
-        {(activeSleep ||
-          (!timedPillShown &&
-            (movement.walking || walkingTask || startingTask || timedActivity))) && (
+        {(activeSleep || (!timedPillShown && timedActivity)) && (
           <div className="house-task-actions" role="group" aria-label="Task controls">
             {activeSleep ? (
               <>
@@ -2338,7 +2360,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 </button>
               </>
             ) : (
-              // Walking or a task without a pill: the Cancel button is the only way to stop it.
+              // A timed task without a pill: Cancel is the only way to stop it. Walking has no Cancel.
               <button
                 type="button"
                 className="house-task-cancel"
