@@ -180,6 +180,13 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
               <span className="pw-row-text">
                 <b>{doc.title}</b>
                 <small>{doc.issued ? "Ready" : `${doc.office} · ${formatNaira(doc.fee)}`}</small>
+                {!doc.issued && (
+                  <small className={doc.open_now ? "pw-office-open" : "pw-office-closed"}>
+                    {doc.open_now
+                      ? "Open now"
+                      : `Closed now · open Mon–Fri, ${doc.open_hour}:00–${doc.close_hour}:00`}
+                  </small>
+                )}
               </span>
               {doc.issued ? (
                 <span className="pw-soon pw-ready">Ready</span>
@@ -187,7 +194,7 @@ export function PhoneWalletApp({ onClosePhone }: { onClosePhone?: () => void }) 
                 <button
                   type="button"
                   className="pw-get"
-                  disabled={issue.isPending}
+                  disabled={issue.isPending || !doc.open_now}
                   onClick={() => issue.mutate(doc.slug)}
                 >
                   Get
