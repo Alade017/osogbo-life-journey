@@ -308,7 +308,7 @@ function GameLayout() {
               className={cn(
                 "game-shell city-game navigation-redesign card-refresh dashboard-ui-refresh min-h-screen pb-20 md:pb-0",
                 pathname === "/house" && "home-scene",
-                homeHud && "home-hud",
+                (homeHud || outsideHud) && "home-hud",
                 pathname === "/neighborhood" && "neighborhood-hud",
                 profile?.reduced_motion && "reduce-motion",
                 phoneOpen && "phone-open",
