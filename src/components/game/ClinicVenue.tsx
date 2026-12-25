@@ -12,11 +12,11 @@ import { VenueVisitor } from "@/components/3d/VenueVisitor";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
-import { CLINIC_ROOMS } from "@/game/tier-one-clinic";
 import { CLINIC_ROOM_APPROACH, CLINIC_SPAWN } from "@/game/clinic-navigation";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import type { ClinicVisit, ClinicVisitStatus } from "@/lib/clinic-visit";
 import { ClinicVisitPanel } from "./ClinicVisitPanel";
+import { ClinicFixtureSheet } from "./ClinicFixtureSheet";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
 
@@ -43,9 +43,10 @@ export function ClinicVenue({
   );
   const venue = getLocationVenueDesign(slug, locationName);
   const heading = useId();
-  const [exterior, setExterior] = useState(false);
+  // The clinic stays on the inside view; the grounds toggle was removed with the other move-to controls.
+  const exterior = false;
   const [room, setRoom] = useState("reception");
-  const [fixture, setFixture] = useState(venue.fixtures[0]?.id ?? "");
+  const [openFixture, setOpenFixture] = useState<string | null>(null);
   const [visit, setVisit] = useState<ClinicVisit | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
   const unavailable = useCallback(() => setStatus("fallback"), []);
@@ -53,10 +54,6 @@ export function ClinicVenue({
     () => setStatus((status) => (status === "loading" ? "ready" : status)),
     [],
   );
-  const cancel = walk.cancel;
-  useEffect(() => {
-    if (exterior) cancel();
-  }, [exterior, cancel]);
   useEffect(() => {
     if (walk.room) setRoom(walk.room);
   }, [walk.room]);
@@ -74,7 +71,6 @@ export function ClinicVenue({
         ? visit.staff
         : null;
   const onStage = (stage: ClinicVisitStatus) => {
-    if (exterior) return;
     const target =
       stage === "waiting"
         ? CLINIC_ROOM_APPROACH["waiting"]
@@ -90,19 +86,6 @@ export function ClinicVenue({
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3 md:p-5"}
       aria-labelledby={heading}
     >
-      <div data-venue-toolbar role="group" aria-label="Clinic view" className="flex gap-2">
-        {[false, true].map((value) => (
-          <button
-            key={String(value)}
-            type="button"
-            aria-pressed={exterior === value}
-            onClick={() => setExterior(value)}
-            className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {value ? "Clinic grounds" : "Inside clinic"}
-          </button>
-        ))}
-      </div>
       <div
         data-venue-viewport
         className="relative h-[55svh] min-h-72 overflow-hidden rounded-lg border border-edge bg-muted"
@@ -129,11 +112,10 @@ export function ClinicVenue({
               <TierOneClinicScene
                 exterior={exterior}
                 selectedRoom={room}
-                onRoomSelect={setRoom}
                 onWalkTo={walk.walkTo}
                 fixtures={venue.fixtures}
-                selected={fixture}
-                onSelect={setFixture}
+                selected={openFixture ?? ""}
+                onSelect={setOpenFixture}
               />
               {!exterior && character && (
                 <WorldCharacter
@@ -171,55 +153,23 @@ export function ClinicVenue({
           </p>
         )}
       </div>
+      <p role="status" className="text-sm text-muted-foreground">
+        {walk.message}
+      </p>
       <details data-venue-controls open={!immersive}>
-        <summary>Care & rooms</summary>
+        <summary>Clinic visits</summary>
         <div>
-          {!exterior && (
-            <>
-              <details>
-                <summary className="cursor-pointer rounded-lg border border-edge p-3 text-sm font-semibold">
-                  Rooms
-                </summary>
-                <div role="group" aria-label="Clinic rooms" className="mt-2 flex flex-wrap gap-2">
-                  {CLINIC_ROOMS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={room === item.id}
-                      disabled={!CLINIC_ROOM_APPROACH[item.id]}
-                      onClick={() => {
-                        const target = CLINIC_ROOM_APPROACH[item.id];
-                        if (target) {
-                          setRoom(item.id);
-                          walk.walkTo(target);
-                        }
-                      }}
-                      className="rounded-full border border-edge bg-card px-3 py-3 text-sm disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                    >
-                      {item.name}
-                      {!CLINIC_ROOM_APPROACH[item.id] ? " · Staff only" : ""}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => walk.walkTo(CLINIC_SPAWN)}
-                    className="rounded-lg border border-edge px-3 py-3 text-sm"
-                  >
-                    Return to entrance
-                  </button>
-                </div>
-              </details>
-              <p role="status" className="text-sm text-muted-foreground">
-                {walk.message}
-              </p>
-              <p className="text-sm">
-                {venue.fixtures.find((item) => item.id === fixture)?.detail}
-              </p>
-            </>
-          )}
           <ClinicVisitPanel onStage={onStage} onVisit={setVisit} />
         </div>
       </details>
+      <ClinicFixtureSheet
+        open={openFixture !== null}
+        onOpenChange={(next) => {
+          if (!next) setOpenFixture(null);
+        }}
+        venueSlug={slug}
+        fixture={venue.fixtures.find((item) => item.id === openFixture) ?? null}
+      />
     </section>
   );
 }

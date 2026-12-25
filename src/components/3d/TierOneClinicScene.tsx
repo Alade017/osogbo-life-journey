@@ -126,7 +126,6 @@ function RoomProps({ room }: { room: ClinicRoom }) {
 function TierOneClinicContents({
   exterior = false,
   selectedRoom = "reception",
-  onRoomSelect,
   fixtures,
   selected,
   onSelect,
@@ -134,7 +133,6 @@ function TierOneClinicContents({
 }: {
   exterior?: boolean;
   selectedRoom?: string;
-  onRoomSelect?: (id: string) => void;
   fixtures?: readonly VenueFixture[];
   selected?: string;
   onSelect?: (id: string) => void;
@@ -204,16 +202,7 @@ function TierOneClinicContents({
       ))}
       <Box position={[0, 0.04, -1]} size={[23, 0.025, 0.1]} color={WORLD_PALETTE.foliage} />
       {CLINIC_ROOMS.map((room) => (
-        <group
-          key={room.id}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (e.delta <= 5) {
-              onRoomSelect?.(room.id);
-              if (!exterior) onWalkTo?.([e.point.x + 12, e.point.z + 9]);
-            }
-          }}
-        >
+        <group key={room.id}>
           <Box
             position={[room.x + room.width / 2 - 12, 0.025, room.z + room.depth / 2 - 9]}
             size={[room.width - 0.1, 0.04, room.depth - 0.1]}

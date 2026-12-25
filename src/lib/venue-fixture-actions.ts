@@ -12,6 +12,25 @@ const FIXTURE_VIEW_ACTIONS: Record<string, Record<string, readonly FixtureViewAc
       { id: "inspect", label: "Inspect", text: "A simple neighborhood service point." },
     ],
   },
+  "community-clinic": {
+    "clinic-reception": [
+      {
+        id: "ask-visit",
+        label: "Ask about a visit",
+        text: "Visits are checked in and followed in the clinic visit panel below the scene.",
+      },
+    ],
+    "clinic-seats": [
+      { id: "sit", label: "Sit and wait", text: "You take a seat in the waiting area." },
+    ],
+    "clinic-care": [
+      {
+        id: "look",
+        label: "Look at the station",
+        text: "The treatment station is kept ready for patients.",
+      },
+    ],
+  },
 };
 
 /** Two taps on the floor within this window open the venue's activities. */

@@ -165,8 +165,7 @@ it("marks each venue ready without recreating Canvas and isolates its camera", a
     vi.advanceTimersByTime(6000);
   });
   expect(screen.queryByText(/The 3D scene is unavailable/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Clinic grounds" }));
-  expect(state.cancel).toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Clinic grounds" })).toBeNull();
   expect(screen.getByTestId("renderer")).toBe(renderer);
   expect(state.mounts).toBe(1);
 });
@@ -189,8 +188,7 @@ it.each(["compound", "campus", "clinic"])(
       );
     } else {
       expect(screen.getByRole("button", { name: "Clinic services" })).toBeEnabled();
-      fireEvent.click(screen.getByRole("button", { name: "Clinic grounds" }));
-      expect(state.cancel).toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: "Clinic grounds" })).toBeNull();
     }
     state.broken = "";
     view.rerender(<Game venue={venue === "compound" ? "campus" : "compound"} />);
