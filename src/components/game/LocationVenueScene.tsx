@@ -1279,11 +1279,7 @@ export function LocationVenueScene({
         <div
           aria-hidden="true"
           className="absolute inset-0 z-[6] cursor-not-allowed bg-background/10"
-        >
-          <p className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-card px-3 py-1 text-xs font-semibold shadow">
-            Closed right now · view only
-          </p>
-        </div>
+        ></div>
       )}
     </>
   );
