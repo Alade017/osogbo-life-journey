@@ -3,88 +3,17 @@ import {
   CLINIC_CORRIDORS,
   CLINIC_ROOMS,
   CLINIC_SOLIDS,
+  CLINIC_WALLS,
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
   type ClinicPoint,
   type ClinicRect,
-  type ClinicRoom,
 } from "./community-clinic-layout";
 
 export type { ClinicPoint } from "./community-clinic-layout";
 export { CLINIC_SPAWN, CLINIC_ROOM_APPROACH };
 
 const RADIUS = 0.38;
-const WALL_THICKNESS = CLINIC_BUILDING.wallThickness;
-
-function fullWall(room: ClinicRoom, side: "north" | "south" | "east" | "west"): ClinicRect {
-  if (side === "north")
-    return { x: room.x, z: room.z - WALL_THICKNESS / 2, width: room.width, depth: WALL_THICKNESS };
-  if (side === "south")
-    return {
-      x: room.x,
-      z: room.z + room.depth - WALL_THICKNESS / 2,
-      width: room.width,
-      depth: WALL_THICKNESS,
-    };
-  if (side === "west")
-    return { x: room.x - WALL_THICKNESS / 2, z: room.z, width: WALL_THICKNESS, depth: room.depth };
-  return {
-    x: room.x + room.width - WALL_THICKNESS / 2,
-    z: room.z,
-    width: WALL_THICKNESS,
-    depth: room.depth,
-  };
-}
-
-function roomWallSegments(room: ClinicRoom): ClinicRect[] {
-  const { side, center, width } = room.door;
-  const gapStart = (side === "north" || side === "south" ? center[0] : center[1]) - width / 2;
-  const gapEnd = gapStart + width;
-  const walls: ClinicRect[] = [];
-
-  for (const edge of ["north", "south", "east", "west"] as const) {
-    if (edge !== side) {
-      walls.push(fullWall(room, edge));
-      continue;
-    }
-    if (edge === "north" || edge === "south") {
-      const z = edge === "north" ? room.z : room.z + room.depth;
-      if (gapStart > room.x)
-        walls.push({
-          x: room.x,
-          z: z - WALL_THICKNESS / 2,
-          width: gapStart - room.x,
-          depth: WALL_THICKNESS,
-        });
-      if (gapEnd < room.x + room.width)
-        walls.push({
-          x: gapEnd,
-          z: z - WALL_THICKNESS / 2,
-          width: room.x + room.width - gapEnd,
-          depth: WALL_THICKNESS,
-        });
-    } else {
-      const x = edge === "west" ? room.x : room.x + room.width;
-      if (gapStart > room.z)
-        walls.push({
-          x: x - WALL_THICKNESS / 2,
-          z: room.z,
-          width: WALL_THICKNESS,
-          depth: gapStart - room.z,
-        });
-      if (gapEnd < room.z + room.depth)
-        walls.push({
-          x: x - WALL_THICKNESS / 2,
-          z: gapEnd,
-          width: WALL_THICKNESS,
-          depth: room.z + room.depth - gapEnd,
-        });
-    }
-  }
-  return walls;
-}
-
-const walls = CLINIC_ROOMS.flatMap(roomWallSegments);
 
 const inside = (point: ClinicPoint, rect: ClinicRect, margin = 0) =>
   point[0] >= rect.x + margin &&
@@ -92,10 +21,12 @@ const inside = (point: ClinicPoint, rect: ClinicRect, margin = 0) =>
   point[1] >= rect.z + margin &&
   point[1] <= rect.z + rect.depth - margin;
 
-function insideDoorThreshold(point: ClinicPoint, room: ClinicRoom) {
+function insideDoorThreshold(point: ClinicPoint, room: (typeof CLINIC_ROOMS)[number]) {
   const { side, center, width } = room.door;
   const alongWall =
-    side === "north" || side === "south" ? Math.abs(point[0] - center[0]) : Math.abs(point[1] - center[1]);
+    side === "north" || side === "south"
+      ? Math.abs(point[0] - center[0])
+      : Math.abs(point[1] - center[1]);
   const wallCoordinate =
     side === "north"
       ? room.z
@@ -122,13 +53,12 @@ export function canWalkClinic(point: ClinicPoint) {
     return false;
 
   if (CLINIC_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
-  if (walls.some((wall) => inside(point, wall, -RADIUS))) return false;
+  if (CLINIC_WALLS.some((wall) => inside(point, wall, -RADIUS))) return false;
   if (CLINIC_CORRIDORS.some((corridor) => inside(point, corridor))) return true;
 
-  for (const room of CLINIC_ROOMS) {
-    if (inside(point, room, RADIUS) || insideDoorThreshold(point, room)) return true;
-  }
-  return false;
+  return CLINIC_ROOMS.some(
+    (room) => inside(point, room, RADIUS) || insideDoorThreshold(point, room),
+  );
 }
 
 /** Half-metre four-neighbour BFS; no diagonal corner cutting or through-wall shortcuts. */
