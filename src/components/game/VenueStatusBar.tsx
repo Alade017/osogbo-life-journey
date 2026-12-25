@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Plus, Wallet } from "lucide-react";
 import { formatNairaShort, q } from "@/lib/game";
-import { HomeTopLead } from "@/components/game/WorldEnvironment";
+import { VenueTopLead } from "@/components/game/WorldEnvironment";
 import {
   openNotificationsPopup,
   useNotificationsPopup,
@@ -21,7 +21,7 @@ export function VenueStatusBar() {
     <div className="home-dashboard venue-status-bar">
       <header className="hd-status" aria-label="Venue status">
         <div className="hd-lead">
-          <HomeTopLead />
+          <VenueTopLead />
         </div>
         <div className="hd-status-actions">
           <button

@@ -307,6 +307,8 @@ export function WorshipVenue({ slug, locationName }: { slug: string; locationNam
           )}
           <Button
             variant="outline"
+            className="rounded-full"
+            style={{ background: "#fffdfa", color: "#14213d", borderColor: "rgb(20 33 61 / 0.08)" }}
             disabled={praying}
             onClick={() => {
               if (prayerStarting) {
