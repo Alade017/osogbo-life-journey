@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  SceneHeader,
+  scenePrimaryButtonClass,
+  sceneButtonClass,
+} from "@/components/game/scene-shell/SceneHeader";
+import {
   ROOM_DEFINITIONS,
   getFurnitureUpgradeCost,
   getRoomFurniture,
@@ -165,31 +170,23 @@ export function HouseInterior() {
 
   return (
     <div className="space-y-5 px-2 pb-8 pt-3 md:px-0">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-            Property interior
-          </p>
-          <h1 className="font-display text-3xl font-black text-ink">My house</h1>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/home"
-            search={{ visit: undefined }}
-            className="inline-flex items-center rounded-full border border-border bg-background px-3 py-2 text-sm font-semibold text-ink hover:border-primary hover:text-primary"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to home
-          </Link>
-          <Link
-            to="/map"
-            className="inline-flex items-center rounded-full bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            <House className="mr-2 h-4 w-4" />
-            World map
-          </Link>
-        </div>
-      </div>
+      <SceneHeader
+        level="h1"
+        eyebrow="Property interior"
+        title="My house"
+        actions={
+          <>
+            <Link to="/home" search={{ visit: undefined }} className={sceneButtonClass}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to home
+            </Link>
+            <Link to="/map" className={scenePrimaryButtonClass}>
+              <House className="mr-2 h-4 w-4" />
+              World map
+            </Link>
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-[1.5fr_0.8fr]">
         <section className="game-panel overflow-hidden p-4">

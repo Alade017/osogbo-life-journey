@@ -1,4 +1,5 @@
 import { specialistHospital } from "@/lib/specialist-hospital-location";
+import { SceneHeader } from "@/components/game/scene-shell/SceneHeader";
 import { veterinaryClinic } from "@/lib/veterinary-clinic-location";
 import { useRenderQuality } from "@/hooks/use-render-quality";
 import { useQuery } from "@tanstack/react-query";
@@ -598,17 +599,12 @@ function BasicLocationVenueScene({
       className={immersive ? "destination-venue-root" : "game-panel space-y-4 p-4 md:p-6"}
       aria-labelledby="location-venue-title"
     >
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            {locationName} · venue interior
-          </p>
-          <h2 id="location-venue-title" className="text-2xl font-bold">
-            {venue.name}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{venue.description}</p>
-        </div>
-      </header>
+      <SceneHeader
+        eyebrow={`${locationName} · venue interior`}
+        title={venue.name}
+        titleId="location-venue-title"
+        description={venue.description}
+      />
 
       <div
         data-venue-viewport
@@ -1094,7 +1090,7 @@ function BasicLocationVenueScene({
                       type="button"
                       aria-pressed={preferredMode === mode}
                       onClick={() => setPreferredMode(mode)}
-                      className="rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                      className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                     >
                       {TRAVEL_MODE_DETAILS[mode].label}
                     </button>
@@ -1108,7 +1104,7 @@ function BasicLocationVenueScene({
               <a
                 href={transportMapHref(preferredMode)}
                 onClick={cancelVenueMovement}
-                className="inline-flex rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+                className="inline-flex rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
               >
                 Choose destination
               </a>
@@ -1119,14 +1115,14 @@ function BasicLocationVenueScene({
               <Link
                 to="/jobs"
                 onClick={cancelVenueMovement}
-                className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+                className="rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
               >
                 Jobs & shifts
               </Link>
               <Link
                 to="/education"
                 onClick={cancelVenueMovement}
-                className="rounded-lg border border-edge bg-card px-4 py-3 text-sm font-semibold"
+                className="rounded-full border border-edge bg-card px-4 py-3 text-sm font-semibold"
               >
                 Courses
               </Link>
@@ -1139,7 +1135,7 @@ function BasicLocationVenueScene({
                 cancelVenueMovement();
                 onBankServices();
               }}
-              className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+              className="rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               Access bank services
             </button>
@@ -1151,7 +1147,7 @@ function BasicLocationVenueScene({
                 cancelVenueMovement();
                 onBrowseMarket();
               }}
-              className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+              className="rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
               {venue.retailInterior ? "Browse shop catalogue" : "Browse market offers"}
             </button>
@@ -1160,7 +1156,7 @@ function BasicLocationVenueScene({
             <button
               type="button"
               onClick={handleExit}
-              className="rounded-lg border border-edge bg-card px-3 py-2 text-sm font-semibold"
+              className="rounded-full border border-edge bg-card px-3 py-2 text-sm font-semibold"
             >
               Exit venue
             </button>
@@ -1175,7 +1171,7 @@ function BasicLocationVenueScene({
                     type="button"
                     aria-pressed={fixture.id === selectedFixture}
                     onClick={() => handleFixtureSelect(fixture.id)}
-                    className="rounded-lg border border-edge bg-card px-3 py-2 text-sm font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="rounded-full border border-edge bg-card px-3 py-2 text-sm font-semibold hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={
                       fixture.id === selectedFixture
                         ? {

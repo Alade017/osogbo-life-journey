@@ -68,7 +68,7 @@ export function SchoolCampusVenue({
         <Link
           to="/education"
           onClick={walk.cancelActivity}
-          className="rounded-lg border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+          className="rounded-full border border-edge bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
         >
           View courses
         </Link>
@@ -83,7 +83,7 @@ export function SchoolCampusVenue({
           type="button"
           disabled={walk.entering || status === "fallback"}
           onClick={() => void walk.returnToEntrance()}
-          className="shrink-0 rounded-lg border border-edge bg-card px-3 py-3 text-sm"
+          className="shrink-0 rounded-full border border-edge bg-card px-3 py-3 text-sm"
         >
           Return to entrance
         </button>
@@ -96,7 +96,7 @@ export function SchoolCampusVenue({
             onClick={() => {
               void walk.selectArea(item.id);
             }}
-            className="shrink-0 rounded-lg border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="shrink-0 rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {item.name}
           </button>
