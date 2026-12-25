@@ -179,3 +179,30 @@
   :is(button, a)[class~="disabled:opacity-50"]:disabled {
   opacity: 0.5;
 }
+
+/* District and venue screens: the weather strip no longer runs behind the top bar.
+   The top bar already shows the time and wallet, so the duplicate weather and clock text is hidden,
+   and outage or event messages sit on their own row under the bar. Only applies where the venue top bar is present. */
+.game-shell.home-hud:has(.venue-status-bar) .world-environment {
+  position: absolute;
+  top: 78px;
+  left: 18px;
+  right: 18px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.game-shell.home-hud:has(.venue-status-bar) .world-environment .world-clock-label,
+.game-shell.home-hud:has(.venue-status-bar) .world-environment .home-weather-copy,
+.game-shell.home-hud:has(.venue-status-bar) .world-environment .world-condition {
+  display: none;
+}
+.game-shell.home-hud:has(.venue-status-bar) .world-environment > * {
+  pointer-events: auto;
+}
