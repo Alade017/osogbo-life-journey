@@ -26,6 +26,8 @@ vi.mock("@tanstack/react-router", () => ({
     useSearch: () => ({ landmark: state.landmark }),
   }),
   useNavigate: () => state.navigate,
+  useRouterState: ({ select }: { select: (s: unknown) => unknown }) =>
+    select({ location: { href: "/location/test", pathname: "/location/test", search: {} } }),
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: state.error } }));
