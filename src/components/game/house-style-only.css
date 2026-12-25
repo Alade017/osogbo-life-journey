@@ -31,3 +31,45 @@
 .game-shell .world-environment .world-condition {
   color: var(--color-ink);
 }
+
+/* Weather and clock strip: the dark gradient becomes the home cream card */
+.game-shell .world-environment {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Goals: the dark background sits on the summary, so style the summary */
+.game-shell .neighborhood-hud-tools details summary,
+.game-shell .neighborhood-active-goal summary {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Round layers button */
+.game-shell .game-needs-rail .game-needs-toggle {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Offline notice: cream card with ink text, not black */
+.game-shell .neighborhood-connection-notice {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* "Enter my home" pill: cream like "Enter home" on the home screen */
+.game-shell button.rounded-full.bg-primary {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
