@@ -1,108 +1,186 @@
-import { CLINIC_ROOMS, CLINIC_CORRIDORS, type ClinicRect } from "./tier-one-clinic";
-export type ClinicPoint = readonly [number, number];
-export const CLINIC_SPAWN: ClinicPoint = [12, 17];
+import {
+  CLINIC_BUILDING,
+  CLINIC_CORRIDORS,
+  CLINIC_ROOMS,
+  CLINIC_SOLIDS,
+  CLINIC_SPAWN,
+  CLINIC_ROOM_APPROACH,
+  type ClinicPoint,
+  type ClinicRect,
+  type ClinicRoom,
+} from "./community-clinic-layout";
+
+export type { ClinicPoint } from "./community-clinic-layout";
+export { CLINIC_SPAWN, CLINIC_ROOM_APPROACH };
+
 const RADIUS = 0.38;
-/** Physical prop footprints for the authored room furniture, in layout coordinates. */
-export const CLINIC_SOLIDS: readonly ClinicRect[] = [
-  { x: 2.3, z: 1.9, width: 1.4, depth: 2.2 },
-  { x: 0, z: 0.6, width: 2.5, depth: 0.8 },
-  { x: 5.25, z: 0.65, width: 0.5, depth: 1.3 },
-  { x: 12.5, z: 3.25, width: 0.6, depth: 0.9 },
-  { x: 13.975, z: 3.35, width: 0.65, depth: 0.5 },
-  { x: 18.3, z: 0.15, width: 0.8, depth: 1.05 },
-  { x: 22.9, z: 0.15, width: 0.8, depth: 1.05 },
-  { x: 19.75, z: 3.6, width: 2.5, depth: 0.8 },
-  { x: 2.75, z: 12.6, width: 2.5, depth: 0.8 },
-  { x: 1.075, z: 15.8, width: 0.45, depth: 0.4 },
-  { x: 17.7, z: 12.2, width: 2.6, depth: 0.7 },
-  { x: 17.7, z: 15.2, width: 2.6, depth: 0.7 },
-  { x: 22.4, z: 10.75, width: 0.8, depth: 0.5 },
-];
-const inside = (p: ClinicPoint, r: ClinicRect, margin = 0) =>
-  p[0] >= r.x + margin &&
-  p[0] <= r.x + r.width - margin &&
-  p[1] >= r.z + margin &&
-  p[1] <= r.z + r.depth - margin;
-const walls: ClinicRect[] = CLINIC_ROOMS.flatMap((r) => {
-  const z = r.z < 6 ? r.z + r.depth : r.z;
-  return [
-    { x: r.x - 0.06, z: r.z, width: 0.12, depth: r.depth },
-    { x: r.x + r.width - 0.06, z: r.z, width: 0.12, depth: r.depth },
-    { x: r.x, z: z - 0.06, width: r.doorX - 0.8 - r.x, depth: 0.12 },
-    { x: r.doorX + 0.8, z: z - 0.06, width: r.x + r.width - r.doorX - 0.8, depth: 0.12 },
-  ];
-});
-export function canWalkClinic(p: ClinicPoint) {
+const WALL_THICKNESS = CLINIC_BUILDING.wallThickness;
+
+function fullWall(room: ClinicRoom, side: "north" | "south" | "east" | "west"): ClinicRect {
+  if (side === "north")
+    return { x: room.x, z: room.z - WALL_THICKNESS / 2, width: room.width, depth: WALL_THICKNESS };
+  if (side === "south")
+    return {
+      x: room.x,
+      z: room.z + room.depth - WALL_THICKNESS / 2,
+      width: room.width,
+      depth: WALL_THICKNESS,
+    };
+  if (side === "west")
+    return { x: room.x - WALL_THICKNESS / 2, z: room.z, width: WALL_THICKNESS, depth: room.depth };
+  return {
+    x: room.x + room.width - WALL_THICKNESS / 2,
+    z: room.z,
+    width: WALL_THICKNESS,
+    depth: room.depth,
+  };
+}
+
+function roomWallSegments(room: ClinicRoom): ClinicRect[] {
+  const { side, center, width } = room.door;
+  const gapStart = (side === "north" || side === "south" ? center[0] : center[1]) - width / 2;
+  const gapEnd = gapStart + width;
+  const walls: ClinicRect[] = [];
+
+  for (const edge of ["north", "south", "east", "west"] as const) {
+    if (edge !== side) {
+      walls.push(fullWall(room, edge));
+      continue;
+    }
+    if (edge === "north" || edge === "south") {
+      const z = edge === "north" ? room.z : room.z + room.depth;
+      if (gapStart > room.x)
+        walls.push({
+          x: room.x,
+          z: z - WALL_THICKNESS / 2,
+          width: gapStart - room.x,
+          depth: WALL_THICKNESS,
+        });
+      if (gapEnd < room.x + room.width)
+        walls.push({
+          x: gapEnd,
+          z: z - WALL_THICKNESS / 2,
+          width: room.x + room.width - gapEnd,
+          depth: WALL_THICKNESS,
+        });
+    } else {
+      const x = edge === "west" ? room.x : room.x + room.width;
+      if (gapStart > room.z)
+        walls.push({
+          x: x - WALL_THICKNESS / 2,
+          z: room.z,
+          width: WALL_THICKNESS,
+          depth: gapStart - room.z,
+        });
+      if (gapEnd < room.z + room.depth)
+        walls.push({
+          x: x - WALL_THICKNESS / 2,
+          z: gapEnd,
+          width: WALL_THICKNESS,
+          depth: room.z + room.depth - gapEnd,
+        });
+    }
+  }
+  return walls;
+}
+
+const walls = CLINIC_ROOMS.flatMap(roomWallSegments);
+
+const inside = (point: ClinicPoint, rect: ClinicRect, margin = 0) =>
+  point[0] >= rect.x + margin &&
+  point[0] <= rect.x + rect.width - margin &&
+  point[1] >= rect.z + margin &&
+  point[1] <= rect.z + rect.depth - margin;
+
+function insideDoorThreshold(point: ClinicPoint, room: ClinicRoom) {
+  const { side, center, width } = room.door;
+  const alongWall =
+    side === "north" || side === "south" ? Math.abs(point[0] - center[0]) : Math.abs(point[1] - center[1]);
+  const wallCoordinate =
+    side === "north"
+      ? room.z
+      : side === "south"
+        ? room.z + room.depth
+        : side === "west"
+          ? room.x
+          : room.x + room.width;
+  const acrossWall =
+    side === "north" || side === "south"
+      ? Math.abs(point[1] - wallCoordinate)
+      : Math.abs(point[0] - wallCoordinate);
+  return alongWall <= width / 2 - RADIUS && acrossWall <= RADIUS + 0.05;
+}
+
+export function canWalkClinic(point: ClinicPoint) {
   if (
-    !p.every(Number.isFinite) ||
-    p[0] < RADIUS ||
-    p[0] > 24 - RADIUS ||
-    p[1] < RADIUS ||
-    p[1] > 18 - RADIUS
+    !point.every(Number.isFinite) ||
+    point[0] < -CLINIC_BUILDING.width / 2 + RADIUS ||
+    point[0] > CLINIC_BUILDING.width / 2 - RADIUS ||
+    point[1] < -CLINIC_BUILDING.depth / 2 + RADIUS ||
+    point[1] > CLINIC_BUILDING.depth / 2 - RADIUS
   )
     return false;
-  const blocked = CLINIC_ROOMS.filter((r) => r.id === "staff" || r.id === "supply");
-  if (blocked.some((r) => inside(p, r, -RADIUS))) return false;
-  if ([...CLINIC_SOLIDS, ...walls].some((r) => inside(p, r, -RADIUS))) return false;
-  if (CLINIC_CORRIDORS.some((r) => inside(p, r))) return true;
-  for (const r of CLINIC_ROOMS) {
-    if (inside(p, r, RADIUS)) return true;
-    const doorZ = r.z < 6 ? r.z + r.depth : r.z;
-    if (Math.abs(p[0] - r.doorX) <= 0.8 - RADIUS && Math.abs(p[1] - doorZ) <= RADIUS + 0.05)
-      return true;
+
+  if (CLINIC_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
+  if (walls.some((wall) => inside(point, wall, -RADIUS))) return false;
+  if (CLINIC_CORRIDORS.some((corridor) => inside(point, corridor))) return true;
+
+  for (const room of CLINIC_ROOMS) {
+    if (inside(point, room, RADIUS) || insideDoorThreshold(point, room)) return true;
   }
   return false;
 }
-/** Half-tile four-neighbour BFS; no diagonal corner cutting or through-wall shortcuts. */
+
+/** Half-metre four-neighbour BFS; no diagonal corner cutting or through-wall shortcuts. */
 export function clinicPath(from: ClinicPoint, to: ClinicPoint): ClinicPoint[] | null {
-  const snap = (p: ClinicPoint): ClinicPoint => [
-    Math.round(p[0] * 2) / 2,
-    Math.round(p[1] * 2) / 2,
+  const snap = (point: ClinicPoint): ClinicPoint => [
+    Math.round(point[0] * 2) / 2,
+    Math.round(point[1] * 2) / 2,
   ];
-  const start = snap(from),
-    end = snap(to),
-    key = (p: ClinicPoint) => `${p[0]},${p[1]}`;
+  const start = snap(from);
+  const end = snap(to);
+  const key = (point: ClinicPoint) => point[0] + "," + point[1];
+
   if (!canWalkClinic(from) || !canWalkClinic(to) || !canWalkClinic(start) || !canWalkClinic(end))
     return null;
+
   const segmentClear = (a: ClinicPoint, b: ClinicPoint) => {
     const steps = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.1));
-    return Array.from({ length: steps + 1 }, (_, i) => i / steps).every((t) =>
+    return Array.from({ length: steps + 1 }, (_, index) => index / steps).every((t) =>
       canWalkClinic([a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t]),
     );
   };
+
   if (!segmentClear(from, start) || !segmentClear(end, to)) return null;
-  const queue: ClinicPoint[] = [start],
-    parents = new Map<string, ClinicPoint | null>([[key(start), null]]);
-  for (let i = 0; i < queue.length; i++) {
-    const p = queue[i]!;
-    if (key(p) === key(end)) {
+
+  const queue: ClinicPoint[] = [start];
+  const parents = new Map<string, ClinicPoint | null>([[key(start), null]]);
+
+  for (let index = 0; index < queue.length; index++) {
+    const point = queue[index]!;
+    if (key(point) === key(end)) {
       const route: ClinicPoint[] = [];
-      for (let at: ClinicPoint | null = p; at; at = parents.get(key(at)) ?? null) route.push(at);
+      for (let at: ClinicPoint | null = point; at; at = parents.get(key(at)) ?? null)
+        route.push(at);
       return [from, ...route.reverse(), to];
     }
+
     for (const [dx, dz] of [
       [0.5, 0],
       [-0.5, 0],
       [0, 0.5],
       [0, -0.5],
     ] as const) {
-      const next: ClinicPoint = [p[0] + dx, p[1] + dz];
+      const next: ClinicPoint = [point[0] + dx, point[1] + dz];
       if (
         parents.has(key(next)) ||
         !canWalkClinic(next) ||
-        !canWalkClinic([(p[0] + next[0]) / 2, (p[1] + next[1]) / 2])
+        !canWalkClinic([(point[0] + next[0]) / 2, (point[1] + next[1]) / 2])
       )
         continue;
-      parents.set(key(next), p);
+      parents.set(key(next), point);
       queue.push(next);
     }
   }
   return null;
 }
-export const CLINIC_ROOM_APPROACH: Readonly<Record<string, ClinicPoint>> = {
-  reception: [7, 13],
-  waiting: [16, 14],
-  exam: [4.5, 4.5],
-  restroom: [13.5, 5],
-  pharmacy: [21, 5],
-};
