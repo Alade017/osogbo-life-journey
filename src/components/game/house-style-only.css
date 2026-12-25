@@ -235,3 +235,37 @@
   box-shadow: var(--elevation-card);
   color: var(--color-ink) !important;
 }
+
+/* Venue top bar: no dark strip behind the time pill, and the time reads in ink */
+.game-shell .venue-status-bar .hd-lead {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.game-shell .venue-status-bar .home-world-conditions {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--elevation-card) !important;
+}
+.game-shell .venue-status-bar .home-world-conditions,
+.game-shell .venue-status-bar .home-world-conditions *,
+.game-shell .venue-status-bar .world-clock-label {
+  color: var(--color-ink) !important;
+}
+
+/* Venue overlay panels and dark buttons: home cream cards with ink text (they were dark with dark text) */
+.game-shell .destination-scene :is(div, p)[class*="bg-background/90"],
+.game-shell .destination-venue-root :is(div, p)[class*="bg-background/90"] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink) !important;
+}
+.game-shell .destination-scene :is(button, a)[class~="bg-foreground"],
+.game-shell .destination-venue-root :is(button, a)[class~="bg-foreground"] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink) !important;
+  border-radius: 9999px;
+}
