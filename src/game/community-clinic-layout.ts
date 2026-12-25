@@ -135,6 +135,76 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   },
 ];
 
+function roomWallSegments(room: ClinicRoom): ClinicRect[] {
+  const { side, center, width } = room.door;
+  const gapStart = (side === "north" || side === "south" ? center[0] : center[1]) - width / 2;
+  const gapEnd = gapStart + width;
+  const thickness = CLINIC_BUILDING.wallThickness;
+  const walls: ClinicRect[] = [];
+  const fullWall = (edge: "north" | "south" | "east" | "west"): ClinicRect => {
+    if (edge === "north")
+      return { x: room.x, z: room.z - thickness / 2, width: room.width, depth: thickness };
+    if (edge === "south")
+      return {
+        x: room.x,
+        z: room.z + room.depth - thickness / 2,
+        width: room.width,
+        depth: thickness,
+      };
+    if (edge === "west")
+      return { x: room.x - thickness / 2, z: room.z, width: thickness, depth: room.depth };
+    return {
+      x: room.x + room.width - thickness / 2,
+      z: room.z,
+      width: thickness,
+      depth: room.depth,
+    };
+  };
+
+  for (const edge of ["north", "south", "east", "west"] as const) {
+    if (edge !== side) {
+      walls.push(fullWall(edge));
+      continue;
+    }
+    if (edge === "north" || edge === "south") {
+      const z = edge === "north" ? room.z : room.z + room.depth;
+      if (gapStart > room.x)
+        walls.push({
+          x: room.x,
+          z: z - thickness / 2,
+          width: gapStart - room.x,
+          depth: thickness,
+        });
+      if (gapEnd < room.x + room.width)
+        walls.push({
+          x: gapEnd,
+          z: z - thickness / 2,
+          width: room.x + room.width - gapEnd,
+          depth: thickness,
+        });
+    } else {
+      const x = edge === "west" ? room.x : room.x + room.width;
+      if (gapStart > room.z)
+        walls.push({
+          x: x - thickness / 2,
+          z: room.z,
+          width: thickness,
+          depth: gapStart - room.z,
+        });
+      if (gapEnd < room.z + room.depth)
+        walls.push({
+          x: x - thickness / 2,
+          z: gapEnd,
+          width: thickness,
+          depth: room.z + room.depth - gapEnd,
+        });
+    }
+  }
+  return walls;
+}
+
+export const CLINIC_WALLS: readonly ClinicRect[] = CLINIC_ROOMS.flatMap(roomWallSegments);
+
 export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
   { x: -22, z: -8, width: 44, depth: 4 },
   { x: -22, z: 4, width: 44, depth: 4 },
