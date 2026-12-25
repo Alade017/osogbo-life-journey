@@ -73,3 +73,27 @@
   box-shadow: var(--elevation-card);
   color: var(--color-ink);
 }
+
+/* Wallet pill outside the game shell (venue and neighbourhood status bars): navy with white text */
+.venue-status-bar .hd-balance,
+.destination-scene[data-venue] .venue-status-bar .hd-balance {
+  background: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* "+" on the wallet pill: cream circle with a navy plus, as on the home screen */
+.hd-balance .hd-balance-add {
+  background: var(--color-card);
+  color: var(--primary);
+  border: 0;
+  border-radius: 9999px;
+}
+
+/* Goals wrapper: no white box behind the pill */
+.game-shell .neighborhood-hud-tools details,
+.game-shell .neighborhood-active-goal {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
