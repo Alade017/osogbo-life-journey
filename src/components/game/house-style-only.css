@@ -1,0 +1,33 @@
+/* Game-wide controls use only the home screen styling: cream cards and pills, and the navy home wallet.
+   Applies to every game screen, including venues and the neighbourhood, so the old dark, yellow and blue controls go. */
+
+/* Wallet: navy with white text, as on the home screen */
+.game-shell .hd-balance,
+.game-shell .destination-scene[data-venue] .venue-status-bar .hd-balance {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Cream cards and pills */
+.game-shell .world-environment,
+.game-shell .neighborhood-active-goal,
+.game-shell .neighborhood-go-home,
+.game-shell .game-camera-shortcut,
+.game-shell .hd-icon-button {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+.game-shell .neighborhood-go-home,
+.game-shell .game-camera-shortcut,
+.game-shell .hd-icon-button {
+  border-radius: 9999px;
+}
+
+.game-shell .world-environment .world-clock-label,
+.game-shell .world-environment .world-condition {
+  color: var(--color-ink);
+}
