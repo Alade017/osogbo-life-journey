@@ -1,0 +1,181 @@
+/* Game-wide controls use only the home screen styling: cream cards and pills, and the navy home wallet.
+   Applies to every game screen, including venues and the neighbourhood, so the old dark, yellow and blue controls go. */
+
+/* Wallet: navy with white text, as on the home screen */
+.game-shell .hd-balance,
+.game-shell .destination-scene[data-venue] .venue-status-bar .hd-balance {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Cream cards and pills */
+.game-shell .world-environment,
+.game-shell .neighborhood-active-goal,
+.game-shell .neighborhood-go-home,
+.game-shell .game-camera-shortcut,
+.game-shell .hd-icon-button {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+.game-shell .neighborhood-go-home,
+.game-shell .game-camera-shortcut,
+.game-shell .hd-icon-button {
+  border-radius: 9999px;
+}
+
+.game-shell .world-environment .world-clock-label,
+.game-shell .world-environment .world-condition {
+  color: var(--color-ink);
+}
+
+/* Weather and clock strip: the dark gradient becomes the home cream card */
+.game-shell .world-environment {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Goals: the dark background sits on the summary, so style the summary */
+.game-shell .neighborhood-hud-tools details summary,
+.game-shell .neighborhood-active-goal summary {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Round layers button */
+.game-shell .game-needs-rail .game-needs-toggle {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Offline notice: cream card with ink text, not black */
+.game-shell .neighborhood-connection-notice {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* "Enter my home" pill: cream like "Enter home" on the home screen */
+.game-shell button.rounded-full.bg-primary {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Wallet pill outside the game shell (venue and neighbourhood status bars): navy with white text */
+.venue-status-bar .hd-balance,
+.destination-scene[data-venue] .venue-status-bar .hd-balance {
+  background: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* "+" on the wallet pill: cream circle with a navy plus, as on the home screen */
+.hd-balance .hd-balance-add {
+  background: var(--color-card);
+  color: var(--primary);
+  border: 0;
+  border-radius: 9999px;
+}
+
+/* Goals wrapper: no white box behind the pill */
+.game-shell .neighborhood-hud-tools details,
+.game-shell .neighborhood-active-goal {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Avatar: home screen card and round portrait. The blue ring and blue level badge are removed. */
+.game-shell .home-player-status {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+.game-shell .home-player-portrait {
+  background: var(--color-card);
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none;
+}
+
+.game-shell .home-player-level {
+  background: var(--color-card);
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-ink);
+}
+
+/* "Enter my home" sits clear of the avatar in the bottom-left corner */
+.game-shell button.rounded-full.bg-primary {
+  margin-left: 96px;
+}
+
+/* Time and chevron pills in every scene: cream, as on the home screen */
+.game-shell .hd-status .hd-lead > * {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Bottom navigation pill in every scene: cream card, as on the home screen */
+.game-shell > .gbb {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* House controls in every scene: "Go outside" pill and the round menu, as on the home screen */
+.game-shell .house-scene-controls button,
+.game-shell .house-scene-exit {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink);
+}
+
+/* Stage 2: buttons and cards inside venue scenes use the home design.
+   Scoped to the venue containers so the rest of the game is not affected. */
+.game-shell
+  :is(.destination-venue-root, [aria-labelledby="location-venue-title"])
+  :is(button, a)[class~="bg-primary"],
+.game-shell
+  :is(.destination-venue-root, [aria-labelledby="location-venue-title"])
+  button[class~="bg-card"] {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--elevation-card);
+  color: var(--color-ink) !important;
+  border-radius: 9999px;
+}
+
+.game-shell
+  :is(.destination-venue-root, [aria-labelledby="location-venue-title"])
+  :is(button, a, summary, div)[class~="border-edge"]:not(:is(button, a)) {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-card);
+  border-radius: var(--radius-xl);
+}
+
+.game-shell
+  :is(.destination-venue-root, [aria-labelledby="location-venue-title"])
+  :is(button, a)[class~="disabled:opacity-50"]:disabled {
+  opacity: 0.5;
+}

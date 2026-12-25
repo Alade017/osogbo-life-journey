@@ -9,18 +9,12 @@
 }
 
 /* Time and chevron pills, and the wallet card */
-.game-shell.city-game.navigation-redesign.home-hud .hd-status .hd-lead > *,
-.game-shell.city-game.navigation-redesign.home-hud .hd-status .hd-balance {
+.game-shell.city-game.navigation-redesign.home-hud .hd-status .hd-lead > * {
   background: var(--home-house-card);
   border: 1px solid var(--home-house-edge);
   box-shadow: var(--home-house-shadow);
   color: var(--home-house-ink);
   backdrop-filter: none;
-}
-
-/* Wallet card uses the same cream as the other cards. */
-.game-shell.city-game.navigation-redesign.home-hud .hd-status .hd-balance {
-  border-radius: var(--radius-xl);
 }
 
 /* "+" on the wallet card is the house primary pill */

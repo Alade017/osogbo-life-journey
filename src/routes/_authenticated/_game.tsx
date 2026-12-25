@@ -53,6 +53,7 @@ import "@/components/game/phone-messages.css";
 import "@/components/game/game-bottom-bar.css";
 import "@/components/game/home-hud.css";
 import "@/components/game/home-hud-house.css";
+import "@/components/game/house-style-only.css";
 
 export const Route = createFileRoute("/_authenticated/_game")({
   validateSearch: parseGameHudSearch,
