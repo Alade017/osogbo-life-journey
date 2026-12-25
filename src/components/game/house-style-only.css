@@ -198,11 +198,6 @@
   box-shadow: none;
   pointer-events: none;
 }
-.game-shell.home-hud:has(.venue-status-bar) .world-environment .world-clock-label,
-.game-shell.home-hud:has(.venue-status-bar) .world-environment .home-weather-copy,
-.game-shell.home-hud:has(.venue-status-bar) .world-environment .world-condition {
-  display: none;
-}
 .game-shell.home-hud:has(.venue-status-bar) .world-environment > * {
   pointer-events: auto;
 }

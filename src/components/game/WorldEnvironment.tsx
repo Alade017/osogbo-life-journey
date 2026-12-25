@@ -48,7 +48,14 @@ export function HomeTopLead() {
   );
 }
 
-export function WorldEnvironment({ immersive = false }: { immersive?: boolean }) {
+export function WorldEnvironment({
+  immersive = false,
+  showConditions = true,
+}: {
+  immersive?: boolean;
+  /** Set to false where the screen's own top bar already shows the weather and clock. */
+  showConditions?: boolean;
+}) {
   useGameAudioEvents();
   useGameScreenAlerts();
   const world = useWorldClock();
@@ -78,12 +85,12 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
               {world.isError ? "City clock unavailable" : "Connecting…"}
             </span>
           </div>
-        ) : (
+        ) : showConditions ? (
           <>
             <LiveOsogboWeather />
             {world.isError ? "City conditions unavailable" : "Connecting to the city clock…"}
           </>
-        )}
+        ) : null}
         {world.isError && (
           <button type="button" onClick={() => void world.refetch()}>
             Retry
@@ -99,7 +106,7 @@ export function WorldEnvironment({ immersive = false }: { immersive?: boolean })
       data-world-weather={weather}
       aria-label="Current world conditions"
     >
-      {!immersive && conditions}
+      {!immersive && showConditions && conditions}
       {outage && (
         <span className="world-condition world-outage">
           <Zap size={15} /> {power.districtName} power out · until {power.endsAt}

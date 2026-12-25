@@ -317,7 +317,10 @@ function GameLayout() {
                 hudIdle && "hud-idle",
               )}
             >
-              <WorldEnvironment immersive={homeHud} />
+              <WorldEnvironment
+                immersive={homeHud}
+                showConditions={!pathname.startsWith("/location/")}
+              />
               <OutsideTransition />
               <WorldSceneViewport />
               <div className="city-game-frame">
