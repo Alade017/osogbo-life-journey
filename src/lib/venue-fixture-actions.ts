@@ -1,5 +1,5 @@
 /** View actions an object in a venue can show when tapped. Each one takes a cardinal slot in order. */
-export type FixtureViewAction = { id: string; label: string; text: string };
+export type FixtureViewAction = { id: string; label: string; text: string; icon?: string };
 
 export type FixtureRingSlot = "top" | "right" | "bottom" | "left";
 
@@ -17,16 +17,23 @@ const FIXTURE_VIEW_ACTIONS: Record<string, Record<string, readonly FixtureViewAc
       {
         id: "ask-visit",
         label: "Ask about a visit",
+        icon: "🩺",
         text: "Visits are checked in and followed in the clinic visit panel below the scene.",
       },
     ],
     "clinic-seats": [
-      { id: "sit", label: "Sit and wait", text: "You take a seat in the waiting area." },
+      {
+        id: "sit",
+        label: "Sit and wait",
+        icon: "🪑",
+        text: "You take a seat in the waiting area.",
+      },
     ],
     "clinic-care": [
       {
         id: "look",
         label: "Look at the station",
+        icon: "🧰",
         text: "The treatment station is kept ready for patients.",
       },
     ],

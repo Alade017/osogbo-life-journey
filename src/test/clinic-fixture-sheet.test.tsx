@@ -17,7 +17,11 @@ it("lists the object's actions and shows the result of the one chosen", () => {
   );
 
   expect(screen.getByText("Visitor seating near reception.")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Sit and wait" }));
+  fireEvent.click(screen.getByRole("button", { name: /Sit and wait/ }));
+  expect(screen.getByRole("button", { name: /Sit and wait/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   expect(screen.getByRole("status")).toHaveTextContent("You take a seat in the waiting area.");
 });
 
