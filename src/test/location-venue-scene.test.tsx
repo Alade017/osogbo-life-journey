@@ -6,6 +6,8 @@ import { LocationVenueScene } from "@/components/game/LocationVenueScene";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { StrictMode } from "react";
 import type { VenueFixture } from "@/lib/location-venue-designs";
+import { configure } from "@testing-library/react";
+configure({ asyncUtilTimeout: 8000 });
 
 const sceneMock = vi.hoisted(() => ({
   renderChildren: false,

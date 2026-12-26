@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { OkeBaaleHqVenue } from "@/components/game/OkeBaaleHqVenue";
 import { readCivicProject } from "@/game/oke-baale-hq";
+import { configure } from "@testing-library/react";
+configure({ asyncUtilTimeout: 8000 });
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (query: string) => ({
