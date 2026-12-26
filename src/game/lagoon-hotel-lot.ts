@@ -73,9 +73,9 @@ export const hotelLobby = [
   { id: "banquet", label: "Conference & banquet hall", x: 2.5, z: 2.5, width: 5.8, depth: 4.0, approach: [2.5, 0.1] },
 ] as const;
 export const hotelLeisure = [
-  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -3.5, width: 6.0, depth: 1.8, approach: [9.7, -3.5] as WalkPoint },
-  { id: "spa", label: "Spa & massage treatment rooms", x: 10.6, z: -6.0, width: 6.0, depth: 1.8, approach: [9.7, -6.0] as WalkPoint },
-  { id: "game", label: "Game room & recreation lounge", x: 10.6, z: -8.5, width: 6.0, depth: 1.8, approach: [9.7, -8.5] as WalkPoint },
+  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -3.5, width: 6.0, depth: 2.25, approach: [8.7, -3.5] as WalkPoint },
+  { id: "spa", label: "Spa & massage treatment rooms", x: 10.6, z: -6.0, width: 6.0, depth: 2.25, approach: [8.7, -6.0] as WalkPoint },
+  { id: "game", label: "Game room & recreation lounge", x: 10.6, z: -8.5, width: 6.0, depth: 2.25, approach: [8.7, -8.5] as WalkPoint },
 ] as const;
 export type HotelStation = (typeof hotelLobby)[number] | (typeof hotelLeisure)[number];
 
