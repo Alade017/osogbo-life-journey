@@ -42,6 +42,8 @@ Existing map landmark action IDs are retained; no duplicate action executor or n
 
 VenueActivitiesSheet remains the server-backed map-action executor. Its optional action-ID filter lets a room expose only the actions mapped to that room. The visit lifecycle remains in ClinicVisitPanel and the existing clinic_visit_command RPC.
 
+The older community-clinic-wellness row in the location-activity seed is not used as a second executor: the current perform_location_activity RPC is restricted to the supported court activity. The active clinic wellness interaction is the existing clinic-wellness map action. The legacy seed is left untouched rather than calling an RPC that does not support it.
+
 NPC medical-care routing keeps the stable reception, waiting and exam approach aliases consumed by npc-population-medical-access.ts.
 
 ## Server and simulation boundaries
