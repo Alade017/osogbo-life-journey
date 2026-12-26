@@ -63,7 +63,7 @@ function click(action: () => void) {
 function SlidingDoors({ open, glass = false }: { open: boolean; glass?: boolean }) {
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
-  useFrame(({ invalidate }) => {
+  useFrame(({ invalidate }, delta) => {
     if (!left.current || !right.current) return;
     const target = open ? 0.9 : 0;
     const offset = MathUtils.damp(right.current.position.x - 0.54, target, 14, delta);
@@ -118,7 +118,6 @@ function Exterior() {
         </group>
       ))}
       <HotelFacadeDetails />
-      <HotelFacadeDetails />
       {[-8.87, 8.87].map((x) => (
         <Block key={x} at={[x, height / 2, 6.12]} size={[0.46, height, 0.23]} color={timber} />
       ))}
@@ -152,7 +151,7 @@ function Exterior() {
 
 function PoolWater() {
   const water = useRef<Group>(null);
-  useFrame(({ invalidate }, delta) => {
+  useFrame(({ invalidate }) => {
     if (!water.current) return;
     water.current.position.y = 0.153 + Math.sin(performance.now() * 0.0012) * 0.018;
     water.current.scale.z = 1 + Math.sin(performance.now() * 0.0008) * 0.008;
