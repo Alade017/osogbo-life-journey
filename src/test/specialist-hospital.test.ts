@@ -3,6 +3,7 @@ import {
   canWalkInHospital,
   hospital,
   hospitalRooms,
+  hospitalMachineInventory,
   hospitalRoute,
   hospitalStairPath,
 } from "@/game/specialist-hospital";
@@ -25,6 +26,13 @@ describe("Osun Specialist Hospital", () => {
     expect(design.name).toBe("Osun Specialist Hospital");
     expect(resolveVenueScene("state-hospital", design)).toBe("specialistHospital");
     expect(resolveVenueScene("general-hospital", design)).toBe("veterinaryClinic");
+  });
+
+  it("defines the machines assigned to hospital departments", () => {
+    expect(hospitalMachineInventory.map(({ id }) => id)).toEqual([
+      "ct-scanner", "x-ray", "ultrasound", "patient-monitor", "ventilator",
+      "incubator", "anaesthesia-workstation", "operating-light", "autoclave",
+    ]);
   });
 
   it("has clear forecourt routes around the ambulance and parking", () => {

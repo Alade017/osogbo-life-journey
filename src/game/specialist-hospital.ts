@@ -133,6 +133,18 @@ export const hospitalRooms: Record<HospitalFloor, readonly HospitalRoom[]> = {
   ],
 };
 
+export const hospitalMachineInventory = [
+  { id: "ct-scanner", name: "CT scanner", department: "Diagnostic imaging" },
+  { id: "x-ray", name: "Digital X-ray unit", department: "Diagnostic imaging" },
+  { id: "ultrasound", name: "Ultrasound scanner", department: "Diagnostic imaging and maternity" },
+  { id: "patient-monitor", name: "Multiparameter patient monitor", department: "Emergency, wards and maternity" },
+  { id: "ventilator", name: "Mechanical ventilator", department: "Emergency and critical care" },
+  { id: "incubator", name: "Neonatal incubator", department: "Neonatal special care" },
+  { id: "anaesthesia-workstation", name: "Anaesthesia workstation", department: "Operating theatre" },
+  { id: "operating-light", name: "Ceiling-mounted surgical light", department: "Operating theatre" },
+  { id: "autoclave", name: "Medical autoclave / sterilizer", department: "Staff and sterile support" },
+] as const;
+
 export const hospitalRoomNotes: Record<HospitalRoom["use"], string> = {
   reception: "Visitor check-in and hospital information.",
   waiting: "Seating for patients and visitors.",

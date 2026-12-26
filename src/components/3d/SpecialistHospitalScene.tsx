@@ -417,6 +417,69 @@ function Bed({ x, y, z, theatre = false }: { x: number; y: number; z: number; th
   );
 }
 
+type MachineKind = "xray" | "ultrasound" | "ct" | "incubator" | "ventilator" | "anesthesia" | "monitor" | "sterilizer" | "operating-light";
+
+function MedicalMachine({ kind, at }: { kind: MachineKind; at: Point }) {
+  return (
+    <group position={at}>
+      {kind === "ct" ? (
+        <>
+          <Box at={[0, 0.45, 0]} size={[2.55, 0.82, 2.15]} color="#d8dfd9" />
+          <mesh position={[0, 1.58, -0.12]} rotation-z={Math.PI / 2}><torusGeometry args={[0.78, 0.22, 12, 28]} /><meshStandardMaterial color="#e9eee8" roughness={0.38} /></mesh>
+          <Box at={[0, 0.96, 0.86]} size={[0.72, 0.12, 2.7]} color="#8daeb0" />
+          <Box at={[0, 1.03, 1.28]} size={[0.82, 0.16, 0.58]} color="#e8eee8" />
+        </>
+      ) : kind === "xray" ? (
+        <>
+          <Box at={[0, 0.55, 0]} size={[1.25, 1.05, 0.78]} color="#d7dfda" />
+          <Box at={[0, 1.55, -0.28]} size={[0.16, 1.0, 0.16]} color="#8b9c9b" />
+          <Box at={[0, 2.08, -0.28]} size={[1.28, 0.16, 0.18]} color="#aab7b4" />
+          <Box at={[0, 1.78, 0.04]} size={[0.62, 0.58, 0.12]} color="#53777b" />
+          <Box at={[0, 0.18, 0.75]} size={[0.72, 0.18, 1.65]} color="#e8eee8" />
+        </>
+      ) : kind === "ultrasound" ? (
+        <>
+          <Box at={[0, 0.52, 0]} size={[0.88, 0.95, 0.62]} color="#e4e9e2" />
+          <Box at={[0, 1.36, -0.14]} size={[0.72, 0.62, 0.12]} color="#263e48" />
+          <Box at={[0, 1.36, -0.06]} size={[0.58, 0.45, 0.025]} color="#79aeb2" />
+          <Box at={[0, 0.1, 0]} size={[0.76, 0.16, 0.58]} color="#758b89" />
+          {[-0.3, 0.3].map((x) => <mesh key={x} position={[x, 0.08, 0.2]}><cylinderGeometry args={[0.09, 0.09, 0.12, 12]} /><meshStandardMaterial color={bronze} /></mesh>)}
+          <Box at={[0.48, 0.92, 0.26]} size={[0.08, 0.34, 0.08]} color="#aeb9b5" />
+        </>
+      ) : kind === "incubator" ? (
+        <>
+          <Box at={[0, 0.55, 0]} size={[1.42, 0.22, 1.95]} color="#dfe9e5" />
+          <Box at={[0, 1.12, -0.12]} size={[1.35, 0.92, 1.68]} color="#9ec4c5" glass />
+          <Box at={[0, 1.6, -0.12]} size={[1.42, 0.09, 1.78]} color="#e8eee8" />
+          <Box at={[0, 0.18, 0]} size={[0.18, 0.62, 0.18]} color="#899b98" />
+          <Box at={[0, 0.1, 0]} size={[1.08, 0.12, 1.3]} color="#899b98" />
+          <Box at={[0.82, 1.42, -0.45]} size={[0.42, 0.48, 0.16]} color="#263e48" />
+        </>
+      ) : kind === "operating-light" ? (
+        <>
+          <Box at={[0, 2.55, 0]} size={[0.12, 0.18, 0.12]} color={bronze} />
+          <Box at={[0, 2.42, 0]} size={[0.12, 0.12, 1.25]} color="#aeb9b5" />
+          <mesh position={[0, 2.18, 0.72]}><cylinderGeometry args={[0.58, 0.5, 0.18, 20]} /><meshStandardMaterial color="#e9eee8" emissive="#d8e8df" emissiveIntensity={0.18} /></mesh>
+          {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[Math.cos(i * Math.PI / 4) * 0.32, 2.08, 0.72 + Math.sin(i * Math.PI / 4) * 0.32]}><sphereGeometry args={[0.055, 8, 6]} /><meshStandardMaterial color="#d5e8e2" emissive="#b5d6d0" emissiveIntensity={0.4} /></mesh>)}
+        </>
+      ) : (
+        <>
+          <Box at={[0, 0.62, 0]} size={[0.82, 1.12, 0.72]} color={kind === "sterilizer" ? "#c6d0cb" : "#dfe7e2"} />
+          <Box at={[0, 1.38, -0.37]} size={[0.74, 0.56, 0.12]} color="#263e48" />
+          <Box at={[0, 1.38, -0.29]} size={[0.57, 0.36, 0.025]} color="#79aeb2" />
+          <Box at={[0, 0.14, 0]} size={[0.94, 0.16, 0.84]} color="#778c8a" />
+          {[-0.29, 0.29].map((x) => <mesh key={x} position={[x, 0.08, 0.27]}><cylinderGeometry args={[0.09, 0.09, 0.12, 12]} /><meshStandardMaterial color={bronze} /></mesh>)}
+          <Box at={[0.48, 0.92, 0.14]} size={[0.12, 0.32, 0.12]} color="#aeb9b5" />
+          {kind === "ventilator" && <Box at={[-0.52, 1.1, 0.12]} size={[0.16, 0.42, 0.16]} color="#8ca6a4" />}
+          {kind === "anesthesia" && <><Box at={[-0.35, 0.42, 0.5]} size={[0.18, 0.5, 0.18]} color="#b6c5c1" /><Box at={[0.35, 0.42, 0.5]} size={[0.18, 0.5, 0.18]} color="#b6c5c1" /></>}
+          {kind === "sterilizer" && <Box at={[0, 0.68, 0.39]} size={[0.56, 0.48, 0.08]} color="#879b97" />}
+        </>
+      )}
+      <Box at={[0, 0.035, 0]} size={[1.55, 0.07, 1.85]} color="#c5c9c1" />
+    </group>
+  );
+}
+
 function FurnishRoom({ room, y }: { room: HospitalRoom; y: number }) {
   return (
     <>
@@ -490,6 +553,39 @@ function FurnishRoom({ room, y }: { room: HospitalRoom; y: number }) {
           </group>
         );
       })}
+      {room.id === "diagnostics" && (
+        <>
+          <MedicalMachine kind="xray" at={[-14.7, y, -5.6]} />
+          <MedicalMachine kind="ultrasound" at={[-8.1, y, -5.5]} />
+          <MedicalMachine kind="ct" at={[-14.4, y, -9.2]} />
+        </>
+      )}
+      {room.id === "emergency" && (
+        <>
+          <MedicalMachine kind="ventilator" at={[14.1, y, 8.3]} />
+          <MedicalMachine kind="monitor" at={[7.7, y, 8.3]} />
+        </>
+      )}
+      {room.id === "theatre" && (
+        <>
+          <MedicalMachine kind="anesthesia" at={[10.1, y, -9.2]} />
+          <MedicalMachine kind="operating-light" at={[7.9, y, -5.5]} />
+          <MedicalMachine kind="monitor" at={[5.9, y, -9.3]} />
+        </>
+      )}
+      {room.id === "neonatal" && (
+        <>
+          <MedicalMachine kind="incubator" at={[-14.4, y, -8.5]} />
+          <MedicalMachine kind="monitor" at={[-8.1, y, -8.5]} />
+        </>
+      )}
+      {room.id === "maternity" && (
+        <>
+          <MedicalMachine kind="ultrasound" at={[-14.4, y, 8.6]} />
+          <MedicalMachine kind="monitor" at={[-8.1, y, 8.6]} />
+        </>
+      )}
+      {room.id === "staff" && <MedicalMachine kind="sterilizer" at={[16.1, y, 8.7]} />}
     </>
   );
 }
