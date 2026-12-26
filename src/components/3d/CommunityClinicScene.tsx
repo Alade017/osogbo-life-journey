@@ -218,7 +218,7 @@ function FixtureObject({
           {[-1.8, 1.8].map((x) => (
             <group key={x} position={[x, 0, 0]}>
               <Bed width={1.15} length={2.05} />
-              <Box position={[x, 1.3, 0]} size={[0.12, 2.1, 2.5]} color={WORLD_PALETTE.linen} />
+              <Box position={[0, 1.3, 0]} size={[0.12, 2.1, 2.5]} color={WORLD_PALETTE.linen} />
             </group>
           ))}
         </group>
@@ -556,7 +556,7 @@ function ClinicGrounds() {
       <Gate position={[CLINIC_EXTERIOR.ambulanceGateX, 0, fenceZ]} width={8} />
       <Gate position={[CLINIC_EXTERIOR.visitorGateX, 0, fenceZ]} width={8} />
 
-      <SecurityPost position={[-6, 0, CLINIC_EXTERIOR.securityPost[1]]} />
+      <SecurityPost position={[CLINIC_EXTERIOR.securityPost[0], 0, CLINIC_EXTERIOR.securityPost[1]]} />
       <ClinicSign />
 
       <Tree position={[-29, 0, -17]} scale={1.1} />
