@@ -603,7 +603,8 @@
 .clinic-joystick {
   position: absolute;
   left: 14px;
-  bottom: 14px;
+  /* Sits above the player's avatar card in the bottom-left corner. */
+  bottom: 150px;
   z-index: 5;
   display: grid;
   place-items: center;

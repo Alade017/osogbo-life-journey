@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ClinicJoystick } from "./ClinicJoystick";
+import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
@@ -57,6 +58,7 @@ export function ClinicVenue({
   const [room, setRoom] = useState("reception");
   const [fixture, setFixture] = useState("clinic-reception");
   const [activitiesOpen, setActivitiesOpen] = useState(false);
+  const [objectOpen, setObjectOpen] = useState(false);
   const [visit, setVisit] = useState<ClinicVisit | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
 
@@ -101,6 +103,7 @@ export function ClinicVenue({
   const selectFixture = useCallback(
     (fixtureId: string) => {
       setFixture(fixtureId);
+      setObjectOpen(true);
       const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
       if (!roomId) return;
       setRoom(roomId);
@@ -215,7 +218,8 @@ export function ClinicVenue({
                   equipment={playerEquipment}
                   position={[walk.position[0], 0.06, walk.position[1]]}
                   facing={walk.facing}
-                  animation={walk.walking ? "walk" : "idle"}
+                  animation={walk.walking || walk.steering ? "walk" : "idle"}
+                  yaw={walk.steering ? walk.steerYaw : undefined}
                 />
               )}
               {!exterior && staff && (
@@ -229,7 +233,7 @@ export function ClinicVenue({
             </WorldCanvas>
           </VenueSceneBoundary>
         )}
-        {status !== "fallback" && !exterior && !activitiesOpen && !walk.walking && (
+        {status !== "fallback" && !exterior && !activitiesOpen && !objectOpen && !walk.walking && (
           <ClinicJoystick onChange={walk.drive} />
         )}
 
@@ -246,26 +250,6 @@ export function ClinicVenue({
             The 3D scene is unavailable on this device. Clinic visits and mapped activities remain
             available below.
           </p>
-        )}
-
-        {!exterior && (
-          <div className="absolute right-3 bottom-3 left-36 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-background/90 p-2 shadow-lg">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{selectedRoom.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{selectedRoom.description}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {roomActions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActivitiesOpen(true)}
-                  className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
-                >
-                  Room activities
-                </button>
-              )}
-            </div>
-          </div>
         )}
       </div>
 
@@ -301,6 +285,27 @@ export function ClinicVenue({
         </div>
       </details>
 
+      <ClinicObjectSheet
+        open={objectOpen}
+        onOpenChange={setObjectOpen}
+        title={venue.fixtures.find((item) => item.id === fixture)?.label ?? selectedRoom.name}
+        description={
+          venue.fixtures.find((item) => item.id === fixture)?.detail ?? selectedRoom.description
+        }
+      >
+        {roomActions.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setObjectOpen(false);
+              setActivitiesOpen(true);
+            }}
+            className="rounded-full border border-edge bg-card px-4 py-3 text-sm font-semibold"
+          >
+            Room activities
+          </button>
+        )}
+      </ClinicObjectSheet>
       <VenueActivitiesSheet
         open={activitiesOpen}
         onOpenChange={setActivitiesOpen}

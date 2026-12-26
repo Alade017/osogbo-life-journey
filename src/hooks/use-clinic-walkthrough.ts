@@ -50,6 +50,9 @@ export function useClinicWalkthrough(
 
   // Joystick steering: moves relative to the camera, sliding along walls where a direction is blocked.
   const stick = useRef<StickVector | null>(null);
+  // Steering state drives the walk pose and the body's facing while the stick is held.
+  const [steering, setSteering] = useState(false);
+  const [steerYaw, setSteerYaw] = useState(0);
   const loop = useRef(0);
   const stepStick = (vector: StickVector, dt: number) => {
     const heading = headingRef.current;
@@ -60,6 +63,8 @@ export function useClinicWalkthrough(
     const dz = right[1]! * vector.x - forward[1]! * vector.y;
     const length = Math.hypot(dx, dz);
     if (length === 0) return;
+    // Face the way the body is moving: the same yaw convention the character uses for compass facings.
+    setSteerYaw(Math.atan2(dx, dz));
     const magnitude = Math.min(1, Math.hypot(vector.x, vector.y));
     const distance = (JOYSTICK_METRES_PER_SECOND * magnitude * dt) / length;
     const [px, , pz] = movement.positionRef.current;
@@ -75,6 +80,7 @@ export function useClinicWalkthrough(
     const vector = stick.current;
     if (!vector) {
       loop.current = 0;
+      setSteering(false);
       return;
     }
     stepStick(vector, Math.min(0.05, (now - last) / 1000));
@@ -84,6 +90,7 @@ export function useClinicWalkthrough(
     const active = vector && Math.hypot(vector.x, vector.y) > JOYSTICK_DEADZONE ? vector : null;
     stick.current = active;
     if (!active) return;
+    setSteering(true);
     if (!loop.current) {
       movement.cancel();
       setMessage("Walking…");
@@ -104,6 +111,8 @@ export function useClinicWalkthrough(
     position,
     walkTo,
     drive,
+    steering,
+    steerYaw,
     message,
     room: clinicRoomAt(position[0], position[1])?.id,
   };

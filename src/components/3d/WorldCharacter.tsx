@@ -39,6 +39,7 @@ export function WorldCharacter({
   equipment = [],
   position,
   facing = "south",
+  yaw: steerYaw,
   animation = "idle",
   name = "Resident",
   taskPose,
@@ -52,6 +53,8 @@ export function WorldCharacter({
   equipment?: readonly AvatarEquipment[];
   position: [number, number, number];
   facing?: string;
+  /** Continuous facing in radians, used while the player steers freely; overrides facing. */
+  yaw?: number | undefined;
   /** "interact" reaches forward with the right hand; the others match the 2D avatar states. */
   animation?: AvatarAnimationState | "interact";
   name?: string;
@@ -137,7 +140,7 @@ export function WorldCharacter({
     }
     invalidate();
   }, [x, y, z, animation, taskPose, reduced, invalidate]);
-  const yaw = FACING_YAW[facing] ?? 0;
+  const yaw = steerYaw ?? FACING_YAW[facing] ?? 0;
   const initialYaw = useRef(yaw);
   const lookAtCache = useRef<{
     targetX: number;
