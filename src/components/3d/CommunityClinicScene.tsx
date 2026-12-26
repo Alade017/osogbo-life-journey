@@ -227,6 +227,16 @@ function FixtureObject({
           <Bed />
           <Box position={[1.35, 0.82, -0.2]} size={[0.5, 0.95, 0.55]} color={WORLD_PALETTE.metal} />
         </group>
+      ) : fixture.id.includes("consultation") ? (
+        <group>
+          <group position={[1.35, 0, 0]}>
+            <Desk width={2.3} />
+            <Chair position={[0, 0, 1.2]} />
+          </group>
+          <group position={[-1.55, 0, 0]}>
+            <Bed width={1.05} length={1.85} />
+          </group>
+        </group>
       ) : fixture.id.includes("lab-bench") ? (
         <LabBench />
       ) : fixture.id.includes("pharmacy") ? (
