@@ -64,3 +64,21 @@ it("shows staffing availability and disables new visits while preserving cancell
   rerender(<ClinicVisitControls {...props} visit={{ ...visit, id: "visit", status: "waiting" }} />);
   expect(screen.getByRole("button", { name: "Cancel visit" })).toBeEnabled();
 });
+
+it("shows no visits and no server detail when a visit cannot load", () => {
+  render(
+    <ClinicVisitControls
+      pending={false}
+      error
+      onCheckIn={vi.fn()}
+      onCancel={vi.fn()}
+      onRefresh={vi.fn()}
+      visit={undefined}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("No visits right now");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("button", { name: /retry/i })).toBeNull();
+  expect(screen.queryByText(/unavailable/i)).toBeNull();
+  expect(screen.queryByText(/Fictional visit flow/)).toBeNull();
+});

@@ -22,14 +22,17 @@ export function ClinicVisitPanel({
     queryKey: key,
     queryFn: () => clinicVisitCommand("status"),
     enabled: !!actor.data?.id,
-    refetchInterval: (current) =>
-      !current.state.error &&
-      current.state.data &&
-      ["waiting", "examination"].includes(current.state.data.status)
+    // Loads recover on their own: a failed request is retried with back-off, and while it keeps
+    // failing the panel polls every 10 seconds. Players never press a retry button.
+    refetchInterval: (current) => {
+      if (current.state.error) return 10_000;
+      return current.state.data && ["waiting", "examination"].includes(current.state.data.status)
         ? 3000
-        : false,
+        : false;
+    },
     refetchIntervalInBackground: false,
-    retry: false,
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
   });
   useEffect(() => {
     if (query.data) visitHandler.current?.(query.data);

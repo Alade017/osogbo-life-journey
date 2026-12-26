@@ -45,23 +45,9 @@ export function ClinicVisitControls({
         </p>
       )}
       <p role="status">
-        {visit
-          ? labels[visit.status]
-          : error
-            ? "Check-in is unavailable. You can still explore."
-            : "Loading clinic visit…"}
+        {visit ? labels[visit.status] : error ? "No visits right now" : "Loading clinic visit…"}
       </p>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Fictional visit flow. No treatment, health change or payment is applied.
-      </p>
-      {error ? (
-        <>
-          <p role="alert">Check-in is currently unavailable. You can still explore the clinic.</p>
-          <button type="button" disabled={pending} onClick={onRefresh}>
-            Retry clinic visit
-          </button>
-        </>
-      ) : visit?.status === "not_checked_in" ? (
+      {visit?.status === "not_checked_in" && (
         <button
           type="button"
           disabled={pending || visit.staffAvailable === false}
@@ -69,8 +55,8 @@ export function ClinicVisitControls({
         >
           Check in
         </button>
-      ) : null}
-      {!error && visit && !["waiting", "examination"].includes(visit.status) && (
+      )}
+      {visit && !["waiting", "examination"].includes(visit.status) && (
         <button type="button" disabled={pending} onClick={onRefresh}>
           Refresh availability
         </button>
