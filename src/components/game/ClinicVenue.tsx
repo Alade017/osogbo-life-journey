@@ -242,15 +242,13 @@ export function ClinicVenue({
               <button
                 type="button"
                 onClick={() => {
+                  setExterior(false);
                   setRoom("reception");
-                  void document.querySelector("[data-clinic-visit]")?.scrollIntoView({
-                    block: "nearest",
-                    behavior: "smooth",
-                  });
+                  walk.walkTo(CLINIC_ROOM_APPROACH.reception);
                 }}
                 className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
               >
-                Clinic visit
+                Go to reception
               </button>
             </div>
           </div>
