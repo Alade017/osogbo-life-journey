@@ -23,6 +23,14 @@ describe("Laim Hotel & Suites scene routing", () => {
       expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
     }
   });
+  it("provides separate, walkable leisure rooms with enough depth for equipment", () => {
+    expect(hotelLeisure.map((item) => item.id)).toEqual(["gym", "spa", "game"]);
+    for (const item of hotelLeisure) {
+      expect(item.depth).toBeGreaterThanOrEqual(2.2);
+      expect(item.approach[0]).toBeLessThan(9.5);
+      expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
+    }
+  });
   it("connects the drop-off and ground-floor lobby destinations", () => {
     expect(hotelRoute(HOTEL.spawn, HOTEL.porch, "forecourt")).not.toBeNull();
     for (const item of hotelLobby) {
