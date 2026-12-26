@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ClinicJoystick } from "./ClinicJoystick";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
@@ -36,7 +37,9 @@ export function ClinicVenue({
   locationName: string;
   immersive?: boolean | undefined;
 }) {
-  const walk = useClinicWalkthrough(slug);
+  // The camera heading lets joystick directions follow what the player sees.
+  const headingRef = useRef(0);
+  const walk = useClinicWalkthrough(slug, headingRef);
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
@@ -192,6 +195,7 @@ export function ClinicVenue({
                 // The camera follows the player by default; players can still rotate and zoom.
                 follow={exterior ? undefined : [walk.position[0], 1.2, walk.position[1]]}
                 horizontalOrbit={!exterior}
+                headingRef={headingRef}
               />
               <WorldLighting size={64} />
               <CommunityClinicScene
@@ -224,6 +228,9 @@ export function ClinicVenue({
               <WorldSceneReady onReady={ready} />
             </WorldCanvas>
           </VenueSceneBoundary>
+        )}
+        {status !== "fallback" && !exterior && !activitiesOpen && !walk.walking && (
+          <ClinicJoystick onChange={walk.drive} />
         )}
 
         {status === "loading" && (

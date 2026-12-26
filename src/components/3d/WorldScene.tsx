@@ -149,6 +149,7 @@ export function WorldCamera({
   distanceScale = 1,
   freeExplore = false,
   follow,
+  headingRef,
 }: {
   width: number;
   depth: number;
@@ -168,6 +169,8 @@ export function WorldCamera({
   freeExplore?: boolean;
   /** When set, the camera keeps this point centred (e.g. the player) while preserving its orbit. */
   follow?: readonly [number, number, number] | undefined;
+  /** Receives the camera's heading in radians every frame, for direction-relative controls. */
+  headingRef?: { current: number } | undefined;
 }) {
   const { camera, size, invalidate } = useThree();
   const controls = useRef<Controls>(null);
@@ -271,6 +274,11 @@ export function WorldCamera({
     offset,
   ]);
   useFrame((_, dt) => {
+    if (headingRef) {
+      // The direction from the look-at point back toward the camera, as an angle on the ground.
+      const forward = camera.getWorldDirection(new Vector3());
+      headingRef.current = Math.atan2(-forward.x, -forward.z);
+    }
     const active = blend.current;
     if (!active) {
       const goal = followAt.current;

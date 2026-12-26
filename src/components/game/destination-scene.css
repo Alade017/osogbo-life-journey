@@ -599,6 +599,34 @@
   font-weight: 700;
 }
 
+/* Clinic joystick: bottom-left thumb stick over the 3D view. Touch drags never scroll the page. */
+.clinic-joystick {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(20 33 61 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 253 250 / 0.9);
+  box-shadow: 0 6px 18px rgb(20 33 61 / 0.18);
+  touch-action: none;
+  user-select: none;
+}
+.clinic-joystick-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #014baa;
+  box-shadow: 0 2px 6px rgb(1 75 170 / 0.4);
+  pointer-events: none;
+}
+.clinic-joystick:focus-visible {
+  outline: 2px solid #014baa;
+  outline-offset: 3px;
+}
+
 /* Keep the last card clear of the bottom edge and the phone's home indicator. */
 .destination-sheet.venue-activities-sheet .destination-body {
   padding-bottom: calc(24px + env(safe-area-inset-bottom));

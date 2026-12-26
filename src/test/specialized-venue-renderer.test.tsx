@@ -84,6 +84,7 @@ vi.mock("@/hooks/use-clinic-walkthrough", () => ({
     message: "Ready",
     cancel: state.cancel,
     walkTo: state.walkTo,
+    drive: vi.fn(),
   }),
 }));
 vi.mock("@/hooks/use-house-movement", () => {
