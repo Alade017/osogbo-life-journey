@@ -4,6 +4,7 @@ import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,
+  CLINIC_ENTRY,
   CLINIC_FIXTURE_ROOMS,
   CLINIC_MAP_ACTION_IDS,
   CLINIC_PARKING,
@@ -41,6 +42,22 @@ it("keeps the north and south corridors, connector and entrance lobby clear of r
   expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 4)).toBe(true);
   expect(CLINIC_WALLS.length).toBeGreaterThan(CLINIC_ROOMS.length * 3);
   expect(clinicRoomAt(CLINIC_SPAWN[0], CLINIC_SPAWN[1])).toBeUndefined();
+});
+
+
+it("leaves every authored room door and the main public entrance physically open", () => {
+  const coversPoint = (wall: (typeof CLINIC_WALLS)[number], x: number, z: number) =>
+    x >= wall.x && x <= wall.x + wall.width && z >= wall.z && z <= wall.z + wall.depth;
+  for (const room of CLINIC_ROOMS) {
+    expect(
+      CLINIC_WALLS.some((wall) => coversPoint(wall, room.door.center[0], room.door.center[1])),
+      room.id + " door must not be sealed by a shared partition",
+    ).toBe(false);
+  }
+  expect(
+    CLINIC_WALLS.some((wall) => coversPoint(wall, CLINIC_ENTRY.x, 18)),
+    "main entrance must open into the entrance lobby",
+  ).toBe(false);
 });
 
 it("maps every existing clinic landmark action to a visitor-facing room", () => {
