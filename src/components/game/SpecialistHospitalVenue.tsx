@@ -159,13 +159,13 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     setBusy(kind);
     setStatus("");
     openDoors(path);
-    await waitForDoors();
     const current = () => ticket.current === request;
     const step = async (points: Parameters<typeof walker.walk>[0]) =>
       (await walker.walk(points)) && current();
     let arrived = false;
     let leftApproach = false;
     try {
+      await waitForDoors();
       if (!(await step(path.map((point) => hospitalPoint(point, area))))) return;
       leftApproach = true;
       if (kind === "entrance") {

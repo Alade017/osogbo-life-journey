@@ -46,7 +46,7 @@ describe("Osun Specialist Hospital", () => {
     expect(canWalkInHospital("grounds", [0, 0])).toBe(false);
   });
 
-  it("connects every room to both vertical routes with real door openings", () => {
+  it("connects every room to the available stair and lift routes with real door openings", () => {
     for (const floor of [0, 1, 2] as const) {
       const approach = floor === 0 ? hospital.lowerApproach : floor === 1 ? hospital.upperApproach : hospital.topApproach;
       for (const room of hospitalRooms[floor]) {
