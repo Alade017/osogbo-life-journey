@@ -294,7 +294,7 @@ function HotelFacadeDetails() {
           ))}
         </group>
       ))}
-      <Block at={[0, 7.25, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
+      <Block at={[0, 14.35, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
       <Block at={[0, 7.4, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
       <Block at={[0, 7.52, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
       <Block at={[0, 7.72, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
@@ -451,6 +451,39 @@ function Seat({ x, z, facing = 1 }: { x: number; z: number; facing?: number }) {
 }
 
 function LobbyStation({ item }: { item: HotelStation }) {
+  if (item.id === "restaurant" || item.id === "banquet") {
+    const rows = item.id === "banquet" ? [-0.55, 0.55] : [-0.42, 0.42];
+    return (
+      <>
+        <Block at={[0, 0.018, 0]} size={[item.width, 0.035, item.depth]} color="#d7c7ac" />
+        {rows.map((z) => [-0.82, 0.82].map((x) => (
+          <group key={x + ":" + z}>
+            <Block at={[x, 0.49, z]} size={[0.86, 0.12, 0.62]} color={timber} />
+            <Block at={[x, 0.25, z]} size={[0.09, 0.46, 0.09]} color={dark} />
+            <Block at={[x, 0.25, z - 0.43]} size={[0.72, 0.42, 0.1]} color={green} />
+          </group>
+        )))}
+        <Block at={[0, 0.72, 0]} size={[1.55, 0.13, 0.92]} color={timber} />
+        <Block at={[0, 0.8, 0]} size={[1.42, 0.07, 0.8]} color="#d7c5a5" />
+        <CanvasLabel text={item.id === "banquet" ? "BANQUET" : "DINING"} position={[0, 1.75, 0]} fontSize={0.42} color={dark} />
+      </>
+    );
+  }
+  if (item.id === "bar") {
+    return (
+      <>
+        <Block at={[0, 0.55, 0]} size={[item.width, 1.1, 0.56]} color={timber} />
+        <Block at={[0, 1.14, 0]} size={[item.width + 0.12, 0.12, 0.68]} color="#d8c5a5" />
+        {[-0.85, 0, 0.85].map((x) => (
+          <group key={x}>
+            <Block at={[x, 0.55, 0.72]} size={[0.12, 0.72, 0.12]} color={dark} />
+            <Block at={[x, 0.94, 0.72]} size={[0.5, 0.1, 0.5]} color={green} />
+          </group>
+        ))}
+        <CanvasLabel text="EXECUTIVE BAR" position={[0, 1.72, 0]} fontSize={0.4} color={dark} />
+      </>
+    );
+  }
   if (item.id === "reception")
     return (
       <>
@@ -538,6 +571,20 @@ function GuestRoom({
       <Block at={[0.97, 0.95, -4.02]} size={[0.68, 0.12, 0.64]} color={cream} />
       <Block at={[0.97, 1.06, -4.26]} size={[0.075, 0.17, 0.065]} color={dark} />
       <Block at={[0, 1.77, -5.39]} size={[2.55, 1.21, 0.09]} color={blue} />
+      <Block at={[0, 1.77, -5.31]} size={[0.075, 1.22, 0.12]} color={accent} />
+      <Block at={[-1.15, 0.07, -3.3]} size={[2.3, 0.12, 2.5]} color={floor === 1 ? "#d8c9ad" : "#bca98c"} />
+      <Block at={[-0.39, 0.74, -4.45]} size={[0.18, 0.08, 0.18]} color="#e4d0a4" />
+      <Block at={[-0.39, 0.92, -4.45]} size={[0.11, 0.28, 0.11]} color="#d8c18c" />
+      <Block at={[0.97, 1.72, -3.72]} size={[0.88, 0.5, 0.08]} color={dark} />
+      {floor > 1 && (
+        <>
+          <Block at={[0, 0.02, -5.85]} size={[2.8, 0.08, 1.15]} color="#b79b78" />
+          <Block at={[0, 0.58, -6.35]} size={[2.8, 1.05, 0.09]} color={green} alpha={0.72} />
+          {[-1.35, 1.35].map((x) => (
+            <Block key={x} at={[x, 0.55, -6.35]} size={[0.08, 1.05, 0.1]} color={timber} />
+          ))}
+        </>
+      )}
       <Block at={[0, 1.77, -5.33]} size={[0.075, 1.22, 0.11]} color={accent} />
     </group>
   );
