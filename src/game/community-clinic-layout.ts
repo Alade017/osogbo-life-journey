@@ -20,8 +20,8 @@ export const CLINIC_BUILDING = {
   width: 44,
   depth: 36,
   wallHeight: 3.1,
-  cutawayWallHeight: 2.15,
-  wallThickness: 0.16,
+  cutawayWallHeight: 3.15,
+  wallThickness: 0.22,
 } as const;
 
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
