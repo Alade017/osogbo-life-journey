@@ -303,6 +303,16 @@ function Exterior() {
                 <Box at={[0, 3.8, 14.15]} size={[11.2, 0.22, 0.42]} color={limestone} />
               </>
             )}
+            {floor > 0 && (
+              <>
+                {/* Upper-floor glazed clinical atrium breaks up the otherwise blank front facade. */}
+                <Glazing at={[0, 2.12, 11.25]} width={8.8} height={3.08} panes={7} />
+                {[-5.15, 5.15].map((x) => (
+                  <Box key={x} at={[x, 2.05, 11.32]} size={[0.34, 4.08, 0.48]} color="#bd835f" />
+                ))}
+                <Box at={[0, 3.96, 11.43]} size={[10.9, 0.2, 0.54]} color={bronze} />
+              </>
+            )}
             {floor === 1 && (
               <>
                 <Box at={[0, 2.0, -11.25]} size={[11.5, 3.95, 0.16]} color="#bd835f" />
