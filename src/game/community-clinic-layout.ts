@@ -203,7 +203,15 @@ function roomWallSegments(room: ClinicRoom): ClinicRect[] {
   return walls;
 }
 
-export const CLINIC_WALLS: readonly ClinicRect[] = CLINIC_ROOMS.flatMap(roomWallSegments);
+/** Shared partitions are emitted once even though they bound two adjacent rooms. */
+const wallKey = (wall: ClinicRect) =>
+  [wall.x, wall.z, wall.width, wall.depth].map((value) => value.toFixed(3)).join(":");
+
+export const CLINIC_WALLS: readonly ClinicRect[] = [
+  ...new Map(
+    CLINIC_ROOMS.flatMap(roomWallSegments).map((wall) => [wallKey(wall), wall] as const),
+  ).values(),
+];
 
 export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
   { x: -22, z: -8, width: 44, depth: 4 },
