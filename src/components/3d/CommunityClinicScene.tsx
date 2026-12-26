@@ -452,7 +452,7 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
       "position",
       new Float32BufferAttribute(vertices.flatMap((point) => point), 3),
     );
-    value.setIndex([0, 1, 2, 0, 2, 3]);
+    value.setIndex(vertices.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]);
     value.computeVertexNormals();
     return value;
   }, [vertices]);
@@ -466,8 +466,8 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
 const CLINIC_ROOF_PLANES: readonly (readonly Point3[])[] = [
   [[-11, 5.45, 0], [11, 5.45, 0], [22.8, 3.35, -18.8], [-22.8, 3.35, -18.8]],
   [[11, 5.45, 0], [-11, 5.45, 0], [-22.8, 3.35, 18.8], [22.8, 3.35, 18.8]],
-  [[11, 5.45, 0], [22.8, 3.35, -18.8], [22.8, 3.35, 18.8], [22.8, 3.35, 18.8]],
-  [[-11, 5.45, 0], [-22.8, 3.35, 18.8], [-22.8, 3.35, -18.8], [-22.8, 3.35, -18.8]],
+  [[11, 5.45, 0], [22.8, 3.35, -18.8], [22.8, 3.35, 18.8]],
+  [[-11, 5.45, 0], [-22.8, 3.35, 18.8], [-22.8, 3.35, -18.8]],
 ];
 
 function ExteriorRoof() {
@@ -496,12 +496,20 @@ function ExteriorRoof() {
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
       {Array.from({ length: 17 }, (_, index) => (
-        <Box
-          key={index}
-          position={[-20 + index * 2.5, 4.38, 0]}
-          size={[0.045, 0.035, 35.8]}
-          color="#a9a49a"
-        />
+        <group key={index}>
+          <Box
+            position={[-20 + index * 2.5, 4.4, -9.4]}
+            size={[0.045, 0.035, 18.8]}
+            rotation={[0.111, 0, 0]}
+            color="#a9a49a"
+          />
+          <Box
+            position={[-20 + index * 2.5, 4.4, 9.4]}
+            size={[0.045, 0.035, 18.8]}
+            rotation={[-0.111, 0, 0]}
+            color="#a9a49a"
+          />
+        </group>
       ))}
     </group>
   );
