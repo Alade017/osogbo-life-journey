@@ -14,6 +14,7 @@ import {
   hospitalLiftBounds,
   hospitalRooms,
   hospitalStairSteps,
+  hospitalUpperStairSteps,
   hospitalStairVoid,
   hospitalWalls,
   type HospitalArea,
@@ -691,36 +692,45 @@ function VerticalCore({
       }
     }
   });
-  const stairFlights = floor === 1 ? [0, hospital.rise] : [floor === 0 ? 0 : hospital.rise];
+  const stairFlights = floor === 1
+    ? [{ base: 0, steps: hospitalStairSteps }, { base: hospital.rise, steps: hospitalUpperStairSteps }]
+    : floor === 0
+      ? [{ base: 0, steps: hospitalStairSteps }]
+      : [{ base: hospital.rise, steps: hospitalUpperStairSteps }];
   return (
     <>
       <group onClick={(event) => pick(event, () => stairs(
         floor === 0 ? "up" : floor === 2 ? "down" : event.point.y < hospital.rise - 0.12 ? "down" : "up",
       ))}>
-        {stairFlights.map((flightBase) => (
-          <group key={flightBase}>
-            <WorldInstances tone="wall" color="#aaa095" castShadow={false}
-              items={hospitalStairSteps.map(([x, stepY, z]) => ({
-                position: [x, stepY + flightBase - 0.11, z],
-                scale: [2.06, 0.22, 0.4],
-              }))} />
-            {[-1, 1].map((side) => (
-              <group key={side}
-                position={[hospital.stairX + side * 1.045, flightBase + hospital.rise / 2, (hospital.stairBottom + hospital.stairTop) / 2]}
-                rotation-x={Math.atan2(hospital.rise, hospital.stairBottom - hospital.stairTop)}>
-                <Box at={[0, 0.73, 0]} size={[0.1, 0.095, 7.9]} color={bronze} />
-                {Array.from({ length: 7 }, (_, i) => (
-                  <Box key={i} at={[0, 0.16 + i * 0.19, -3.35 + i * 1.02]}
-                    size={[0.09, 0.72, 0.09]} color="#8f887c" />
-                ))}
-              </group>
-            ))}
-          </group>
-        ))}
+        {stairFlights.map(({ base, steps }, flightIndex) => {
+          const flightX = steps[0]![0];
+          const railRotation = Math.atan2(hospital.rise, hospital.stairBottom - hospital.stairTop);
+          return (
+            <group key={flightIndex}>
+              <WorldInstances tone="wall" color="#aaa095" castShadow={false}
+                items={steps.map(([x, stepY, z]) => ({
+                  position: [x, stepY - 0.11, z],
+                  scale: [2.06, 0.22, 0.4],
+                }))} />
+              {[-1, 1].map((side) => (
+                <group key={side}
+                  position={[flightX + side * 1.045, base + hospital.rise / 2, (hospital.stairBottom + hospital.stairTop) / 2]}
+                  rotation-x={railRotation}>
+                  <Box at={[0, 0.73, 0]} size={[0.1, 0.095, 7.9]} color={bronze} />
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <Box key={i} at={[0, 0.16 + i * 0.19, -3.35 + i * 1.02]}
+                      size={[0.09, 0.72, 0.09]} color="#8f887c" />
+                  ))}
+                </group>
+              ))}
+            </group>
+          );
+        })}
         <Box at={[hospital.stairX, 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
-        <Box at={[hospital.stairX, hospital.rise + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
-        <Box at={[hospital.stairX, hospital.rise * 2 + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
+        <Box at={[hospital.upperStairX, hospital.rise + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
+        <Box at={[hospital.upperStairX, hospital.rise * 2 + 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
       </group>
+      
       <group position={[hospitalLiftBounds.x, 0, hospitalLiftBounds.z]}>
         {[-1, 1].map((side) => (
           <group key={side}>
@@ -768,10 +778,15 @@ function VerticalCore({
         <Box at={[0, hospital.rise * 2 + 2.91, 1.95]} size={[3.25, 0.16, 0.28]} color={bronze} />
       </group>
       <group onClick={(event) => pick(event, lift)}>
-        <Box at={[hospitalLiftBounds.x, floor * hospital.rise + 1.4, hospitalLiftBounds.z + 1.72]}
-          size={[3.05, 2.9, 0.18]} color="#a9a092" />
-        <Box at={[hospitalLiftBounds.x, floor * hospital.rise + 2.92, hospitalLiftBounds.z + 1.72]}
-          size={[3.18, 0.12, 0.22]} color={bronze} />
+        {[-1, 1].map((side) => (
+          <Box key={side}
+            at={[hospitalLiftBounds.x + side * 1.42, floor * hospital.rise + 1.35, hospitalLiftBounds.z + 1.72]}
+            size={[0.16, 2.7, 0.2]} color={bronze} />
+        ))}
+        <Box at={[hospitalLiftBounds.x, floor * hospital.rise + 2.78, hospitalLiftBounds.z + 1.72]}
+          size={[3.0, 0.16, 0.2]} color={bronze} />
+        <Box at={[hospitalLiftBounds.x, floor * hospital.rise + 0.08, hospitalLiftBounds.z + 1.72]}
+          size={[2.8, 0.12, 0.24]} color="#b9ad99" />
         <Sign text="LIFT" at={[hospitalLiftBounds.x, floor * hospital.rise + 2.95, hospitalLiftBounds.z + 1.84]} height={0.48} />
       </group>
     </>

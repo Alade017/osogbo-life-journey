@@ -22,10 +22,12 @@ export const hospital = {
   lobby: [0, 9.5] as WalkPoint,
   ambulanceStop: [-13, 12.6] as WalkPoint,
   stairX: -3.5,
+  upperStairX: -6.1,
   stairBottom: -2.5,
   stairTop: -9,
   lowerApproach: [-3.5, -1.5] as WalkPoint,
-  upperApproach: [-3.5, -10] as WalkPoint,
+  upperApproach: [-6.1, -10] as WalkPoint,
+  topApproach: [-6.1, -1.5] as WalkPoint,
   liftApproach: [2.5, -4.5] as WalkPoint,
   liftCabin: [2.5, -7] as WalkPoint,
 };
@@ -190,7 +192,7 @@ export function hospitalWalls(floor: HospitalFloor): HospitalRect[] {
 }
 
 export const hospitalLiftBounds = { x: 2.5, z: -7.35, w: 2.8, d: 3.4 };
-export const hospitalStairVoid = { x: hospital.stairX, z: -5.75, w: 2.28, d: 6.62 };
+export const hospitalStairVoid = { x: -4.8, z: -5.75, w: 5.25, d: 6.62 };
 
 export function hospitalFurnishings(room: HospitalRoom): HospitalRect[] {
   const { x, z, w } = room.rect;
@@ -281,10 +283,16 @@ export const hospitalStairSteps = Array.from({ length: stairSteps }, (_, i): Roo
   hospital.stairBottom + ((hospital.stairTop - hospital.stairBottom) * (i + 0.5)) / stairSteps,
 ]);
 
+export const hospitalUpperStairSteps: RoomPoint[] = hospitalStairSteps
+  .slice()
+  .reverse()
+  .map(([x, y, z]): RoomPoint => [hospital.upperStairX, hospital.rise * 2 - y, z]);
+
 export function hospitalStairPath(from: HospitalFloor, direction: "up" | "down" = "down"): RoomPoint[] {
-  const upperFlight = hospitalStairSteps.map(([x, y, z]): RoomPoint => [x, y + hospital.rise, z]);
+  const lowerLanding: RoomPoint = [hospital.stairX, hospital.rise, hospital.stairTop];
+  const upperLanding: RoomPoint = [hospital.upperStairX, hospital.rise, hospital.stairTop];
   if (direction === "up" && from === 0) return [...hospitalStairSteps, hospitalPoint(hospital.upperApproach, 1)];
-  if (direction === "up" && from === 1) return [...upperFlight, hospitalPoint(hospital.upperApproach, 2)];
-  if (direction === "down" && from === 2) return [...upperFlight.slice().reverse(), hospitalPoint(hospital.lowerApproach, 1)];
-  return [...hospitalStairSteps.slice().reverse(), hospitalPoint(hospital.lowerApproach, 0)];
+  if (direction === "up" && from === 1) return [upperLanding, ...hospitalUpperStairSteps, hospitalPoint(hospital.topApproach, 2)];
+  if (direction === "down" && from === 2) return [...hospitalUpperStairSteps.slice().reverse(), hospitalPoint(hospital.upperApproach, 1)];
+  return [lowerLanding, ...hospitalStairSteps.slice().reverse(), hospitalPoint(hospital.lowerApproach, 0)];
 }
