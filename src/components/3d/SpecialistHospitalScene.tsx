@@ -256,63 +256,89 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
 }
 
 function Exterior() {
-  const y = hospital.rise;
+  const floorHeight = hospital.rise;
+  const floors = [0, 1, 2] as const;
   return (
-    <>
-      <Box at={[0, y + 1.99, -11]} size={[34, 4.24, 0.34]} color={limestone} />
-      <Box at={[0, 2, -11]} size={[34, 4, 0.34]} color={limestone} />
-      <Box at={[0, 8.48, 0]} size={[34.35, 0.37, 22.33]} color="#888886" />
-      {[-1, 1].map((side) => (
-        <group key={side}>
-          <Box at={[side * 17, 4.25, 0]} size={[0.41, 8.5, 22]} color={limestone} />
-          <Box at={[side * 17.13, 8.68, 0]} size={[0.39, 0.5, 22.5]} color={limestone} />
-          <Box at={[side * 11.1, 8.25, 11.12]} size={[11.65, 0.62, 0.49]} color={limestone} />
-          <Glazing at={[side * 11.2, 4.23, 11.09]} width={11.04} height={7.52} panes={8} />
-          <Box at={[side * 16.85, 4.25, 11.18]} size={[0.5, 8.5, 0.5]} color={limestone} />
-          <Box at={[side * 5.42, 4.48, 11.28]} size={[0.65, 8.96, 0.75]} color={limestone} />
-          {[-7, -2.7, 1.6, 5.9].map((z) =>
-            [2.5, 6.2].map((height) => (
-              <group
-                key={z + ":" + height}
-                position={[side * 17.23, height, z]}
-                rotation-y={(side * Math.PI) / 2}
-              >
-                <Glazing at={[0, 0, 0]} width={2.15} height={1.65} panes={3} />
+    <group name="osun-specialist-hospital-three-storey-campus">
+      {/* Three-storey reinforced-concrete frame and warm brick curtain-wall bands. */}
+      {floors.map((floor) => {
+        const y = floor * floorHeight;
+        return (
+          <group key={floor} position={[0, y, 0]}>
+            <Box at={[0, 2.04, -11]} size={[34, 4.12, 0.34]} color={limestone} />
+            <Box at={[0, 2.04, 11]} size={[34, 4.12, 0.34]} color={limestone} />
+            {[-1, 1].map((side) => (
+              <group key={side}>
+                <Box at={[side * 17, 2.04, 0]} size={[0.42, 4.12, 22]} color={limestone} />
+                <Box at={[side * 11.1, 3.93, 11.2]} size={[11.55, 0.18, 0.56]} color={bronze} />
+                <Glazing at={[side * 11.05, 2.18, 11.2]} width={11.05} height={3.25} panes={8} />
+                <Box at={[side * 5.4, 2.06, 11.25]} size={[0.66, 4.1, 0.72]} color={limestone} />
+                {[-7.2, -2.9, 1.4, 5.7].map((z) => (
+                  <group key={z} position={[side * 17.24, 2.15, z]} rotation-y={(side * Math.PI) / 2}>
+                    <Glazing at={[0, 0, 0]} width={2.2} height={2.25} panes={3} />
+                    <Box at={[0, -1.2, 0]} size={[2.28, 0.16, 0.18]} color={wood} />
+                  </group>
+                ))}
               </group>
-            )),
-          )}
+            ))}
+            <Box at={[0, 3.98, 0]} size={[34.25, 0.24, 22.28]} color={bronze} />
+            <Box at={[0, 0.14, 0]} size={[34.05, 0.28, 22.12]} color={limestone} />
+            {floor === 0 && (
+              <>
+                <Glazing at={[0, 2.08, 11.29]} width={10.5} height={3.22} panes={8} />
+                <Box at={[0, 3.95, 11.65]} size={[11.4, 0.72, 0.72]} color={limestone} />
+                <Sign text="OSUN SPECIALIST HOSPITAL" at={[0, 3.96, 12.04]} height={1.22} />
+                <Box at={[0, 3.8, 13.12]} size={[12.2, 0.22, 4.3]} color={limestone} />
+                {[-5.4, 5.4].map((x) => (
+                  <Box key={x} at={[x, 1.88, 14.15]} size={[0.38, 3.76, 0.42]} color={limestone} />
+                ))}
+                <Box at={[0, 3.8, 14.15]} size={[11.2, 0.22, 0.42]} color={limestone} />
+              </>
+            )}
+            {floor === 1 && (
+              <>
+                <Box at={[0, 2.0, -11.25]} size={[11.5, 3.95, 0.16]} color="#bd835f" />
+                <Glazing at={[0, 2.08, -11.16]} width={9.2} height={3.12} panes={7} />
+              </>
+            )}
+            {floor === 2 && (
+              <>
+                {/* Recessed upper ward level visible in the compound cutaway. */}
+                <Box at={[0, 2.02, -11.25]} size={[11.5, 4.0, 0.18]} color="#bd835f" />
+                <Glazing at={[0, 2.1, -11.14]} width={9.2} height={3.15} panes={7} />
+                <Box at={[0, 4.18, 0]} size={[34.6, 0.42, 22.6]} color={limestone} />
+                <Box at={[0, 4.42, 0]} size={[34.8, 0.12, 22.8]} color="#aaa9a2" />
+                <Box at={[0, 4.25, 0]} size={[10.5, 0.16, 8.8]} color="#777d7e" />
+                <Box at={[0, 4.29, 0]} size={[8.7, 0.08, 7.0]} color="#d8d2c5" />
+                <Box at={[-7.6, 2.1, -2.4]} size={[5.8, 4.0, 5.2]} color={limestone} />
+                <Box at={[-7.6, 4.16, -2.4]} size={[6.0, 0.16, 5.4]} color="#aaa9a2" />
+                <Box at={[7.6, 2.1, -5.0]} size={[11.8, 4.0, 9.0]} color={limestone} />
+                <Box at={[7.6, 4.16, -5.0]} size={[12.0, 0.16, 9.2]} color="#aaa9a2" />
+              </>
+            )}
+          </group>
+        );
+      })}
+      {/* Service and plant zone behind the clinical block. */}
+      <Box at={[-11.2, 0.75, -15.0]} size={[3.2, 1.5, 2.4]} color="#c9c2b2" />
+      <Box at={[11.1, 0.75, -15.0]} size={[3.2, 1.5, 2.4]} color="#c9c2b2" />
+      {[-8.8, 8.8].map((x) => (
+        <group key={x} position={[x, 0, -17.2]}>
+          <Box at={[0, 0.3, 0]} size={[0.22, 0.6, 0.22]} color={bronze} />
+          <mesh position={[0, 2.1, 0]}>
+            <cylinderGeometry args={[0.82, 0.82, 2.8, 24]} />
+            <meshStandardMaterial color="#aeb7b8" metalness={0.45} roughness={0.36} />
+          </mesh>
+          <mesh position={[0, 3.55, 0]}>
+            <cylinderGeometry args={[0.86, 0.86, 0.14, 24]} />
+            <meshStandardMaterial color="#7e8e91" metalness={0.45} roughness={0.35} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <Box key={side} at={[side * 0.62, 0.55, 0]} size={[0.12, 0.9, 0.12]} color={bronze} />
+          ))}
         </group>
       ))}
-      <Glazing at={[0, 6.13, 11.27]} width={10.45} height={3.18} panes={8} />
-      <Glazing at={[0, 1.65, 11.015]} width={10.4} height={3.1} panes={8} />
-      <Box at={[0, 3.54, 12.07]} size={[10.7, 0.28, 2.43]} color={limestone} />
-      <Box at={[0, 8.5, 11.26]} size={[11.57, 1.03, 0.76]} color={limestone} />
-      <Sign text="OSUN SPECIALIST HOSPITAL" at={[0, 8.54, 11.657]} height={1.84} />
-      <Box at={[0, 8.71, -11.13]} size={[34.53, 0.47, 0.39]} color={limestone} />
-      <Box at={[-7.4, 9.71, -2.4]} size={[6.15, 2.12, 5.48]} color={limestone} />
-      <Box at={[-7.4, 10.79, -2.4]} size={[6.25, 0.14, 5.61]} color="#aaa9a2" />
-      <group position={[7.6, 9.16, -5.1]}>
-        <Box at={[0, 0, 0]} size={[12.1, 0.24, 9.45]} color="#5c5d67" />
-        {[
-          [-5.85, 0],
-          [5.85, 0],
-          [-5.85, -4.5],
-          [5.85, -4.5],
-          [-5.85, 4.5],
-          [5.85, 4.5],
-        ].map(([x, z]) => (
-          <Box key={x + ":" + z} at={[x!, 0.19, z!]} size={[0.17, 0.16, 0.17]} color="#d25c50" />
-        ))}
-        <mesh position={[0, 0.132, 0]} rotation-x={-Math.PI / 2}>
-          <ringGeometry args={[3.04, 3.145, 48]} />
-          <meshBasicMaterial color="#efd58d" />
-        </mesh>
-        {[-0.79, 0.79].map((x) => (
-          <Box key={x} at={[x, 0.135, 0]} size={[0.25, 0.025, 2.45]} color="#fff5de" />
-        ))}
-        <Box at={[0, 0.135, 0]} size={[1.63, 0.025, 0.29]} color="#fff5de" />
-      </group>
-    </>
+    </group>
   );
 }
 
