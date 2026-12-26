@@ -188,7 +188,7 @@ export function ClinicVenue({
                 stage
                 target={[0, 1.2, exterior ? 0 : 0]}
                 zoom={exterior ? 1.02 : 1.08}
-                distanceScale={exterior ? 0.84 : 0.8}
+                distanceScale={exterior ? 0.78 : 0.66}
               />
               <WorldLighting size={64} />
               <CommunityClinicScene

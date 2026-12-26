@@ -61,6 +61,11 @@ it("leaves every authored room door and the main public entrance physically open
   ).toBe(false);
 });
 
+it("uses full-height clinic partitions and accessible room door widths", () => {
+  expect(CLINIC_BUILDING.cutawayWallHeight).toBeGreaterThanOrEqual(3);
+  for (const room of CLINIC_ROOMS) expect(room.door.width).toBeGreaterThanOrEqual(1.8);
+});
+
 it("maps every existing clinic landmark action to a visitor-facing room", () => {
   const mapped = new Set(Object.values(CLINIC_ROOM_ACTIONS).flat());
   const clinic = town.landmarks.find((landmark) => landmark.id === "community-clinic");

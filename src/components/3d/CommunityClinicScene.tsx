@@ -11,6 +11,7 @@ import {
   CLINIC_PARKING,
   CLINIC_ROOMS,
   CLINIC_WALLS,
+  type ClinicRect,
   type ClinicRoom,
 } from "@/game/community-clinic-layout";
 import type { VenueFixture } from "@/lib/location-venue-designs";
@@ -77,32 +78,48 @@ function WindowPanel({
 function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
   const { side, center, width } = room.door;
   const vertical = side === "east" || side === "west";
-  const frameDepth = 0.2;
   const wallCoordinate =
-    side === "north"
-      ? room.z
-      : side === "south"
-        ? room.z + room.depth
-        : side === "west"
-          ? room.x
-          : room.x + room.width;
+    side === "north" ? room.z : side === "south" ? room.z + room.depth :
+    side === "west" ? room.x : room.x + room.width;
+  const doorHeight = Math.min(2.25, height - 0.3);
+  const frameDepth = 0.22;
   const leftPost: Point3 = vertical
-    ? [wallCoordinate, height / 2, center[1] - width / 2]
-    : [center[0] - width / 2, height / 2, wallCoordinate];
+    ? [wallCoordinate, doorHeight / 2, center[1] - width / 2]
+    : [center[0] - width / 2, doorHeight / 2, wallCoordinate];
   const rightPost: Point3 = vertical
-    ? [wallCoordinate, height / 2, center[1] + width / 2]
-    : [center[0] + width / 2, height / 2, wallCoordinate];
-  const postSize: Size3 = vertical ? [frameDepth, height, 0.13] : [0.13, height, frameDepth];
+    ? [wallCoordinate, doorHeight / 2, center[1] + width / 2]
+    : [center[0] + width / 2, doorHeight / 2, wallCoordinate];
+  const postSize: Size3 = vertical ? [frameDepth, doorHeight, 0.14] : [0.14, doorHeight, frameDepth];
   const lintelPosition: Point3 = vertical
-    ? [wallCoordinate, height - 0.07, center[1]]
-    : [center[0], height - 0.07, wallCoordinate];
+    ? [wallCoordinate, doorHeight - 0.07, center[1]]
+    : [center[0], doorHeight - 0.07, wallCoordinate];
   const lintelSize: Size3 = vertical ? [frameDepth, 0.14, width] : [width, 0.14, frameDepth];
-
+  const upperHeight = Math.max(0, height - doorHeight);
+  const upperPosition: Point3 = vertical
+    ? [wallCoordinate, doorHeight + upperHeight / 2, center[1]]
+    : [center[0], doorHeight + upperHeight / 2, wallCoordinate];
+  const upperSize: Size3 = vertical ? [frameDepth, upperHeight, width] : [width, upperHeight, frameDepth];
+  const leafWidth = width / 2 - 0.07;
+  const leafSize: Size3 = vertical
+    ? [0.065, doorHeight - 0.12, leafWidth]
+    : [leafWidth, doorHeight - 0.12, 0.065];
+  const offset = width * 0.25;
+  const sideOffset = side === "north" || side === "west" ? 0.12 : -0.12;
+  const leftPosition: Point3 = vertical
+    ? [wallCoordinate + sideOffset, doorHeight / 2, center[1] - offset]
+    : [center[0] - offset, doorHeight / 2, wallCoordinate + sideOffset];
+  const rightPosition: Point3 = vertical
+    ? [wallCoordinate + sideOffset, doorHeight / 2, center[1] + offset]
+    : [center[0] + offset, doorHeight / 2, wallCoordinate + sideOffset];
+  const baseRotation = vertical ? Math.PI / 2 : 0;
   return (
-    <group>
+    <group name={`clinic-door-${room.id}`}>
       <Box position={leftPost} size={postSize} color={WORLD_PALETTE.windowFrame} />
       <Box position={rightPost} size={postSize} color={WORLD_PALETTE.windowFrame} />
       <Box position={lintelPosition} size={lintelSize} color={WORLD_PALETTE.windowFrame} />
+      {upperHeight > 0.01 && <Box position={upperPosition} size={upperSize} color="#e7d8bc" />}
+      <Box position={leftPosition} size={leafSize} rotation={[0, baseRotation - 0.58, 0]} color={WORLD_PALETTE.door} />
+      <Box position={rightPosition} size={leafSize} rotation={[0, baseRotation + 0.58, 0]} color={WORLD_PALETTE.door} />
     </group>
   );
 }
@@ -790,6 +807,80 @@ function InteriorRoomFloor({
   );
 }
 
+type ClinicWallPiece = ClinicRect & { y: number; height: number };
+const CLINIC_WINDOW_LINES = [
+  { axis: "horizontal" as const, coordinate: -18, centers: [-18, -10, -2, 7, 17] },
+  { axis: "horizontal" as const, coordinate: 18, centers: [-17, -10, -3, 11, 18] },
+  { axis: "vertical" as const, coordinate: -22, centers: [-13, -1, 13] },
+  { axis: "vertical" as const, coordinate: 22, centers: [-13, -1, 13] },
+] as const;
+
+function getClinicWallPieces(wall: ClinicRect): ClinicWallPiece[] {
+  const horizontal = wall.width >= wall.depth;
+  const coordinate = horizontal ? wall.z + wall.depth / 2 : wall.x + wall.width / 2;
+  const line = CLINIC_WINDOW_LINES.find(
+    (item) => item.axis === (horizontal ? "horizontal" : "vertical") &&
+      Math.abs(item.coordinate - coordinate) < 0.3,
+  );
+  const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
+  if (!line) return [{ ...wall, y: wallHeight / 2, height: wallHeight }];
+  const start = horizontal ? wall.x : wall.z;
+  const end = start + (horizontal ? wall.width : wall.depth);
+  const makePiece = (from: number, to: number, y: number, height: number): ClinicWallPiece => ({
+    x: horizontal ? from : wall.x,
+    z: horizontal ? wall.z : from,
+    width: horizontal ? to - from : wall.width,
+    depth: horizontal ? wall.depth : to - from,
+    y,
+    height,
+  });
+  const windowBottom = 0.675;
+  const windowTop = 2.025;
+  const intervals = line.centers
+    .map((center) => [Math.max(start, center - 1), Math.min(end, center + 1)] as const)
+    .filter(([from, to]) => to - from > 0.05)
+    .sort((a, b) => a[0] - b[0]);
+  const pieces: ClinicWallPiece[] = [];
+  let cursor = start;
+  for (const [from, to] of intervals) {
+    if (from > cursor + 0.01) pieces.push(makePiece(cursor, from, wallHeight / 2, wallHeight));
+    if (to > cursor + 0.01) {
+      const openingStart = Math.max(from, cursor);
+      pieces.push(makePiece(openingStart, to, windowBottom / 2, windowBottom));
+      pieces.push(makePiece(openingStart, to, (windowTop + wallHeight) / 2, wallHeight - windowTop));
+      cursor = to;
+    }
+  }
+  if (cursor < end - 0.01) pieces.push(makePiece(cursor, end, wallHeight / 2, wallHeight));
+  return pieces;
+}
+
+function ClinicWall({ wall }: { wall: ClinicRect }) {
+  const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
+  return (
+    <group>
+      {getClinicWallPieces(wall).map((piece, index) => (
+        <Box
+          key={index}
+          position={[piece.x + piece.width / 2, piece.y, piece.z + piece.depth / 2]}
+          size={[piece.width, piece.height, piece.depth]}
+          color="#e7d8bc"
+        />
+      ))}
+      <Box
+        position={[wall.x + wall.width / 2, 0.11, wall.z + wall.depth / 2]}
+        size={[wall.width, 0.22, wall.depth + 0.07]}
+        color="#b7a184"
+      />
+      <Box
+        position={[wall.x + wall.width / 2, wallHeight - 0.035, wall.z + wall.depth / 2]}
+        size={[wall.width, 0.07, wall.depth + 0.06]}
+        color="#b99a68"
+      />
+    </group>
+  );
+}
+
 function InteriorCutaway({
   selectedRoom,
   onRoomSelect,
@@ -812,12 +903,25 @@ function InteriorCutaway({
       <Box position={[0, -0.015, 0]} size={[44, 0.06, 36]} color={WORLD_PALETTE.tileLight} />
 
       {CLINIC_CORRIDORS.map((corridor, index) => (
-        <Box
-          key={index}
-          position={[corridor.x + corridor.width / 2, 0.025, corridor.z + corridor.depth / 2]}
-          size={[corridor.width, 0.045, corridor.depth]}
-          color="#d7d5cb"
-        />
+        <group key={index} name={`clinic-corridor-${index}`}>
+          <Box
+            position={[corridor.x + corridor.width / 2, 0.025, corridor.z + corridor.depth / 2]}
+            size={[corridor.width, 0.045, corridor.depth]}
+            color="#d0cec4"
+          />
+          {Array.from({ length: Math.max(0, Math.floor(corridor.width / 2) - 1) }, (_, tile) =>
+            corridor.x + 2 * (tile + 1),
+          ).map((x) => (
+            <Box key={`x-${x}`} position={[x, 0.052, corridor.z + corridor.depth / 2]}
+              size={[0.025, 0.008, corridor.depth - 0.08]} color="#b8b6ad" />
+          ))}
+          {Array.from({ length: Math.max(0, Math.floor(corridor.depth / 2) - 1) }, (_, tile) =>
+            corridor.z + 2 * (tile + 1),
+          ).map((z) => (
+            <Box key={`z-${z}`} position={[corridor.x + corridor.width / 2, 0.052, z]}
+              size={[corridor.width - 0.08, 0.008, 0.025]} color="#b8b6ad" />
+          ))}
+        </group>
       ))}
 
       {CLINIC_ROOMS.map((room) => (
@@ -831,18 +935,7 @@ function InteriorCutaway({
       ))}
 
       {CLINIC_WALLS.map((wall, index) => (
-        <group key={index}>
-          <Box
-            position={[wall.x + wall.width / 2, wallHeight / 2, wall.z + wall.depth / 2]}
-            size={[wall.width, wallHeight, wall.depth]}
-            color="#e7d8bc"
-          />
-          <Box
-            position={[wall.x + wall.width / 2, wallHeight + 0.035, wall.z + wall.depth / 2]}
-            size={[wall.width, 0.07, wall.depth + 0.04]}
-            color="#b99a68"
-          />
-        </group>
+        <ClinicWall key={index} wall={wall} />
       ))}
 
       {CLINIC_ROOMS.map((room) => (
@@ -865,6 +958,9 @@ function InteriorCutaway({
           <WindowPanel position={[-22.12, 1.35, z]} vertical width={2.0} />
           <WindowPanel position={[22.12, 1.35, z]} vertical width={2.0} />
         </group>
+      ))}
+      {[-17, -10, -3, 11, 18].map((x) => (
+        <WindowPanel key={`front-${x}`} position={[x, 1.35, 18.12]} width={1.8} />
       ))}
 
       {fixtures.map((fixture) => (
