@@ -278,8 +278,11 @@ export const CLINIC_SOLIDS: readonly ClinicRect[] = [
   { x: 7.05, z: -1.8, width: 1.5, depth: 2.2 },
   { x: 11.25, z: -1.8, width: 1.5, depth: 2.2 },
   { x: 15.45, z: -1.8, width: 1.5, depth: 2.2 },
+  { x: 9.84, z: -1.975, width: 0.12, depth: 2.55 },
+  { x: 13.94, z: -1.975, width: 0.12, depth: 2.55 },
   { x: 7.45, z: 11.9, width: 1.5, depth: 2.2 },
   { x: 11.05, z: 11.9, width: 1.5, depth: 2.2 },
+  { x: 9.94, z: 11.75, width: 0.12, depth: 2.5 },
   { x: 16.4, z: 12.55, width: 3.2, depth: 0.9 },
 ];
 export const CLINIC_PARKING = [
