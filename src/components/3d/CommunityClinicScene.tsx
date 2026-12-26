@@ -1185,6 +1185,21 @@ function CommunityClinicContents({
 }) {
   return (
     <group name="community-clinic-blueprint">
+      {!exterior && onWalkTo && (
+        // Invisible floor under the whole building: taps on corridors and clear floor walk there.
+        // Room and furniture tiles sit above it and stop the event first.
+        <mesh
+          position={[0, 0.02, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.delta <= 5) onWalkTo([event.point.x, event.point.z]);
+          }}
+        >
+          <planeGeometry args={[CLINIC_BUILDING.width, CLINIC_BUILDING.depth]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {exterior ? (
         <ClinicGrounds />
       ) : (
