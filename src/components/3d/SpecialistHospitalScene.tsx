@@ -5,7 +5,7 @@ import { CanvasLabel } from "./CanvasLabel";
 import { VenueVisitor } from "./VenueVisitor";
 import { ProceduralProp } from "./props/ProceduralProp";
 import { palmTreeParts } from "./props/procedural-props";
-import { WorldCars, WorldInstances, WorldTrees } from "./WorldScene";
+import { WorldInstances, WorldTrees } from "./WorldScene";
 import {
   hospital,
   hospitalAmbulance,
@@ -13,7 +13,6 @@ import {
   hospitalDoorZ,
   hospitalFurnishings,
   hospitalLiftBounds,
-  hospitalParking,
   hospitalRooms,
   hospitalStairSteps,
   hospitalStairVoid,
@@ -138,9 +137,6 @@ function Entrance({ open, action }: { open: boolean; action?: () => void }) {
   );
 }
 
-const carPositions = hospitalParking
-  .filter((_, i) => i !== 3)
-  .map(({ x, z }): Point => [x, z, Math.PI / 2]);
 const exteriorTrees = [
   [-20, -8],
   [-20, 0],
@@ -205,6 +201,19 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
         <meshStandardMaterial color="#484e53" />
       </mesh>
       <Box at={[0, 0.017, 13.1]} size={[5.9, 0.035, 4.9]} color="#d7c6ab" />
+      <Box at={[0, 0.028, 9.95]} size={[8.8, 0.045, 1.05]} color="#b8aa94" />
+      {[-18.5, -13.2, 13.2, 18.5].map((x) => (
+        <group key={x}>
+          <Box at={[x, 0.34, 8.8]} size={[0.24, 0.68, 0.24]} color="#d7c6ab" />
+          <Box at={[x, 0.72, 8.8]} size={[0.42, 0.12, 0.42]} color="#777e75" />
+        </group>
+      ))}
+      {[-15, -10, 10, 15].map((x) => (
+        <group key={x}>
+          <Box at={[x, 0.18, 19.2]} size={[3.5, 0.36, 1.35]} color="#d4c3a8" />
+          <Box at={[x, 0.4, 19.2]} size={[3.18, 0.12, 1.08]} color="#758b72" />
+        </group>
+      ))}
       <Box at={[0, 0.012, 11.15]} size={[33.8, 0.02, 2.2]} color="#d7c6ab" />
       <WorldInstances
         tone="wall"
@@ -214,7 +223,6 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
           [14.7, 22.35].map((z) => ({ position: [x, 0.022, z], scale: [0.075, 0.017, 4.1] })),
         )}
       />
-      <WorldCars positions={carPositions} size={4} colorOffset={1} />
       {hospitalBeds.map(({ x, z, w, d }) => (
         <group key={x}>
           <Box at={[x, 0.14, z]} size={[w, 0.29, d]} color={limestone} />
@@ -372,7 +380,16 @@ function Bed({ x, y, z, theatre = false }: { x: number; y: number; z: number; th
         <Box key={side} at={[side, 0.85, -0.2]} size={[0.07, 0.13, 1.42]} color="#e6eee8" />
       ))}
       <Box at={[0, 1.12, -1.22]} size={[1.19, 0.58, 0.096]} color="#dce7e3" />
-      {!theatre && <Box at={[-0.26, 1.26, -1.14]} size={[0.46, 0.27, 0.045]} color="#335453" />}
+      {!theatre && (
+        <>
+          <Box at={[-0.26, 1.26, -1.14]} size={[0.46, 0.27, 0.045]} color="#335453" />
+          <Box at={[0.78, 0.73, -0.68]} size={[0.46, 0.08, 0.46]} color="#d9e1dc" />
+          <Box at={[0.78, 1.08, -0.68]} size={[0.07, 0.66, 0.07]} color="#71878a" />
+          <Box at={[0.78, 1.42, -0.68]} size={[0.4, 0.06, 0.3]} color="#8ab1b5" />
+          <Box at={[-0.88, 1.08, 0.36]} size={[0.34, 0.58, 0.34]} color="#e6e8df" />
+          <Box at={[-0.88, 1.4, 0.36]} size={[0.38, 0.08, 0.38]} color="#8ca5a2" />
+        </>
+      )}
     </group>
   );
 }
@@ -491,7 +508,7 @@ function VerticalCore({
   stairs,
   lift,
 }: {
-  floor: 0 | 1;
+  floor: 0 | 1 | 2;
   liftOpen: boolean;
   stairs: () => void;
   lift: () => void;
@@ -505,7 +522,7 @@ function VerticalCore({
           color="#aaa095"
           castShadow={false}
           items={hospitalStairSteps.map(([x, y, z]) => ({
-            position: [x, y - 0.11, z],
+            position: [x, y + (floor === 0 ? 0 : hospital.rise) - 0.11, z],
             scale: [2.06, 0.22, 0.4],
           }))}
         />
@@ -572,15 +589,15 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
   onLift: () => void;
 }) {
   const outside = area === "grounds";
-  const top = area === 1;
+  const top = area === 1 || area === 2;
   return (
     <>
       <color attach="background" args={[outside ? "#bcccbf" : "#e2dacf"]} />
       <hemisphereLight args={["#fff1d9", "#7a7167", 2.04]} />
       <directionalLight position={[-11, 21, 17]} color="#ffedd1" intensity={1.7} />
       <Grounds exterior={outside} walk={onWalk} />
-      {([0, 1] as const)
-        .filter((floor) => floor === 0 || top || outside)
+      {([0, 1, 2] as const)
+        .filter((floor) => floor === 0 || floor === area || outside)
         .map((floor) => {
           const y = floor * hospital.rise;
           const action =
@@ -607,8 +624,8 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
               {hospitalWalls(floor).map(({ x, z, w, d }, i) => (
                 <Box
                   key={i}
-                  at={[x, y + (outside ? 1.35 : 0.68), z]}
-                  size={[w, outside ? 2.7 : 1.36, d]}
+                  at={[x, y + (outside ? 1.35 : 1.42), z]}
+                  size={[w, outside ? 2.7 : 2.84, d]}
                   color={white}
                 />
               ))}

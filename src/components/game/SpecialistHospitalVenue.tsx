@@ -28,7 +28,7 @@ import { q } from "@/lib/game";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-const areaNames = { grounds: "Hospital grounds", 0: "Ground floor", 1: "First floor" };
+const areaNames = { grounds: "Hospital grounds", 0: "Ground floor", 1: "First floor", 2: "Second floor" };
 
 export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | undefined }) {
   const { data: character } = useQuery(q.character());
@@ -125,7 +125,11 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   async function transfer(kind: NonNullable<typeof busy>) {
     if (locked.current || failed || (kind === "entrance" ? area === 1 : area === "grounds")) return;
     const target: HospitalArea =
-      kind === "entrance" ? (area === "grounds" ? 0 : "grounds") : area === 0 ? 1 : 0;
+      kind === "entrance"
+        ? area === "grounds" ? 0 : "grounds"
+        : kind === "lift"
+          ? area === 0 ? 1 : area === 1 ? 2 : 0
+          : area === 0 ? 1 : area === 1 ? 2 : 1;
     const approach =
       kind === "entrance"
         ? area === "grounds"
@@ -234,7 +238,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       <div data-venue-controls>
         {failed && <p role="alert">The 3D hospital could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Hospital destinations">
-          {area !== 1 && (
+          {(
             <Button
               size="sm"
               className="rounded-full"
@@ -274,7 +278,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
                 disabled={disabled}
                 onClick={() => void transfer("stairs")}
               >
-                Stairs {area === 0 ? "up" : "down"}
+                Stairs {area < 2 ? "up" : "down"}
               </Button>
               <Button
                 size="sm"
@@ -283,7 +287,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
                 disabled={disabled}
                 onClick={() => void transfer("lift")}
               >
-                Lift to {area === 0 ? "first floor" : "ground floor"}
+                Lift to {area === 0 ? "first floor" : area === 1 ? "second floor" : "ground floor"}
               </Button>
               {hospitalRooms[area].map((room) => (
                 <Button
