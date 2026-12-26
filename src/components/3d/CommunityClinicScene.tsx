@@ -127,54 +127,56 @@ function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
 
 function Desk({ width = 2.5, depth = 0.9 }: { width?: number; depth?: number }) {
   return (
-    <group>
-      <Box position={[0, 0.58, 0]} size={[width, 1.08, depth]} color={WORLD_PALETTE.timber} />
-      <Box
-        position={[0, 1.15, 0]}
-        size={[width + 0.12, 0.1, depth + 0.12]}
-        color={WORLD_PALETTE.linen}
-      />
-      <Box
-        position={[width * 0.22, 1.42, -depth * 0.2]}
-        size={[0.62, 0.42, 0.09]}
-        color={WORLD_PALETTE.slate}
-      />
-      <Box
-        position={[width * 0.22, 1.18, -depth * 0.2]}
-        size={[0.72, 0.06, 0.44]}
-        color={WORLD_PALETTE.metal}
-      />
+    <group name="clinic-work-desk">
+      <Box position={[0, 1.08, 0]} size={[width, 0.12, depth]} color="#e7ddca" />
+      <Box position={[0, 1.0, 0]} size={[width - 0.12, 0.08, depth - 0.12]} color={WORLD_PALETTE.timber} />
+      {[-1, 1].flatMap((x) =>
+        [-1, 1].map((z) => (
+          <Box key={x + ":" + z}
+            position={[x * width * 0.43, 0.52, z * depth * 0.38]}
+            size={[0.09, 1.0, 0.09]} color="#765b43" />
+        )),
+      )}
+      <Box position={[0, 0.88, -depth * 0.38]} size={[width * 0.84, 0.22, 0.08]} color="#765b43" />
+      <Box position={[width * 0.2, 1.38, -depth * 0.18]} size={[0.58, 0.42, 0.075]} color="#263b4b" />
+      <Box position={[width * 0.2, 1.17, -depth * 0.18]} size={[0.68, 0.045, 0.34]} color="#41494b" />
+      <Box position={[width * 0.2, 1.13, depth * 0.12]} size={[0.62, 0.025, 0.18]} color="#b6b8b2" />
+      <Box position={[-width * 0.25, 1.15, -depth * 0.15]} size={[0.42, 0.045, 0.28]} color="#d6d0c3" />
     </group>
   );
 }
 
 function Chair({ position = [0, 0, 0] }: { position?: Point3 }) {
   return (
-    <group position={position}>
-      <Box position={[0, 0.5, 0]} size={[0.62, 0.14, 0.62]} color={WORLD_PALETTE.slate} />
-      <Box position={[0, 0.84, -0.25]} size={[0.62, 0.62, 0.12]} color={WORLD_PALETTE.slate} />
-      {[-0.22, 0.22].map((x) =>
-        [-0.22, 0.22].map((z) => (
-          <Box
-            key={x + ":" + z}
-            position={[x, 0.24, z]}
-            size={[0.07, 0.48, 0.07]}
-            color={WORLD_PALETTE.metal}
-          />
+    <group position={position} name="clinic-staff-chair">
+      <Box position={[0, 0.52, 0]} size={[0.62, 0.13, 0.62]} color="#344c5d" />
+      <Box position={[0, 0.91, -0.25]} size={[0.62, 0.68, 0.12]} color="#344c5d" />
+      <Box position={[0, 0.86, -0.17]} size={[0.48, 0.38, 0.035]} color="#526c7b" />
+      <Box position={[0, 0.28, 0]} size={[0.1, 0.48, 0.1]} color={WORLD_PALETTE.metal} />
+      {[-0.23, 0.23].flatMap((x) =>
+        [-0.23, 0.23].map((z) => (
+          <Box key={x + ":" + z} position={[x, 0.12, z]} size={[0.055, 0.22, 0.055]} color={WORLD_PALETTE.metal} />
         )),
       )}
+      <Box position={[0, 0.045, 0]} size={[0.66, 0.05, 0.66]} color="#252d32" />
     </group>
   );
 }
 
 function WaitingSeats({ count = 3 }: { count?: number }) {
   return (
-    <group>
+    <group name="clinic-public-waiting-seats">
       {Array.from({ length: count }, (_, index) => (
-        <group key={index} position={[(index - (count - 1) / 2) * 1.05, 0, 0]}>
-          <Box position={[0, 0.48, 0]} size={[0.9, 0.16, 0.65]} color={WORLD_PALETTE.slate} />
-          <Box position={[0, 0.85, -0.28]} size={[0.9, 0.66, 0.12]} color={WORLD_PALETTE.slate} />
-          <Box position={[0, 0.18, 0]} size={[0.72, 0.34, 0.5]} color={WORLD_PALETTE.metal} />
+        <group key={index} position={[(index - (count - 1) / 2) * 1.12, 0, 0]}>
+          <Box position={[0, 0.53, 0]} size={[0.94, 0.16, 0.7]} color="#527b82" />
+          <Box position={[0, 0.91, -0.29]} size={[0.94, 0.66, 0.14]} color="#527b82" />
+          <Box position={[0, 0.88, -0.205]} size={[0.78, 0.44, 0.035]} color="#6b9598" />
+          {[-0.34, 0.34].flatMap((x) =>
+            [-0.22, 0.22].map((z) => (
+              <Box key={x + ":" + z} position={[x, 0.25, z]} size={[0.055, 0.5, 0.055]} color={WORLD_PALETTE.metal} />
+            )),
+          )}
+          <Box position={[0, 0.045, 0]} size={[0.82, 0.06, 0.56]} color="#38484b" />
         </group>
       ))}
     </group>
@@ -183,56 +185,42 @@ function WaitingSeats({ count = 3 }: { count?: number }) {
 
 function Bed({ width = 1.25, length = 2.15 }: { width?: number; length?: number }) {
   return (
-    <group>
-      <Box
-        position={[0, 0.36, 0]}
-        size={[width + 0.16, 0.18, length + 0.16]}
-        color={WORLD_PALETTE.metal}
-      />
-      <Box position={[0, 0.57, 0]} size={[width, 0.24, length]} color={WORLD_PALETTE.linen} />
-      <Box
-        position={[0, 0.73, -length * 0.31]}
-        size={[width * 0.72, 0.12, 0.42]}
-        color={WORLD_PALETTE.glassPanel}
-      />
-      <Box
-        position={[0, 0.74, length * 0.48]}
-        size={[width + 0.18, 0.62, 0.12]}
-        color={WORLD_PALETTE.metal}
-      />
-      <Box
-        position={[-width * 0.48, 0.62, 0]}
-        size={[0.07, 0.26, length * 0.8]}
-        color={WORLD_PALETTE.metal}
-      />
-      <Box
-        position={[width * 0.48, 0.62, 0]}
-        size={[0.07, 0.26, length * 0.8]}
-        color={WORLD_PALETTE.metal}
-      />
+    <group name="clinic-patient-bed">
+      <Box position={[0, 0.43, 0]} size={[width + 0.18, 0.12, length + 0.18]} color="#aeb8b7" />
+      <Box position={[0, 0.59, 0]} size={[width, 0.2, length]} color="#e8e6dc" />
+      <Box position={[0, 0.74, -length * 0.31]} size={[width * 0.72, 0.12, 0.42]} color="#f7f3e9" />
+      <Box position={[0, 0.76, length * 0.48]} size={[width + 0.2, 0.62, 0.12]} color="#aeb8b7" />
+      <Box position={[0, 0.76, -length * 0.49]} size={[width + 0.16, 0.46, 0.1]} color="#aeb8b7" />
+      {[-1, 1].flatMap((side) =>
+        [-1, 1].map((end) => (
+          <Box key={side + ":" + end}
+            position={[side * (width * 0.43), 0.22, end * (length * 0.42)]}
+            size={[0.065, 0.42, 0.065]} color="#879695" />
+        )),
+      )}
+      {[-1, 1].map((side) => (
+        <Box key={side} position={[side * (width * 0.48), 0.68, 0]}
+          size={[0.055, 0.28, length * 0.72]} color="#aeb8b7" />
+      ))}
+      <Box position={[0, 0.08, 0]} size={[width + 0.08, 0.08, length + 0.08]} color="#7d8988" />
     </group>
   );
 }
 
 function Cabinet({ width = 1.2, height = 1.9 }: { width?: number; height?: number }) {
   return (
-    <group>
-      <Box position={[0, height / 2, 0]} size={[width, height, 0.65]} color={WORLD_PALETTE.linen} />
-      {[0.45, 0.95, 1.45]
-        .filter((y) => y < height)
-        .map((y) => (
-          <Box
-            key={y}
-            position={[0, y, 0.34]}
-            size={[width - 0.12, 0.045, 0.05]}
-            color={WORLD_PALETTE.metal}
-          />
-        ))}
-      <Box
-        position={[width * 0.28, height * 0.55, 0.36]}
-        size={[0.05, 0.25, 0.04]}
-        color={WORLD_PALETTE.metal}
-      />
+    <group name="clinic-medical-storage-cabinet">
+      <Box position={[0, height / 2, 0]} size={[width, height, 0.62]} color="#d9d8ce" />
+      <Box position={[0, height + 0.035, 0]} size={[width + 0.08, 0.07, 0.68]} color="#b6b8b0" />
+      <Box position={[0, height / 2, 0.325]} size={[width - 0.08, height - 0.12, 0.035]} color="#eeeae0" />
+      <Box position={[0, height / 2, 0.35]} size={[0.035, height - 0.18, 0.025]} color="#a7aaa4" />
+      {[0.48, 0.98, 1.48].filter((y) => y < height - 0.1).map((y) => (
+        <group key={y}>
+          <Box position={[0, y, 0.37]} size={[width - 0.12, 0.035, 0.04]} color="#a9b0ad" />
+          <Box position={[0, y - 0.18, 0.375]} size={[0.14, 0.035, 0.035]} color="#8d9996" />
+        </group>
+      ))}
+      <Box position={[width * 0.28, height * 0.55, 0.38]} size={[0.045, 0.22, 0.035]} color="#8d9996" />
     </group>
   );
 }
