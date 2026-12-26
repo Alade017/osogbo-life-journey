@@ -1,4 +1,6 @@
 import type { ThreeEvent } from "@react-three/fiber";
+import { useMemo } from "react";
+import { BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -443,40 +445,62 @@ function ClinicSign() {
   );
 }
 
+function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: string }) {
+  const geometry = useMemo(() => {
+    const value = new BufferGeometry();
+    value.setAttribute(
+      "position",
+      new Float32BufferAttribute(vertices.flatMap((point) => point), 3),
+    );
+    value.setIndex([0, 1, 2, 0, 2, 3]);
+    value.computeVertexNormals();
+    return value;
+  }, [vertices]);
+  return (
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshStandardMaterial color={color} roughness={0.88} metalness={0.04} side={DoubleSide} />
+    </mesh>
+  );
+}
+
+const CLINIC_ROOF_PLANES: readonly (readonly Point3[])[] = [
+  [[-11, 5.45, 0], [11, 5.45, 0], [22.8, 3.35, -18.8], [-22.8, 3.35, -18.8]],
+  [[11, 5.45, 0], [-11, 5.45, 0], [-22.8, 3.35, 18.8], [22.8, 3.35, 18.8]],
+  [[11, 5.45, 0], [22.8, 3.35, -18.8], [22.8, 3.35, 18.8], [22.8, 3.35, 18.8]],
+  [[-11, 5.45, 0], [-22.8, 3.35, 18.8], [-22.8, 3.35, -18.8], [-22.8, 3.35, -18.8]],
+];
+
 function ExteriorRoof() {
   return (
-    <group position={[0, 4.15, 0]}>
-      <Box
-        position={[0, 0.1, -9.2]}
-        size={[45.5, 0.28, 18.8]}
-        rotation={[-0.27, 0, 0]}
-        color={WORLD_PALETTE.roof}
-      />
-      <Box
-        position={[0, 0.1, 9.2]}
-        size={[45.5, 0.28, 18.8]}
-        rotation={[0.27, 0, 0]}
-        color={WORLD_PALETTE.roof}
-      />
-      <Box
-        position={[-11.3, 0.12, 0]}
-        size={[22.8, 0.28, 36.8]}
-        rotation={[0, 0, 0.27]}
-        color={WORLD_PALETTE.roofLight}
-      />
-      <Box
-        position={[11.3, 0.12, 0]}
-        size={[22.8, 0.28, 36.8]}
-        rotation={[0, 0, -0.27]}
-        color={WORLD_PALETTE.roofLight}
-      />
-      <Box position={[0, 1.05, 0]} size={[22, 0.32, 0.48]} color={WORLD_PALETTE.roofLight} />
-      {Array.from({ length: 45 }, (_, index) => (
+    <group name="clinic-hipped-roof">
+      <RoofPlane vertices={CLINIC_ROOF_PLANES[0]} color={WORLD_PALETTE.roof} />
+      <RoofPlane vertices={CLINIC_ROOF_PLANES[1]} color={WORLD_PALETTE.roof} />
+      <mesh position={[0, 5.5, 0]} castShadow>
+        <boxGeometry args={[22.8, 0.24, 0.42]} />
+        <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 3.34, -18.85]} castShadow>
+        <boxGeometry args={[45.8, 0.22, 0.28]} />
+        <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 3.34, 18.85]} castShadow>
+        <boxGeometry args={[45.8, 0.22, 0.28]} />
+        <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
+      </mesh>
+      <mesh position={[-22.85, 3.34, 0]} castShadow>
+        <boxGeometry args={[0.28, 0.22, 37.7]} />
+        <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
+      </mesh>
+      <mesh position={[22.85, 3.34, 0]} castShadow>
+        <boxGeometry args={[0.28, 0.22, 37.7]} />
+        <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
+      </mesh>
+      {Array.from({ length: 17 }, (_, index) => (
         <Box
           key={index}
-          position={[-22 + index, 0.28, 0]}
-          size={[0.035, 0.04, 35.8]}
-          color="#9a8e81"
+          position={[-20 + index * 2.5, 4.38, 0]}
+          size={[0.045, 0.035, 35.8]}
+          color="#a9a49a"
         />
       ))}
     </group>
