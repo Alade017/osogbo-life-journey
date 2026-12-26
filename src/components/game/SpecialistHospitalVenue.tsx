@@ -138,7 +138,9 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           ? hospital.liftApproach
           : area === 0
             ? hospital.lowerApproach
-            : hospital.upperApproach;
+            : area === 1
+              ? hospital.upperApproach
+              : hospital.topApproach;
     walker.cancel();
     setDoors([]);
     const path = routeTo(approach);
