@@ -242,7 +242,7 @@ const indoorObstacles = ([0, 1, 2] as const).map((floor) => [
   ...hospitalWalls(floor),
   ...hospitalRooms[floor].flatMap(hospitalFurnishings),
   hospitalLiftBounds,
-  hospitalStairVoid,
+  ...(floor < 2 ? [hospitalStairVoid] : []),
 ]);
 
 export function canWalkInHospital(area: HospitalArea, p: WalkPoint) {

@@ -388,6 +388,14 @@ opening.lineTo(x + w / 2, -z - d / 2);
 opening.closePath();
 topSlab.holes.push(opening);
 
+// The second-floor slab is continuous: there is no stair opening above the first floor.
+const fullUpperSlab = new Shape();
+fullUpperSlab.moveTo(-17, -11);
+fullUpperSlab.lineTo(17, -11);
+fullUpperSlab.lineTo(17, 11);
+fullUpperSlab.lineTo(-17, 11);
+fullUpperSlab.closePath();
+
 function Bed({ x, y, z, theatre = false }: { x: number; y: number; z: number; theatre?: boolean }) {
   return (
     <group position={[x, y, z]}>
@@ -838,7 +846,7 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
                 </mesh>
               ) : (
                 <mesh position={[0, y - 0.26, 0]} rotation-x={-Math.PI / 2} {...action}>
-                  <extrudeGeometry args={[topSlab, { depth: 0.26, bevelEnabled: false }]} />
+                  <extrudeGeometry args={[floor === 1 ? topSlab : fullUpperSlab, { depth: 0.26, bevelEnabled: false }]} />
                   <meshStandardMaterial color="#d6cbb6" />
                 </mesh>
               )}
