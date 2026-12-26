@@ -26,10 +26,13 @@ export function VenueActivitiesSheet({
   open,
   onOpenChange,
   landmarkId,
+  actionIds,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   landmarkId: string;
+  /** Optional contextual subset for a room or fixture; omitted keeps the full place menu. */
+  actionIds?: readonly string[];
 }) {
   const queryClient = useQueryClient();
   const character = useQuery(q.character());
@@ -52,6 +55,10 @@ export function VenueActivitiesSheet({
     staleTime: 15_000,
     retry: false,
   });
+
+  const visibleActions = actionIds
+    ? (details.data?.actions ?? []).filter((action) => actionIds.includes(action.id))
+    : (details.data?.actions ?? []);
 
   const refreshCharacter = async () => {
     await Promise.all([
@@ -146,7 +153,7 @@ export function VenueActivitiesSheet({
                 schedule={details.data?.schedule}
                 refreshingSchedule={details.isFetching}
                 onRefreshSchedule={() => void details.refetch()}
-                actions={details.data?.actions ?? []}
+                actions={visibleActions}
                 offline={false}
                 pending={runAction.isPending}
                 isHere
