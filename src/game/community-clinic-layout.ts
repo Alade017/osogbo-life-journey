@@ -263,22 +263,23 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
 };
 
 export const CLINIC_SOLIDS: readonly ClinicRect[] = [
-  { x: -19.5, z: 12.8, width: 3, depth: 0.9 },
-  { x: -11.5, z: 12.8, width: 3, depth: 0.9 },
-  { x: -4, z: 12.8, width: 3.4, depth: 0.9 },
-  { x: -19.5, z: -0.4, width: 3, depth: 0.75 },
-  { x: -19.5, z: -2.1, width: 3, depth: 0.75 },
-  { x: -3, z: -14.2, width: 1.5, depth: 2.2 },
-  { x: 5.5, z: -14.2, width: 2.8, depth: 0.85 },
-  { x: 15.5, z: -14.2, width: 3, depth: 0.85 },
-  { x: 6.2, z: -0.7, width: 1.5, depth: 2.2 },
-  { x: 12.2, z: -0.7, width: 1.5, depth: 2.2 },
-  { x: 18.2, z: -0.7, width: 1.5, depth: 2.2 },
-  { x: 7.1, z: 12.8, width: 1.5, depth: 2.2 },
-  { x: 11.2, z: 12.8, width: 1.5, depth: 2.2 },
-  { x: 16.5, z: 12.8, width: 3, depth: 0.85 },
+  { x: -19.5, z: 12.55, width: 3, depth: 0.9 },
+  { x: -11.5, z: 12.55, width: 3, depth: 0.9 },
+  { x: -3.7, z: 12.8, width: 3.4, depth: 0.9 },
+  { x: -19.55, z: -13.4, width: 3.1, depth: 0.8 },
+  { x: -11.55, z: -13.4, width: 3.1, depth: 0.8 },
+  { x: -2.75, z: -14.1, width: 1.5, depth: 2.2 },
+  { x: -0.9, z: -13.5, width: 0.5, depth: 0.55 },
+  { x: 5.6, z: -13.45, width: 2.8, depth: 0.9 },
+  { x: 15.4, z: -13.4, width: 3.2, depth: 0.9 },
+  { x: -19.25, z: 0.05, width: 4.5, depth: 0.9 },
+  { x: 7.05, z: -1.8, width: 1.5, depth: 2.2 },
+  { x: 11.25, z: -1.8, width: 1.5, depth: 2.2 },
+  { x: 15.45, z: -1.8, width: 1.5, depth: 2.2 },
+  { x: 7.45, z: 11.9, width: 1.5, depth: 2.2 },
+  { x: 11.05, z: 11.9, width: 1.5, depth: 2.2 },
+  { x: 16.4, z: 12.55, width: 3.2, depth: 0.9 },
 ];
-
 export const CLINIC_PARKING = [
   { x: 23, z: 14, width: 3, depth: 6 },
   { x: 27, z: 14, width: 3, depth: 6 },
