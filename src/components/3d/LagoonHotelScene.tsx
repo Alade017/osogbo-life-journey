@@ -154,8 +154,8 @@ function PoolWater() {
   const water = useRef<Group>(null);
   useFrame(({ invalidate }) => {
     if (!water.current) return;
-    water.current.position.y = 0.153 + Math.sin(performance.now() * 0.0012) * 0.018;
-    water.current.scale.z = 1 + Math.sin(performance.now() * 0.0008) * 0.008;
+    water.current.position.y = 0.153;
+    water.current.scale.z = 1 + Math.sin(performance.now() * 0.0008) * 0.003;
     invalidate();
   });
   return (
@@ -237,7 +237,27 @@ function CompoundGrounds() {
       {/* Pool surround, coping, water and sun loungers */}
       <Block at={[11.2, 0.055, -2.1]} size={[5.4, 0.11, 8.3]} color="#d9c8a8" />
       <Block at={[11.2, 0.12, -2.1]} size={[3.75, 0.12, 6.8]} color="#e8e3d5" />
+      <Block at={[11.2, 0.19, -2.1]} size={[3.42, 0.035, 6.28]} color="#b9d7d2" />
+      <Block at={[11.2, 0.205, -2.1]} size={[3.12, 0.025, 5.98]} color="#4f9eaa" />
       <PoolWater />
+      {/* Entry steps and stainless ladder at the shallow end. */}
+      {[0, 1, 2].map((step) => (
+        <Block key={step} at={[9.92 + step * 0.22, 0.13 + step * 0.045, 0.78 + step * 0.22]} size={[0.72, 0.07, 0.34]} color="#d5e5df" />
+      ))}
+      {[-0.22, 0.22].map((x) => (
+        <Block key={x} at={[11.2 + x, 0.72, 1.05]} size={[0.055, 1.15, 0.055]} color="#b7c4bd" />
+      ))}
+      <Block at={[11.2, 1.25, 1.05]} size={[0.48, 0.055, 0.055]} color="#b7c4bd" />
+      {/* Poolside rinse shower, towel station and deck lighting. */}
+      <Block at={[8.62, 1.12, -5.2]} size={[0.12, 2.2, 0.12]} color="#9aa9a2" />
+      <Block at={[8.62, 2.18, -5.2]} size={[0.62, 0.08, 0.08]} color="#9aa9a2" />
+      <Block at={[8.92, 0.72, -5.2]} size={[0.55, 0.95, 0.48]} color={cream} />
+      {[-5.6, 1.2].map((z) => (
+        <group key={z} position={[14.45, 0, z]}>
+          <Block at={[0, 0.48, 0]} size={[0.12, 0.96, 0.12]} color={timber} />
+          <Block at={[0, 0.98, 0]} size={[0.78, 0.12, 0.78]} color="#d6c19e" />
+        </group>
+      ))}
       {[-4.5, -2.7, -0.9, 0.9].map((z) => (
         <group key={z} position={[14.3, 0, z]}>
           <Block at={[0, 0.25, 0]} size={[0.85, 0.18, 1.5]} color="#f3ead8" />
@@ -285,6 +305,23 @@ function HotelFacadeDetails() {
           ))}
         </group>
       ))}
+      {/* Central glazed atrium: continuous curtain wall, mullions and a recessed entrance volume. */}
+      <Block at={[0, 7.35, 6.31]} size={[4.65, 8.95, 0.18]} color="#365b61" />
+      <Block at={[0, 7.35, 6.42]} size={[4.28, 8.55, 0.045]} color="#83aeb2" alpha={0.58} />
+      {[-1.42, 0, 1.42].map((x) => (
+        <Block key={x} at={[x, 7.35, 6.48]} size={[0.075, 8.55, 0.055]} color={cream} />
+      ))}
+      {[3.15, 5.55, 7.95, 10.35, 12.75].map((y) => (
+        <Block key={y} at={[0, y, 6.49]} size={[4.35, 0.075, 0.055]} color={cream} />
+      ))}
+      {[-8.9, 8.9].map((x) => (
+        <Block key={x} at={[x, 7.2, 6.42]} size={[0.38, 11.2, 0.34]} color="#a88b6a" />
+      ))}
+      {/* Stepped rear wing and roof plant screen, matching the offset blueprint massing. */}
+      <Block at={[-5.5, 9.35, -5.5]} size={[7.4, 9.7, 2.1]} color="#c7b596" />
+      <Block at={[-5.5, 14.28, -5.5]} size={[7.8, 0.24, 2.35]} color={green} />
+      <Block at={[6.9, 12.05, -4.8]} size={[5.0, 4.1, 2.15]} color="#d2c2a7" />
+      <Block at={[6.9, 14.18, -4.8]} size={[5.3, 0.2, 2.45]} color={green} />
       <Block at={[0, 14.78, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
       <Block at={[0, 7.4, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
       <Block at={[0, 7.52, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
@@ -547,42 +584,94 @@ function HotelLeisure({ onStation }: { onStation: (item: HotelStation) => void }
     <>
       {hotelLeisure.map((item) => (
         <group key={item.id} position={[item.x, 0, item.z]} onClick={click(() => onStation(item))}>
+          {/* Dedicated, enclosed facility bay with a readable entrance and finish palette. */}
           <Block at={[0, 0.018, 0]} size={[item.width, 0.035, item.depth]} color="#d7c7ac" />
+          <Block at={[0, 1.34, -item.depth / 2]} size={[item.width, 2.68, 0.13]} color={cream} />
+          <Block at={[item.width / 2, 1.34, 0]} size={[0.13, 2.68, item.depth]} color={cream} />
+          <Block at={[-item.width / 2, 1.34, -0.86]} size={[0.13, 2.68, 0.58]} color={cream} />
+          <Block at={[-item.width / 2, 1.34, 0.86]} size={[0.13, 2.68, 0.58]} color={cream} />
+          <Block at={[0, 2.72, 0]} size={[item.width, 0.12, item.depth]} color="#e9dfcc" />
+          <Block at={[0, 0.13, 0]} size={[item.width - 0.18, 0.08, item.depth - 0.18]} color={item.id === "gym" ? "#899b91" : "#d8c9b1"} />
+          <Block at={[0, 2.12, -item.depth / 2 + 0.09]} size={[item.width - 0.35, 0.12, 0.08]} color={green} />
+          <Block at={[0, 1.62, -item.depth / 2 + 0.11]} size={[item.width - 0.48, 0.055, 0.045]} color={timber} />
+          <Block at={[-1.9, 1.35, -item.depth / 2 + 0.105]} size={[1.1, 2.2, 0.035]} color={blue} alpha={0.34} />
+          <CanvasLabel text={item.id === "gym" ? "FITNESS & WELLNESS" : item.id === "spa" ? "SPA & TREATMENT" : "GAME & RECREATION"} position={[0.72, 2.34, -item.depth / 2 + 0.18]} fontSize={0.27} color={dark} />
           {item.id === "gym" ? (
             <>
-              {[-1.8, 0, 1.8].map((x) => (
-                <group key={x}>
-                  <Block at={[x, 0.18, 0]} size={[0.82, 0.12, 1.15]} color={dark} />
-                  <Block at={[x, 0.68, -0.43]} size={[0.08, 1.0, 0.08]} color={timber} />
-                  <Block at={[x, 1.18, -0.43]} size={[0.72, 0.08, 0.08]} color={dark} />
-                  <Block at={[x, 1.28, -0.43]} size={[0.46, 0.12, 0.09]} color={blue} />
+              {/* Three commercial treadmills: deck, belt, uprights, handrails and console. */}
+              {[-2.0, 0, 2.0].map((x) => (
+                <group key={x} position={[x, 0, -0.22]}>
+                  <Block at={[0, 0.2, 0.16]} size={[0.82, 0.18, 1.05]} color={dark} />
+                  <Block at={[0, 0.302, 0.16]} size={[0.67, 0.035, 0.88]} color="#252f32" />
+                  {[-0.32, 0.32].map((side) => (
+                    <Block key={side} at={[side, 0.76, -0.25]} size={[0.075, 1.18, 0.075]} color="#66777a" />
+                  ))}
+                  {[-0.32, 0.32].map((side) => (
+                    <Block key={side} at={[side, 1.31, -0.48]} size={[0.1, 0.09, 0.62]} color="#66777a" />
+                  ))}
+                  <Block at={[0, 1.36, -0.55]} size={[0.68, 0.35, 0.12]} color="#263b43" />
+                  <Block at={[0, 1.37, -0.62]} size={[0.48, 0.2, 0.035]} color={blue} />
+                  <Block at={[0, 0.08, -0.26]} size={[0.92, 0.12, 0.12]} color={timber} />
                 </group>
               ))}
-              <Block at={[0, 0.62, 0.56]} size={[2.6, 0.12, 0.3]} color={green} />
-              <CanvasLabel text="FITNESS GYM" position={[0, 1.72, 0]} fontSize={0.38} color={dark} />
+              {/* Dumbbell rack, paired weights, adjustable bench and exercise bike. */}
+              <Block at={[-2.18, 0.58, 0.82]} size={[1.28, 0.12, 0.38]} color={dark} />
+              <Block at={[-2.18, 0.83, 0.82]} size={[1.18, 0.08, 0.3]} color="#64777b" />
+              {[-2.62, -2.34, -2.06, -1.78].map((x, index) => (
+                <group key={x}>
+                  <Block at={[x, 0.99, 0.82]} size={[0.055, 0.13 + (index % 2) * 0.05, 0.055]} color={dark} />
+                  <Block at={[x - 0.07, 0.99, 0.82]} size={[0.08, 0.16 + (index % 2) * 0.05, 0.12]} color="#8d9694" />
+                  <Block at={[x + 0.07, 0.99, 0.82]} size={[0.08, 0.16 + (index % 2) * 0.05, 0.12]} color="#8d9694" />
+                </group>
+              ))}
+              <Block at={[0.15, 0.48, 0.82]} size={[1.22, 0.14, 0.32]} color="#35464a" />
+              <Block at={[0.15, 0.68, 0.82]} size={[1.1, 0.16, 0.28]} color="#607f82" />
+              <Block at={[1.8, 0.5, 0.8]} size={[0.62, 0.12, 0.46]} color={dark} />
+              <Block at={[1.8, 0.92, 0.8]} size={[0.1, 0.78, 0.1]} color="#66777a" />
+              <Block at={[1.8, 1.32, 0.8]} size={[0.56, 0.1, 0.1]} color="#66777a" />
+              <Block at={[1.8, 0.95, 0.49]} size={[0.46, 0.42, 0.08]} color={blue} />
+              <Block at={[0, 0.04, -0.98]} size={[5.45, 0.035, 0.06]} color="#d9e4dc" />
+              <CanvasLabel text="CARDIO  •  STRENGTH  •  FREE WEIGHTS" position={[0, 1.88, 0.38]} fontSize={0.22} color={dark} />
             </>
           ) : item.id === "spa" ? (
             <>
-              {[-1.8, 0, 1.8].map((x) => (
+              {/* Three private treatment bays with massage tables, bolsters and privacy screens. */}
+              {[-1.85, 0, 1.85].map((x) => (
                 <group key={x}>
-                  <Block at={[x, 0.32, 0]} size={[1.25, 0.58, 0.72]} color="#b28c70" />
-                  <Block at={[x, 0.64, 0]} size={[1.18, 0.12, 0.68]} color="#eee4d2" />
-                  <Block at={[x, 0.72, -0.22]} size={[0.48, 0.08, 0.24]} color="#8eb2ad" />
-                  <Block at={[x - 0.73, 0.9, 0]} size={[0.08, 1.8, 0.9]} color={blue} alpha={0.42} />
+                  <Block at={[x, 0.37, 0.05]} size={[1.32, 0.55, 0.76]} color="#9b765d" />
+                  <Block at={[x, 0.68, 0.05]} size={[1.24, 0.12, 0.7]} color="#f0e8d8" />
+                  <Block at={[x, 0.77, -0.2]} size={[0.48, 0.1, 0.25]} color="#8eb2ad" />
+                  <Block at={[x, 0.16, -0.28]} size={[0.1, 0.28, 0.1]} color={timber} />
+                  <Block at={[x, 0.16, 0.38]} size={[0.1, 0.28, 0.1]} color={timber} />
+                  <Block at={[x - 0.72, 1.05, 0.05]} size={[0.055, 1.9, 0.82]} color={blue} alpha={0.32} />
+                  <Block at={[x, 1.54, 0.72]} size={[0.62, 0.42, 0.08]} color="#a8b9ac" />
                 </group>
               ))}
-              <CanvasLabel text="SPA & TREATMENT" position={[0, 1.72, 0]} fontSize={0.36} color={dark} />
+              <Block at={[-2.35, 0.48, -0.82]} size={[0.75, 0.9, 0.3]} color={timber} />
+              <Block at={[-2.35, 0.96, -0.82]} size={[0.82, 0.08, 0.36]} color="#e8dfcf" />
+              <Block at={[2.3, 0.68, -0.78]} size={[0.9, 0.12, 0.5]} color="#8eb2ad" />
+              <CanvasLabel text="PRIVATE MASSAGE & THERAPY SUITES" position={[0, 1.78, 0.78]} fontSize={0.22} color={dark} />
             </>
           ) : (
             <>
-              <Block at={[0, 0.48, 0]} size={[1.5, 0.88, 0.72]} color={green} />
-              <Block at={[0, 0.98, -0.34]} size={[1.5, 0.8, 0.12]} color={green} />
-              <Block at={[-1.8, 0.42, -0.25]} size={[0.82, 0.78, 0.82]} color={timber} />
-              <Block at={[1.8, 0.42, -0.25]} size={[0.82, 0.78, 0.82]} color={timber} />
-              <Block at={[0, 0.75, 0.72]} size={[1.7, 0.12, 0.85]} color="#b68c62" />
-              <Block at={[0, 1.4, -0.88]} size={[2.1, 1.25, 0.08]} color={dark} />
-              <Block at={[0, 1.4, -0.82]} size={[1.8, 1.0, 0.04]} color={blue} />
-              <CanvasLabel text="GAME & RECREATION LOUNGE" position={[0, 1.95, 0]} fontSize={0.32} color={dark} />
+              {/* Recreation lounge with pool table, cue rails, balls, sofa and media wall. */}
+              <Block at={[0.15, 0.52, -0.28]} size={[2.05, 0.18, 1.12]} color={timber} />
+              <Block at={[0.15, 0.64, -0.28]} size={[1.88, 0.08, 0.96]} color="#326c61" />
+              {[-0.72, 0.15, 1.02].map((x) => (
+                <group key={x}>
+                  <Block at={[x, 0.69, -0.63]} size={[0.08, 0.12, 0.08]} color="#f1e8d4" />
+                  <Block at={[x, 0.69, 0.07]} size={[0.08, 0.12, 0.08]} color="#e0b45e" />
+                </group>
+              ))}
+              {[-0.8, 0.8].map((x) => (
+                <Block key={x} at={[x, 0.35, 0.86]} size={[0.72, 0.62, 0.58]} color={green} />
+              ))}
+              <Block at={[0, 0.78, 0.88]} size={[1.85, 0.12, 0.52]} color="#c3a17b" />
+              <Block at={[0, 1.45, -0.98]} size={[2.3, 1.2, 0.09]} color={dark} />
+              <Block at={[0, 1.45, -0.91]} size={[2.08, 0.98, 0.035]} color="#385c66" />
+              <Block at={[-2.3, 0.4, -0.75]} size={[0.56, 0.75, 0.48]} color={timber} />
+              <Block at={[2.3, 0.4, -0.75]} size={[0.56, 0.75, 0.48]} color={timber} />
+              <CanvasLabel text="GAMES  •  LOUNGE  •  SOCIAL SPACE" position={[0, 2.02, 0.78]} fontSize={0.22} color={dark} />
             </>
           )}
         </group>
