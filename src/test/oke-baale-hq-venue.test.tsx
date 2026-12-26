@@ -4,6 +4,8 @@ import { OkeBaaleHqVenue } from "@/components/game/OkeBaaleHqVenue";
 import { readCivicProject } from "@/game/oke-baale-hq";
 import { configure } from "@testing-library/react";
 configure({ asyncUtilTimeout: 8000 });
+// Reduced-motion walks glide along their path, so these tests need more than the default 5s.
+vi.setConfig({ testTimeout: 20000 });
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (query: string) => ({

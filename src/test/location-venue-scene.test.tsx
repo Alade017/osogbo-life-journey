@@ -8,6 +8,8 @@ import { StrictMode } from "react";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 import { configure } from "@testing-library/react";
 configure({ asyncUtilTimeout: 8000 });
+// Reduced-motion walks glide along their path, so these tests need more than the default 5s.
+vi.setConfig({ testTimeout: 20000 });
 
 const sceneMock = vi.hoisted(() => ({
   renderChildren: false,
