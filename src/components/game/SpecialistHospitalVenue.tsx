@@ -169,12 +169,18 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
         setVisibleArea(target);
         arrived = await step(hospitalStairPath(area, stairUp ? "up" : "down"));
       } else {
+        setStatus("Lift doors opening");
         setLiftOpen(true);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 340));
         if (!(await step([hospitalPoint(hospital.liftCabin, area)]))) return;
         setLiftOpen(false);
+        setStatus("Lift travelling");
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 260));
         if (!(await step([hospitalPoint(hospital.liftCabin, target)]))) return;
         setVisibleArea(target);
         setLiftOpen(true);
+        setStatus("Lift doors opening");
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 340));
         arrived = await step([hospitalPoint(hospital.liftApproach, target)]);
       }
     } finally {
@@ -218,7 +224,8 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
               onEntry={() => void transfer("entrance")}
               onRoom={(room) => void walkTo(room.point, room)}
               onLift={() => void transfer("lift")}
-              onStairs={() => void transfer("stairs")}
+              onStairs={(direction) => void transfer(direction === "up" ? "stairs-up" : "stairs")}
+              liftY={walker.position[1]}
             />
             {character && (
               <WorldCharacter
