@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import town from "@/data/osogbo-town.json";
+import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,
@@ -43,6 +45,8 @@ it("keeps the north and south corridors, connector and entrance lobby clear of r
 
 it("maps every existing clinic landmark action to a visitor-facing room", () => {
   const mapped = new Set(Object.values(CLINIC_ROOM_ACTIONS).flat());
+  const clinic = town.landmarks.find((landmark) => landmark.id === "community-clinic");
+  expect(clinic?.actions.map((action) => action.id).sort()).toEqual([...CLINIC_MAP_ACTION_IDS].sort());
   for (const actionId of CLINIC_MAP_ACTION_IDS) expect(mapped.has(actionId), actionId).toBe(true);
   expect(CLINIC_ROOM_ACTIONS.reception).toContain("clinic-information");
   expect(CLINIC_ROOM_ACTIONS.reception).toContain("clinic-careers");
@@ -51,7 +55,11 @@ it("maps every existing clinic landmark action to a visitor-facing room", () => 
 });
 
 it("maps each clickable clinical fixture to a real room and retains the compound parking bays", () => {
+  const fixtures = getLocationVenueDesign("community-clinic", "Community Clinic").fixtures;
   expect(Object.keys(CLINIC_FIXTURE_ROOMS)).toHaveLength(12);
+  expect(fixtures.map((fixture) => fixture.id).sort()).toEqual(
+    Object.keys(CLINIC_FIXTURE_ROOMS).sort(),
+  );
   for (const roomId of Object.values(CLINIC_FIXTURE_ROOMS))
     expect(CLINIC_ROOMS.some((room) => room.id === roomId)).toBe(true);
   expect(CLINIC_PARKING).toHaveLength(4);
