@@ -580,6 +580,13 @@ function LiftCabin({
     <group position={[6.5, y, 2.65]} rotation-y={Math.PI} onClick={click(onUse)}>
       <Block at={[0, -0.05, -1.05]} size={[2.44, 0.1, 2.15]} color={timber} />
       <Block at={[0, 1.25, -2.08]} size={[2.44, 2.5, 0.12]} color={green} />
+            <Block at={[0, 2.58, 0.12]} size={[2.62, 0.18, 0.22]} color={timber} />
+            <Block at={[0, 2.69, 0.12]} size={[1.62, 0.045, 0.12]} color="#d8c18c" />
+            <Block at={[0, 2.38, -1.0]} size={[1.35, 0.045, 1.18]} color="#f0e7d5" />
+            {[-0.88, 0.88].map((x) => <Block key={x} at={[x, 1.32, -1.0]} size={[0.045, 2.12, 1.86]} color="#9baaa4" />)}
+            <Block at={[1.34, 1.48, 0.16]} size={[0.22, 0.58, 0.1]} color={dark} />
+            <Block at={[1.34, 1.64, 0.22]} size={[0.1, 0.08, 0.035]} color="#8ec3ad" />
+            <Block at={[1.34, 1.43, 0.22]} size={[0.1, 0.08, 0.035]} color="#d8c18c" />
       {[-1.2, 1.2].map((x) => (
         <Block
           key={x}
