@@ -17,7 +17,7 @@ export const HOTEL = {
   liftApproach: [6.5, 1.5] as WalkPoint,
   liftCabin: [6.5, 3.5] as WalkPoint,
 };
-export const floorName = (floor: HotelFloor) => (floor === 0 ? "Ground floor" : `Floor ${floor}`);
+export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Leisure floor";
 export const floorY = (area: HotelArea) => (area === "forecourt" ? 0 : area * HOTEL.rise);
 export const hotelPoint = ([x, z]: WalkPoint, area: HotelArea): HotelPoint => [
   x,
@@ -67,9 +67,17 @@ export const hotelLobby = [
     depth: 2.2,
     approach: [-6, 1.5],
   },
-  { id: "lounge", label: "Lounge", x: 0, z: 2.8, width: 3.6, depth: 1.6, approach: [0, 1.5] },
+  { id: "lounge", label: "Lobby lounge", x: -2.0, z: 0.2, width: 2.5, depth: 1.5, approach: [-2, 1.5] },
+  { id: "restaurant", label: "All-day dining restaurant", x: 1.0, z: -3.9, width: 3.0, depth: 2.0, approach: [1, -2.5] },
+  { id: "bar", label: "Executive bar & lounge", x: -2.8, z: 3.1, width: 2.8, depth: 1.5, approach: [-2.8, 1.7] },
+  { id: "banquet", label: "Conference & banquet hall", x: 2.5, z: 2.5, width: 5.8, depth: 4.0, approach: [2.5, 0.1] },
 ] as const;
-export type HotelStation = (typeof hotelLobby)[number];
+export const hotelLeisure = [
+  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -3.5, width: 6.0, depth: 2.25, approach: [8.7, -3.5] as WalkPoint },
+  { id: "spa", label: "Spa & massage treatment rooms", x: 10.6, z: -6.0, width: 6.0, depth: 2.25, approach: [8.7, -6.0] as WalkPoint },
+  { id: "game", label: "Game room & recreation lounge", x: 10.6, z: -8.5, width: 6.0, depth: 2.25, approach: [8.7, -8.5] as WalkPoint },
+] as const;
+export type HotelStation = (typeof hotelLobby)[number] | (typeof hotelLeisure)[number];
 
 export const hotelRooms = [-6.6, -3.2, 0.2].map((x, index) => ({
   x,
@@ -108,9 +116,15 @@ function clearBox(
 
 export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
   return findGridWalkPath(from, to, ([x, z]) => {
-    if (Math.abs(x) > 9 || (area === "forecourt" ? z < 6.5 || z > 12 : Math.abs(z) > 5.5))
-      return false;
+    if (
+      area === "forecourt"
+        ? Math.abs(x) > 9 || z < 6.5 || z > 12
+        : area === 3
+          ? x < -9 || x > 14.5 || z < -10 || z > 5.5
+          : Math.abs(x) > 9 || Math.abs(z) > 5.5
+    ) return false;
     if (area === "forecourt") return forecourtObstacles.every((item) => clearBox(x, z, item));
+    if (area === 3 && x >= 8.6 && z <= -1.1) return true;
     if (!clearBox(x, z, cabin)) return false;
     if (x >= 3.45 && x <= 8.6 && z >= -5 && z <= -0.25) return false;
     if (area === 0) return lobbyObstacles.every((item) => clearBox(x, z, item));
