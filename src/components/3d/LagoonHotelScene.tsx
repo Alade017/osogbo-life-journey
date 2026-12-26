@@ -2,7 +2,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { WorldInstances, WorldTrees, type WorldInstance } from "./WorldScene";
+import { WorldTrees } from "./WorldScene";
 import {
   HOTEL,
   floorY,
