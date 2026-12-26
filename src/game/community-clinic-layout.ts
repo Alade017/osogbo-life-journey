@@ -135,83 +135,95 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   },
 ];
 
-function roomWallSegments(room: ClinicRoom): ClinicRect[] {
-  const { side, center, width } = room.door;
-  const gapStart = (side === "north" || side === "south" ? center[0] : center[1]) - width / 2;
-  const gapEnd = gapStart + width;
-  const thickness = CLINIC_BUILDING.wallThickness;
-  const walls: ClinicRect[] = [];
-  const fullWall = (edge: "north" | "south" | "east" | "west"): ClinicRect => {
-    if (edge === "north")
-      return { x: room.x, z: room.z - thickness / 2, width: room.width, depth: thickness };
-    if (edge === "south")
-      return {
-        x: room.x,
-        z: room.z + room.depth - thickness / 2,
-        width: room.width,
-        depth: thickness,
-      };
-    if (edge === "west")
-      return { x: room.x - thickness / 2, z: room.z, width: thickness, depth: room.depth };
-    return {
-      x: room.x + room.width - thickness / 2,
-      z: room.z,
-      width: thickness,
-      depth: room.depth,
-    };
-  };
+type ClinicWallEdge = {
+  axis: "horizontal" | "vertical";
+  coordinate: number;
+  start: number;
+  end: number;
+};
 
-  for (const edge of ["north", "south", "east", "west"] as const) {
-    if (edge !== side) {
-      walls.push(fullWall(edge));
-      continue;
+const clinicWallEdges: ClinicWallEdge[] = [];
+const clinicDoorGaps: ClinicWallEdge[] = [];
+
+for (const room of CLINIC_ROOMS) {
+  const edges: readonly [ClinicWallEdge["axis"], number, number, number, ClinicDoorSide][] = [
+    ["horizontal", room.z, room.x, room.x + room.width, "north"],
+    ["horizontal", room.z + room.depth, room.x, room.x + room.width, "south"],
+    ["vertical", room.x, room.z, room.z + room.depth, "west"],
+    ["vertical", room.x + room.width, room.z, room.z + room.depth, "east"],
+  ];
+  for (const [axis, coordinate, start, end, side] of edges) {
+    clinicWallEdges.push({ axis, coordinate, start, end });
+    if (room.door.side !== side) continue;
+    const along = axis === "horizontal" ? room.door.center[0] : room.door.center[1];
+    const gapStart = Math.max(start, along - room.door.width / 2);
+    const gapEnd = Math.min(end, along + room.door.width / 2);
+    if (gapEnd > gapStart)
+      clinicDoorGaps.push({ axis, coordinate, start: gapStart, end: gapEnd });
+  }
+}
+
+/**
+ * Build each physical partition once. Door openings are subtracted from the combined
+ * shared boundary, so a neighbouring room's full wall cannot accidentally seal a door.
+ */
+function buildClinicWalls(): ClinicRect[] {
+  const thickness = CLINIC_BUILDING.wallThickness;
+  const groups = new Map<string, ClinicWallEdge[]>();
+  for (const edge of clinicWallEdges) {
+    const key = edge.axis + ":" + edge.coordinate.toFixed(3);
+    const group = groups.get(key) ?? [];
+    group.push(edge);
+    groups.set(key, group);
+  }
+
+  const walls: ClinicRect[] = [];
+  for (const [key, edges] of groups) {
+    const [axis, coordinateText] = key.split(":") as ["horizontal" | "vertical", string];
+    const coordinate = Number(coordinateText);
+    const spans = edges
+      .map(({ start, end }) => [start, end] as const)
+      .sort((a, b) => a[0] - b[0]);
+    const merged: [number, number][] = [];
+    for (const [start, end] of spans) {
+      const previous = merged.at(-1);
+      if (previous && start <= previous[1] + 0.001) previous[1] = Math.max(previous[1], end);
+      else merged.push([start, end]);
     }
-    if (edge === "north" || edge === "south") {
-      const z = edge === "north" ? room.z : room.z + room.depth;
-      if (gapStart > room.x)
-        walls.push({
-          x: room.x,
-          z: z - thickness / 2,
-          width: gapStart - room.x,
-          depth: thickness,
-        });
-      if (gapEnd < room.x + room.width)
-        walls.push({
-          x: gapEnd,
-          z: z - thickness / 2,
-          width: room.x + room.width - gapEnd,
-          depth: thickness,
-        });
-    } else {
-      const x = edge === "west" ? room.x : room.x + room.width;
-      if (gapStart > room.z)
-        walls.push({
-          x: x - thickness / 2,
-          z: room.z,
-          width: thickness,
-          depth: gapStart - room.z,
-        });
-      if (gapEnd < room.z + room.depth)
-        walls.push({
-          x: x - thickness / 2,
-          z: gapEnd,
-          width: thickness,
-          depth: room.z + room.depth - gapEnd,
-        });
+
+    const gaps = clinicDoorGaps
+      .filter((gap) => gap.axis === axis && Math.abs(gap.coordinate - coordinate) < 0.001)
+      .map(({ start, end }) => [start, end] as const)
+      .sort((a, b) => a[0] - b[0]);
+
+    for (const [spanStart, spanEnd] of merged) {
+      let cursor = spanStart;
+      for (const [gapStart, gapEnd] of gaps) {
+        if (gapEnd <= cursor || gapStart >= spanEnd) continue;
+        if (gapStart > cursor) {
+          const length = gapStart - cursor;
+          walls.push(
+            axis === "horizontal"
+              ? { x: cursor, z: coordinate - thickness / 2, width: length, depth: thickness }
+              : { x: coordinate - thickness / 2, z: cursor, width: thickness, depth: length },
+          );
+        }
+        cursor = Math.max(cursor, gapEnd);
+      }
+      if (cursor < spanEnd) {
+        const length = spanEnd - cursor;
+        walls.push(
+          axis === "horizontal"
+            ? { x: cursor, z: coordinate - thickness / 2, width: length, depth: thickness }
+            : { x: coordinate - thickness / 2, z: cursor, width: thickness, depth: length },
+        );
+      }
     }
   }
   return walls;
 }
 
-/** Shared partitions are emitted once even though they bound two adjacent rooms. */
-const wallKey = (wall: ClinicRect) =>
-  [wall.x, wall.z, wall.width, wall.depth].map((value) => value.toFixed(3)).join(":");
-
-export const CLINIC_WALLS: readonly ClinicRect[] = [
-  ...new Map(
-    CLINIC_ROOMS.flatMap(roomWallSegments).map((wall) => [wallKey(wall), wall] as const),
-  ).values(),
-];
+export const CLINIC_WALLS: readonly ClinicRect[] = buildClinicWalls();
 
 export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
   { x: -22, z: -8, width: 44, depth: 4 },
