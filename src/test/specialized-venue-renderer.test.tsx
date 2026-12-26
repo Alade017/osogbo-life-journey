@@ -106,8 +106,8 @@ vi.mock("@/components/3d/SchoolCampusScene", () => ({
     return <span>Campus content</span>;
   },
 }));
-vi.mock("@/components/3d/TierOneClinicScene", () => ({
-  TierOneClinicScene: () => {
+vi.mock("@/components/3d/CommunityClinicScene", () => ({
+  CommunityClinicScene: () => {
     if (state.broken === "clinic") throw new Error("Clinic failed");
     return <span>Clinic content</span>;
   },
