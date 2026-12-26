@@ -221,9 +221,9 @@ function FixtureObject({
           {[-1.8, 1.8].map((x) => (
             <group key={x} position={[x, 0, 0]}>
               <Bed width={1.15} length={2.05} />
-              <Box position={[0, 1.3, 0]} size={[0.12, 2.1, 2.5]} color={WORLD_PALETTE.linen} />
             </group>
           ))}
+          <Box position={[0, 1.05, 0]} size={[0.12, 1.9, 2.5]} color={WORLD_PALETTE.linen} />
         </group>
       ) : fixture.id.includes("emergency-bed") ? (
         <group>
