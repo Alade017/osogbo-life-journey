@@ -1,0 +1,3737 @@
+.house-page {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  color: var(--foreground);
+}
+
+.house-page-error {
+  display: grid;
+  min-height: calc(100dvh - 6rem);
+  place-items: center;
+}
+
+.house-page-error .house-error-card {
+  width: min(100%, 34rem);
+}
+
+.house-cover-image {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+}
+
+.house-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.house-page-header h1 {
+  margin: 0.15rem 0 0;
+  font: 700 clamp(1.45rem, 3vw, 2rem)/1.1 var(--font-display, inherit);
+  color: var(--foreground);
+}
+
+.house-eyebrow,
+.house-sheet-eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.house-subtitle {
+  margin: 0.45rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.house-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.house-header-link,
+.house-edit-button,
+.house-primary-button,
+.house-pay-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.house-header-link {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.house-turn-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.house-turn-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.house-turn-angle {
+  min-width: 3.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.house-turn-control .house-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.house-edit-button,
+.house-primary-button,
+.house-pay-button {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+}
+
+.house-presence-actions {
+  margin: 0.7rem 0 1rem;
+}
+
+.house-presence-actions .house-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.house-status-banner,
+.house-rent-banner,
+.house-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 18px);
+  background: var(--card);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.house-rent-banner {
+  justify-content: space-between;
+  background: var(--accent);
+  color: var(--foreground);
+  animation: house-notice-in 220ms ease-out both;
+}
+
+.house-pay-button {
+  min-height: 38px;
+  background: var(--primary);
+}
+
+.house-error-banner,
+.house-error-card {
+  color: var(--foreground);
+}
+
+.house-room-card,
+.house-empty-card,
+.house-inventory-summary,
+.house-error-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 20px);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
+
+.house-room-card {
+  position: relative;
+  padding: 0.65rem;
+}
+
+.house-sleep-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.house-sleep-status,
+.house-sleep-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: none;
+}
+
+.house-sleep-status {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
+
+.house-sleep-symbol {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+}
+
+.house-sleep-status strong,
+.house-sleep-status small {
+  display: block;
+}
+
+.house-sleep-status strong {
+  font-size: 0.9rem;
+}
+
+.house-sleep-status small {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+
+.house-sleep-status button,
+.house-sleep-footer button {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 750;
+  pointer-events: auto;
+}
+
+.house-sleep-status button {
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.house-sleep-footer {
+  justify-content: flex-end;
+}
+
+.house-sleep-footer progress {
+  width: min(140px, 30vw);
+  height: 0.55rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  color: var(--primary);
+  background: var(--card);
+}
+
+.house-sleep-footer progress::-webkit-progress-bar {
+  background: var(--card);
+}
+
+.house-sleep-footer progress::-webkit-progress-value {
+  background: var(--primary);
+}
+
+.house-sleep-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: var(--elevation-card);
+}
+
+.house-sleep-overlay button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.house-sleep-overlay button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .house-sleep-overlay {
+    inset: 0.9rem;
+  }
+
+  .house-sleep-status {
+    gap: 0.4rem;
+  }
+
+  .house-sleep-status small {
+    max-width: 16ch;
+    line-height: 1.15;
+  }
+
+  .house-sleep-footer progress {
+    width: min(100px, 25vw);
+  }
+}
+
+.house-rent-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+.house-rent-summary > div {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 18px);
+  background: var(--card);
+  padding: 0.7rem 0.85rem;
+}
+
+.house-rent-summary span {
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+
+.house-rent-summary strong {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.house-rent-early-button {
+  min-height: 44px;
+  margin-bottom: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.55rem 1rem;
+  font-weight: 750;
+}
+
+.house-3d-scene {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 48vw, 560px);
+  overflow: hidden;
+  border-radius: calc(var(--shape-card, 20px) - 6px);
+  background: #d7e8e5;
+  touch-action: none;
+}
+
+.house-renderer-unavailable {
+  overflow: auto;
+  padding: 1rem;
+}
+
+.house-renderer-unavailable button {
+  min-height: 44px;
+  margin: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 20px);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.house-3d-loading {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.4rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.house-3d-arrange-hint {
+  position: absolute;
+  right: 0.7rem;
+  bottom: calc(var(--game-dock-space, 96px) + env(safe-area-inset-bottom) + 0.7rem);
+  left: 0.7rem;
+  z-index: 1;
+  width: fit-content;
+  max-width: calc(100% - 1.4rem);
+  padding: 0.42rem 0.7rem;
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+  font-size: 0.74rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.house-move-options {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 0.8rem;
+}
+
+.house-3d-slot-label {
+  width: 34px;
+  max-width: 34px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.house-3d-slot-label:focus-visible,
+.house-rent-early-button:focus-visible,
+.house-pay-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.house-pay-button:disabled,
+.house-rent-early-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.house-scene {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 12 / 7;
+  border-radius: calc(var(--shape-card, 20px) - 6px);
+  background: var(--background);
+  touch-action: pan-y;
+}
+
+.house-scene.is-overdue {
+  opacity: 0.85;
+}
+
+.house-scene-layers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.house-room-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.house-furniture {
+  position: absolute;
+  display: flex;
+  width: clamp(44px, 9vw, 88px);
+  height: clamp(44px, 9vw, 88px);
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--foreground);
+  animation: house-furniture-place 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.house-furniture[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+.house-furniture:focus-visible,
+.house-empty-slot:focus-visible,
+.house-icon-button:focus-visible,
+.house-equipment-slot:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.house-furniture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.house-furniture-front-overlay {
+  position: absolute;
+  width: clamp(44px, 9vw, 88px);
+  height: clamp(44px, 9vw, 88px);
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.house-furniture span {
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0.25rem;
+  font-size: 0.66rem;
+}
+
+.house-empty-slot {
+  position: absolute;
+  z-index: 25;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border: 2px dashed var(--primary);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.house-avatar {
+  position: absolute;
+  z-index: 20;
+  width: 78px;
+  height: 98px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  transition:
+    left 320ms linear,
+    top 320ms linear;
+}
+
+.house-empty-slot:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: var(--accent);
+}
+
+@keyframes house-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes house-furniture-place {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-rent-banner,
+  .house-furniture {
+    animation: none;
+  }
+
+  .house-avatar,
+  .house-empty-slot {
+    transition: none;
+  }
+}
+
+.house-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.house-avatar-outfit {
+  position: absolute;
+  inset: 0;
+}
+
+.house-avatar-outfit img,
+.house-avatar-outfit svg {
+  position: absolute;
+  width: 60%;
+  height: 45%;
+  object-fit: contain;
+}
+
+.house-avatar-outfit [data-outfit-layer="bottom"] {
+  left: 20%;
+  top: 55%;
+}
+
+.house-avatar-outfit [data-outfit-layer="top"] {
+  left: 20%;
+  top: 28%;
+}
+
+.house-avatar-outfit [data-outfit-layer="shoes"] {
+  left: 20%;
+  top: 72%;
+  height: 20%;
+}
+
+.house-avatar-outfit [data-outfit-layer="head"] {
+  left: 25%;
+  top: 2%;
+  height: 28%;
+}
+
+.house-avatar-outfit [data-outfit-layer="accessory"] {
+  left: 42%;
+  top: 35%;
+}
+
+.house-room-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.35rem 0.1rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.house-empty-card {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.house-empty-card h2,
+.house-inventory-summary h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.house-empty-card p {
+  margin: 0.35rem 0 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.house-empty-art {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.house-skeleton {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 12 / 7;
+  gap: 0.7rem;
+  overflow: hidden;
+  border-radius: var(--shape-card, 20px);
+  background: var(--card);
+  padding: 1rem;
+}
+
+.house-skeleton div {
+  border-radius: 14px;
+  background: var(--background);
+  animation: house-skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.house-skeleton div:first-child {
+  width: 100%;
+  height: 100%;
+  grid-row: 1 / span 3;
+  grid-column: 1;
+}
+
+@keyframes house-skeleton-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.house-inventory-summary {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.house-summary-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.house-text-button {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.house-summary-grid {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  margin-top: 0.8rem;
+}
+
+.house-summary-grid > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+}
+
+.house-summary-grid strong {
+  color: var(--foreground);
+  font-size: 1.3rem;
+}
+
+.house-empty-copy {
+  margin: 0.7rem 0 0;
+  border-radius: 12px;
+  background: var(--background);
+  padding: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.house-property-listings {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 18px);
+  background: var(--card);
+  padding: 0.85rem 1rem;
+}
+
+.house-property-listings summary {
+  min-height: 34px;
+  color: var(--primary);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.house-property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 0.75rem;
+  padding-top: 0.65rem;
+}
+
+.house-property-card {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.8rem;
+}
+
+.house-property-card h3,
+.house-property-card p {
+  margin: 0;
+}
+
+.house-property-card h3 {
+  text-transform: capitalize;
+}
+
+.house-property-card button {
+  min-height: 40px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.4rem 0.8rem;
+  font-weight: 700;
+}
+
+.house-property-card button:disabled,
+.house-action-primary:disabled,
+.house-action-secondary:disabled,
+.house-inventory-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.house-edit-sheet {
+  width: 100%;
+  min-width: 0;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 20px);
+  background: var(--card);
+  padding: 1rem;
+  box-shadow: var(--elevation-card);
+  color: var(--foreground);
+}
+
+.house-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.house-sheet-header h2 {
+  margin: 0.12rem 0 0;
+  font: 700 clamp(1.15rem, 3vw, 1.4rem) / 1.1 var(--font-display, inherit);
+  text-transform: capitalize;
+}
+
+.house-icon-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.house-sheet-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.house-sheet-tabs button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  padding: 0 0.8rem;
+  font-weight: 750;
+}
+
+.house-sheet-tabs button[aria-selected="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.house-sheet-content {
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 0.8rem;
+}
+
+.house-inventory-row {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  padding: 0.5rem 0.75rem;
+  color: var(--foreground);
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.house-inventory-row small {
+  display: block;
+  color: var(--muted-foreground);
+  text-transform: none;
+}
+
+.house-shop-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+
+.house-shop-image {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--card);
+  object-fit: contain;
+  font-size: 1.8rem;
+}
+
+.house-shop-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.house-shop-description strong {
+  display: block;
+}
+
+.house-catalog-search {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.house-catalog-search input {
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.55rem 0.75rem;
+}
+
+.house-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.7rem;
+}
+
+.house-catalog-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem 0.7rem;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, var(--primary));
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 42%, var(--background)),
+    var(--background) 72%
+  );
+  padding: 0.65rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.house-catalog-card > .house-shop-image {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 72%, var(--card));
+  color: var(--primary);
+}
+
+.house-catalog-card > .house-shop-description {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 0.18rem;
+  align-content: center;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.house-catalog-card > .house-shop-description strong {
+  color: var(--foreground);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.house-catalog-card > .house-catalog-action {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  min-width: 62px;
+}
+
+.house-catalog-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+  box-shadow: var(--elevation-card);
+}
+
+.house-catalog-price {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.house-catalog-unaffordable {
+  color: var(--destructive);
+  font-weight: 700;
+}
+
+.house-catalog-action {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary);
+  padding: 0.35rem 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.house-catalog-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.house-row-action {
+  display: flex;
+  min-width: 54px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary);
+  padding: 0.3rem 0.65rem;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.house-equipment-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.house-equipment-slot {
+  display: grid;
+  min-height: 56px;
+  gap: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  padding: 0.5rem;
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.house-equipment-slot[aria-pressed="true"] {
+  border: 2px solid var(--primary);
+}
+
+.house-equipment-slot span {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.house-equipment-slot strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.83rem;
+}
+
+.house-list-title {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.house-action-primary,
+.house-action-secondary {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-weight: 750;
+}
+
+.house-action-primary {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.house-action-secondary {
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.house-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.house-offline-note,
+.house-pending-note {
+  margin: 0.7rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+}
+
+.house-error-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.house-error-card button {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 750;
+}
+
+@media (max-width: 540px) {
+  .house-page {
+    padding: 0.65rem 0.65rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .house-rent-summary {
+    gap: 0.35rem;
+  }
+
+  .house-rent-summary > div {
+    padding: 0.55rem;
+  }
+
+  .house-rent-summary strong {
+    font-size: 0.75rem;
+  }
+
+  .house-3d-scene {
+    height: min(78vw, 390px);
+    min-height: 260px;
+  }
+
+  .house-rent-banner {
+    flex-wrap: wrap;
+  }
+
+  .house-page-header {
+    align-items: flex-start;
+  }
+
+  .house-header-actions {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  .house-header-link,
+  .house-edit-button {
+    min-height: 40px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .house-scene {
+    aspect-ratio: 1 / 1;
+  }
+
+  .house-room-caption {
+    font-size: 0.72rem;
+  }
+
+  .house-empty-card {
+    grid-template-columns: 1fr;
+  }
+
+  .house-empty-art {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+.house-tenancy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.house-tenancy-actions p {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.house-secondary-button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.house-secondary-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Keep the room prominent while allowing the home actions below it to scroll above the game dock. */
+.house-page.house-page-fill {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  height: auto;
+  margin: 0;
+  padding: 0 0 calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 1rem);
+  overflow: visible;
+}
+
+.house-page.house-page-fill .house-room-card {
+  height: min(78dvh, 740px);
+  min-height: 420px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.house-page.house-page-fill .house-3d-scene {
+  height: 100%;
+  min-height: 0;
+  border-radius: 24px;
+}
+
+.house-page-fill .house-needs-actions {
+  max-width: 1100px;
+  margin: 0.75rem auto 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 18px);
+  padding: 1rem;
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
+
+.house-page.house-page-fill .house-edit-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+.house-page.house-page-fill .house-edit-panel {
+  position: fixed;
+  z-index: 80;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  width: auto;
+  max-width: 640px;
+  max-height: min(68dvh, 640px);
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+  box-shadow: 0 16px 48px rgb(22 32 24 / 28%);
+}
+
+.house-sheet-handle {
+  display: block;
+  width: 38px;
+  height: 4px;
+  margin: -3px auto 12px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.house-room-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 10px;
+  scrollbar-width: none;
+}
+
+.house-room-tabs button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0 13px;
+  font-weight: 700;
+}
+
+.house-room-tabs button[aria-selected="true"] {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.house-room-tabs button:focus-visible,
+.house-carousel-controls button:focus-visible,
+.house-catalog-action:focus-visible,
+.house-turn-control input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.house-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.house-carousel-controls button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.house-carousel-controls button:disabled {
+  opacity: 0.4;
+}
+
+.house-room-slide {
+  touch-action: pan-y;
+}
+
+.house-need-action-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  align-items: start;
+  gap: 0.55rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  padding: 0.65rem;
+}
+
+.house-needs-action-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 0.65rem;
+}
+
+.house-needs-action {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  gap: 0.15rem;
+  justify-items: start;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.house-needs-action.house-selected-action {
+  min-height: 62px;
+  padding: 0.8rem 0.9rem;
+  border-color: var(--primary);
+  background: var(--accent);
+}
+
+.house-needs-action span {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.house-selected-accessory-panel {
+  display: grid;
+  gap: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--background);
+  padding: 0.9rem;
+}
+
+.house-selected-accessory-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.house-selected-accessory-header h3 {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+}
+
+.house-selected-accessory-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.house-needs-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.house-need-action-heading {
+  display: grid;
+  gap: 0.2rem;
+  align-content: center;
+  min-height: 42px;
+}
+
+.house-need-action-heading span,
+.house-need-unavailable {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.house-need-unavailable {
+  margin: 0;
+  align-self: center;
+}
+
+.house-need-action-card .house-needs-action {
+  min-height: 44px;
+  margin: 0;
+}
+
+.house-owned-badge {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.home-scene .city-game-main {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #9bb9d8 0%, #d7dce0 48%, #f4cba7 100%);
+}
+
+.home-scene .house-page-fill {
+  height: calc(100dvh - var(--game-dock-height, 64px) - 36px);
+  min-height: min(420px, calc(100dvh - var(--game-dock-height, 64px) - 36px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-scene .house-page-fill .house-3d-scene {
+  border-radius: 0;
+}
+
+.house-home-badge {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  color: #233447;
+  padding: 0.45rem 0.9rem;
+  box-shadow: 0 5px 18px rgb(22 32 24 / 12%);
+  font-size: 0.86rem;
+  font-weight: 750;
+  animation: home-hud-in 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.house-room-card.is-sleeping .house-home-badge {
+  display: none;
+}
+
+.home-scene .house-page-fill .house-edit-toggle {
+  top: 14px;
+  right: 14px;
+  min-height: 44px;
+  min-width: 88px;
+  border: 1px solid rgb(255 255 255 / 82%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff 0%, #eaf3ff 100%);
+  color: #155e9b;
+  font-size: 0.8rem;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+  box-shadow:
+    0 8px 22px rgb(22 32 24 / 15%),
+    inset 0 1px 0 rgb(255 255 255 / 90%);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.home-scene .house-page-fill .house-edit-toggle:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgb(22 32 24 / 16%);
+}
+
+.home-scene .house-needs-actions {
+  position: fixed;
+  z-index: 75;
+  right: 14px;
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 12px);
+  box-sizing: border-box;
+  width: min(320px, calc((100vw - 42px) / 2));
+  max-height: min(38dvh, 300px);
+  margin: 0;
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 95%);
+  padding: 0.9rem;
+  box-shadow: 0 10px 32px rgb(24 39 61 / 18%);
+  backdrop-filter: blur(14px);
+  animation: home-hud-in 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-scene .house-needs-actions h2 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.home-scene .house-needs-actions > p {
+  margin: 0.3rem 0 0.6rem;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.home-scene .house-needs-actions .house-presence-actions {
+  margin: 0.45rem 0 0;
+}
+
+.home-scene .house-needs-actions .house-primary-button {
+  min-height: 42px;
+  width: 100%;
+  border-radius: 999px;
+  background: #fff;
+  color: #2471bd;
+  border-color: #e2e8ef;
+}
+
+.home-scene .house-selected-accessory-panel {
+  gap: 0.55rem;
+  border-radius: 16px;
+  padding: 0.65rem;
+}
+
+.home-scene .house-selected-accessory-header h3 {
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+.home-scene .house-selected-accessory-header .house-owned-badge {
+  flex: 0 0 auto;
+  font-size: 0.66rem;
+}
+
+.home-scene .house-needs-action.house-selected-action {
+  min-height: 54px;
+  border: 0;
+  border-radius: 13px;
+  background: #e7f5ef;
+  color: #16784c;
+  padding: 0.65rem 0.75rem;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.home-scene .house-needs-action.house-selected-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #daf0e5;
+  box-shadow: 0 4px 12px rgb(22 120 76 / 10%);
+}
+
+.home-scene .house-needs-action.house-selected-action span {
+  font-size: 0.7rem;
+}
+
+.house-accessory-hint {
+  margin: 0.5rem 0 0 !important;
+  border-radius: 14px;
+  background: #f4f7fa;
+  padding: 0.65rem;
+}
+
+@media (max-width: 540px) {
+  .home-scene .house-page-fill {
+    height: calc(100dvh - var(--game-dock-height, 64px) - 36px);
+    min-height: min(400px, calc(100dvh - var(--game-dock-height, 64px) - 36px));
+  }
+
+  .home-scene .house-needs-actions {
+    right: 12px;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 152px);
+    width: min(300px, calc(100vw - 24px));
+    max-height: 28dvh;
+    padding: 0.75rem;
+  }
+
+  .home-scene .house-page-fill .house-edit-toggle {
+    top: 10px;
+    right: 10px;
+  }
+
+  .house-home-badge {
+    top: 10px;
+    left: 10px;
+    min-height: 40px;
+    max-width: calc(100vw - 180px);
+    overflow: hidden;
+    padding-inline: 0.7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@keyframes home-hud-in {
+  from {
+    transform: translateY(8px) scale(0.985);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-home-badge,
+  .home-scene .house-needs-actions,
+  .home-scene .house-page-fill .house-edit-toggle,
+  .home-scene .house-needs-action.house-selected-action {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .house-page.house-page-fill .house-room-card {
+    height: min(70dvh, 640px);
+    min-height: 380px;
+  }
+
+  .house-page-fill .house-needs-actions {
+    margin: 0.6rem 0.5rem 1rem;
+    padding: 0.85rem;
+  }
+
+  .house-page.house-page-fill .house-edit-panel {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: min(65dvh, 620px);
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* Full-screen home scene polish. Keep this after legacy house-page breakpoints. */
+.home-scene .house-page-fill .house-room-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-scene .house-home-badge {
+  animation: house-float-in 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-scene .house-edit-toggle,
+.home-scene .house-needs-actions,
+.city-game.navigation-redesign.home-scene .game-needs-rail {
+  animation: house-float-in 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-scene .house-edit-toggle,
+.home-scene .house-needs-actions .house-primary-button,
+.home-scene .house-needs-action {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.home-scene .house-edit-toggle {
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.78rem;
+}
+
+.home-scene .house-needs-actions {
+  margin: 0;
+  border-color: rgb(255 255 255 / 84%);
+  background: rgb(255 255 255 / 96%);
+  color: #233447;
+}
+
+.home-scene .house-needs-actions .house-primary-button {
+  min-height: 38px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.77rem;
+  font-weight: 750;
+}
+
+.home-scene .house-needs-actions .house-primary-button:not(:disabled):hover,
+.home-scene .house-needs-action:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgb(22 39 61 / 10%);
+}
+
+.home-scene .house-needs-action:focus-visible,
+.home-scene .house-primary-button:focus-visible,
+.home-scene .house-edit-toggle:focus-visible {
+  outline: 3px solid #78b98e;
+  outline-offset: 3px;
+}
+
+.home-scene .game-needs-rail {
+  border-color: rgb(255 255 255 / 84%);
+  background: rgb(255 255 255 / 96%);
+}
+
+.home-scene .game-needs-item {
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.home-scene .game-needs-item:hover {
+  transform: translateY(-1px);
+  border-color: #cbd9ce;
+}
+
+@keyframes house-float-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 540px) {
+  .home-scene .house-page-fill .house-room-card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .home-scene .house-page-fill {
+    height: calc(100dvh - var(--game-dock-height, 64px) - 36px);
+    min-height: 0;
+  }
+
+  .home-scene .house-needs-actions {
+    right: 12px;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 150px);
+    left: auto;
+    width: min(300px, calc(100vw - 24px));
+    max-height: min(28dvh, 250px);
+    margin: 0;
+    padding: 0.7rem;
+  }
+
+  .home-scene .house-needs-actions > p {
+    font-size: 0.72rem;
+  }
+
+  .home-scene .game-needs-rail {
+    right: 12px;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 10px);
+    left: 12px;
+    width: auto;
+    padding: 0.55rem;
+    border-radius: 18px;
+  }
+
+  .home-scene .game-needs-header {
+    margin-bottom: 0.35rem;
+  }
+
+  .city-game.navigation-redesign.home-scene .game-needs-list {
+    gap: 4px;
+  }
+
+  .home-scene .game-needs-item-heading {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    gap: 2px 3px;
+    min-height: 28px;
+    padding: 3px 4px 2px;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-scene .house-home-badge,
+  .home-scene .house-edit-toggle,
+  .home-scene .house-needs-actions,
+  .home-scene .game-needs-rail,
+  .home-scene .house-edit-toggle *,
+  .home-scene .house-needs-actions *,
+  .home-scene .game-needs-rail * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.house-room-character {
+  display: grid;
+  justify-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgb(22 32 24 / 22%));
+}
+
+.house-room-character svg {
+  display: block;
+  overflow: visible;
+}
+
+.house-room-character-activity {
+  max-width: 140px;
+  margin-top: -3px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  color: #233447;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.house-room-character-fallback {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+.home-accessory-panel {
+  position: fixed;
+  z-index: 76;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 72px);
+  display: grid;
+  width: min(590px, calc(100vw - 24px));
+  max-width: min(390px, calc(100vw - 28px));
+  max-height: min(38dvh, 330px);
+  gap: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 16px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--elevation-card);
+  backdrop-filter: blur(14px);
+  animation: house-accessory-rise 180ms ease-out both;
+}
+
+.home-accessory-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-accessory-heading h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-transform: capitalize;
+  line-height: 1.3;
+}
+
+.home-accessory-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.home-accessory-heading p {
+  margin: 3px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.home-accessory-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.home-accessory-close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.home-accessory-icon,
+.home-meal-symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 18px;
+  background: var(--muted);
+  color: var(--foreground);
+  flex: 0 0 auto;
+}
+
+.home-accessory-facts,
+.home-task-benefits {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-accessory-facts span,
+.home-task-benefits span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.home-task-benefits span {
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  color: var(--foreground);
+}
+
+.home-meal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-meal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-meal-card.is-selected {
+  border-color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
+}
+
+.home-meal-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.home-meal-card:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.home-meal-card small,
+.home-meal-note {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.home-meal-symbol {
+  font-size: 26px;
+}
+
+.home-meal-note,
+.home-task-notice {
+  margin: 0;
+  min-height: 1.35em;
+}
+
+.home-task-notice {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.home-task-notice[role="alert"] {
+  color: var(--destructive);
+}
+
+.home-task-start {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 16px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    filter 150ms ease,
+    background-color 150ms ease;
+}
+
+.home-task-start:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.home-task-start:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.home-task-start.is-confirmed {
+  background: var(--success);
+  color: var(--primary-foreground);
+}
+
+.home-task-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.home-task-start.is-confirmed:disabled {
+  opacity: 1;
+}
+
+.home-task-button-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-task-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: home-task-spin 700ms linear infinite;
+}
+
+.home-task-confirmation {
+  margin: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  color: var(--foreground);
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+@keyframes home-task-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 420px) {
+  .home-accessory-panel {
+    right: 12px;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 72px);
+    left: 12px;
+    width: auto;
+    max-width: none;
+    max-height: min(38dvh, 290px);
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .home-meal-card {
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .home-meal-card small,
+  .home-meal-note {
+    display: none;
+  }
+
+  .home-task-benefits {
+    gap: 5px;
+  }
+
+  .home-task-benefits span,
+  .home-accessory-facts span {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
+
+.home-scene .game-needs-rail {
+  right: auto;
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 12px);
+  left: 14px;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.home-scene .game-needs-list {
+  display: flex;
+  grid-template-columns: none;
+  gap: 4px;
+}
+
+.city-game.navigation-redesign.home-scene .game-needs-item {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+}
+
+.city-game.navigation-redesign.home-scene .game-needs-icon-ring {
+  width: 28px;
+  height: 28px;
+}
+
+.city-game.navigation-redesign.home-scene .game-needs-icon-core {
+  width: 22px;
+  height: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-room-character,
+  .house-room-character * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* World controls remain compact so the house stays visible. */
+.home-scene .house-needs-actions {
+  width: max-content;
+  max-width: min(300px, calc(100vw - 28px));
+  right: 14px;
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 14px);
+  left: auto;
+  padding: 5px;
+  border-radius: 24px;
+}
+
+@media (max-width: 640px) {
+  .home-dashboard .house-needs-actions[data-accessory-selected="true"],
+  .home-scene .house-needs-actions[data-accessory-selected="true"] {
+    position: fixed;
+    z-index: 76;
+    top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    background: transparent;
+  }
+
+  .home-dashboard .house-needs-actions[data-accessory-selected="true"] .house-presence-actions,
+  .home-scene .house-needs-actions[data-accessory-selected="true"] .house-presence-actions {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .home-dashboard .house-needs-actions[data-accessory-selected="true"] .house-primary-button,
+  .home-scene .house-needs-actions[data-accessory-selected="true"] .house-primary-button {
+    width: auto;
+    min-height: 38px;
+    padding-inline: 12px;
+    font-size: 0.75rem;
+  }
+}
+
+.home-scene .house-needs-actions > h2,
+.home-scene .house-needs-actions > p:not([role]) {
+  display: none;
+}
+
+.home-scene .house-needs-actions .house-presence-actions {
+  margin: 0;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 76%);
+}
+
+.home-scene .house-needs-actions > p[role] {
+  max-width: 260px;
+  margin: 6px;
+}
+
+@keyframes house-accessory-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.house-page {
+  --house-control-surface: #fff;
+}
+
+.house-page.house-page-fill .house-edit-toggle,
+.home-scene .house-page-fill .house-edit-toggle,
+.house-presence-actions .house-primary-button,
+.home-scene .house-needs-actions .house-primary-button {
+  background: var(--house-control-surface);
+  color: var(--brand-ink, var(--foreground));
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  min-height: 42px;
+  padding: 9px 16px;
+  box-shadow: var(--elevation-rest);
+  letter-spacing: 0;
+}
+
+.home-scene .house-needs-actions {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-accessory-panel {
+    animation: none;
+  }
+
+  .home-task-spinner {
+    animation: none;
+  }
+
+  .home-task-start {
+    transition: none;
+  }
+}
+
+.house-keyboard-accessories {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.house-keyboard-accessories:focus-within {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 8px;
+  left: 12px;
+  bottom: 12px;
+  clip-path: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 14px;
+  background: var(--house-control-surface);
+  z-index: 10;
+}
+
+.house-keyboard-accessories button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: var(--house-control-surface);
+  color: var(--foreground);
+}
+
+.home-accessory-panel {
+  translate: none;
+}
+
+/* Keep the house and its controls inside one full-viewport home scene. */
+.home-scene .home-dashboard,
+.home-scene .hd-stage,
+.home-scene .house-page-fill,
+.home-scene .house-page-fill .house-room-card {
+  height: calc(100dvh - 32px);
+  min-height: calc(100dvh - 32px);
+}
+
+.home-scene .house-page-fill {
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-scene .house-page-fill .house-room-card {
+  padding: 0;
+}
+
+.home-scene .house-needs-actions {
+  position: fixed;
+  z-index: 76;
+  top: auto;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 12px);
+  left: auto;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 28px));
+  max-height: none;
+  padding: 4px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-scene .house-needs-actions .house-presence-actions {
+  margin: 0;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 6px 18px rgb(22 32 24 / 16%);
+}
+
+.home-scene .house-needs-actions .house-primary-button {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+@media (max-width: 640px) {
+  .home-scene .house-needs-actions {
+    right: 12px;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 10px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .house-page.house-page-fill.is-editing .house-room-card {
+    width: calc(100% - 392px);
+  }
+
+  .house-page.house-page-fill.is-editing .house-edit-panel {
+    width: 360px;
+    max-width: 360px;
+    left: auto;
+    right: 14px;
+    top: 76px;
+    bottom: calc(var(--game-dock-height, 64px) + 12px);
+    max-height: none;
+    margin: 0;
+    background: var(--house-control-surface);
+  }
+}
+
+@media (max-width: 1023px) {
+  .house-page.house-page-fill.is-editing .house-room-card {
+    height: max(300px, calc(56dvh - var(--game-dock-height, 64px) - 48px));
+    min-height: 0;
+  }
+
+  .house-page.house-page-fill.is-editing .house-edit-panel {
+    max-height: 40dvh;
+    bottom: calc(var(--game-dock-height, 64px) + env(safe-area-inset-bottom) + 10px);
+    background: var(--house-control-surface);
+  }
+}
+
+.house-edit-panel {
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.house-sheet-content {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.house-sheet-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.house-sheet-header > div {
+  min-width: 0;
+}
+
+.house-sheet-header .house-icon-button {
+  flex-shrink: 0;
+}
+
+.house-sheet-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.house-catalog-search input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 420px) {
+  .house-catalog-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .house-catalog-card > .house-shop-image {
+    width: 56px;
+    height: 56px;
+  }
+
+  .house-catalog-card > .house-catalog-action {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+
+.house-delivery-overlay {
+  position: absolute;
+  z-index: 5;
+  top: 3.6rem;
+  left: clamp(0.8rem, 2vw, 1.4rem);
+  display: grid;
+  width: min(340px, calc(100% - 1.6rem));
+  max-height: min(45%, 320px);
+  gap: 0.55rem;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.house-delivery-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: var(--elevation-card);
+  backdrop-filter: blur(12px);
+}
+
+.house-delivery-card p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+}
+
+.house-delivery-card > strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.house-delivery-card[role="alert"] button,
+.house-delivery-collect {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.house-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.house-delivery-actions button {
+  min-height: 40px;
+  flex: 1 1 120px;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  color: var(--foreground);
+  background: var(--background);
+  font-size: 0.76rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.house-delivery-actions button:first-child {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.house-delivery-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.house-food-package-label,
+.house-courier-knock {
+  display: block;
+  max-width: 160px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  color: var(--foreground);
+  background: var(--card);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: var(--elevation-card);
+}
+
+@media (max-width: 520px) {
+  .house-delivery-overlay {
+    top: 3.2rem;
+    left: 0.6rem;
+    width: min(300px, calc(100% - 1.2rem));
+    max-height: 38%;
+  }
+}
+
+/* Scene actions float over the room, sharing the Shop control's white surface. */
+.house-page.house-page-fill .house-scene-controls {
+  position: absolute;
+  z-index: 6;
+  top: var(--house-scene-controls-top, calc(max(12px, env(safe-area-inset-top)) + 76px));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 78px);
+  animation: house-scene-controls-in 220ms ease-out both;
+}
+
+/* Wide screens: the scene actions share the header's row, to the right of its pills. */
+@media (min-width: 900px) {
+  .house-page.house-page-fill .house-scene-controls {
+    top: max(12px, env(safe-area-inset-top));
+  }
+}
+
+.house-page.house-page-fill .house-scene-controls :is(.house-edit-toggle, .house-scene-exit) {
+  position: static;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--house-control-surface, var(--popover));
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.house-scene-exit span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-scene-exit svg {
+  flex-shrink: 0;
+}
+
+.house-page.house-page-fill .house-scene-controls button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-lift);
+}
+
+.house-page.house-page-fill .house-scene-controls button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.house-page.house-page-fill .house-scene-controls button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.house-scene-controls button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.house-scene-control-spinner {
+  animation: home-task-spin 800ms linear infinite;
+}
+
+.house-scene-notices {
+  position: absolute;
+  z-index: 6;
+  top: 70px;
+  right: 14px;
+  max-width: min(300px, calc(100% - 28px));
+  pointer-events: none;
+}
+
+.house-scene-notices p {
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: var(--elevation-card);
+  font-size: 12px;
+}
+
+@keyframes house-scene-controls-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .house-page-fill .house-home-badge {
+    width: 42px;
+    min-width: 42px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  .house-page-fill .house-home-badge span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-page.house-page-fill .house-scene-controls,
+  .house-scene-control-spinner {
+    animation: none;
+  }
+  .house-page.house-page-fill .house-scene-controls button {
+    transition: none;
+  }
+}
+
+.reduce-motion .house-page.house-page-fill .house-scene-controls,
+.reduce-motion .house-scene-control-spinner {
+  animation: none;
+}
+.reduce-motion .house-page.house-page-fill .house-scene-controls button {
+  transition: none;
+}
+
+/* A single viewport-sized world, with interface controls layered over it. */
+.city-game.navigation-redesign:has(.house-page-fill) {
+  height: 100dvh;
+  min-height: 100dvh;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+}
+
+.city-game.navigation-redesign :is(.home-dashboard, .hd-stage, .house-page.house-page-fill) {
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+.city-game.navigation-redesign .house-page.house-page-fill {
+  padding: 0;
+  overflow: hidden;
+}
+
+.city-game.navigation-redesign .house-page.house-page-fill:not(.is-editing) .house-room-card,
+.city-game.navigation-redesign .house-page.house-page-fill.is-editing .house-room-card {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.city-game.navigation-redesign .house-page.house-page-fill .house-3d-scene {
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.house-page.house-page-fill .house-home-badge {
+  top: max(12px, env(safe-area-inset-top));
+}
+
+@media (max-width: 1023px) {
+  .city-game.navigation-redesign .house-page.house-page-fill.is-editing .house-room-card {
+    height: calc(60dvh - var(--game-dock-space, 92px));
+  }
+}
+
+/* Task options are cards; see the Home task cards rules further down. */
+
+/* Placement mode: shown while moving a furniture item on the grid. */
+.house-placement-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--game-dock-space, 96px) + 12px);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(92vw, 620px);
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--card, #ffffff);
+  color: var(--card-foreground, #111827);
+  border: 1px solid var(--border, #e5e7eb);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.house-placement-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.house-placement-copy strong {
+  text-transform: capitalize;
+}
+.house-placement-copy span {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.house-placement-copy .house-placement-hint {
+  color: var(--brand-royal);
+  font-weight: 600;
+  opacity: 1;
+}
+.house-placement-copy .house-placement-warning {
+  color: var(--destructive);
+  opacity: 1;
+}
+.house-placement-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.house-placement-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.house-placement-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.house-placement-actions .house-placement-place {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+@media (max-width: 520px) {
+  .house-placement-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Catalogue: a floating button opens a right-side panel with a category rail and a card grid. */
+.house-catalogue-fab {
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--game-dock-space, 96px) + 12px);
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.house-catalogue {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--game-dock-space, 96px) + env(safe-area-inset-bottom) + 8px);
+  z-index: 30;
+  max-height: min(44dvh, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card, #ffffff);
+  color: var(--card-foreground, #111827);
+  border: 1px solid var(--border, #e5e7eb);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+.house-catalogue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.house-catalogue-header h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.house-catalogue-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e5e7eb);
+}
+.house-catalogue-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.house-catalogue-filters {
+  display: flex;
+  gap: 8px;
+}
+.house-catalogue-filters button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #e5e7eb);
+  background: transparent;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.house-catalogue-filters button[aria-pressed="true"] {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+}
+.house-catalogue-body {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+}
+.house-catalogue-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.house-catalogue-rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.house-catalogue-rail button[aria-pressed="true"] {
+  background: rgba(21, 128, 61, 0.12);
+  color: #15803d;
+  font-weight: 700;
+}
+.house-catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  align-content: start;
+}
+.house-catalogue-grid .house-catalogue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #e5e7eb);
+  font-size: 0.8rem;
+}
+.house-catalogue-image {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.house-catalogue-action {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: none;
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.house-catalogue-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.house-catalogue-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.house-catalogue--minimized {
+  max-height: none;
+  padding-block: 10px;
+  overflow: visible;
+}
+.house-catalogue--minimized > :not(.house-catalogue-header) {
+  display: none;
+}
+
+/* Desktop: a centred panel tall enough for several rows of items. Tablets keep the strip. */
+@media (min-width: 1200px) {
+  .house-catalogue {
+    left: 50%;
+    right: auto;
+    width: min(1040px, calc(100% - 32px));
+    max-height: min(64dvh, 680px);
+    padding: 18px;
+    transform: translateX(-50%);
+  }
+  .house-catalogue-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Running house activity: the shared timer ring, under the location pill at the top left.
+   Mirrors the venue ring in destination-scene.css. */
+.house-timer-ring {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 58px);
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 36;
+  width: 72px;
+  height: 72px;
+}
+.house-timer-ring .action-timer-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
+  pointer-events: none;
+}
+.house-timer-ring .action-timer-ring.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.house-timer-ring .action-timer-ring:disabled {
+  opacity: 0.6;
+}
+.house-timer-ring .action-timer-ring.is-armed .action-timer-progress {
+  stroke: #b42318;
+}
+.house-timer-ring .action-timer-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.house-timer-ring .action-timer-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+.house-timer-ring .action-timer-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear;
+}
+.house-timer-ring .action-timer-icon {
+  position: relative;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.house-timer-ring .action-timer-time {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.66rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Wake up and Cancel sit under the task pill, top-left, clear of the navigation bar and needs rail. */
+.house-task-actions {
+  position: absolute;
+  z-index: 3;
+  top: calc(max(12px, env(safe-area-inset-top)) + 142px);
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.house-task-actions button {
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--house-control-surface, var(--popover));
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.house-task-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.house-task-actions button.house-task-cancel {
+  color: var(--destructive);
+}
+
+.house-task-actions button.house-task-wake {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+}
+
+/* Meal menu grouped by tier. */
+.home-meal-groups {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.home-meal-group {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.home-meal-tier {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Meal cards follow the Gas Cooker sheet: time badge, price, name and effect chips. */
+.home-meal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.home-meal-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.home-meal-price {
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.home-meal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.home-meal-chips span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #8a5a00;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* The catalogue is a bottom sheet at every width, so the room above it stays visible. */
+@media (max-width: 1023px) {
+  .house-catalogue--minimized {
+    max-height: none;
+  }
+}
+
+/* Home toolbar is part of the layout, above the canvas at every viewport size. */
+.city-game.navigation-redesign .house-page.house-page-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: calc(100dvh - var(--game-dock-space, 80px));
+}
+.city-game.navigation-redesign .hd-world .house-page.house-page-fill {
+  height: 100%;
+}
+.house-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  position: relative;
+  z-index: 4;
+}
+.city-game.navigation-redesign .house-toolbar .house-scene-controls {
+  position: static;
+  inset: auto;
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-left: auto;
+  animation: none;
+}
+.city-game.navigation-redesign .house-toolbar .house-room-views {
+  position: static;
+  inset: auto;
+  order: 0;
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px;
+}
+.city-game.navigation-redesign .house-toolbar .house-room-views button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+.city-game.navigation-redesign
+  .house-toolbar
+  :is(.house-light-switch, .house-walls-switch, .house-floor-label) {
+  position: static;
+  inset: auto;
+  order: 1;
+  z-index: auto;
+  margin: 0;
+  box-shadow: none;
+  flex: none;
+}
+.city-game.navigation-redesign .house-toolbar :is(.house-light-switch, .house-walls-switch) {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.city-game.navigation-redesign .house-toolbar .house-floor-label {
+  order: 0;
+  font-size: 12px;
+}
+.city-game.navigation-redesign .house-page.house-page-fill .house-room-card,
+.city-game.navigation-redesign .house-page.house-page-fill.is-editing .house-room-card {
+  flex: 1;
+  height: auto;
+  min-height: 220px;
+  overflow: hidden;
+}
+.city-game.navigation-redesign .house-page.house-page-fill .house-3d-scene {
+  height: 100%;
+}
+@media (min-width: 900px) {
+  .city-game.navigation-redesign .house-toolbar .house-room-views {
+    flex: 1;
+  }
+}
+@media (max-height: 500px) {
+  .home-dashboard .hd-status {
+    padding-block: 4px;
+  }
+  .house-toolbar {
+    padding-block: 4px;
+  }
+  .city-game.navigation-redesign .house-toolbar .house-room-views {
+    flex: 1;
+  }
+}
+
+/* OSOGBO LIFE home HUD refresh — compact glass controls around the existing 3D room. */
+.city-game.navigation-redesign.home-scene .house-page.house-page-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 10%, var(--border));
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 5%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-room-views {
+  position: static;
+  inset: auto;
+  order: -1;
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: nowrap;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0;
+  scrollbar-width: none;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-room-views::-webkit-scrollbar {
+  display: none;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-room-views button {
+  min-height: 42px;
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  color: var(--foreground);
+  font-size: 0.86rem;
+  font-weight: 750;
+  box-shadow: none;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-room-views button.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-scene-controls {
+  order: 0;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-scene-controls button {
+  min-height: 42px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-scene-exit {
+  min-width: 0;
+  padding-inline: 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-edit-toggle {
+  position: static;
+  inset: auto;
+  min-width: 76px;
+  min-height: 42px;
+  padding-inline: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.city-game.navigation-redesign.home-scene
+  .house-toolbar
+  :is(.house-light-switch, .house-walls-switch, .house-floor-label) {
+  position: static;
+  inset: auto;
+  order: 0;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.city-game.navigation-redesign.home-scene .house-toolbar .house-floor-label {
+  flex: 0 1 auto;
+  width: auto;
+  padding-inline: 12px;
+  color: var(--foreground);
+  font-size: 0.75rem;
+}
+
+.city-game.navigation-redesign.home-scene .house-page-fill .house-room-card {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.city-game.navigation-redesign.home-scene .house-page-fill .house-3d-scene {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.city-game.navigation-redesign.home-scene .house-needs-actions {
+  z-index: 24;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  color: var(--foreground);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--foreground) 14%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.city-game.navigation-redesign.home-scene .home-accessory-panel {
+  z-index: 90;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--foreground) 20%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.city-game.navigation-redesign.home-scene .home-accessory-heading {
+  gap: 12px;
+}
+
+.city-game.navigation-redesign.home-scene .home-accessory-icon {
+  width: 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  color: var(--primary);
+}
+
+.city-game.navigation-redesign.home-scene .home-task-start {
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--primary);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+@media (max-width: 540px) {
+  .city-game.navigation-redesign.home-scene .house-toolbar {
+    gap: 7px;
+    padding-block: 8px 10px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-scene-controls {
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-scene-controls button {
+    min-height: 42px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-scene-exit {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 10px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-edit-toggle {
+    flex: 0 0 auto;
+    min-width: 68px;
+    padding-inline: 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene
+    .house-toolbar
+    :is(.house-light-switch, .house-walls-switch) {
+    flex-basis: 42px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-page-fill .house-room-card {
+    min-height: 0;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-needs-actions {
+    right: 12px;
+    bottom: calc(var(--game-dock-space, 88px) + 14px);
+    left: auto;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    max-height: 30dvh;
+    padding: 9px 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-accessory-panel {
+    right: 12px;
+    bottom: calc(var(--game-dock-space, 88px) + 12px);
+    left: 12px;
+    width: auto;
+    max-width: none;
+    max-height: min(42dvh, 360px);
+    padding: 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .city-game.navigation-redesign.home-scene .house-toolbar {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-scene-controls {
+    gap: 5px;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-scene-exit {
+    gap: 5px;
+    font-size: 0.76rem;
+  }
+
+  .city-game.navigation-redesign.home-scene .house-toolbar .house-room-views button {
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-game.navigation-redesign.home-scene .house-toolbar *,
+  .city-game.navigation-redesign.home-scene .home-accessory-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Home rent notice: sits above the room, wraps on narrow screens, never widens the page. */
+.house-rent-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  min-width: 0;
+}
+
+.house-rent-notice p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Home task cards: the same layout as the venue activity cards. */
+.home-accessory-panel .home-task-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-accessory-panel .home-task-card {
+  display: flex;
+  min-width: 0;
+  min-height: 176px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  cursor: pointer;
+}
+.home-accessory-panel .home-task-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.home-accessory-panel .home-task-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.home-accessory-panel .home-task-card-top {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.home-accessory-panel .home-task-card-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.home-accessory-panel .home-task-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--muted, #f1efec);
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home-accessory-panel .home-task-card-price {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.home-accessory-panel .home-task-card-title {
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.home-accessory-panel .home-task-card-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.home-accessory-panel .home-task-card-effects em {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--brand-ink, var(--foreground));
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Fridge prompt: shown in the house until a fridge is placed. */
+.house-fridge-prompt {
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  top: 6.4rem;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--elevation-card);
+}
+.house-fridge-prompt > div {
+  flex: 1;
+  min-width: 0;
+}
+.house-fridge-prompt p {
+  margin: 0.15rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.house-fridge-prompt button {
+  flex: none;
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  cursor: pointer;
+}
+.house-fridge-prompt button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

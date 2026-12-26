@@ -1,0 +1,55 @@
+{
+  "districts": {
+    "olaiya": { "x": 14.6, "z": 9.6, "width": 8.4, "depth": 5.8, "anchor": "olaiya-central" },
+    "oja-oba": { "x": 25, "z": 12.0, "width": 7, "depth": 5, "anchor": "oja-oba-market" },
+    "isale-aro": { "x": 18.3, "z": 14.6, "width": 6.2, "depth": 4.8 },
+    "ogo-oluwa": { "x": 10.7, "z": 17.2, "width": 6.7, "depth": 5, "anchor": "osun-mall" },
+    "oke-fia": { "x": 10.3, "z": 5.4, "width": 6.7, "depth": 5, "anchor": "oke-fia-flyover" },
+    "old-garage": { "x": 19.7, "z": 4.4, "width": 6.4, "depth": 4.6, "anchor": "transit-park" },
+    "abere-ring-road": { "x": 5.2, "z": 21.1, "width": 7, "depth": 4.7 },
+    "ota-efun-testing-ground": {
+      "x": 33.8,
+      "z": 3.6,
+      "width": 7,
+      "depth": 5,
+      "anchor": "osogbo-township-stadium"
+    },
+    "riverside": { "x": 25.7, "z": 18.8, "width": 6.9, "depth": 5.6 },
+    "oke-baale": {
+      "x": 33.1,
+      "z": 11.7,
+      "width": 7.1,
+      "depth": 5.5,
+      "anchor": "oke-baale-local-government-hq"
+    }
+  },
+  "riverHalfWidth": 0.18,
+  "riverLabel": [23.7, 21.7],
+  "river": [
+    [-1, 20],
+    [1.8, 17.6],
+    [4.6, 16.05],
+    [7.0, 14.1],
+    [8.6, 13.6],
+    [9.85, 12.3],
+    [11.1, 13.35],
+    [12.5, 12.85],
+    [13.9, 14.25],
+    [15.6, 15.0],
+    [17.9, 16.8],
+    [20.55, 16.5],
+    [22.0, 17.1],
+    [22.7, 18.5],
+    [21.45, 19.8],
+    [22.75, 20.5],
+    [21.85, 21.55],
+    [23.35, 22.65],
+    [25.45, 23.0],
+    [27.1, 21.8],
+    [29.5, 22.15],
+    [31.7, 21.0],
+    [34.35, 20.6],
+    [37, 19.8],
+    [41, 19.3]
+  ]
+}

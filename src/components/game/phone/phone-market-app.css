@@ -1,0 +1,600 @@
+/* Market in the phone: an iOS-style screen. Large title, a segmented control, grouped cards with hairline
+   edges, and pill action buttons. Markup and behaviour are unchanged. */
+.market-app {
+  min-width: 0;
+  color: var(--foreground);
+}
+
+.market-app-eyebrow {
+  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.market-app .phone-sub-content {
+  min-width: 0;
+}
+
+.market-app-section {
+  padding: 14px 16px 22px;
+}
+
+/* Grouped cards: a rounded surface, a hairline instead of a heavy border, and no drop shadow. */
+.market-app
+  :is(
+    .market-app-lease,
+    .market-app-stall,
+    .market-app-stock,
+    .market-app-vendor,
+    .market-app-product
+  ) {
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--border);
+}
+
+.market-app-lease {
+  border-left: 0;
+}
+
+.market-app :is(.market-app-lease, .market-app-stock) h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.market-app-stall {
+  padding: 14px;
+}
+
+.market-app-preview {
+  min-height: 112px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.market-app-shop-summary {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--muted);
+}
+
+.market-app-product {
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.market-app-product:focus-within {
+  box-shadow: 0 0 0 1.5px var(--primary);
+}
+
+/* Action buttons (Buy, Sell) become pills; the quantity field becomes a rounded input. */
+.market-app-product button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.market-app-product button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.market-app-product input[type="number"] {
+  height: 30px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--muted);
+  text-align: center;
+}
+
+.market-app :is(input, button):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-app-product,
+  .market-app-tabs button,
+  .market-app-product button {
+    transition: none;
+  }
+}
+
+/* City Shops is a link until its own screen is designed. */
+.market-app-shop-link,
+.market-app-back {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+}
+.market-app-shop-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--border);
+}
+
+/* Keep form fields inside the screen: long labels wrap and the canopy swatches fit two per row. */
+.market-app .phone-sub-content,
+.market-app-section,
+.market-app-stall,
+.market-app-stall form,
+.market-app-stall form > div,
+.market-app-lease {
+  min-width: 0;
+  max-width: 100%;
+}
+.market-app-stall input,
+.market-app-stall select,
+.market-app-stall form button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.market-app-stall form button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.market-app-stall .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* UI-05: A quieter market header, keeping the existing three-way navigation
+   and all server-driven shop and stall sections intact. */
+.market-app .market-app-hero {
+  align-items: flex-start;
+}
+
+.market-app .market-app-hero > div {
+  min-width: 0;
+}
+
+.market-app .market-app-hero p {
+  max-width: 42ch;
+  overflow-wrap: break-word;
+}
+
+.market-app .market-app-tabs {
+  gap: 4px;
+}
+
+.market-app .market-app-tabs button {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+
+/* UI-06: Active tab is the single emphasized navigation state. */
+.market-app .market-app-tabs button[aria-pressed="true"] {
+  border: 1px solid var(--brand-royal);
+  color: var(--primary-foreground);
+  background: var(--brand-royal);
+  box-shadow: none;
+  font-weight: 800;
+}
+
+.market-app .market-app-tabs button[aria-pressed="false"] {
+  border: 1px solid transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.market-app .market-app-tabs button:disabled,
+.market-app .market-app-product button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.market-app .market-app-tabs button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 380px) {
+  .market-app .market-app-tabs button {
+    flex-wrap: wrap;
+    gap: 3px;
+    padding-inline: 3px;
+  }
+}
+
+/* UI-07: Keep the market header compact while retaining recognizable tabs. */
+.market-app .market-app-hero {
+  gap: 10px;
+}
+
+.market-app .market-app-hero-icon {
+  flex-basis: 40px;
+  height: 40px;
+}
+
+.market-app .market-app-hero h2 {
+  font-size: clamp(1.25rem, 5cqi, 1.5rem);
+  line-height: 1.15;
+}
+
+.market-app .market-app-tabs button svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* UI-08: Group price and quantity with the Buy action at the end of the row.
+   The existing quantity validation and purchase mutation are unchanged. */
+.market-app .market-app-product {
+  min-width: 0;
+}
+
+.market-app .market-app-product > .flex.items-center.justify-between {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.market-app .market-app-product > .flex.items-center.justify-between > .flex {
+  min-width: 0;
+}
+
+.market-app .market-app-product .market-app-buy {
+  min-width: 64px;
+  min-height: 44px;
+  color: var(--primary-foreground);
+  background: var(--brand-royal);
+  border: 1px solid var(--brand-royal);
+  font-weight: 800;
+}
+
+@media (max-width: 380px) {
+  .market-app .market-app-product > .flex.items-center.justify-between > .flex:last-child {
+    margin-left: auto;
+  }
+}
+
+/* UI-09: Help appears where the player needs it, not in a modal. */
+.market-app .market-interaction-tip {
+  margin: 0.75rem 1rem 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid var(--brand-royal);
+  border-radius: 0 var(--shape-button) var(--shape-button) 0;
+  background: color-mix(in srgb, var(--color-primary-soft) 25%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.market-app .market-app-section > .market-interaction-tip {
+  margin: 0;
+}
+
+/* UI-13: Put the existing purchase restriction beside the Buy action. */
+.market-app .market-app-purchase-hint {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--shape-button);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* UI-14: One concise cost/action row rather than competing mini-panels. */
+.market-app .market-app-purchase-row {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.65rem;
+}
+
+.market-app .market-app-purchase-row > div {
+  min-width: 0;
+}
+
+.market-app .market-app-purchase-total {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .market-app .market-app-purchase-row > div:last-child {
+    margin-inline-start: auto;
+  }
+}
+
+/* UI-17: A shared region for each offer's details and purchase controls. */
+.market-app .market-app-product {
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.market-app .market-app-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.market-app .market-app-product .market-app-purchase-row {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* UI-18: Consistent primary and unavailable states. */
+.market-app
+  :is(
+    .market-app-tabs button,
+    .market-app-product button,
+    .market-app-product input
+  ):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.market-app .market-app-product input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-app .market-app-product,
+  .market-app .market-app-product button {
+    transition: none;
+  }
+}
+
+/* Keep the market's seller controls inside narrow handset viewports. */
+.market-app,
+.market-app *,
+.market-app .phone-sub-content,
+.market-app-section,
+.market-app-stall,
+.market-app-stall fieldset {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.market-app-stall fieldset {
+  width: 100%;
+}
+.market-app-stall :is(input, select, textarea) {
+  width: 100%;
+  max-width: 100%;
+}
+.market-app-stall button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.market-app-stall .w-full {
+  width: 100%;
+}
+.market-app .market-app-lease {
+  overflow-wrap: anywhere;
+}
+.market-app .market-app-tabs button {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (max-width: 380px) {
+  .market-app .phone-sub-header,
+  .market-app-section {
+    padding-inline: 0.65rem;
+  }
+  .market-app-stall {
+    padding: 0.7rem;
+  }
+}
+
+.market-app .market-app-lease-gate {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--brand-royal, var(--primary)) 28%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand-royal, var(--primary)) 7%, var(--card));
+}
+.market-app .market-app-lease-gate strong {
+  color: var(--foreground);
+  font-size: 0.78rem;
+}
+.market-app .market-app-lease-gate p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+.market-app .market-app-lease-gate button {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  color: var(--primary-foreground);
+  background: var(--brand-royal, var(--primary));
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.market-app .market-app-save-error {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 8%, var(--card));
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* Market buttons share one look: a bordered, labelled control instead of bare text.
+   Unclassed buttons in the stall panels get it too, so none read as plain text. */
+.market-app button:not([class]),
+.market-app .market-app-action {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 0.5px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.market-app button:not([class]):disabled,
+.market-app .market-app-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Icon badge used in the stall card header; it had no rule, so it rendered unstyled. */
+.phone-app-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--muted, #eef2f7);
+  color: var(--foreground);
+}
+.phone-app-icon-badge.phone-app-green {
+  background: color-mix(in srgb, #22c55e 18%, transparent);
+  color: #15803d;
+}
+
+/* "How selling works" card at the top of Manage stock. */
+.market-app-how-to {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.market-app-how-to ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+.market-app-how-to b {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+/* Layout matches the business app: a fixed pill row of sections, and one panel that scrolls. */
+.phone-app-body .market-app.phone-sub-app {
+  gap: 0;
+  padding: 0;
+  background: var(--brand-porcelain, var(--background));
+}
+
+.phone-app-body .market-app .market-section-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 10px 12px;
+  background: var(--brand-porcelain, var(--background));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.phone-app-body .market-app .market-section-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.phone-app-body .market-app .market-section-tabs button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--brand-mist, #dbe4f0);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phone-app-body .market-app .market-section-tabs button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.phone-app-body .market-app .market-section-tabs button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--brand-royal, #0755ad) 20%, transparent);
+  background: var(--brand-royal, #0755ad);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(7 65 133 / 18%);
+}
+
+.phone-app-body .market-app .market-section-tabs button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.phone-app-body .market-app .market-panel {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Empty areas say what they are for and what to do next, like the business app. */
+.phone-app-body .market-app .market-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.phone-app-body .market-app .market-empty strong {
+  font-size: 13px;
+}
+
+.phone-app-body .market-app .market-empty p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}

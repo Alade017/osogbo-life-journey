@@ -1,0 +1,384 @@
+/* Legacy dashboards use rows. The immersive Home HUD owns its viewport layout. */
+.city-game.navigation-redesign:not(.home-hud):has(.home-dashboard .hd-world) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: var(--game-dock-space, 80px) !important;
+  overflow: hidden;
+}
+.city-game.navigation-redesign:not(.home-hud):has(.home-dashboard .hd-world) > .world-environment {
+  position: relative;
+  top: auto;
+  flex: none;
+}
+.city-game.navigation-redesign:not(.home-hud):has(.home-dashboard .hd-world) .city-game-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.city-game.navigation-redesign:not(.home-hud):has(.home-dashboard .hd-world)
+  :is(.city-game-content, .city-game-main) {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.city-game.navigation-redesign .home-dashboard,
+.city-game.navigation-redesign .home-dashboard .hd-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+.home-dashboard {
+  color: var(--foreground);
+  isolation: isolate;
+  overflow: hidden;
+}
+.home-dashboard .hd-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--background);
+}
+.home-dashboard .hd-status {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.home-dashboard .hd-area {
+  display: flex;
+  flex: 1 1 110px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.home-dashboard .hd-area > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+}
+.home-dashboard .hd-area-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.home-dashboard .hd-area-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 750;
+}
+.home-dashboard .hd-area-copy small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.home-dashboard .hd-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.home-dashboard :is(.hd-icon-button, .hd-balance) {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: none;
+  text-decoration: none;
+}
+.home-dashboard .hd-icon-button {
+  width: 44px;
+  padding: 0;
+}
+.home-dashboard .hd-icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+.home-dashboard .hd-balance {
+  max-width: 150px;
+  padding: 0 12px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.home-dashboard .hd-notification-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 20px;
+  background: var(--destructive);
+  color: var(--destructive-foreground, white);
+  font-size: 10px;
+}
+.home-dashboard :is(.hd-icon-button, .hd-balance):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.home-dashboard .hd-world {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.home-dashboard .hd-world > .house-page:not(.house-page-fill) {
+  width: min(100%, 640px);
+  padding: 24px 16px;
+  min-height: 0;
+}
+.home-dashboard .house-page-header {
+  margin-bottom: 20px;
+}
+.home-dashboard .house-page-header h1 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+}
+.home-dashboard .house-empty-card {
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 5vw, 32px);
+}
+.home-dashboard .house-empty-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+.home-dashboard .house-empty-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+.home-dashboard .house-empty-card p {
+  margin: 0 0 20px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+@media (max-width: 360px) {
+  .home-dashboard .hd-area {
+    flex-basis: 100%;
+  }
+  .home-dashboard .hd-status-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .home-dashboard .hd-balance {
+    margin-right: auto;
+    order: -1;
+  }
+}
+
+/* Keep the home summary in its own row so it cannot collide with room controls. */
+.city-game.navigation-redesign.home-scene .home-dashboard,
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-stage {
+  height: 100%;
+  min-height: 0;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-stage {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-status {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
+  border-radius: 0;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--foreground) 5%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-status-actions {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+  width: 42px;
+  min-height: 42px;
+  border-radius: 13px;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+  max-width: min(142px, 37vw);
+  min-height: 42px;
+  padding-inline: 10px;
+  border-radius: 14px;
+  font-size: clamp(0.72rem, 2.8vw, 0.86rem);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-world {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 420px) {
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-status {
+    gap: 7px;
+    padding-block: 7px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+    gap: 7px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area > svg {
+    width: 16px;
+    height: 16px;
+    padding: 8px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy strong {
+    font-size: 0.82rem;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy small {
+    font-size: 0.7rem;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+    width: 38px;
+    min-height: 40px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+    max-width: 112px;
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-status {
+    flex-wrap: wrap;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+    flex: 1 1 100%;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-status-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+    margin-right: auto;
+  }
+}
+
+/* Compact status pills: small on phones, scaling with the viewport on larger screens. */
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-status {
+  padding-block: clamp(5px, 1vw, 9px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+  min-height: clamp(36px, 4.5vw, 46px);
+  padding: clamp(3px, 0.6vw, 6px) clamp(8px, 1.2vw, 12px);
+  gap: clamp(6px, 0.9vw, 9px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy strong {
+  font-size: clamp(0.74rem, 1.6vw, 0.9rem);
+  line-height: 1.15;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-area-copy small {
+  font-size: clamp(0.62rem, 1.3vw, 0.74rem);
+  line-height: 1.15;
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+  min-height: clamp(36px, 4.5vw, 46px);
+  max-width: clamp(112px, 18vw, 180px);
+  padding-inline: clamp(8px, 1.1vw, 12px);
+  font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-balance svg {
+  width: clamp(16px, 2vw, 20px);
+  height: clamp(16px, 2vw, 20px);
+}
+
+.city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+  width: clamp(36px, 4.2vw, 44px);
+  min-height: clamp(36px, 4.2vw, 44px);
+}
+
+@media (max-width: 640px) {
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-balance {
+    min-height: 34px;
+    max-width: 118px;
+    border-radius: 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-area {
+    min-height: 34px;
+    border-radius: 12px;
+  }
+
+  .city-game.navigation-redesign.home-scene .home-dashboard .hd-icon-button {
+    width: 34px;
+    min-height: 34px;
+    border-radius: 11px;
+  }
+}

@@ -1,0 +1,312 @@
+/* Whot stake table: a card table, unlike the solo card layout. Classes use the wt- prefix. */
+.wt-table {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  border-radius: 1.1rem;
+  background: radial-gradient(ellipse at 50% 40%, #1f6b4a 0%, #144a33 70%, #0d3224 100%);
+  color: #f7f3e8;
+}
+.wt-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+.wt-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.wt-pill.is-pot {
+  background: #f6c744;
+  color: #3b2a00;
+}
+.wt-seat {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.wt-seat-name {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.wt-fan {
+  display: flex;
+  justify-content: center;
+}
+.wt-fan > * + * {
+  margin-left: -1.6rem;
+}
+.wt-felt {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 2px dashed rgba(246, 199, 68, 0.45);
+  border-radius: 0.9rem;
+}
+.wt-pile {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+}
+.wt-centre {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 7rem;
+}
+.wt-shape {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  background: #f7f3e8;
+  color: #1d2b24;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.wt-penalty {
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #e5484d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+.wt-turn {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+.wt-hand-wrap {
+  display: grid;
+  gap: 0.4rem;
+}
+.wt-hand-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+  opacity: 0.85;
+}
+.wt-hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.25rem;
+}
+.wt-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0.5rem;
+  opacity: 0.6;
+  transform: translateY(0);
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+.wt-card:disabled {
+  cursor: default;
+}
+.wt-card.is-playable {
+  opacity: 1;
+  cursor: pointer;
+  outline: 2px solid #f6c744;
+  outline-offset: 2px;
+  animation: wt-card-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes wt-card-glow {
+  from {
+    box-shadow: 0 0 8px 1px rgb(246 199 68 / 0.35);
+  }
+  to {
+    box-shadow: 0 0 24px 6px rgb(246 199 68 / 0.75);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-card.is-playable {
+    animation: none;
+  }
+}
+.wt-card.is-playable:hover,
+.wt-card.is-playable:focus-visible {
+  transform: translateY(-6px);
+}
+.wt-shape-sheet {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding: 0.8rem;
+  border-radius: 0.8rem;
+  background: rgba(0, 0, 0, 0.45);
+}
+.wt-shape-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.wt-shape-options button {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 4.5rem;
+  padding: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 0.6rem;
+  background: #f7f3e8;
+  color: #1d2b24;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.wt-shape-options button:hover,
+.wt-shape-options button:focus-visible {
+  border-color: #f6c744;
+}
+.wt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Multiplayer Whot uses the same deal, draw and playable-card feedback as solo Whot. */
+.wt-table .whot-shuffle {
+  min-height: 250px;
+  color: #f7f3e8;
+}
+.wt-draw-deck {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff8df;
+  cursor: default;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+.wt-draw-deck:disabled {
+  opacity: 1;
+}
+.wt-draw-deck.is-needed {
+  cursor: pointer;
+  outline: 2px solid #f6c744;
+  outline-offset: 5px;
+  animation: wt-deck-pulse 1.15s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 9px rgb(246 199 68 / 0.75));
+}
+.wt-draw-deck.is-needed:hover,
+.wt-draw-deck.is-needed:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+}
+.wt-draw-deck:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 5px;
+}
+.wt-draw-deck span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f6c744;
+  color: #263a2d;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+@keyframes wt-deck-pulse {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+.wt-card.is-playable {
+  filter: drop-shadow(0 0 8px rgb(246 199 68 / 0.75));
+}
+.wt-card:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 4px;
+}
+.wt-card {
+  animation: wt-card-deal 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.wt-card:nth-child(1) {
+  animation-delay: 0ms;
+}
+.wt-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+.wt-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+.wt-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+.wt-card:nth-child(5) {
+  animation-delay: 180ms;
+}
+.wt-card:nth-child(6) {
+  animation-delay: 225ms;
+}
+@keyframes wt-card-deal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.wt-turn {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgb(246 199 68 / 0.25);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.16);
+}
+.wt-shape {
+  box-shadow: 0 0 16px rgb(246 199 68 / 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-draw-deck.is-needed,
+  .wt-card,
+  .wt-card.is-playable {
+    animation: none;
+  }
+}
+@media (max-width: 360px) {
+  .wt-table .whot-shuffle {
+    min-height: 205px;
+  }
+}
+
+.wt-opponent-card {
+  display: inline-flex;
+  animation: wt-card-deal 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.wt-penalty {
+  box-shadow: 0 0 14px rgb(229 72 77 / 0.42);
+}
+.wt-shape-options button:hover,
+.wt-shape-options button:focus-visible {
+  box-shadow:
+    0 0 0 3px rgb(246 199 68 / 0.45),
+    0 0 16px rgb(246 199 68 / 0.5);
+}

@@ -1,0 +1,2229 @@
+{
+  "meta": {
+    "version": 1,
+    "source": "Fictional game layout with broad Osogbo-inspired town character; not geographic data.",
+    "reviewed": false,
+    "grid": {
+      "columns": 40,
+      "rows": 24,
+      "cellSize": 2
+    },
+    "legend": {
+      "g": "grass",
+      "r": "road",
+      "w": "water",
+      "p": "plot"
+    }
+  },
+  "districts": [
+    {
+      "id": "olaiya",
+      "name": "Olaiya Junction",
+      "theme": "transport",
+      "traffic": "high",
+      "description": "The flyover, major banks, shops and Korope stops meet here.",
+      "shape": [
+        [2640, 80],
+        [3120, 80],
+        [3120, 560],
+        [2640, 560]
+      ],
+      "gridArea": {
+        "x": 33,
+        "z": 1,
+        "width": 6,
+        "depth": 6
+      },
+      "additionalGridAreas": [
+        {
+          "x": 0,
+          "z": 5,
+          "width": 4,
+          "depth": 2
+        },
+        {
+          "x": 13,
+          "z": 6,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 0,
+          "z": 7,
+          "width": 3,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "oja-oba",
+      "name": "Oja-Oba",
+      "theme": "market",
+      "traffic": "high",
+      "description": "Osogbo’s trading core, with the central market and mosque.",
+      "shape": [
+        [1920, 0],
+        [2560, 0],
+        [2560, 1440],
+        [1920, 1440]
+      ],
+      "gridArea": {
+        "x": 24,
+        "z": 0,
+        "width": 8,
+        "depth": 18
+      },
+      "additionalGridAreas": [
+        {
+          "x": 0,
+          "z": 0,
+          "width": 4,
+          "depth": 4
+        },
+        {
+          "x": 7,
+          "z": 14,
+          "width": 1,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "isale-aro",
+      "name": "Isale-Aro",
+      "theme": "residential",
+      "traffic": "high",
+      "description": "Family compounds, neighbourhood clinics and street shops.",
+      "shape": [
+        [2640, 720],
+        [3120, 720],
+        [3120, 1200],
+        [2640, 1200]
+      ],
+      "gridArea": {
+        "x": 33,
+        "z": 9,
+        "width": 6,
+        "depth": 6
+      },
+      "additionalGridAreas": [
+        {
+          "x": 3,
+          "z": 7,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 0,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 4,
+          "z": 10,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 10,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 0,
+          "z": 11,
+          "width": 2,
+          "depth": 3
+        },
+        {
+          "x": 6,
+          "z": 11,
+          "width": 8,
+          "depth": 3
+        },
+        {
+          "x": 2,
+          "z": 13,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 0,
+          "z": 14,
+          "width": 7,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 14,
+          "width": 6,
+          "depth": 1
+        },
+        {
+          "x": 0,
+          "z": 15,
+          "width": 14,
+          "depth": 3
+        }
+      ]
+    },
+    {
+      "id": "ogo-oluwa",
+      "name": "Ogo-Oluwa",
+      "theme": "market",
+      "traffic": "medium",
+      "description": "Osun Mall, Baruwa Street, commercial plazas and banks mark the modern corridor.",
+      "shape": [
+        [800, 0],
+        [1120, 0],
+        [1120, 320],
+        [800, 320]
+      ],
+      "gridArea": {
+        "x": 10,
+        "z": 0,
+        "width": 4,
+        "depth": 4
+      },
+      "additionalGridAreas": [
+        {
+          "x": 5,
+          "z": 5,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 5,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 5,
+          "width": 2,
+          "depth": 2
+        },
+        {
+          "x": 5,
+          "z": 6,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 5,
+          "z": 7,
+          "width": 5,
+          "depth": 2
+        },
+        {
+          "x": 16,
+          "z": 18,
+          "width": 8,
+          "depth": 4
+        },
+        {
+          "x": 16,
+          "z": 22,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 19,
+          "z": 22,
+          "width": 5,
+          "depth": 1
+        },
+        {
+          "x": 16,
+          "z": 23,
+          "width": 8,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "oke-fia",
+      "name": "Oke-Fia",
+      "theme": "transport",
+      "traffic": "medium",
+      "description": "The roundabout links roadside businesses and recreation venues.",
+      "shape": [
+        [1120, 800],
+        [1920, 800],
+        [1920, 1440],
+        [1120, 1440]
+      ],
+      "gridArea": {
+        "x": 14,
+        "z": 10,
+        "width": 10,
+        "depth": 8
+      },
+      "additionalGridAreas": [
+        {
+          "x": 24,
+          "z": 18,
+          "width": 8,
+          "depth": 6
+        }
+      ]
+    },
+    {
+      "id": "old-garage",
+      "name": "Old Garage",
+      "theme": "transport",
+      "traffic": "high",
+      "description": "Motor parks and workshops serve the commuter routes.",
+      "shape": [
+        [80, 720],
+        [480, 720],
+        [480, 800],
+        [80, 800]
+      ],
+      "gridArea": {
+        "x": 1,
+        "z": 9,
+        "width": 5,
+        "depth": 1
+      },
+      "additionalGridAreas": [
+        {
+          "x": 2,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 2,
+          "z": 11,
+          "width": 4,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "abere-ring-road",
+      "name": "Abere & Ring Road",
+      "theme": "outskirts",
+      "traffic": "low",
+      "description": "Civic services and administrative buildings sit in open compounds.",
+      "shape": [
+        [400, 0],
+        [720, 0],
+        [720, 160],
+        [400, 160]
+      ],
+      "gridArea": {
+        "x": 5,
+        "z": 0,
+        "width": 4,
+        "depth": 2
+      },
+      "additionalGridAreas": [
+        {
+          "x": 5,
+          "z": 2,
+          "width": 5,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "ota-efun-testing-ground",
+      "name": "Ota-Efun & Testing Ground",
+      "theme": "school",
+      "traffic": "medium",
+      "description": "Training centres, workshops and the township stadium serve the northern district.",
+      "shape": [
+        [1440, 1760],
+        [1520, 1760],
+        [1520, 1840],
+        [1440, 1840]
+      ],
+      "gridArea": {
+        "x": 18,
+        "z": 22,
+        "width": 1,
+        "depth": 1
+      },
+      "additionalGridAreas": [
+        {
+          "x": 12,
+          "z": 5,
+          "width": 2,
+          "depth": 1
+        },
+        {
+          "x": 12,
+          "z": 6,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 7,
+          "width": 3,
+          "depth": 1
+        },
+        {
+          "x": 10,
+          "z": 8,
+          "width": 4,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 9,
+          "width": 5,
+          "depth": 1
+        },
+        {
+          "x": 8,
+          "z": 10,
+          "width": 2,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "id": "riverside",
+      "name": "Riverside (Osun Grove Axis)",
+      "theme": "leisure",
+      "traffic": "low",
+      "description": "The Osun River, cultural sites and waterside venues shape this district.",
+      "shape": [
+        [1120, 0],
+        [1920, 0],
+        [1920, 480],
+        [1120, 480]
+      ],
+      "gridArea": {
+        "x": 14,
+        "z": 0,
+        "width": 10,
+        "depth": 6
+      },
+      "additionalGridAreas": [
+        {
+          "x": 7,
+          "z": 5,
+          "width": 1,
+          "depth": 1
+        },
+        {
+          "x": 15,
+          "z": 6,
+          "width": 9,
+          "depth": 2
+        }
+      ]
+    },
+    {
+      "id": "oke-baale",
+      "name": "Oke-Baale",
+      "theme": "residential",
+      "traffic": "medium",
+      "description": "Residential compounds and public services.",
+      "shape": [
+        [0, 1440],
+        [1280, 1440],
+        [1280, 1920],
+        [0, 1920]
+      ],
+      "gridArea": {
+        "x": 0,
+        "z": 18,
+        "width": 16,
+        "depth": 6
+      }
+    }
+  ],
+  "grid": {
+    "cellSize": 2,
+    "rows": [
+      "ggggrrrgggrrrgggggrrrrrrrgggggrgrggggggg",
+      "ggggrgggggrggggggggggggrrgggggrgrggggggg",
+      "ggggrgggggrggggggggggggrrggggrrgrggggggg",
+      "ggggrgggggrggggggggggggrrgggggrgrggggggg",
+      "rrrrrrrrrrrrrrrrrggggggrrgggggrrrggggggg",
+      "ggggggrgggggrgggrrrggggrrgggggrrrggggggg",
+      "ggggggrgggggrgggggrggggrrgggggrrrggggggg",
+      "ggggggrgggggrgggggrrrggrrgggggrrrggggggg",
+      "rrggggrgggggrggggggrrrrrrrrrrrrrrrrrrrrr",
+      "grggggrgggggrggggggrggggrgggggrrrggggggg",
+      "grggggrgggggrggggggrrrrrrrrrrrrrrggggggg",
+      "grggggrgggggrggggggrrgggrgggggrgrggggggg",
+      "rrggggrgggggrgggrrrrrgggrgggggrrrggggggg",
+      "grrrrrrrrrrrrrrrrggrrrrrrrrrrrrrrggggggg",
+      "ggggggrgggggrggggggrggggrgggggrgrggggggg",
+      "ggggggrgggggrgggggrrggggrgggggrgrggggggg",
+      "rrrrrrrrrrggrgggggrgggggrgggggrrrggggggg",
+      "ggggggrggrrrrrrrrrrrrrrrrrrrrrrrrggggggg",
+      "ggggggrgggggrgggggrgggggrgggggrgrggggggg",
+      "ggggggrgggggrgggggrgggggrgggggrgrggggggg",
+      "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrggggggg",
+      "ggggggrgggggrgggggrgggggrgggggrgrggggggg",
+      "ggggggrgggggrgggggrgggggrgggggrgrggggggg",
+      "ggggggrgggggrgggggrgggggrgggggrgrggggggg"
+    ],
+    "waterCells": [
+      [0, 7],
+      [1, 7],
+      [14, 1],
+      [13, 1]
+    ],
+    "plotCells": [
+      [1, 1],
+      [1, 3],
+      [7, 1],
+      [14, 2],
+      [2, 6],
+      [7, 7],
+      [9, 6]
+    ],
+    "buildings": [
+      {
+        "placeId": "civic-court",
+        "x": 5,
+        "z": 2,
+        "buildingType": "civic"
+      },
+      {
+        "placeId": "community-police",
+        "x": 14,
+        "z": 10,
+        "buildingType": "public-service"
+      },
+      {
+        "placeId": "cedar-bank",
+        "x": 11,
+        "z": 2,
+        "buildingType": "bank"
+      },
+      {
+        "placeId": "meridian-bank",
+        "x": 13,
+        "z": 6,
+        "buildingType": "bank"
+      },
+      {
+        "placeId": "lantern-club",
+        "x": 8,
+        "z": 18,
+        "buildingType": "club"
+      },
+      {
+        "placeId": "community-clinic",
+        "x": 8,
+        "z": 7,
+        "buildingType": "clinic"
+      },
+      {
+        "placeId": "transit-park",
+        "x": 2,
+        "z": 9,
+        "buildingType": "transit"
+      },
+      {
+        "placeId": "sports-ground",
+        "x": 10,
+        "z": 18,
+        "buildingType": "sport"
+      },
+      {
+        "placeId": "osun-mall",
+        "x": 10,
+        "z": 5,
+        "buildingType": "market"
+      },
+      {
+        "placeId": "riverside-food-court",
+        "x": 15,
+        "z": 1,
+        "buildingType": "food"
+      },
+      {
+        "placeId": "elegance-tech-hub",
+        "x": 34,
+        "z": 5,
+        "buildingType": "services"
+      },
+      {
+        "placeId": "old-town-library",
+        "x": 33,
+        "z": 9,
+        "buildingType": "school"
+      },
+      {
+        "placeId": "fish-market",
+        "x": 15,
+        "z": 6,
+        "buildingType": "market"
+      },
+      {
+        "placeId": "lagoon-hotel",
+        "x": 14,
+        "z": 18,
+        "buildingType": "services"
+      },
+      {
+        "placeId": "cinema-star",
+        "x": 16,
+        "z": 18,
+        "buildingType": "sport"
+      },
+      {
+        "placeId": "fuel-and-go",
+        "x": 10,
+        "z": 8,
+        "buildingType": "transport"
+      },
+      {
+        "placeId": "youth-arts-centre",
+        "x": 21,
+        "z": 14,
+        "buildingType": "school"
+      },
+      {
+        "placeId": "post-office",
+        "x": 2,
+        "z": 11,
+        "buildingType": "services"
+      },
+      {
+        "placeId": "osogbo-central-mosque",
+        "x": 27,
+        "z": 2,
+        "buildingType": "mosque"
+      },
+      {
+        "placeId": "east-transit-terminal",
+        "x": 17,
+        "z": 10,
+        "buildingType": "transport"
+      },
+      {
+        "placeId": "freedom-park",
+        "x": 4,
+        "z": 11,
+        "buildingType": "sport"
+      },
+      {
+        "placeId": "osogbo-school-of-art",
+        "x": 7,
+        "z": 21,
+        "buildingType": "school"
+      }
+    ],
+    "treeCells": [
+      [0, 0],
+      [5, 1],
+      [9, 0],
+      [13, 3],
+      [0, 6],
+      [5, 6],
+      [11, 7],
+      [13, 9],
+      [3, 9],
+      [8, 0]
+    ],
+    "carCells": [
+      [4, 4],
+      [10, 4]
+    ]
+  },
+  "landmarks": [
+    {
+      "id": "civic-court",
+      "label": "Osun High Court",
+      "category": "services",
+      "districtId": "abere-ring-road",
+      "locationSlug": "civic-court",
+      "x": 520,
+      "y": 145,
+      "verify": false,
+      "min_age": 0,
+      "grid": {
+        "x": 5,
+        "z": 2
+      },
+      "buildingType": "civic",
+      "actions": [
+        {
+          "id": "court-ask-clerk",
+          "label": "Speak with a public clerk",
+          "description": "Ask where to find general in-game public service information.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        },
+        {
+          "id": "court-review-guide",
+          "label": "Review the visitor guide",
+          "description": "Read a fictional guide to public counters and forms.",
+          "time_cost_minutes": 12,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        },
+        {
+          "id": "court-organize-files",
+          "label": "Help organize public files",
+          "description": "Take a short fictional records support activity.",
+          "time_cost_minutes": 25,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 9,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "court-career-board",
+          "label": "Check the civic career board",
+          "description": "Browse fictional public service job opportunities.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "community-police",
+      "label": "Fire and Rescue Station",
+      "category": "services",
+      "districtId": "oke-fia",
+      "locationSlug": "community-police",
+      "x": 1352,
+      "y": 724,
+      "verify": false,
+      "grid": {
+        "x": 14,
+        "z": 10
+      },
+      "buildingType": "public-service",
+      "actions": [
+        {
+          "id": "police-safety-guide",
+          "label": "Read the safety guide",
+          "description": "Review general safety tips prepared for this fictional game town.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 0,
+            "end": 24
+          },
+          "verify": false
+        },
+        {
+          "id": "police-ask-directions",
+          "label": "Ask for directions",
+          "description": "Get help finding a public destination in the game.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 0,
+            "end": 24
+          },
+          "verify": false
+        },
+        {
+          "id": "police-community-meeting",
+          "label": "Join a community meeting",
+          "description": "Meet fictional neighbors for a safety discussion.",
+          "time_cost_minutes": 20,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 2,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 10,
+            "end": 18
+          },
+          "verify": false
+        },
+        {
+          "id": "police-public-careers",
+          "label": "Ask about public service careers",
+          "description": "Browse fictional public service career paths.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "cedar-bank",
+      "label": "Cedar Bank",
+      "category": "services",
+      "districtId": "ogo-oluwa",
+      "locationSlug": "cedar-bank",
+      "x": 930,
+      "y": 145,
+      "verify": false,
+      "grid": {
+        "x": 11,
+        "z": 2
+      },
+      "buildingType": "bank",
+      "actions": [
+        {
+          "id": "cedar-account-info",
+          "label": "Ask about account options",
+          "description": "Learn about fictional account types.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "cedar-budgeting",
+          "label": "Review a budgeting guide",
+          "description": "Read a short personal budgeting guide.",
+          "time_cost_minutes": 12,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "cedar-bank-jobs",
+          "label": "Check finance jobs",
+          "description": "Browse fictional entry-level finance jobs.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "cedar-service-queue",
+          "label": "Take a place in the service queue",
+          "description": "Wait your turn at a fictional banking counter.",
+          "time_cost_minutes": 15,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "meridian-bank",
+      "label": "Meridian Bank",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "meridian-bank",
+      "x": 1414,
+      "y": 445,
+      "verify": false,
+      "grid": {
+        "x": 13,
+        "z": 6
+      },
+      "buildingType": "bank",
+      "actions": [
+        {
+          "id": "meridian-account-info",
+          "label": "Ask about account options",
+          "description": "Learn about fictional account types.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "meridian-budgeting",
+          "label": "Review a budgeting guide",
+          "description": "Read a short personal budgeting guide.",
+          "time_cost_minutes": 12,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "meridian-bank-jobs",
+          "label": "Check finance jobs",
+          "description": "Browse fictional entry-level finance jobs.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        },
+        {
+          "id": "meridian-service-queue",
+          "label": "Take a place in the service queue",
+          "description": "Wait your turn at a fictional banking counter.",
+          "time_cost_minutes": 15,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 16
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "lantern-club",
+      "label": "Lantern Club",
+      "category": "food",
+      "districtId": "oke-baale",
+      "locationSlug": "lantern-club",
+      "x": 856,
+      "y": 1316,
+      "verify": false,
+      "min_age": 18,
+      "grid": {
+        "x": 8,
+        "z": 18
+      },
+      "buildingType": "club",
+      "actions": [
+        {
+          "id": "club-social",
+          "label": "Join a social hour",
+          "description": "Spend time with other adult players in this fictional venue.",
+          "time_cost_minutes": 30,
+          "money_minor": {
+            "min": 500,
+            "max": 500
+          },
+          "mood_effect": 3,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 18,
+            "end": 3
+          },
+          "verify": false
+        },
+        {
+          "id": "club-dance",
+          "label": "Dance to the music",
+          "description": "Join an evening dance activity.",
+          "time_cost_minutes": 25,
+          "money_minor": {
+            "min": 300,
+            "max": 300
+          },
+          "mood_effect": 4,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 18,
+            "end": 3
+          },
+          "verify": false
+        },
+        {
+          "id": "club-refreshment",
+          "label": "Order a refreshment",
+          "description": "Buy a fictional non-alcoholic refreshment.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 250,
+            "max": 250
+          },
+          "mood_effect": 2,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 18,
+            "end": 3
+          },
+          "verify": false
+        },
+        {
+          "id": "club-event-board",
+          "label": "Check the event board",
+          "description": "See what's happening at the club tonight.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 18,
+            "end": 3
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "community-clinic",
+      "label": "Community clinic",
+      "category": "health",
+      "districtId": "ogo-oluwa",
+      "locationSlug": "community-clinic",
+      "x": 866,
+      "y": 520,
+      "verify": false,
+      "grid": {
+        "x": 8,
+        "z": 7
+      },
+      "buildingType": "clinic",
+      "actions": [
+        {
+          "id": "clinic-information",
+          "label": "Ask for clinic information",
+          "description": "Find general information about this fictional clinic.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 20
+          },
+          "verify": false
+        },
+        {
+          "id": "clinic-wellness",
+          "label": "Attend a wellness session",
+          "description": "Take part in a general wellness activity in the game.",
+          "time_cost_minutes": 20,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 2,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        },
+        {
+          "id": "clinic-careers",
+          "label": "Check care jobs",
+          "description": "Browse fictional clinic support jobs.",
+          "time_cost_minutes": 8,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 17
+          },
+          "verify": false
+        },
+        {
+          "id": "clinic-waiting-area",
+          "label": "Rest in the waiting area",
+          "description": "Take a quiet break before your next trip.",
+          "time_cost_minutes": 12,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 20
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "transit-park",
+      "label": "Transit park",
+      "category": "transport",
+      "districtId": "old-garage",
+      "locationSlug": "transit-park",
+      "x": 180,
+      "y": 690,
+      "verify": false,
+      "grid": {
+        "x": 2,
+        "z": 9
+      },
+      "buildingType": "transit",
+      "actions": [
+        {
+          "id": "transit-read-board",
+          "label": "Read the route board",
+          "description": "Check fictional local travel guidance.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 5,
+            "end": 23
+          },
+          "verify": false
+        },
+        {
+          "id": "transit-ask-helper",
+          "label": "Ask a travel helper",
+          "description": "Get directions to another public game location.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 5,
+            "end": 23
+          },
+          "verify": false
+        },
+        {
+          "id": "transit-meet-travelers",
+          "label": "Meet other travelers",
+          "description": "Chat with people waiting at the park.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 2,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 5,
+            "end": 23
+          },
+          "verify": false
+        },
+        {
+          "id": "transit-help-point",
+          "label": "Visit the help point",
+          "description": "Find assistance for navigating the fictional town.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 0,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 5,
+            "end": 23
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "osun-mall",
+      "label": "Osun Mall",
+      "category": "market",
+      "districtId": "ogo-oluwa",
+      "locationSlug": "osun-mall",
+      "x": 850,
+      "y": 365,
+      "verify": true,
+      "grid": {
+        "x": 10,
+        "z": 5
+      },
+      "buildingType": "market",
+      "actions": []
+    },
+    {
+      "id": "sports-ground",
+      "label": "Community sports ground",
+      "category": "sport",
+      "districtId": "oke-baale",
+      "locationSlug": "sports-ground",
+      "x": 1083,
+      "y": 1321,
+      "verify": false,
+      "grid": {
+        "x": 10,
+        "z": 18
+      },
+      "buildingType": "sport",
+      "actions": [
+        {
+          "id": "sport-open-training",
+          "label": "Join open training",
+          "description": "Take part in a fictional community fitness session.",
+          "time_cost_minutes": 30,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 3,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 6,
+            "end": 21
+          },
+          "verify": false
+        },
+        {
+          "id": "sport-watch-game",
+          "label": "Watch a friendly game",
+          "description": "Enjoy a community match at the ground.",
+          "time_cost_minutes": 45,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 3,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 8,
+            "end": 20
+          },
+          "verify": false
+        },
+        {
+          "id": "sport-volunteer",
+          "label": "Help set up the field",
+          "description": "Volunteer during a community sports event.",
+          "time_cost_minutes": 20,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 2,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 6,
+            "end": 18
+          },
+          "verify": false
+        },
+        {
+          "id": "sport-check-board",
+          "label": "Check the events board",
+          "description": "See upcoming fictional sports activities.",
+          "time_cost_minutes": 5,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 6,
+            "end": 21
+          },
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "riverside-food-court",
+      "label": "Riverside Food Court",
+      "category": "food",
+      "districtId": "riverside",
+      "locationSlug": "riverside-food-court",
+      "x": 1638,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 15,
+        "z": 1
+      },
+      "buildingType": "food",
+      "actions": [
+        {
+          "id": "riverside-food-court-visit",
+          "label": "Look around",
+          "description": "Spend time at Riverside Food Court.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "elegance-tech-hub",
+      "label": "Elegance Tech Hub",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "elegance-tech-hub",
+      "x": 3799,
+      "y": 373,
+      "verify": false,
+      "grid": {
+        "x": 34,
+        "z": 5
+      },
+      "buildingType": "services",
+      "actions": [
+        {
+          "id": "harvest-tech-hub-visit",
+          "label": "Look around",
+          "description": "Spend time at Elegance Tech Hub.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "old-town-library",
+      "label": "Old Town Library",
+      "category": "school",
+      "districtId": "isale-aro",
+      "locationSlug": "old-town-library",
+      "x": 3673,
+      "y": 662,
+      "verify": false,
+      "grid": {
+        "x": 33,
+        "z": 9
+      },
+      "buildingType": "school",
+      "actions": [
+        {
+          "id": "old-town-library-visit",
+          "label": "Look around",
+          "description": "Spend time at Old Town Library.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "fish-market",
+      "label": "Fish Market",
+      "category": "market",
+      "districtId": "riverside",
+      "locationSlug": "fish-market",
+      "x": 1649,
+      "y": 458,
+      "verify": false,
+      "grid": {
+        "x": 15,
+        "z": 6
+      },
+      "buildingType": "market",
+      "actions": [
+        {
+          "id": "fish-market-visit",
+          "label": "Look around",
+          "description": "Spend time at Fish Market.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "lagoon-hotel",
+      "label": "Lagoon Hotel",
+      "category": "services",
+      "districtId": "oke-baale",
+      "locationSlug": "lagoon-hotel",
+      "x": 1512,
+      "y": 1326,
+      "verify": false,
+      "grid": {
+        "x": 14,
+        "z": 18
+      },
+      "buildingType": "services",
+      "actions": [
+        {
+          "id": "lagoon-hotel-visit",
+          "label": "Look around",
+          "description": "Spend time at Lagoon Hotel.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "cinema-star",
+      "label": "Cinema Star",
+      "category": "sport",
+      "districtId": "ogo-oluwa",
+      "locationSlug": "cinema-star",
+      "x": 1752,
+      "y": 1324,
+      "verify": false,
+      "grid": {
+        "x": 16,
+        "z": 18
+      },
+      "buildingType": "sport",
+      "actions": [
+        {
+          "id": "cinema-star-visit",
+          "label": "Look around",
+          "description": "Spend time at Cinema Star.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "fuel-and-go",
+      "label": "Fuel and Go Station",
+      "category": "transport",
+      "districtId": "ota-efun-testing-ground",
+      "locationSlug": "fuel-and-go",
+      "x": 1069,
+      "y": 611,
+      "verify": false,
+      "grid": {
+        "x": 10,
+        "z": 8
+      },
+      "buildingType": "transport",
+      "actions": [
+        {
+          "id": "fuel-and-go-visit",
+          "label": "Look around",
+          "description": "Spend time at Fuel and Go Station.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "youth-arts-centre",
+      "label": "Youth Arts Centre",
+      "category": "school",
+      "districtId": "oke-fia",
+      "locationSlug": "youth-arts-centre",
+      "x": 2308,
+      "y": 1045,
+      "verify": false,
+      "grid": {
+        "x": 21,
+        "z": 14
+      },
+      "buildingType": "school",
+      "actions": [
+        {
+          "id": "youth-arts-centre-visit",
+          "label": "Look around",
+          "description": "Spend time at Youth Arts Centre.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "post-office",
+      "label": "Post Office",
+      "category": "services",
+      "districtId": "old-garage",
+      "locationSlug": "post-office",
+      "x": 182,
+      "y": 828,
+      "verify": false,
+      "grid": {
+        "x": 2,
+        "z": 11
+      },
+      "buildingType": "services",
+      "actions": [
+        {
+          "id": "post-office-visit",
+          "label": "Look around",
+          "description": "Spend time at Post Office.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "osogbo-central-mosque",
+      "label": "Oja-Oba Mosque",
+      "category": "worship",
+      "districtId": "oja-oba",
+      "locationSlug": "osogbo-central-mosque",
+      "x": 2975,
+      "y": 145,
+      "verify": false,
+      "grid": {
+        "x": 27,
+        "z": 2
+      },
+      "buildingType": "mosque",
+      "actions": [
+        {
+          "id": "mosque-square-visit",
+          "label": "Look around",
+          "description": "Spend time at Oja-Oba Mosque.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "east-transit-terminal",
+      "label": "East Transit Terminal",
+      "category": "transport",
+      "districtId": "oke-fia",
+      "locationSlug": "east-transit-terminal",
+      "x": 908,
+      "y": 828,
+      "verify": false,
+      "grid": {
+        "x": 17,
+        "z": 10
+      },
+      "buildingType": "transport",
+      "actions": [
+        {
+          "id": "east-transit-terminal-porter",
+          "label": "Carry passengers' bags",
+          "description": "Help travellers with their bags at the terminal for a small fee.",
+          "time_cost_minutes": 40,
+          "money_minor": {
+            "min": -350,
+            "max": -350
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 6,
+            "end": 20
+          },
+          "cooldown_game_minutes": 120,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "freedom-park",
+      "label": "Freedom Park",
+      "category": "sport",
+      "districtId": "old-garage",
+      "locationSlug": "freedom-park",
+      "x": -791,
+      "y": 297,
+      "verify": false,
+      "grid": {
+        "x": 4,
+        "z": 11
+      },
+      "buildingType": "sport",
+      "actions": [
+        {
+          "id": "freedom-park-play",
+          "label": "Play at the playground",
+          "description": "Have fun on the swings, slides and play equipment.",
+          "time_cost_minutes": 45,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 3,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 6,
+            "end": 20
+          },
+          "cooldown_game_minutes": 90,
+          "verify": false
+        }
+      ]
+    },
+    {
+      "id": "oja-oba-market",
+      "label": "Oja-Oba Market",
+      "category": "market",
+      "districtId": "oja-oba",
+      "locationSlug": "oja-oba",
+      "x": 2755,
+      "y": 145,
+      "verify": false,
+      "grid": {
+        "x": 25,
+        "z": 2
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
+      "id": "ataoja-police-station",
+      "label": "Ataoja Police Station",
+      "category": "services",
+      "districtId": "old-garage",
+      "locationSlug": "government-area",
+      "x": 476,
+      "y": 673,
+      "verify": false,
+      "grid": {
+        "x": 5,
+        "z": 9
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
+      "id": "state-hospital",
+      "label": "Osun Specialist Hospital",
+      "category": "health",
+      "districtId": "oke-fia",
+      "locationSlug": "state-hospital",
+      "x": 1500,
+      "y": 1208,
+      "verify": false,
+      "grid": {
+        "x": 14,
+        "z": 16
+      },
+      "neighborhoodAnchor": false,
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
+      "id": "osogbo-township-stadium",
+      "label": "Osogbo Township Stadium",
+      "category": "sport",
+      "districtId": "ota-efun-testing-ground",
+      "locationSlug": "stadium",
+      "x": 1973,
+      "y": 1645,
+      "verify": false,
+      "grid": {
+        "x": 18,
+        "z": 22
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Map landmark linked to an existing game destination."
+    },
+    {
+      "id": "oke-fia-flyover",
+      "label": "Oke-Fia Flyover",
+      "category": "junction",
+      "districtId": "oke-fia",
+      "locationSlug": "oke-fia",
+      "x": 2978,
+      "y": 1495,
+      "verify": false,
+      "grid": {
+        "x": 27,
+        "z": 20
+      },
+      "mapObjectType": "junction",
+      "availabilityReason": "Flyover landmark; use it as an orientation point.",
+      "actions": []
+    },
+    {
+      "id": "art-craft-gallery",
+      "label": "Art and Craft Gallery",
+      "category": "services",
+      "districtId": "isale-aro",
+      "locationSlug": "art-craft-gallery",
+      "x": 319,
+      "y": 511,
+      "verify": false,
+      "grid": {
+        "x": 4,
+        "z": 7
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "hair-salon-tailor",
+      "label": "Hair Salon and Tailor",
+      "category": "services",
+      "districtId": "isale-aro",
+      "locationSlug": "hair-salon-tailor",
+      "x": 237,
+      "y": 505,
+      "verify": false,
+      "grid": {
+        "x": 3,
+        "z": 7
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "central-church",
+      "label": "Community Event Centre",
+      "category": "services",
+      "districtId": "oke-fia",
+      "locationSlug": "central-church",
+      "x": 1607,
+      "y": 725,
+      "verify": false,
+      "grid": {
+        "x": 16,
+        "z": 10
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "general-hospital",
+      "label": "Osun Veterinary Clinic",
+      "category": "health",
+      "districtId": "ota-efun-testing-ground",
+      "locationSlug": "general-hospital",
+      "x": 1252,
+      "y": 364,
+      "verify": false,
+      "grid": {
+        "x": 13,
+        "z": 5
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "fuel-station",
+      "label": "PrimeRide",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "car-dealership",
+      "x": 111,
+      "y": 588,
+      "verify": false,
+      "grid": {
+        "x": 2,
+        "z": 8
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "post-office-cafe",
+      "label": "Electronics World",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "post-office-cafe",
+      "x": 123,
+      "y": 521,
+      "verify": false,
+      "grid": {
+        "x": 2,
+        "z": 7
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "community-pharmacy",
+      "label": "Community Pharmacy",
+      "category": "health",
+      "districtId": "ogo-oluwa",
+      "locationSlug": "community-pharmacy",
+      "x": 1227,
+      "y": -1,
+      "verify": false,
+      "grid": {
+        "x": 13,
+        "z": 0
+      },
+      "actions": [],
+      "mapObjectType": "landmark"
+    },
+    {
+      "id": "olaiya-central",
+      "label": "Olaiya Central",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "city-centre",
+      "x": 3855,
+      "y": 145,
+      "verify": false,
+      "grid": {
+        "x": 35,
+        "z": 2
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya hub linked to the Olaiya walk."
+    },
+    {
+      "id": "olaiya-fuel-pumps",
+      "label": "Fuel & Go Forecourt Pumps",
+      "category": "transport",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3635,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 33,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-mini-mart",
+      "label": "Fuel & Go Mini-Mart",
+      "category": "food",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3745,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 34,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-vulcanizer",
+      "label": "Vulcanizer & Tire Corner",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3855,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 35,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-atm",
+      "label": "Meridian Bank ATM Alcove",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3965,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 36,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-bank-lobby",
+      "label": "Meridian Bank Customer Lobby",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 4075,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 37,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-adire-vats",
+      "label": "Indigo Dye Vats & Zinc Shed",
+      "category": "market",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 4185,
+      "y": 70,
+      "verify": false,
+      "grid": {
+        "x": 38,
+        "z": 1
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-adire-racks",
+      "label": "Adire Drying & Folding Racks",
+      "category": "market",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3635,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 33,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-market-stalls",
+      "label": "Open Market Produce & Cloth Tables",
+      "category": "market",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3745,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 34,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-buka",
+      "label": "Mama Sikira Buka Kitchen",
+      "category": "food",
+      "districtId": "olaiya",
+      "locationSlug": "city-centre",
+      "x": 3855,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 35,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-barber",
+      "label": "Beauty Salon & Spa",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": "city-centre",
+      "x": 3965,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 36,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Walk-in salon and spa in Olaiya Junction."
+    },
+    {
+      "id": "olaiya-pos",
+      "label": "FastCash POS & Airtime Kiosk",
+      "category": "services",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 4075,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 37,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-accessory",
+      "label": "Iya Adire Style & Accessories",
+      "category": "market",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 4185,
+      "y": 295,
+      "verify": false,
+      "grid": {
+        "x": 38,
+        "z": 4
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "olaiya-transit",
+      "label": "Keke Napep & Korope Loading Stand",
+      "category": "transport",
+      "districtId": "olaiya",
+      "locationSlug": null,
+      "x": 3635,
+      "y": 445,
+      "verify": false,
+      "grid": {
+        "x": 33,
+        "z": 6
+      },
+      "actions": [],
+      "mapObjectType": "landmark",
+      "availabilityReason": "Olaiya place in the town map."
+    },
+    {
+      "id": "osogbo-school-of-art",
+      "label": "Osun State University Main Campus",
+      "category": "school",
+      "districtId": "oke-baale",
+      "locationSlug": "uniosun-main-campus",
+      "x": 741,
+      "y": 1538,
+      "verify": false,
+      "grid": {
+        "x": 7,
+        "z": 21
+      },
+      "buildingType": "school",
+      "actions": [
+        {
+          "id": "campus-look-around",
+          "label": "Look around campus",
+          "description": "Spend time on the UNIOSUN campus grounds.",
+          "time_cost_minutes": 10,
+          "money_minor": {
+            "min": 0,
+            "max": 0
+          },
+          "mood_effect": 1,
+          "requirement": "Travel here first",
+          "open_hours": {
+            "start": 7,
+            "end": 21
+          },
+          "cooldown_game_minutes": 60,
+          "verify": false
+        }
+      ]
+    }
+  ]
+}

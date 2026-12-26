@@ -1,0 +1,340 @@
+/* Shared navigation for every game route. Phone/modal presentation remains independent. */
+.gbb {
+  position: fixed;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom) + var(--game-keyboard-inset, 0px));
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(
+    100% - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right))
+  );
+  height: 48px;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.gbb.is-open {
+  z-index: calc(var(--game-dialog-layer, 140) + 20);
+}
+
+.gbb .gbb-nav {
+  display: contents;
+}
+
+.gbb .gbb-nav[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gbb .gbb-link,
+.gbb .gbb-phone {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--popover);
+  color: var(--muted-foreground);
+  box-shadow: var(--elevation-card);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.gbb .gbb-link svg,
+.gbb .gbb-phone svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.gbb .gbb-link.gbb-active {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.gbb .gbb-phone {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 44px;
+  max-width: none;
+  color: var(--primary);
+}
+
+.gbb .gbb-phone .phone-launcher-icon {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: currentColor;
+}
+
+.gbb .gbb-phone .phone-launcher-icon::before,
+.gbb .gbb-phone .phone-launcher-icon::after {
+  display: none;
+}
+
+.gbb .gbb-phone .phone-launcher-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gbb .gbb-phone .phone-compact-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.gbb :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Compact persistent navigation: icon-first with a clear active destination. */
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) {
+  bottom: calc(
+    max(var(--game-navigation-gap), env(safe-area-inset-bottom)) + var(--game-keyboard-inset, 0px)
+  );
+  width: max-content;
+  height: 50px;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--popover);
+  box-shadow: var(--elevation-card);
+}
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) :is(.gbb-link, .gbb-phone) {
+  flex: none;
+  flex-direction: row;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  box-shadow: none;
+}
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) :is(.gbb-link, .gbb-phone) svg,
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) .gbb-phone .phone-launcher-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) .gbb-link.gbb-active {
+  width: auto;
+  padding: 0 11px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--popover));
+  color: var(--primary);
+  font-size: 12px;
+}
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) .gbb-link:not(.gbb-active) span,
+.game-shell.city-game.navigation-redesign > .gbb:not(.is-open) .gbb-phone .phone-compact-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.game-shell.city-game.navigation-redesign:not(.home-hud) {
+  padding-bottom: var(--game-dock-space) !important;
+}
+
+/* Needs stays separate from navigation, with enough clearance above the pills. */
+.game-needs-rail.game-needs-rail.game-needs-rail {
+  right: auto;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+/* Adaptive idle state: recede surfaces, never dim labels or touch targets. */
+.gbb .gbb-link,
+.gbb .gbb-phone,
+.game-needs-rail .game-needs-toggle {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.game-shell.hud-idle .gbb:not(.is-open) .gbb-link:not(:focus-visible),
+.game-shell.hud-idle .gbb:not(.is-open) .gbb-phone:not(:focus-visible) {
+  border-color: color-mix(in srgb, var(--border) 62%, transparent);
+  background: color-mix(in srgb, var(--popover) 82%, transparent);
+  box-shadow: none;
+}
+
+.game-shell.hud-idle
+  .game-needs-rail:not(.has-critical):not(.is-expanded)
+  .game-needs-toggle:not(:focus-visible) {
+  border-color: color-mix(in srgb, var(--border) 62%, transparent);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow: none;
+}
+
+/* Modal/menu focus: keep the world HUD visually subordinate to the active surface. */
+.game-shell.phone-open .hd-status,
+.game-shell.hud-menu-open .gbb,
+.game-shell.hud-menu-open .hd-status,
+.game-shell.hud-menu-open .game-needs-rail {
+  opacity: 0.3;
+}
+
+.game-shell.hud-menu-open .gbb,
+.game-shell.hud-menu-open .game-needs-rail {
+  pointer-events: none;
+}
+
+.game-shell.hud-panel-open .gbb,
+.game-shell.hud-panel-open .hd-status {
+  opacity: 0.3;
+}
+
+.game-shell.hud-panel-open .gbb {
+  pointer-events: none;
+}
+
+.game-shell.hud-menu-open .gbb :is(a, button),
+.game-shell.hud-panel-open .gbb :is(a, button) {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbb .gbb-link,
+  .gbb .gbb-phone,
+  .game-needs-rail .game-needs-toggle {
+    transition: none;
+  }
+}
+
+/* Keep the world status strip from compressing long labels into overlapping text. */
+.world-environment > .world-condition:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.world-environment > .world-clock-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.world-environment > .world-event,
+.world-environment > .world-outage,
+.world-environment > [role="status"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .world-environment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .world-environment > .world-condition:first-child {
+    min-width: 0;
+  }
+
+  .world-environment > .world-condition:first-child > span {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .world-environment > .world-condition:first-child small {
+    display: none;
+  }
+
+  .world-environment > .world-clock-label {
+    justify-self: end;
+    font-size: 10px;
+  }
+
+  .world-environment > .world-event,
+  .world-environment > .world-outage,
+  .world-environment > [role="status"] {
+    grid-column: 1 / -1;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    font-size: 10px;
+  }
+}
+
+/* UI-15: Keep the established HUD order, with core actions easier to scan. */
+.gbb .gbb-link[data-core-action="true"] {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  color: var(--foreground);
+  font-weight: 750;
+}
+
+.gbb .gbb-link[data-core-action="true"]:not(.gbb-active) svg {
+  color: var(--primary);
+}
+
+.gbb .gbb-link[data-core-action="true"].gbb-active {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.gbb .gbb-link[data-core-action="true"].gbb-active svg {
+  color: currentColor;
+}
+
+.gbb .gbb-link[data-core-action="true"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Avoid overpowering a modal or the player's HUD idle state. */
+.game-shell.hud-idle .gbb:not(.is-open) .gbb-link[data-core-action="true"]:not(:focus-visible) {
+  box-shadow: none;
+}
