@@ -515,8 +515,7 @@ function Stairs({ upperOnly, onUse }: { upperOnly: boolean; onUse: () => void })
               />
             );
           })}
-          {!upperOnly &&
-            [-0.74, 0.74].map((side) => (
+          {[-0.74, 0.74].map((side) => (
               <group key={side}>
                 {[0, 0.5, 1].map((t) => (
                   <Block
@@ -716,7 +715,7 @@ export function LagoonHotelScene({
         [5.3, 9.5, -6, 6],
         [3.7, 5.3, -6, -4.94],
         [3.7, 5.3, -0.58, 6],
-        ...(area === 3 ? [[9.5, 14.5, -10, -2] as [number, number, number, number]] : []),
+        ...(area === 3 ? [[5.3, 14.5, -10, -2] as [number, number, number, number]] : []),
       ]
     : [[-9.5, 9.5, outside ? 6 : -6, outside ? 12.5 : 6]];
   return (
