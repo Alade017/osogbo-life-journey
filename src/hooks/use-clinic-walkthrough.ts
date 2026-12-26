@@ -9,6 +9,7 @@ import { useVenueMovement } from "./use-house-movement";
 import { CLINIC_SPAWN, clinicPath, type ClinicPoint } from "@/game/clinic-navigation";
 import { clinicRoomAt } from "@/game/community-clinic-layout";
 import { canWalkClinic } from "@/game/clinic-navigation";
+import { smoothClinicPath } from "@/game/clinic-path-smoothing";
 
 export function useClinicWalkthrough(
   resetKey: string,
@@ -38,7 +39,8 @@ export function useClinicWalkthrough(
     }
 
     setMessage("Walking…");
-    void movement.walk(path.map((point) => [point[0], 0.06, point[1]])).then((arrived) => {
+    const smooth = smoothClinicPath(path);
+    void movement.walk(smooth.map((point) => [point[0], 0.06, point[1]])).then((arrived) => {
       if (arrived && ticket === operation.current) {
         setMessage(
           (clinicRoomAt(target[0], target[1])?.name ?? "Clinic corridor") +

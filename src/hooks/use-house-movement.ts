@@ -67,6 +67,9 @@ function useMovement(
   const [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
   const facingRef = useRef(facing);
+  // Continuous heading of the current step, so the body can turn through curves.
+  const [yaw, setYaw] = useState(0);
+  const yawRef = useRef(0);
   const current = useRef(position),
     resting = useRef(position),
     frame = useRef(0),
@@ -154,6 +157,18 @@ function useMovement(
               return;
             }
             if (Math.hypot(dx, dz) > 0.001) {
+              const heading = Math.atan2(dx, dz);
+              if (
+                Math.abs(
+                  Math.atan2(
+                    Math.sin(heading - yawRef.current),
+                    Math.cos(heading - yawRef.current),
+                  ),
+                ) > 0.01
+              ) {
+                yawRef.current = heading;
+                setYaw(heading);
+              }
               const nextFacing =
                 Math.abs(dx) > Math.abs(dz)
                   ? dx > 0
@@ -213,5 +228,5 @@ function useMovement(
     },
     [cancel, persist],
   );
-  return { position, floor, positionRef: current, walking, facing, walk, cancel, place };
+  return { position, floor, positionRef: current, walking, facing, yaw, walk, cancel, place };
 }

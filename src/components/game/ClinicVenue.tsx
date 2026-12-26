@@ -219,7 +219,7 @@ export function ClinicVenue({
                   position={[walk.position[0], 0.06, walk.position[1]]}
                   facing={walk.facing}
                   animation={walk.walking || walk.steering ? "walk" : "idle"}
-                  yaw={walk.steering ? walk.steerYaw : undefined}
+                  yaw={walk.steering ? walk.steerYaw : walk.walking ? walk.yaw : undefined}
                 />
               )}
               {!exterior && staff && (
