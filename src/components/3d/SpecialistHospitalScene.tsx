@@ -1,8 +1,7 @@
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { memo, useRef } from "react";
-import { Path, Shape, Vector3 } from "three";
+import { Path, Shape, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
-import { VenueVisitor } from "./VenueVisitor";
 import { ProceduralProp } from "./props/ProceduralProp";
 import { palmTreeParts } from "./props/procedural-props";
 import { WorldInstances, WorldTrees } from "./WorldScene";
@@ -121,18 +120,33 @@ function Glazing({
 }
 
 function Entrance({ open, action }: { open: boolean; action?: () => void }) {
+  const leaves = useRef<(Group | null)[]>([]);
+  const { invalidate } = useThree();
+  useFrame((_, delta) => {
+    const target = open ? 2.05 : 0.82;
+    for (const [index, leaf] of leaves.current.entries()) {
+      if (!leaf) continue;
+      const side = index === 0 ? -1 : 1;
+      leaf.position.x += (side * target - leaf.position.x) * (1 - Math.exp(-delta * 11));
+      if (Math.abs(side * target - leaf.position.x) > 0.002) invalidate();
+    }
+  });
   return (
-    <group
-      position={[0, 0, 10.99]}
-      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}
-    >
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * (open ? 2.05 : 0.82), 0, 0.15]}>
-          <Glazing at={[0, 1.49, 0]} width={1.59} height={2.95} panes={1} />
-          <Box at={[-side * 0.52, 1.43, 0.09]} size={[0.07, 0.5, 0.12]} color={bronze} />
+    <group position={[0, 0, 10.99]}
+      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}>
+      <Box at={[-1.72, 1.49, 0.12]} size={[0.12, 3.02, 0.22]} color={bronze} />
+      <Box at={[1.72, 1.49, 0.12]} size={[0.12, 3.02, 0.22]} color={bronze} />
+      {[-1, 1].map((side, index) => (
+        <group key={side} ref={(node) => { leaves.current[index] = node; }}
+          position={[side * 0.82, 0, 0.15]}>
+          <Box at={[0, 1.49, 0]} size={[1.58, 2.95, 0.085]} color="#6f999c" glass />
+          <Box at={[0, 1.49, 0.055]} size={[0.055, 2.95, 0.07]} color={bronze} />
+          <Box at={[side * 0.59, 1.47, 0.11]} size={[0.045, 0.38, 0.08]} color="#d9c8a7" />
+          <Box at={[0, 0.17, 0.07]} size={[1.52, 0.09, 0.11]} color={bronze} />
         </group>
       ))}
       <Box at={[0, 3.02, 0]} size={[5.68, 0.19, 0.21]} color={bronze} />
+      <Box at={[0, 0.045, 0.48]} size={[4.2, 0.09, 0.92]} color="#a99d8a" />
     </group>
   );
 }
@@ -249,7 +263,6 @@ function Grounds({ walk, exterior }: { walk: (point: WalkPoint) => void; exterio
           {[-7.4, 9.5].map((x) => (
             <ProceduralProp key={x} position={[x, 0, 11.95]} parts={palms} />
           ))}
-          <VenueVisitor position={[2.6, 0.04, 14.7]} facing="east" uniformColor="#e6e2d7" />
         </>
       )}
       <Ambulance />
@@ -494,20 +507,29 @@ function RoomDoor({
 }) {
   const width = room.id === "reception" ? 2.95 : 1.7;
   const z = hospitalDoorZ(room);
+  const hinge = useRef<Group>(null);
+  const { invalidate } = useThree();
+  useFrame((_, delta) => {
+    if (!hinge.current) return;
+    const target = open ? (-Math.sign(z) * Math.PI) / 2 : 0;
+    hinge.current.rotation.y += (target - hinge.current.rotation.y) * (1 - Math.exp(-delta * 10));
+    if (Math.abs(target - hinge.current.rotation.y) > 0.002) invalidate();
+  });
   return (
-    <group
-      position={[room.doorX, y, z]}
-      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}
-    >
-      <Box at={[0, 1.39, 0]} size={[width + 0.16, 0.17, 0.2]} color={wood} />
-      <Box at={[0, 1.49, 0.12]} size={[width + 0.64, 0.22, 0.06]} color={white} />
-      <Sign text={room.label.toUpperCase()} at={[0, 1.5, 0.16]} height={0.51} />
-      {room.id !== "reception" && (
-        <group position={[-width / 2, 0, 0]} rotation-y={open ? (-Math.sign(z) * Math.PI) / 2 : 0}>
-          <Box at={[width / 2, 0.59, 0]} size={[width - 0.05, 1.18, 0.07]} color={wood} />
-          <Box at={[width - 0.19, 0.71, 0.052]} size={[0.1, 0.07, 0.09]} color={white} />
-        </group>
-      )}
+    <group position={[room.doorX, y, z]}
+      {...(action && { onClick: (event: ThreeEvent<MouseEvent>) => pick(event, action) })}>
+      <Box at={[-width / 2, 1.35, 0]} size={[0.12, 2.7, 0.24]} color={bronze} />
+      <Box at={[width / 2, 1.35, 0]} size={[0.12, 2.7, 0.24]} color={bronze} />
+      <Box at={[0, 2.7, 0]} size={[width + 0.12, 0.12, 0.24]} color={bronze} />
+      <Box at={[0, 2.48, 0.09]} size={[width - 0.16, 0.055, 0.07]} color="#d4c5a8" />
+      <Box at={[0, 2.92, 0.1]} size={[width + 0.38, 0.2, 0.08]} color={white} />
+      <Sign text={room.label.toUpperCase()} at={[0, 2.93, 0.16]} height={0.48} />
+      <group ref={hinge} position={[-width / 2 + 0.06, 0, 0]}>
+        <Box at={[width / 2, 1.31, 0]} size={[width - 0.12, 2.55, 0.11]} color={wood} />
+        <Box at={[width / 2, 1.72, 0.064]} size={[width - 0.3, 1.12, 0.035]} color="#a9c4c2" glass />
+        <Box at={[width - 0.28, 1.3, 0.13]} size={[0.055, 0.34, 0.08]} color="#d8c69f" />
+        <Box at={[width / 2, 0.14, 0.03]} size={[width - 0.12, 0.1, 0.18]} color={bronze} />
+      </group>
     </group>
   );
 }
@@ -660,19 +682,6 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
         })}
       {outside && <Exterior />}
       <Entrance open={entranceOpen} {...(!top && { action: onEntry })} />
-      {!outside && (
-        <>
-          {area === 0 ? (
-            <VenueVisitor position={[-1.35, 0.04, 3.02]} facing="south" uniformColor="#ebdfca" />
-          ) : (
-            <VenueVisitor
-              position={[-8.8, hospital.rise + 0.04, -5.8]}
-              facing="west"
-              uniformColor="#78a5aa"
-            />
-          )}
-        </>
-      )}
       {!outside && (
         <VerticalCore floor={area} liftOpen={liftOpen} stairs={onStairs} lift={onLift} />
       )}
