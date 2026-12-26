@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   HOTEL,
   hotelFloors,
+  floorName,
   hotelLobby,
   hotelPoint,
   hotelRooms,
@@ -11,7 +12,13 @@ import {
   upperStairApproach,
 } from "@/game/lagoon-hotel-lot";
 
-describe("Lagoon Hotel scene routing", () => {
+describe("Laim Hotel & Suites scene routing", () => {
+  it("names each hotel floor by its actual use", () => {
+    expect(floorName(0)).toBe("Ground floor");
+    expect(floorName(1)).toBe("Guest rooms");
+    expect(floorName(2)).toBe("Executive suites");
+    expect(floorName(3)).toBe("Leisure floor");
+  });
   it("connects the drop-off and ground-floor lobby destinations", () => {
     expect(hotelRoute(HOTEL.spawn, HOTEL.porch, "forecourt")).not.toBeNull();
     for (const item of hotelLobby) {

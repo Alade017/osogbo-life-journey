@@ -63,7 +63,7 @@ function click(action: () => void) {
 function SlidingDoors({ open, glass = false }: { open: boolean; glass?: boolean }) {
   const left = useRef<Group>(null);
   const right = useRef<Group>(null);
-  useFrame(({ invalidate }, delta) => {
+  useFrame(({ invalidate }) => {
     if (!left.current || !right.current) return;
     const target = open ? 0.9 : 0;
     const offset = MathUtils.damp(right.current.position.x - 0.54, target, 14, delta);
@@ -86,14 +86,6 @@ function SlidingDoors({ open, glass = false }: { open: boolean; glass?: boolean 
     </>
   );
 }
-
-const facadeWindows: WorldInstance[] = hotelFloors.flatMap((floor) => {
-  const y = floor * HOTEL.rise + 1.72;
-  return [-7.6, -5.25, -2.92, 2.92, 5.25, 7.6].map((x) => ({
-    position: [x, y, 6.15] as HotelPoint,
-    scale: [1.58, 1.69, 0.09] as HotelPoint,
-  }));
-});
 
 function Exterior() {
   const height = HOTEL.rise * hotelFloors.length;
@@ -293,7 +285,7 @@ function HotelFacadeDetails() {
           ))}
         </group>
       ))}
-      <Block at={[0, 14.35, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
+      <Block at={[0, 14.78, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
       <Block at={[0, 7.4, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
       <Block at={[0, 7.52, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
       <Block at={[0, 7.72, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
@@ -432,9 +424,9 @@ function HotelFacadeDetails() {
         </group>
       ))}
       <Block at={[0, 14.35, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
-      <Block at={[0, 14.5, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
-      <Block at={[0, 14.62, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
-      <Block at={[0, 14.82, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
+      <Block at={[0, 14.98, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
+      <Block at={[0, 15.1, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
+      <Block at={[0, 15.3, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
     </>
   );
 }
