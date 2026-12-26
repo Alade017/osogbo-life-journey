@@ -4,6 +4,7 @@ import {
   hotelFloors,
   floorName,
   hotelLobby,
+  hotelLeisure,
   hotelPoint,
   hotelRooms,
   hotelRoute,

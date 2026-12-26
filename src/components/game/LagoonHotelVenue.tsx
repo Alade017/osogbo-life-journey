@@ -14,6 +14,7 @@ import {
   floorName,
   hotelFloors,
   hotelLobby,
+  hotelLeisure,
   hotelPoint,
   hotelRooms,
   hotelRoute,
@@ -191,7 +192,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   function visit(room: HotelRoom) {
-    if (typeof area === "number" && area > 0)
+    if (area === 1 || area === 2)
       void walkTo(room.approach, `Room ${roomNumber(area, room.index)}`);
   }
 
@@ -334,7 +335,20 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
                     {item.label}
                   </Button>
                 ))
-              : hotelRooms.map((room) => (
+              : area === 3
+                ? hotelLeisure.map((item) => (
+                    <Button
+                      key={item.id}
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy || failed}
+                      className="rounded-full"
+                      onClick={() => void walkTo(item.approach, item.label)}
+                    >
+                      {item.label}
+                    </Button>
+                  ))
+                : hotelRooms.map((room) => (
                   <Button
                     key={room.index}
                     size="sm"

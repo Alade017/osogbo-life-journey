@@ -10,6 +10,7 @@ import {
   hotelFloors,
   hotelLandscaping,
   hotelLobby,
+  hotelLeisure,
   hotelRooms,
   roomNumber,
   waitingPartitions,
@@ -678,6 +679,55 @@ function LiftCabin({
   );
 }
 
+function HotelLeisure({ onStation }: { onStation: (item: HotelStation) => void }) {
+  return (
+    <>
+      {hotelLeisure.map((item) => (
+        <group key={item.id} position={[item.x, 0, item.z]} onClick={click(() => onStation(item))}>
+          <Block at={[0, 0.018, 0]} size={[item.width, 0.035, item.depth]} color="#d7c7ac" />
+          {item.id === "gym" ? (
+            <>
+              {[-1.8, 0, 1.8].map((x) => (
+                <group key={x}>
+                  <Block at={[x, 0.18, 0]} size={[0.82, 0.12, 1.15]} color={dark} />
+                  <Block at={[x, 0.68, -0.43]} size={[0.08, 1.0, 0.08]} color={timber} />
+                  <Block at={[x, 1.18, -0.43]} size={[0.72, 0.08, 0.08]} color={dark} />
+                  <Block at={[x, 1.28, -0.43]} size={[0.46, 0.12, 0.09]} color={blue} />
+                </group>
+              ))}
+              <Block at={[0, 0.62, 0.56]} size={[2.6, 0.12, 0.3]} color={green} />
+              <CanvasLabel text="FITNESS GYM" position={[0, 1.72, 0]} fontSize={0.38} color={dark} />
+            </>
+          ) : item.id === "spa" ? (
+            <>
+              {[-1.8, 0, 1.8].map((x) => (
+                <group key={x}>
+                  <Block at={[x, 0.32, 0]} size={[1.25, 0.58, 0.72]} color="#b28c70" />
+                  <Block at={[x, 0.64, 0]} size={[1.18, 0.12, 0.68]} color="#eee4d2" />
+                  <Block at={[x, 0.72, -0.22]} size={[0.48, 0.08, 0.24]} color="#8eb2ad" />
+                  <Block at={[x - 0.73, 0.9, 0]} size={[0.08, 1.8, 0.9]} color={blue} alpha={0.42} />
+                </group>
+              ))}
+              <CanvasLabel text="SPA & TREATMENT" position={[0, 1.72, 0]} fontSize={0.36} color={dark} />
+            </>
+          ) : (
+            <>
+              <Block at={[0, 0.48, 0]} size={[1.5, 0.88, 0.72]} color={green} />
+              <Block at={[0, 0.98, -0.34]} size={[1.5, 0.8, 0.12]} color={green} />
+              <Block at={[-1.8, 0.42, -0.25]} size={[0.82, 0.78, 0.82]} color={timber} />
+              <Block at={[1.8, 0.42, -0.25]} size={[0.82, 0.78, 0.82]} color={timber} />
+              <Block at={[0, 0.75, 0.72]} size={[1.7, 0.12, 0.85]} color="#b68c62" />
+              <Block at={[0, 1.4, -0.88]} size={[2.1, 1.25, 0.08]} color={dark} />
+              <Block at={[0, 1.4, -0.82]} size={[1.8, 1.0, 0.04]} color={blue} />
+              <CanvasLabel text="GAME & RECREATION LOUNGE" position={[0, 1.95, 0]} fontSize={0.32} color={dark} />
+            </>
+          )}
+        </group>
+      ))}
+    </>
+  );
+}
+
 type SceneProps = {
   area: HotelArea;
   player: HotelPoint;
@@ -714,6 +764,7 @@ export function LagoonHotelScene({
         [5.3, 9.5, -6, 6],
         [3.7, 5.3, -6, -4.94],
         [3.7, 5.3, -0.58, 6],
+        ...(area === 3 ? [[9.5, 14.5, -10, -2] as [number, number, number, number]] : []),
       ]
     : [[-9.5, 9.5, outside ? 6 : -6, outside ? 12.5 : 6]];
   return (
@@ -777,6 +828,11 @@ export function LagoonHotelScene({
                     <LobbyStation item={item} />
                   </group>
                 ))}
+              </>
+            ) : area === 3 ? (
+              <>
+                <Block at={[-3.22, 0.014, 0.11]} size={[11.83, 0.035, 1.66]} color="#738579" />
+                <HotelLeisure onStation={onStation} />
               </>
             ) : (
               <>
