@@ -14,7 +14,6 @@ import {
   hospitalLiftBounds,
   hospitalRooms,
   hospitalStairSteps,
-  hospitalUpperStairSteps,
   hospitalStairVoid,
   hospitalWalls,
   type HospitalArea,
@@ -692,16 +691,11 @@ function VerticalCore({
       }
     }
   });
-  const stairFlights = floor === 1
-    ? [{ base: 0, steps: hospitalStairSteps }, { base: hospital.rise, steps: hospitalUpperStairSteps }]
-    : floor === 0
-      ? [{ base: 0, steps: hospitalStairSteps }]
-      : [{ base: hospital.rise, steps: hospitalUpperStairSteps }];
+  const stairFlights = floor < 2 ? [{ base: 0, steps: hospitalStairSteps }] : [];
   return (
     <>
-      <group onClick={(event) => pick(event, () => stairs(
-        floor === 0 ? "up" : floor === 2 ? "down" : event.point.y < hospital.rise - 0.12 ? "down" : "up",
-      ))}>
+      {floor < 2 && (
+      <group onClick={(event) => pick(event, () => stairs(floor === 0 ? "up" : "down"))}>
         {stairFlights.map(({ base, steps }, flightIndex) => {
           const flightX = steps[0]![0];
           const railRotation = Math.atan2(hospital.rise, hospital.stairBottom - hospital.stairTop);
@@ -727,10 +721,9 @@ function VerticalCore({
           );
         })}
         <Box at={[hospital.stairX, 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
-        <Box at={[hospital.upperStairX, hospital.rise + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
-        {floor === 1 && <Box at={[-2.2, hospital.rise + 0.06, -9.54]} size={[5.15, 0.16, 1.28]} color="#b8aa94" />}
-        <Box at={[hospital.upperStairX, hospital.rise * 2 + 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
+        <Box at={[hospital.stairX, hospital.rise + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
       </group>
+      )}
       
       <group position={[hospitalLiftBounds.x, 0, hospitalLiftBounds.z]}>
         {[-1, 1].map((side) => (

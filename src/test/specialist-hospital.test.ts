@@ -59,10 +59,10 @@ describe("Osun Specialist Hospital", () => {
       expect(canWalkInHospital(floor, hospital.liftCabin)).toBe(false);
     }
     expect(hospitalStairPath(0, "up").at(-1)).toEqual([-3.5, hospital.rise, -10]);
-    expect(hospitalStairPath(1, "up").at(-1)).toEqual([-0.9, hospital.rise * 2, -1.5]);
     expect(hospitalStairPath(1, "down").at(-1)).toEqual([-3.5, 0, -1.5]);
-    expect(hospitalStairPath(1, "up")[0]).toEqual([-0.9, hospital.rise, -9]);
     expect(hospitalStairPath(1, "down")[0]).toEqual([-3.5, hospital.rise, -9]);
-    expect(hospitalStairPath(2, "down").at(-1)).toEqual([-0.9, hospital.rise, -10]);
+    expect(hospitalStairPath(1, "up")).toEqual([]);
+    expect(hospitalStairPath(2, "up")).toEqual([]);
+    expect(hospitalStairPath(2, "down")).toEqual([]);
   });
 });
