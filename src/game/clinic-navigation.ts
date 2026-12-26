@@ -6,12 +6,13 @@ import {
   CLINIC_WALLS,
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
+  CLINIC_STABLE_APPROACH,
   type ClinicPoint,
   type ClinicRect,
 } from "./community-clinic-layout";
 
 export type { ClinicPoint } from "./community-clinic-layout";
-export { CLINIC_SPAWN, CLINIC_ROOM_APPROACH };
+export { CLINIC_SPAWN, CLINIC_ROOM_APPROACH, CLINIC_STABLE_APPROACH };
 
 const RADIUS = 0.38;
 

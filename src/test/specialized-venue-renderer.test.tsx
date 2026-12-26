@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WorldSceneProvider, WorldSceneViewport } from "@/components/3d/WorldSceneHost";
 import { ResidentialCompoundVenue } from "@/components/game/ResidentialCompoundVenue";
 import { SchoolCampusVenue } from "@/components/game/SchoolCampusVenue";
@@ -115,16 +116,20 @@ vi.mock("@/components/3d/CommunityClinicScene", () => ({
 
 function Game({ venue, enter = () => {} }: { venue: string; enter?: () => void }) {
   return (
-    <WorldSceneProvider>
-      <WorldSceneViewport />
-      {venue === "compound" ? (
-        <ResidentialCompoundVenue homeTypeId="duplex" onEnterHome={enter} />
-      ) : venue === "campus" ? (
-        <SchoolCampusVenue slug="uniosun-main-campus" locationName="Campus" />
-      ) : (
-        <ClinicVenue slug="community-clinic" locationName="Clinic" />
-      )}
-    </WorldSceneProvider>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <WorldSceneProvider>
+        <WorldSceneViewport />
+        {venue === "compound" ? (
+          <ResidentialCompoundVenue homeTypeId="duplex" onEnterHome={enter} />
+        ) : venue === "campus" ? (
+          <SchoolCampusVenue slug="uniosun-main-campus" locationName="Campus" />
+        ) : (
+          <ClinicVenue slug="community-clinic" locationName="Clinic" />
+        )}
+      </WorldSceneProvider>
+    </QueryClientProvider>
   );
 }
 beforeEach(() => {

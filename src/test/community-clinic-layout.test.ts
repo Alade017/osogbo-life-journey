@@ -39,11 +39,12 @@ it("keeps the north and south corridors, connector and entrance lobby clear of r
           room.z + room.depth <= corridor.z ||
           room.z >= corridor.z + corridor.depth,
       ).toBe(true);
-  expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 4)).toBe(true);
+  expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 4)).toBe(
+    true,
+  );
   expect(CLINIC_WALLS.length).toBeGreaterThan(CLINIC_ROOMS.length * 3);
   expect(clinicRoomAt(CLINIC_SPAWN[0], CLINIC_SPAWN[1])).toBeUndefined();
 });
-
 
 it("leaves every authored room door and the main public entrance physically open", () => {
   const coversPoint = (wall: (typeof CLINIC_WALLS)[number], x: number, z: number) =>
@@ -63,10 +64,12 @@ it("leaves every authored room door and the main public entrance physically open
 it("maps every existing clinic landmark action to a visitor-facing room", () => {
   const mapped = new Set(Object.values(CLINIC_ROOM_ACTIONS).flat());
   const clinic = town.landmarks.find((landmark) => landmark.id === "community-clinic");
-  expect(clinic?.actions.map((action) => action.id).sort()).toEqual([...CLINIC_MAP_ACTION_IDS].sort());
+  expect(clinic?.actions.map((action) => action.id).sort()).toEqual(
+    [...CLINIC_MAP_ACTION_IDS].sort(),
+  );
   for (const actionId of CLINIC_MAP_ACTION_IDS) expect(mapped.has(actionId), actionId).toBe(true);
-  expect(CLINIC_ROOM_ACTIONS.reception).toContain("clinic-information");
-  expect(CLINIC_ROOM_ACTIONS.reception).toContain("clinic-careers");
+  expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-information");
+  expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-careers");
   expect(CLINIC_ROOM_ACTIONS["patient-waiting"]).toContain("clinic-waiting-area");
   expect(CLINIC_ROOM_ACTIONS["patient-waiting"]).toContain("clinic-wellness");
 });

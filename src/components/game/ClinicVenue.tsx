@@ -16,6 +16,7 @@ import {
   CLINIC_FIXTURE_ROOMS,
   CLINIC_ROOM_ACTIONS,
   CLINIC_ROOM_APPROACH,
+  CLINIC_STABLE_APPROACH,
   CLINIC_ROOMS,
   CLINIC_SPAWN,
 } from "@/game/community-clinic-layout";
@@ -121,9 +122,9 @@ export function ClinicVenue({
   const onStage = (stage: ClinicVisitStatus) => {
     const destination =
       stage === "waiting"
-        ? { roomId: "patient-waiting", target: CLINIC_ROOM_APPROACH.waiting }
+        ? { roomId: "patient-waiting", target: CLINIC_STABLE_APPROACH.waiting }
         : stage === "examination"
-          ? { roomId: "doctor-consultation-1", target: CLINIC_ROOM_APPROACH.exam }
+          ? { roomId: "doctor-consultation-1", target: CLINIC_STABLE_APPROACH.exam }
           : ["discharged", "cancelled"].includes(stage)
             ? { roomId: "reception", target: CLINIC_SPAWN }
             : null;
@@ -142,7 +143,12 @@ export function ClinicVenue({
         {venue.name}
       </h2>
 
-      <div data-venue-toolbar role="group" aria-label="Clinic view" className="flex flex-wrap gap-2">
+      <div
+        data-venue-toolbar
+        role="group"
+        aria-label="Clinic view"
+        className="flex flex-wrap gap-2"
+      >
         <button
           type="button"
           aria-pressed={!exterior}
@@ -253,7 +259,7 @@ export function ClinicVenue({
                 onClick={() => {
                   setExterior(false);
                   setRoom("reception");
-                  walk.walkTo(CLINIC_ROOM_APPROACH.reception);
+                  walk.walkTo(CLINIC_STABLE_APPROACH.reception);
                 }}
                 className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
               >
@@ -293,9 +299,7 @@ export function ClinicVenue({
                   Return to entrance
                 </button>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {selectedRoom.description}
-              </p>
+              <p className="text-sm text-muted-foreground">{selectedRoom.description}</p>
             </>
           )}
 

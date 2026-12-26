@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useVenueMovement } from "./use-house-movement";
-import {
-  CLINIC_SPAWN,
-  clinicPath,
-  type ClinicPoint,
-} from "@/game/clinic-navigation";
+import { CLINIC_SPAWN, clinicPath, type ClinicPoint } from "@/game/clinic-navigation";
 import { clinicRoomAt } from "@/game/community-clinic-layout";
 
 export function useClinicWalkthrough(resetKey: string) {

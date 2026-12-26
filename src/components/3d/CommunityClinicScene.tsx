@@ -29,24 +29,28 @@ function Box({
   size: Size3;
   color?: string;
   rotation?: Point3;
-  onClick?: (event: ThreeEvent<MouseEvent>) => void;
+  onClick?: ((event: ThreeEvent<MouseEvent>) => void) | undefined;
 }) {
   const geometry = useSceneBoxGeometry(size);
   return (
     <mesh
       position={position}
-      rotation={rotation}
+      rotation={rotation ?? [0, 0, 0]}
       castShadow
       receiveShadow
       geometry={geometry}
-      onClick={onClick}
+      {...(onClick ? { onClick } : {})}
     >
       <WorldMaterial tone="wall" color={color} />
     </mesh>
   );
 }
 
-function WindowPanel({ position, width = 2.1, vertical = false }: {
+function WindowPanel({
+  position,
+  width = 2.1,
+  vertical = false,
+}: {
   position: Point3;
   width?: number;
   vertical?: boolean;
@@ -107,9 +111,21 @@ function Desk({ width = 2.5, depth = 0.9 }: { width?: number; depth?: number }) 
   return (
     <group>
       <Box position={[0, 0.58, 0]} size={[width, 1.08, depth]} color={WORLD_PALETTE.timber} />
-      <Box position={[0, 1.15, 0]} size={[width + 0.12, 0.1, depth + 0.12]} color={WORLD_PALETTE.linen} />
-      <Box position={[width * 0.22, 1.42, -depth * 0.2]} size={[0.62, 0.42, 0.09]} color={WORLD_PALETTE.slate} />
-      <Box position={[width * 0.22, 1.18, -depth * 0.2]} size={[0.72, 0.06, 0.44]} color={WORLD_PALETTE.metal} />
+      <Box
+        position={[0, 1.15, 0]}
+        size={[width + 0.12, 0.1, depth + 0.12]}
+        color={WORLD_PALETTE.linen}
+      />
+      <Box
+        position={[width * 0.22, 1.42, -depth * 0.2]}
+        size={[0.62, 0.42, 0.09]}
+        color={WORLD_PALETTE.slate}
+      />
+      <Box
+        position={[width * 0.22, 1.18, -depth * 0.2]}
+        size={[0.72, 0.06, 0.44]}
+        color={WORLD_PALETTE.metal}
+      />
     </group>
   );
 }
@@ -121,7 +137,12 @@ function Chair({ position = [0, 0, 0] }: { position?: Point3 }) {
       <Box position={[0, 0.84, -0.25]} size={[0.62, 0.62, 0.12]} color={WORLD_PALETTE.slate} />
       {[-0.22, 0.22].map((x) =>
         [-0.22, 0.22].map((z) => (
-          <Box key={x + ":" + z} position={[x, 0.24, z]} size={[0.07, 0.48, 0.07]} color={WORLD_PALETTE.metal} />
+          <Box
+            key={x + ":" + z}
+            position={[x, 0.24, z]}
+            size={[0.07, 0.48, 0.07]}
+            color={WORLD_PALETTE.metal}
+          />
         )),
       )}
     </group>
@@ -145,12 +166,32 @@ function WaitingSeats({ count = 3 }: { count?: number }) {
 function Bed({ width = 1.25, length = 2.15 }: { width?: number; length?: number }) {
   return (
     <group>
-      <Box position={[0, 0.36, 0]} size={[width + 0.16, 0.18, length + 0.16]} color={WORLD_PALETTE.metal} />
+      <Box
+        position={[0, 0.36, 0]}
+        size={[width + 0.16, 0.18, length + 0.16]}
+        color={WORLD_PALETTE.metal}
+      />
       <Box position={[0, 0.57, 0]} size={[width, 0.24, length]} color={WORLD_PALETTE.linen} />
-      <Box position={[0, 0.73, -length * 0.31]} size={[width * 0.72, 0.12, 0.42]} color={WORLD_PALETTE.glassPanel} />
-      <Box position={[0, 0.74, length * 0.48]} size={[width + 0.18, 0.62, 0.12]} color={WORLD_PALETTE.metal} />
-      <Box position={[-width * 0.48, 0.62, 0]} size={[0.07, 0.26, length * 0.8]} color={WORLD_PALETTE.metal} />
-      <Box position={[width * 0.48, 0.62, 0]} size={[0.07, 0.26, length * 0.8]} color={WORLD_PALETTE.metal} />
+      <Box
+        position={[0, 0.73, -length * 0.31]}
+        size={[width * 0.72, 0.12, 0.42]}
+        color={WORLD_PALETTE.glassPanel}
+      />
+      <Box
+        position={[0, 0.74, length * 0.48]}
+        size={[width + 0.18, 0.62, 0.12]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[-width * 0.48, 0.62, 0]}
+        size={[0.07, 0.26, length * 0.8]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[width * 0.48, 0.62, 0]}
+        size={[0.07, 0.26, length * 0.8]}
+        color={WORLD_PALETTE.metal}
+      />
     </group>
   );
 }
@@ -159,10 +200,21 @@ function Cabinet({ width = 1.2, height = 1.9 }: { width?: number; height?: numbe
   return (
     <group>
       <Box position={[0, height / 2, 0]} size={[width, height, 0.65]} color={WORLD_PALETTE.linen} />
-      {[0.45, 0.95, 1.45].filter((y) => y < height).map((y) => (
-        <Box key={y} position={[0, y, 0.34]} size={[width - 0.12, 0.045, 0.05]} color={WORLD_PALETTE.metal} />
-      ))}
-      <Box position={[width * 0.28, height * 0.55, 0.36]} size={[0.05, 0.25, 0.04]} color={WORLD_PALETTE.metal} />
+      {[0.45, 0.95, 1.45]
+        .filter((y) => y < height)
+        .map((y) => (
+          <Box
+            key={y}
+            position={[0, y, 0.34]}
+            size={[width - 0.12, 0.045, 0.05]}
+            color={WORLD_PALETTE.metal}
+          />
+        ))}
+      <Box
+        position={[width * 0.28, height * 0.55, 0.36]}
+        size={[0.05, 0.25, 0.04]}
+        color={WORLD_PALETTE.metal}
+      />
     </group>
   );
 }
@@ -185,7 +237,7 @@ function FixtureObject({
 }: {
   fixture: VenueFixture;
   selected: boolean;
-  onSelect?: (id: string) => void;
+  onSelect?: ((id: string) => void) | undefined;
 }) {
   const [x, z] = fixture.position;
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -215,7 +267,12 @@ function FixtureObject({
             </group>
           ))}
           {[-2.1, 2.1].map((x) => (
-            <Box key={x} position={[x, 1.05, 0]} size={[0.12, 1.9, 2.55]} color={WORLD_PALETTE.linen} />
+            <Box
+              key={x}
+              position={[x, 1.05, 0]}
+              size={[0.12, 1.9, 2.55]}
+              color={WORLD_PALETTE.linen}
+            />
           ))}
         </group>
       ) : fixture.id.includes("maternity-beds") ? (
@@ -339,7 +396,12 @@ function WaterTower({ position }: { position: Point3 }) {
   const [x, , z] = position;
   return (
     <group position={[x, 0, z]}>
-      {[[-2, 0, -2], [2, 0, -2], [-2, 0, 2], [2, 0, 2]].map((p, index) => (
+      {[
+        [-2, 0, -2],
+        [2, 0, -2],
+        [-2, 0, 2],
+        [2, 0, 2],
+      ].map((p, index) => (
         <group key={index} position={p as Point3}>
           <Box position={[0, 3.4, 0]} size={[0.16, 6.8, 0.16]} color={WORLD_PALETTE.metal} />
           <Box position={[0, 0.95, 0]} size={[0.12, 1.9, 0.12]} color={WORLD_PALETTE.metal} />
@@ -347,18 +409,54 @@ function WaterTower({ position }: { position: Point3 }) {
       ))}
       {[-1, 1].map((side) => (
         <group key={side}>
-          <Box position={[0, 1.7, side * 2]} size={[4.15, 0.12, 0.12]} color={WORLD_PALETTE.metal} />
-          <Box position={[side * 2, 1.7, 0]} size={[0.12, 0.12, 4.15]} color={WORLD_PALETTE.metal} />
-          <Box position={[0, 4.4, side * 2]} size={[4.15, 0.12, 0.12]} color={WORLD_PALETTE.metal} />
-          <Box position={[side * 2, 4.4, 0]} size={[0.12, 0.12, 4.15]} color={WORLD_PALETTE.metal} />
+          <Box
+            position={[0, 1.7, side * 2]}
+            size={[4.15, 0.12, 0.12]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[side * 2, 1.7, 0]}
+            size={[0.12, 0.12, 4.15]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[0, 4.4, side * 2]}
+            size={[4.15, 0.12, 0.12]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[side * 2, 4.4, 0]}
+            size={[0.12, 0.12, 4.15]}
+            color={WORLD_PALETTE.metal}
+          />
         </group>
       ))}
       {[-1, 1].map((side) => (
         <group key={side}>
-          <Box position={[side * 1.95, 3.0, 0]} size={[0.1, 3.1, 0.1]} rotation={[0, 0, side * 0.52]} color={WORLD_PALETTE.metal} />
-          <Box position={[side * 1.95, 3.0, 0]} size={[0.1, 3.1, 0.1]} rotation={[0, 0, -side * 0.52]} color={WORLD_PALETTE.metal} />
-          <Box position={[0, 3.0, side * 1.95]} size={[0.1, 3.1, 0.1]} rotation={[side * 0.52, 0, 0]} color={WORLD_PALETTE.metal} />
-          <Box position={[0, 3.0, side * 1.95]} size={[0.1, 3.1, 0.1]} rotation={[-side * 0.52, 0, 0]} color={WORLD_PALETTE.metal} />
+          <Box
+            position={[side * 1.95, 3.0, 0]}
+            size={[0.1, 3.1, 0.1]}
+            rotation={[0, 0, side * 0.52]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[side * 1.95, 3.0, 0]}
+            size={[0.1, 3.1, 0.1]}
+            rotation={[0, 0, -side * 0.52]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[0, 3.0, side * 1.95]}
+            size={[0.1, 3.1, 0.1]}
+            rotation={[side * 0.52, 0, 0]}
+            color={WORLD_PALETTE.metal}
+          />
+          <Box
+            position={[0, 3.0, side * 1.95]}
+            size={[0.1, 3.1, 0.1]}
+            rotation={[-side * 0.52, 0, 0]}
+            color={WORLD_PALETTE.metal}
+          />
         </group>
       ))}
       <Box position={[0, 6.85, 0]} size={[5.4, 0.3, 5.4]} color={WORLD_PALETTE.metal} />
@@ -387,7 +485,11 @@ function FencePillar({ position }: { position: Point3 }) {
   );
 }
 
-function FencePanel({ position, length, vertical = false }: {
+function FencePanel({
+  position,
+  length,
+  vertical = false,
+}: {
   position: Point3;
   length: number;
   vertical?: boolean;
@@ -450,7 +552,10 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
     const value = new BufferGeometry();
     value.setAttribute(
       "position",
-      new Float32BufferAttribute(vertices.flatMap((point) => point), 3),
+      new Float32BufferAttribute(
+        vertices.flatMap((point) => point),
+        3,
+      ),
     );
     value.setIndex(vertices.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]);
     value.computeVertexNormals();
@@ -464,10 +569,28 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
 }
 
 const CLINIC_ROOF_PLANES: readonly (readonly Point3[])[] = [
-  [[-11, 5.45, 0], [11, 5.45, 0], [22.8, 3.35, -18.8], [-22.8, 3.35, -18.8]],
-  [[11, 5.45, 0], [-11, 5.45, 0], [-22.8, 3.35, 18.8], [22.8, 3.35, 18.8]],
-  [[11, 5.45, 0], [22.8, 3.35, -18.8], [22.8, 3.35, 18.8]],
-  [[-11, 5.45, 0], [-22.8, 3.35, 18.8], [-22.8, 3.35, -18.8]],
+  [
+    [-11, 5.45, 0],
+    [11, 5.45, 0],
+    [22.8, 3.35, -18.8],
+    [-22.8, 3.35, -18.8],
+  ],
+  [
+    [11, 5.45, 0],
+    [-11, 5.45, 0],
+    [-22.8, 3.35, 18.8],
+    [22.8, 3.35, 18.8],
+  ],
+  [
+    [11, 5.45, 0],
+    [22.8, 3.35, -18.8],
+    [22.8, 3.35, 18.8],
+  ],
+  [
+    [-11, 5.45, 0],
+    [-22.8, 3.35, 18.8],
+    [-22.8, 3.35, -18.8],
+  ],
 ];
 
 function ExteriorRoof() {
@@ -561,7 +684,11 @@ function ClinicGrounds() {
   const fenceX = CLINIC_EXTERIOR.yardWidth / 2;
   return (
     <group name="clinic-medical-compound">
-      <Box position={[0, -0.55, 0]} size={[CLINIC_EXTERIOR.yardWidth, 0.55, CLINIC_EXTERIOR.yardDepth]} color={WORLD_PALETTE.cityLawn} />
+      <Box
+        position={[0, -0.55, 0]}
+        size={[CLINIC_EXTERIOR.yardWidth, 0.55, CLINIC_EXTERIOR.yardDepth]}
+        color={WORLD_PALETTE.cityLawn}
+      />
       <Box position={[0, -0.23, 0]} size={[51, 0.16, 43]} color={WORLD_PALETTE.paving} />
       <Box position={[4, -0.12, 24]} size={[9, 0.18, 12]} color={WORLD_PALETTE.path} />
       <Box position={[-27, -0.12, -3]} size={[11, 0.18, 16]} color={WORLD_PALETTE.paving} />
@@ -570,14 +697,26 @@ function ClinicGrounds() {
 
       {CLINIC_PARKING.map((bay, index) => (
         <group key={index} position={[bay.x, 0, bay.z]}>
-          <Box position={[-bay.width / 2, 0.04, 0]} size={[0.06, 0.04, bay.depth]} color={WORLD_PALETTE.roadMarking} />
-          <Box position={[bay.width / 2, 0.04, 0]} size={[0.06, 0.04, bay.depth]} color={WORLD_PALETTE.roadMarking} />
-          <Box position={[0, 0.04, -bay.depth / 2]} size={[bay.width, 0.04, 0.06]} color={WORLD_PALETTE.roadMarking} />
+          <Box
+            position={[-bay.width / 2, 0.04, 0]}
+            size={[0.06, 0.04, bay.depth]}
+            color={WORLD_PALETTE.roadMarking}
+          />
+          <Box
+            position={[bay.width / 2, 0.04, 0]}
+            size={[0.06, 0.04, bay.depth]}
+            color={WORLD_PALETTE.roadMarking}
+          />
+          <Box
+            position={[0, 0.04, -bay.depth / 2]}
+            size={[bay.width, 0.04, 0.06]}
+            color={WORLD_PALETTE.roadMarking}
+          />
         </group>
       ))}
       <Car position={[23, 0, 13]} color="#777f84" />
       <Car position={[27, 0, 5]} color="#555f68" />
-      <Ambulance position={CLINIC_EXTERIOR.ambulance as Point3} />
+      <Ambulance position={[CLINIC_EXTERIOR.ambulance[0], 0, CLINIC_EXTERIOR.ambulance[1]]} />
 
       <WaterTower position={[CLINIC_EXTERIOR.waterTower[0], 0, CLINIC_EXTERIOR.waterTower[1]]} />
       <Box position={[29, 0.72, -13]} size={[2.1, 1.4, 1.7]} color="#d2cfc4" />
@@ -603,7 +742,9 @@ function ClinicGrounds() {
       <Gate position={[CLINIC_EXTERIOR.ambulanceGateX, 0, fenceZ]} width={8} />
       <Gate position={[CLINIC_EXTERIOR.visitorGateX, 0, fenceZ]} width={8} />
 
-      <SecurityPost position={[CLINIC_EXTERIOR.securityPost[0], 0, CLINIC_EXTERIOR.securityPost[1]]} />
+      <SecurityPost
+        position={[CLINIC_EXTERIOR.securityPost[0], 0, CLINIC_EXTERIOR.securityPost[1]]}
+      />
       <ClinicSign />
 
       <Tree position={[-29, 0, -17]} scale={1.1} />
@@ -628,8 +769,8 @@ function InteriorRoomFloor({
 }: {
   room: ClinicRoom;
   selected: boolean;
-  onSelect?: (id: string) => void;
-  onWalkTo?: (point: readonly [number, number]) => void;
+  onSelect?: ((id: string) => void) | undefined;
+  onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   return (
     <mesh
@@ -658,11 +799,11 @@ function InteriorCutaway({
   onWalkTo,
 }: {
   selectedRoom: string;
-  onRoomSelect?: (id: string) => void;
+  onRoomSelect?: ((id: string) => void) | undefined;
   fixtures: readonly VenueFixture[];
   selectedFixture: string;
-  onSelectFixture?: (id: string) => void;
-  onWalkTo?: (point: readonly [number, number]) => void;
+  onSelectFixture?: ((id: string) => void) | undefined;
+  onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
@@ -708,9 +849,15 @@ function InteriorCutaway({
         <DoorFrame key={room.id} room={room} height={wallHeight} />
       ))}
 
-      {[
-        [-18, -18.12], [-10, -18.12], [-2, -18.12], [7, -18.12], [17, -18.12],
-      ].map(([x, z]) => (
+      {(
+        [
+          [-18, -18.12],
+          [-10, -18.12],
+          [-2, -18.12],
+          [7, -18.12],
+          [17, -18.12],
+        ] as const
+      ).map(([x, z]) => (
         <WindowPanel key={x} position={[x, 1.35, z]} width={2.0} />
       ))}
       {[-13, -1, 13].map((z) => (
@@ -749,11 +896,11 @@ function CommunityClinicContents({
 }: {
   exterior?: boolean;
   selectedRoom?: string;
-  onRoomSelect?: (id: string) => void;
+  onRoomSelect?: ((id: string) => void) | undefined;
   fixtures?: readonly VenueFixture[];
   selectedFixture?: string;
-  onSelectFixture?: (id: string) => void;
-  onWalkTo?: (point: readonly [number, number]) => void;
+  onSelectFixture?: ((id: string) => void) | undefined;
+  onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   return (
     <group name="community-clinic-blueprint">
@@ -773,9 +920,7 @@ function CommunityClinicContents({
   );
 }
 
-export function CommunityClinicScene(
-  props: Parameters<typeof CommunityClinicContents>[0],
-) {
+export function CommunityClinicScene(props: Parameters<typeof CommunityClinicContents>[0]) {
   return (
     <SceneBoxGeometryProvider>
       <CommunityClinicContents {...props} />

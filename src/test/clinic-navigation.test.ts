@@ -4,11 +4,14 @@ import {
   canWalkClinic,
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
+  CLINIC_STABLE_APPROACH,
 } from "@/game/clinic-navigation";
 
 it("connects the entrance to every blueprint room through its authored door", () => {
   const destinations = [
-    ...new Map(Object.values(CLINIC_ROOM_APPROACH).map((point) => [point.join(","), point])).values(),
+    ...new Map(
+      Object.values(CLINIC_ROOM_APPROACH).map((point) => [point.join(","), point]),
+    ).values(),
   ];
   for (const to of destinations) {
     const path = clinicPath(CLINIC_SPAWN, to);
@@ -21,10 +24,7 @@ it("connects the entrance to every blueprint room through its authored door", ()
       for (let step = 0; step <= 10; step++) {
         const t = step / 10;
         expect(
-          canWalkClinic([
-            from[0] * (1 - t) + next[0] * t,
-            from[1] * (1 - t) + next[1] * t,
-          ]),
+          canWalkClinic([from[0] * (1 - t) + next[0] * t, from[1] * (1 - t) + next[1] * t]),
         ).toBe(true);
       }
     }
@@ -32,7 +32,14 @@ it("connects the entrance to every blueprint room through its authored door", ()
 });
 
 it("keeps the entrance, cross-corridors and room approaches walkable", () => {
-  for (const point of [CLINIC_SPAWN, [0, 6], [0, 0], CLINIC_ROOM_APPROACH.reception, CLINIC_ROOM_APPROACH.waiting, CLINIC_ROOM_APPROACH.exam] as const)
+  for (const point of [
+    CLINIC_SPAWN,
+    [0, 6],
+    [0, 0],
+    CLINIC_STABLE_APPROACH.reception,
+    CLINIC_STABLE_APPROACH.waiting,
+    CLINIC_STABLE_APPROACH.exam,
+  ] as const)
     expect(canWalkClinic(point)).toBe(true);
 });
 
