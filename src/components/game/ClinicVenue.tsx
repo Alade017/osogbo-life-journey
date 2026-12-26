@@ -87,6 +87,8 @@ export function ClinicVenue({
       : visit?.staff?.onDuty
         ? visit.staff
         : null;
+  const staffPosition =
+    visit?.status === "examination" ? ([-18, 0.06, -13.2] as const) : ([7, 0.06, -13.2] as const);
 
   const selectRoom = useCallback((roomId: string) => {
     setRoom(roomId);
@@ -198,7 +200,7 @@ export function ClinicVenue({
               )}
               {!exterior && staff && (
                 <VenueVisitor
-                  position={[-18, 0.06, -13.2]}
+                  position={staffPosition}
                   facing="south"
                   uniformColor={WORLD_PALETTE.linen}
                 />
