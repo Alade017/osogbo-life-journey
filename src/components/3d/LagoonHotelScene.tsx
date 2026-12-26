@@ -127,6 +127,7 @@ function Exterior() {
       ))}
       <WorldInstances items={facadeWindows} color={blue} tone="wall" castShadow={false} />
       <HotelFacadeDetails />
+      <HotelFacadeDetails />
       {[-8.87, 8.87].map((x) => (
         <Block key={x} at={[x, height / 2, 6.12]} size={[0.46, height, 0.23]} color={timber} />
       ))}
@@ -297,6 +298,144 @@ function HotelFacadeDetails() {
       <Block at={[0, 7.4, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
       <Block at={[0, 7.52, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
       <Block at={[0, 7.72, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
+    </>
+  );
+}
+
+
+function PoolWater() {
+  const water = useRef<Group>(null);
+  useFrame(({ invalidate }, delta) => {
+    if (!water.current) return;
+    water.current.position.y = 0.153 + Math.sin(performance.now() * 0.0012) * 0.018;
+    water.current.scale.z = 1 + Math.sin(performance.now() * 0.0008) * 0.008;
+    invalidate();
+  });
+  return (
+    <group ref={water} position={[11.25, 0.153, -2.1]}>
+      <Block at={[0, 0, 0]} size={[3.22, 0.045, 6.05]} color="#55aab7" />
+      {[-1.8, 0, 1.8].map((z) => (
+        <Block key={z} at={[0, 0.028, z]} size={[2.72, 0.012, 0.035]} color="#b9e1d8" alpha={0.58} />
+      ))}
+    </group>
+  );
+}
+
+function PalmTree({ x, z, scale = 1 }: { x: number; z: number; scale?: number }) {
+  return (
+    <group position={[x, 0, z]} scale={scale}>
+      <Block at={[0, 1.25, 0]} size={[0.22, 2.5, 0.22]} color="#806044" />
+      {Array.from({ length: 7 }, (_, index) => (
+        <group key={index} rotation-y={(index * Math.PI * 2) / 7} rotation-z={-0.58}>
+          <Block at={[0.78, 2.42, 0]} size={[1.55, 0.09, 0.2]} color="#477b50" />
+          <Block at={[1.3, 2.36, 0]} size={[0.65, 0.055, 0.12]} color="#69965a" />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function CompoundGrounds() {
+  return (
+    <>
+      <Block at={[0, -0.17, 2.8]} size={[31, 0.2, 25]} color="#b6a58d" />
+      <Block at={[0, -0.055, 13.2]} size={[31, 0.12, 2.1]} color="#606967" />
+      <Block at={[0, 0.015, 11.98]} size={[31, 0.035, 0.18]} color="#eee7d7" />
+      {Array.from({ length: 13 }, (_, i) => (
+        <Block key={i} at={[-14.2 + i * 2.36, 0.022, 13.18]} size={[1.1, 0.025, 0.075]} color="#f5f0df" />
+      ))}
+      {[-7.2, -4.4, -1.6, 1.2, 4].map((x) => (
+        <group key={x}>
+          <Block at={[x, 0.018, 8.45]} size={[0.055, 0.025, 4.1]} color="#f1ead9" />
+          <Block at={[x + 1.35, 0.018, 8.45]} size={[0.055, 0.025, 4.1]} color="#f1ead9" />
+        </group>
+      ))}
+      <Block at={[-10.7, 0.08, 7.5]} size={[2.1, 0.16, 5.1]} color="#75906c" />
+      <Block at={[7.5, 0.08, 7.6]} size={[2.1, 0.16, 4.9]} color="#75906c" />
+      {[-11.1, -10.3, 7.0, 7.8].map((x) => (
+        <WorldTrees key={x} positions={[{ position: [x, 7.3], height: 1.7, canopyScale: 1.5 }]} />
+      ))}
+      {[-14, -10.5, -7, -3.5, 0, 3.5, 7, 10.5, 14].map((x) => (
+        <Block key={x} at={[x, 0.72, 0.1]} size={[0.28, 1.42, 0.28]} color="#b89d7c" />
+      ))}
+      <Block at={[-7.1, 0.59, 0.1]} size={[13.5, 0.94, 0.17]} color="#d9c8aa" />
+      <Block at={[8.8, 0.59, 0.1]} size={[10.2, 0.94, 0.17]} color="#d9c8aa" />
+      <Block at={[-12.2, 0.9, 1.6]} size={[3.1, 1.8, 2.8]} color={cream} />
+      <Block at={[-12.2, 1.85, 1.6]} size={[3.18, 0.16, 2.9]} color={green} />
+      <Block at={[-12.2, 1.05, 3.02]} size={[1.5, 0.95, 0.06]} color={blue} alpha={0.72} />
+      <CanvasLabel text="SECURITY LODGE" position={[-12.2, 2.08, 3.1]} fontSize={0.3} color={dark} />
+      {/* Rear accommodation wing */}
+      <Block at={[-5.9, 5.9, -8.2]} size={[7.4, 11.8, 6.8]} color="#cbb99d" />
+      <Block at={[-5.9, 11.92, -8.2]} size={[7.65, 0.22, 7.05]} color={green} />
+      {[1, 2, 3].map((floor) => (
+        <group key={floor} position-y={floor * HOTEL.rise}>
+          {[-8.6, -6.1, -3.6].map((x) => (
+            <group key={x} position={[x, 1.72, -4.76]}>
+              <Block at={[0, 0, 0]} size={[1.45, 1.7, 0.12]} color={green} />
+              <Block at={[0, 0, 0.075]} size={[1.19, 1.43, 0.045]} color={blue} />
+              <Block at={[0, -0.94, 0.14]} size={[1.7, 0.12, 0.75]} color="#d8c6a8" />
+            </group>
+          ))}
+        </group>
+      ))}
+      {/* Independent wellness pavilion */}
+      <Block at={[10.6, 1.65, -6.1]} size={[7.3, 3.3, 7.5]} color="#d8cbb3" />
+      <Block at={[10.6, 3.36, -6.1]} size={[7.55, 0.18, 7.75]} color={green} />
+      <Block at={[10.6, 1.65, -2.28]} size={[6.4, 2.3, 0.12]} color={blue} alpha={0.7} />
+      <CanvasLabel text="LEISURE & WELLNESS" position={[10.6, 3.05, -2.14]} fontSize={0.34} />
+      {/* Pool deck, coping and sun loungers */}
+      <Block at={[11.2, 0.055, -2.1]} size={[5.4, 0.11, 8.3]} color="#d9c8a8" />
+      <Block at={[11.2, 0.12, -2.1]} size={[3.75, 0.12, 6.8]} color="#e8e3d5" />
+      <PoolWater />
+      {[-4.5, -2.7, -0.9, 0.9].map((z) => (
+        <group key={z} position={[14.3, 0, z]}>
+          <Block at={[0, 0.25, 0]} size={[0.85, 0.18, 1.5]} color="#f3ead8" />
+          <Block at={[0, 0.43, -0.53]} size={[0.85, 0.28, 0.16]} color="#e6dcc8" />
+        </group>
+      ))}
+      {[-4.2, 1.2].map((z) => (
+        <group key={z} position={[7.2, 0, z]}>
+          {[-1.15, 1.15].map((x) => (
+            <Block key={x} at={[x, 1.28, 0]} size={[0.13, 2.56, 0.13]} color={timber} />
+          ))}
+          <Block at={[0, 2.62, 0]} size={[2.6, 0.18, 2.5]} color={timber} />
+          <Block at={[0, 2.76, 0]} size={[2.5, 0.12, 2.4]} color="#8b6547" />
+          <Seat x={0} z={0.45} />
+        </group>
+      ))}
+      {[-12.5, -9.4, 5.4, 8.5, 14.2].map((x, i) => (
+        <PalmTree key={x} x={x} z={i % 2 ? -10 : 5.1} scale={i % 2 ? 0.85 : 1} />
+      ))}
+      <Block at={[14.2, 0.85, -9.5]} size={[2.1, 1.7, 2.1]} color={cream} />
+      <Block at={[14.2, 1.75, -9.5]} size={[2.2, 0.14, 2.2]} color={green} />
+      <Block at={[14.2, 3.35, -9.5]} size={[0.25, 3.2, 0.25]} color={dark} />
+      <Block at={[14.2, 4.95, -9.5]} size={[1.2, 0.22, 1.2]} color={dark} />
+    </>
+  );
+}
+
+function HotelFacadeDetails() {
+  return (
+    <>
+      {[1, 2, 3].map((floor) => (
+        <group key={floor} position-y={floor * HOTEL.rise}>
+          <Block at={[0, 0.08, 6.13]} size={[19.1, 0.2, 0.3]} color={green} />
+          {[-7.6, -5.25, -2.92, 2.92, 5.25, 7.6].map((x) => (
+            <group key={x} position={[x, 1.72, 6.23]}>
+              <Block at={[0, 0, 0]} size={[1.7, 1.82, 0.11]} color={timber} />
+              <Block at={[0, 0, 0.07]} size={[1.48, 1.58, 0.055]} color={blue} />
+              <Block at={[0, 0, 0.11]} size={[0.055, 1.56, 0.04]} color={cream} />
+              <Block at={[0, 0, 0.11]} size={[1.46, 0.055, 0.04]} color={cream} />
+              <Block at={[0, -0.94, 0.34]} size={[1.85, 0.12, 0.85]} color="#c8b28f" />
+              <Block at={[0, -0.84, 0.68]} size={[1.85, 0.07, 0.07]} color={green} />
+            </group>
+          ))}
+        </group>
+      ))}
+      <Block at={[0, 14.35, -0.1]} size={[20.1, 0.2, 13.1]} color={green} />
+      <Block at={[0, 14.5, -0.1]} size={[19.6, 0.12, 12.65]} color="#eee5d5" />
+      <Block at={[0, 14.62, -0.1]} size={[6.2, 0.18, 3.2]} color="#d8c8aa" />
+      <Block at={[0, 14.82, -0.1]} size={[5.6, 0.18, 2.6]} color="#eee5d5" />
     </>
   );
 }
