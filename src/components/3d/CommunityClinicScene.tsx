@@ -206,11 +206,27 @@ function FixtureObject({
           <WaitingSeats count={4} />
         </group>
       ) : fixture.id.includes("observation-beds") ? (
-        <group position={[0, 0, 0]}>
-          <Bed />
+        <group>
+          {[-4.2, 0, 4.2].map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <Bed />
+            </group>
+          ))}
         </group>
-      ) : fixture.id.includes("emergency-bed") || fixture.id.includes("maternity-beds") ? (
-        <Bed />
+      ) : fixture.id.includes("maternity-beds") ? (
+        <group>
+          {[-1.8, 1.8].map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <Bed width={1.15} length={2.05} />
+              <Box position={[x, 1.3, 0]} size={[0.12, 2.1, 2.5]} color={WORLD_PALETTE.linen} />
+            </group>
+          ))}
+        </group>
+      ) : fixture.id.includes("emergency-bed") ? (
+        <group>
+          <Bed />
+          <Box position={[1.35, 0.82, -0.2]} size={[0.5, 0.95, 0.55]} color={WORLD_PALETTE.metal} />
+        </group>
       ) : fixture.id.includes("lab-bench") ? (
         <LabBench />
       ) : fixture.id.includes("pharmacy") ? (
@@ -522,13 +538,16 @@ function ClinicGrounds() {
       <FencePanel position={[0, 0, -fenceZ]} length={fenceX * 2} />
       <FencePanel position={[-fenceX, 0, 0]} length={fenceZ * 2} vertical />
       <FencePanel position={[fenceX, 0, 0]} length={fenceZ * 2} vertical />
-      <FencePanel position={[-29, 0, fenceZ]} length={10} />
-      <FencePanel position={[-11, 0, fenceZ]} length={28} />
+      <FencePanel position={[-32, 0, fenceZ]} length={4} />
+      <FencePanel position={[-11, 0, fenceZ]} length={22} />
       <FencePanel position={[21, 0, fenceZ]} length={26} />
-      {[-34, -25, -16, -7, 0, 8, 16, 25, 34].map((x) => (
+      {[-34, -30, -22, -11, 0, 8, 21, 34].map((x) => (
         <FencePillar key={x} position={[x, 0, fenceZ]} />
       ))}
-      {[-34, -25, -16, -7, 0, 8, 16, 25, 34].map((z) => (
+      {[-34, -25, -16, -7, 0, 7, 16, 25, 34].map((x) => (
+        <FencePillar key={"rear-" + x} position={[x, 0, -fenceZ]} />
+      ))}
+      {[-fenceZ, -20, -10, 0, 10, 20, fenceZ].map((z) => (
         <group key={z}>
           <FencePillar position={[-fenceX, 0, z]} />
           <FencePillar position={[fenceX, 0, z]} />
@@ -537,7 +556,7 @@ function ClinicGrounds() {
       <Gate position={[CLINIC_EXTERIOR.ambulanceGateX, 0, fenceZ]} width={8} />
       <Gate position={[CLINIC_EXTERIOR.visitorGateX, 0, fenceZ]} width={8} />
 
-      <SecurityPost position={[CLINIC_EXTERIOR.securityPost[0], 0, CLINIC_EXTERIOR.securityPost[1]]} />
+      <SecurityPost position={[-6, 0, CLINIC_EXTERIOR.securityPost[1]]} />
       <ClinicSign />
 
       <Tree position={[-29, 0, -17]} scale={1.1} />
