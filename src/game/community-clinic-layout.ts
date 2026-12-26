@@ -149,8 +149,8 @@ const clinicDoorGaps: ClinicWallEdge[] = [];
 clinicDoorGaps.push({
   axis: "horizontal",
   coordinate: 18,
-  start: CLINIC_ENTRY.x - CLINIC_ENTRY.width / 2,
-  end: CLINIC_ENTRY.x + CLINIC_ENTRY.width / 2,
+  start: 2,
+  end: 6,
 });
 
 for (const room of CLINIC_ROOMS) {
