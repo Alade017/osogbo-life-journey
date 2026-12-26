@@ -7,16 +7,22 @@ import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
-import { TierOneClinicScene } from "@/components/3d/TierOneClinicScene";
+import { CommunityClinicScene } from "@/components/3d/CommunityClinicScene";
 import { VenueVisitor } from "@/components/3d/VenueVisitor";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
-import { CLINIC_ROOMS } from "@/game/tier-one-clinic";
-import { CLINIC_ROOM_APPROACH, CLINIC_SPAWN } from "@/game/clinic-navigation";
-import { getLocationVenueDesign } from "@/lib/location-venue-designs";
+import {
+  CLINIC_FIXTURE_ROOMS,
+  CLINIC_ROOM_ACTIONS,
+  CLINIC_ROOM_APPROACH,
+  CLINIC_ROOMS,
+  CLINIC_SPAWN,
+} from "@/game/community-clinic-layout";
 import type { ClinicVisit, ClinicVisitStatus } from "@/lib/clinic-visit";
+import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { ClinicVisitPanel } from "./ClinicVisitPanel";
+import { VenueActivitiesSheet } from "./VenueActivitiesSheet";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
 
@@ -45,64 +51,108 @@ export function ClinicVenue({
   const heading = useId();
   const [exterior, setExterior] = useState(false);
   const [room, setRoom] = useState("reception");
-  const [fixture, setFixture] = useState(venue.fixtures[0]?.id ?? "");
+  const [fixture, setFixture] = useState("clinic-reception");
+  const [activitiesOpen, setActivitiesOpen] = useState(false);
   const [visit, setVisit] = useState<ClinicVisit | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+
   const unavailable = useCallback(() => setStatus("fallback"), []);
   const ready = useCallback(
-    () => setStatus((status) => (status === "loading" ? "ready" : status)),
+    () => setStatus((current) => (current === "loading" ? "ready" : current)),
     [],
   );
   const cancel = walk.cancel;
+  const roomActions = CLINIC_ROOM_ACTIONS[room] ?? [];
+  const selectedRoom = CLINIC_ROOMS.find((item) => item.id === room) ?? CLINIC_ROOMS[0]!;
+
   useEffect(() => {
     if (exterior) cancel();
   }, [exterior, cancel]);
+
   useEffect(() => {
     if (walk.room) setRoom(walk.room);
   }, [walk.room]);
+
   useEffect(() => {
     const timer = window.setTimeout(
-      () => setStatus((value) => (value === "loading" ? "fallback" : value)),
+      () => setStatus((current) => (current === "loading" ? "fallback" : current)),
       5000,
     );
     return () => window.clearTimeout(timer);
   }, []);
+
   const staff =
     visit?.status === "examination"
       ? visit.assignedStaff
       : visit?.staff?.onDuty
         ? visit.staff
         : null;
-  const onStage = (stage: ClinicVisitStatus) => {
-    if (exterior) return;
-    const target =
-      stage === "waiting"
-        ? CLINIC_ROOM_APPROACH["waiting"]
-        : stage === "examination"
-          ? CLINIC_ROOM_APPROACH["exam"]
-          : ["discharged", "cancelled"].includes(stage)
-            ? CLINIC_SPAWN
-            : null;
+
+  const selectRoom = useCallback((roomId: string) => {
+    setRoom(roomId);
+  }, []);
+
+  const selectFixture = useCallback(
+    (fixtureId: string) => {
+      setFixture(fixtureId);
+      const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
+      if (!roomId) return;
+      setRoom(roomId);
+      const target = CLINIC_ROOM_APPROACH[roomId];
+      if (target && !exterior) walk.walkTo(target);
+    },
+    [exterior, walk.walkTo],
+  );
+
+  const chooseRoomFromControls = (roomId: string) => {
+    setRoom(roomId);
+    const target = CLINIC_ROOM_APPROACH[roomId];
     if (target) walk.walkTo(target);
   };
+
+  const onStage = (stage: ClinicVisitStatus) => {
+    const destination =
+      stage === "waiting"
+        ? { roomId: "patient-waiting", target: CLINIC_ROOM_APPROACH.waiting }
+        : stage === "examination"
+          ? { roomId: "doctor-consultation-1", target: CLINIC_ROOM_APPROACH.exam }
+          : ["discharged", "cancelled"].includes(stage)
+            ? { roomId: "reception", target: CLINIC_SPAWN }
+            : null;
+    if (!destination) return;
+    setExterior(false);
+    setRoom(destination.roomId);
+    walk.walkTo(destination.target);
+  };
+
   return (
     <section
       className={immersive ? "destination-venue-root" : "game-panel space-y-3 p-3 md:p-5"}
       aria-labelledby={heading}
     >
-      <div data-venue-toolbar role="group" aria-label="Clinic view" className="flex gap-2">
-        {[false, true].map((value) => (
-          <button
-            key={String(value)}
-            type="button"
-            aria-pressed={exterior === value}
-            onClick={() => setExterior(value)}
-            className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-          >
-            {value ? "Clinic grounds" : "Inside clinic"}
-          </button>
-        ))}
+      <h2 id={heading} className="sr-only">
+        {venue.name}
+      </h2>
+
+      <div data-venue-toolbar role="group" aria-label="Clinic view" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-pressed={!exterior}
+          onClick={() => setExterior(false)}
+          className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        >
+          Interior cutaway
+        </button>
+        <button
+          type="button"
+          aria-pressed={exterior}
+          onClick={() => setExterior(true)}
+          className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        >
+          Clinic grounds
+        </button>
       </div>
+
       <div
         data-venue-viewport
         className="relative h-[55svh] min-h-72 overflow-hidden rounded-lg border border-edge bg-muted"
@@ -116,24 +166,24 @@ export function ClinicVenue({
               dpr={[1, 1.25]}
               gl={{ antialias: false, powerPreference: "low-power" }}
               fallback={<p className="p-4">WebGL is unavailable. Use the clinic controls below.</p>}
-              aria-label="Interactive 3D clinic"
+              aria-label="Interactive community clinic exterior and interior cutaway"
             >
               <WorldCamera
-                width={exterior ? 34 : 24}
-                depth={exterior ? 44 : 22}
+                width={exterior ? 68 : 48}
+                depth={exterior ? 58 : 40}
                 stage
-                target={[0, 1.2, exterior ? 5 : 0]}
-                zoom={1.65}
+                target={[0, 1.2, exterior ? 0 : 0]}
+                zoom={exterior ? 1.02 : 1.08}
               />
-              <WorldLighting size={44} />
-              <TierOneClinicScene
+              <WorldLighting size={64} />
+              <CommunityClinicScene
                 exterior={exterior}
                 selectedRoom={room}
-                onRoomSelect={setRoom}
+                onRoomSelect={selectRoom}
                 onWalkTo={walk.walkTo}
                 fixtures={venue.fixtures}
-                selected={fixture}
-                onSelect={setFixture}
+                selectedFixture={fixture}
+                onSelectFixture={selectFixture}
               />
               {!exterior && character && (
                 <WorldCharacter
@@ -148,7 +198,7 @@ export function ClinicVenue({
               )}
               {!exterior && staff && (
                 <VenueVisitor
-                  position={[-7.5, 0.06, -6]}
+                  position={[-18, 0.06, -13.2]}
                   facing="south"
                   uniformColor={WORLD_PALETTE.linen}
                 />
@@ -157,69 +207,103 @@ export function ClinicVenue({
             </WorldCanvas>
           </VenueSceneBoundary>
         )}
+
         {status === "loading" && (
           <div className="absolute inset-0 grid place-items-center bg-background/70">
             <WorldLoadingIndicator
-              title="Opening the clinic"
-              detail="Preparing the grounds and rooms…"
+              title="Opening the community clinic"
+              detail="Preparing the compound and clinical rooms…"
             />
           </div>
         )}
         {status === "fallback" && (
           <p role="note" className="p-4">
-            The 3D scene is unavailable on this device. The clinic controls remain available below.
+            The 3D scene is unavailable on this device. Clinic visits and mapped activities remain
+            available below.
           </p>
         )}
+
+        {!exterior && (
+          <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-background/90 p-2 shadow-lg">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{selectedRoom.name}</p>
+              <p className="truncate text-xs text-muted-foreground">{selectedRoom.description}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {roomActions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActivitiesOpen(true)}
+                  className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
+                >
+                  Room activities
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setRoom("reception");
+                  void document.querySelector("[data-clinic-visit]")?.scrollIntoView({
+                    block: "nearest",
+                    behavior: "smooth",
+                  });
+                }}
+                className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
+              >
+                Clinic visit
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <p role="status" className="text-sm text-muted-foreground">
+        {walk.message}
+      </p>
+
       <details data-venue-controls open={!immersive}>
-        <summary>Care & rooms</summary>
-        <div>
+        <summary>Clinic rooms & patient services</summary>
+        <div className="space-y-3">
           {!exterior && (
             <>
-              <details>
-                <summary className="cursor-pointer rounded-lg border border-edge p-3 text-sm font-semibold">
-                  Rooms
-                </summary>
-                <div role="group" aria-label="Clinic rooms" className="mt-2 flex flex-wrap gap-2">
-                  {CLINIC_ROOMS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={room === item.id}
-                      disabled={!CLINIC_ROOM_APPROACH[item.id]}
-                      onClick={() => {
-                        const target = CLINIC_ROOM_APPROACH[item.id];
-                        if (target) {
-                          setRoom(item.id);
-                          walk.walkTo(target);
-                        }
-                      }}
-                      className="rounded-full border border-edge bg-card px-3 py-3 text-sm disabled:opacity-50 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                    >
-                      {item.name}
-                      {!CLINIC_ROOM_APPROACH[item.id] ? " · Staff only" : ""}
-                    </button>
-                  ))}
+              <div role="group" aria-label="Clinic rooms" className="flex flex-wrap gap-2">
+                {CLINIC_ROOMS.map((item) => (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => walk.walkTo(CLINIC_SPAWN)}
-                    className="rounded-lg border border-edge px-3 py-3 text-sm"
+                    aria-pressed={room === item.id}
+                    onClick={() => chooseRoomFromControls(item.id)}
+                    className="rounded-full border border-edge bg-card px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                   >
-                    Return to entrance
+                    {item.name}
                   </button>
-                </div>
-              </details>
-              <p role="status" className="text-sm text-muted-foreground">
-                {walk.message}
-              </p>
-              <p className="text-sm">
-                {venue.fixtures.find((item) => item.id === fixture)?.detail}
+                ))}
+                <button
+                  type="button"
+                  onClick={() => walk.walkTo(CLINIC_SPAWN)}
+                  className="rounded-full border border-edge bg-card px-3 py-2 text-sm"
+                >
+                  Return to entrance
+                </button>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {selectedRoom.description}
               </p>
             </>
           )}
-          <ClinicVisitPanel onStage={onStage} onVisit={setVisit} />
+
+          <div data-clinic-visit>
+            <ClinicVisitPanel onStage={onStage} onVisit={setVisit} />
+          </div>
         </div>
       </details>
+
+      <VenueActivitiesSheet
+        open={activitiesOpen}
+        onOpenChange={setActivitiesOpen}
+        landmarkId="community-clinic"
+        actionIds={roomActions}
+      />
     </section>
   );
 }
