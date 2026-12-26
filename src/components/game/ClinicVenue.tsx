@@ -101,7 +101,13 @@ export function ClinicVenue({
       if (!roomId) return;
       setRoom(roomId);
       const target = CLINIC_ROOM_APPROACH[roomId];
-      if (target && !exterior) walk.walkTo(target);
+      if (exterior) {
+        setExterior(false);
+        if (target) walk.walkTo(target);
+      } else if (target) {
+        walk.walkTo(target);
+      }
+      if ((CLINIC_ROOM_ACTIONS[roomId] ?? []).length > 0) setActivitiesOpen(true);
     },
     [exterior, walk.walkTo],
   );
