@@ -145,6 +145,14 @@ type ClinicWallEdge = {
 const clinicWallEdges: ClinicWallEdge[] = [];
 const clinicDoorGaps: ClinicWallEdge[] = [];
 
+// Main public entrance opens the southern facade into the entrance lobby.
+clinicDoorGaps.push({
+  axis: "horizontal",
+  coordinate: 18,
+  start: CLINIC_ENTRY.x - CLINIC_ENTRY.width / 2,
+  end: CLINIC_ENTRY.x + CLINIC_ENTRY.width / 2,
+});
+
 for (const room of CLINIC_ROOMS) {
   const edges: readonly [ClinicWallEdge["axis"], number, number, number, ClinicDoorSide][] = [
     ["horizontal", room.z, room.x, room.x + room.width, "north"],
