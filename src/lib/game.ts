@@ -817,6 +817,14 @@ export const rpc = {
       hunger: number;
       thirst: number;
     },
+  /** Charges running energy: 1 point per full 30 seconds the server accepts. */
+  runEnergyCost: async (args: { seconds: number; requestId: string }) =>
+    unwrap(
+      await looseSupabase.rpc("run_energy_cost", {
+        p_seconds: args.seconds,
+        p_request_id: args.requestId,
+      }),
+    ) as { energy: number; energy_spent: number; seconds_counted: number },
   eatFridgeMeal: async (args: { stockId: string; requestId: string }) =>
     unwrap(
       await looseSupabase.rpc("eat_fridge_meal", {
