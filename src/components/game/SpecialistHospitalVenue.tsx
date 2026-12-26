@@ -50,7 +50,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   const [visibleArea, setVisibleArea] = useState<HospitalArea | null>(null);
   const [entranceOpen, setEntranceOpen] = useState(false);
   const [liftOpen, setLiftOpen] = useState(false);
-  const [busy, setBusy] = useState<"entrance" | "stairs" | "lift" | null>(null);
+  const [busy, setBusy] = useState<"entrance" | "stairs" | "stairs-up" | "lift" | null>(null);
   const [doors, setDoors] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
@@ -123,13 +123,14 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   }
 
   async function transfer(kind: NonNullable<typeof busy>) {
-    if (locked.current || failed || (kind === "entrance" ? area === 1 : area === "grounds")) return;
+    if (locked.current || failed || (kind !== "entrance" && area === "grounds")) return;
+    const stairUp = kind === "stairs-up" || (kind === "stairs" && area === 0);
     const target: HospitalArea =
       kind === "entrance"
         ? area === "grounds" ? 0 : "grounds"
         : kind === "lift"
           ? area === 0 ? 1 : area === 1 ? 2 : 0
-          : area === 0 ? 1 : area === 1 ? 2 : 1;
+          : stairUp ? (area === 0 ? 1 : 2) : area === 2 ? 1 : 0;
     const approach =
       kind === "entrance"
         ? area === "grounds"
@@ -166,9 +167,9 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
         arrived = await step([
           hospitalPoint(target === "grounds" ? hospital.porch : hospital.lobby, target),
         ]);
-      } else if (kind === "stairs" && area !== "grounds") {
-        setVisibleArea(1);
-        arrived = await step(hospitalStairPath(area));
+      } else if ((kind === "stairs" || kind === "stairs-up") && area !== "grounds") {
+        setVisibleArea(target);
+        arrived = await step(hospitalStairPath(area, stairUp ? "up" : "down"));
       } else {
         setLiftOpen(true);
         if (!(await step([hospitalPoint(hospital.liftCabin, area)]))) return;
@@ -271,15 +272,18 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             </>
           ) : (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={disabled}
-                onClick={() => void transfer("stairs")}
-              >
-                Stairs {area < 2 ? "up" : "down"}
-              </Button>
+              {area < 2 && (
+                <Button size="sm" variant="outline" className="rounded-full" disabled={disabled}
+                  onClick={() => void transfer(area === 0 ? "stairs" : "stairs-up")}>
+                  Stairs up
+                </Button>
+              )}
+              {area > 0 && (
+                <Button size="sm" variant="outline" className="rounded-full" disabled={disabled}
+                  onClick={() => void transfer("stairs")}>
+                  Stairs down
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -305,7 +309,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           )}
         </nav>
         <span role="status" className="text-xs">
-          {busy === "lift" ? "Taking the lift" : status}
+          {busy === "lift" ? "Taking the lift" : busy?.startsWith("stairs") ? "Using stairs" : status}
         </span>
       </div>
     </section>

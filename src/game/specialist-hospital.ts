@@ -269,9 +269,10 @@ export const hospitalStairSteps = Array.from({ length: stairSteps }, (_, i): Roo
   hospital.stairBottom + ((hospital.stairTop - hospital.stairBottom) * (i + 0.5)) / stairSteps,
 ]);
 
-export function hospitalStairPath(from: HospitalFloor): RoomPoint[] {
+export function hospitalStairPath(from: HospitalFloor, direction: "up" | "down" = "down"): RoomPoint[] {
   const upperFlight = hospitalStairSteps.map(([x, y, z]): RoomPoint => [x, y + hospital.rise, z]);
-  if (from === 0) return [...hospitalStairSteps, hospitalPoint(hospital.upperApproach, 1)];
-  if (from === 1) return [...upperFlight, hospitalPoint(hospital.upperApproach, 2)];
-  return [...upperFlight.reverse(), hospitalPoint(hospital.lowerApproach, 1)];
+  if (direction === "up" && from === 0) return [...hospitalStairSteps, hospitalPoint(hospital.upperApproach, 1)];
+  if (direction === "up" && from === 1) return [...upperFlight, hospitalPoint(hospital.upperApproach, 2)];
+  if (direction === "down" && from === 2) return [...upperFlight.slice().reverse(), hospitalPoint(hospital.lowerApproach, 1)];
+  return [...hospitalStairSteps.slice().reverse(), hospitalPoint(hospital.lowerApproach, 0)];
 }

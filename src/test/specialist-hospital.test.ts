@@ -39,7 +39,7 @@ describe("Osun Specialist Hospital", () => {
   });
 
   it("connects every room to both vertical routes with real door openings", () => {
-    for (const floor of [0, 1] as const) {
+    for (const floor of [0, 1, 2] as const) {
       const approach = floor === 0 ? hospital.lowerApproach : hospital.upperApproach;
       for (const room of hospitalRooms[floor]) {
         expect(hospitalRoute(floor, approach, room.point)?.at(-1), room.label).toEqual(room.point);
@@ -50,7 +50,9 @@ describe("Osun Specialist Hospital", () => {
       expect(canWalkInHospital(floor, [hospital.stairX, -5])).toBe(false);
       expect(canWalkInHospital(floor, hospital.liftCabin)).toBe(false);
     }
-    expect(hospitalStairPath(0).at(-1)).toEqual([-3.5, hospital.rise, -10]);
-    expect(hospitalStairPath(1).at(-1)).toEqual([-3.5, 0, -1.5]);
+    expect(hospitalStairPath(0, "up").at(-1)).toEqual([-3.5, hospital.rise, -10]);
+    expect(hospitalStairPath(1, "up").at(-1)).toEqual([-3.5, hospital.rise * 2, -10]);
+    expect(hospitalStairPath(1, "down").at(-1)).toEqual([-3.5, 0, -1.5]);
+    expect(hospitalStairPath(2, "down").at(-1)).toEqual([-3.5, hospital.rise, -1.5]);
   });
 });
