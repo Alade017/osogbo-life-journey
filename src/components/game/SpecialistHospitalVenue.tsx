@@ -28,8 +28,6 @@ import { q } from "@/lib/game";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-const areaNames = { grounds: "Hospital grounds", 0: "Ground floor", 1: "First floor", 2: "Second floor" };
-
 export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | undefined }) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
@@ -123,7 +121,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   }
 
   async function transfer(kind: NonNullable<typeof busy>) {
-    if (locked.current || failed || (kind !== "entrance" && area === "grounds")) return;
+    if (locked.current || failed || (kind === "entrance" && area !== "grounds" && area !== 0) || (kind !== "entrance" && area === "grounds")) return;
     const stairUp = kind === "stairs-up" || (kind === "stairs" && area === 0);
     const target: HospitalArea =
       kind === "entrance"
@@ -239,7 +237,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       <div data-venue-controls>
         {failed && <p role="alert">The 3D hospital could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Hospital destinations">
-          {(
+          {(area === "grounds" || area === 0) && (
             <Button
               size="sm"
               className="rounded-full"
