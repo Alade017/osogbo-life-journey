@@ -17,7 +17,7 @@ export const HOTEL = {
   liftApproach: [6.5, 1.5] as WalkPoint,
   liftCabin: [6.5, 3.5] as WalkPoint,
 };
-export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Leisure floor";
+export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Leisure & suites";
 export const floorY = (area: HotelArea) => (area === "forecourt" ? 0 : area * HOTEL.rise);
 export const hotelPoint = ([x, z]: WalkPoint, area: HotelArea): HotelPoint => [
   x,
