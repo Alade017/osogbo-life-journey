@@ -619,6 +619,31 @@
   user-select: none;
   transition: box-shadow 160ms ease;
 }
+/* Run toggle beside the joystick: the same clear white glass, lit when running is on. */
+.clinic-run-toggle {
+  position: absolute;
+  left: 140px;
+  bottom: 184px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  color: rgb(20 33 61 / 0.85);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 20px rgb(20 33 61 / 0.12);
+  backdrop-filter: blur(8px);
+  touch-action: manipulation;
+}
+.clinic-run-toggle[data-active="true"] {
+  background: rgb(255 255 255 / 0.55);
+  border-color: rgb(255 255 255 / 0.9);
+}
+
 /* Faint guide ring and crosshair so the stick reads as a directional control. */
 .clinic-joystick::before {
   content: "";

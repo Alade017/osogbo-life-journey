@@ -371,6 +371,83 @@ export const CLINIC_EXTERIOR = {
   ambulanceGateX: -26,
 } as const;
 
+const YARD_FENCE_THICKNESS = 0.3;
+const yardHalfWidth = CLINIC_EXTERIOR.yardWidth / 2;
+const yardHalfDepth = CLINIC_EXTERIOR.yardDepth / 2;
+
+/**
+ * Yard fence as walkable barriers. The south fence has two gates (ambulance and visitor) that are
+ * left open: x -30..-22 and 0..8, matching the gate widths drawn in the scene.
+ */
+export const CLINIC_YARD_FENCE: readonly ClinicRect[] = [
+  // Rear (north) fence and both side fences, full length.
+  {
+    x: -yardHalfWidth,
+    z: -yardHalfDepth,
+    width: CLINIC_EXTERIOR.yardWidth,
+    depth: YARD_FENCE_THICKNESS,
+  },
+  {
+    x: -yardHalfWidth,
+    z: -yardHalfDepth,
+    width: YARD_FENCE_THICKNESS,
+    depth: CLINIC_EXTERIOR.yardDepth,
+  },
+  {
+    x: yardHalfWidth - YARD_FENCE_THICKNESS,
+    z: -yardHalfDepth,
+    width: YARD_FENCE_THICKNESS,
+    depth: CLINIC_EXTERIOR.yardDepth,
+  },
+  // South (front) fence, split by the ambulance gate (x -30..-22) and the visitor gate (x 0..8).
+  {
+    x: -yardHalfWidth,
+    z: yardHalfDepth - YARD_FENCE_THICKNESS,
+    width: 4,
+    depth: YARD_FENCE_THICKNESS,
+  },
+  { x: -22, z: yardHalfDepth - YARD_FENCE_THICKNESS, width: 22, depth: YARD_FENCE_THICKNESS },
+  { x: 8, z: yardHalfDepth - YARD_FENCE_THICKNESS, width: 26, depth: YARD_FENCE_THICKNESS },
+];
+
+/** Footprints of the yard's vehicles, posts, trees and bins, so the character walks around them. */
+export const CLINIC_YARD_SOLIDS: readonly ClinicRect[] = [
+  // Ambulance, centred on its position.
+  {
+    x: CLINIC_EXTERIOR.ambulance[0] - 1.2,
+    z: CLINIC_EXTERIOR.ambulance[1] - 2.6,
+    width: 2.4,
+    depth: 5.2,
+  },
+  // Water tower legs and tank.
+  {
+    x: CLINIC_EXTERIOR.waterTower[0] - 2.2,
+    z: CLINIC_EXTERIOR.waterTower[1] - 2.2,
+    width: 4.4,
+    depth: 4.4,
+  },
+  // Security post.
+  {
+    x: CLINIC_EXTERIOR.securityPost[0] - 2.35,
+    z: CLINIC_EXTERIOR.securityPost[1] - 2.35,
+    width: 4.7,
+    depth: 4.7,
+  },
+  // Parked cars.
+  { x: 23 - 0.95, z: 13 - 2.05, width: 1.9, depth: 4.1 },
+  { x: 27 - 0.95, z: 5 - 2.05, width: 1.9, depth: 4.1 },
+  // Small store block by the water tower.
+  { x: 29 - 1.05, z: -13 - 0.85, width: 2.1, depth: 1.7 },
+  // Trees: trunk and canopy radius scale with the drawn scale.
+  { x: -29 - 1.4, z: -17 - 1.4, width: 2.8, depth: 2.8 },
+  { x: 30 - 1.3, z: 17 - 1.3, width: 2.6, depth: 2.6 },
+  { x: -29 - 1.1, z: 15 - 1.1, width: 2.2, depth: 2.2 },
+  { x: 17 - 1, z: -25 - 1, width: 2, depth: 2 },
+  // Clinic sign posts. The board is overhead, so only the two posts block walking.
+  { x: 4 - 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
+  { x: 4 + 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
+];
+
 export function clinicRoomAt(x: number, z: number) {
   return CLINIC_ROOMS.find(
     (room) => x >= room.x && x < room.x + room.width && z >= room.z && z < room.z + room.depth,

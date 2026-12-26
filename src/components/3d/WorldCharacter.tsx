@@ -22,6 +22,11 @@ export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
 
 const blend = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
 
+/** Stand-in run: stride cycles this many times faster than a walk. */
+const RUN_STRIDE_RATE = 1.6;
+/** Stand-in run: torso lean forward in radians. */
+const RUN_LEAN = 0.16;
+
 const FACING_YAW: Record<string, number> = {
   north: Math.PI,
   east: Math.PI / 2,
@@ -47,6 +52,7 @@ export function WorldCharacter({
   held = null,
   poseUpdateInterval = 0,
   body,
+  running = false,
 }: {
   appearance?: Appearance;
   gender?: string;
@@ -66,6 +72,11 @@ export function WorldCharacter({
   poseUpdateInterval?: number;
   /** Forces a specific body, such as the bank staff body. Defaults from the saved gender. */
   body?: BodyVariant | undefined;
+  /**
+   * Temporary run stand-in: while moving, the stride cycles faster and the torso leans forward.
+   * Idle, turning, talking and every task pose are unchanged.
+   */
+  running?: boolean;
 }) {
   const safe = normalizeAvatarAppearance(appearance, gender);
   const outfit = resolveNormalizedWornOutfit(safe, equipment);
@@ -198,7 +209,7 @@ export function WorldCharacter({
     }
     const travelling = !reduced && !settledPose && travelled > 0.000001;
     cadence.current = travelling
-      ? walkingCadence(travelled, delta, h)
+      ? walkingCadence(travelled, delta, h) * (running ? RUN_STRIDE_RATE : 1)
       : animation === "walk" && !settledPose && !reduced
         ? 1
         : 0;
@@ -210,6 +221,17 @@ export function WorldCharacter({
     }
     const group = bodyRef.current;
     if (!group) return;
+    // Running leans the torso forward (+z is the body's front); walking and standing stay upright.
+    const leanTarget = running && travelling && !reduced ? RUN_LEAN : 0;
+    if (Math.abs(group.rotation.x - leanTarget) > 0.002) {
+      group.rotation.x = MathUtils.lerp(
+        group.rotation.x,
+        leanTarget,
+        blend(CHARACTER_MOTION.headTurnRate, delta),
+      );
+      if (Math.abs(group.rotation.x - leanTarget) <= 0.002) group.rotation.x = leanTarget;
+      invalidate();
+    }
     // A look at a nearby character turns the body a little, measured relative to its facing.
     let turn = 0;
     if (lookAt && !reduced) {

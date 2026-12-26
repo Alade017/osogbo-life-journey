@@ -822,45 +822,6 @@ function ExteriorRoof() {
   );
 }
 
-function ClinicExteriorBuilding() {
-  const h = CLINIC_BUILDING.wallHeight;
-  return (
-    <group name="clinic-exterior-building">
-      <Box position={[0, -0.08, 0]} size={[45, 0.5, 37]} color={WORLD_PALETTE.concrete} />
-      <Box position={[0, h / 2, -18]} size={[44, h, 0.22]} color="#e6d2ad" />
-      <Box position={[-22, h / 2, 0]} size={[0.22, h, 36]} color="#e6d2ad" />
-      <Box position={[22, h / 2, 0]} size={[0.22, h, 36]} color="#e6d2ad" />
-      <Box position={[-10, h / 2, 18]} size={[24, h, 0.22]} color="#e6d2ad" />
-      <Box position={[14, h / 2, 18]} size={[16, h, 0.22]} color="#e6d2ad" />
-      <Box position={[0, 0.45, 18.15]} size={[44, 0.9, 0.28]} color="#c8a86e" />
-      <Box position={[-17, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[-10, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[-3, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[10, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[18, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      {[-13, -4, 5, 14].map((z) => (
-        <group key={z}>
-          <WindowPanel position={[-22.15, 1.85, z]} vertical width={2.1} />
-          <WindowPanel position={[22.15, 1.85, z]} vertical width={2.1} />
-        </group>
-      ))}
-      {[-17, -9, -1, 8, 17].map((x) => (
-        <WindowPanel key={x} position={[x, 1.8, -18.16]} width={2.2} />
-      ))}
-      <Box position={[4, 1.55, 18.28]} size={[3.7, 2.7, 0.12]} color={WORLD_PALETTE.glass} />
-      <Box position={[4, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[2.2, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[5.8, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[4, 3.35, 18.8]} size={[9.2, 0.24, 5.4]} color={WORLD_PALETTE.roof} />
-      {[-0.2, 8.2].map((x) => (
-        <Box key={x} position={[x, 1.55, 20.8]} size={[0.28, 3.1, 0.28]} color="#c49c62" />
-      ))}
-      <Box position={[0, 0.35, 18.8]} size={[44, 0.45, 1.8]} color="#c8a86e" />
-      <ExteriorRoof />
-    </group>
-  );
-}
-
 function ClinicGrounds() {
   const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
   const fenceX = CLINIC_EXTERIOR.yardWidth / 2;
@@ -875,7 +836,6 @@ function ClinicGrounds() {
       <Box position={[4, -0.12, 24]} size={[9, 0.18, 12]} color={WORLD_PALETTE.path} />
       <Box position={[-27, -0.12, -3]} size={[11, 0.18, 16]} color={WORLD_PALETTE.paving} />
       <Box position={[25, -0.12, 10]} size={[14, 0.18, 24]} color={WORLD_PALETTE.paving} />
-      <ClinicExteriorBuilding />
 
       {CLINIC_PARKING.map((bay, index) => (
         <group key={index} position={[bay.x, 0, bay.z]}>
@@ -1165,9 +1125,8 @@ function InteriorCutaway({
   );
 }
 
-/** Exterior compound and interior cutaway are two views of the same single-storey clinic shell. */
+/** The clinic building and the yard around it render in one view, so the character walks between them. */
 function CommunityClinicContents({
-  exterior = false,
   selectedRoom = "reception",
   onRoomSelect,
   fixtures = [],
@@ -1175,7 +1134,6 @@ function CommunityClinicContents({
   onSelectFixture,
   onWalkTo,
 }: {
-  exterior?: boolean;
   selectedRoom?: string;
   onRoomSelect?: ((id: string) => void) | undefined;
   fixtures?: readonly VenueFixture[];
@@ -1185,9 +1143,9 @@ function CommunityClinicContents({
 }) {
   return (
     <group name="community-clinic-blueprint">
-      {!exterior && onWalkTo && (
-        // Invisible floor under the whole building: taps on corridors and clear floor walk there.
-        // Room and furniture tiles sit above it and stop the event first.
+      {onWalkTo && (
+        // Invisible floor over the building and the yard: taps on corridors, clear floor or the
+        // grounds walk there. Room and furniture tiles sit above it and stop the event first.
         <mesh
           position={[0, 0.02, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
@@ -1196,22 +1154,19 @@ function CommunityClinicContents({
             if (event.delta <= 5) onWalkTo([event.point.x, event.point.z]);
           }}
         >
-          <planeGeometry args={[CLINIC_BUILDING.width, CLINIC_BUILDING.depth]} />
+          <planeGeometry args={[CLINIC_EXTERIOR.yardWidth, CLINIC_EXTERIOR.yardDepth]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
-      {exterior ? (
-        <ClinicGrounds />
-      ) : (
-        <InteriorCutaway
-          selectedRoom={selectedRoom}
-          onRoomSelect={onRoomSelect}
-          fixtures={fixtures}
-          selectedFixture={selectedFixture}
-          onSelectFixture={onSelectFixture}
-          onWalkTo={onWalkTo}
-        />
-      )}
+      <ClinicGrounds />
+      <InteriorCutaway
+        selectedRoom={selectedRoom}
+        onRoomSelect={onRoomSelect}
+        fixtures={fixtures}
+        selectedFixture={selectedFixture}
+        onSelectFixture={onSelectFixture}
+        onWalkTo={onWalkTo}
+      />
     </group>
   );
 }

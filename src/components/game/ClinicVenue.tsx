@@ -2,7 +2,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { ClinicJoystick } from "./ClinicJoystick";
 import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
-import { q } from "@/lib/game";
+import { q, rpc } from "@/lib/game";
+import { toast } from "sonner";
+import { Footprints } from "lucide-react";
+import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
@@ -15,6 +18,7 @@ import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
 import {
+  CLINIC_EXTERIOR,
   CLINIC_FIXTURE_ROOMS,
   CLINIC_ROOM_ACTIONS,
   CLINIC_ROOM_APPROACH,
@@ -54,7 +58,6 @@ export function ClinicVenue({
   );
   const venue = getLocationVenueDesign(slug, locationName);
   const heading = useId();
-  const [exterior, setExterior] = useState(false);
   const [room, setRoom] = useState("reception");
   const [fixture, setFixture] = useState("clinic-reception");
   const [activitiesOpen, setActivitiesOpen] = useState(false);
@@ -67,17 +70,29 @@ export function ClinicVenue({
     () => setStatus((current) => (current === "loading" ? "ready" : current)),
     [],
   );
-  const cancel = walk.cancel;
   const roomActions = CLINIC_ROOM_ACTIONS[room] ?? [];
   const selectedRoom = CLINIC_ROOMS.find((item) => item.id === room) ?? CLINIC_ROOMS[0]!;
 
   useEffect(() => {
-    if (exterior) cancel();
-  }, [exterior, cancel]);
-
-  useEffect(() => {
     if (walk.room) setRoom(walk.room);
   }, [walk.room]);
+
+  // Running costs energy: the server charges 1 point per full 30 seconds, so seconds that do not
+  // complete a block carry over to the next run rather than being lost.
+  const runActive = walk.running && (walk.steering || walk.walking);
+  const runRemainder = useRef(0);
+  useEffect(() => {
+    if (!runActive) return;
+    const timer = window.setInterval(() => {
+      runRemainder.current += 1;
+      if (runRemainder.current < 30) return;
+      runRemainder.current -= 30;
+      rpc
+        .runEnergyCost({ seconds: 30, requestId: crypto.randomUUID() })
+        .catch(() => toast.error("Running energy could not be saved. Try again."));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [runActive]);
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -108,15 +123,10 @@ export function ClinicVenue({
       if (!roomId) return;
       setRoom(roomId);
       const target = CLINIC_ROOM_APPROACH[roomId];
-      if (exterior) {
-        setExterior(false);
-        if (target) walk.walkTo(target);
-      } else if (target) {
-        walk.walkTo(target);
-      }
+      if (target) walk.walkTo(target);
       if ((CLINIC_ROOM_ACTIONS[roomId] ?? []).length > 0) setActivitiesOpen(true);
     },
-    [exterior, walk.walkTo],
+    [walk.walkTo],
   );
 
   const chooseRoomFromControls = (roomId: string) => {
@@ -135,7 +145,6 @@ export function ClinicVenue({
             ? { roomId: "reception", target: CLINIC_SPAWN }
             : null;
     if (!destination) return;
-    setExterior(false);
     setRoom(destination.roomId);
     walk.walkTo(destination.target);
   };
@@ -162,23 +171,22 @@ export function ClinicVenue({
               dpr={[1, 1.25]}
               gl={{ antialias: false, powerPreference: "low-power" }}
               fallback={<p className="p-4">WebGL is unavailable. Use the clinic controls below.</p>}
-              aria-label="Interactive community clinic exterior and interior cutaway"
+              aria-label="Interactive community clinic and grounds"
             >
               <WorldCamera
-                width={exterior ? 68 : 48}
-                depth={exterior ? 58 : 40}
+                width={CLINIC_EXTERIOR.yardWidth}
+                depth={CLINIC_EXTERIOR.yardDepth}
                 stage
-                target={[0, 1.2, exterior ? 0 : 0]}
-                zoom={exterior ? 1.02 : 1.08}
-                distanceScale={exterior ? 0.78 : 0.66}
-                // The camera follows the player by default; players can still rotate and zoom.
-                follow={exterior ? undefined : [walk.position[0], 1.2, walk.position[1]]}
-                horizontalOrbit={!exterior}
+                target={[0, 1.2, 0]}
+                zoom={1.08}
+                distanceScale={0.66}
+                // The camera follows the player by default, across the grounds and inside; players can still rotate and zoom.
+                follow={[walk.position[0], 1.2, walk.position[1]]}
+                horizontalOrbit
                 headingRef={headingRef}
               />
               <WorldLighting size={64} />
               <CommunityClinicScene
-                exterior={exterior}
                 selectedRoom={room}
                 onRoomSelect={selectRoom}
                 onWalkTo={walk.walkTo}
@@ -186,7 +194,7 @@ export function ClinicVenue({
                 selectedFixture={fixture}
                 onSelectFixture={selectFixture}
               />
-              {!exterior && character && (
+              {character && (
                 <WorldCharacter
                   name={character.name}
                   gender={character.gender}
@@ -196,9 +204,10 @@ export function ClinicVenue({
                   facing={walk.facing}
                   animation={walk.walking || walk.steering ? "walk" : "idle"}
                   yaw={walk.steering ? walk.steerYaw : walk.walking ? walk.yaw : undefined}
+                  running={runActive}
                 />
               )}
-              {!exterior && staff && (
+              {staff && (
                 <VenueVisitor
                   position={staffPosition}
                   facing="south"
@@ -209,8 +218,26 @@ export function ClinicVenue({
             </WorldCanvas>
           </VenueSceneBoundary>
         )}
-        {status !== "fallback" && !exterior && !activitiesOpen && !objectOpen && !walk.walking && (
+        {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
           <ClinicJoystick onChange={walk.drive} />
+        )}
+        {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
+          <button
+            type="button"
+            className="clinic-run-toggle"
+            aria-label="Run"
+            aria-pressed={walk.running}
+            data-active={walk.running ? "true" : undefined}
+            onClick={() => {
+              if (!isClinicOutside(walk.position)) {
+                toast("Running is only available outside.");
+                return;
+              }
+              walk.setRunning(!walk.running);
+            }}
+          >
+            <Footprints aria-hidden="true" size={18} />
+          </button>
         )}
 
         {status === "loading" && (
@@ -236,7 +263,7 @@ export function ClinicVenue({
       <details data-venue-controls open={!immersive}>
         <summary>Clinic rooms & patient services</summary>
         <div className="space-y-3">
-          {!exterior && (
+          {
             <>
               <div role="group" aria-label="Clinic rooms" className="flex flex-wrap gap-2">
                 {CLINIC_ROOMS.map((item) => (
@@ -253,7 +280,7 @@ export function ClinicVenue({
               </div>
               <p className="text-sm text-muted-foreground">{selectedRoom.description}</p>
             </>
-          )}
+          }
 
           <div data-clinic-visit>
             <ClinicVisitPanel onStage={onStage} onVisit={setVisit} />

@@ -2,13 +2,20 @@ import { useEffect, useRef, useState } from "react";
 
 /** Faster than tap-to-walk so the stick feels responsive in the cramped rooms. */
 const JOYSTICK_METRES_PER_SECOND = 3.6;
+/** Stand-in run speed multiplier, used only on the grounds outside the clinic. */
+const JOYSTICK_RUN_MULTIPLIER = 1.9;
 const JOYSTICK_DEADZONE = 0.12;
 
 export type StickVector = { x: number; y: number };
 import { useVenueMovement } from "./use-house-movement";
-import { CLINIC_SPAWN, clinicPath, type ClinicPoint } from "@/game/clinic-navigation";
+import {
+  CLINIC_SPAWN,
+  canWalkClinic,
+  clinicPath,
+  isClinicOutside,
+  type ClinicPoint,
+} from "@/game/clinic-navigation";
 import { clinicRoomAt } from "@/game/community-clinic-layout";
-import { canWalkClinic } from "@/game/clinic-navigation";
 import { smoothClinicPath } from "@/game/clinic-path-smoothing";
 
 export function useClinicWalkthrough(
@@ -55,6 +62,14 @@ export function useClinicWalkthrough(
   // Steering state drives the walk pose and the body's facing while the stick is held.
   const [steering, setSteering] = useState(false);
   const [steerYaw, setSteerYaw] = useState(0);
+  // Running is a toggle that only takes effect on the grounds outside the clinic.
+  const [running, setRunningFlag] = useState(false);
+  const runningRef = useRef(false);
+  const setRunning = (on: boolean) => {
+    const [px, , pz] = movement.positionRef.current;
+    runningRef.current = on && isClinicOutside([px, pz]);
+    setRunningFlag(runningRef.current);
+  };
   const loop = useRef(0);
   const stepStick = (vector: StickVector, dt: number) => {
     const heading = headingRef.current;
@@ -68,7 +83,8 @@ export function useClinicWalkthrough(
     // Face the way the body is moving: the same yaw convention the character uses for compass facings.
     setSteerYaw(Math.atan2(dx, dz));
     const magnitude = Math.min(1, Math.hypot(vector.x, vector.y));
-    const distance = (JOYSTICK_METRES_PER_SECOND * magnitude * dt) / length;
+    const speed = JOYSTICK_METRES_PER_SECOND * (runningRef.current ? JOYSTICK_RUN_MULTIPLIER : 1);
+    const distance = (speed * magnitude * dt) / length;
     const [px, , pz] = movement.positionRef.current;
     const candidates: ClinicPoint[] = [
       [px + dx * distance, pz + dz * distance],
@@ -76,7 +92,11 @@ export function useClinicWalkthrough(
       [px, pz + dz * distance],
     ];
     const next = candidates.find((point) => canWalkClinic(point));
-    if (next) movement.place([next[0], 0.06, next[1]], { temporary: true });
+    if (next) {
+      movement.place([next[0], 0.06, next[1]], { temporary: true });
+      // Running stops by itself the moment the character crosses back under the clinic roof.
+      if (runningRef.current && !isClinicOutside(next)) setRunning(false);
+    }
   };
   const runStick = (last: number) => (now: number) => {
     const vector = stick.current;
@@ -115,6 +135,8 @@ export function useClinicWalkthrough(
     drive,
     steering,
     steerYaw,
+    running,
+    setRunning,
     message,
     room: clinicRoomAt(position[0], position[1])?.id,
   };

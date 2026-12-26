@@ -1,9 +1,12 @@
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,
+  CLINIC_EXTERIOR,
   CLINIC_ROOMS,
   CLINIC_SOLIDS,
   CLINIC_WALLS,
+  CLINIC_YARD_FENCE,
+  CLINIC_YARD_SOLIDS,
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
   CLINIC_STABLE_APPROACH,
@@ -43,15 +46,32 @@ function insideDoorThreshold(point: ClinicPoint, room: (typeof CLINIC_ROOMS)[num
   return alongWall <= width / 2 - RADIUS && acrossWall <= RADIUS + 0.05;
 }
 
-export function canWalkClinic(point: ClinicPoint) {
+/** Grounds around the clinic: inside the yard fence, clear of its obstacles and the building walls. */
+function canWalkYard(point: ClinicPoint) {
+  const halfWidth = CLINIC_EXTERIOR.yardWidth / 2;
+  const halfDepth = CLINIC_EXTERIOR.yardDepth / 2;
   if (
-    !point.every(Number.isFinite) ||
+    point[0] < -halfWidth + RADIUS ||
+    point[0] > halfWidth - RADIUS ||
+    point[1] < -halfDepth + RADIUS ||
+    point[1] > halfDepth - RADIUS
+  )
+    return false;
+  if (CLINIC_YARD_FENCE.some((rect) => inside(point, rect, -RADIUS))) return false;
+  if (CLINIC_YARD_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
+  // The building walls are walkable only at the door gap, so the entrance joins the yard.
+  return !CLINIC_WALLS.some((wall) => inside(point, wall, -RADIUS));
+}
+
+export function canWalkClinic(point: ClinicPoint) {
+  if (!point.every(Number.isFinite)) return false;
+  if (
     point[0] < -CLINIC_BUILDING.width / 2 + RADIUS ||
     point[0] > CLINIC_BUILDING.width / 2 - RADIUS ||
     point[1] < -CLINIC_BUILDING.depth / 2 + RADIUS ||
     point[1] > CLINIC_BUILDING.depth / 2 - RADIUS
   )
-    return false;
+    return canWalkYard(point);
 
   if (CLINIC_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
   if (CLINIC_WALLS.some((wall) => inside(point, wall, -RADIUS))) return false;
@@ -59,6 +79,15 @@ export function canWalkClinic(point: ClinicPoint) {
 
   return CLINIC_ROOMS.some(
     (room) => inside(point, room, RADIUS) || insideDoorThreshold(point, room),
+  );
+}
+
+/** True when a point is on the grounds outside the clinic walls. Running is only allowed there. */
+export function isClinicOutside(point: ClinicPoint) {
+  return (
+    point.every(Number.isFinite) &&
+    (Math.abs(point[0]) > CLINIC_BUILDING.width / 2 ||
+      Math.abs(point[1]) > CLINIC_BUILDING.depth / 2)
   );
 }
 
