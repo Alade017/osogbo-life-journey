@@ -212,6 +212,9 @@ function FixtureObject({
               <Bed />
             </group>
           ))}
+          {[-2.1, 2.1].map((x) => (
+            <Box key={x} position={[x, 1.05, 0]} size={[0.12, 1.9, 2.55]} color={WORLD_PALETTE.linen} />
+          ))}
         </group>
       ) : fixture.id.includes("maternity-beds") ? (
         <group>
