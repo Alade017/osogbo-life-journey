@@ -189,6 +189,9 @@ export function ClinicVenue({
                 target={[0, 1.2, exterior ? 0 : 0]}
                 zoom={exterior ? 1.02 : 1.08}
                 distanceScale={exterior ? 0.78 : 0.66}
+                // The camera follows the player by default; players can still rotate and zoom.
+                follow={exterior ? undefined : [walk.position[0], 1.2, walk.position[1]]}
+                horizontalOrbit={!exterior}
               />
               <WorldLighting size={64} />
               <CommunityClinicScene

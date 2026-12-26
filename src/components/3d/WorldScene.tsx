@@ -129,6 +129,9 @@ export function WorldLighting({
 }
 
 /** Responsive framing is derived from scene extents, including portrait screens. */
+/** How quickly the follow camera catches up with its target, per second (higher is snappier). */
+const WORLD_CAMERA_FOLLOW_RATE = 6;
+
 export function WorldCamera({
   width,
   depth,
@@ -145,6 +148,7 @@ export function WorldCamera({
   verticalOrbit = false,
   distanceScale = 1,
   freeExplore = false,
+  follow,
 }: {
   width: number;
   depth: number;
@@ -162,6 +166,8 @@ export function WorldCamera({
   /** Scales the camera distance past the zoom clamp, for close-up framing. */
   distanceScale?: number;
   freeExplore?: boolean;
+  /** When set, the camera keeps this point centred (e.g. the player) while preserving its orbit. */
+  follow?: readonly [number, number, number] | undefined;
 }) {
   const { camera, size, invalidate } = useThree();
   const controls = useRef<Controls>(null);
@@ -180,6 +186,17 @@ export function WorldCamera({
     target: new Vector3(),
   }));
   const blend = useRef<TwinCameraBlend | null>(null);
+  const followX = follow?.[0];
+  const followY = follow?.[1];
+  const followZ = follow?.[2];
+  const followAt = useRef<[number, number, number] | null>(null);
+  useLayoutEffect(() => {
+    followAt.current =
+      followX === undefined || followY === undefined || followZ === undefined
+        ? null
+        : [followX, followY, followZ];
+    invalidate();
+  }, [followX, followY, followZ, invalidate]);
   useLayoutEffect(() => {
     const previous = framing.current;
     const orbit = controls.current;
@@ -255,7 +272,22 @@ export function WorldCamera({
   ]);
   useFrame((_, dt) => {
     const active = blend.current;
-    if (!active) return;
+    if (!active) {
+      const goal = followAt.current;
+      const orbit = controls.current;
+      if (goal && orbit) {
+        // Ease the camera and its orbit target together, so the view angle is kept.
+        const step = new Vector3(goal[0], goal[1], goal[2]).sub(orbit.target);
+        if (step.lengthSq() > 1e-6) {
+          step.multiplyScalar(1 - Math.exp(-dt * WORLD_CAMERA_FOLLOW_RATE));
+          orbit.target.add(step);
+          camera.position.add(step);
+          orbit.update();
+          invalidate();
+        }
+      }
+      return;
+    }
     const pose = active.step(dt);
     camera.position.copy(pose.position);
     camera.lookAt(pose.target);
