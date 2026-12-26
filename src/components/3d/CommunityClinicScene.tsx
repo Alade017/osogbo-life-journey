@@ -80,8 +80,13 @@ function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
   const { side, center, width } = room.door;
   const vertical = side === "east" || side === "west";
   const wallCoordinate =
-    side === "north" ? room.z : side === "south" ? room.z + room.depth :
-    side === "west" ? room.x : room.x + room.width;
+    side === "north"
+      ? room.z
+      : side === "south"
+        ? room.z + room.depth
+        : side === "west"
+          ? room.x
+          : room.x + room.width;
   const doorHeight = Math.min(2.25, height - 0.3);
   const frameDepth = 0.22;
   const leftPost: Point3 = vertical
@@ -90,7 +95,9 @@ function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
   const rightPost: Point3 = vertical
     ? [wallCoordinate, doorHeight / 2, center[1] + width / 2]
     : [center[0] + width / 2, doorHeight / 2, wallCoordinate];
-  const postSize: Size3 = vertical ? [frameDepth, doorHeight, 0.14] : [0.14, doorHeight, frameDepth];
+  const postSize: Size3 = vertical
+    ? [frameDepth, doorHeight, 0.14]
+    : [0.14, doorHeight, frameDepth];
   const lintelPosition: Point3 = vertical
     ? [wallCoordinate, doorHeight - 0.07, center[1]]
     : [center[0], doorHeight - 0.07, wallCoordinate];
@@ -99,7 +106,9 @@ function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
   const upperPosition: Point3 = vertical
     ? [wallCoordinate, doorHeight + upperHeight / 2, center[1]]
     : [center[0], doorHeight + upperHeight / 2, wallCoordinate];
-  const upperSize: Size3 = vertical ? [frameDepth, upperHeight, width] : [width, upperHeight, frameDepth];
+  const upperSize: Size3 = vertical
+    ? [frameDepth, upperHeight, width]
+    : [width, upperHeight, frameDepth];
   const leafWidth = width / 2 - 0.07;
   const leafSize: Size3 = vertical
     ? [0.065, doorHeight - 0.12, leafWidth]
@@ -119,8 +128,18 @@ function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
       <Box position={rightPost} size={postSize} color={WORLD_PALETTE.windowFrame} />
       <Box position={lintelPosition} size={lintelSize} color={WORLD_PALETTE.windowFrame} />
       {upperHeight > 0.01 && <Box position={upperPosition} size={upperSize} color="#e7d8bc" />}
-      <Box position={leftPosition} size={leafSize} rotation={[0, baseRotation - 0.58, 0]} color={WORLD_PALETTE.door} />
-      <Box position={rightPosition} size={leafSize} rotation={[0, baseRotation + 0.58, 0]} color={WORLD_PALETTE.door} />
+      <Box
+        position={leftPosition}
+        size={leafSize}
+        rotation={[0, baseRotation - 0.58, 0]}
+        color={WORLD_PALETTE.door}
+      />
+      <Box
+        position={rightPosition}
+        size={leafSize}
+        rotation={[0, baseRotation + 0.58, 0]}
+        color={WORLD_PALETTE.door}
+      />
     </group>
   );
 }
@@ -129,19 +148,42 @@ function Desk({ width = 2.5, depth = 0.9 }: { width?: number; depth?: number }) 
   return (
     <group name="clinic-work-desk">
       <Box position={[0, 1.08, 0]} size={[width, 0.12, depth]} color="#e7ddca" />
-      <Box position={[0, 1.0, 0]} size={[width - 0.12, 0.08, depth - 0.12]} color={WORLD_PALETTE.timber} />
+      <Box
+        position={[0, 1.0, 0]}
+        size={[width - 0.12, 0.08, depth - 0.12]}
+        color={WORLD_PALETTE.timber}
+      />
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((z) => (
-          <Box key={x + ":" + z}
+          <Box
+            key={x + ":" + z}
             position={[x * width * 0.43, 0.52, z * depth * 0.38]}
-            size={[0.09, 1.0, 0.09]} color="#765b43" />
+            size={[0.09, 1.0, 0.09]}
+            color="#765b43"
+          />
         )),
       )}
       <Box position={[0, 0.88, -depth * 0.38]} size={[width * 0.84, 0.22, 0.08]} color="#765b43" />
-      <Box position={[width * 0.2, 1.38, -depth * 0.18]} size={[0.58, 0.42, 0.075]} color="#263b4b" />
-      <Box position={[width * 0.2, 1.17, -depth * 0.18]} size={[0.68, 0.045, 0.34]} color="#41494b" />
-      <Box position={[width * 0.2, 1.13, depth * 0.12]} size={[0.62, 0.025, 0.18]} color="#b6b8b2" />
-      <Box position={[-width * 0.25, 1.15, -depth * 0.15]} size={[0.42, 0.045, 0.28]} color="#d6d0c3" />
+      <Box
+        position={[width * 0.2, 1.38, -depth * 0.18]}
+        size={[0.58, 0.42, 0.075]}
+        color="#263b4b"
+      />
+      <Box
+        position={[width * 0.2, 1.17, -depth * 0.18]}
+        size={[0.68, 0.045, 0.34]}
+        color="#41494b"
+      />
+      <Box
+        position={[width * 0.2, 1.13, depth * 0.12]}
+        size={[0.62, 0.025, 0.18]}
+        color="#b6b8b2"
+      />
+      <Box
+        position={[-width * 0.25, 1.15, -depth * 0.15]}
+        size={[0.42, 0.045, 0.28]}
+        color="#d6d0c3"
+      />
     </group>
   );
 }
@@ -155,7 +197,12 @@ function Chair({ position = [0, 0, 0] }: { position?: Point3 }) {
       <Box position={[0, 0.28, 0]} size={[0.1, 0.48, 0.1]} color={WORLD_PALETTE.metal} />
       {[-0.23, 0.23].flatMap((x) =>
         [-0.23, 0.23].map((z) => (
-          <Box key={x + ":" + z} position={[x, 0.12, z]} size={[0.055, 0.22, 0.055]} color={WORLD_PALETTE.metal} />
+          <Box
+            key={x + ":" + z}
+            position={[x, 0.12, z]}
+            size={[0.055, 0.22, 0.055]}
+            color={WORLD_PALETTE.metal}
+          />
         )),
       )}
       <Box position={[0, 0.045, 0]} size={[0.66, 0.05, 0.66]} color="#252d32" />
@@ -173,7 +220,12 @@ function WaitingSeats({ count = 3 }: { count?: number }) {
           <Box position={[0, 0.88, -0.205]} size={[0.78, 0.44, 0.035]} color="#6b9598" />
           {[-0.34, 0.34].flatMap((x) =>
             [-0.22, 0.22].map((z) => (
-              <Box key={x + ":" + z} position={[x, 0.25, z]} size={[0.055, 0.5, 0.055]} color={WORLD_PALETTE.metal} />
+              <Box
+                key={x + ":" + z}
+                position={[x, 0.25, z]}
+                size={[0.055, 0.5, 0.055]}
+                color={WORLD_PALETTE.metal}
+              />
             )),
           )}
           <Box position={[0, 0.045, 0]} size={[0.82, 0.06, 0.56]} color="#38484b" />
@@ -193,14 +245,21 @@ function Bed({ width = 1.25, length = 2.15 }: { width?: number; length?: number 
       <Box position={[0, 0.76, -length * 0.49]} size={[width + 0.16, 0.46, 0.1]} color="#aeb8b7" />
       {[-1, 1].flatMap((side) =>
         [-1, 1].map((end) => (
-          <Box key={side + ":" + end}
+          <Box
+            key={side + ":" + end}
             position={[side * (width * 0.43), 0.22, end * (length * 0.42)]}
-            size={[0.065, 0.42, 0.065]} color="#879695" />
+            size={[0.065, 0.42, 0.065]}
+            color="#879695"
+          />
         )),
       )}
       {[-1, 1].map((side) => (
-        <Box key={side} position={[side * (width * 0.48), 0.68, 0]}
-          size={[0.055, 0.28, length * 0.72]} color="#aeb8b7" />
+        <Box
+          key={side}
+          position={[side * (width * 0.48), 0.68, 0]}
+          size={[0.055, 0.28, length * 0.72]}
+          color="#aeb8b7"
+        />
       ))}
       <Box position={[0, 0.08, 0]} size={[width + 0.08, 0.08, length + 0.08]} color="#7d8988" />
     </group>
@@ -212,15 +271,25 @@ function Cabinet({ width = 1.2, height = 1.9 }: { width?: number; height?: numbe
     <group name="clinic-medical-storage-cabinet">
       <Box position={[0, height / 2, 0]} size={[width, height, 0.62]} color="#d9d8ce" />
       <Box position={[0, height + 0.035, 0]} size={[width + 0.08, 0.07, 0.68]} color="#b6b8b0" />
-      <Box position={[0, height / 2, 0.325]} size={[width - 0.08, height - 0.12, 0.035]} color="#eeeae0" />
+      <Box
+        position={[0, height / 2, 0.325]}
+        size={[width - 0.08, height - 0.12, 0.035]}
+        color="#eeeae0"
+      />
       <Box position={[0, height / 2, 0.35]} size={[0.035, height - 0.18, 0.025]} color="#a7aaa4" />
-      {[0.48, 0.98, 1.48].filter((y) => y < height - 0.1).map((y) => (
-        <group key={y}>
-          <Box position={[0, y, 0.37]} size={[width - 0.12, 0.035, 0.04]} color="#a9b0ad" />
-          <Box position={[0, y - 0.18, 0.375]} size={[0.14, 0.035, 0.035]} color="#8d9996" />
-        </group>
-      ))}
-      <Box position={[width * 0.28, height * 0.55, 0.38]} size={[0.045, 0.22, 0.035]} color="#8d9996" />
+      {[0.48, 0.98, 1.48]
+        .filter((y) => y < height - 0.1)
+        .map((y) => (
+          <group key={y}>
+            <Box position={[0, y, 0.37]} size={[width - 0.12, 0.035, 0.04]} color="#a9b0ad" />
+            <Box position={[0, y - 0.18, 0.375]} size={[0.14, 0.035, 0.035]} color="#8d9996" />
+          </group>
+        ))}
+      <Box
+        position={[width * 0.28, height * 0.55, 0.38]}
+        size={[0.045, 0.22, 0.035]}
+        color="#8d9996"
+      />
     </group>
   );
 }
@@ -259,13 +328,27 @@ function ReceptionStation() {
       <group position={[0, 0, -1.5]}>
         <Box position={[0, 2.35, 0]} size={[4.8, 0.92, 0.16]} color="#25475a" />
         <Box position={[0, 2.82, 0.02]} size={[4.95, 0.08, 0.2]} color="#d5a45c" />
-        <Text position={[0, 2.36, 0.095]} fontSize={0.46} maxWidth={4.5}
-          color="#fffaf0" anchorX="center" anchorY="middle" textAlign="center">
+        <Text
+          position={[0, 2.36, 0.095]}
+          fontSize={0.46}
+          maxWidth={4.5}
+          color="#fffaf0"
+          anchorX="center"
+          anchorY="middle"
+          textAlign="center"
+        >
           PATIENT RECEPTION
         </Text>
-        <Text position={[0, 2.02, 0.095]} fontSize={0.16} maxWidth={4.5}
-          color="#e8d9bf" anchorX="center" anchorY="middle" textAlign="center">
-          INFORMATION  •  CHECK-IN
+        <Text
+          position={[0, 2.02, 0.095]}
+          fontSize={0.16}
+          maxWidth={4.5}
+          color="#e8d9bf"
+          anchorX="center"
+          anchorY="middle"
+          textAlign="center"
+        >
+          INFORMATION • CHECK-IN
         </Text>
       </group>
       <group position={[0, 0, 1.55]}>
@@ -281,20 +364,39 @@ function ClinicRoomSign({ room }: { room: ClinicRoom }) {
   const { side, center } = room.door;
   const vertical = side === "east" || side === "west";
   const wallCoordinate =
-    side === "north" ? room.z : side === "south" ? room.z + room.depth :
-    side === "west" ? room.x : room.x + room.width;
+    side === "north"
+      ? room.z
+      : side === "south"
+        ? room.z + room.depth
+        : side === "west"
+          ? room.x
+          : room.x + room.width;
   const position: Point3 = vertical
     ? [wallCoordinate + (side === "west" ? 0.18 : -0.18), 2.72, center[1]]
     : [center[0], 2.72, wallCoordinate + (side === "north" ? 0.18 : -0.18)];
   return (
     <group position={position} rotation={[0, vertical ? Math.PI / 2 : 0, 0]}>
-      <Box position={[0, 0.04, -0.04]} size={[Math.min(3.1, room.door.width + 1.05), 0.62, 0.1]} color="#29495b" />
-      <Text position={[0, 0.04, 0.025]} fontSize={0.22} maxWidth={2.9}
-        color="#fffaf0" anchorX="center" anchorY="middle" textAlign="center">
-        {room.id === "reception" ? "RECEPTION" :
-          room.id === "triage-records" ? "TRIAGE & RECORDS" :
-          room.id === "patient-waiting" ? "PATIENT WAITING" :
-          room.name.toUpperCase()}
+      <Box
+        position={[0, 0.04, -0.04]}
+        size={[Math.min(3.1, room.door.width + 1.05), 0.62, 0.1]}
+        color="#29495b"
+      />
+      <Text
+        position={[0, 0.04, 0.025]}
+        fontSize={0.22}
+        maxWidth={2.9}
+        color="#fffaf0"
+        anchorX="center"
+        anchorY="middle"
+        textAlign="center"
+      >
+        {room.id === "reception"
+          ? "RECEPTION"
+          : room.id === "triage-records"
+            ? "TRIAGE & RECORDS"
+            : room.id === "patient-waiting"
+              ? "PATIENT WAITING"
+              : room.name.toUpperCase()}
       </Text>
     </group>
   );
@@ -882,7 +984,8 @@ function getClinicWallPieces(wall: ClinicRect): ClinicWallPiece[] {
   const horizontal = wall.width >= wall.depth;
   const coordinate = horizontal ? wall.z + wall.depth / 2 : wall.x + wall.width / 2;
   const line = CLINIC_WINDOW_LINES.find(
-    (item) => item.axis === (horizontal ? "horizontal" : "vertical") &&
+    (item) =>
+      item.axis === (horizontal ? "horizontal" : "vertical") &&
       Math.abs(item.coordinate - coordinate) < 0.3,
   );
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
@@ -910,7 +1013,9 @@ function getClinicWallPieces(wall: ClinicRect): ClinicWallPiece[] {
     if (to > cursor + 0.01) {
       const openingStart = Math.max(from, cursor);
       pieces.push(makePiece(openingStart, to, windowBottom / 2, windowBottom));
-      pieces.push(makePiece(openingStart, to, (windowTop + wallHeight) / 2, wallHeight - windowTop));
+      pieces.push(
+        makePiece(openingStart, to, (windowTop + wallHeight) / 2, wallHeight - windowTop),
+      );
       cursor = to;
     }
   }
@@ -972,17 +1077,27 @@ function InteriorCutaway({
             size={[corridor.width, 0.045, corridor.depth]}
             color="#d0cec4"
           />
-          {Array.from({ length: Math.max(0, Math.floor(corridor.width / 2) - 1) }, (_, tile) =>
-            corridor.x + 2 * (tile + 1),
+          {Array.from(
+            { length: Math.max(0, Math.floor(corridor.width / 2) - 1) },
+            (_, tile) => corridor.x + 2 * (tile + 1),
           ).map((x) => (
-            <Box key={`x-${x}`} position={[x, 0.052, corridor.z + corridor.depth / 2]}
-              size={[0.025, 0.008, corridor.depth - 0.08]} color="#b8b6ad" />
+            <Box
+              key={`x-${x}`}
+              position={[x, 0.052, corridor.z + corridor.depth / 2]}
+              size={[0.025, 0.008, corridor.depth - 0.08]}
+              color="#b8b6ad"
+            />
           ))}
-          {Array.from({ length: Math.max(0, Math.floor(corridor.depth / 2) - 1) }, (_, tile) =>
-            corridor.z + 2 * (tile + 1),
+          {Array.from(
+            { length: Math.max(0, Math.floor(corridor.depth / 2) - 1) },
+            (_, tile) => corridor.z + 2 * (tile + 1),
           ).map((z) => (
-            <Box key={`z-${z}`} position={[corridor.x + corridor.width / 2, 0.052, z]}
-              size={[corridor.width - 0.08, 0.008, 0.025]} color="#b8b6ad" />
+            <Box
+              key={`z-${z}`}
+              position={[corridor.x + corridor.width / 2, 0.052, z]}
+              size={[corridor.width - 0.08, 0.008, 0.025]}
+              color="#b8b6ad"
+            />
           ))}
         </group>
       ))}
