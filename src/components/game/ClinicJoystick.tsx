@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { StickVector } from "@/hooks/use-clinic-walkthrough";
 
-const BASE_RADIUS = 48;
-const KNOB_TRAVEL = 36;
+const BASE_RADIUS = 56;
+const KNOB_TRAVEL = 40;
 
 /** On-screen thumb stick for steering the player. Reports null when released. */
 export function ClinicJoystick({ onChange }: { onChange: (vector: StickVector | null) => void }) {
@@ -41,6 +41,7 @@ export function ClinicJoystick({ onChange }: { onChange: (vector: StickVector | 
       role="application"
       aria-label="Move joystick"
       className="clinic-joystick"
+      data-active={knob.x !== 0 || knob.y !== 0 ? "true" : undefined}
       style={{ width: BASE_RADIUS * 2, height: BASE_RADIUS * 2 }}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture?.(event.pointerId);

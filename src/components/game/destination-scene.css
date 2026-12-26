@@ -599,31 +599,68 @@
   font-weight: 700;
 }
 
-/* Clinic joystick: bottom-left thumb stick over the 3D view. Touch drags never scroll the page. */
+/* Clinic joystick: a dark glass base with a cream knob, in the game's navy and cream. */
 .clinic-joystick {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
+  left: 14px;
+  bottom: 14px;
   z-index: 5;
   display: grid;
   place-items: center;
-  border: 1px solid rgb(20 33 61 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.18);
   border-radius: 999px;
-  background: rgb(255 253 250 / 0.9);
-  box-shadow: 0 6px 18px rgb(20 33 61 / 0.18);
+  background: radial-gradient(circle at 50% 40%, rgb(42 58 92 / 0.72), rgb(20 33 61 / 0.82));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 10px 24px rgb(20 33 61 / 0.35);
+  backdrop-filter: blur(6px);
   touch-action: none;
   user-select: none;
+  transition: box-shadow 160ms ease;
 }
-.clinic-joystick-knob {
-  width: 44px;
-  height: 44px;
+/* Faint guide ring and crosshair so the stick reads as a directional control. */
+.clinic-joystick::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed rgb(255 255 255 / 0.16);
   border-radius: 999px;
-  background: #014baa;
-  box-shadow: 0 2px 6px rgb(1 75 170 / 0.4);
   pointer-events: none;
 }
+.clinic-joystick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1)) center / 1px 60% no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1)) center / 60% 1px no-repeat;
+  pointer-events: none;
+}
+.clinic-joystick[data-active="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 3px rgb(1 75 170 / 0.55),
+    0 10px 24px rgb(20 33 61 / 0.35);
+}
+.clinic-joystick-knob {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #fffdfa;
+  border-radius: 999px;
+  background: #fffdfa;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.clinic-joystick-knob::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border-radius: 999px;
+  background: #014baa;
+}
 .clinic-joystick:focus-visible {
-  outline: 2px solid #014baa;
+  outline: 2px solid #fffdfa;
   outline-offset: 3px;
 }
 

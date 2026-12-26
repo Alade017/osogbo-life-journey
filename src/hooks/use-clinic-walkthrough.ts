@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Matches the default walking pace used by tap-to-walk. */
-const JOYSTICK_METRES_PER_SECOND = 2.2;
+/** Faster than tap-to-walk so the stick feels responsive in the cramped rooms. */
+const JOYSTICK_METRES_PER_SECOND = 3.6;
 const JOYSTICK_DEADZONE = 0.12;
 
 export type StickVector = { x: number; y: number };

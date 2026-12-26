@@ -249,7 +249,7 @@ export function ClinicVenue({
         )}
 
         {!exterior && (
-          <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-background/90 p-2 shadow-lg">
+          <div className="absolute right-3 bottom-3 left-36 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-background/90 p-2 shadow-lg">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{selectedRoom.name}</p>
               <p className="truncate text-xs text-muted-foreground">{selectedRoom.description}</p>
@@ -264,17 +264,6 @@ export function ClinicVenue({
                   Room activities
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  setExterior(false);
-                  setRoom("reception");
-                  walk.walkTo(CLINIC_STABLE_APPROACH.reception);
-                }}
-                className="rounded-full border border-edge bg-card px-3 py-2 text-xs font-semibold"
-              >
-                Go to reception
-              </button>
             </div>
           </div>
         )}
@@ -301,13 +290,6 @@ export function ClinicVenue({
                     {item.name}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => walk.walkTo(CLINIC_SPAWN)}
-                  className="rounded-full border border-edge bg-card px-3 py-2 text-sm"
-                >
-                  Return to entrance
-                </button>
               </div>
               <p className="text-sm text-muted-foreground">{selectedRoom.description}</p>
             </>
