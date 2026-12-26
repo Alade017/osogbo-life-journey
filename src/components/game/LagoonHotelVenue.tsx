@@ -68,8 +68,10 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
     area === "forecourt"
       ? "Covered drop-off"
       : area === 0
-        ? "Ground floor · Reception and lounges"
-        : `${floorName(area)} · Guest rooms`;
+        ? "Ground floor · Reception and hospitality"
+        : area === 3
+          ? "Leisure floor · Gym, spa and recreation"
+          : `${floorName(area)} · Guest rooms`;
 
   useEffect(() => {
     if (!ready) return;
@@ -319,7 +321,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
         {area !== "forecourt" && (
           <nav
             key={area}
-            aria-label={area === 0 ? "Lobby destinations" : "Guest rooms"}
+            aria-label={area === 0 ? "Lobby destinations" : area === 3 ? "Leisure facilities" : "Guest rooms"}
             className="venue-waypoints"
           >
             {area === 0
