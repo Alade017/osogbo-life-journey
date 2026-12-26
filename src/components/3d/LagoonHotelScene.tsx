@@ -442,24 +442,37 @@ function Seat({ x, z, facing = 1 }: { x: number; z: number; facing?: number }) {
 
 function LobbyStation({ item }: { item: HotelStation }) {
   if (item.id === "restaurant" || item.id === "banquet") {
-    const rows = item.id === "banquet" ? [-1.35, -0.45, 0.45, 1.35] : [-0.42, 0.42];
+    const rows = item.id === "banquet" ? [-1.68, -0.84, 0, 0.84, 1.68] : [-0.42, 0.42];
     const columns = item.id === "banquet" ? [-2.0, -0.67, 0.67, 2.0] : [-0.82, 0.82];
     return (
       <>
         <Block at={[0, 0.018, 0]} size={[item.width, 0.035, item.depth]} color="#d7c7ac" />
         {rows.map((z) => columns.map((x) => (
           <group key={x + ":" + z}>
-            <Block at={[x, 0.52, z]} size={[0.72, 0.12, 0.58]} color={timber} />
-            <Block at={[x, 0.6, z]} size={[0.65, 0.07, 0.5]} color="#d7c5a5" />
-            {[-1, 1].map((side) => (
-              <Block key={side} at={[x, 0.27, z + side * 0.47]} size={[0.55, 0.4, 0.11]} color={green} />
-            ))}
-            {[-1, 1].map((side) => (
-              <Block key={side + "x"} at={[x + side * 0.43, 0.27, z]} size={[0.11, 0.4, 0.48]} color={green} />
-            ))}
+            <Block at={[x, 0.52, z]} size={item.id === "banquet" ? [0.52, 0.12, 0.42] : [0.72, 0.12, 0.58]} color={timber} />
+            <Block at={[x, 0.6, z]} size={item.id === "banquet" ? [0.47, 0.07, 0.37] : [0.65, 0.07, 0.5]} color="#d7c5a5" />
+            {item.id === "banquet" ? (
+              <>
+                {[-0.15, 0.15].flatMap((offset) => [-1, 1].map((side) => (
+                  <Block key={side + ":" + offset} at={[x + offset, 0.27, z + side * 0.29]} size={[0.22, 0.4, 0.12]} color={green} />
+                )))}
+                {[-1, 1].map((side) => (
+                  <Block key={side + "x"} at={[x + side * 0.39, 0.27, z]} size={[0.12, 0.4, 0.3]} color={green} />
+                ))}
+              </>
+            ) : (
+              <>
+                {[-1, 1].map((side) => (
+                  <Block key={side} at={[x, 0.27, z + side * 0.47]} size={[0.55, 0.4, 0.11]} color={green} />
+                ))}
+                {[-1, 1].map((side) => (
+                  <Block key={side + "x"} at={[x + side * 0.43, 0.27, z]} size={[0.11, 0.4, 0.48]} color={green} />
+                ))}
+              </>
+            )}
           </group>
         )))}
-        <CanvasLabel text={item.id === "banquet" ? "CONFERENCE & BANQUET" : "ALL-DAY DINING"} position={[0, 1.75, 0]} fontSize={0.42} color={dark} />
+        <CanvasLabel text={item.id === "banquet" ? "CONFERENCE & BANQUET - 150-200 SEATS" : "ALL-DAY DINING"} position={[0, 1.75, 0]} fontSize={0.42} color={dark} />
       </>
     );
   }
