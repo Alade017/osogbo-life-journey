@@ -425,7 +425,7 @@ function MedicalMachine({ kind, at }: { kind: MachineKind; at: Point }) {
       {kind === "ct" ? (
         <>
           <Box at={[0, 0.45, 0]} size={[2.55, 0.82, 2.15]} color="#d8dfd9" />
-          <mesh position={[0, 1.58, -0.12]} rotation-z={Math.PI / 2}><torusGeometry args={[0.78, 0.22, 12, 28]} /><meshStandardMaterial color="#e9eee8" roughness={0.38} /></mesh>
+          <mesh position={[0, 1.58, -0.12]} rotation-x={Math.PI / 2}><torusGeometry args={[0.78, 0.22, 12, 28]} /><meshStandardMaterial color="#e9eee8" roughness={0.38} /></mesh>
           <Box at={[0, 0.96, 0.86]} size={[0.72, 0.12, 2.7]} color="#8daeb0" />
           <Box at={[0, 1.03, 1.28]} size={[0.82, 0.16, 0.58]} color="#e8eee8" />
         </>
@@ -470,9 +470,37 @@ function MedicalMachine({ kind, at }: { kind: MachineKind; at: Point }) {
           <Box at={[0, 0.14, 0]} size={[0.94, 0.16, 0.84]} color="#778c8a" />
           {[-0.29, 0.29].map((x) => <mesh key={x} position={[x, 0.08, 0.27]}><cylinderGeometry args={[0.09, 0.09, 0.12, 12]} /><meshStandardMaterial color={bronze} /></mesh>)}
           <Box at={[0.48, 0.92, 0.14]} size={[0.12, 0.32, 0.12]} color="#aeb9b5" />
-          {kind === "ventilator" && <Box at={[-0.52, 1.1, 0.12]} size={[0.16, 0.42, 0.16]} color="#8ca6a4" />}
-          {kind === "anesthesia" && <><Box at={[-0.35, 0.42, 0.5]} size={[0.18, 0.5, 0.18]} color="#b6c5c1" /><Box at={[0.35, 0.42, 0.5]} size={[0.18, 0.5, 0.18]} color="#b6c5c1" /></>}
-          {kind === "sterilizer" && <Box at={[0, 0.68, 0.39]} size={[0.56, 0.48, 0.08]} color="#879b97" />}
+          {kind === "ventilator" && (
+            <>
+              <Box at={[-0.52, 1.1, 0.12]} size={[0.16, 0.42, 0.16]} color="#8ca6a4" />
+              <mesh position={[-0.52, 1.62, 0.12]}><cylinderGeometry args={[0.11, 0.11, 0.48, 12]} /><meshStandardMaterial color="#d7e3dc" /></mesh>
+              <mesh position={[0.42, 1.04, 0.34]} rotation-x={Math.PI / 2}><torusGeometry args={[0.22, 0.035, 8, 18]} /><meshStandardMaterial color="#6e999b" /></mesh>
+            </>
+          )}
+          {kind === "anesthesia" && (
+            <>
+              {[-0.35, 0.35].map((x, i) => (
+                <group key={x}>
+                  <mesh position={[x, 0.52, 0.5]}><cylinderGeometry args={[0.11, 0.11, 0.64, 12]} /><meshStandardMaterial color={i === 0 ? "#8cae9b" : "#9babb6"} /></mesh>
+                  <mesh position={[x, 0.88, 0.5]}><cylinderGeometry args={[0.13, 0.13, 0.08, 12]} /><meshStandardMaterial color={bronze} /></mesh>
+                </group>
+              ))}
+              <mesh position={[0.38, 1.58, 0.22]} rotation-z={Math.PI / 2}><torusGeometry args={[0.22, 0.035, 8, 18]} /><meshStandardMaterial color="#6e999b" /></mesh>
+            </>
+          )}
+          {kind === "monitor" && (
+            <>
+              <Box at={[0, 1.68, -0.33]} size={[0.62, 0.055, 0.08]} color="#d9e4df" />
+              <Box at={[0, 0.9, 0.42]} size={[0.09, 0.62, 0.09]} color="#8a9c98" />
+              <Box at={[0, 0.58, 0.42]} size={[0.72, 0.08, 0.5]} color="#dfe7e2" />
+            </>
+          )}
+          {kind === "sterilizer" && (
+            <>
+              <mesh position={[0, 0.72, 0.43]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.24, 0.24, 0.09, 20]} /><meshStandardMaterial color="#879b97" /></mesh>
+              <Box at={[0.38, 1.05, 0.43]} size={[0.08, 0.2, 0.08]} color="#6f999c" />
+            </>
+          )}
         </>
       )}
       <Box at={[0, 0.035, 0]} size={[1.55, 0.07, 1.85]} color="#c5c9c1" />
