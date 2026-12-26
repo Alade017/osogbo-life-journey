@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useHouseMovement } from "./use-house-movement";
+import { useVenueMovement } from "./use-house-movement";
 import {
   CLINIC_SPAWN,
   clinicPath,
@@ -8,7 +8,7 @@ import {
 import { clinicRoomAt } from "@/game/community-clinic-layout";
 
 export function useClinicWalkthrough(resetKey: string) {
-  const movement = useHouseMovement(resetKey, [CLINIC_SPAWN[0], 0.06, CLINIC_SPAWN[1]]);
+  const movement = useVenueMovement(resetKey, [CLINIC_SPAWN[0], 0.06, CLINIC_SPAWN[1]]);
   const position: ClinicPoint = [movement.position[0], movement.position[2]];
   const [message, setMessage] = useState("Tap a room or clear floor area to walk.");
   const operation = useRef(0);
