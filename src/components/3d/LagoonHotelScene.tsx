@@ -493,6 +493,22 @@ function GuestRoom({
           ))}
         </>
       )}
+      {/* Added suite fittings: wardrobe, desk, chair, luggage bench and warm bedside lighting. */}
+      <Block at={[0, 0.045, -3.02]} size={[2.92, 0.045, 1.55]} color={floor === 1 ? "#b7a58c" : "#8f9d91"} />
+      <Block at={[1.32, 1.08, -2.35]} size={[0.54, 2.12, 0.72]} color={floor === 1 ? "#9c795d" : "#6e7e7b"} />
+      <Block at={[1.32, 1.08, -1.98]} size={[0.42, 1.88, 0.035]} color={floor === 1 ? "#c6ad8b" : "#b9c4b7"} />
+      <Block at={[1.08, 1.08, -1.94]} size={[0.045, 0.12, 0.045]} color="#d8c18c" />
+      <Block at={[-1.18, 0.78, -2.18]} size={[0.88, 0.12, 0.58]} color={timber} />
+      <Block at={[-1.18, 0.84, -2.18]} size={[0.82, 0.06, 0.52]} color="#d8c5a5" />
+      {[-1.48, -0.88].map((x) => <Block key={x} at={[x, 0.38, -2.18]} size={[0.07, 0.72, 0.07]} color={dark} />)}
+      <Block at={[-1.18, 0.42, -1.54]} size={[0.55, 0.12, 0.48]} color={green} />
+      <Block at={[-1.18, 0.78, -1.54]} size={[0.5, 0.48, 0.1]} color={green} />
+      <Block at={[0.98, 0.44, -5.2]} size={[0.62, 0.12, 0.42]} color={timber} />
+      <Block at={[0.98, 0.7, -5.2]} size={[0.08, 0.42, 0.08]} color="#d7bd8f" />
+      <Block at={[-1.38, 0.46, -4.58]} size={[0.42, 0.82, 0.42]} color={timber} />
+      <Block at={[-1.38, 0.9, -4.58]} size={[0.48, 0.1, 0.48]} color="#d9c6a8" />
+      <Block at={[-1.38, 1.18, -4.58]} size={[0.12, 0.42, 0.12]} color="#d6bf8e" />
+      {floor === 2 && <><Block at={[0.78, 0.38, -2.78]} size={[0.92, 0.58, 0.58]} color="#526f70" /><Block at={[0.78, 0.72, -3.02]} size={[0.92, 0.62, 0.12]} color="#526f70" /><Block at={[0.78, 0.7, -2.42]} size={[0.92, 0.08, 0.55]} color="#d8c5a5" /></>}
       <Block at={[0, 1.77, -5.33]} size={[0.075, 1.22, 0.11]} color={accent} />
     </group>
   );
