@@ -1,4 +1,5 @@
 import type { ThreeEvent } from "@react-three/fiber";
+import { Text } from "@react-three/drei";
 import { useMemo } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
@@ -247,6 +248,70 @@ function LabBench() {
   );
 }
 
+function ReceptionStation() {
+  return (
+    <group name="clinic-reception-check-in">
+      <Box position={[0, 0.58, 0]} size={[4.6, 1.08, 1.02]} color="#765b43" />
+      <Box position={[0, 1.16, 0]} size={[4.82, 0.12, 1.16]} color="#e9e3d5" />
+      <Box position={[0, 0.68, -0.525]} size={[4.28, 0.72, 0.045]} color="#b88a5d" />
+      {[-1.45, 0, 1.45].map((x) => (
+        <Box key={x} position={[x, 0.68, -0.56]} size={[0.035, 0.58, 0.025]} color="#e0c49c" />
+      ))}
+      <Box position={[0, 1.2, -0.38]} size={[2.25, 0.055, 0.32]} color="#c5b49a" />
+      {[-1.25, 0.65].map((x) => (
+        <group key={x} position={[x, 0, -0.25]}>
+          <Box position={[0, 1.48, 0]} size={[0.68, 0.48, 0.09]} color="#283b4b" />
+          <Box position={[0, 1.22, 0.06]} size={[0.76, 0.06, 0.44]} color="#343b40" />
+          <Box position={[0, 1.25, 0.3]} size={[0.68, 0.035, 0.16]} color="#252c31" />
+        </group>
+      ))}
+      <Box position={[0.05, 1.34, 0.12]} size={[0.42, 0.08, 0.34]} color="#e9e5da" />
+      <Box position={[0.05, 1.42, 0.12]} size={[0.3, 0.08, 0.22]} color="#9ca8a7" />
+      <Box position={[1.75, 1.27, 0.18]} size={[0.38, 0.12, 0.32]} color="#d5d0c3" />
+      <group position={[0, 0, -1.5]}>
+        <Box position={[0, 2.35, 0]} size={[4.8, 0.92, 0.16]} color="#25475a" />
+        <Box position={[0, 2.82, 0.02]} size={[4.95, 0.08, 0.2]} color="#d5a45c" />
+        <Text position={[0, 2.36, 0.095]} fontSize={0.46} maxWidth={4.5}
+          color="#fffaf0" anchorX="center" anchorY="middle" textAlign="center">
+          PATIENT RECEPTION
+        </Text>
+        <Text position={[0, 2.02, 0.095]} fontSize={0.16} maxWidth={4.5}
+          color="#e8d9bf" anchorX="center" anchorY="middle" textAlign="center">
+          INFORMATION  •  CHECK-IN
+        </Text>
+      </group>
+      <group position={[0, 0, 1.55]}>
+        <Chair position={[0, 0, 0]} />
+      </group>
+      <Box position={[-2.55, 0.48, -0.05]} size={[0.12, 0.96, 0.12]} color="#b5a17f" />
+      <Box position={[2.55, 0.48, -0.05]} size={[0.12, 0.96, 0.12]} color="#b5a17f" />
+    </group>
+  );
+}
+
+function ClinicRoomSign({ room }: { room: ClinicRoom }) {
+  const { side, center } = room.door;
+  const vertical = side === "east" || side === "west";
+  const wallCoordinate =
+    side === "north" ? room.z : side === "south" ? room.z + room.depth :
+    side === "west" ? room.x : room.x + room.width;
+  const position: Point3 = vertical
+    ? [wallCoordinate + (side === "west" ? 0.18 : -0.18), 2.72, center[1]]
+    : [center[0], 2.72, wallCoordinate + (side === "north" ? 0.18 : -0.18)];
+  return (
+    <group position={position} rotation={[0, vertical ? Math.PI / 2 : 0, 0]}>
+      <Box position={[0, 0.04, -0.04]} size={[Math.min(3.1, room.door.width + 1.05), 0.62, 0.1]} color="#29495b" />
+      <Text position={[0, 0.04, 0.025]} fontSize={0.22} maxWidth={2.9}
+        color="#fffaf0" anchorX="center" anchorY="middle" textAlign="center">
+        {room.id === "reception" ? "RECEPTION" :
+          room.id === "triage-records" ? "TRIAGE & RECORDS" :
+          room.id === "patient-waiting" ? "PATIENT WAITING" :
+          room.name.toUpperCase()}
+      </Text>
+    </group>
+  );
+}
+
 function FixtureObject({
   fixture,
   selected,
@@ -322,6 +387,16 @@ function FixtureObject({
         <group>
           <Cabinet width={0.95} height={2.05} />
           <Box position={[0, 0.82, 0.48]} size={[2.5, 0.12, 0.78]} color={WORLD_PALETTE.timber} />
+        </group>
+      ) : fixture.id === "clinic-reception" ? (
+        <ReceptionStation />
+      ) : fixture.id === "clinic-triage-records" ? (
+        <group>
+          <Desk width={3.5} depth={0.85} />
+          <Box position={[0, 1.42, -0.34]} size={[0.9, 0.48, 0.08]} color="#283b4b" />
+          <Box position={[0, 1.18, -0.32]} size={[1.0, 0.06, 0.42]} color={WORLD_PALETTE.metal} />
+          <Box position={[-1.35, 1.24, 0.05]} size={[0.42, 0.12, 0.3]} color="#e4e0d5" />
+          <Box position={[1.28, 1.22, 0.04]} size={[0.38, 0.16, 0.32]} color="#b8c7c5" />
         </group>
       ) : fixture.kind === "counter" ? (
         <Desk width={fixture.id.includes("reception") ? 3 : 2.5} />
@@ -941,6 +1016,9 @@ function InteriorCutaway({
       {CLINIC_ROOMS.map((room) => (
         <DoorFrame key={room.id} room={room} height={wallHeight} />
       ))}
+      {CLINIC_ROOMS.map((room) => (
+        <ClinicRoomSign key={`sign-${room.id}`} room={room} />
+      ))}
 
       {(
         [
@@ -963,6 +1041,10 @@ function InteriorCutaway({
         <WindowPanel key={`front-${x}`} position={[x, 1.35, 18.12]} width={1.8} />
       ))}
 
+      <group position={[-10, 0, 13]}>
+        <Box position={[0, 0.025, -2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
+        <Box position={[0, 0.025, 2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
+      </group>
       {fixtures.map((fixture) => (
         <FixtureObject
           key={fixture.id}

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import town from "@/data/osogbo-town.json";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
+import { clinicPath } from "@/game/clinic-navigation";
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,

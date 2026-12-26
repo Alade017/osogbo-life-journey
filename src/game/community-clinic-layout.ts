@@ -333,7 +333,7 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
 
 export const CLINIC_SOLIDS: readonly ClinicRect[] = [
   { x: -19.5, z: 12.55, width: 3, depth: 0.9 },
-  { x: -11.5, z: 12.55, width: 3, depth: 0.9 },
+  { x: -12.3, z: 12.45, width: 4.6, depth: 1.05 },
   { x: -3.7, z: 12.8, width: 3.4, depth: 0.9 },
   { x: -20.2, z: -13.95, width: 1.4, depth: 1.9 },
   { x: -17.8, z: -13.45, width: 2.5, depth: 0.9 },
