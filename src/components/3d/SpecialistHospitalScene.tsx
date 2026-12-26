@@ -728,7 +728,7 @@ function VerticalCore({
         })}
         <Box at={[hospital.stairX, 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
         <Box at={[hospital.upperStairX, hospital.rise + 0.12, -9.54]} size={[2.21, 0.18, 0.64]} color={teal} />
-        {floor === 1 && <Box at={[-4.8, hospital.rise + 0.06, -9.54]} size={[5.15, 0.16, 1.28]} color="#b8aa94" />}
+        {floor === 1 && <Box at={[-2.2, hospital.rise + 0.06, -9.54]} size={[5.15, 0.16, 1.28]} color="#b8aa94" />}
         <Box at={[hospital.upperStairX, hospital.rise * 2 + 0.12, -1.86]} size={[2.21, 0.18, 0.64]} color={teal} />
       </group>
       

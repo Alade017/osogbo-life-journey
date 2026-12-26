@@ -22,12 +22,12 @@ export const hospital = {
   lobby: [0, 9.5] as WalkPoint,
   ambulanceStop: [-13, 12.6] as WalkPoint,
   stairX: -3.5,
-  upperStairX: -6.1,
+  upperStairX: -0.9,
   stairBottom: -2.5,
   stairTop: -9,
   lowerApproach: [-3.5, -1.5] as WalkPoint,
-  upperApproach: [-6.1, -10] as WalkPoint,
-  topApproach: [-6.1, -1.5] as WalkPoint,
+  upperApproach: [-0.9, -10] as WalkPoint,
+  topApproach: [-0.9, -1.5] as WalkPoint,
   liftApproach: [2.5, -4.5] as WalkPoint,
   liftCabin: [2.5, -7] as WalkPoint,
 };
@@ -192,7 +192,7 @@ export function hospitalWalls(floor: HospitalFloor): HospitalRect[] {
 }
 
 export const hospitalLiftBounds = { x: 2.5, z: -7.35, w: 2.8, d: 3.4 };
-export const hospitalStairVoid = { x: -4.8, z: -5.75, w: 5.25, d: 6.62 };
+export const hospitalStairVoid = { x: -2.2, z: -5.75, w: 5.25, d: 6.62 };
 
 export function hospitalFurnishings(room: HospitalRoom): HospitalRect[] {
   const { x, z, w } = room.rect;
