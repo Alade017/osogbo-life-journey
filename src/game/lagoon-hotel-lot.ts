@@ -17,7 +17,7 @@ export const HOTEL = {
   liftApproach: [6.5, 1.5] as WalkPoint,
   liftCabin: [6.5, 3.5] as WalkPoint,
 };
-export const floorName = (floor: HotelFloor) => (floor === 0 ? "Ground floor" : `Floor ${floor}`);
+export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Leisure floor";
 export const floorY = (area: HotelArea) => (area === "forecourt" ? 0 : area * HOTEL.rise);
 export const hotelPoint = ([x, z]: WalkPoint, area: HotelArea): HotelPoint => [
   x,
@@ -67,10 +67,10 @@ export const hotelLobby = [
     depth: 2.2,
     approach: [-6, 1.5],
   },
-  { id: "lounge", label: "Lounge", x: 0, z: 0.1, width: 3.2, depth: 1.5, approach: [0, 1.5] },
+  { id: "lounge", label: "Lobby lounge", x: -2.0, z: 0.2, width: 2.5, depth: 1.5, approach: [-2, 1.5] },
   { id: "restaurant", label: "All-day dining restaurant", x: 1.0, z: -3.9, width: 3.0, depth: 2.0, approach: [1, -2.5] },
   { id: "bar", label: "Executive bar & lounge", x: -2.8, z: 3.1, width: 2.8, depth: 1.5, approach: [-2.8, 1.7] },
-  { id: "banquet", label: "Conference & banquet hall", x: 2.0, z: 3.1, width: 3.4, depth: 2.0, approach: [2, 1.5] },
+  { id: "banquet", label: "Conference & banquet hall", x: 1.5, z: 3.2, width: 5.8, depth: 4.2, approach: [1.5, 0.5] },
 ] as const;
 export type HotelStation = (typeof hotelLobby)[number];
 
