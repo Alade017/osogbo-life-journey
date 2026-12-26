@@ -597,7 +597,7 @@ export const SpecialistHospitalScene = memo(function SpecialistHospitalScene({
       <directionalLight position={[-11, 21, 17]} color="#ffedd1" intensity={1.7} />
       <Grounds exterior={outside} walk={onWalk} />
       {([0, 1, 2] as const)
-        .filter((floor) => floor === 0 || floor === area || outside)
+        .filter((floor) => floor === 0 || floor === area || (area === 2 && floor === 1) || outside)
         .map((floor) => {
           const y = floor * hospital.rise;
           const action =
