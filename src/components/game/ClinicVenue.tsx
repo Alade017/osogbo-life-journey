@@ -88,7 +88,7 @@ export function ClinicVenue({
         ? visit.staff
         : null;
   const staffPosition =
-    visit?.status === "examination" ? ([-18, 0.06, -13.2] as const) : ([7, 0.06, -13.2] as const);
+    visit?.status === "examination" ? ([-16.2, 0.06, -11] as const) : ([7, 0.06, -11] as const);
 
   const selectRoom = useCallback((roomId: string) => {
     setRoom(roomId);
