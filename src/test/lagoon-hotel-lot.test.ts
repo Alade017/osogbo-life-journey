@@ -18,7 +18,10 @@ describe("Laim Hotel & Suites scene routing", () => {
     expect(floorName(0)).toBe("Ground floor");
     expect(floorName(1)).toBe("Guest rooms");
     expect(floorName(2)).toBe("Executive suites");
-    expect(floorName(3)).toBe("Leisure & suites");
+    expect(floorName(3)).toBe("Leisure floor");
+    for (const item of hotelLeisure) {
+      expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
+    }
   });
   it("connects the drop-off and ground-floor lobby destinations", () => {
     expect(hotelRoute(HOTEL.spawn, HOTEL.porch, "forecourt")).not.toBeNull();
@@ -44,7 +47,7 @@ describe("Laim Hotel & Suites scene routing", () => {
   });
   it("connects every guest room without allowing travel through room walls", () => {
     const numbers = new Set<number>();
-    for (const floor of [1, 2, 3] as const) {
+    for (const floor of [1, 2] as const) {
       for (const room of hotelRooms) {
         numbers.add(roomNumber(floor, room.index));
         expect(hotelRoute(HOTEL.liftApproach, room.approach, floor)?.at(-1)).toEqual(room.approach);
@@ -52,6 +55,6 @@ describe("Laim Hotel & Suites scene routing", () => {
       }
       expect(hotelRoute(HOTEL.liftApproach, [-5, -3], floor)).toBeNull();
     }
-    expect(numbers.size).toBe(9);
+    expect(numbers.size).toBe(6);
   });
 });
