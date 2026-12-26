@@ -150,30 +150,6 @@ export function ClinicVenue({
       </h2>
 
       <div
-        data-venue-toolbar
-        role="group"
-        aria-label="Clinic view"
-        className="flex flex-wrap gap-2"
-      >
-        <button
-          type="button"
-          aria-pressed={!exterior}
-          onClick={() => setExterior(false)}
-          className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-        >
-          Interior cutaway
-        </button>
-        <button
-          type="button"
-          aria-pressed={exterior}
-          onClick={() => setExterior(true)}
-          className="rounded-full border border-edge bg-card px-3 py-3 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-        >
-          Clinic grounds
-        </button>
-      </div>
-
-      <div
         data-venue-viewport
         className="relative h-[55svh] min-h-72 overflow-hidden rounded-lg border border-edge bg-muted"
       >
