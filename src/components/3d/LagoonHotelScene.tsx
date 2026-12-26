@@ -134,7 +134,7 @@ function Exterior() {
       <Block at={[0, 3.43, 8.9]} size={[7.7, 0.16, 0.18]} color={cream} />
       <Block at={[0, 3.53, 7.45]} size={[7.65, 0.14, 3.3]} color="#eee5d5" />
       <Block at={[0, 3.53, 9.03]} size={[7.55, 0.39, 0.19]} color={green} />
-      <CanvasLabel text="LAGOON HOTEL" position={[0, 3.54, 9.15]} fontSize={0.55} />
+      <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 3.54, 9.15]} fontSize={0.38} />
       {[-3.35, 3.35].map((x) => (
         <Block key={x} at={[x, 1.61, 8.75]} size={[0.34, 3.22, 0.34]} color={stone} />
       ))}

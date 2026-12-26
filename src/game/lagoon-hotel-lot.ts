@@ -70,7 +70,7 @@ export const hotelLobby = [
   { id: "lounge", label: "Lobby lounge", x: -2.0, z: 0.2, width: 2.5, depth: 1.5, approach: [-2, 1.5] },
   { id: "restaurant", label: "All-day dining restaurant", x: 1.0, z: -3.9, width: 3.0, depth: 2.0, approach: [1, -2.5] },
   { id: "bar", label: "Executive bar & lounge", x: -2.8, z: 3.1, width: 2.8, depth: 1.5, approach: [-2.8, 1.7] },
-  { id: "banquet", label: "Conference & banquet hall", x: 1.5, z: 3.2, width: 5.8, depth: 4.2, approach: [1.5, 0.5] },
+  { id: "banquet", label: "Conference & banquet hall", x: 2.5, z: 2.5, width: 5.8, depth: 4.0, approach: [2.5, 0.1] },
 ] as const;
 export type HotelStation = (typeof hotelLobby)[number];
 

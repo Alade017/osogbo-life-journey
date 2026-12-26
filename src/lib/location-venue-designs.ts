@@ -938,7 +938,7 @@ const venues: Readonly<Record<string, LocationVenueDesign>> = {
     ],
   },
   "lagoon-hotel": {
-    name: "Lagoon Hotel lobby",
+    name: "Laim Hotel & Suites",
     description: "A relaxed lobby with a reception desk and a small seating area.",
     floorColor: "#b8c5bd",
     wallColor: "#e0e6dc",
