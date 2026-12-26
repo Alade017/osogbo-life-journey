@@ -475,6 +475,8 @@ function ExteriorRoof() {
     <group name="clinic-hipped-roof">
       <RoofPlane vertices={CLINIC_ROOF_PLANES[0]!} color={WORLD_PALETTE.roof} />
       <RoofPlane vertices={CLINIC_ROOF_PLANES[1]!} color={WORLD_PALETTE.roof} />
+      <RoofPlane vertices={CLINIC_ROOF_PLANES[2]!} color={WORLD_PALETTE.roofLight} />
+      <RoofPlane vertices={CLINIC_ROOF_PLANES[3]!} color={WORLD_PALETTE.roofLight} />
       <mesh position={[0, 5.5, 0]} castShadow>
         <boxGeometry args={[22.8, 0.24, 0.42]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
