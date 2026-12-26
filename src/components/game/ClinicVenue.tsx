@@ -18,6 +18,7 @@ import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
 import {
+  CLINIC_BUILDING,
   CLINIC_EXTERIOR,
   CLINIC_FIXTURE_ROOMS,
   CLINIC_ROOM_ACTIONS,
@@ -32,6 +33,26 @@ import { ClinicVisitPanel } from "./ClinicVisitPanel";
 import { VenueActivitiesSheet } from "./VenueActivitiesSheet";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
+
+/*
+ * Camera distance on a phone (about 0.51 wide to tall) is set by the framed width, so these values
+ * are chosen to land the camera about 10 m behind the player inside and about 23 m outside. The
+ * character then stands roughly a fifth of the screen tall inside and a tenth outside.
+ */
+/** Inside: a close, character-following frame on the interior. */
+const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 0.5, polar: 1.1 } as const;
+/** Outside: a wider follow frame that shows the roof and the yard around the player. */
+const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1, polar: 1.1 } as const;
+/**
+ * Above: an overhead view of the whole clinic and its yard. It does not follow the player and
+ * sits at 45 degrees, like a dollhouse. Interior walls and roof follow the same cutaway rules.
+ */
+const CLINIC_ABOVE_FRAME = {
+  width: 48,
+  depth: 42,
+  distanceScale: 0.86,
+  polar: Math.PI / 4,
+} as const;
 
 export function ClinicVenue({
   slug,
@@ -80,6 +101,14 @@ export function ClinicVenue({
   // Running costs energy: the server charges 1 point per full 30 seconds, so seconds that do not
   // complete a block carry over to the next run rather than being lost.
   const runActive = walk.running && (walk.steering || walk.walking);
+  const outside = isClinicOutside(walk.position);
+  const [cameraView, setCameraView] = useState<"follow" | "above">("follow");
+  const aboveView = cameraView === "above";
+  const frame = aboveView
+    ? CLINIC_ABOVE_FRAME
+    : outside
+      ? CLINIC_OUTSIDE_FRAME
+      : CLINIC_INSIDE_FRAME;
   const runRemainder = useRef(0);
   useEffect(() => {
     if (!runActive) return;
@@ -173,20 +202,24 @@ export function ClinicVenue({
               fallback={<p className="p-4">WebGL is unavailable. Use the clinic controls below.</p>}
               aria-label="Interactive community clinic and grounds"
             >
+              {/* The camera follows the player both inside and outside, from a close third-person
+                  angle. Inside is the tighter frame; outside pulls back to show the roof and yard. */}
               <WorldCamera
-                width={CLINIC_EXTERIOR.yardWidth}
-                depth={CLINIC_EXTERIOR.yardDepth}
+                width={frame.width}
+                depth={frame.depth}
                 stage
                 target={[0, 1.2, 0]}
                 zoom={1.08}
-                distanceScale={0.66}
-                // The camera follows the player by default, across the grounds and inside; players can still rotate and zoom.
-                follow={[walk.position[0], 1.2, walk.position[1]]}
-                horizontalOrbit
+                polarAngle={frame.polar}
+                distanceScale={frame.distanceScale}
+                scaleDistanceLimits
+                follow={aboveView ? undefined : [walk.position[0], 1.2, walk.position[1]]}
+                horizontalOrbit={!aboveView}
                 headingRef={headingRef}
               />
               <WorldLighting size={64} />
               <CommunityClinicScene
+                outside={outside}
                 selectedRoom={room}
                 onRoomSelect={selectRoom}
                 onWalkTo={walk.walkTo}
@@ -220,6 +253,16 @@ export function ClinicVenue({
         )}
         {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
           <ClinicJoystick onChange={walk.drive} />
+        )}
+        {status !== "fallback" && (
+          <div role="group" aria-label="Camera view" className="clinic-camera-views">
+            <button type="button" aria-pressed={!aboveView} onClick={() => setCameraView("follow")}>
+              Follow
+            </button>
+            <button type="button" aria-pressed={aboveView} onClick={() => setCameraView("above")}>
+              Above
+            </button>
+          </div>
         )}
         {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
           <button

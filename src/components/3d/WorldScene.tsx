@@ -147,6 +147,7 @@ export function WorldCamera({
   orbitArc = (Math.PI * 2) / 3,
   verticalOrbit = false,
   distanceScale = 1,
+  scaleDistanceLimits = false,
   freeExplore = false,
   follow,
   headingRef,
@@ -166,6 +167,8 @@ export function WorldCamera({
   verticalOrbit?: boolean;
   /** Scales the camera distance past the zoom clamp, for close-up framing. */
   distanceScale?: number;
+  /** Applies distanceScale to the orbit limits too, so a close-up framing is not pushed back out. */
+  scaleDistanceLimits?: boolean;
   freeExplore?: boolean;
   /** When set, the camera keeps this point centred (e.g. the player) while preserving its orbit. */
   follow?: readonly [number, number, number] | undefined;
@@ -178,6 +181,8 @@ export function WorldCamera({
   const framedWidth = stage ? (width + depth) / Math.SQRT2 : width;
   const distance =
     Math.max(depth, framedWidth / Math.min(aspect, 1.7), stage ? WORLD_SCALE.door * 2 : 0) * 1.55;
+  // The orbit limits follow the same distance as the camera when the caller opts in.
+  const limitDistance = scaleDistanceLimits ? distance * distanceScale : distance;
   const polar = polarAngle ?? (stage ? Math.PI / 4 : WORLD_CAMERA.polar);
   const azimuth = WORLD_CAMERA.azimuth;
   const [x, y, z] = target ?? [0, stage ? WORLD_SCALE.door * 0.65 : 0, 0];
@@ -320,8 +325,8 @@ export function WorldCamera({
           Math.max(minZoom, Math.min(maxZoom, distance / controls.current.getDistance())),
         );
       }}
-      minDistance={distance / maxZoom}
-      maxDistance={distance / minZoom}
+      minDistance={limitDistance / maxZoom}
+      maxDistance={limitDistance / minZoom}
       minPolarAngle={
         freeExplore
           ? 0.35

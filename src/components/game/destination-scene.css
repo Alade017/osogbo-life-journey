@@ -619,6 +619,32 @@
   user-select: none;
   transition: box-shadow 160ms ease;
 }
+/* Camera view switch (Follow / Above) at the top right of the clinic scene. */
+.clinic-camera-views {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(8px);
+}
+.clinic-camera-views button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: rgb(20 33 61 / 0.85);
+  font-size: 13px;
+  font-weight: 600;
+}
+.clinic-camera-views button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.7);
+}
+
 /* Run toggle beside the joystick: the same clear white glass, lit when running is on. */
 .clinic-run-toggle {
   position: absolute;
