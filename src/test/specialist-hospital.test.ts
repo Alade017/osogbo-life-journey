@@ -3,6 +3,7 @@ import {
   canWalkInHospital,
   hospital,
   hospitalRooms,
+  hospitalMachineInventory,
   hospitalRoute,
   hospitalStairPath,
 } from "@/game/specialist-hospital";
@@ -27,6 +28,13 @@ describe("Osun Specialist Hospital", () => {
     expect(resolveVenueScene("general-hospital", design)).toBe("veterinaryClinic");
   });
 
+  it("defines the machines assigned to hospital departments", () => {
+    expect(hospitalMachineInventory.map(({ id }) => id)).toEqual([
+      "ct-scanner", "x-ray", "ultrasound", "patient-monitor", "ventilator",
+      "incubator", "anaesthesia-workstation", "operating-light", "autoclave",
+    ]);
+  });
+
   it("has clear forecourt routes around the ambulance and parking", () => {
     expect(hospitalRoute("grounds", hospital.spawn, hospital.porch)?.at(-1)).toEqual(
       hospital.porch,
@@ -38,19 +46,24 @@ describe("Osun Specialist Hospital", () => {
     expect(canWalkInHospital("grounds", [0, 0])).toBe(false);
   });
 
-  it("connects every room to both vertical routes with real door openings", () => {
-    for (const floor of [0, 1] as const) {
-      const approach = floor === 0 ? hospital.lowerApproach : hospital.upperApproach;
+  it("connects every room to the available stair and lift routes with real door openings", () => {
+    for (const floor of [0, 1, 2] as const) {
+      const approach = floor === 0 ? hospital.lowerApproach : floor === 1 ? hospital.upperApproach : hospital.topApproach;
       for (const room of hospitalRooms[floor]) {
         expect(hospitalRoute(floor, approach, room.point)?.at(-1), room.label).toEqual(room.point);
         expect(hospitalRoute(floor, room.point, hospital.liftApproach)?.at(-1), room.label).toEqual(
           hospital.liftApproach,
         );
       }
-      expect(canWalkInHospital(floor, [hospital.stairX, -5])).toBe(false);
+      if (floor < 2) expect(canWalkInHospital(floor, [hospital.stairX, -5])).toBe(false);
       expect(canWalkInHospital(floor, hospital.liftCabin)).toBe(false);
     }
-    expect(hospitalStairPath(0).at(-1)).toEqual([-3.5, hospital.rise, -10]);
-    expect(hospitalStairPath(1).at(-1)).toEqual([-3.5, 0, -1.5]);
+    expect(canWalkInHospital(2, [hospital.stairX, -5])).toBe(true);
+    expect(hospitalStairPath(0, "up").at(-1)).toEqual([-3.5, hospital.rise, -10]);
+    expect(hospitalStairPath(1, "down").at(-1)).toEqual([-3.5, 0, -1.5]);
+    expect(hospitalStairPath(1, "down")[0]).toEqual([-3.5, hospital.rise, -9]);
+    expect(hospitalStairPath(1, "up")).toEqual([]);
+    expect(hospitalStairPath(2, "up")).toEqual([]);
+    expect(hospitalStairPath(2, "down")).toEqual([]);
   });
 });

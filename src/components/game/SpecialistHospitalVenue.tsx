@@ -28,8 +28,6 @@ import { q } from "@/lib/game";
 import { specialistHospital } from "@/lib/specialist-hospital-location";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 
-const areaNames = { grounds: "Hospital grounds", 0: "Ground floor", 1: "First floor" };
-
 export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | undefined }) {
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery(q.equipment());
@@ -76,17 +74,22 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     return hospitalRoute(area, [x, z], point);
   }
 
-  function openDoors(path: WalkPoint[]) {
+  function openDoors(path: WalkPoint[], destination?: HospitalRoom) {
     if (area === "grounds") return;
-    setDoors(
-      hospitalRooms[area]
-        .filter((room) =>
-          path.some(
-            ([x, z]) => Math.abs(z - hospitalDoorZ(room)) < 0.39 && Math.abs(x - room.doorX) < 0.91,
-          ),
-        )
-        .map(({ id }) => id),
-    );
+    const crossed = hospitalRooms[area].filter((room) => {
+      const halfWidth = room.id === "reception" ? 1.48 : 0.85;
+      return path.some(([x, z]) =>
+        Math.abs(z - hospitalDoorZ(room)) < 0.82 &&
+        Math.abs(x - room.doorX) < halfWidth + 0.35,
+      );
+    });
+    setDoors([...new Set([...crossed.map(({ id }) => id), ...(destination ? [destination.id] : [])])]);
+  }
+
+  async function waitForDoors() {
+    // Commit the open state before movement, then allow the hinged leaf to clear the doorway.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 360));
   }
 
   function roomAt(point: WalkPoint) {
@@ -108,8 +111,9 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       return;
     }
     setStatus("");
-    openDoors(path);
+    openDoors(path, room ?? roomAt(point));
     try {
+      await waitForDoors();
       if (
         !(await walker.walk(path.map((step) => hospitalPoint(step, area)))) ||
         ticket.current !== request
@@ -123,9 +127,14 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
   }
 
   async function transfer(kind: NonNullable<typeof busy>) {
-    if (locked.current || failed || (kind === "entrance" ? area === 1 : area === "grounds")) return;
+    if (locked.current || failed || (kind === "entrance" && area !== "grounds" && area !== 0) || (kind !== "entrance" && area === "grounds")) return;
+    const stairUp = kind === "stairs" && area === 0;
     const target: HospitalArea =
-      kind === "entrance" ? (area === "grounds" ? 0 : "grounds") : area === 0 ? 1 : 0;
+      kind === "entrance"
+        ? area === "grounds" ? 0 : "grounds"
+        : kind === "lift"
+          ? area === 0 ? 1 : area === 1 ? 2 : 1
+          : stairUp ? 1 : 0;
     const approach =
       kind === "entrance"
         ? area === "grounds"
@@ -135,7 +144,9 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           ? hospital.liftApproach
           : area === 0
             ? hospital.lowerApproach
-            : hospital.upperApproach;
+            : area === 1
+              ? hospital.upperApproach
+              : hospital.topApproach;
     walker.cancel();
     setDoors([]);
     const path = routeTo(approach);
@@ -154,6 +165,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
     let arrived = false;
     let leftApproach = false;
     try {
+      await waitForDoors();
       if (!(await step(path.map((point) => hospitalPoint(point, area))))) return;
       leftApproach = true;
       if (kind === "entrance") {
@@ -162,16 +174,22 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
         arrived = await step([
           hospitalPoint(target === "grounds" ? hospital.porch : hospital.lobby, target),
         ]);
-      } else if (kind === "stairs" && area !== "grounds") {
-        setVisibleArea(1);
-        arrived = await step(hospitalStairPath(area));
+      } else if (kind === "stairs" && area !== "grounds" && area < 2) {
+        setVisibleArea(target);
+        arrived = await step(hospitalStairPath(area, stairUp ? "up" : "down"));
       } else {
+        setStatus("Lift doors opening");
         setLiftOpen(true);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 340));
         if (!(await step([hospitalPoint(hospital.liftCabin, area)]))) return;
         setLiftOpen(false);
+        setStatus("Lift travelling");
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 260));
         if (!(await step([hospitalPoint(hospital.liftCabin, target)]))) return;
         setVisibleArea(target);
         setLiftOpen(true);
+        setStatus("Lift doors opening");
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 340));
         arrived = await step([hospitalPoint(hospital.liftApproach, target)]);
       }
     } finally {
@@ -216,6 +234,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
               onRoom={(room) => void walkTo(room.point, room)}
               onLift={() => void transfer("lift")}
               onStairs={() => void transfer("stairs")}
+              liftY={walker.position[1]}
             />
             {character && (
               <WorldCharacter
@@ -234,7 +253,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
       <div data-venue-controls>
         {failed && <p role="alert">The 3D hospital could not load.</p>}
         <nav className="flex flex-wrap gap-1" aria-label="Hospital destinations">
-          {area !== 1 && (
+          {(area === "grounds" || area === 0) && (
             <Button
               size="sm"
               className="rounded-full"
@@ -267,15 +286,18 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
             </>
           ) : (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full"
-                disabled={disabled}
-                onClick={() => void transfer("stairs")}
-              >
-                Stairs {area === 0 ? "up" : "down"}
-              </Button>
+              {area === 0 && (
+                <Button size="sm" variant="outline" className="rounded-full" disabled={disabled}
+                  onClick={() => void transfer("stairs")}>
+                  Stairs up to first floor
+                </Button>
+              )}
+              {area === 1 && (
+                <Button size="sm" variant="outline" className="rounded-full" disabled={disabled}
+                  onClick={() => void transfer("stairs")}>
+                  Stairs down to ground floor
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -283,7 +305,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
                 disabled={disabled}
                 onClick={() => void transfer("lift")}
               >
-                Lift to {area === 0 ? "first floor" : "ground floor"}
+                Lift to {area === 0 ? "first floor" : area === 1 ? "second floor" : "ground floor"}
               </Button>
               {hospitalRooms[area].map((room) => (
                 <Button
@@ -301,7 +323,7 @@ export function SpecialistHospitalVenue({ immersive }: { immersive?: boolean | u
           )}
         </nav>
         <span role="status" className="text-xs">
-          {busy === "lift" ? "Taking the lift" : status}
+          {busy === "lift" ? "Taking the lift" : busy === "stairs" ? "Using stairs" : status}
         </span>
       </div>
     </section>

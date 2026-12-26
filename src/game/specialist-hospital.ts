@@ -1,7 +1,7 @@
 import { findGridWalkPath, type WalkPoint } from "./grid-walk-path";
 import type { RoomPoint } from "./house-navigation";
 
-export type HospitalFloor = 0 | 1;
+export type HospitalFloor = 0 | 1 | 2;
 export type HospitalArea = "grounds" | HospitalFloor;
 export type HospitalRect = { x: number; z: number; w: number; d: number };
 export type HospitalRoom = {
@@ -22,10 +22,12 @@ export const hospital = {
   lobby: [0, 9.5] as WalkPoint,
   ambulanceStop: [-13, 12.6] as WalkPoint,
   stairX: -3.5,
+  upperStairX: -0.9,
   stairBottom: -2.5,
   stairTop: -9,
   lowerApproach: [-3.5, -1.5] as WalkPoint,
   upperApproach: [-3.5, -10] as WalkPoint,
+  topApproach: [2.5, -4.5] as WalkPoint,
   liftApproach: [2.5, -4.5] as WalkPoint,
   liftCabin: [2.5, -7] as WalkPoint,
 };
@@ -123,7 +125,27 @@ export const hospitalRooms: Record<HospitalFloor, readonly HospitalRoom[]> = {
       use: "consultation",
     },
   ],
+  2: [
+    { id: "neonatal", label: "Neonatal Special Care", rect: { x: -11.5, z: -6.35, w: 11, d: 9.3 }, doorX: -11, point: [-11, -6], use: "beds" },
+    { id: "maternity", label: "Maternity & Delivery", rect: { x: -11.5, z: 6.35, w: 11, d: 9.3 }, doorX: -11, point: [-11, 6], use: "beds" },
+    { id: "inpatient", label: "Inpatient Ward", rect: { x: 8, z: -6.35, w: 8, d: 9.3 }, doorX: 8, point: [8, -6], use: "beds" },
+    { id: "specialist", label: "Specialist Consultation", rect: { x: 14.5, z: -6.35, w: 5, d: 9.3 }, doorX: 14.5, point: [14.5, -6], use: "consultation" },
+    { id: "records", label: "Administration & Medical Records", rect: { x: 8, z: 6.35, w: 8, d: 9.3 }, doorX: 8, point: [8, 6], use: "consultation" },
+    { id: "staff", label: "Staff & Support", rect: { x: 14.5, z: 6.35, w: 5, d: 9.3 }, doorX: 14.5, point: [14.5, 6], use: "diagnostics" },
+  ],
 };
+
+export const hospitalMachineInventory = [
+  { id: "ct-scanner", name: "CT scanner", department: "Diagnostic imaging" },
+  { id: "x-ray", name: "Digital X-ray unit", department: "Diagnostic imaging" },
+  { id: "ultrasound", name: "Ultrasound scanner", department: "Diagnostic imaging and maternity" },
+  { id: "patient-monitor", name: "Multiparameter patient monitor", department: "Emergency, wards and maternity" },
+  { id: "ventilator", name: "Mechanical ventilator", department: "Emergency and critical care" },
+  { id: "incubator", name: "Neonatal incubator", department: "Neonatal special care" },
+  { id: "anaesthesia-workstation", name: "Anaesthesia workstation", department: "Operating theatre" },
+  { id: "operating-light", name: "Ceiling-mounted surgical light", department: "Operating theatre" },
+  { id: "autoclave", name: "Medical autoclave / sterilizer", department: "Staff and sterile support" },
+] as const;
 
 export const hospitalRoomNotes: Record<HospitalRoom["use"], string> = {
   reception: "Visitor check-in and hospital information.",
@@ -216,11 +238,11 @@ function near([x, z]: WalkPoint, rect: HospitalRect, margin = 0.24) {
   return Math.abs(x - rect.x) < rect.w / 2 + margin && Math.abs(z - rect.z) < rect.d / 2 + margin;
 }
 
-const indoorObstacles = ([0, 1] as const).map((floor) => [
+const indoorObstacles = ([0, 1, 2] as const).map((floor) => [
   ...hospitalWalls(floor),
   ...hospitalRooms[floor].flatMap(hospitalFurnishings),
   hospitalLiftBounds,
-  hospitalStairVoid,
+  ...(floor < 2 ? [hospitalStairVoid] : []),
 ]);
 
 export function canWalkInHospital(area: HospitalArea, p: WalkPoint) {
@@ -250,7 +272,7 @@ export function hospitalRoute(area: HospitalArea, from: WalkPoint, to: WalkPoint
 
 export const hospitalPoint = ([x, z]: WalkPoint, area: HospitalArea): RoomPoint => [
   x,
-  area === 1 ? hospital.rise : 0,
+  area === 2 ? hospital.rise * 2 : area === 1 ? hospital.rise : 0,
   z,
 ];
 
@@ -261,8 +283,14 @@ export const hospitalStairSteps = Array.from({ length: stairSteps }, (_, i): Roo
   hospital.stairBottom + ((hospital.stairTop - hospital.stairBottom) * (i + 0.5)) / stairSteps,
 ]);
 
-export function hospitalStairPath(from: HospitalFloor): RoomPoint[] {
-  return from === 0
-    ? [...hospitalStairSteps, hospitalPoint(hospital.upperApproach, 1)]
-    : [...[...hospitalStairSteps].reverse(), hospitalPoint(hospital.lowerApproach, 0)];
+export function hospitalStairPath(from: HospitalFloor, direction: "up" | "down" = "down"): RoomPoint[] {
+  const lowerLanding: RoomPoint = [hospital.stairX, hospital.rise, hospital.stairTop];
+  if (from === 0 && direction === "up") {
+    return [...hospitalStairSteps, hospitalPoint(hospital.upperApproach, 1)];
+  }
+  if (from === 1 && direction === "down") {
+    return [lowerLanding, ...hospitalStairSteps.slice().reverse(), hospitalPoint(hospital.lowerApproach, 0)];
+  }
+  // The first-to-second-floor staircase is removed; the lift is the only route.
+  return [];
 }
