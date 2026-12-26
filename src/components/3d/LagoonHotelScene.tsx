@@ -125,7 +125,6 @@ function Exterior() {
           ))}
         </group>
       ))}
-      <WorldInstances items={facadeWindows} color={blue} tone="wall" castShadow={false} />
       <HotelFacadeDetails />
       <HotelFacadeDetails />
       {[-8.87, 8.87].map((x) => (

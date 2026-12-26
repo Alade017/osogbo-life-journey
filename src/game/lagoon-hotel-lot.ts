@@ -67,7 +67,10 @@ export const hotelLobby = [
     depth: 2.2,
     approach: [-6, 1.5],
   },
-  { id: "lounge", label: "Lounge", x: 0, z: 2.8, width: 3.6, depth: 1.6, approach: [0, 1.5] },
+  { id: "lounge", label: "Lounge", x: 0, z: 0.1, width: 3.2, depth: 1.5, approach: [0, 1.5] },
+  { id: "restaurant", label: "All-day dining restaurant", x: 1.0, z: -3.9, width: 3.0, depth: 2.0, approach: [1, -2.5] },
+  { id: "bar", label: "Executive bar & lounge", x: -2.8, z: 3.1, width: 2.8, depth: 1.5, approach: [-2.8, 1.7] },
+  { id: "banquet", label: "Conference & banquet hall", x: 2.0, z: 3.1, width: 3.4, depth: 2.0, approach: [2, 1.5] },
 ] as const;
 export type HotelStation = (typeof hotelLobby)[number];
 

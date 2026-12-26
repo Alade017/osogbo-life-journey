@@ -18,6 +18,9 @@ describe("Lagoon Hotel scene routing", () => {
       expect(hotelRoute(HOTEL.lobby, item.approach, 0)?.at(-1), item.label).toEqual(item.approach);
     }
     expect(hotelRoute(HOTEL.lobby, HOTEL.liftApproach, 0)).not.toBeNull();
+    for (const item of hotelLobby) {
+      expect(hotelRoute(HOTEL.lobby, item.approach, 0)?.at(-1), item.label).toEqual(item.approach);
+    }
   });
   it("links every floor through the lift and stairs with aligned landings", () => {
     for (const floor of hotelFloors) {
