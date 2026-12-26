@@ -208,7 +208,7 @@ export const CLINIC_WALLS: readonly ClinicRect[] = CLINIC_ROOMS.flatMap(roomWall
 export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
   { x: -22, z: -8, width: 44, depth: 4 },
   { x: -22, z: 4, width: 44, depth: 4 },
-  { x: -2, z: -4, width: 4, depth: 8 },
+  { x: -12, z: -4, width: 14, depth: 8 },
   { x: 2, z: 8, width: 4, depth: 10 },
 ];
 
@@ -291,7 +291,7 @@ export const CLINIC_EXTERIOR = {
   yardDepth: 58,
   waterTower: [27, -19] as ClinicPoint,
   ambulance: [-28, -3] as ClinicPoint,
-  securityPost: [1, 25] as ClinicPoint,
+  securityPost: [-6, 25] as ClinicPoint,
   visitorGateX: 4,
   ambulanceGateX: -26,
 } as const;
