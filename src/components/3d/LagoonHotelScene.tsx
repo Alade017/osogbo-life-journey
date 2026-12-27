@@ -150,11 +150,6 @@ function Exterior() {
           canopyScale: 1.43,
         }))}
       />
-      <Block at={[11.25, 0.06, -1.8]} size={[3.9, 0.16, 7.5]} color={cream} />
-      <Block at={[11.25, 0.153, -2.1]} size={[3.22, 0.04, 6.05]} color="#58a5af" />
-      {[1.05, 1.85].map((z) => (
-        <Block key={z} at={[11.25, 0.24, z]} size={[1.56, 0.16, 0.49]} color="#cfaf83" />
-      ))}
     </>
   );
 }
@@ -170,7 +165,7 @@ function PoolWater() {
   });
   return (
     <group ref={water} position={[11.25, 0.153, -2.1]}>
-      <Block at={[0, 0, 0]} size={[4.25, 0.045, 8.0]} color="#55aab7" />
+      <Block at={[0, 0, 0]} size={[4.25, 0.045, 8.0]} color="#55aab7" emissive="#1e758b" emissiveIntensity={0.24} />
       {[-2.4, 0, 2.4].map((z) => (
         <Block key={z} at={[0, 0.028, z]} size={[3.7, 0.012, 0.035]} color="#b9e1d8" alpha={0.58} />
       ))}
@@ -277,6 +272,9 @@ function CompoundGrounds() {
       <pointLight position={[20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
       <pointLight position={[0, 2.1, -15]} intensity={2.4} distance={12} color="#ffd59d" />
       <pointLight position={[0, 2.1, 18]} intensity={2.8} distance={12} color="#ffd59d" />
+      <pointLight position={[12.5, 2.4, -2.0]} intensity={3.8} distance={12} color="#69c6d5" />
+      <pointLight position={[-16.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
+      <pointLight position={[17.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
       {/* Security lodge and gated arrival */}
       <Block at={[-12.2, 0.9, 1.6]} size={[3.1, 1.8, 2.8]} color={cream} />
       <Block at={[-12.2, 1.85, 1.6]} size={[3.18, 0.16, 2.9]} color={green} />
@@ -296,10 +294,10 @@ function CompoundGrounds() {
           ))}
         </group>
       ))}
-      <Block at={[10.6, 1.65, -6.1]} size={[7.3, 3.3, 7.5]} color="#d8cbb3" />
-      <Block at={[10.6, 3.36, -6.1]} size={[7.55, 0.18, 7.75]} color={green} />
-      <Block at={[10.6, 1.65, -2.28]} size={[6.4, 2.3, 0.12]} color={blue} alpha={0.7} />
-      <CanvasLabel text="LEISURE & WELLNESS" position={[10.6, 3.05, -2.14]} fontSize={0.34} />
+      <Block at={[10.6, 1.65, -11.1]} size={[7.3, 3.3, 7.5]} color="#d8cbb3" />
+      <Block at={[10.6, 3.36, -11.1]} size={[7.55, 0.18, 7.75]} color={green} />
+      <Block at={[10.6, 1.65, -7.28]} size={[6.4, 2.3, 0.12]} color={blue} alpha={0.7} emissive="#b9d8d8" emissiveIntensity={0.12} />
+      <CanvasLabel text="POOL LOUNGE & CHANGING" position={[10.6, 3.05, -7.12]} fontSize={0.34} />
       {/* Pool surround, coping, water and sun loungers */}
       <group position={[1.3, 0, 0]}>
       <Block at={[11.2, 0.055, -2.1]} size={[6.4, 0.11, 9.6]} color="#d9c8a8" />
@@ -347,10 +345,10 @@ function CompoundGrounds() {
         <PalmTree key={x} x={x} z={i % 2 ? -10 : 5.1} scale={i % 2 ? 0.85 : 1} />
       ))}
       {/* Roof plant, service enclosure and elevated water tank */}
-      <Block at={[14.2, 0.85, -9.5]} size={[2.1, 1.7, 2.1]} color={cream} />
-      <Block at={[14.2, 1.75, -9.5]} size={[2.2, 0.14, 2.2]} color={green} />
-      <Block at={[14.2, 3.35, -9.5]} size={[0.25, 3.2, 0.25]} color={dark} />
-      <Block at={[14.2, 4.95, -9.5]} size={[1.2, 0.22, 1.2]} color={dark} />
+      <Block at={[18.4, 0.85, -12.4]} size={[2.1, 1.7, 2.1]} color={cream} />
+      <Block at={[18.4, 1.75, -12.4]} size={[2.2, 0.14, 2.2]} color={green} />
+      <Block at={[18.4, 3.35, -12.4]} size={[0.25, 3.2, 0.25]} color={dark} />
+      <Block at={[18.4, 4.95, -12.4]} size={[1.2, 0.22, 1.2]} color={dark} />
     </>
   );
 }
