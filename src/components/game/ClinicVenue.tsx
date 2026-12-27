@@ -4,7 +4,7 @@ import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q, rpc } from "@/lib/game";
 import { toast } from "sonner";
-import { Footprints, Map as MapIcon, User } from "lucide-react";
+import { Building2, Footprints, LocateFixed } from "lucide-react";
 import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -50,7 +50,7 @@ const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.35, pola
 const CLINIC_ABOVE_FRAME = {
   width: 48,
   depth: 42,
-  distanceScale: 0.66,
+  distanceScale: 0.78,
   polar: Math.PI / 4,
 } as const;
 
@@ -263,7 +263,7 @@ export function ClinicVenue({
               aria-pressed={!aboveView}
               onClick={() => setCameraView("follow")}
             >
-              <User aria-hidden="true" size={20} />
+              <LocateFixed aria-hidden="true" size={20} />
             </button>
             <button
               type="button"
@@ -272,7 +272,7 @@ export function ClinicVenue({
               aria-pressed={aboveView}
               onClick={() => setCameraView("above")}
             >
-              <MapIcon aria-hidden="true" size={20} />
+              <Building2 aria-hidden="true" size={20} />
             </button>
           </div>
         )}
