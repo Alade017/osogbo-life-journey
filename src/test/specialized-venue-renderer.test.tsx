@@ -53,6 +53,7 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
+  useNavigate: () => () => Promise.resolve(),
 }));
 vi.mock("@/components/3d/WorldScene", () => ({
   WorldCamera: () => null,

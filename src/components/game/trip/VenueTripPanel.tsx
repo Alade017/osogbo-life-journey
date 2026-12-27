@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { q } from "@/lib/game";
@@ -55,20 +56,24 @@ export function VenueTripPanel({
         disabled={playing || state.phase === "booking"}
         onGo={(destinationId, mode) => void start(destinationId, mode)}
       />
-      {state.phase !== "idle" && state.phase !== "done" && (
-        <div
-          role="dialog"
-          aria-label="Trip in progress"
-          className="fixed inset-0 z-50 flex flex-col bg-background"
-        >
-          <div className="flex justify-end p-3">
-            {state.phase !== "booking" && <TripSkipButton onSkip={skip} />}
-          </div>
-          <div className="relative flex-1">
-            <TripRouteScene state={state} renderCharacter={renderCharacter} />
-          </div>
-        </div>
-      )}
+      {state.phase !== "idle" &&
+        state.phase !== "done" &&
+        // Portalled to the body so the full-screen trip is not clipped or positioned by the venue.
+        createPortal(
+          <div
+            role="dialog"
+            aria-label="Trip in progress"
+            className="fixed inset-0 z-50 flex flex-col bg-background"
+          >
+            <div className="flex justify-end p-3">
+              {state.phase !== "booking" && <TripSkipButton onSkip={skip} />}
+            </div>
+            <div className="relative min-h-0 flex-1">
+              <TripRouteScene state={state} renderCharacter={renderCharacter} />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

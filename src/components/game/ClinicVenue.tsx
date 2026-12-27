@@ -9,6 +9,9 @@ import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { VenueTripPanel } from "@/components/game/trip/VenueTripPanel";
+import { useOwnsCar } from "@/hooks/use-owns-car";
+import { TRAVEL_MODES, allowedTravelModes } from "@/lib/transport-service";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
@@ -49,8 +52,9 @@ const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.6, polar
  * sits at 45 degrees, like a dollhouse. Interior walls and roof follow the same cutaway rules.
  */
 const CLINIC_ABOVE_FRAME = {
-  width: 48,
-  depth: 42,
+  // The clinic is drawn at CLINIC_SCALE, so the overhead frame shrinks with it to keep the same fit.
+  width: 48 * CLINIC_SCALE,
+  depth: 42 * CLINIC_SCALE,
   distanceScale: 0.7,
   polar: Math.PI / 4,
 } as const;
@@ -68,6 +72,7 @@ export function ClinicVenue({
   const headingRef = useRef(0);
   const walk = useClinicWalkthrough(slug, headingRef);
   const { data: character } = useQuery(q.character());
+  const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: equipment } = useQuery(q.equipment());
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const rawAppearance = character?.appearance;
@@ -336,6 +341,24 @@ export function ClinicVenue({
       <details data-venue-controls open={!immersive}>
         <summary>Clinic rooms & patient services</summary>
         <div className="space-y-3">
+          <VenueTripPanel
+            currentSlug={slug}
+            modes={allowedTravelModes(TRAVEL_MODES, ownsCar)}
+            renderCharacter={(pose) =>
+              character ? (
+                <WorldCharacter
+                  name={character.name}
+                  gender={character.gender}
+                  appearance={appearance}
+                  equipment={playerEquipment}
+                  position={pose.position}
+                  yaw={pose.yaw}
+                  animation={pose.animation}
+                  running={pose.running}
+                />
+              ) : null
+            }
+          />
           {
             <>
               <div role="group" aria-label="Clinic rooms" className="flex flex-wrap gap-2">
