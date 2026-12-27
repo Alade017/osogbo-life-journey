@@ -954,19 +954,27 @@ export function LagoonHotelCamera({
   const first = useRef(true);
   useFrame(({ camera, size, invalidate }, delta) => {
     const outside = area === "forecourt";
-    const portrait = Math.max(1, 0.88 / Math.max(0.3, size.width / size.height));
-    const distance = (outside ? 2.28 : 1.22) * portrait;
+    const viewCamera = camera as OrthographicCamera;
+    const aspect = Math.max(0.3, size.width / Math.max(1, size.height));
+    const viewWidth = outside ? 54 : 22;
+    const viewHeight = viewWidth / aspect;
+    viewCamera.left = -viewWidth / 2;
+    viewCamera.right = viewWidth / 2;
+    viewCamera.top = viewHeight / 2;
+    viewCamera.bottom = -viewHeight / 2;
+    viewCamera.zoom = 1;
+    viewCamera.updateProjectionMatrix();
     desired.current.set(
       wide ? 0 : player[0] * 0.32,
-      outside ? 5.8 : player[1] + 0.78,
-      outside ? 3.35 : player[2] * 0.39,
+      outside ? 6.0 : player[1] + 0.78,
+      outside ? 2.2 : player[2] * 0.39,
     );
     const blend =
       first.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? 1
         : 1 - Math.exp(-8 * Math.min(delta, 0.1));
     target.current.lerp(desired.current, blend);
-    eye.current.set(9.9 * distance, 13.1 * distance, 16.1 * distance).add(target.current);
+    eye.current.set(9.9, 16.5, 20.1).add(target.current);
     camera.position.lerp(eye.current, blend);
     camera.lookAt(target.current);
     first.current = false;
