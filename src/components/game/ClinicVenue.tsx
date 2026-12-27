@@ -40,7 +40,7 @@ import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
  * character then stands roughly a fifth of the screen tall inside and a tenth outside.
  */
 /** Inside: a close, character-following frame on the interior. */
-const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 1.1, polar: 1.1 } as const;
+const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 1.1, polar: 0.95 } as const;
 /** Outside: a wider follow frame that shows the roof and the yard around the player. */
 const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.6, polar: 1.1 } as const;
 /**

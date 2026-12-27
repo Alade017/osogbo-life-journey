@@ -857,3 +857,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Collapsed clinic room list: a card behind the title so it reads over the 3D scene. */
+.destination-scene [data-venue-controls]:not([open]) {
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  color: var(--foreground);
+  border-radius: 999px;
+}
+.destination-scene [data-venue-controls]:not([open]) summary {
+  color: var(--foreground);
+  font-size: 0.8rem;
+}

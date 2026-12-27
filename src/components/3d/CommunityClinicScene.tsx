@@ -822,8 +822,16 @@ function ExteriorRoof() {
   );
 }
 
+/**
+ * Outside walls are drawn taller than the interior walls so the building reads as a full clinic
+ * from the yard. This is visual only: walking and the interior use CLINIC_WALLS and the cutaway
+ * height, which are unchanged. The roof is lifted by the same amount to stay on the walls.
+ */
+const EXTERIOR_WALL_HEIGHT = 4.8;
+
 function ClinicExteriorBuilding() {
-  const h = CLINIC_BUILDING.wallHeight;
+  const h = EXTERIOR_WALL_HEIGHT;
+  const roofLift = EXTERIOR_WALL_HEIGHT - CLINIC_BUILDING.wallHeight;
   return (
     <group name="clinic-exterior-building">
       <Box position={[0, -0.08, 0]} size={[45, 0.5, 37]} color={WORLD_PALETTE.concrete} />
@@ -856,7 +864,9 @@ function ClinicExteriorBuilding() {
         <Box key={x} position={[x, 1.55, 20.8]} size={[0.28, 3.1, 0.28]} color="#c49c62" />
       ))}
       <Box position={[0, 0.35, 18.8]} size={[44, 0.45, 1.8]} color="#c8a86e" />
-      <ExteriorRoof />
+      <group position={[0, roofLift, 0]}>
+        <ExteriorRoof />
+      </group>
     </group>
   );
 }
