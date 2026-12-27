@@ -226,7 +226,7 @@ function CompoundGrounds() {
         <group key={spot.x + ":" + spot.z}>
           <Block at={[spot.x - 1.72, 0.012, spot.z]} size={[0.055, 0.025, 2.35]} color="#eee8d9" />
           <Block at={[spot.x + 1.72, 0.012, spot.z]} size={[0.055, 0.025, 2.35]} color="#eee8d9" />
-          <ParkingCar x={spot.x} z={spot.z} color={["#d6d8d2", "#315f83", "#9c3f32", "#d5a33c", "#3f6d55", "#202b32"][index % 6]} />
+          <ParkingCar x={spot.x} z={spot.z} color={["#d6d8d2", "#315f83", "#9c3f32", "#d5a33c", "#3f6d55", "#202b32"][index % 6]!} />
         </group>
       ))}
       <Block at={[-10.7, 0.08, 7.5]} size={[2.1, 0.16, 5.1]} color="#75906c" />
