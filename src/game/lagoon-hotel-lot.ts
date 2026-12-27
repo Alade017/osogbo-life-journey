@@ -81,7 +81,7 @@ export type HotelStation = (typeof hotelLobby)[number] | (typeof hotelLeisure)[n
 
 // Four rooms on each side of the central corridor. The positive-side bank is
 // mirrored in the scene so both banks open onto the shared corridor.
-export const hotelRooms = [-5.7, -1.9, 1.9, 5.7].flatMap((x, index) =>
+export const hotelRooms = [-7, -4, -1, 2].flatMap((x, index) =>
   ([-1, 1] as const).map((side) => ({
     x,
     index: index + (side === 1 ? 4 : 0),
@@ -141,15 +141,15 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
       if (!room) return false;
       if (Math.abs(z) < 1.8 && Math.abs(x - room.x) > 0.57) return false;
       if (!clearBox(x, z, {
-        x: room.x - room.side * 0.39,
+        x: room.x - room.side * 0.39 * 0.72,
         z: room.side * 4.45,
-        width: 1.47,
+        width: 1.47 * 0.72,
         depth: 1.93,
       })) return false;
       if (!clearBox(x, z, {
-        x: room.x + room.side * 0.97,
+        x: room.x + room.side * 0.97 * 0.72,
         z: room.side * 4.45,
-        width: 0.7,
+        width: 0.7 * 0.72,
         depth: 1.7,
       })) return false;
     }
