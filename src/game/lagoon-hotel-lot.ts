@@ -9,7 +9,7 @@ export const HOTEL = {
   rise: 3.55,
   front: 6,
   width: 19,
-  depth: 12,
+  depth: 13.6,
   spawn: [0, 11] as WalkPoint,
   porch: [0, 7] as WalkPoint,
   lobby: [0, 5] as WalkPoint,
@@ -73,7 +73,7 @@ export const hotelLobby = [
   { id: "banquet", label: "Conference & banquet hall", x: 2.5, z: 2.5, width: 5.8, depth: 4.0, approach: [2.5, 0.1] },
 ] as const;
 export const hotelLeisure = [
-  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -3.5, width: 6.0, depth: 2.25, approach: [8.7, -3.5] as WalkPoint },
+  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -5.0, width: 7.2, depth: 4.2, approach: [7.4, -5.0] as WalkPoint },
   { id: "spa", label: "Spa & massage treatment rooms", x: 10.6, z: -6.0, width: 6.0, depth: 2.25, approach: [8.7, -6.0] as WalkPoint },
   { id: "game", label: "Game room & recreation lounge", x: 10.6, z: -8.5, width: 6.0, depth: 2.25, approach: [8.7, -8.5] as WalkPoint },
 ] as const;
@@ -94,6 +94,14 @@ export type HotelRoom = (typeof hotelRooms)[number];
 export const hotelRoomsForFloor = (floor: HotelFloor) =>
   floor === 3 ? hotelRooms.filter((room) => room.side === -1) : hotelRooms;
 export const roomNumber = (floor: HotelFloor, index: number) => floor * 100 + index + 1;
+export const hotelParking = [-10, -6, -2, 2, 6, 10].flatMap((z) =>
+  ([-16.2, 16.2] as const).map((x) => ({
+    x,
+    z,
+    width: 3.25,
+    depth: 1.9,
+  })),
+);
 export const hotelLandscaping = [
   { x: -6.8, z: 9.5, width: 2.3, depth: 3 },
   { x: 6.8, z: 9.5, width: 2.3, depth: 3 },
@@ -107,6 +115,8 @@ export const waitingPartitions = [-8.32, -4.48].map((x) => ({
 const lobbyObstacles = [...hotelLobby, ...waitingPartitions];
 const forecourtObstacles = [
   ...hotelLandscaping,
+  ...hotelParking,
+  { x: -12.2, z: 1.6, width: 3.1, depth: 2.8 },
   ...[-3.35, 3.35].map((x) => ({ x, z: 8.75, width: 0.34, depth: 0.34 })),
 ];
 const cabin = { x: 6.5, z: 3.75, width: 2.35, depth: 2.5 };
@@ -125,7 +135,7 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
   return findGridWalkPath(from, to, ([x, z]) => {
     if (
       area === "forecourt"
-        ? Math.abs(x) > 9 || z < 6.5 || z > 12
+        ? Math.abs(x) > 20.5 || z < -15 || z > 18
         : area === 3
           ? x < -9 || x > 14.5 || z < -10 || z > 5.5
           : Math.abs(x) > 9 || Math.abs(z) > 5.5
