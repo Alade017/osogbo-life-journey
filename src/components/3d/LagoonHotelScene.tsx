@@ -1,6 +1,6 @@
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
-import { MathUtils, Vector3, type Group } from "three";
+import { MathUtils, OrthographicCamera, Vector3, type Group } from "three";
 import { CanvasLabel } from "./CanvasLabel";
 import { WorldTrees } from "./WorldScene";
 import {
@@ -810,12 +810,13 @@ export function LagoonHotelScene({
         [3.7, 5.3, -0.58, 6.8],
         ...(area === 3 ? [[5.3, 14.5, -10, -2] as [number, number, number, number]] : []),
       ]
-    : [[-9.5, 9.5, outside ? 6 : -6, outside ? 12.5 : 6]];
+    : [outside ? [-21, 21, -15.5, 18.5] : [-9.5, 9.5, -6, 6]];
   return (
     <>
-      <color attach="background" args={[outside ? "#d6e1d5" : "#e0d3bc"]} />
-      <hemisphereLight args={["#fff4df", "#839887", 2.02]} />
-      <directionalLight position={[-10, 19, 13]} intensity={1.75} color="#ffeacb" />
+      <color attach="background" args={[outside ? "#101a1b" : "#18201f"]} />
+      <ambientLight intensity={0.62} />
+      <hemisphereLight args={["#c6d4e2", "#42544d", 0.92]} />
+      <directionalLight position={[-10, 19, 13]} intensity={0.72} color="#b9c8e0" />
       {sections.map(([left, right, near, far]) => (
         <mesh
           key={left + ":" + near}
