@@ -129,6 +129,16 @@ export function WorldLighting({
 }
 
 /** Responsive framing is derived from scene extents, including portrait screens. */
+/** How quickly the camera swings behind the direction of travel, per second. */
+const WORLD_CAMERA_ALIGN_RATE = 3;
+/** How long after a drag the auto-align waits before it resumes. */
+const ALIGN_RESUME_MS = 1200;
+
+/** Wraps an angle into (-π, π] so turns always take the shorter way round. */
+function wrapAngle(angle: number) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
 /** How quickly the follow camera catches up with its target, per second (higher is snappier). */
 const WORLD_CAMERA_FOLLOW_RATE = 6;
 
@@ -151,6 +161,9 @@ export function WorldCamera({
   freeExplore = false,
   follow,
   headingRef,
+  autoAlign = false,
+  travelling = false,
+  travelYaw = 0,
 }: {
   width: number;
   depth: number;
@@ -174,6 +187,15 @@ export function WorldCamera({
   follow?: readonly [number, number, number] | undefined;
   /** Receives the camera's heading in radians every frame, for direction-relative controls. */
   headingRef?: { current: number } | undefined;
+  /**
+   * While the followed character is moving, the camera swings round to sit behind its direction of
+   * travel. Pauses while the player drags the view, and resumes shortly after.
+   */
+  autoAlign?: boolean;
+  /** Whether the followed character is moving right now. */
+  travelling?: boolean;
+  /** The followed character's facing in radians (same convention as the character's yaw). */
+  travelYaw?: number;
 }) {
   const { camera, size, invalidate } = useThree();
   const controls = useRef<Controls>(null);
@@ -198,6 +220,10 @@ export function WorldCamera({
   const followY = follow?.[1];
   const followZ = follow?.[2];
   const followAt = useRef<[number, number, number] | null>(null);
+  // Auto-align state: the azimuth the camera is easing toward, and when the player last dragged.
+  const alignAzimuth = useRef(azimuth);
+  const userDragging = useRef(false);
+  const resumeAlignAt = useRef(0);
   useLayoutEffect(() => {
     followAt.current =
       followX === undefined || followY === undefined || followZ === undefined
@@ -299,6 +325,32 @@ export function WorldCamera({
           invalidate();
         }
       }
+      if (orbit) {
+        const aligning =
+          autoAlign &&
+          travelling &&
+          !userDragging.current &&
+          performance.now() >= resumeAlignAt.current;
+        if (aligning) {
+          // Sit behind the direction of travel: the travel direction is (sin yaw, cos yaw), so the
+          // camera's azimuth is yaw + π, eased by the shortest turn.
+          const turn = wrapAngle(travelYaw + Math.PI - alignAzimuth.current);
+          alignAzimuth.current += turn * (1 - Math.exp(-dt * WORLD_CAMERA_ALIGN_RATE));
+          const dist = framing.current?.d ?? orbit.getDistance();
+          const t = orbit.target;
+          camera.position.set(
+            t.x + Math.sin(alignAzimuth.current) * Math.sin(polar) * dist,
+            t.y + Math.cos(polar) * dist,
+            t.z + Math.cos(alignAzimuth.current) * Math.sin(polar) * dist,
+          );
+          orbit.update();
+          invalidate();
+        } else {
+          // Not aligning: remember the camera's current angle so the next turn starts from it.
+          const t = orbit.target;
+          alignAzimuth.current = Math.atan2(camera.position.x - t.x, camera.position.z - t.z);
+        }
+      }
       return;
     }
     const pose = active.step(dt);
@@ -319,7 +371,12 @@ export function WorldCamera({
       enablePan={freeExplore}
       enableDamping={false}
       enableRotate={!stage || horizontalOrbit || verticalOrbit}
+      onStart={() => {
+        userDragging.current = true;
+      }}
       onEnd={() => {
+        userDragging.current = false;
+        resumeAlignAt.current = performance.now() + ALIGN_RESUME_MS;
         if (!controls.current || !onZoomChange) return;
         onZoomChange(
           Math.max(minZoom, Math.min(maxZoom, distance / controls.current.getDistance())),
@@ -342,10 +399,14 @@ export function WorldCamera({
             : polar + (stage ? 0 : 0.08)
       }
       minAzimuthAngle={
-        freeExplore ? -Infinity : azimuth - (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
+        freeExplore || autoAlign
+          ? -Infinity
+          : azimuth - (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
       }
       maxAzimuthAngle={
-        freeExplore ? Infinity : azimuth + (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
+        freeExplore || autoAlign
+          ? Infinity
+          : azimuth + (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
       }
     />
   );

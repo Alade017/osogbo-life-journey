@@ -4,7 +4,7 @@ import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q, rpc } from "@/lib/game";
 import { toast } from "sonner";
-import { Building2, Footprints, LocateFixed } from "lucide-react";
+import { Footprints } from "lucide-react";
 import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -40,9 +40,9 @@ import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
  * character then stands roughly a fifth of the screen tall inside and a tenth outside.
  */
 /** Inside: a close, character-following frame on the interior. */
-const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 0.78, polar: 1.1 } as const;
+const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 1.1, polar: 1.1 } as const;
 /** Outside: a wider follow frame that shows the roof and the yard around the player. */
-const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.35, polar: 1.1 } as const;
+const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.6, polar: 1.1 } as const;
 /**
  * Above: an overhead view of the whole clinic and its yard. It does not follow the player and
  * sits at 45 degrees, like a dollhouse. Interior walls and roof follow the same cutaway rules.
@@ -50,7 +50,7 @@ const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.35, pola
 const CLINIC_ABOVE_FRAME = {
   width: 48,
   depth: 42,
-  distanceScale: 0.78,
+  distanceScale: 0.7,
   polar: Math.PI / 4,
 } as const;
 
@@ -215,6 +215,9 @@ export function ClinicVenue({
                 scaleDistanceLimits
                 follow={aboveView ? undefined : [walk.position[0], 1.2, walk.position[1]]}
                 horizontalOrbit={!aboveView}
+                autoAlign={!aboveView}
+                travelling={walk.walking || walk.steering}
+                travelYaw={walk.steering ? walk.steerYaw : walk.yaw}
                 headingRef={headingRef}
               />
               <WorldLighting size={64} />
@@ -263,7 +266,7 @@ export function ClinicVenue({
               aria-pressed={!aboveView}
               onClick={() => setCameraView("follow")}
             >
-              <LocateFixed aria-hidden="true" size={20} />
+              <span aria-hidden="true">🧍</span>
             </button>
             <button
               type="button"
@@ -272,7 +275,7 @@ export function ClinicVenue({
               aria-pressed={aboveView}
               onClick={() => setCameraView("above")}
             >
-              <Building2 aria-hidden="true" size={20} />
+              <span aria-hidden="true">🗺️</span>
             </button>
           </div>
         )}
