@@ -73,7 +73,7 @@ export const hotelLobby = [
   { id: "banquet", label: "Conference & banquet hall", x: 2.5, z: 2.5, width: 5.8, depth: 4.0, approach: [2.5, 0.1] },
 ] as const;
 export const hotelLeisure = [
-  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -5.0, width: 7.2, depth: 4.2, approach: [7.4, -5.0] as WalkPoint },
+  { id: "gym", label: "Fitness gym & wellness centre", x: 10.6, z: -5.0, width: 7.2, depth: 4.2, approach: [8.7, -5.0] as WalkPoint },
   { id: "spa", label: "Spa & massage treatment rooms", x: 10.6, z: -6.0, width: 6.0, depth: 2.25, approach: [8.7, -6.0] as WalkPoint },
   { id: "game", label: "Game room & recreation lounge", x: 10.6, z: -8.5, width: 6.0, depth: 2.25, approach: [8.7, -8.5] as WalkPoint },
 ] as const;
@@ -95,7 +95,7 @@ export const hotelRoomsForFloor = (floor: HotelFloor) =>
   floor === 3 ? hotelRooms.filter((room) => room.side === -1) : hotelRooms;
 export const roomNumber = (floor: HotelFloor, index: number) => floor * 100 + index + 1;
 export const hotelParking = [-10, -6, -2, 2, 6, 10].flatMap((z) =>
-  ([-16.2, 16.2] as const).map((x) => ({
+  ([-16.2, 17.2] as const).map((x) => ({
     x,
     z,
     width: 3.25,
