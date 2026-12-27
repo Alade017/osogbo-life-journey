@@ -12,6 +12,7 @@ import {
   hotelLobby,
   hotelLeisure,
   hotelRooms,
+  hotelRoomsForFloor,
   roomNumber,
   waitingPartitions,
   type HotelArea,
@@ -437,7 +438,7 @@ function GuestRoom({
 }) {
   const accent = floor === 1 ? green : floor === 2 ? "#456675" : "#8a624f";
   return (
-    <group position-x={room.x}>
+    <group position-x={room.x} rotation-y={room.side === 1 ? Math.PI : 0}>
       <Block at={[0, 0.012, -3.49]} size={[3.32, 0.026, 3.99]} color="#c7ae89" />
       <Block at={[-1.68, 0.79, -3.49]} size={[0.115, 1.58, 4.01]} color={cream} />
       {[-1.26, 1.26].map((x) => (
@@ -806,12 +807,24 @@ export function LagoonHotelScene({
             ) : area === 3 ? (
               <>
                 <Block at={[-3.22, 0.014, 0.11]} size={[11.83, 0.035, 1.66]} color="#738579" />
+                {hotelRoomsForFloor(area).map((room) => (
+                  <GuestRoom
+                    key={room.index}
+                    room={room}
+                    floor={area}
+                    nearDoor={
+                      Math.abs(player[0] - room.door[0]) < 0.9 &&
+                      Math.abs(player[2] - room.door[1]) < 1.45
+                    }
+                    onRoom={() => onRoom(room)}
+                  />
+                ))}
                 <HotelLeisure onStation={onStation} />
               </>
             ) : (
               <>
                 <Block at={[-3.22, 0.014, 0.11]} size={[11.83, 0.035, 1.66]} color="#738579" />
-                {hotelRooms.map((room) => (
+                {hotelRoomsForFloor(area).map((room) => (
                   <GuestRoom
                     key={room.index}
                     room={room}
