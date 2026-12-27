@@ -134,12 +134,12 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
     if (area === 3 && x >= 8.6 && z <= -1.1) return true;
     if (!clearBox(x, z, cabin)) return false;
     // Keep the lift lobby and the cross-corridor between the room bank and stair core walkable.
-    if ((x >= 3.45 && z > 1.1) || (x > 1.87 && x < 3.45 && Math.abs(z) <= 2.5)) return true;
+    if ((x >= 3.45 && z > 1.1) || (x > 2.71 && x < 3.45 && Math.abs(z) <= 2.5)) return true;
     if (x >= 3.45 && x <= 8.6 && z >= -5 && z <= -0.25) return false;
     if (area === 0) return lobbyObstacles.every((item) => clearBox(x, z, item));
     if (Math.abs(z) > 1.1) {
       const side = z < 0 ? -1 : 1;
-      const room = hotelRooms.find((item) => item.side === side && Math.abs(x - item.x) < 1.35);
+      const room = hotelRooms.find((item) => item.side === side && Math.abs(x - item.x) < 1.65);
       if (!room) return false;
       if (Math.abs(z) < 1.8 && Math.abs(x - room.x) > 0.57) return false;
       if (!clearBox(x, z, {
