@@ -11,6 +11,7 @@ import {
   CLINIC_EXTERIOR,
   CLINIC_PARKING,
   CLINIC_ROOMS,
+  CLINIC_SCALE,
   CLINIC_WALLS,
   type ClinicRect,
   type ClinicRoom,
@@ -372,8 +373,8 @@ function ClinicRoomSign({ room }: { room: ClinicRoom }) {
           ? room.x
           : room.x + room.width;
   const position: Point3 = vertical
-    ? [wallCoordinate + (side === "west" ? 0.18 : -0.18), 2.72, center[1]]
-    : [center[0], 2.72, wallCoordinate + (side === "north" ? 0.18 : -0.18)];
+    ? [wallCoordinate + (side === "west" ? 0.06 : -0.06), 2.95, center[1]]
+    : [center[0], 2.95, wallCoordinate + (side === "north" ? 0.06 : -0.06)];
   return (
     <group position={position} rotation={[0, vertical ? Math.PI / 2 : 0, 0]}>
       <Box
@@ -1196,7 +1197,7 @@ function CommunityClinicContents({
   onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   return (
-    <group name="community-clinic-blueprint">
+    <group name="community-clinic-blueprint" scale={CLINIC_SCALE}>
       {onWalkTo && (
         // Invisible floor over the building and the yard: taps on corridors, clear floor or the
         // grounds walk there. Room and furniture tiles sit above it and stop the event first.
@@ -1205,7 +1206,9 @@ function CommunityClinicContents({
           rotation={[-Math.PI / 2, 0, 0]}
           onClick={(event) => {
             event.stopPropagation();
-            if (event.delta <= 5) onWalkTo([event.point.x, event.point.z]);
+            // event.point is in world metres; walking is in layout metres.
+            if (event.delta <= 5)
+              onWalkTo([event.point.x / CLINIC_SCALE, event.point.z / CLINIC_SCALE]);
           }}
         >
           <planeGeometry args={[CLINIC_EXTERIOR.yardWidth, CLINIC_EXTERIOR.yardDepth]} />

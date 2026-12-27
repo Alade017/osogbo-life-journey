@@ -25,6 +25,13 @@ export const CLINIC_BUILDING = {
   wallThickness: 0.22,
 } as const;
 
+/**
+ * Visual scale of the whole clinic (building, yard, props). Layout data, walking and collisions
+ * stay in layout metres; the scene is drawn at this scale and the character is placed at
+ * layout position × CLINIC_SCALE, so the clinic reads smaller against a character-sized camera.
+ */
+export const CLINIC_SCALE = 0.75;
+
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   {
     id: "doctor-consultation-1",

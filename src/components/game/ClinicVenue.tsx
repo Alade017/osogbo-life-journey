@@ -4,7 +4,7 @@ import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q, rpc } from "@/lib/game";
 import { toast } from "sonner";
-import { Footprints } from "lucide-react";
+import { PersonStanding } from "lucide-react";
 import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -25,6 +25,7 @@ import {
   CLINIC_ROOM_APPROACH,
   CLINIC_STABLE_APPROACH,
   CLINIC_ROOMS,
+  CLINIC_SCALE,
   CLINIC_SPAWN,
 } from "@/game/community-clinic-layout";
 import type { ClinicVisit, ClinicVisitStatus } from "@/lib/clinic-visit";
@@ -137,8 +138,14 @@ export function ClinicVenue({
       : visit?.staff?.onDuty
         ? visit.staff
         : null;
-  const staffPosition =
-    visit?.status === "examination" ? ([-16.2, 0.06, -11] as const) : ([7, 0.06, -11] as const);
+  // Staff positions are layout metres; the scene is drawn at CLINIC_SCALE.
+  const staffLayout =
+    visit?.status === "examination" ? ([-16.2, -11] as const) : ([7, -11] as const);
+  const staffPosition = [
+    staffLayout[0] * CLINIC_SCALE,
+    0.06,
+    staffLayout[1] * CLINIC_SCALE,
+  ] as const;
 
   const selectRoom = useCallback((roomId: string) => {
     setRoom(roomId);
@@ -213,7 +220,11 @@ export function ClinicVenue({
                 polarAngle={frame.polar}
                 distanceScale={frame.distanceScale}
                 scaleDistanceLimits
-                follow={aboveView ? undefined : [walk.position[0], 1.2, walk.position[1]]}
+                follow={
+                  aboveView
+                    ? undefined
+                    : [walk.position[0] * CLINIC_SCALE, 1.2, walk.position[1] * CLINIC_SCALE]
+                }
                 horizontalOrbit={!aboveView}
                 autoAlign={!aboveView}
                 travelling={walk.walking || walk.steering}
@@ -236,7 +247,11 @@ export function ClinicVenue({
                   gender={character.gender}
                   appearance={appearance}
                   equipment={playerEquipment}
-                  position={[walk.position[0], 0.06, walk.position[1]]}
+                  position={[
+                    walk.position[0] * CLINIC_SCALE,
+                    0.06,
+                    walk.position[1] * CLINIC_SCALE,
+                  ]}
                   facing={walk.facing}
                   animation={walk.walking || walk.steering ? "walk" : "idle"}
                   yaw={walk.steering ? walk.steerYaw : walk.walking ? walk.yaw : undefined}
@@ -294,7 +309,7 @@ export function ClinicVenue({
               walk.setRunning(!walk.running);
             }}
           >
-            <Footprints aria-hidden="true" size={18} />
+            <PersonStanding aria-hidden="true" size={18} />
           </button>
         )}
 

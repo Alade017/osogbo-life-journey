@@ -869,3 +869,9 @@
   color: var(--foreground);
   font-size: 0.8rem;
 }
+
+/* Clinic object sheet sizes to its content, so short entries do not leave a large empty panel. */
+.destination-sheet.clinic-object-sheet {
+  height: auto;
+  max-height: 46dvh;
+}

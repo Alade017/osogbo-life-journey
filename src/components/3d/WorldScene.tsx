@@ -242,7 +242,10 @@ export function WorldCamera({
       !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const startBlend = framingChanged && !!orbit && !reducedMotion;
     livePose.current = () => {
-      const target = new Vector3(x, y, z);
+      // A view change blends toward the followed character, not the fixed target, so the
+      // character stays in frame when the framing changes outside the building.
+      const goal = followAt.current;
+      const target = goal ? new Vector3(goal[0], goal[1], goal[2]) : new Vector3(x, y, z);
       const position = new Vector3(
         Math.sin(azimuth) * Math.sin(polar),
         Math.cos(polar),
