@@ -132,6 +132,7 @@ function Exterior() {
         <Block key={x} at={[x, height / 2, 6.12]} size={[0.46, height, 0.23]} color={timber} />
       ))}
       <Block at={[0, 3.26, 7.45]} size={[7.5, 0.29, 3.25]} color={green} />
+      <Block at={[0, 3.08, 6.42]} size={[8.6, 0.14, 0.24]} color="#d7c39f" />
       <Block at={[0, 3.43, 8.9]} size={[7.7, 0.16, 0.18]} color={cream} />
       <Block at={[0, 3.53, 7.45]} size={[7.65, 0.14, 3.3]} color="#eee5d5" />
       <Block at={[0, 3.53, 9.03]} size={[7.55, 0.39, 0.19]} color={green} />
@@ -681,6 +682,7 @@ function HotelLeisure({ onStation }: { onStation: (item: HotelStation) => void }
           <Block at={[-item.width / 2, 1.34, -0.86]} size={[0.13, 2.68, 0.58]} color={cream} />
           <Block at={[-item.width / 2, 1.34, 0.86]} size={[0.13, 2.68, 0.58]} color={cream} />
           <Block at={[0, 2.72, 0]} size={[item.width, 0.12, item.depth]} color="#e9dfcc" />
+          <pointLight position={[0, 2.35, 0]} intensity={2.6} distance={10} color="#ffe0b0" />
           <Block at={[0, 0.13, 0]} size={[item.width - 0.18, 0.08, item.depth - 0.18]} color={item.id === "gym" ? "#899b91" : "#d8c9b1"} />
           <Block at={[0, 2.12, -item.depth / 2 + 0.09]} size={[item.width - 0.35, 0.12, 0.08]} color={green} />
           <Block at={[0, 1.62, -item.depth / 2 + 0.11]} size={[item.width - 0.48, 0.055, 0.045]} color={timber} />
