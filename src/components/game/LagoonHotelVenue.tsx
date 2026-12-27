@@ -195,7 +195,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   function visit(room: HotelRoom) {
-    if (area > 0 && area !== "forecourt")
+    if (area === 1 || area === 2 || area === 3)
       void walkTo(room.approach, `Room ${roomNumber(area, room.index)}`);
   }
 
@@ -322,7 +322,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
         {area !== "forecourt" && (
           <nav
             key={area}
-            aria-label={area === 0 ? "Lobby destinations" : area === 3 ? "Leisure facilities" : "Guest rooms"}
+            aria-label={area === 0 ? "Lobby destinations" : area === 3 ? "Guest rooms and gym" : "Guest rooms"}
             className="venue-waypoints"
           >
             {area === 0
