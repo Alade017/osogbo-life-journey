@@ -9,6 +9,7 @@ import {
   hotelFlights,
   hotelFloors,
   hotelLandscaping,
+  hotelParking,
   hotelLobby,
   hotelLeisure,
   hotelRooms,
@@ -35,17 +36,23 @@ function Block({
   size,
   color,
   alpha = 1,
+  emissive = "#000000",
+  emissiveIntensity = 0,
 }: {
   at: HotelPoint;
   size: HotelPoint;
   color: string;
   alpha?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
 }) {
   return (
     <mesh position={at}>
       <boxGeometry args={size} />
       <meshStandardMaterial
         color={color}
+        emissive={emissive}
+        emissiveIntensity={emissiveIntensity}
         roughness={0.82}
         transparent={alpha < 1}
         opacity={alpha}
@@ -93,8 +100,6 @@ function Exterior() {
   const height = HOTEL.rise * hotelFloors.length;
   return (
     <>
-      <Block at={[0, -0.21, 2.9]} size={[28, 0.37, 22]} color="#ae8e73" />
-      <Block at={[0, -0.21, 12.8]} size={[30, 0.34, 2]} color="#626864" />
       <Block at={[0, (height + 2.8) / 2, -0.4]} size={[19, height - 2.8, 13.6]} color={stone} />
       {[-5.4, 5.4].map((x) => (
         <Block key={x} at={[x, 1.4, -0.4]} size={[8.1, 2.8, 13.6]} color={stone} />
@@ -120,6 +125,9 @@ function Exterior() {
         </group>
       ))}
       <HotelFacadeDetails />
+      <pointLight position={[-7.4, 7.5, 8.2]} intensity={5.5} distance={18} color="#ffd6a0" />
+      <pointLight position={[7.4, 7.5, 8.2]} intensity={5.5} distance={18} color="#ffd6a0" />
+      <pointLight position={[0, 10.5, 8.5]} intensity={4.2} distance={16} color="#ffe2b8" />
       {[-8.87, 8.87].map((x) => (
         <Block key={x} at={[x, height / 2, 6.12]} size={[0.46, height, 0.23]} color={timber} />
       ))}
@@ -128,6 +136,7 @@ function Exterior() {
       <Block at={[0, 3.53, 7.45]} size={[7.65, 0.14, 3.3]} color="#eee5d5" />
       <Block at={[0, 3.53, 9.03]} size={[7.55, 0.39, 0.19]} color={green} />
       <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 3.54, 9.15]} fontSize={0.38} />
+      <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 12.25, 6.55]} fontSize={0.66} color="#f5e5c8" />
       {[-3.35, 3.35].map((x) => (
         <Block key={x} at={[x, 1.61, 8.75]} size={[0.34, 3.22, 0.34]} color={stone} />
       ))}
@@ -161,9 +170,9 @@ function PoolWater() {
   });
   return (
     <group ref={water} position={[11.25, 0.153, -2.1]}>
-      <Block at={[0, 0, 0]} size={[3.22, 0.045, 6.05]} color="#55aab7" />
-      {[-1.8, 0, 1.8].map((z) => (
-        <Block key={z} at={[0, 0.028, z]} size={[2.72, 0.012, 0.035]} color="#b9e1d8" alpha={0.58} />
+      <Block at={[0, 0, 0]} size={[4.25, 0.045, 8.0]} color="#55aab7" />
+      {[-2.4, 0, 2.4].map((z) => (
+        <Block key={z} at={[0, 0.028, z]} size={[3.7, 0.012, 0.035]} color="#b9e1d8" alpha={0.58} />
       ))}
     </group>
   );
@@ -184,21 +193,44 @@ function PalmTree({ x, z, scale = 1 }: { x: number; z: number; scale?: number })
   );
 }
 
+function ParkingCar({ x, z, color }: { x: number; z: number; color: string }) {
+  return (
+    <group position={[x, 0, z]} rotation-y={Math.PI / 2}>
+      <Block at={[0, 0.48, 0]} size={[1.72, 0.5, 3.05]} color={color} />
+      <Block at={[0, 0.83, -0.12]} size={[1.32, 0.48, 1.62]} color={color} />
+      <Block at={[0, 0.86, -0.12]} size={[1.22, 0.34, 1.48]} color="#8da8a5" alpha={0.72} />
+      <Block at={[0, 0.86, 0.68]} size={[1.2, 0.32, 0.08]} color="#26383d" />
+      {[-0.86, 0.86].map((x) =>
+        [-0.92, 0.92].map((zWheel) => (
+          <mesh key={x + ":" + zWheel} position={[x, 0.3, zWheel]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.27, 0.27, 0.16, 12]} />
+            <meshStandardMaterial color="#202526" roughness={0.95} />
+          </mesh>
+        )),
+      )}
+      {[-0.55, 0.55].map((x) => (
+        <Block key={x} at={[x, 0.47, 1.51]} size={[0.32, 0.16, 0.045]} color="#f5d9a0" emissive="#f5d9a0" emissiveIntensity={0.35} />
+      ))}
+      <Block at={[0, 0.48, -1.53]} size={[1.0, 0.14, 0.045]} color="#8e3831" />
+    </group>
+  );
+}
+
 function CompoundGrounds() {
   return (
     <>
-      {/* Perimeter, arrival road and pedestrian edge */}
-      <Block at={[0, -0.17, 2.8]} size={[31, 0.2, 25]} color="#b6a58d" />
-      <Block at={[0, -0.055, 13.2]} size={[31, 0.12, 2.1]} color="#606967" />
-      <Block at={[0, 0.015, 11.98]} size={[31, 0.035, 0.18]} color="#eee7d7" />
-      {Array.from({ length: 13 }, (_, i) => (
-        <Block key={i} at={[-14.2 + i * 2.36, 0.022, 13.18]} size={[1.1, 0.025, 0.075]} color="#f5f0df" />
-      ))}
-      {/* Parking bays, planted islands and pedestrian paths */}
-      {[-7.2, -4.4, -1.6, 1.2, 4].map((x) => (
-        <group key={x}>
-          <Block at={[x, 0.018, 8.45]} size={[0.055, 0.025, 4.1]} color="#f1ead9" />
-          <Block at={[x + 1.35, 0.018, 8.45]} size={[0.055, 0.025, 4.1]} color="#f1ead9" />
+      {/* Expanded private hotel compound: paved arrival court and two parking courts. */}
+      <Block at={[0, -0.17, 1.5]} size={[42, 0.2, 34]} color="#b6a58d" />
+      <Block at={[-16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#454b49" />
+      <Block at={[16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#454b49" />
+      <Block at={[0, -0.025, 12.0]} size={[7.2, 0.055, 12.2]} color="#b9aa91" />
+      <Block at={[0, 0.018, 7.9]} size={[5.8, 0.035, 5.8]} color="#d9c9ae" />
+      {/* Marked parking bays with parked vehicles; the central arrival lane remains clear. */}
+      {hotelParking.map((spot, index) => (
+        <group key={spot.x + ":" + spot.z}>
+          <Block at={[spot.x - 1.72, 0.012, spot.z]} size={[0.055, 0.025, 2.35]} color="#eee8d9" />
+          <Block at={[spot.x + 1.72, 0.012, spot.z]} size={[0.055, 0.025, 2.35]} color="#eee8d9" />
+          <ParkingCar x={spot.x} z={spot.z} color={["#d6d8d2", "#315f83", "#9c3f32", "#d5a33c", "#3f6d55", "#202b32"][index % 6]} />
         </group>
       ))}
       <Block at={[-10.7, 0.08, 7.5]} size={[2.1, 0.16, 5.1]} color="#75906c" />
@@ -206,12 +238,45 @@ function CompoundGrounds() {
       {[-11.1, -10.3, 7.0, 7.8].map((x, i) => (
         <WorldTrees key={x} positions={[{ position: [x, 7.3], height: 1.7, canopyScale: 1.45 + (i % 2) * 0.18 }]} />
       ))}
-      {/* Boundary wall and regular piers */}
-      {[-14, -10.5, -7, -3.5, 0, 3.5, 7, 10.5, 14].map((x) => (
-        <Block key={x} at={[x, 0.72, 0.1]} size={[0.28, 1.42, 0.28]} color="#b89d7c" />
+      {/* Continuous perimeter wall, illuminated piers and a controlled vehicle entrance. */}
+      <Block at={[-20.5, 0.92, 1.5]} size={[0.34, 1.84, 34]} color="#d9c8aa" />
+      <Block at={[20.5, 0.92, 1.5]} size={[0.34, 1.84, 34]} color="#d9c8aa" />
+      <Block at={[0, 0.92, -15.5]} size={[42, 1.84, 0.34]} color="#d9c8aa" />
+      <Block at={[-12.25, 0.92, 18.5]} size={[17.5, 1.84, 0.34]} color="#d9c8aa" />
+      <Block at={[12.25, 0.92, 18.5]} size={[17.5, 1.84, 0.34]} color="#d9c8aa" />
+      {Array.from({ length: 12 }, (_, i) => -19.5 + i * 3.55).map((z) => (
+        <Block key={"left-pier-" + z} at={[-20.5, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
-      <Block at={[-7.1, 0.59, 0.1]} size={[13.5, 0.94, 0.17]} color="#d9c8aa" />
-      <Block at={[8.8, 0.59, 0.1]} size={[10.2, 0.94, 0.17]} color="#d9c8aa" />
+      {Array.from({ length: 12 }, (_, i) => -19.5 + i * 3.55).map((z) => (
+        <Block key={"right-pier-" + z} at={[20.5, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      ))}
+      {[-19.5, -15.5, -11.5, -7.5, -3.5, 0.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((x) => (
+        <Block key={"rear-pier-" + x} at={[x, 0.98, -15.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      ))}
+      {[-20.5, -16.5, -12.5, -8.5, -4.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((x) => (
+        <Block key={"front-pier-" + x} at={[x, 0.98, 18.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      ))}
+      <group position={[-3.5, 0, 18.5]} rotation-y={-0.78}>
+        {Array.from({ length: 9 }, (_, i) => (
+          <Block key={i} at={[i * 0.42, 1.0, 0]} size={[0.075, 1.9, 0.075]} color={dark} />
+        ))}
+        <Block at={[1.68, 0.28, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
+        <Block at={[1.68, 1.78, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
+      </group>
+      <group position={[3.5, 0, 18.5]} rotation-y={0.78}>
+        {Array.from({ length: 9 }, (_, i) => (
+          <Block key={i} at={[-i * 0.42, 1.0, 0]} size={[0.075, 1.9, 0.075]} color={dark} />
+        ))}
+        <Block at={[-1.68, 0.28, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
+        <Block at={[-1.68, 1.78, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
+      </group>
+      <Block at={[-3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
+      <Block at={[3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
+      <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 2.45, 18.65]} fontSize={0.43} color={dark} />
+      <pointLight position={[-20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, -15]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, 18]} intensity={2.8} distance={12} color="#ffd59d" />
       {/* Security lodge and gated arrival */}
       <Block at={[-12.2, 0.9, 1.6]} size={[3.1, 1.8, 2.8]} color={cream} />
       <Block at={[-12.2, 1.85, 1.6]} size={[3.18, 0.16, 2.9]} color={green} />
@@ -236,10 +301,11 @@ function CompoundGrounds() {
       <Block at={[10.6, 1.65, -2.28]} size={[6.4, 2.3, 0.12]} color={blue} alpha={0.7} />
       <CanvasLabel text="LEISURE & WELLNESS" position={[10.6, 3.05, -2.14]} fontSize={0.34} />
       {/* Pool surround, coping, water and sun loungers */}
-      <Block at={[11.2, 0.055, -2.1]} size={[5.4, 0.11, 8.3]} color="#d9c8a8" />
-      <Block at={[11.2, 0.12, -2.1]} size={[3.75, 0.12, 6.8]} color="#e8e3d5" />
-      <Block at={[11.2, 0.19, -2.1]} size={[3.42, 0.035, 6.28]} color="#b9d7d2" />
-      <Block at={[11.2, 0.205, -2.1]} size={[3.12, 0.025, 5.98]} color="#4f9eaa" />
+      <group position={[1.3, 0, 0]}>
+      <Block at={[11.2, 0.055, -2.1]} size={[6.4, 0.11, 9.6]} color="#d9c8a8" />
+      <Block at={[11.2, 0.12, -2.1]} size={[4.8, 0.12, 8.9]} color="#e8e3d5" />
+      <Block at={[11.2, 0.19, -2.1]} size={[4.5, 0.035, 8.55]} color="#b9d7d2" />
+      <Block at={[11.2, 0.205, -2.1]} size={[4.25, 0.025, 8.25]} color="#4f9eaa" />
       <PoolWater />
       {/* Entry steps and stainless ladder at the shallow end. */}
       {[0, 1, 2].map((step) => (
@@ -276,6 +342,7 @@ function CompoundGrounds() {
           <Seat x={0} z={0.45} />
         </group>
       ))}
+      </group>
       {[-12.5, -9.4, 5.4, 8.5, 14.2].map((x, i) => (
         <PalmTree key={x} x={x} z={i % 2 ? -10 : 5.1} scale={i % 2 ? 0.85 : 1} />
       ))}
@@ -297,7 +364,7 @@ function HotelFacadeDetails() {
           {[-7.6, -5.25, -2.92, 2.92, 5.25, 7.6].map((x) => (
             <group key={x} position={[x, 1.72, 6.23]}>
               <Block at={[0, 0, 0]} size={[1.7, 1.82, 0.11]} color={timber} />
-              <Block at={[0, 0, 0.07]} size={[1.48, 1.58, 0.055]} color={blue} />
+              <Block at={[0, 0, 0.07]} size={[1.48, 1.58, 0.055]} color="#d8bd91" emissive="#f0bd79" emissiveIntensity={0.22} />
               <Block at={[0, 0, 0.11]} size={[0.055, 1.56, 0.04]} color={cream} />
               <Block at={[0, 0, 0.11]} size={[1.46, 0.055, 0.04]} color={cream} />
               <Block at={[0, -0.94, 0.34]} size={[1.85, 0.12, 0.85]} color="#c8b28f" />
@@ -308,7 +375,7 @@ function HotelFacadeDetails() {
       ))}
       {/* Central glazed atrium: continuous curtain wall, mullions and a recessed entrance volume. */}
       <Block at={[0, 7.35, 6.31]} size={[4.65, 8.95, 0.18]} color="#365b61" />
-      <Block at={[0, 7.35, 6.42]} size={[4.28, 8.55, 0.045]} color="#83aeb2" alpha={0.58} />
+      <Block at={[0, 7.35, 6.42]} size={[4.28, 8.55, 0.045]} color="#d9c39a" alpha={0.72} emissive="#e6b875" emissiveIntensity={0.28} />
       {[-1.42, 0, 1.42].map((x) => (
         <Block key={x} at={[x, 7.35, 6.48]} size={[0.075, 8.55, 0.055]} color={cream} />
       ))}
@@ -511,6 +578,8 @@ function GuestRoom({
       <Block at={[-1.38, 1.18, -4.58]} size={[0.12, 0.42, 0.12]} color="#d6bf8e" />
       {floor === 2 && <><Block at={[0.78, 0.38, -2.78]} size={[0.92, 0.58, 0.58]} color="#526f70" /><Block at={[0.78, 0.72, -3.02]} size={[0.92, 0.62, 0.12]} color="#526f70" /><Block at={[0.78, 0.7, -2.42]} size={[0.92, 0.08, 0.55]} color="#d8c5a5" /></>}
       <Block at={[0, 1.77, -5.33]} size={[0.075, 1.22, 0.11]} color={accent} />
+      <Block at={[0, 2.68, -3.45]} size={[0.72, 0.08, 0.72]} color="#d6b77d" emissive="#f0c77f" emissiveIntensity={0.55} />
+      <Block at={[0, 0.048, -2.35]} size={[2.35, 0.035, 1.0]} color={floor === 1 ? "#8f7764" : "#6e7c77"} />
     </group>
   );
 }
@@ -803,6 +872,10 @@ export function LagoonHotelScene({
                     <LobbyStation item={item} />
                   </group>
                 ))}
+                <Block at={[-2.0, 2.72, 1.1]} size={[1.0, 0.12, 1.0]} color="#d8c18c" emissive="#f0c77f" emissiveIntensity={0.65} />
+                <Block at={[2.0, 2.72, 1.1]} size={[1.0, 0.12, 1.0]} color="#d8c18c" emissive="#f0c77f" emissiveIntensity={0.65} />
+                <pointLight position={[-4.2, 2.55, 1.2]} intensity={2.2} distance={8} color="#ffd8a2" />
+                <pointLight position={[1.5, 2.55, 1.2]} intensity={2.2} distance={8} color="#ffd8a2" />
               </>
             ) : area === 3 ? (
               <>
