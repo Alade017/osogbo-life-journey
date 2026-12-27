@@ -18,7 +18,7 @@ describe("Laim Hotel & Suites scene routing", () => {
     expect(floorName(0)).toBe("Ground floor");
     expect(floorName(1)).toBe("Guest rooms");
     expect(floorName(2)).toBe("Executive suites");
-    expect(floorName(3)).toBe("Leisure floor");
+    expect(floorName(3)).toBe("Guest rooms & gym");
     for (const item of hotelLeisure) {
       expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
     }
@@ -53,16 +53,22 @@ describe("Laim Hotel & Suites scene routing", () => {
       expect(hotelRoute(HOTEL.liftApproach, [4.5, -2], floor)).toBeNull();
     }
   });
-  it("connects every guest room without allowing travel through room walls", () => {
-    const numbers = new Set<number>();
-    for (const floor of [1, 2] as const) {
-      for (const room of hotelRooms) {
-        numbers.add(roomNumber(floor, room.index));
+  it("provides eight rooms on floors one and two and four rooms beside the third-floor gym", () => {
+    expect(hotelRooms).toHaveLength(8);
+    expect(hotelRooms.filter((room) => room.side === -1)).toHaveLength(4);
+    expect(hotelRooms.filter((room) => room.side === 1)).toHaveLength(4);
+    expect(hotelRoomsForFloor(1)).toHaveLength(8);
+    expect(hotelRoomsForFloor(2)).toHaveLength(8);
+    expect(hotelRoomsForFloor(3)).toHaveLength(4);
+    expect(hotelLeisure.filter((item) => item.id === "gym")).toHaveLength(1);
+    for (const floor of [1, 2, 3] as const) {
+      const rooms = hotelRoomsForFloor(floor);
+      for (const room of rooms) {
+        expect(roomNumber(floor, room.index)).toBe(floor * 100 + room.index + 1);
         expect(hotelRoute(HOTEL.liftApproach, room.approach, floor)?.at(-1)).toEqual(room.approach);
         expect(hotelRoute(room.approach, upperStairApproach, floor)).not.toBeNull();
       }
       expect(hotelRoute(HOTEL.liftApproach, [-5, -3], floor)).toBeNull();
     }
-    expect(numbers.size).toBe(6);
   });
 });
