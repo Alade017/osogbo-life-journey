@@ -438,7 +438,7 @@ function GuestRoom({
 }) {
   const accent = floor === 1 ? green : floor === 2 ? "#456675" : "#8a624f";
   return (
-    <group position-x={room.x} rotation-y={room.side === 1 ? Math.PI : 0}>
+    <group position-x={room.x} rotation-y={room.side === 1 ? Math.PI : 0} scale={[0.72, 1, 1]}>
       <Block at={[0, 0.012, -3.49]} size={[3.32, 0.026, 3.99]} color="#c7ae89" />
       <Block at={[-1.68, 0.79, -3.49]} size={[0.115, 1.58, 4.01]} color={cream} />
       {[-1.26, 1.26].map((x) => (
@@ -605,7 +605,7 @@ function LiftCabin({
 function HotelLeisure({ onStation }: { onStation: (item: HotelStation) => void }) {
   return (
     <>
-      {hotelLeisure.map((item) => (
+      {hotelLeisure.filter((item) => item.id === "gym").map((item) => (
         <group key={item.id} position={[item.x, 0, item.z]} onClick={click(() => onStation(item))}>
           {/* Dedicated, enclosed facility bay with a readable entrance and finish palette. */}
           <Block at={[0, 0.018, 0]} size={[item.width, 0.035, item.depth]} color="#d7c7ac" />
@@ -735,10 +735,10 @@ export function LagoonHotelScene({
   const landing = area !== 0 && !outside;
   const sections: [number, number, number, number][] = landing
     ? [
-        [-9.5, 3.7, -6, 6],
-        [5.3, 9.5, -6, 6],
-        [3.7, 5.3, -6, -4.94],
-        [3.7, 5.3, -0.58, 6],
+        [-9.5, 3.7, -6.8, 6.8],
+        [5.3, 9.5, -6.8, 6.8],
+        [3.7, 5.3, -6.8, -4.94],
+        [3.7, 5.3, -0.58, 6.8],
         ...(area === 3 ? [[5.3, 14.5, -10, -2] as [number, number, number, number]] : []),
       ]
     : [[-9.5, 9.5, outside ? 6 : -6, outside ? 12.5 : 6]];
@@ -769,9 +769,9 @@ export function LagoonHotelScene({
       {!outside && (
         <>
           <group position-y={elevation}>
-            <Block at={[0, 1.46, -6]} size={[19, 2.92, 0.22]} color={area === 0 ? stone : cream} />
-            <Block at={[-9.5, 0.22, 0]} size={[0.18, 0.44, 12]} color={green} />
-            <Block at={[9.5, 0.22, 0]} size={[0.18, 0.44, 12]} color={green} />
+            <Block at={[0, 1.46, -6.8]} size={[19, 2.92, 0.22]} color={area === 0 ? stone : cream} />
+            <Block at={[-9.5, 0.22, 0]} size={[0.18, 0.44, 13.6]} color={green} />
+            <Block at={[9.5, 0.22, 0]} size={[0.18, 0.44, 13.6]} color={green} />
             {area === 0 ? (
               <>
                 <Block at={[5.1, 1.6, -5.88]} size={[6.95, 1.69, 0.1]} color={blue} />
