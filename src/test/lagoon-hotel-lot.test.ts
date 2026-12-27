@@ -8,6 +8,7 @@ import {
   hotelPoint,
   hotelRooms,
   hotelRoomsForFloor,
+  hotelParking,
   hotelRoute,
   roomNumber,
   stairPath,
@@ -29,9 +30,20 @@ describe("Laim Hotel & Suites scene routing", () => {
     const gym = hotelLeisure.find((item) => item.id === "gym");
     expect(gym).toBeDefined();
     if (gym) {
-      expect(gym.depth).toBeGreaterThanOrEqual(2.2);
+      expect(gym.depth).toBeGreaterThanOrEqual(4.0);
       expect(gym.approach[0]).toBeLessThan(9.5);
       expect(hotelRoute(HOTEL.liftApproach, gym.approach, 3)?.at(-1)).toEqual(gym.approach);
+    }
+  });
+  it("provides a full private parking compound with clear arrival access", () => {
+    expect(hotelParking).toHaveLength(12);
+    expect(new Set(hotelParking.map((spot) => spot.x)).size).toBe(2);
+    expect(new Set(hotelParking.map((spot) => spot.z)).size).toBe(6);
+    expect(hotelRoute(HOTEL.spawn, HOTEL.porch, "forecourt")).not.toBeNull();
+    for (const spot of hotelParking) {
+      expect(Math.abs(spot.x) + spot.width / 2).toBeLessThan(20.5);
+      expect(spot.z - spot.depth / 2).toBeGreaterThan(-15);
+      expect(spot.z + spot.depth / 2).toBeLessThan(18);
     }
   });
   it("connects the drop-off and ground-floor lobby destinations", () => {
