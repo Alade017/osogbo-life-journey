@@ -116,12 +116,14 @@ function Exterior() {
           <Block at={[9.55, 0, 0]} size={[0.23, 0.19, 12.15]} color={green} />
           <Block at={[0, 1.67, 6.15]} size={[2.16, 2.52, 0.15]} color={green} />
           <Block at={[0, 1.66, 6.255]} size={[1.67, 2.2, 0.08]} color={blue} />
-          {[-4.6, -1.45, 1.65, 4.5].map((z) => (
-            <group key={z} position={[9.565, 1.72, z]}>
-              <Block at={[0, 0, 0]} size={[0.15, 1.87, 1.62]} color={timber} />
-              <Block at={[0.105, 0, 0]} size={[0.08, 1.58, 1.36]} color={blue} />
-            </group>
-          ))}
+          {[-1, 1].map((side) =>
+            [-4.6, -1.45, 1.65, 4.5].map((z) => (
+              <group key={side + ":" + z} position={[side * 9.565, 1.72, z]}>
+                <Block at={[0, 0, 0]} size={[0.15, 1.87, 1.62]} color={timber} />
+                <Block at={[side * 0.105, 0, 0]} size={[0.08, 1.58, 1.36]} color="#d8bd91" emissive="#f0bd79" emissiveIntensity={0.18} />
+              </group>
+            )),
+          )}
         </group>
       ))}
       <HotelFacadeDetails />
