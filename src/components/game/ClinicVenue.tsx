@@ -4,7 +4,7 @@ import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q, rpc } from "@/lib/game";
 import { toast } from "sonner";
-import { Footprints } from "lucide-react";
+import { Footprints, Map as MapIcon, User } from "lucide-react";
 import { isClinicOutside } from "@/game/clinic-navigation";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
@@ -40,9 +40,9 @@ import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
  * character then stands roughly a fifth of the screen tall inside and a tenth outside.
  */
 /** Inside: a close, character-following frame on the interior. */
-const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 0.5, polar: 1.1 } as const;
+const CLINIC_INSIDE_FRAME = { width: 4.9, depth: 4.9, distanceScale: 0.78, polar: 1.1 } as const;
 /** Outside: a wider follow frame that shows the roof and the yard around the player. */
-const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1, polar: 1.1 } as const;
+const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.35, polar: 1.1 } as const;
 /**
  * Above: an overhead view of the whole clinic and its yard. It does not follow the player and
  * sits at 45 degrees, like a dollhouse. Interior walls and roof follow the same cutaway rules.
@@ -50,7 +50,7 @@ const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1, polar: 
 const CLINIC_ABOVE_FRAME = {
   width: 48,
   depth: 42,
-  distanceScale: 0.86,
+  distanceScale: 0.66,
   polar: Math.PI / 4,
 } as const;
 
@@ -256,11 +256,23 @@ export function ClinicVenue({
         )}
         {status !== "fallback" && (
           <div role="group" aria-label="Camera view" className="clinic-camera-views">
-            <button type="button" aria-pressed={!aboveView} onClick={() => setCameraView("follow")}>
-              Follow
+            <button
+              type="button"
+              aria-label="Follow the character"
+              title="Follow"
+              aria-pressed={!aboveView}
+              onClick={() => setCameraView("follow")}
+            >
+              <User aria-hidden="true" size={20} />
             </button>
-            <button type="button" aria-pressed={aboveView} onClick={() => setCameraView("above")}>
-              Above
+            <button
+              type="button"
+              aria-label="Overhead view"
+              title="Above"
+              aria-pressed={aboveView}
+              onClick={() => setCameraView("above")}
+            >
+              <MapIcon aria-hidden="true" size={20} />
             </button>
           </div>
         )}
