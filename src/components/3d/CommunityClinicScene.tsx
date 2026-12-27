@@ -872,6 +872,36 @@ function ClinicExteriorBuilding() {
   );
 }
 
+/**
+ * Street around the clinic grounds: a road and kerb past the visitor gate, two neighbouring blocks
+ * and a few palms. Visual only. It sits outside the yard fence, so walking and collisions are
+ * unchanged, and it is drawn inside the scaled clinic group.
+ */
+function ClinicStreetContext() {
+  const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
+  return (
+    <group name="clinic-street-context">
+      <Box position={[0, -0.03, fenceZ + 9]} size={[120, 0.05, 18]} color="#4a4d50" />
+      <Box position={[0, 0.02, fenceZ + 0.6]} size={[120, 0.06, 1.2]} color="#b9b4a8" />
+      {[-40, -20, 0, 20, 40].map((x) => (
+        <Box
+          key={x}
+          position={[x, 0.03, fenceZ + 9]}
+          size={[4, 0.01, 0.25]}
+          color={WORLD_PALETTE.roadMarking}
+        />
+      ))}
+      <Box position={[50, 6, -4]} size={[14, 12, 22]} color="#d8c7a6" />
+      <Box position={[50, 12.2, -4]} size={[14.6, 0.5, 22.6]} color="#9d6d4b" />
+      <Box position={[-50, 5, 10]} size={[12, 10, 18]} color="#c9b08a" />
+      <Box position={[-50, 10.2, 10]} size={[12.6, 0.4, 18.6]} color="#7d8988" />
+      <Tree position={[-33, 0, fenceZ + 3]} scale={1.2} />
+      <Tree position={[33, 0, fenceZ + 3]} scale={1.2} />
+      <Tree position={[44, 0, 22]} scale={1} />
+    </group>
+  );
+}
+
 function ClinicGrounds() {
   const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
   const fenceX = CLINIC_EXTERIOR.yardWidth / 2;
@@ -1216,6 +1246,7 @@ function CommunityClinicContents({
         </mesh>
       )}
       <ClinicGrounds />
+      <ClinicStreetContext />
       {outside ? (
         <ClinicExteriorBuilding />
       ) : (
