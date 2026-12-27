@@ -17,7 +17,7 @@ export const HOTEL = {
   liftApproach: [6.5, 1.5] as WalkPoint,
   liftCabin: [6.5, 3.5] as WalkPoint,
 };
-export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Leisure floor";
+export const floorName = (floor: HotelFloor) => floor === 0 ? "Ground floor" : floor === 1 ? "Guest rooms" : floor === 2 ? "Executive suites" : "Guest rooms & gym";
 export const floorY = (area: HotelArea) => (area === "forecourt" ? 0 : area * HOTEL.rise);
 export const hotelPoint = ([x, z]: WalkPoint, area: HotelArea): HotelPoint => [
   x,
@@ -79,13 +79,20 @@ export const hotelLeisure = [
 ] as const;
 export type HotelStation = (typeof hotelLobby)[number] | (typeof hotelLeisure)[number];
 
-export const hotelRooms = [-6.6, -3.2, 0.2].map((x, index) => ({
-  x,
-  index,
-  door: [x, -1.45] as WalkPoint,
-  approach: [Math.round(x * 2) / 2, -2.5] as WalkPoint,
-}));
+// Four rooms on each side of the central corridor. The positive-side bank is
+// mirrored in the scene so both banks open onto the shared corridor.
+export const hotelRooms = [-5.7, -1.9, 1.9, 5.7].flatMap((x, index) =>
+  ([-1, 1] as const).map((side) => ({
+    x,
+    index: index + (side === 1 ? 4 : 0),
+    side,
+    door: [x, side * 1.45] as WalkPoint,
+    approach: [x, side * 2.5] as WalkPoint,
+  })),
+);
 export type HotelRoom = (typeof hotelRooms)[number];
+export const hotelRoomsForFloor = (floor: HotelFloor) =>
+  floor === 3 ? hotelRooms.filter((room) => room.side === -1) : hotelRooms;
 export const roomNumber = (floor: HotelFloor, index: number) => floor * 100 + index + 1;
 export const hotelLandscaping = [
   { x: -6.8, z: 9.5, width: 2.3, depth: 3 },
@@ -128,12 +135,23 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
     if (!clearBox(x, z, cabin)) return false;
     if (x >= 3.45 && x <= 8.6 && z >= -5 && z <= -0.25) return false;
     if (area === 0) return lobbyObstacles.every((item) => clearBox(x, z, item));
-    if (z < -1.1) {
-      const room = hotelRooms.find((item) => Math.abs(x - item.x) < 1.35);
+    if (Math.abs(z) > 1.1) {
+      const side = z < 0 ? -1 : 1;
+      const room = hotelRooms.find((item) => item.side === side && Math.abs(x - item.x) < 1.35);
       if (!room) return false;
-      if (z > -1.8 && Math.abs(x - room.x) > 0.57) return false;
-      if (!clearBox(x, z, { x: room.x - 0.39, z: -4.45, width: 1.47, depth: 1.93 })) return false;
-      if (!clearBox(x, z, { x: room.x + 0.97, z: -4.45, width: 0.7, depth: 1.7 })) return false;
+      if (Math.abs(z) < 1.8 && Math.abs(x - room.x) > 0.57) return false;
+      if (!clearBox(x, z, {
+        x: room.x - room.side * 0.39,
+        z: room.side * 4.45,
+        width: 1.47,
+        depth: 1.93,
+      })) return false;
+      if (!clearBox(x, z, {
+        x: room.x + room.side * 0.97,
+        z: room.side * 4.45,
+        width: 0.7,
+        depth: 1.7,
+      })) return false;
     }
     return true;
   });
