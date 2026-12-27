@@ -1,8 +1,6 @@
 import {
   CLINIC_BUILDING,
-  CLINIC_CORRIDORS,
   CLINIC_EXTERIOR,
-  CLINIC_ROOMS,
   CLINIC_SOLIDS,
   CLINIC_WALLS,
   CLINIC_YARD_FENCE,
@@ -24,27 +22,6 @@ const inside = (point: ClinicPoint, rect: ClinicRect, margin = 0) =>
   point[0] <= rect.x + rect.width - margin &&
   point[1] >= rect.z + margin &&
   point[1] <= rect.z + rect.depth - margin;
-
-function insideDoorThreshold(point: ClinicPoint, room: (typeof CLINIC_ROOMS)[number]) {
-  const { side, center, width } = room.door;
-  const alongWall =
-    side === "north" || side === "south"
-      ? Math.abs(point[0] - center[0])
-      : Math.abs(point[1] - center[1]);
-  const wallCoordinate =
-    side === "north"
-      ? room.z
-      : side === "south"
-        ? room.z + room.depth
-        : side === "west"
-          ? room.x
-          : room.x + room.width;
-  const acrossWall =
-    side === "north" || side === "south"
-      ? Math.abs(point[1] - wallCoordinate)
-      : Math.abs(point[0] - wallCoordinate);
-  return alongWall <= width / 2 - RADIUS && acrossWall <= RADIUS + 0.05;
-}
 
 /** Grounds around the clinic: inside the yard fence, clear of its obstacles and the building walls. */
 function canWalkYard(point: ClinicPoint) {
@@ -73,13 +50,10 @@ export function canWalkClinic(point: ClinicPoint) {
   )
     return canWalkYard(point);
 
+  // Interior partitions are gone, so the floor is open except for furniture and the outer walls.
   if (CLINIC_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
   if (CLINIC_WALLS.some((wall) => inside(point, wall, -RADIUS))) return false;
-  if (CLINIC_CORRIDORS.some((corridor) => inside(point, corridor))) return true;
-
-  return CLINIC_ROOMS.some(
-    (room) => inside(point, room, RADIUS) || insideDoorThreshold(point, room),
-  );
+  return true;
 }
 
 /** True when a point is on the grounds outside the clinic walls. Running is only allowed there. */

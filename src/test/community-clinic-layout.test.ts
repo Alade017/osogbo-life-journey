@@ -43,7 +43,16 @@ it("keeps the north and south corridors, connector and entrance lobby clear of r
   expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 4)).toBe(
     true,
   );
-  expect(CLINIC_WALLS.length).toBeGreaterThan(CLINIC_ROOMS.length * 3);
+  // Only the outer walls remain: every wall lies on the building's outside edge.
+  expect(CLINIC_WALLS.length).toBeGreaterThan(0);
+  for (const wall of CLINIC_WALLS) {
+    const onOuterEdge =
+      Math.abs(wall.z + wall.depth / 2) === CLINIC_BUILDING.depth / 2 ||
+      Math.abs(wall.x + wall.width / 2) === CLINIC_BUILDING.width / 2 ||
+      Math.abs(Math.abs(wall.z + wall.depth / 2) - CLINIC_BUILDING.depth / 2) < 0.01 ||
+      Math.abs(Math.abs(wall.x + wall.width / 2) - CLINIC_BUILDING.width / 2) < 0.01;
+    expect(onOuterEdge).toBe(true);
+  }
   expect(clinicRoomAt(CLINIC_SPAWN[0], CLINIC_SPAWN[1])).toBeUndefined();
 });
 

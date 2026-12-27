@@ -334,6 +334,27 @@ export function ClinicVenue({
         )}
       </div>
 
+      <VenueTripPanel
+        currentSlug={slug}
+        venueName={venue.name}
+        district={locationName}
+        modes={allowedTravelModes(TRAVEL_MODES, ownsCar)}
+        renderCharacter={(pose) =>
+          character ? (
+            <WorldCharacter
+              name={character.name}
+              gender={character.gender}
+              appearance={appearance}
+              equipment={playerEquipment}
+              position={pose.position}
+              yaw={pose.yaw}
+              animation={pose.animation}
+              running={pose.running}
+            />
+          ) : null
+        }
+      />
+
       <p role="status" className="text-sm text-muted-foreground">
         {walk.message}
       </p>
@@ -341,24 +362,6 @@ export function ClinicVenue({
       <details data-venue-controls open={!immersive}>
         <summary>Clinic rooms & patient services</summary>
         <div className="space-y-3">
-          <VenueTripPanel
-            currentSlug={slug}
-            modes={allowedTravelModes(TRAVEL_MODES, ownsCar)}
-            renderCharacter={(pose) =>
-              character ? (
-                <WorldCharacter
-                  name={character.name}
-                  gender={character.gender}
-                  appearance={appearance}
-                  equipment={playerEquipment}
-                  position={pose.position}
-                  yaw={pose.yaw}
-                  animation={pose.animation}
-                  running={pose.running}
-                />
-              ) : null
-            }
-          />
           {
             <>
               <div role="group" aria-label="Clinic rooms" className="flex flex-wrap gap-2">

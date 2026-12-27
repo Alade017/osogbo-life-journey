@@ -1075,6 +1075,8 @@ function BasicLocationVenueScene({
 
           <VenueTripPanel
             currentSlug={slug}
+            venueName={venue.name}
+            district={locationName}
             modes={allowedTravelModes(TRAVEL_MODES, ownsCar)}
             renderCharacter={(pose) =>
               character ? (

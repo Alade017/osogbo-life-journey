@@ -86,12 +86,21 @@ export function TripRouteScene({
         polarAngle={1.05}
         distanceScale={1}
         follow={onVehicle ? [vehiclePose.x, 1, vehiclePose.z] : undefined}
+        // Chase camera: while the vehicle drives, the view swings round behind its heading.
+        autoAlign={driving}
+        travelling={driving}
+        travelYaw={vehiclePose.yaw}
       />
       <WorldLighting size={80} />
       <group name="trip-road">
         <mesh position={[0, -0.05, 0]} receiveShadow>
           <boxGeometry args={[70, 0.1, ROAD_HALF_WIDTH * 2]} />
           <meshStandardMaterial color="#4a4d50" />
+        </mesh>
+        {/* Route line along the road, as in the reference: a blue ribbon from start to end. */}
+        <mesh position={[(start[0] + end[0]) / 2, 0.02, (start[1] + end[1]) / 2]}>
+          <boxGeometry args={[Math.abs(end[0] - start[0]), 0.04, 1.1]} />
+          <meshStandardMaterial color="#3b82f6" transparent opacity={0.85} />
         </mesh>
         {[start, end].map(([x, z]) => (
           <mesh key={`${x}-${z}`} position={[x, 0.3, z]}>

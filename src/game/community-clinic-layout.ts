@@ -234,6 +234,12 @@ function buildClinicWalls(): ClinicRect[] {
   for (const [key, edges] of groups) {
     const [axis, coordinateText] = key.split(":") as ["horizontal" | "vertical", string];
     const coordinate = Number(coordinateText);
+    // Only the outer walls remain. Interior partitions were removed so the floor reads as one space.
+    const onOuterWall =
+      axis === "horizontal"
+        ? Math.abs(Math.abs(coordinate) - CLINIC_BUILDING.depth / 2) < 0.01
+        : Math.abs(Math.abs(coordinate) - CLINIC_BUILDING.width / 2) < 0.01;
+    if (!onOuterWall) continue;
     const spans = edges.map(({ start, end }) => [start, end] as const).sort((a, b) => a[0] - b[0]);
     const merged: [number, number][] = [];
     for (const [start, end] of spans) {
