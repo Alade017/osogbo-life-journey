@@ -7,6 +7,7 @@ import {
   hotelLeisure,
   hotelPoint,
   hotelRooms,
+  hotelRoomsForFloor,
   hotelRoute,
   roomNumber,
   stairPath,
