@@ -438,7 +438,7 @@ function GuestRoom({
 }) {
   const accent = floor === 1 ? green : floor === 2 ? "#456675" : "#8a624f";
   return (
-    <group position-x={room.x} scale={[0.72, 1, room.side === 1 ? -1 : 1]}>
+    <group position-x={room.x} scale={[0.9, 1, room.side === 1 ? -1 : 1]}>
       <Block at={[0, 0.012, -3.49]} size={[3.32, 0.026, 3.99]} color="#c7ae89" />
       <Block at={[-1.68, 0.79, -3.49]} size={[0.115, 1.58, 4.01]} color={cream} />
       {[-1.26, 1.26].map((x) => (
@@ -836,7 +836,7 @@ export function LagoonHotelScene({
                     onRoom={() => onRoom(room)}
                   />
                 ))}
-                <Block at={[1.86, 0.79, -3.49]} size={[0.12, 1.58, 4.01]} color={cream} />
+                <Block at={[2.71, 0.79, -3.49]} size={[0.12, 1.58, 4.01]} color={cream} />
                 <group onClick={click(() => onStairs(-1))}>
                   {[3.67, 5.33].map((x) => (
                     <Block key={x} at={[x, 0.47, -2.76]} size={[0.08, 0.93, 4.35]} color={green} />
