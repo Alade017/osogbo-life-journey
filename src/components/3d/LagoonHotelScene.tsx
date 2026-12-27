@@ -95,13 +95,13 @@ function Exterior() {
     <>
       <Block at={[0, -0.21, 2.9]} size={[28, 0.37, 22]} color="#ae8e73" />
       <Block at={[0, -0.21, 12.8]} size={[30, 0.34, 2]} color="#626864" />
-      <Block at={[0, (height + 2.8) / 2, 0]} size={[19, height - 2.8, 12]} color={stone} />
+      <Block at={[0, (height + 2.8) / 2, -0.4]} size={[19, height - 2.8, 13.6]} color={stone} />
       {[-5.4, 5.4].map((x) => (
-        <Block key={x} at={[x, 1.4, 0]} size={[8.1, 2.8, 12]} color={stone} />
+        <Block key={x} at={[x, 1.4, -0.4]} size={[8.1, 2.8, 13.6]} color={stone} />
       ))}
       <Block at={[0, 1.4, -0.35]} size={[2.7, 2.8, 11.3]} color={timber} />
-      <Block at={[0, height + 0.14, 0]} size={[19.45, 0.32, 12.45]} color={green} />
-      <Block at={[0, height + 0.34, 0]} size={[18.75, 0.14, 11.72]} color={cream} />
+      <Block at={[0, height + 0.14, -0.4]} size={[19.45, 0.32, 14.05]} color={green} />
+      <Block at={[0, height + 0.34, -0.4]} size={[18.75, 0.14, 13.32]} color={cream} />
       {[-4.6, 4.6].map((x) => (
         <Block key={x} at={[x, height + 0.64, -1.8]} size={[2.1, 0.55, 1.3]} color="#8f998c" />
       ))}
