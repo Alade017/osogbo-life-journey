@@ -17,6 +17,7 @@ import {
   hotelLeisure,
   hotelPoint,
   hotelRooms,
+  hotelRoomsForFloor,
   hotelRoute,
   roomNumber,
   stairPath,
@@ -70,7 +71,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
       : area === 0
         ? "Ground floor · Reception and hospitality"
         : area === 3
-          ? "Leisure floor · Gym, spa and recreation"
+          ? "Guest rooms & gym"
           : `${floorName(area)} · Guest rooms`;
 
   useEffect(() => {
@@ -194,7 +195,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   function visit(room: HotelRoom) {
-    if (area === 1 || area === 2)
+    if (area > 0 && area !== "forecourt")
       void walkTo(room.approach, `Room ${roomNumber(area, room.index)}`);
   }
 
@@ -338,18 +339,32 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
                   </Button>
                 ))
               : area === 3
-                ? hotelLeisure.map((item) => (
-                    <Button
-                      key={item.id}
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy || failed}
-                      className="rounded-full"
-                      onClick={() => void walkTo(item.approach, item.label)}
-                    >
-                      {item.label}
-                    </Button>
-                  ))
+                ? <>
+                    {hotelRoomsForFloor(area).map((room) => (
+                      <Button
+                        key={room.index}
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy || failed}
+                        className="rounded-full"
+                        onClick={() => visit(room)}
+                      >
+                        Room {roomNumber(area, room.index)}
+                      </Button>
+                    ))}
+                    {hotelLeisure.filter((item) => item.id === "gym").map((item) => (
+                      <Button
+                        key={item.id}
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy || failed}
+                        className="rounded-full"
+                        onClick={() => void walkTo(item.approach, item.label)}
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </>
                 : hotelRooms.map((room) => (
                   <Button
                     key={room.index}
