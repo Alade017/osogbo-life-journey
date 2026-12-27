@@ -77,74 +77,6 @@ function WindowPanel({
   );
 }
 
-function DoorFrame({ room, height }: { room: ClinicRoom; height: number }) {
-  const { side, center, width } = room.door;
-  const vertical = side === "east" || side === "west";
-  const wallCoordinate =
-    side === "north"
-      ? room.z
-      : side === "south"
-        ? room.z + room.depth
-        : side === "west"
-          ? room.x
-          : room.x + room.width;
-  const doorHeight = Math.min(2.25, height - 0.3);
-  const frameDepth = 0.22;
-  const leftPost: Point3 = vertical
-    ? [wallCoordinate, doorHeight / 2, center[1] - width / 2]
-    : [center[0] - width / 2, doorHeight / 2, wallCoordinate];
-  const rightPost: Point3 = vertical
-    ? [wallCoordinate, doorHeight / 2, center[1] + width / 2]
-    : [center[0] + width / 2, doorHeight / 2, wallCoordinate];
-  const postSize: Size3 = vertical
-    ? [frameDepth, doorHeight, 0.14]
-    : [0.14, doorHeight, frameDepth];
-  const lintelPosition: Point3 = vertical
-    ? [wallCoordinate, doorHeight - 0.07, center[1]]
-    : [center[0], doorHeight - 0.07, wallCoordinate];
-  const lintelSize: Size3 = vertical ? [frameDepth, 0.14, width] : [width, 0.14, frameDepth];
-  const upperHeight = Math.max(0, height - doorHeight);
-  const upperPosition: Point3 = vertical
-    ? [wallCoordinate, doorHeight + upperHeight / 2, center[1]]
-    : [center[0], doorHeight + upperHeight / 2, wallCoordinate];
-  const upperSize: Size3 = vertical
-    ? [frameDepth, upperHeight, width]
-    : [width, upperHeight, frameDepth];
-  const leafWidth = width / 2 - 0.07;
-  const leafSize: Size3 = vertical
-    ? [0.065, doorHeight - 0.12, leafWidth]
-    : [leafWidth, doorHeight - 0.12, 0.065];
-  const offset = width * 0.25;
-  const sideOffset = side === "north" || side === "west" ? 0.12 : -0.12;
-  const leftPosition: Point3 = vertical
-    ? [wallCoordinate + sideOffset, doorHeight / 2, center[1] - offset]
-    : [center[0] - offset, doorHeight / 2, wallCoordinate + sideOffset];
-  const rightPosition: Point3 = vertical
-    ? [wallCoordinate + sideOffset, doorHeight / 2, center[1] + offset]
-    : [center[0] + offset, doorHeight / 2, wallCoordinate + sideOffset];
-  const baseRotation = vertical ? Math.PI / 2 : 0;
-  return (
-    <group name={`clinic-door-${room.id}`}>
-      <Box position={leftPost} size={postSize} color={WORLD_PALETTE.windowFrame} />
-      <Box position={rightPost} size={postSize} color={WORLD_PALETTE.windowFrame} />
-      <Box position={lintelPosition} size={lintelSize} color={WORLD_PALETTE.windowFrame} />
-      {upperHeight > 0.01 && <Box position={upperPosition} size={upperSize} color="#e7d8bc" />}
-      <Box
-        position={leftPosition}
-        size={leafSize}
-        rotation={[0, baseRotation - 0.58, 0]}
-        color={WORLD_PALETTE.door}
-      />
-      <Box
-        position={rightPosition}
-        size={leafSize}
-        rotation={[0, baseRotation + 0.58, 0]}
-        color={WORLD_PALETTE.door}
-      />
-    </group>
-  );
-}
-
 function Desk({ width = 2.5, depth = 0.9 }: { width?: number; depth?: number }) {
   return (
     <group name="clinic-work-desk">
@@ -399,105 +331,6 @@ function ClinicRoomSign({ room }: { room: ClinicRoom }) {
               ? "PATIENT WAITING"
               : room.name.toUpperCase()}
       </Text>
-    </group>
-  );
-}
-
-function FixtureObject({
-  fixture,
-  selected,
-  onSelect,
-}: {
-  fixture: VenueFixture;
-  selected: boolean;
-  onSelect?: ((id: string) => void) | undefined;
-}) {
-  const [x, z] = fixture.position;
-  const handleClick = (event: ThreeEvent<MouseEvent>) => {
-    event.stopPropagation();
-    if (event.delta <= 5) onSelect?.(fixture.id);
-  };
-
-  return (
-    <group position={[x, 0, z]} onClick={handleClick}>
-      <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.9, 1.05, 28]} />
-        <meshBasicMaterial
-          color={selected ? WORLD_PALETTE.sign : WORLD_PALETTE.foliage}
-          transparent
-          opacity={selected ? 0.95 : 0.55}
-        />
-      </mesh>
-      {fixture.id.includes("waiting-seats") ? (
-        <group position={[0, 0, 0]}>
-          <WaitingSeats count={4} />
-        </group>
-      ) : fixture.id.includes("observation-beds") ? (
-        <group>
-          {[-4.2, 0, 4.2].map((x) => (
-            <group key={x} position={[x, 0, 0]}>
-              <Bed />
-            </group>
-          ))}
-          {[-2.1, 2.1].map((x) => (
-            <Box
-              key={x}
-              position={[x, 1.05, 0]}
-              size={[0.12, 1.9, 2.55]}
-              color={WORLD_PALETTE.linen}
-            />
-          ))}
-        </group>
-      ) : fixture.id.includes("maternity-beds") ? (
-        <group>
-          {[-1.8, 1.8].map((x) => (
-            <group key={x} position={[x, 0, 0]}>
-              <Bed width={1.15} length={2.05} />
-            </group>
-          ))}
-          <Box position={[0, 1.05, 0]} size={[0.12, 1.9, 2.5]} color={WORLD_PALETTE.linen} />
-        </group>
-      ) : fixture.id.includes("emergency-bed") ? (
-        <group>
-          <Bed />
-          <Box position={[1.35, 0.82, -0.2]} size={[0.5, 0.95, 0.55]} color={WORLD_PALETTE.metal} />
-        </group>
-      ) : fixture.id.includes("consultation") ? (
-        <group>
-          <group position={[1.35, 0, 0]}>
-            <Desk width={2.3} />
-            <Chair position={[0, 0, 1.2]} />
-          </group>
-          <group position={[-1.55, 0, 0]}>
-            <Bed width={1.05} length={1.85} />
-          </group>
-        </group>
-      ) : fixture.id.includes("lab-bench") ? (
-        <LabBench />
-      ) : fixture.id.includes("pharmacy") ? (
-        <group>
-          <Cabinet width={0.95} height={2.05} />
-          <Box position={[0, 0.82, 0.48]} size={[2.5, 0.12, 0.78]} color={WORLD_PALETTE.timber} />
-        </group>
-      ) : fixture.id === "clinic-reception" ? (
-        <ReceptionStation />
-      ) : fixture.id === "clinic-triage-records" ? (
-        <group>
-          <Desk width={3.5} depth={0.85} />
-          <Box position={[0, 1.42, -0.34]} size={[0.9, 0.48, 0.08]} color="#283b4b" />
-          <Box position={[0, 1.18, -0.32]} size={[1.0, 0.06, 0.42]} color={WORLD_PALETTE.metal} />
-          <Box position={[-1.35, 1.24, 0.05]} size={[0.42, 0.12, 0.3]} color="#e4e0d5" />
-          <Box position={[1.28, 1.22, 0.04]} size={[0.38, 0.16, 0.32]} color="#b8c7c5" />
-        </group>
-      ) : fixture.kind === "counter" ? (
-        <Desk width={fixture.id.includes("reception") ? 3 : 2.5} />
-      ) : fixture.kind === "seat" ? (
-        <WaitingSeats count={3} />
-      ) : fixture.kind === "table" ? (
-        <LabBench />
-      ) : (
-        <Cabinet />
-      )}
     </group>
   );
 }
@@ -987,12 +820,10 @@ function InteriorRoomFloor({
   room,
   selected,
   onSelect,
-  onWalkTo,
 }: {
   room: ClinicRoom;
   selected: boolean;
   onSelect?: ((id: string) => void) | undefined;
-  onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   return (
     <mesh
@@ -1002,7 +833,6 @@ function InteriorRoomFloor({
         event.stopPropagation();
         if (event.delta <= 5) {
           onSelect?.(room.id);
-          onWalkTo?.(room.approach);
         }
       }}
     >
@@ -1148,7 +978,6 @@ function InteriorCutaway({
           room={room}
           selected={selectedRoom === room.id}
           onSelect={onRoomSelect}
-          onWalkTo={onWalkTo}
         />
       ))}
 
@@ -1156,9 +985,6 @@ function InteriorCutaway({
         <ClinicWall key={index} wall={wall} />
       ))}
 
-      {CLINIC_ROOMS.map((room) => (
-        <DoorFrame key={room.id} room={room} height={wallHeight} />
-      ))}
       {CLINIC_ROOMS.map((room) => (
         <ClinicRoomSign key={`sign-${room.id}`} room={room} />
       ))}
@@ -1188,14 +1014,6 @@ function InteriorCutaway({
         <Box position={[0, 0.025, -2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
         <Box position={[0, 0.025, 2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
       </group>
-      {fixtures.map((fixture) => (
-        <FixtureObject
-          key={fixture.id}
-          fixture={fixture}
-          selected={selectedFixture === fixture.id}
-          onSelect={onSelectFixture}
-        />
-      ))}
 
       <Box position={[4, 0.12, 17.7]} size={[3.4, 0.18, 0.25]} color={WORLD_PALETTE.door} />
       <Box position={[4, 1.05, 17.78]} size={[0.12, 2.05, 0.1]} color={WORLD_PALETTE.metal} />

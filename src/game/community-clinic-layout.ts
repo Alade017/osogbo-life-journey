@@ -30,7 +30,7 @@ export const CLINIC_BUILDING = {
  * stay in layout metres; the scene is drawn at this scale and the character is placed at
  * layout position × CLINIC_SCALE, so the clinic reads smaller against a character-sized camera.
  */
-export const CLINIC_SCALE = 0.75;
+export const CLINIC_SCALE = 0.6;
 
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   {
@@ -43,7 +43,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "south", center: [-18, -8], width: 1.8 },
     approach: [-18, -9.35],
-    color: WORLD_PALETTE.tileBath,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "doctor-consultation-2",
@@ -68,7 +68,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "south", center: [-2, -8], width: 1.8 },
     approach: [-2, -9.35],
-    color: WORLD_PALETTE.tileBathShade,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "nurses-station",
@@ -92,7 +92,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "south", center: [17, -8], width: 1.8 },
     approach: [17, -9.35],
-    color: WORLD_PALETTE.tileBath,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "patient-waiting",
@@ -116,7 +116,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 8,
     door: { side: "south", center: [12, 4], width: 2 },
     approach: [12, 2.55],
-    color: WORLD_PALETTE.tileBath,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "triage-records",
@@ -153,7 +153,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "north", center: [-2, 8], width: 1.8 },
     approach: [-2, 9.35],
-    color: WORLD_PALETTE.cityLawn,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "maternity-observation",
@@ -165,7 +165,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "north", center: [10, 8], width: 1.8 },
     approach: [10, 9.35],
-    color: WORLD_PALETTE.tileBath,
+    color: WORLD_PALETTE.tileLight,
   },
   {
     id: "diagnostics-staff",
@@ -177,7 +177,7 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     depth: 10,
     door: { side: "north", center: [18, 8], width: 1.8 },
     approach: [18, 9.35],
-    color: WORLD_PALETTE.concrete,
+    color: WORLD_PALETTE.tileLight,
   },
 ];
 
@@ -344,29 +344,11 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
   "clinic-diagnostics-desk": "diagnostics-staff",
 };
 
-export const CLINIC_SOLIDS: readonly ClinicRect[] = [
-  { x: -19.5, z: 12.55, width: 3, depth: 0.9 },
-  { x: -12.3, z: 12.45, width: 4.6, depth: 1.05 },
-  { x: -3.7, z: 12.8, width: 3.4, depth: 0.9 },
-  { x: -20.2, z: -13.95, width: 1.4, depth: 1.9 },
-  { x: -17.8, z: -13.45, width: 2.5, depth: 0.9 },
-  { x: -12.2, z: -13.95, width: 1.4, depth: 1.9 },
-  { x: -9.8, z: -13.45, width: 2.5, depth: 0.9 },
-  { x: -2.75, z: -14.1, width: 1.5, depth: 2.2 },
-  { x: -0.9, z: -13.5, width: 0.5, depth: 0.55 },
-  { x: 5.6, z: -13.45, width: 2.8, depth: 0.9 },
-  { x: 15.4, z: -13.4, width: 3.2, depth: 0.9 },
-  { x: -19.25, z: 0.05, width: 4.5, depth: 0.9 },
-  { x: 7.05, z: -1.8, width: 1.5, depth: 2.2 },
-  { x: 11.25, z: -1.8, width: 1.5, depth: 2.2 },
-  { x: 15.45, z: -1.8, width: 1.5, depth: 2.2 },
-  { x: 9.84, z: -1.975, width: 0.12, depth: 2.55 },
-  { x: 13.94, z: -1.975, width: 0.12, depth: 2.55 },
-  { x: 7.45, z: 11.9, width: 1.5, depth: 2.2 },
-  { x: 11.05, z: 11.9, width: 1.5, depth: 2.2 },
-  { x: 9.94, z: 11.75, width: 0.12, depth: 2.5 },
-  { x: 16.4, z: 12.55, width: 3.2, depth: 0.9 },
-];
+/**
+ * Interior furniture footprints. The interior has no furniture now, so nothing blocks the floor.
+ * Kept as an empty list so the walking rules keep one place to look for furniture.
+ */
+export const CLINIC_SOLIDS: readonly ClinicRect[] = [];
 export const CLINIC_PARKING = [
   { x: 23, z: 14, width: 3, depth: 6 },
   { x: 27, z: 14, width: 3, depth: 6 },

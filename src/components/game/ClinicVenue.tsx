@@ -25,7 +25,6 @@ import {
   CLINIC_EXTERIOR,
   CLINIC_FIXTURE_ROOMS,
   CLINIC_ROOM_ACTIONS,
-  CLINIC_ROOM_APPROACH,
   CLINIC_STABLE_APPROACH,
   CLINIC_ROOMS,
   CLINIC_SCALE,
@@ -156,24 +155,18 @@ export function ClinicVenue({
     setRoom(roomId);
   }, []);
 
-  const selectFixture = useCallback(
-    (fixtureId: string) => {
-      setFixture(fixtureId);
-      setObjectOpen(true);
-      const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
-      if (!roomId) return;
-      setRoom(roomId);
-      const target = CLINIC_ROOM_APPROACH[roomId];
-      if (target) walk.walkTo(target);
-      if ((CLINIC_ROOM_ACTIONS[roomId] ?? []).length > 0) setActivitiesOpen(true);
-    },
-    [walk.walkTo],
-  );
+  const selectFixture = useCallback((fixtureId: string) => {
+    setFixture(fixtureId);
+    setObjectOpen(true);
+    const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
+    if (!roomId) return;
+    setRoom(roomId);
+    if ((CLINIC_ROOM_ACTIONS[roomId] ?? []).length > 0) setActivitiesOpen(true);
+  }, []);
 
+  // Room buttons only select the room's details; they no longer walk the character there.
   const chooseRoomFromControls = (roomId: string) => {
     setRoom(roomId);
-    const target = CLINIC_ROOM_APPROACH[roomId];
-    if (target) walk.walkTo(target);
   };
 
   const onStage = (stage: ClinicVisitStatus) => {
