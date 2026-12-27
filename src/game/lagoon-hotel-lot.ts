@@ -143,13 +143,13 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
       if (!room) return false;
       if (Math.abs(z) < 1.8 && Math.abs(x - room.x) > 0.57) return false;
       if (!clearBox(x, z, {
-        x: room.x - room.side * 0.39 * 0.72,
+        x: room.x - 0.39 * 0.72,
         z: room.side * 4.45,
         width: 1.47 * 0.72,
         depth: 1.93,
       })) return false;
       if (!clearBox(x, z, {
-        x: room.x + room.side * 0.97 * 0.72,
+        x: room.x + 0.97 * 0.72,
         z: room.side * 4.45,
         width: 0.7 * 0.72,
         depth: 1.7,
