@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PerspectiveCamera } from "three";
+import { OrthographicCamera } from "three";
 import { LagoonHotelCamera, LagoonHotelScene } from "@/components/3d/LagoonHotelScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
@@ -43,7 +43,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
     [raw],
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
-  const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 220), []);
+  const camera = useMemo(() => new OrthographicCamera(-27, 27, 27, -27, 0.1, 260), []);
   const walker = useVenueMovement("lagoon-hotel", hotelPoint(HOTEL.spawn, "forecourt"));
   const [area, setArea] = useState<HotelArea>("forecourt");
   const [transitionArea, setTransitionArea] = useState<HotelFloor | null>(null);
