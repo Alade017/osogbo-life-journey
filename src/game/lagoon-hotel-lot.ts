@@ -81,7 +81,7 @@ export type HotelStation = (typeof hotelLobby)[number] | (typeof hotelLeisure)[n
 
 // Four rooms on each side of the central corridor. The positive-side bank is
 // mirrored in the scene so both banks open onto the shared corridor.
-export const hotelRooms = [-7, -4, -1, 2].flatMap((x, index) =>
+export const hotelRooms = [-6.6, -4.18, -1.76, 0.66].flatMap((x, index) =>
   ([-1, 1] as const).map((side) => ({
     x,
     index: index + (side === 1 ? 4 : 0),
