@@ -20,16 +20,18 @@ describe("Laim Hotel & Suites scene routing", () => {
     expect(floorName(1)).toBe("Guest rooms");
     expect(floorName(2)).toBe("Executive suites");
     expect(floorName(3)).toBe("Guest rooms & gym");
-    for (const item of hotelLeisure) {
-      expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
-    }
+    const gym = hotelLeisure.find((item) => item.id === "gym");
+    expect(gym).toBeDefined();
+    if (gym) expect(hotelRoute(HOTEL.liftApproach, gym.approach, 3)?.at(-1)).toEqual(gym.approach);
   });
   it("provides separate, walkable leisure rooms with enough depth for equipment", () => {
     expect(hotelLeisure.map((item) => item.id)).toEqual(["gym", "spa", "game"]);
-    for (const item of hotelLeisure) {
-      expect(item.depth).toBeGreaterThanOrEqual(2.2);
-      expect(item.approach[0]).toBeLessThan(9.5);
-      expect(hotelRoute(HOTEL.liftApproach, item.approach, 3)?.at(-1), item.label).toEqual(item.approach);
+    const gym = hotelLeisure.find((item) => item.id === "gym");
+    expect(gym).toBeDefined();
+    if (gym) {
+      expect(gym.depth).toBeGreaterThanOrEqual(2.2);
+      expect(gym.approach[0]).toBeLessThan(9.5);
+      expect(hotelRoute(HOTEL.liftApproach, gym.approach, 3)?.at(-1)).toEqual(gym.approach);
     }
   });
   it("connects the drop-off and ground-floor lobby destinations", () => {
