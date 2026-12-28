@@ -235,7 +235,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
             />
             {character && (
               <WorldCharacter
-                position={walker.position}
+                position={[walker.position[0] * 1.18, walker.position[1], walker.position[2] * 1.18]}
                 facing={walker.facing}
                 animation={walker.walking && !riding ? "walk" : "idle"}
                 name={character.name}
