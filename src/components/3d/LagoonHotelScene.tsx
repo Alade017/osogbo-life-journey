@@ -248,7 +248,7 @@ function CompoundGrounds({ night }: { night: boolean }) {
       {Array.from({ length: 12 }, (_, i) => -21.5 + i * 3.9).map((z) => (
         <Block key={"left-pier-" + z} at={[-23, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
-      {Array.from({ length: 12 }, (_, i) => -19.5 + i * 3.55).map((z) => (
+      {Array.from({ length: 12 }, (_, i) => -21.5 + i * 3.9).map((z) => (
         <Block key={"right-pier-" + z} at={[23, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
       {[-22, -18, -14, -10, -6, -2, 2, 6, 10, 14, 18, 22].map((x) => (
@@ -275,12 +275,12 @@ function CompoundGrounds({ night }: { night: boolean }) {
       <Block at={[3.5, 1.35, 20.5]} size={[0.72, 2.7, 0.72]} color={green} />
       <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 2.45, 20.65]} fontSize={0.43} color={dark} />
       <pointLight position={[-22.5, 2.1, 2]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
-      <pointLight position={[22.5, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
-      <pointLight position={[0, 2.1, -17]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[22.5, 2.1, 2]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, -17]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
       <pointLight position={[0, 2.1, 20]} intensity={night ? 2.8 : 0.55} distance={12} color="#ffd59d" />
       <pointLight position={[12.5, 2.4, -2.0]} intensity={3.8} distance={12} color="#69c6d5" />
-      <pointLight position={[-16.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
-      <pointLight position={[17.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
+      <pointLight position={[-16.2, 3.2, 3]} intensity={night ? 2.2 : 0.45} distance={10} color="#ffd59d" />
+      <pointLight position={[17.2, 3.2, 3]} intensity={night ? 2.2 : 0.45} distance={10} color="#ffd59d" />
       {/* Security lodge and gated arrival */}
       <Block at={[-12.2, 0.9, 1.6]} size={[3.1, 1.8, 2.8]} color={cream} />
       <Block at={[-12.2, 1.85, 1.6]} size={[3.18, 0.16, 2.9]} color={green} />
@@ -509,7 +509,7 @@ function GuestRoom({
 }) {
   const accent = floor === 1 ? green : floor === 2 ? "#456675" : "#8a624f";
   return (
-    <group position-x={room.x} scale={[0.9, 1, room.side === 1 ? -1 : 1]}>
+    <group position-x={room.x} scale={[0.96, 1.06, room.side === 1 ? -1.06 : 1.06]}>
       <Block at={[0, 0.012, -3.49]} size={[3.32, 0.026, 3.99]} color="#c7ae89" />
       <Block at={[-1.68, 0.79, -3.49]} size={[0.115, 1.58, 4.01]} color={cream} />
       {[-1.26, 1.26].map((x) => (
@@ -967,13 +967,13 @@ export function LagoonHotelCamera({
     const outside = area === "forecourt";
     const viewCamera = camera as OrthographicCamera;
     const aspect = Math.max(0.3, size.width / Math.max(1, size.height));
-    const viewWidth = outside ? 48 : 19;
+    const viewWidth = outside ? 50 : 19;
     const viewHeight = viewWidth / aspect;
     viewCamera.left = -viewWidth / 2;
     viewCamera.right = viewWidth / 2;
     viewCamera.top = viewHeight / 2;
     viewCamera.bottom = -viewHeight / 2;
-    viewCamera.zoom = outside ? 1.12 : 1.16;
+    viewCamera.zoom = outside ? 1.08 : 1.12;
     viewCamera.updateProjectionMatrix();
     desired.current.set(
       wide ? 0 : player[0] * 0.32,
