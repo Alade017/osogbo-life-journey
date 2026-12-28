@@ -135,7 +135,7 @@ export function hotelRoute(from: WalkPoint, to: WalkPoint, area: HotelArea) {
   return findGridWalkPath(from, to, ([x, z]) => {
     if (
       area === "forecourt"
-        ? Math.abs(x) > 19.8 || z < -14.8 || z > 17.8
+        ? Math.abs(x) > 22.2 || z < -16.8 || z > 19.8
         : area === 3
           ? x < -9 || x > 14.5 || z < -10 || z > 5.5
           : Math.abs(x) > 9 || Math.abs(z) > 5.5
