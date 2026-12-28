@@ -6,7 +6,7 @@ import { populationLocationOwner } from "./npc-population-location";
 import type { VenueFixture } from "@/lib/location-venue-designs";
 import type { VenueSceneKind } from "@/lib/venue-scene-resolver";
 import type { WalkPoint } from "./grid-walk-path";
-import { assignVenueNpcTask, venueNpcTask, type VenueNpcAssignment } from "./npc-population-venue";
+import { assignVenueNpcTask, populationVenueExecutionSupported, venueNpcTask, type VenueNpcAssignment } from "./npc-population-venue";
 import { populationActivityAt, populationRoutineOffset } from "./npc-population-routine";
 import { consumeVerifiedNpcWorkEnergy, type NpcActivityIntent } from "./npc-population-needs";
 
@@ -70,6 +70,7 @@ export function planPopulationVenueExecution(args: {
     !samePopulationScene(agent.destination, scene)
   )
     return null;
+  if (!populationVenueExecutionSupported(args.sceneKind)) return null;
   const task = venueNpcTask(agent.identity, agent.effectiveDecision, args.sceneKind);
   if (!task) return null;
   const fixtures = args.sceneKind === "ojaObaMarket" && agent.effectiveDecision.activity === "shop"
