@@ -1,4 +1,5 @@
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
+import { clinicFurnitureSolids } from "./clinic-furniture";
 
 export type ClinicPoint = readonly [number, number];
 export type ClinicRect = Readonly<{ x: number; z: number; width: number; depth: number }>;
@@ -30,7 +31,7 @@ export const CLINIC_BUILDING = {
  * stay in layout metres; the scene is drawn at this scale and the character is placed at
  * layout position × CLINIC_SCALE, so the clinic reads smaller against a character-sized camera.
  */
-export const CLINIC_SCALE = 0.6;
+export const CLINIC_SCALE = 0.5;
 
 /**
  * The compound is reduced again: each side scales by 0.8, so it is 36% smaller by area than the
@@ -324,11 +325,8 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
   "clinic-diagnostics-desk": "laboratory-diagnostics",
 };
 
-/**
- * Interior furniture footprints. The interior has no furniture now, so nothing blocks the floor.
- * Kept as an empty list so the walking rules keep one place to look for furniture.
- */
-export const CLINIC_SOLIDS: readonly ClinicRect[] = [];
+/** Interior furniture footprints, from the hospital models placed on each fixture. */
+export const CLINIC_SOLIDS: readonly ClinicRect[] = clinicFurnitureSolids();
 export const CLINIC_PARKING: readonly ClinicRect[] = CLINIC_YARD_BASE.parking.map(yardBox);
 
 export const CLINIC_EXTERIOR = {

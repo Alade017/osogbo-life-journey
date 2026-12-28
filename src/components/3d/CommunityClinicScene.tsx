@@ -1392,7 +1392,7 @@ function InteriorCutaway({
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
     <group name="community-clinic-interior-cutaway">
-      <ClinicFurniture fixtures={fixtures} />
+      <ClinicFurniture />
       <Box
         position={[0, -0.18, 0]}
         size={[CLINIC_BUILDING.width + 0.4, 0.36, CLINIC_BUILDING.depth + 0.4]}
