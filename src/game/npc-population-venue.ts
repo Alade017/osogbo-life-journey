@@ -46,6 +46,20 @@ const RECREATION = new Set<VenueSceneKind>([
   "nightclub",
 ]);
 
+/** Scene kinds that currently mount PopulationVenueActors with matching navigation and observers. */
+const MOUNTED_POPULATION_VENUE_SCENES = new Set<VenueSceneKind>([
+  "market",
+  "workplace",
+  "ojaObaMarket",
+  "food",
+  "retail",
+]);
+
+/** Prevent a task definition from being mistaken for a mounted execution adapter. */
+export function populationVenueExecutionSupported(scene: VenueSceneKind): boolean {
+  return MOUNTED_POPULATION_VENUE_SCENES.has(scene);
+}
+
 /** Fixture kinds supported by the mounted NPC work-task adapter for a scene. */
 export function venueWorkFixtureKinds(scene: VenueSceneKind): readonly VenueFixture["kind"][] {
   return WORK_TASKS[scene]?.fixtureKinds ?? [];
