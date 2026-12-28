@@ -4,6 +4,9 @@ import type { VenueFixture } from "@/lib/location-venue-designs";
 
 const MODEL_DIR = "/models/clinic-furniture";
 
+/** The hospital models are at real size; the stylised clinic reads better at this scale. */
+const FURNITURE_SCALE = 1.5;
+
 const MODELS = {
   bed: { url: `${MODEL_DIR}/hospital_bed_and_overbed_table.glb`, node: "Hospital_Patient_Bed" },
   overbedTable: {
@@ -62,21 +65,27 @@ const FIXTURE_MODELS: Readonly<Record<string, readonly (readonly [ModelKey, numb
   ],
   "clinic-consultation-1": [
     ["examCouch", 0, 0],
-    ["supplyCabinet", 2.2, 0],
+    ["supplyCabinet", 2.6, 0],
+    ["waitingChair", -2.6, 0.6],
   ],
   "clinic-emergency-bed": [
     ["bed", 0, 0],
-    ["overbedTable", 1.6, 0],
-    ["ivStand", -1.4, 0.4],
+    ["bed", 0, 3.4],
+    ["overbedTable", 2.4, 0],
+    ["ivStand", -2.4, 0.4],
   ],
   "clinic-observation-beds": [
     ["bed", 0, 0],
     ["wheelchair", 0, 2.2],
     ["stretcher", 2.2, 0],
   ],
-  "clinic-maternity-beds": [["bed", 0, 0]],
+  "clinic-maternity-beds": [
+    ["bed", 0, 0],
+    ["bed", 3.4, 0],
+  ],
   "clinic-nurses-station": [["utilityCart", 0, 0]],
   "clinic-lab-bench": [["supplyCabinet", 0, 0]],
+  "clinic-diagnostics-desk": [["utilityCart", 0, 0]],
 };
 
 /** One named part of a GLB, cloned so each placement gets its own object. */
@@ -93,7 +102,7 @@ function ClinicModelPart({
     return node ? node.clone(true) : null;
   }, [scene, model.node]);
   if (!part) return null;
-  return <primitive object={part} position={position} />;
+  return <primitive object={part} position={position} scale={FURNITURE_SCALE} />;
 }
 
 /** The hospital furniture on the clinic's fixtures, placed at each fixture's position. */
