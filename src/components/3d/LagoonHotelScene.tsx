@@ -967,13 +967,13 @@ export function LagoonHotelCamera({
     const outside = area === "forecourt";
     const viewCamera = camera as OrthographicCamera;
     const aspect = Math.max(0.3, size.width / Math.max(1, size.height));
-    const viewWidth = outside ? 50 : 19;
+    const viewWidth = outside ? 46 : 19;
     const viewHeight = viewWidth / aspect;
     viewCamera.left = -viewWidth / 2;
     viewCamera.right = viewWidth / 2;
     viewCamera.top = viewHeight / 2;
     viewCamera.bottom = -viewHeight / 2;
-    viewCamera.zoom = outside ? 1.08 : 1.12;
+    viewCamera.zoom = outside ? 1.02 : 1.2;
     viewCamera.updateProjectionMatrix();
     desired.current.set(
       wide ? 0 : player[0] * 0.32,
@@ -985,7 +985,7 @@ export function LagoonHotelCamera({
         ? 1
         : 1 - Math.exp(-8 * Math.min(delta, 0.1));
     target.current.lerp(desired.current, blend);
-    eye.current.set(9.9, 16.5, 20.1).add(target.current);
+    eye.current.set(0, outside ? 21.5 : player[1] + 18.5, outside ? 31 : 27).add(target.current);
     camera.position.lerp(eye.current, blend);
     camera.lookAt(target.current);
     first.current = false;
