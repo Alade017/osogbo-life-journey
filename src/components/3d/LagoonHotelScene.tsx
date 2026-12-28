@@ -822,7 +822,7 @@ export function LagoonHotelScene({
       ]
     : [outside ? [-21, 21, -15.5, 18.5] : [-9.5, 9.5, -6, 6]];
   return (
-    <>
+    <group scale={[1.18, 1, 1.18]}>
       <color attach="background" args={[sky]} />
       <ambientLight intensity={night ? 0.78 : dayPhase === "sunset" ? 1.02 : 1.28} />
       <hemisphereLight args={[sun, night ? "#64716f" : "#82977f", night ? 1.08 : 1.32]} />
@@ -833,7 +833,7 @@ export function LagoonHotelScene({
           position={[(left + right) / 2, elevation - 0.092, (near + far) / 2]}
           onClick={(event) => {
             event.stopPropagation();
-            if (event.delta < 6) onFloor([event.point.x, event.point.z]);
+            if (event.delta < 6) onFloor([event.point.x / 1.18, event.point.z / 1.18]);
           }}
         >
           <boxGeometry args={[right - left, 0.18, far - near]} />
@@ -946,7 +946,7 @@ export function LagoonHotelScene({
           />
         </>
       )}
-    </>
+    </group>
   );
 }
 
@@ -967,25 +967,25 @@ export function LagoonHotelCamera({
     const outside = area === "forecourt";
     const viewCamera = camera as OrthographicCamera;
     const aspect = Math.max(0.3, size.width / Math.max(1, size.height));
-    const viewWidth = outside ? 46 : 19;
+    const viewWidth = outside ? 48 : 18.5;
     const viewHeight = viewWidth / aspect;
     viewCamera.left = -viewWidth / 2;
     viewCamera.right = viewWidth / 2;
     viewCamera.top = viewHeight / 2;
     viewCamera.bottom = -viewHeight / 2;
-    viewCamera.zoom = outside ? 1.02 : 1.2;
+    viewCamera.zoom = outside ? 1.08 : 1.28;
     viewCamera.updateProjectionMatrix();
     desired.current.set(
-      wide ? 0 : player[0] * 0.32,
+      wide ? 0 : player[0] * 1.18 * 0.32,
       outside ? 6.0 : player[1] + 0.78,
-      outside ? 2.2 : player[2] * 0.39,
+      outside ? 2.2 * 1.18 : player[2] * 1.18 * 0.39,
     );
     const blend =
       first.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? 1
         : 1 - Math.exp(-8 * Math.min(delta, 0.1));
     target.current.lerp(desired.current, blend);
-    eye.current.set(0, outside ? 21.5 : player[1] + 18.5, outside ? 31 : 27).add(target.current);
+    eye.current.set(0, outside ? 12.2 : player[1] + 7.0, outside ? 36.0 : 32.0).add(target.current);
     camera.position.lerp(eye.current, blend);
     camera.lookAt(target.current);
     first.current = false;
