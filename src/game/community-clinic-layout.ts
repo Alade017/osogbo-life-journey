@@ -345,10 +345,22 @@ export const CLINIC_EXTERIOR = {
  * The street in front of the visitor gate. Walkers can leave the yard onto this band, which
  * spans the road and pavement drawn in the scene (x ±60, and 18 m past the fence).
  */
+export const CLINIC_STREET_LANES = {
+  walkwayDepth: 2.5,
+  kerbDepth: 0.3,
+  roadDepth: 11,
+} as const;
+
+const streetFenceZ = CLINIC_EXTERIOR.yardDepth / 2;
 export const CLINIC_STREET = {
   halfWidth: 60,
-  nearZ: -CLINIC_EXTERIOR.yardDepth / 2 - 6,
-  farZ: CLINIC_EXTERIOR.yardDepth / 2 + 18,
+  nearZ: -streetFenceZ - 6,
+  // Walkway, kerb, two-lane road, kerb, walkway, measured from the yard fence.
+  farZ:
+    streetFenceZ +
+    CLINIC_STREET_LANES.walkwayDepth * 2 +
+    CLINIC_STREET_LANES.kerbDepth * 2 +
+    CLINIC_STREET_LANES.roadDepth,
 } as const;
 
 /** The entrance signboard, inside the yard beside the visitor path, facing the street (base metres). */

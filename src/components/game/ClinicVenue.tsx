@@ -15,7 +15,9 @@ import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
 import { CommunityClinicScene } from "@/components/3d/CommunityClinicScene";
-import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
+import { WorldCamera } from "@/components/3d/WorldScene";
+import { VenueDaylightLighting, venueDaylightAt } from "@/components/3d/VenueDaylight";
+import { useTradingClock } from "@/hooks/use-world-clock";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
 import { CLINIC_FIXTURE_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
@@ -57,6 +59,9 @@ export function ClinicVenue({
   // The camera heading lets joystick directions follow what the player sees.
   const headingRef = useRef(0);
   const walk = useClinicWalkthrough(slug, headingRef);
+  // The city clock drives the sun, sky, lamps and lit windows (the same clock as the header).
+  const clock = useTradingClock();
+  const daylight = venueDaylightAt(clock.hour, clock.minute);
   const { data: character } = useQuery(q.character());
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: equipment } = useQuery(q.equipment());
@@ -173,9 +178,10 @@ export function ClinicVenue({
                 travelYaw={walk.steering ? walk.steerYaw : walk.yaw}
                 headingRef={headingRef}
               />
-              <WorldLighting size={64} />
+              <VenueDaylightLighting hour={clock.hour} minute={clock.minute} size={64} />
               <CommunityClinicScene
                 actors={[walk.position]}
+                isNight={daylight.isNight}
                 outside={outside}
                 selectedRoom={room}
                 onRoomSelect={selectRoom}

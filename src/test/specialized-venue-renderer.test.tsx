@@ -35,7 +35,7 @@ vi.mock("@react-three/fiber", async (original) => ({
   ...(await original<typeof import("@react-three/fiber")>()),
   // The mocked canvas has no renderer store, so the camera hook gets an empty, unsized state.
   useThree: (selector?: (store: unknown) => unknown) => {
-    const store = { camera: undefined, size: { width: 0, height: 0 } };
+    const store = { camera: undefined, size: { width: 0, height: 0 }, invalidate: () => {} };
     return selector ? selector(store) : store;
   },
   Canvas: ({ children, camera }: { children: ReactNode; camera: unknown }) => {

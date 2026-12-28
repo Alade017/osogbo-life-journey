@@ -17,6 +17,8 @@ import {
   CLINIC_YARD_BASE,
   YARD_SCALE,
   CLINIC_SIGN,
+  CLINIC_STREET,
+  CLINIC_STREET_LANES,
   clinicGateOpen,
   type ClinicRect,
   type ClinicRoom,
@@ -659,15 +661,15 @@ function SecurityPost({ position }: { position: Point3 }) {
  * and facing the street so it shows from the road above the fence.
  */
 function ClinicSign() {
-  const boardY = 4.4;
+  const boardY = 6.0;
   return (
     <group position={[CLINIC_SIGN.x, 0, CLINIC_SIGN.z]}>
       <Box position={[0, boardY, 0]} size={[9.2, 1.9, 0.14]} color={WORLD_PALETTE.metal} />
       <Box position={[0, boardY, 0.02]} size={[8.8, 1.5, 0.22]} color={WORLD_PALETTE.indigo} />
       <Box position={[0, boardY, 0.16]} size={[8.4, 0.07, 0.02]} color="#d5a45c" />
       <Box position={[0, boardY + 1.0, 0.1]} size={[6.4, 0.08, 0.12]} color="#fff3c4" />
-      <Box position={[-4.3, 2.3, 0]} size={[0.22, 4.6, 0.22]} color={WORLD_PALETTE.metal} />
-      <Box position={[4.3, 2.3, 0]} size={[0.22, 4.6, 0.22]} color={WORLD_PALETTE.metal} />
+      <Box position={[-4.3, 3.5, 0]} size={[0.22, 7.0, 0.22]} color={WORLD_PALETTE.metal} />
+      <Box position={[4.3, 3.5, 0]} size={[0.22, 7.0, 0.22]} color={WORLD_PALETTE.metal} />
       <Box position={[-3.3, boardY, 0.18]} size={[0.8, 0.8, 0.05]} color="#ffffff" />
       <Box position={[-3.3, boardY, 0.22]} size={[0.16, 0.6, 0.06]} color="#c83e3e" />
       <Box position={[-3.3, boardY, 0.22]} size={[0.6, 0.16, 0.06]} color="#c83e3e" />
@@ -871,7 +873,7 @@ function ExteriorWallBand({ y, height, color }: { y: number; height: number; col
  */
 const EXTERIOR_WALL_HEIGHT = 4.8;
 
-function ClinicExteriorBuilding() {
+function ClinicExteriorBuilding({ isNight = false }: { isNight?: boolean }) {
   const h = EXTERIOR_WALL_HEIGHT;
   const W = CLINIC_BUILDING.width;
   const D = CLINIC_BUILDING.depth;
@@ -1016,6 +1018,37 @@ function ClinicExteriorBuilding() {
           outward={1}
         />
       ))}
+      {/* At night the windows glow warm from inside. */}
+      {isNight && (
+        <group name="clinic-lit-windows">
+          {SIDE_WINDOWS.flatMap((z) =>
+            [-1, 1].map((side) => (
+              <Box
+                key={`glow-side-${z}-${side}`}
+                position={[side * (HALF_W + 0.2), 1.85, z]}
+                size={[0.05, 1.1, 1.9]}
+                color="#ffd98a"
+              />
+            )),
+          )}
+          {NORTH_WINDOWS.map((x) => (
+            <Box
+              key={`glow-north-${x}`}
+              position={[x, 1.8, -(HALF_D + 0.2)]}
+              size={[1.9, 1.1, 0.05]}
+              color="#ffd98a"
+            />
+          ))}
+          {FRONT_WINDOWS.map((x) => (
+            <Box
+              key={`glow-front-${x}`}
+              position={[x, 1.75, HALF_D + 0.23]}
+              size={[2.6, 1.2, 0.05]}
+              color="#ffd98a"
+            />
+          ))}
+        </group>
+      )}
       <ExteriorWallBand y={0.22} height={0.44} color="#b99a68" />
       <ExteriorWallBand y={h - 0.3} height={0.2} color="#f4ead2" />
       {[-1, 1].flatMap((sx) =>
@@ -1040,26 +1073,72 @@ function ClinicExteriorBuilding() {
  * and a few palms. Visual only. It sits outside the yard fence, so walking and collisions are
  * unchanged, and it is drawn inside the scaled clinic group.
  */
-function ClinicStreetContext() {
+/** A street lamp. At night the head glows and a soft pool of light falls on the walkway. */
+function StreetLamp({ position, isNight }: { position: Point3; isNight: boolean }) {
+  return (
+    <group position={position}>
+      <Box position={[0, 2.6, 0]} size={[0.18, 5.2, 0.18]} color={WORLD_PALETTE.metal} />
+      <Box
+        position={[0, 5.25, 0.25]}
+        size={[0.6, 0.16, 0.4]}
+        color={isNight ? "#ffe9a8" : "#8e949a"}
+      />
+      {isNight && (
+        <mesh position={[0, 0.09, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[3, 20]} />
+          <meshBasicMaterial color="#ffd88a" transparent opacity={0.2} depthWrite={false} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+function ClinicStreetContext({ isNight = false }: { isNight?: boolean }) {
   const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
+  const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
+  // Walkway and kerb run from the fence outward, then a two-lane road, then the far kerb and walkway.
+  const nearWalkZ = fenceZ + walkwayDepth / 2;
+  const nearKerbZ = fenceZ + walkwayDepth + kerbDepth / 2;
+  const roadStart = fenceZ + walkwayDepth + kerbDepth;
+  const roadCentreZ = roadStart + roadDepth / 2;
+  const farKerbZ = roadStart + roadDepth + kerbDepth / 2;
+  const farWalkZ = roadStart + roadDepth + kerbDepth + walkwayDepth / 2;
   return (
     <group name="clinic-street-context">
-      <Box position={[0, -0.03, fenceZ + 9]} size={[120, 0.05, 18]} color="#4a4d50" />
-      <Box position={[0, 0.02, fenceZ + 0.6]} size={[120, 0.06, 1.2]} color="#b9b4a8" />
+      <Box position={[0, 0, nearWalkZ]} size={[120, 0.08, walkwayDepth]} color="#c9c4b6" />
+      <Box position={[0, 0.04, nearKerbZ]} size={[120, 0.12, kerbDepth]} color="#e2ddd0" />
+      <Box position={[0, -0.03, roadCentreZ]} size={[120, 0.05, roadDepth]} color="#4a4d50" />
+      {/* Two lanes: a dashed centre line and solid edge lines. */}
       {[-40, -20, 0, 20, 40].map((x) => (
         <Box
           key={x}
-          position={[x, 0.03, fenceZ + 9]}
+          position={[x, 0.01, roadCentreZ]}
           size={[4, 0.01, 0.25]}
           color={WORLD_PALETTE.roadMarking}
         />
       ))}
+      {[roadStart + 0.4, roadStart + roadDepth - 0.4].map((z) => (
+        <Box
+          key={z}
+          position={[0, 0.01, z]}
+          size={[120, 0.01, 0.2]}
+          color={WORLD_PALETTE.roadMarking}
+        />
+      ))}
+      <Box position={[0, 0.04, farKerbZ]} size={[120, 0.12, kerbDepth]} color="#e2ddd0" />
+      <Box position={[0, 0, farWalkZ]} size={[120, 0.08, walkwayDepth]} color="#c9c4b6" />
+      {/* Street lamps on both walkways, on the kerb side. */}
+      {[-48, -32, -16, 0, 16, 32, 48].flatMap((x) =>
+        [fenceZ + walkwayDepth - 0.4, roadStart + roadDepth + kerbDepth + 0.4].map((z) => (
+          <StreetLamp key={`${x}:${z}`} position={[x, 0, z]} isNight={isNight} />
+        )),
+      )}
       <Box position={[50, 6, -4]} size={[14, 12, 22]} color="#d8c7a6" />
       <Box position={[50, 12.2, -4]} size={[14.6, 0.5, 22.6]} color="#9d6d4b" />
       <Box position={[-50, 5, 10]} size={[12, 10, 18]} color="#c9b08a" />
       <Box position={[-50, 10.2, 10]} size={[12.6, 0.4, 18.6]} color="#7d8988" />
-      <Tree position={[-33, 0, fenceZ + 3]} scale={1.2} />
-      <Tree position={[33, 0, fenceZ + 3]} scale={1.2} />
+      <Tree position={[-33, 0, farWalkZ + 1.8]} scale={1.2} />
+      <Tree position={[33, 0, farWalkZ + 1.8]} scale={1.2} />
       <Tree position={[44, 0, 22]} scale={1} />
     </group>
   );
@@ -1355,8 +1434,11 @@ function CommunityClinicContents({
   selectedFixture = "",
   onSelectFixture,
   onWalkTo,
+  isNight = false,
 }: {
   outside?: boolean;
+  /** Night-time venue clock: lights street lamps and the exterior windows. */
+  isNight?: boolean;
   /** Positions in layout metres of the player and any NPCs; gates open for those nearby. */
   actors?: readonly (readonly [number, number])[];
   selectedRoom?: string;
@@ -1372,7 +1454,9 @@ function CommunityClinicContents({
         // Invisible floor over the building and the yard: taps on corridors, clear floor or the
         // grounds walk there. Room and furniture tiles sit above it and stop the event first.
         <mesh
-          position={[0, 0.02, 0]}
+          // Covers the yard and the street band, and sits above the road, kerbs and walkways so taps
+          // there reach the walk handler instead of the ground under them.
+          position={[0, 0.1, (CLINIC_STREET.nearZ + CLINIC_STREET.farZ) / 2]}
           rotation={[-Math.PI / 2, 0, 0]}
           onClick={(event) => {
             event.stopPropagation();
@@ -1381,14 +1465,16 @@ function CommunityClinicContents({
               onWalkTo([event.point.x / CLINIC_SCALE, event.point.z / CLINIC_SCALE]);
           }}
         >
-          <planeGeometry args={[CLINIC_EXTERIOR.yardWidth, CLINIC_EXTERIOR.yardDepth]} />
+          <planeGeometry
+            args={[CLINIC_STREET.halfWidth * 2, CLINIC_STREET.farZ - CLINIC_STREET.nearZ]}
+          />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
       <ClinicGrounds actors={actors} />
-      <ClinicStreetContext />
+      <ClinicStreetContext isNight={isNight} />
       {outside ? (
-        <ClinicExteriorBuilding />
+        <ClinicExteriorBuilding isNight={isNight} />
       ) : (
         <InteriorCutaway
           selectedRoom={selectedRoom}
