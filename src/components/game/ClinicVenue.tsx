@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ClinicJoystick } from "./ClinicJoystick";
-import { ClinicObjectSheet } from "./ClinicObjectSheet";
 import { useQuery } from "@tanstack/react-query";
 import { q, rpc } from "@/lib/game";
 import { toast } from "sonner";
@@ -16,24 +15,11 @@ import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldSceneReady } from "@/components/3d/WorldSceneReady";
 import { CommunityClinicScene } from "@/components/3d/CommunityClinicScene";
-import { VenueVisitor } from "@/components/3d/VenueVisitor";
 import { WorldCamera, WorldLighting } from "@/components/3d/WorldScene";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
-import {
-  CLINIC_BUILDING,
-  CLINIC_EXTERIOR,
-  CLINIC_FIXTURE_ROOMS,
-  CLINIC_ROOM_ACTIONS,
-  CLINIC_STABLE_APPROACH,
-  CLINIC_ROOMS,
-  CLINIC_SCALE,
-  CLINIC_SPAWN,
-} from "@/game/community-clinic-layout";
-import type { ClinicVisit, ClinicVisitStatus } from "@/lib/clinic-visit";
+import { CLINIC_FIXTURE_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
-import { ClinicVisitPanel } from "./ClinicVisitPanel";
-import { VenueActivitiesSheet } from "./VenueActivitiesSheet";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
 
@@ -51,9 +37,10 @@ const CLINIC_OUTSIDE_FRAME = { width: 5.8, depth: 5.8, distanceScale: 1.6, polar
  * sits at 45 degrees, like a dollhouse. Interior walls and roof follow the same cutaway rules.
  */
 const CLINIC_ABOVE_FRAME = {
-  // The clinic is drawn at CLINIC_SCALE, so the overhead frame shrinks with it to keep the same fit.
-  width: 48 * CLINIC_SCALE,
-  depth: 42 * CLINIC_SCALE,
+  // A fixed world-unit frame, not tied to CLINIC_SCALE: the clinic sits at about half the frame
+  // width so the yard, roads and neighbouring blocks show around it.
+  width: 56,
+  depth: 49,
   distanceScale: 0.7,
   polar: Math.PI / 4,
 } as const;
@@ -86,9 +73,6 @@ export function ClinicVenue({
   const heading = useId();
   const [room, setRoom] = useState("reception");
   const [fixture, setFixture] = useState("clinic-reception");
-  const [activitiesOpen, setActivitiesOpen] = useState(false);
-  const [objectOpen, setObjectOpen] = useState(false);
-  const [visit, setVisit] = useState<ClinicVisit | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
 
   const unavailable = useCallback(() => setStatus("fallback"), []);
@@ -96,9 +80,6 @@ export function ClinicVenue({
     () => setStatus((current) => (current === "loading" ? "ready" : current)),
     [],
   );
-  const roomActions = CLINIC_ROOM_ACTIONS[room] ?? [];
-  const selectedRoom = CLINIC_ROOMS.find((item) => item.id === room) ?? CLINIC_ROOMS[0]!;
-
   useEffect(() => {
     if (walk.room) setRoom(walk.room);
   }, [walk.room]);
@@ -136,52 +117,15 @@ export function ClinicVenue({
     return () => window.clearTimeout(timer);
   }, []);
 
-  const staff =
-    visit?.status === "examination"
-      ? visit.assignedStaff
-      : visit?.staff?.onDuty
-        ? visit.staff
-        : null;
-  // Staff positions are layout metres; the scene is drawn at CLINIC_SCALE.
-  const staffLayout =
-    visit?.status === "examination" ? ([-16.2, -11] as const) : ([7, -11] as const);
-  const staffPosition = [
-    staffLayout[0] * CLINIC_SCALE,
-    0.06,
-    staffLayout[1] * CLINIC_SCALE,
-  ] as const;
-
   const selectRoom = useCallback((roomId: string) => {
     setRoom(roomId);
   }, []);
 
   const selectFixture = useCallback((fixtureId: string) => {
     setFixture(fixtureId);
-    setObjectOpen(true);
     const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
-    if (!roomId) return;
-    setRoom(roomId);
-    if ((CLINIC_ROOM_ACTIONS[roomId] ?? []).length > 0) setActivitiesOpen(true);
+    if (roomId) setRoom(roomId);
   }, []);
-
-  // Room buttons only select the room's details; they no longer walk the character there.
-  const chooseRoomFromControls = (roomId: string) => {
-    setRoom(roomId);
-  };
-
-  const onStage = (stage: ClinicVisitStatus) => {
-    const destination =
-      stage === "waiting"
-        ? { roomId: "patient-waiting", target: CLINIC_STABLE_APPROACH.waiting }
-        : stage === "examination"
-          ? { roomId: "doctor-consultation-1", target: CLINIC_STABLE_APPROACH.exam }
-          : ["discharged", "cancelled"].includes(stage)
-            ? { roomId: "reception", target: CLINIC_SPAWN }
-            : null;
-    if (!destination) return;
-    setRoom(destination.roomId);
-    walk.walkTo(destination.target);
-  };
 
   return (
     <section
@@ -256,20 +200,11 @@ export function ClinicVenue({
                   running={runActive}
                 />
               )}
-              {staff && (
-                <VenueVisitor
-                  position={staffPosition}
-                  facing="south"
-                  uniformColor={WORLD_PALETTE.linen}
-                />
-              )}
               <WorldSceneReady onReady={ready} />
             </WorldCanvas>
           </VenueSceneBoundary>
         )}
-        {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
-          <ClinicJoystick onChange={walk.drive} />
-        )}
+        {status !== "fallback" && !walk.walking && <ClinicJoystick onChange={walk.drive} />}
         {status !== "fallback" && (
           <div role="group" aria-label="Camera view" className="clinic-camera-views">
             <button
@@ -292,7 +227,7 @@ export function ClinicVenue({
             </button>
           </div>
         )}
-        {status !== "fallback" && !activitiesOpen && !objectOpen && !walk.walking && (
+        {status !== "fallback" && !walk.walking && (
           <button
             type="button"
             className="clinic-run-toggle"
@@ -321,8 +256,7 @@ export function ClinicVenue({
         )}
         {status === "fallback" && (
           <p role="note" className="p-4">
-            The 3D scene is unavailable on this device. Clinic visits and mapped activities remain
-            available below.
+            The 3D scene is unavailable on this device. Travel remains available below.
           </p>
         )}
       </div>
@@ -351,62 +285,6 @@ export function ClinicVenue({
       <p role="status" className="text-sm text-muted-foreground">
         {walk.message}
       </p>
-
-      <details data-venue-controls open={!immersive}>
-        <summary>Clinic rooms & patient services</summary>
-        <div className="space-y-3">
-          {
-            <>
-              <div role="group" aria-label="Clinic rooms" className="flex flex-wrap gap-2">
-                {CLINIC_ROOMS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={room === item.id}
-                    onClick={() => chooseRoomFromControls(item.id)}
-                    className="rounded-full border border-edge bg-card px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground">{selectedRoom.description}</p>
-            </>
-          }
-
-          <div data-clinic-visit>
-            <ClinicVisitPanel onStage={onStage} onVisit={setVisit} />
-          </div>
-        </div>
-      </details>
-
-      <ClinicObjectSheet
-        open={objectOpen}
-        onOpenChange={setObjectOpen}
-        title={venue.fixtures.find((item) => item.id === fixture)?.label ?? selectedRoom.name}
-        description={
-          venue.fixtures.find((item) => item.id === fixture)?.detail ?? selectedRoom.description
-        }
-      >
-        {roomActions.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setObjectOpen(false);
-              setActivitiesOpen(true);
-            }}
-            className="rounded-full border border-edge bg-card px-4 py-3 text-sm font-semibold"
-          >
-            Room activities
-          </button>
-        )}
-      </ClinicObjectSheet>
-      <VenueActivitiesSheet
-        open={activitiesOpen}
-        onOpenChange={setActivitiesOpen}
-        landmarkId="community-clinic"
-        actionIds={roomActions}
-      />
     </section>
   );
 }

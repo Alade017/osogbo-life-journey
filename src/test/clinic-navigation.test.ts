@@ -46,20 +46,20 @@ it("keeps the entrance, cross-corridors and room approaches walkable", () => {
 it("keeps the open interior walkable and blocks outer walls, exterior coordinates and invalid positions", () => {
   // The interior has no furniture or partitions, so former furniture spots are open floor.
   for (const point of [
-    [-19.5, 13.2],
-    [-11.5, 13.2],
-    [-3, -14.2],
+    [-10, 13],
+    [-3, 12],
+    [-1, -14],
   ] as const)
     expect(canWalkClinic(point)).toBe(true);
 
   // The outer wall still blocks the exterior west edge of the building.
-  expect(canWalkClinic([-22, 0])).toBe(false);
+  expect(canWalkClinic([-12.5, 0])).toBe(false);
   for (const point of [
     [40, 40],
     [NaN, 2],
   ] as const)
     expect(canWalkClinic(point)).toBe(false);
 
-  expect(clinicPath(CLINIC_SPAWN, [-19.5, 13.2])).not.toBeNull();
+  expect(clinicPath(CLINIC_SPAWN, [-10, 13])).not.toBeNull();
   expect(clinicPath(CLINIC_SPAWN, [40, 40])).toBeNull();
 });

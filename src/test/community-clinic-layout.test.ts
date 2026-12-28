@@ -17,9 +17,9 @@ import {
 } from "@/game/community-clinic-layout";
 
 it("models all blueprint-labelled clinical spaces inside one single-storey shell", () => {
-  expect(CLINIC_ROOMS).toHaveLength(12);
-  expect(CLINIC_BUILDING.width).toBe(44);
-  expect(CLINIC_BUILDING.depth).toBe(36);
+  expect(CLINIC_ROOMS).toHaveLength(6);
+  expect(CLINIC_BUILDING.width).toBe(25);
+  expect(CLINIC_BUILDING.depth).toBe(30);
   for (const room of CLINIC_ROOMS) {
     expect(room.x).toBeGreaterThanOrEqual(-CLINIC_BUILDING.width / 2);
     expect(room.x + room.width).toBeLessThanOrEqual(CLINIC_BUILDING.width / 2);
@@ -31,7 +31,7 @@ it("models all blueprint-labelled clinical spaces inside one single-storey shell
 });
 
 it("keeps the north and south corridors, connector and entrance lobby clear of rooms", () => {
-  expect(CLINIC_CORRIDORS).toHaveLength(4);
+  expect(CLINIC_CORRIDORS).toHaveLength(3);
   for (const room of CLINIC_ROOMS)
     for (const corridor of CLINIC_CORRIDORS)
       expect(
@@ -66,7 +66,7 @@ it("leaves every authored room door and the main public entrance physically open
     ).toBe(false);
   }
   expect(
-    CLINIC_WALLS.some((wall) => coversPoint(wall, CLINIC_ENTRY.x, 18)),
+    CLINIC_WALLS.some((wall) => coversPoint(wall, CLINIC_ENTRY.x, CLINIC_BUILDING.depth / 2)),
     "main entrance must open into the entrance lobby",
   ).toBe(false);
 });
@@ -85,21 +85,21 @@ it("maps every existing clinic landmark action to a visitor-facing room", () => 
   for (const actionId of CLINIC_MAP_ACTION_IDS) expect(mapped.has(actionId), actionId).toBe(true);
   expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-information");
   expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-careers");
-  expect(CLINIC_ROOM_ACTIONS["patient-waiting"]).toContain("clinic-waiting-area");
-  expect(CLINIC_ROOM_ACTIONS["patient-waiting"]).toContain("clinic-wellness");
+  expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-waiting-area");
+  expect(CLINIC_ROOM_ACTIONS["reception"]).toContain("clinic-wellness");
 });
 
 it("keeps the reception check-in counter mapped and reachable from the public entrance", () => {
   const reception = CLINIC_ROOMS.find((room) => room.id === "reception");
   expect(reception).toBeDefined();
-  expect(reception!.approach).toEqual([-10, 9.35]);
+  expect(reception!.approach).toEqual([-6, 9.35]);
   expect(CLINIC_FIXTURE_ROOMS["clinic-reception"]).toBe("reception");
   expect(clinicPath(CLINIC_SPAWN, reception!.approach)).not.toBeNull();
 });
 
 it("maps each clickable clinical fixture to a real room and retains the compound parking bays", () => {
   const fixtures = getLocationVenueDesign("community-clinic", "Community Clinic").fixtures;
-  expect(Object.keys(CLINIC_FIXTURE_ROOMS)).toHaveLength(12);
+  expect(Object.keys(CLINIC_FIXTURE_ROOMS)).toHaveLength(10);
   expect(fixtures.map((fixture) => fixture.id).sort()).toEqual(
     Object.keys(CLINIC_FIXTURE_ROOMS).sort(),
   );

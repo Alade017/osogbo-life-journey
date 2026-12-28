@@ -8,6 +8,7 @@ import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geome
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,
+  CLINIC_ENTRY,
   CLINIC_EXTERIOR,
   CLINIC_PARKING,
   CLINIC_ROOMS,
@@ -293,6 +294,20 @@ function ReceptionStation() {
   );
 }
 
+const HALF_W = CLINIC_BUILDING.width / 2;
+const HALF_D = CLINIC_BUILDING.depth / 2;
+const ENTRY_X0 = CLINIC_ENTRY.x - CLINIC_ENTRY.width / 2;
+const ENTRY_X1 = CLINIC_ENTRY.x + CLINIC_ENTRY.width / 2;
+
+/** Evenly spaced centres across [from, to], used to place windows along each wall. */
+function evenlySpaced(from: number, to: number, count: number): number[] {
+  return Array.from({ length: count }, (_, index) => from + ((index + 0.5) * (to - from)) / count);
+}
+
+const NORTH_WINDOWS = evenlySpaced(-HALF_W, HALF_W, 4);
+const FRONT_WINDOWS = [...evenlySpaced(-HALF_W, ENTRY_X0, 3), ...evenlySpaced(ENTRY_X1, HALF_W, 2)];
+const SIDE_WINDOWS = evenlySpaced(-HALF_D, HALF_D, 3);
+
 function ClinicRoomSign({ room }: { room: ClinicRoom }) {
   const { side, center } = room.door;
   const vertical = side === "east" || side === "west";
@@ -323,13 +338,7 @@ function ClinicRoomSign({ room }: { room: ClinicRoom }) {
         anchorY="middle"
         textAlign="center"
       >
-        {room.id === "reception"
-          ? "RECEPTION"
-          : room.id === "triage-records"
-            ? "TRIAGE & RECORDS"
-            : room.id === "patient-waiting"
-              ? "PATIENT WAITING"
-              : room.name.toUpperCase()}
+        {room.name.toUpperCase()}
       </Text>
     </group>
   );
@@ -584,30 +593,40 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
   );
 }
 
+// Hipped roof: ridge at half the building width, eaves overhang the walls by 0.8 m.
+const ROOF_RIDGE = HALF_W / 2;
+const ROOF_EAVE_X = HALF_W + 0.8;
+const ROOF_EAVE_Z = HALF_D + 0.8;
 const CLINIC_ROOF_PLANES: readonly (readonly Point3[])[] = [
   [
-    [-11, 5.45, 0],
-    [11, 5.45, 0],
-    [22.8, 3.35, -18.8],
-    [-22.8, 3.35, -18.8],
+    [-ROOF_RIDGE, 5.45, 0],
+    [ROOF_RIDGE, 5.45, 0],
+    [ROOF_EAVE_X, 3.35, -ROOF_EAVE_Z],
+    [-ROOF_EAVE_X, 3.35, -ROOF_EAVE_Z],
   ],
   [
-    [11, 5.45, 0],
-    [-11, 5.45, 0],
-    [-22.8, 3.35, 18.8],
-    [22.8, 3.35, 18.8],
+    [ROOF_RIDGE, 5.45, 0],
+    [-ROOF_RIDGE, 5.45, 0],
+    [-ROOF_EAVE_X, 3.35, ROOF_EAVE_Z],
+    [ROOF_EAVE_X, 3.35, ROOF_EAVE_Z],
   ],
   [
-    [11, 5.45, 0],
-    [22.8, 3.35, -18.8],
-    [22.8, 3.35, 18.8],
+    [ROOF_RIDGE, 5.45, 0],
+    [ROOF_EAVE_X, 3.35, -ROOF_EAVE_Z],
+    [ROOF_EAVE_X, 3.35, ROOF_EAVE_Z],
   ],
   [
-    [-11, 5.45, 0],
-    [-22.8, 3.35, 18.8],
-    [-22.8, 3.35, -18.8],
+    [-ROOF_RIDGE, 5.45, 0],
+    [-ROOF_EAVE_X, 3.35, ROOF_EAVE_Z],
+    [-ROOF_EAVE_X, 3.35, -ROOF_EAVE_Z],
   ],
 ];
+const RAFTER_COUNT = Math.round((HALF_W * 2) / 2.5) + 1;
+// Rafters run edge to edge at about 2.5 m spacing, including both gable ends.
+const RAFTER_X = Array.from(
+  { length: RAFTER_COUNT },
+  (_, index) => -HALF_W + (index * 2 * HALF_W) / (RAFTER_COUNT - 1),
+);
 
 function ExteriorRoof() {
   return (
@@ -617,36 +636,36 @@ function ExteriorRoof() {
       <RoofPlane vertices={CLINIC_ROOF_PLANES[2]!} color={WORLD_PALETTE.roofLight} />
       <RoofPlane vertices={CLINIC_ROOF_PLANES[3]!} color={WORLD_PALETTE.roofLight} />
       <mesh position={[0, 5.5, 0]} castShadow>
-        <boxGeometry args={[22.8, 0.24, 0.42]} />
+        <boxGeometry args={[2 * ROOF_RIDGE + 0.8, 0.24, 0.42]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
-      <mesh position={[0, 3.34, -18.85]} castShadow>
-        <boxGeometry args={[45.8, 0.22, 0.28]} />
+      <mesh position={[0, 3.34, -(HALF_D + 0.85)]} castShadow>
+        <boxGeometry args={[2 * (HALF_W + 0.9), 0.22, 0.28]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
-      <mesh position={[0, 3.34, 18.85]} castShadow>
-        <boxGeometry args={[45.8, 0.22, 0.28]} />
+      <mesh position={[0, 3.34, HALF_D + 0.85]} castShadow>
+        <boxGeometry args={[2 * (HALF_W + 0.9), 0.22, 0.28]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
-      <mesh position={[-22.85, 3.34, 0]} castShadow>
-        <boxGeometry args={[0.28, 0.22, 37.7]} />
+      <mesh position={[-(HALF_W + 0.85), 3.34, 0]} castShadow>
+        <boxGeometry args={[0.28, 0.22, 2 * (HALF_D + 0.9)]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
-      <mesh position={[22.85, 3.34, 0]} castShadow>
-        <boxGeometry args={[0.28, 0.22, 37.7]} />
+      <mesh position={[HALF_W + 0.85, 3.34, 0]} castShadow>
+        <boxGeometry args={[0.28, 0.22, 2 * (HALF_D + 0.9)]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
-      {Array.from({ length: 17 }, (_, index) => (
-        <group key={index}>
+      {RAFTER_X.map((x) => (
+        <group key={x}>
           <Box
-            position={[-20 + index * 2.5, 4.4, -9.4]}
-            size={[0.045, 0.035, 18.8]}
+            position={[x, 4.4, -ROOF_EAVE_Z / 2]}
+            size={[0.045, 0.035, ROOF_EAVE_Z]}
             rotation={[0.111, 0, 0]}
             color="#a9a49a"
           />
           <Box
-            position={[-20 + index * 2.5, 4.4, 9.4]}
-            size={[0.045, 0.035, 18.8]}
+            position={[x, 4.4, ROOF_EAVE_Z / 2]}
+            size={[0.045, 0.035, ROOF_EAVE_Z]}
             rotation={[-0.111, 0, 0]}
             color="#a9a49a"
           />
@@ -665,39 +684,77 @@ const EXTERIOR_WALL_HEIGHT = 4.8;
 
 function ClinicExteriorBuilding() {
   const h = EXTERIOR_WALL_HEIGHT;
+  const W = CLINIC_BUILDING.width;
+  const D = CLINIC_BUILDING.depth;
   const roofLift = EXTERIOR_WALL_HEIGHT - CLINIC_BUILDING.wallHeight;
   return (
     <group name="clinic-exterior-building">
-      <Box position={[0, -0.08, 0]} size={[45, 0.5, 37]} color={WORLD_PALETTE.concrete} />
-      <Box position={[0, h / 2, -18]} size={[44, h, 0.22]} color="#e6d2ad" />
-      <Box position={[-22, h / 2, 0]} size={[0.22, h, 36]} color="#e6d2ad" />
-      <Box position={[22, h / 2, 0]} size={[0.22, h, 36]} color="#e6d2ad" />
-      <Box position={[-10, h / 2, 18]} size={[24, h, 0.22]} color="#e6d2ad" />
-      <Box position={[14, h / 2, 18]} size={[16, h, 0.22]} color="#e6d2ad" />
-      <Box position={[0, 0.45, 18.15]} size={[44, 0.9, 0.28]} color="#c8a86e" />
-      <Box position={[-17, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[-10, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[-3, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[10, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[18, 1.75, 18.18]} size={[2.8, 1.35, 0.08]} color={WORLD_PALETTE.glass} />
-      {[-13, -4, 5, 14].map((z) => (
+      <Box position={[0, -0.08, 0]} size={[W + 1, 0.5, D + 1]} color={WORLD_PALETTE.concrete} />
+      <Box position={[0, h / 2, -HALF_D]} size={[W, h, 0.22]} color="#e6d2ad" />
+      <Box position={[-HALF_W, h / 2, 0]} size={[0.22, h, D]} color="#e6d2ad" />
+      <Box position={[HALF_W, h / 2, 0]} size={[0.22, h, D]} color="#e6d2ad" />
+      <Box
+        position={[(-HALF_W + ENTRY_X0) / 2, h / 2, HALF_D]}
+        size={[ENTRY_X0 + HALF_W, h, 0.22]}
+        color="#e6d2ad"
+      />
+      <Box
+        position={[(ENTRY_X1 + HALF_W) / 2, h / 2, HALF_D]}
+        size={[HALF_W - ENTRY_X1, h, 0.22]}
+        color="#e6d2ad"
+      />
+      <Box position={[0, 0.45, HALF_D + 0.15]} size={[W, 0.9, 0.28]} color="#c8a86e" />
+      {FRONT_WINDOWS.map((x) => (
+        <Box
+          key={x}
+          position={[x, 1.75, HALF_D + 0.18]}
+          size={[2.8, 1.35, 0.08]}
+          color={WORLD_PALETTE.glass}
+        />
+      ))}
+      {SIDE_WINDOWS.map((z) => (
         <group key={z}>
-          <WindowPanel position={[-22.15, 1.85, z]} vertical width={2.1} />
-          <WindowPanel position={[22.15, 1.85, z]} vertical width={2.1} />
+          <WindowPanel position={[-(HALF_W + 0.15), 1.85, z]} vertical width={2.1} />
+          <WindowPanel position={[HALF_W + 0.15, 1.85, z]} vertical width={2.1} />
         </group>
       ))}
-      {[-17, -9, -1, 8, 17].map((x) => (
-        <WindowPanel key={x} position={[x, 1.8, -18.16]} width={2.2} />
+      {NORTH_WINDOWS.map((x) => (
+        <WindowPanel key={x} position={[x, 1.8, -(HALF_D + 0.16)]} width={2.2} />
       ))}
-      <Box position={[4, 1.55, 18.28]} size={[3.7, 2.7, 0.12]} color={WORLD_PALETTE.glass} />
-      <Box position={[4, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[2.2, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[5.8, 1.55, 18.36]} size={[0.12, 2.9, 0.08]} color={WORLD_PALETTE.metal} />
-      <Box position={[4, 3.35, 18.8]} size={[9.2, 0.24, 5.4]} color={WORLD_PALETTE.roof} />
-      {[-0.2, 8.2].map((x) => (
-        <Box key={x} position={[x, 1.55, 20.8]} size={[0.28, 3.1, 0.28]} color="#c49c62" />
+      <Box
+        position={[CLINIC_ENTRY.x, 1.55, HALF_D + 0.28]}
+        size={[CLINIC_ENTRY.width - 0.3, 2.7, 0.12]}
+        color={WORLD_PALETTE.glass}
+      />
+      <Box
+        position={[CLINIC_ENTRY.x, 1.55, HALF_D + 0.36]}
+        size={[0.12, 2.9, 0.08]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[ENTRY_X0 + 0.2, 1.55, HALF_D + 0.36]}
+        size={[0.12, 2.9, 0.08]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[ENTRY_X1 - 0.2, 1.55, HALF_D + 0.36]}
+        size={[0.12, 2.9, 0.08]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[CLINIC_ENTRY.x, 3.35, HALF_D + 0.8]}
+        size={[9.2, 0.24, 5.4]}
+        color={WORLD_PALETTE.roof}
+      />
+      {[-4.2, 4.2].map((offset) => (
+        <Box
+          key={offset}
+          position={[CLINIC_ENTRY.x + offset, 1.55, HALF_D + 2.8]}
+          size={[0.28, 3.1, 0.28]}
+          color="#c49c62"
+        />
       ))}
-      <Box position={[0, 0.35, 18.8]} size={[44, 0.45, 1.8]} color="#c8a86e" />
+      <Box position={[0, 0.35, HALF_D + 0.8]} size={[W, 0.45, 1.8]} color="#c8a86e" />
       <group position={[0, roofLift, 0]}>
         <ExteriorRoof />
       </group>
@@ -816,39 +873,13 @@ function ClinicGrounds() {
   );
 }
 
-function InteriorRoomFloor({
-  room,
-  selected,
-  onSelect,
-}: {
-  room: ClinicRoom;
-  selected: boolean;
-  onSelect?: ((id: string) => void) | undefined;
-}) {
-  return (
-    <mesh
-      position={[room.x + room.width / 2, 0.035, room.z + room.depth / 2]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      onClick={(event) => {
-        event.stopPropagation();
-        if (event.delta <= 5) {
-          onSelect?.(room.id);
-        }
-      }}
-    >
-      <planeGeometry args={[room.width - 0.08, room.depth - 0.08]} />
-      <meshStandardMaterial color={selected ? "#c7d8ce" : room.color} roughness={0.96} />
-    </mesh>
-  );
-}
-
 type ClinicWallPiece = ClinicRect & { y: number; height: number };
 const CLINIC_WINDOW_LINES = [
-  { axis: "horizontal" as const, coordinate: -18, centers: [-18, -10, -2, 7, 17] },
-  { axis: "horizontal" as const, coordinate: 18, centers: [-17, -10, -3, 11, 18] },
-  { axis: "vertical" as const, coordinate: -22, centers: [-13, -1, 13] },
-  { axis: "vertical" as const, coordinate: 22, centers: [-13, -1, 13] },
-] as const;
+  { axis: "horizontal" as const, coordinate: -HALF_D, centers: NORTH_WINDOWS },
+  { axis: "horizontal" as const, coordinate: HALF_D, centers: FRONT_WINDOWS },
+  { axis: "vertical" as const, coordinate: -HALF_W, centers: SIDE_WINDOWS },
+  { axis: "vertical" as const, coordinate: HALF_W, centers: SIDE_WINDOWS },
+];
 
 function getClinicWallPieces(wall: ClinicRect): ClinicWallPiece[] {
   const horizontal = wall.width >= wall.depth;
@@ -937,49 +968,16 @@ function InteriorCutaway({
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
     <group name="community-clinic-interior-cutaway">
-      <Box position={[0, -0.18, 0]} size={[44.4, 0.36, 36.4]} color={WORLD_PALETTE.concrete} />
-      <Box position={[0, -0.015, 0]} size={[44, 0.06, 36]} color={WORLD_PALETTE.tileLight} />
-
-      {CLINIC_CORRIDORS.map((corridor, index) => (
-        <group key={index} name={`clinic-corridor-${index}`}>
-          <Box
-            position={[corridor.x + corridor.width / 2, 0.025, corridor.z + corridor.depth / 2]}
-            size={[corridor.width, 0.045, corridor.depth]}
-            color="#d0cec4"
-          />
-          {Array.from(
-            { length: Math.max(0, Math.floor(corridor.width / 2) - 1) },
-            (_, tile) => corridor.x + 2 * (tile + 1),
-          ).map((x) => (
-            <Box
-              key={`x-${x}`}
-              position={[x, 0.052, corridor.z + corridor.depth / 2]}
-              size={[0.025, 0.008, corridor.depth - 0.08]}
-              color="#b8b6ad"
-            />
-          ))}
-          {Array.from(
-            { length: Math.max(0, Math.floor(corridor.depth / 2) - 1) },
-            (_, tile) => corridor.z + 2 * (tile + 1),
-          ).map((z) => (
-            <Box
-              key={`z-${z}`}
-              position={[corridor.x + corridor.width / 2, 0.052, z]}
-              size={[corridor.width - 0.08, 0.008, 0.025]}
-              color="#b8b6ad"
-            />
-          ))}
-        </group>
-      ))}
-
-      {CLINIC_ROOMS.map((room) => (
-        <InteriorRoomFloor
-          key={room.id}
-          room={room}
-          selected={selectedRoom === room.id}
-          onSelect={onRoomSelect}
-        />
-      ))}
+      <Box
+        position={[0, -0.18, 0]}
+        size={[CLINIC_BUILDING.width + 0.4, 0.36, CLINIC_BUILDING.depth + 0.4]}
+        color={WORLD_PALETTE.concrete}
+      />
+      <Box
+        position={[0, -0.015, 0]}
+        size={[CLINIC_BUILDING.width, 0.06, CLINIC_BUILDING.depth]}
+        color={WORLD_PALETTE.tileLight}
+      />
 
       {CLINIC_WALLS.map((wall, index) => (
         <ClinicWall key={index} wall={wall} />
@@ -989,36 +987,39 @@ function InteriorCutaway({
         <ClinicRoomSign key={`sign-${room.id}`} room={room} />
       ))}
 
-      {(
-        [
-          [-18, -18.12],
-          [-10, -18.12],
-          [-2, -18.12],
-          [7, -18.12],
-          [17, -18.12],
-        ] as const
-      ).map(([x, z]) => (
-        <WindowPanel key={x} position={[x, 1.35, z]} width={2.0} />
+      {NORTH_WINDOWS.map((x) => (
+        <WindowPanel key={`north-${x}`} position={[x, 1.35, -(HALF_D + 0.12)]} width={2.0} />
       ))}
-      {[-13, -1, 13].map((z) => (
+      {SIDE_WINDOWS.map((z) => (
         <group key={z}>
-          <WindowPanel position={[-22.12, 1.35, z]} vertical width={2.0} />
-          <WindowPanel position={[22.12, 1.35, z]} vertical width={2.0} />
+          <WindowPanel position={[-(HALF_W + 0.12), 1.35, z]} vertical width={2.0} />
+          <WindowPanel position={[HALF_W + 0.12, 1.35, z]} vertical width={2.0} />
         </group>
       ))}
-      {[-17, -10, -3, 11, 18].map((x) => (
-        <WindowPanel key={`front-${x}`} position={[x, 1.35, 18.12]} width={1.8} />
+      {FRONT_WINDOWS.map((x) => (
+        <WindowPanel key={`front-${x}`} position={[x, 1.35, HALF_D + 0.12]} width={1.8} />
       ))}
 
-      <group position={[-10, 0, 13]}>
-        <Box position={[0, 0.025, -2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
-        <Box position={[0, 0.025, 2.2]} size={[5.4, 0.05, 0.045]} color="#b6a27e" />
-      </group>
-
-      <Box position={[4, 0.12, 17.7]} size={[3.4, 0.18, 0.25]} color={WORLD_PALETTE.door} />
-      <Box position={[4, 1.05, 17.78]} size={[0.12, 2.05, 0.1]} color={WORLD_PALETTE.metal} />
-      <Box position={[2.2, 1.05, 17.78]} size={[0.12, 2.05, 0.1]} color={WORLD_PALETTE.metal} />
-      <Box position={[5.8, 1.05, 17.78]} size={[0.12, 2.05, 0.1]} color={WORLD_PALETTE.metal} />
+      <Box
+        position={[CLINIC_ENTRY.x, 0.12, HALF_D - 0.3]}
+        size={[CLINIC_ENTRY.width - 0.6, 0.18, 0.25]}
+        color={WORLD_PALETTE.door}
+      />
+      <Box
+        position={[CLINIC_ENTRY.x, 1.05, HALF_D - 0.22]}
+        size={[0.12, 2.05, 0.1]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[ENTRY_X0 + 0.2, 1.05, HALF_D - 0.22]}
+        size={[0.12, 2.05, 0.1]}
+        color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[ENTRY_X1 - 0.2, 1.05, HALF_D - 0.22]}
+        size={[0.12, 2.05, 0.1]}
+        color={WORLD_PALETTE.metal}
+      />
     </group>
   );
 }

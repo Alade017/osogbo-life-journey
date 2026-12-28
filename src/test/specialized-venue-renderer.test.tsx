@@ -60,9 +60,6 @@ vi.mock("@/components/3d/WorldScene", () => ({
   WorldLighting: () => null,
 }));
 vi.mock("@/components/3d/VenueVisitor", () => ({ VenueVisitor: () => null }));
-vi.mock("@/components/game/ClinicVisitPanel", () => ({
-  ClinicVisitPanel: () => <button>Clinic services</button>,
-}));
 vi.mock("@/hooks/use-campus-walkthrough", () => ({
   useCampusWalkthrough: () => ({
     area: "courtyard",
@@ -194,7 +191,7 @@ it.each(["compound", "campus", "clinic"])(
         "/education",
       );
     } else {
-      expect(screen.getByRole("button", { name: "Clinic services" })).toBeEnabled();
+      expect(screen.getByText(/Travel remains available below/)).toBeVisible();
       expect(screen.queryByRole("button", { name: "Clinic grounds" })).toBeNull();
     }
     state.broken = "";
