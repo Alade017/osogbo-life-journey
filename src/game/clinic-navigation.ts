@@ -8,6 +8,7 @@ import {
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
   CLINIC_STABLE_APPROACH,
+  CLINIC_STREET,
   type ClinicPoint,
   type ClinicRect,
 } from "./community-clinic-layout";
@@ -23,17 +24,31 @@ const inside = (point: ClinicPoint, rect: ClinicRect, margin = 0) =>
   point[1] >= rect.z + margin &&
   point[1] <= rect.z + rect.depth - margin;
 
-/** Grounds around the clinic: inside the yard fence, clear of its obstacles and the building walls. */
+const STREET_RECT = {
+  x: -CLINIC_STREET.halfWidth,
+  z: CLINIC_STREET.nearZ,
+  width: CLINIC_STREET.halfWidth * 2,
+  depth: CLINIC_STREET.farZ - CLINIC_STREET.nearZ,
+} as const;
+
+/**
+ * Grounds around the clinic: inside the yard fence, clear of its obstacles and the building walls.
+ * Outside the fence only the street band in front of the visitor gate is open, so players can leave
+ * the compound onto the road and pavement.
+ */
 function canWalkYard(point: ClinicPoint) {
   const halfWidth = CLINIC_EXTERIOR.yardWidth / 2;
   const halfDepth = CLINIC_EXTERIOR.yardDepth / 2;
-  if (
+  const insideYard = !(
     point[0] < -halfWidth + RADIUS ||
     point[0] > halfWidth - RADIUS ||
     point[1] < -halfDepth + RADIUS ||
     point[1] > halfDepth - RADIUS
-  )
-    return false;
+  );
+  if (!insideYard) {
+    if (!inside(point, STREET_RECT, RADIUS)) return false;
+    return !CLINIC_YARD_SOLIDS.some((rect) => inside(point, rect, -RADIUS));
+  }
   if (CLINIC_YARD_FENCE.some((rect) => inside(point, rect, -RADIUS))) return false;
   if (CLINIC_YARD_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
   // The building walls are walkable only at the door gap, so the entrance joins the yard.

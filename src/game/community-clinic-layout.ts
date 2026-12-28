@@ -33,10 +33,11 @@ export const CLINIC_BUILDING = {
 export const CLINIC_SCALE = 0.6;
 
 /**
- * The compound is 20% smaller by area, so each side scales by sqrt(0.8). The building stays put.
+ * The compound is reduced again: each side scales by 0.8, so it is 36% smaller by area than the
+ * original yard. The building stays put.
  * CLINIC_YARD_BASE keeps the original, unscaled yard numbers; the scene draws the yard with them.
  */
-export const YARD_SCALE = Math.sqrt(0.8);
+export const YARD_SCALE = 0.8;
 
 const yardBox = (rect: ClinicRect): ClinicRect => ({
   x: rect.x * YARD_SCALE,
@@ -340,6 +341,19 @@ export const CLINIC_EXTERIOR = {
   ambulanceGateX: CLINIC_YARD_BASE.ambulanceGateX * YARD_SCALE,
 } as const;
 
+/**
+ * The street in front of the visitor gate. Walkers can leave the yard onto this band, which
+ * spans the road and pavement drawn in the scene (x ±60, and 18 m past the fence).
+ */
+export const CLINIC_STREET = {
+  halfWidth: 60,
+  nearZ: -CLINIC_EXTERIOR.yardDepth / 2 - 6,
+  farZ: CLINIC_EXTERIOR.yardDepth / 2 + 18,
+} as const;
+
+/** The entrance signboard, inside the yard beside the visitor path, facing the street (base metres). */
+export const CLINIC_SIGN = { x: -14, z: 25, halfWidth: 4.3 } as const;
+
 const YARD_FENCE_THICKNESS = 0.3;
 const yardHalfWidth = CLINIC_YARD_BASE.yardWidth / 2;
 const yardHalfDepth = CLINIC_YARD_BASE.yardDepth / 2;
@@ -412,9 +426,6 @@ const YARD_SOLIDS_BASE: readonly ClinicRect[] = [
     width: 4.7,
     depth: 4.7,
   },
-  // Parked cars.
-  { x: 23 - 0.95, z: 13 - 2.05, width: 1.9, depth: 4.1 },
-  { x: 27 - 0.95, z: 5 - 2.05, width: 1.9, depth: 4.1 },
   // Small store block by the water tower.
   { x: 29 - 1.05, z: -13 - 0.85, width: 2.1, depth: 1.7 },
   // Trees: trunk and canopy radius scale with the drawn scale.
@@ -423,8 +434,18 @@ const YARD_SOLIDS_BASE: readonly ClinicRect[] = [
   { x: -29 - 1.1, z: 15 - 1.1, width: 2.2, depth: 2.2 },
   { x: 17 - 1, z: -25 - 1, width: 2, depth: 2 },
   // Clinic sign posts. The board is overhead, so only the two posts block walking.
-  { x: 4 - 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
-  { x: 4 + 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
+  {
+    x: CLINIC_SIGN.x - CLINIC_SIGN.halfWidth - 0.15,
+    z: CLINIC_SIGN.z - 0.15,
+    width: 0.3,
+    depth: 0.3,
+  },
+  {
+    x: CLINIC_SIGN.x + CLINIC_SIGN.halfWidth - 0.15,
+    z: CLINIC_SIGN.z - 0.15,
+    width: 0.3,
+    depth: 0.3,
+  },
   // Forecourt benches and planters, matching the scene.
   { x: -3.5 - 1.1, z: 20 - 0.3, width: 2.2, depth: 0.6 },
   { x: 11.5 - 1.1, z: 20 - 0.3, width: 2.2, depth: 0.6 },

@@ -16,6 +16,7 @@ import {
   CLINIC_WALLS,
   CLINIC_YARD_BASE,
   YARD_SCALE,
+  CLINIC_SIGN,
   clinicGateOpen,
   type ClinicRect,
   type ClinicRoom,
@@ -407,19 +408,6 @@ function Ambulance({ position }: { position: Point3 }) {
   );
 }
 
-function Car({ position, color = "#747b80" }: { position: Point3; color?: string }) {
-  return (
-    <group position={position}>
-      <Box position={[0, 0.72, 0]} size={[1.9, 1.05, 4.1]} color={color} />
-      <Box position={[0, 1.22, -0.15]} size={[1.62, 0.82, 2.0]} color={WORLD_PALETTE.glass} />
-      <Box position={[0, 0.95, 2.08]} size={[1.65, 0.28, 0.12]} color="#d7d8d4" />
-      {[-0.82, 0.82].flatMap((x) =>
-        [-1.3, 1.3].map((z) => <Wheel key={x + ":" + z} position={[x, 0.38, z]} />),
-      )}
-    </group>
-  );
-}
-
 function WaterTower({ position }: { position: Point3 }) {
   const [x, , z] = position;
   return (
@@ -666,21 +654,25 @@ function SecurityPost({ position }: { position: Point3 }) {
   );
 }
 
-/** The entrance signboard: a framed board with the clinic name, a red-cross plate and a light bar. */
+/**
+ * The entrance signboard: a tall framed board on posts, set inside the yard beside the visitor path
+ * and facing the street so it shows from the road above the fence.
+ */
 function ClinicSign() {
+  const boardY = 4.4;
   return (
-    <group position={[4, 0, 21.1]}>
-      <Box position={[0, 2.2, 0]} size={[8.9, 1.45, 0.14]} color={WORLD_PALETTE.metal} />
-      <Box position={[0, 2.2, 0.02]} size={[8.5, 1.05, 0.22]} color={WORLD_PALETTE.indigo} />
-      <Box position={[0, 2.2, 0.16]} size={[8.0, 0.07, 0.02]} color="#d5a45c" />
-      <Box position={[0, 2.8, 0.1]} size={[6.0, 0.08, 0.12]} color="#fff3c4" />
-      <Box position={[-3.7, 1.1, 0]} size={[0.18, 2.2, 0.18]} color={WORLD_PALETTE.metal} />
-      <Box position={[3.7, 1.1, 0]} size={[0.18, 2.2, 0.18]} color={WORLD_PALETTE.metal} />
-      <Box position={[-3.0, 2.2, 0.18]} size={[0.7, 0.7, 0.05]} color="#ffffff" />
-      <Box position={[-3.0, 2.2, 0.22]} size={[0.14, 0.52, 0.06]} color="#c83e3e" />
-      <Box position={[-3.0, 2.2, 0.22]} size={[0.52, 0.14, 0.06]} color="#c83e3e" />
+    <group position={[CLINIC_SIGN.x, 0, CLINIC_SIGN.z]}>
+      <Box position={[0, boardY, 0]} size={[9.2, 1.9, 0.14]} color={WORLD_PALETTE.metal} />
+      <Box position={[0, boardY, 0.02]} size={[8.8, 1.5, 0.22]} color={WORLD_PALETTE.indigo} />
+      <Box position={[0, boardY, 0.16]} size={[8.4, 0.07, 0.02]} color="#d5a45c" />
+      <Box position={[0, boardY + 1.0, 0.1]} size={[6.4, 0.08, 0.12]} color="#fff3c4" />
+      <Box position={[-4.3, 2.3, 0]} size={[0.22, 4.6, 0.22]} color={WORLD_PALETTE.metal} />
+      <Box position={[4.3, 2.3, 0]} size={[0.22, 4.6, 0.22]} color={WORLD_PALETTE.metal} />
+      <Box position={[-3.3, boardY, 0.18]} size={[0.8, 0.8, 0.05]} color="#ffffff" />
+      <Box position={[-3.3, boardY, 0.22]} size={[0.16, 0.6, 0.06]} color="#c83e3e" />
+      <Box position={[-3.3, boardY, 0.22]} size={[0.6, 0.16, 0.06]} color="#c83e3e" />
       <Text
-        position={[0.7, 2.2, 0.2]}
+        position={[0.7, boardY, 0.2]}
         fontSize={0.4}
         maxWidth={5.2}
         color="#fffaf0"
@@ -1132,8 +1124,6 @@ function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, n
           />
         </group>
       ))}
-      <Car position={[23, 0, 13]} color="#777f84" />
-      <Car position={[27, 0, 5]} color="#555f68" />
       <Ambulance position={[CLINIC_YARD_BASE.ambulance[0], 0, CLINIC_YARD_BASE.ambulance[1]]} />
 
       <WaterTower position={[CLINIC_YARD_BASE.waterTower[0], 0, CLINIC_YARD_BASE.waterTower[1]]} />
@@ -1188,9 +1178,12 @@ function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, n
       <Tree position={[30, 0, 17]} scale={1.05} />
       <Tree position={[-29, 0, 15]} scale={0.9} />
       <Tree position={[17, 0, -25]} scale={0.8} />
-      {Array.from({ length: 8 }, (_, index) => (
-        <Shrub key={index} position={[-31 + index * 8.5, 0.55, 27.8]} scale={0.8} />
-      ))}
+      {/* Hedge shrubs along the front fence, kept clear of the visitor path and the ambulance gate. */}
+      {Array.from({ length: 8 }, (_, index) => -31 + index * 8.5)
+        .filter((x) => !(x > -31.5 && x < -21) && !(x > -2.5 && x < 10.5))
+        .map((x) => (
+          <Shrub key={x} position={[x, 0.55, 27.8]} scale={0.8} />
+        ))}
       {Array.from({ length: 7 }, (_, index) => (
         <Shrub key={index} position={[31.8, 0.55, -22 + index * 7]} scale={0.75} />
       ))}

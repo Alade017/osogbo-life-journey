@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import type { ClinicPoint } from "@/game/clinic-navigation";
+import { CLINIC_EXTERIOR } from "@/game/community-clinic-layout";
 import {
   clinicPath,
   canWalkClinic,
@@ -55,11 +57,16 @@ it("keeps the open interior walkable and blocks outer walls, exterior coordinate
   // The outer wall still blocks the exterior west edge of the building.
   expect(canWalkClinic([-12.5, 0])).toBe(false);
   for (const point of [
-    [40, 40],
+    [70, 40],
     [NaN, 2],
   ] as const)
     expect(canWalkClinic(point)).toBe(false);
 
   expect(clinicPath(CLINIC_SPAWN, [-10, 13])).not.toBeNull();
-  expect(clinicPath(CLINIC_SPAWN, [40, 40])).toBeNull();
+  expect(clinicPath(CLINIC_SPAWN, [70, 40])).toBeNull();
+
+  // The visitor gate opens onto the street, so the player can leave the compound.
+  const street: ClinicPoint = [CLINIC_EXTERIOR.visitorGateX, CLINIC_EXTERIOR.yardDepth / 2 + 4];
+  expect(canWalkClinic(street)).toBe(true);
+  expect(clinicPath(CLINIC_SPAWN, street)).not.toBeNull();
 });
