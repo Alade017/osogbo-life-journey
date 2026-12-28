@@ -30,6 +30,9 @@ import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
+import { useWorldClock } from "@/hooks/use-world-clock";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { dayPhaseAt } from "@/lib/world-simulation";
 
 export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   const { data: character } = useQuery(q.character());
@@ -44,6 +47,8 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const camera = useMemo(() => new OrthographicCamera(-27, 27, 27, -27, 0.1, 260), []);
+  const worldClock = useWorldClock();
+  const dayPhase = dayPhaseAt(worldClock.data ?? INITIAL_GAME_TIME);
   const walker = useVenueMovement("lagoon-hotel", hotelPoint(HOTEL.spawn, "forecourt"));
   const [area, setArea] = useState<HotelArea>("forecourt");
   const [transitionArea, setTransitionArea] = useState<HotelFloor | null>(null);
@@ -216,6 +221,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
             <LagoonHotelCamera area={sceneArea} player={walker.position} wide={wide} />
             <LagoonHotelScene
               area={sceneArea}
+              dayPhase={dayPhase}
               player={walker.position}
               entranceOpen={entranceOpen}
               liftOpen={liftOpen}
