@@ -3,7 +3,7 @@ import { populationSeed, type PopulationIdentity } from "./npc-population";
 import { careerPathForJob } from "@/lib/career-rules";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { resolveVenueScene } from "@/lib/venue-scene-resolver";
-import { venueWorkFixtureKinds } from "./npc-population-venue";
+import { populationVenueExecutionSupported, venueWorkFixtureKinds } from "./npc-population-venue";
 
 /**
  * Normalized read-only view of an ordinary job catalogue row.
@@ -163,9 +163,7 @@ export function assignPopulationEmployment(
     const design = getLocationVenueDesign(locationSlug, locationSlug);
     const sceneKind = resolveVenueScene(locationSlug, design);
     const fixtureKinds = venueWorkFixtureKinds(sceneKind);
-    const mountedByCurrentVenueScene = sceneKind === "market" ||
-      sceneKind === "workplace" || sceneKind === "retail";
-    const supported = mountedByCurrentVenueScene && fixtureKinds.length > 0 &&
+    const supported = populationVenueExecutionSupported(sceneKind) && fixtureKinds.length > 0 &&
       design.fixtures.some((fixture) => fixtureKinds.includes(fixture.kind));
     workplaceSupport.set(locationSlug, supported);
     return supported;
