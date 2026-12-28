@@ -1093,6 +1093,32 @@ function StreetLamp({ position, isNight }: { position: Point3; isNight: boolean 
   );
 }
 
+/** A row of white chevrons along one lane, pointing in its direction of travel. */
+function LaneChevrons({ z, direction }: { z: number; direction: 1 | -1 }) {
+  const xs = [-48, -36, -24, -12, 0, 12, 24, 36, 48];
+  return (
+    <>
+      {xs.map((x) => (
+        <group key={x} position={[x, 0.02, z]} rotation={[0, direction === 1 ? 0 : Math.PI, 0]}>
+          {/* Two arms meeting at the tip (x = 0), sweeping back at 45 degrees. */}
+          <Box
+            position={[-0.39, 0, 0.39]}
+            size={[1.1, 0.02, 0.22]}
+            rotation={[0, -(3 * Math.PI) / 4, 0]}
+            color={WORLD_PALETTE.roadMarking}
+          />
+          <Box
+            position={[-0.39, 0, -0.39]}
+            size={[1.1, 0.02, 0.22]}
+            rotation={[0, (3 * Math.PI) / 4, 0]}
+            color={WORLD_PALETTE.roadMarking}
+          />
+        </group>
+      ))}
+    </>
+  );
+}
+
 function ClinicStreetContext({ isNight = false }: { isNight?: boolean }) {
   const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
   const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
@@ -1108,15 +1134,19 @@ function ClinicStreetContext({ isNight = false }: { isNight?: boolean }) {
       <Box position={[0, 0, nearWalkZ]} size={[120, 0.08, walkwayDepth]} color="#c9c4b6" />
       <Box position={[0, 0.04, nearKerbZ]} size={[120, 0.12, kerbDepth]} color="#e2ddd0" />
       <Box position={[0, -0.03, roadCentreZ]} size={[120, 0.05, roadDepth]} color="#4a4d50" />
-      {/* Two lanes: a dashed centre line and solid edge lines. */}
-      {[-40, -20, 0, 20, 40].map((x) => (
+      {/* Raised median between the two carriageways, with yellow edge stripes. */}
+      <Box position={[0, 0.06, roadCentreZ]} size={[120, 0.16, 0.6]} color="#e2ddd0" />
+      {[-0.3, 0.3].map((dz) => (
         <Box
-          key={x}
-          position={[x, 0.01, roadCentreZ]}
-          size={[4, 0.01, 0.25]}
-          color={WORLD_PALETTE.roadMarking}
+          key={dz}
+          position={[0, 0.07, roadCentreZ + dz]}
+          size={[120, 0.18, 0.08]}
+          color="#e0b020"
         />
       ))}
+      {/* Direction chevrons: the near lane flows east (+x), the far lane flows west (-x). */}
+      <LaneChevrons z={roadStart + roadDepth / 4} direction={1} />
+      <LaneChevrons z={roadStart + (roadDepth * 3) / 4} direction={-1} />
       {[roadStart + 0.4, roadStart + roadDepth - 0.4].map((z) => (
         <Box
           key={z}
