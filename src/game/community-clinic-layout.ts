@@ -348,8 +348,8 @@ export const CLINIC_EXTERIOR = {
 export const CLINIC_STREET_LANES = {
   walkwayDepth: 2.5,
   kerbDepth: 0.3,
-  // Two 8.5 m lanes (about 5.1 m in the scene after the 0.6 scale): room for two ~1.7 m wide cars side by side.
-  roadDepth: 17,
+  // Two 11 m lanes (about 6.6 m in the scene after the 0.6 scale): room for two ~1.7 m wide cars side by side in each lane.
+  roadDepth: 22,
 } as const;
 
 const streetFenceZ = CLINIC_EXTERIOR.yardDepth / 2;
