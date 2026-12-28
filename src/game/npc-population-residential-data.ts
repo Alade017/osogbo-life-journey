@@ -189,14 +189,30 @@ export function parseNpcResidentialSceneRecords(
     const parsed = parseNpcResidentialSceneRecord(row);
     return parsed ? [parsed] : [];
   });
-  const residenceIds = new Set<string>();
-  const compoundIds = new Set<string>();
-  return records.filter((record) => {
-    if (residenceIds.has(record.residenceId) || compoundIds.has(record.compoundId)) return false;
-    residenceIds.add(record.residenceId);
-    compoundIds.add(record.compoundId);
-    return true;
-  });
+  const count = (values: readonly string[]) => {
+    const counts = new Map<string, number>();
+    for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+    return counts;
+  };
+  const residenceCounts = count(records.map((record) => record.residenceId));
+  const householdCounts = count(records.map((record) => record.householdId));
+  const lotCounts = count(records.map((record) => record.lotId));
+  const compoundCounts = count(records.map((record) => record.compoundId));
+  const propertyCounts = count(
+    records.flatMap((record) => record.propertyId ? [record.propertyId] : []),
+  );
+  const npcCounts = count(records.flatMap((record) => record.authorizedNpcIds));
+
+  // Reject every participant in a conflict. Keeping the first row would make the
+  // mounted residence depend on unspecified database result ordering.
+  return records.filter((record) =>
+    residenceCounts.get(record.residenceId) === 1 &&
+    householdCounts.get(record.householdId) === 1 &&
+    lotCounts.get(record.lotId) === 1 &&
+    compoundCounts.get(record.compoundId) === 1 &&
+    (!record.propertyId || propertyCounts.get(record.propertyId) === 1) &&
+    record.authorizedNpcIds.every((npcId) => npcCounts.get(npcId) === 1)
+  );
 }
 
 
