@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NPC_POPULATION } from "@/game/npc-population";
-import { assignVenueNpcTask, venueNpcTask, venueNpcTaskMotion } from "@/game/npc-population-venue";
+import { assignVenueNpcTask, populationVenueExecutionSupported, venueNpcTask, venueNpcTaskMotion } from "@/game/npc-population-venue";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { marketNavigation } from "@/game/market-navigation";
 
@@ -17,6 +17,15 @@ describe("NPC venue tasks", () => {
     expect(venueNpcTask(npc, decision, "clinic")).toBeNull();
     expect(venueNpcTask(NPC_POPULATION[0]!, decision, "bank")).toBeNull();
   });
+  it("reports only scene types with mounted NPC venue actors as executable", () => {
+    for (const scene of ["market", "workplace", "ojaObaMarket", "food", "retail"] as const) {
+      expect(populationVenueExecutionSupported(scene)).toBe(true);
+    }
+    for (const scene of ["bank", "civic", "postOffice", "transport", "campus", "clinic", "specialistHospital"] as const) {
+      expect(populationVenueExecutionSupported(scene)).toBe(false);
+    }
+  });
+
   it("uses real market fixtures and rejects reserved or unreachable stations", () => {
     const fixtures = getLocationVenueDesign("oja-oba", "Market").fixtures;
     const task = venueNpcTask(npc, decision, "ojaObaMarket")!;
