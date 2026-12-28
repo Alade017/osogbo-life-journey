@@ -23,6 +23,7 @@ import {
   type HotelStation,
 } from "@/game/lagoon-hotel-lot";
 import type { WalkPoint } from "@/game/grid-walk-path";
+import type { DayPhase } from "@/lib/world-simulation";
 
 const green = "#2d6554";
 const stone = "#cebb9e";
@@ -96,7 +97,7 @@ function SlidingDoors({ open, glass = false }: { open: boolean; glass?: boolean 
   );
 }
 
-function Exterior() {
+function Exterior({ night }: { night: boolean }) {
   const height = HOTEL.rise * hotelFloors.length;
   return (
     <>
@@ -127,9 +128,9 @@ function Exterior() {
         </group>
       ))}
       <HotelFacadeDetails />
-      <pointLight position={[-7.4, 7.5, 8.2]} intensity={5.5} distance={18} color="#ffd6a0" />
+      <pointLight position={[-7.4, 7.5, 8.2]} intensity={night ? 5.5 : 1.15} distance={18} color="#ffd6a0" />
       <pointLight position={[7.4, 7.5, 8.2]} intensity={5.5} distance={18} color="#ffd6a0" />
-      <pointLight position={[0, 10.5, 8.5]} intensity={4.2} distance={16} color="#ffe2b8" />
+      <pointLight position={[0, 10.5, 8.5]} intensity={night ? 4.2 : 0.9} distance={16} color="#ffe2b8" />
       {[-8.87, 8.87].map((x) => (
         <Block key={x} at={[x, height / 2, 6.12]} size={[0.46, height, 0.23]} color={timber} />
       ))}
@@ -214,15 +215,17 @@ function ParkingCar({ x, z, color }: { x: number; z: number; color: string }) {
   );
 }
 
-function CompoundGrounds() {
+function CompoundGrounds({ night }: { night: boolean }) {
   return (
     <>
       {/* Expanded private hotel compound: paved arrival court and two parking courts. */}
-      <Block at={[0, -0.17, 1.5]} size={[42, 0.2, 34]} color="#b6a58d" />
-      <Block at={[-16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#454b49" />
-      <Block at={[16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#454b49" />
-      <Block at={[0, -0.025, 12.0]} size={[7.2, 0.055, 12.2]} color="#b9aa91" />
-      <Block at={[0, 0.018, 7.9]} size={[5.8, 0.035, 5.8]} color="#d9c9ae" />
+      <Block at={[0, -0.17, 1.5]} size={[46, 0.2, 38]} color="#c9bca5" />
+      <Block at={[-16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#c8c9c2" />
+      <Block at={[16.0, -0.045, 1.5]} size={[9.0, 0.07, 25.5]} color="#c8c9c2" />
+      <Block at={[0, -0.025, 12.0]} size={[7.2, 0.055, 12.2]} color="#d2c5ad" />
+      <Block at={[0, 0.018, 7.9]} size={[6.8, 0.055, 6.8]} color="#ded2bd" />
+      <Block at={[0, 0.052, 11.8]} size={[9.2, 0.055, 0.18]} color="#eee8d9" />
+      <Block at={[0, 0.052, 15.2]} size={[9.2, 0.055, 0.18]} color="#eee8d9" />
       {/* Marked parking bays with parked vehicles; the central arrival lane remains clear. */}
       {hotelParking.map((spot, index) => (
         <group key={spot.x + ":" + spot.z}>
@@ -271,10 +274,10 @@ function CompoundGrounds() {
       <Block at={[-3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
       <Block at={[3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
       <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 2.45, 18.65]} fontSize={0.43} color={dark} />
-      <pointLight position={[-20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[-20, 2.1, 2]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
       <pointLight position={[20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
       <pointLight position={[0, 2.1, -15]} intensity={2.4} distance={12} color="#ffd59d" />
-      <pointLight position={[0, 2.1, 18]} intensity={2.8} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, 18]} intensity={night ? 2.8 : 0.55} distance={12} color="#ffd59d" />
       <pointLight position={[12.5, 2.4, -2.0]} intensity={3.8} distance={12} color="#69c6d5" />
       <pointLight position={[-16.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
       <pointLight position={[17.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
@@ -777,6 +780,7 @@ function HotelLeisure({ onStation }: { onStation: (item: HotelStation) => void }
 type SceneProps = {
   area: HotelArea;
   player: HotelPoint;
+  dayPhase: DayPhase;
   entranceOpen: boolean;
   liftOpen: boolean;
   riding: boolean;
@@ -791,6 +795,7 @@ type SceneProps = {
 export function LagoonHotelScene({
   area,
   player,
+  dayPhase,
   entranceOpen,
   liftOpen,
   riding,
@@ -802,6 +807,9 @@ export function LagoonHotelScene({
   onRoom,
 }: SceneProps) {
   const outside = area === "forecourt";
+  const night = dayPhase === "night";
+  const sky = dayPhase === "sunrise" ? "#e8c4a0" : dayPhase === "sunset" ? "#dba58d" : night ? "#8399ad" : "#b9d4e2";
+  const sun = dayPhase === "sunrise" ? "#ffd1a0" : dayPhase === "sunset" ? "#f0a06c" : night ? "#b7c8dc" : "#fff1d2";
   const elevation = floorY(area);
   const landing = area !== 0 && !outside;
   const sections: [number, number, number, number][] = landing
@@ -815,10 +823,10 @@ export function LagoonHotelScene({
     : [outside ? [-21, 21, -15.5, 18.5] : [-9.5, 9.5, -6, 6]];
   return (
     <>
-      <color attach="background" args={[outside ? "#101a1b" : "#18201f"]} />
-      <ambientLight intensity={0.62} />
-      <hemisphereLight args={["#c6d4e2", "#42544d", 0.92]} />
-      <directionalLight position={[-10, 19, 13]} intensity={0.72} color="#b9c8e0" />
+      <color attach="background" args={[sky]} />
+      <ambientLight intensity={night ? 0.78 : dayPhase === "sunset" ? 1.02 : 1.28} />
+      <hemisphereLight args={[sun, night ? "#64716f" : "#82977f", night ? 1.08 : 1.32]} />
+      <directionalLight position={dayPhase === "sunset" ? [14, 11, 8] : [-10, 19, 13]} intensity={night ? 0.48 : dayPhase === "sunrise" || dayPhase === "sunset" ? 1.18 : 1.62} color={sun} />
       {sections.map(([left, right, near, far]) => (
         <mesh
           key={left + ":" + near}
@@ -832,7 +840,7 @@ export function LagoonHotelScene({
           <meshStandardMaterial color={outside ? "#b5987f" : area === 0 ? cream : "#a4957c"} />
         </mesh>
       ))}
-      {outside && <><Exterior /><CompoundGrounds /></>}
+      {outside && <><Exterior night={night} /><CompoundGrounds night={night} /></>}
       {(outside || area === 0) && (
         <group position={[0, 0, HOTEL.front]} onClick={click(onDoor)}>
           <SlidingDoors open={entranceOpen} glass />
@@ -959,13 +967,13 @@ export function LagoonHotelCamera({
     const outside = area === "forecourt";
     const viewCamera = camera as OrthographicCamera;
     const aspect = Math.max(0.3, size.width / Math.max(1, size.height));
-    const viewWidth = outside ? 54 : 22;
+    const viewWidth = outside ? 48 : 19;
     const viewHeight = viewWidth / aspect;
     viewCamera.left = -viewWidth / 2;
     viewCamera.right = viewWidth / 2;
     viewCamera.top = viewHeight / 2;
     viewCamera.bottom = -viewHeight / 2;
-    viewCamera.zoom = 1;
+    viewCamera.zoom = outside ? 1.12 : 1.16;
     viewCamera.updateProjectionMatrix();
     desired.current.set(
       wide ? 0 : player[0] * 0.32,
