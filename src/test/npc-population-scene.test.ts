@@ -66,7 +66,19 @@ describe("population scene ownership and occupation", () => {
       ),
     ).toBeNull();
   });
-  it("does not grant recovery to an unlocated agent even with an activity callback", () => {
+  it("rejects venue task definitions when the scene has no mounted execution adapter", () => {
+    expect(planPopulationVenueExecution({
+      agent,
+      scene,
+      sceneKind: "bank",
+      fixtures: [{ id: "counter", label: "Counter", detail: "", kind: "counter", position: [1, 1] }],
+      position: [0, 0],
+      reservedFixtureIds: new Set(),
+      occupiedTargets: [],
+      approach: () => [[0, 0], [1, 0]],
+    })).toBeNull();
+  });
+    it("does not grant recovery to an unlocated agent even with an activity callback", () => {
     const next = advancePopulationRuntime(runtime, advanceGameTime(time, 5), {
       isActive: () => true,
       environmentAt: () => ({
