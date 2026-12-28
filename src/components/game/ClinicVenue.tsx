@@ -175,6 +175,7 @@ export function ClinicVenue({
               />
               <WorldLighting size={64} />
               <CommunityClinicScene
+                actors={[walk.position]}
                 outside={outside}
                 selectedRoom={room}
                 onRoomSelect={selectRoom}

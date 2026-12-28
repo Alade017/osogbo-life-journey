@@ -32,6 +32,39 @@ export const CLINIC_BUILDING = {
  */
 export const CLINIC_SCALE = 0.6;
 
+/**
+ * The compound is 20% smaller by area, so each side scales by sqrt(0.8). The building stays put.
+ * CLINIC_YARD_BASE keeps the original, unscaled yard numbers; the scene draws the yard with them.
+ */
+export const YARD_SCALE = Math.sqrt(0.8);
+
+const yardBox = (rect: ClinicRect): ClinicRect => ({
+  x: rect.x * YARD_SCALE,
+  z: rect.z * YARD_SCALE,
+  width: rect.width * YARD_SCALE,
+  depth: rect.depth * YARD_SCALE,
+});
+const yardPoint = (point: ClinicPoint): ClinicPoint => [
+  point[0] * YARD_SCALE,
+  point[1] * YARD_SCALE,
+];
+
+export const CLINIC_YARD_BASE = {
+  yardWidth: 68,
+  yardDepth: 58,
+  waterTower: [27, -19] as ClinicPoint,
+  ambulance: [-28, -3] as ClinicPoint,
+  securityPost: [-6, 25] as ClinicPoint,
+  visitorGateX: 4,
+  ambulanceGateX: -26,
+  parking: [
+    { x: 23, z: 14, width: 3, depth: 6 },
+    { x: 27, z: 14, width: 3, depth: 6 },
+    { x: 23, z: 6, width: 3, depth: 6 },
+    { x: 27, z: 6, width: 3, depth: 6 },
+  ] as ClinicRect[],
+} as const;
+
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   {
     id: "doctor-consultation-1",
@@ -295,82 +328,87 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
  * Kept as an empty list so the walking rules keep one place to look for furniture.
  */
 export const CLINIC_SOLIDS: readonly ClinicRect[] = [];
-export const CLINIC_PARKING = [
-  { x: 23, z: 14, width: 3, depth: 6 },
-  { x: 27, z: 14, width: 3, depth: 6 },
-  { x: 23, z: 6, width: 3, depth: 6 },
-  { x: 27, z: 6, width: 3, depth: 6 },
-] as const;
+export const CLINIC_PARKING: readonly ClinicRect[] = CLINIC_YARD_BASE.parking.map(yardBox);
 
 export const CLINIC_EXTERIOR = {
-  yardWidth: 68,
-  yardDepth: 58,
-  waterTower: [27, -19] as ClinicPoint,
-  ambulance: [-28, -3] as ClinicPoint,
-  securityPost: [-6, 25] as ClinicPoint,
-  visitorGateX: 4,
-  ambulanceGateX: -26,
+  yardWidth: CLINIC_YARD_BASE.yardWidth * YARD_SCALE,
+  yardDepth: CLINIC_YARD_BASE.yardDepth * YARD_SCALE,
+  waterTower: yardPoint(CLINIC_YARD_BASE.waterTower),
+  ambulance: yardPoint(CLINIC_YARD_BASE.ambulance),
+  securityPost: yardPoint(CLINIC_YARD_BASE.securityPost),
+  visitorGateX: CLINIC_YARD_BASE.visitorGateX * YARD_SCALE,
+  ambulanceGateX: CLINIC_YARD_BASE.ambulanceGateX * YARD_SCALE,
 } as const;
 
 const YARD_FENCE_THICKNESS = 0.3;
-const yardHalfWidth = CLINIC_EXTERIOR.yardWidth / 2;
-const yardHalfDepth = CLINIC_EXTERIOR.yardDepth / 2;
+const yardHalfWidth = CLINIC_YARD_BASE.yardWidth / 2;
+const yardHalfDepth = CLINIC_YARD_BASE.yardDepth / 2;
 
 /**
- * Yard fence as walkable barriers. The south fence has two gates (ambulance and visitor) that are
- * left open: x -30..-22 and 0..8, matching the gate widths drawn in the scene.
+ * Yard fence as walkable barriers, scaled with the compound. The south fence has two gates
+ * (ambulance and visitor) that are left open: x -30..-22 and 0..8 before scaling.
  */
 export const CLINIC_YARD_FENCE: readonly ClinicRect[] = [
   // Rear (north) fence and both side fences, full length.
-  {
+  yardBox({
     x: -yardHalfWidth,
     z: -yardHalfDepth,
-    width: CLINIC_EXTERIOR.yardWidth,
+    width: CLINIC_YARD_BASE.yardWidth,
     depth: YARD_FENCE_THICKNESS,
-  },
-  {
+  }),
+  yardBox({
     x: -yardHalfWidth,
     z: -yardHalfDepth,
     width: YARD_FENCE_THICKNESS,
-    depth: CLINIC_EXTERIOR.yardDepth,
-  },
-  {
+    depth: CLINIC_YARD_BASE.yardDepth,
+  }),
+  yardBox({
     x: yardHalfWidth - YARD_FENCE_THICKNESS,
     z: -yardHalfDepth,
     width: YARD_FENCE_THICKNESS,
-    depth: CLINIC_EXTERIOR.yardDepth,
-  },
+    depth: CLINIC_YARD_BASE.yardDepth,
+  }),
   // South (front) fence, split by the ambulance gate (x -30..-22) and the visitor gate (x 0..8).
-  {
+  yardBox({
     x: -yardHalfWidth,
     z: yardHalfDepth - YARD_FENCE_THICKNESS,
     width: 4,
     depth: YARD_FENCE_THICKNESS,
-  },
-  { x: -22, z: yardHalfDepth - YARD_FENCE_THICKNESS, width: 22, depth: YARD_FENCE_THICKNESS },
-  { x: 8, z: yardHalfDepth - YARD_FENCE_THICKNESS, width: 26, depth: YARD_FENCE_THICKNESS },
+  }),
+  yardBox({
+    x: -22,
+    z: yardHalfDepth - YARD_FENCE_THICKNESS,
+    width: 22,
+    depth: YARD_FENCE_THICKNESS,
+  }),
+  yardBox({
+    x: 8,
+    z: yardHalfDepth - YARD_FENCE_THICKNESS,
+    width: 26,
+    depth: YARD_FENCE_THICKNESS,
+  }),
 ];
 
 /** Footprints of the yard's vehicles, posts, trees and bins, so the character walks around them. */
-export const CLINIC_YARD_SOLIDS: readonly ClinicRect[] = [
+const YARD_SOLIDS_BASE: readonly ClinicRect[] = [
   // Ambulance, centred on its position.
   {
-    x: CLINIC_EXTERIOR.ambulance[0] - 1.2,
-    z: CLINIC_EXTERIOR.ambulance[1] - 2.6,
+    x: CLINIC_YARD_BASE.ambulance[0] - 1.2,
+    z: CLINIC_YARD_BASE.ambulance[1] - 2.6,
     width: 2.4,
     depth: 5.2,
   },
   // Water tower legs and tank.
   {
-    x: CLINIC_EXTERIOR.waterTower[0] - 2.2,
-    z: CLINIC_EXTERIOR.waterTower[1] - 2.2,
+    x: CLINIC_YARD_BASE.waterTower[0] - 2.2,
+    z: CLINIC_YARD_BASE.waterTower[1] - 2.2,
     width: 4.4,
     depth: 4.4,
   },
   // Security post.
   {
-    x: CLINIC_EXTERIOR.securityPost[0] - 2.35,
-    z: CLINIC_EXTERIOR.securityPost[1] - 2.35,
+    x: CLINIC_YARD_BASE.securityPost[0] - 2.35,
+    z: CLINIC_YARD_BASE.securityPost[1] - 2.35,
     width: 4.7,
     depth: 4.7,
   },
@@ -387,7 +425,26 @@ export const CLINIC_YARD_SOLIDS: readonly ClinicRect[] = [
   // Clinic sign posts. The board is overhead, so only the two posts block walking.
   { x: 4 - 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
   { x: 4 + 3.7 - 0.15, z: 21.1 - 0.15, width: 0.3, depth: 0.3 },
+  // Forecourt benches and planters, matching the scene.
+  { x: -3.5 - 1.1, z: 20 - 0.3, width: 2.2, depth: 0.6 },
+  { x: 11.5 - 1.1, z: 20 - 0.3, width: 2.2, depth: 0.6 },
+  { x: -6.5 - 0.7, z: 17 - 0.4, width: 1.4, depth: 0.8 },
+  { x: 14.5 - 0.7, z: 17 - 0.4, width: 1.4, depth: 0.8 },
 ];
+
+export const CLINIC_YARD_SOLIDS: readonly ClinicRect[] = YARD_SOLIDS_BASE.map(yardBox);
+
+/**
+ * A yard gate opens while the player or an NPC is within `radius` layout metres of it. Positions are
+ * layout metres, the same space as the walking grid.
+ */
+export function clinicGateOpen(
+  gate: ClinicPoint,
+  actors: readonly ClinicPoint[],
+  radius = 4,
+): boolean {
+  return actors.some(([x, z]) => Math.hypot(x - gate[0], z - gate[1]) <= radius);
+}
 
 export function clinicRoomAt(x: number, z: number) {
   return CLINIC_ROOMS.find(

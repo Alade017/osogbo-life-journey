@@ -12,7 +12,9 @@ import {
   CLINIC_ROOM_ACTIONS,
   CLINIC_ROOMS,
   CLINIC_SPAWN,
+  CLINIC_EXTERIOR,
   CLINIC_WALLS,
+  clinicGateOpen,
   clinicRoomAt,
 } from "@/game/community-clinic-layout";
 
@@ -106,4 +108,11 @@ it("maps each clickable clinical fixture to a real room and retains the compound
   for (const roomId of Object.values(CLINIC_FIXTURE_ROOMS))
     expect(CLINIC_ROOMS.some((room) => room.id === roomId)).toBe(true);
   expect(CLINIC_PARKING).toHaveLength(4);
+});
+
+it("opens a yard gate only while the player or an NPC is close to it", () => {
+  const gate = [CLINIC_EXTERIOR.visitorGateX, CLINIC_EXTERIOR.yardDepth / 2] as const;
+  expect(clinicGateOpen(gate, [[gate[0], gate[1] - 2]])).toBe(true);
+  expect(clinicGateOpen(gate, [[gate[0], gate[1] - 9]])).toBe(false);
+  expect(clinicGateOpen(gate, [])).toBe(false);
 });

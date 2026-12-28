@@ -1,19 +1,22 @@
-import type { ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
-import { useMemo } from "react";
-import { BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, type Group } from "three";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
+import { VenueVisitor } from "./VenueVisitor";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
 import {
   CLINIC_BUILDING,
   CLINIC_CORRIDORS,
   CLINIC_ENTRY,
   CLINIC_EXTERIOR,
-  CLINIC_PARKING,
   CLINIC_ROOMS,
   CLINIC_SCALE,
   CLINIC_WALLS,
+  CLINIC_YARD_BASE,
+  YARD_SCALE,
+  clinicGateOpen,
   type ClinicRect,
   type ClinicRoom,
 } from "@/game/community-clinic-layout";
@@ -521,53 +524,172 @@ function FencePanel({
 }) {
   const wallSize: Size3 = vertical ? [0.24, 1.15, length] : [length, 1.15, 0.24];
   const railSize: Size3 = vertical ? [0.12, 0.12, length] : [length, 0.12, 0.12];
+  // Spear-tip spikes along the top rail, about one every 0.8 m.
+  const spikeCount = Math.max(1, Math.floor(length / 0.8));
+  const spikeSize: Size3 = [0.05, 0.28, 0.05];
   return (
     <group position={position}>
       <Box position={[0, 0.58, 0]} size={wallSize} color="#d9c69f" />
       <Box position={[0, 1.34, 0]} size={railSize} color={WORLD_PALETTE.concrete} />
+      {Array.from({ length: spikeCount }, (_, index) => {
+        const along = -length / 2 + ((index + 0.5) * length) / spikeCount;
+        return (
+          <Box
+            key={index}
+            position={vertical ? [0, 1.55, along] : [along, 1.55, 0]}
+            size={spikeSize}
+            color={WORLD_PALETTE.metal}
+          />
+        );
+      })}
     </group>
   );
 }
 
-function Gate({ position, width }: { position: Point3; width: number }) {
+/**
+ * A two-leaf gate between two posts. Each leaf swings about its post into the yard when `open` is
+ * true and swings shut when it is false. The scene renders on demand, so frames are requested only
+ * while the leaves are still moving.
+ */
+function Gate({
+  position,
+  width,
+  open = false,
+}: {
+  position: Point3;
+  width: number;
+  open?: boolean;
+}) {
+  const half = width / 2;
+  const leftLeaf = useRef<Group>(null);
+  const rightLeaf = useRef<Group>(null);
+  const progress = useRef(0);
+  const { invalidate } = useThree();
+
+  useEffect(() => {
+    invalidate();
+  }, [open, invalidate]);
+
+  useFrame((_, delta) => {
+    const target = open ? 1 : 0;
+    const gap = target - progress.current;
+    if (Math.abs(gap) < 0.001) {
+      progress.current = target;
+    } else {
+      // About 1.2 seconds for a full swing.
+      progress.current += Math.sign(gap) * Math.min(Math.abs(gap), delta * 0.8);
+      invalidate();
+    }
+    if (leftLeaf.current) leftLeaf.current.rotation.y = progress.current * (Math.PI / 2);
+    if (rightLeaf.current) rightLeaf.current.rotation.y = -progress.current * (Math.PI / 2);
+  });
+
+  // Bars run along each leaf from its hinge post; `side` is +1 for the left leaf, -1 for the right.
+  const leafBars = (side: 1 | -1) =>
+    Array.from({ length: 6 }, (_, index) => (
+      <Box
+        key={index}
+        position={[side * (index + 1) * (half / 7), 1.1, 0]}
+        size={[0.07, 2.05, 0.1]}
+        color={WORLD_PALETTE.metal}
+      />
+    ));
+
   return (
     <group position={position}>
-      <Box position={[-width / 2, 1.25, 0]} size={[0.18, 2.5, 0.2]} color={WORLD_PALETTE.metal} />
-      <Box position={[width / 2, 1.25, 0]} size={[0.18, 2.5, 0.2]} color={WORLD_PALETTE.metal} />
-      {Array.from({ length: 13 }, (_, index) => (
+      <Box position={[-half, 1.25, 0]} size={[0.18, 2.5, 0.2]} color={WORLD_PALETTE.metal} />
+      <Box position={[half, 1.25, 0]} size={[0.18, 2.5, 0.2]} color={WORLD_PALETTE.metal} />
+      {[-half, half].map((x) => (
+        <Box key={x} position={[x, 2.6, 0]} size={[0.26, 0.26, 0.26]} color={WORLD_PALETTE.metal} />
+      ))}
+      <group ref={leftLeaf} position={[-half, 0, 0]}>
+        {leafBars(1)}
+        <Box position={[half / 2, 2.22, 0]} size={[half, 0.12, 0.14]} color={WORLD_PALETTE.metal} />
+      </group>
+      <group ref={rightLeaf} position={[half, 0, 0]}>
+        {leafBars(-1)}
         <Box
-          key={index}
-          position={[-width / 2 + (index + 1) * (width / 14), 1.1, 0]}
-          size={[0.07, 2.05, 0.1]}
+          position={[-half / 2, 2.22, 0]}
+          size={[half, 0.12, 0.14]}
           color={WORLD_PALETTE.metal}
         />
-      ))}
-      <Box position={[0, 2.22, 0]} size={[width, 0.12, 0.14]} color={WORLD_PALETTE.metal} />
+      </group>
     </group>
   );
 }
 
+/**
+ * The gatehouse by the compound entrance: a booth with an overhanging roof and fascia, a framed
+ * front window, a door, a "SECURITY" sign and a flagpole.
+ */
 function SecurityPost({ position }: { position: Point3 }) {
   return (
     <group position={position}>
       <Box position={[0, 1.45, 0]} size={[4.2, 2.9, 4.2]} color="#e4d3b3" />
-      <Box position={[0, 3.0, 0]} size={[4.65, 0.2, 4.65]} color={WORLD_PALETTE.roof} />
+      {/* Roof slab with an overhang and a fascia band around its edge. */}
+      <Box position={[0, 3.05, 0]} size={[5.0, 0.22, 5.0]} color={WORLD_PALETTE.roof} />
+      <Box position={[0, 2.9, 2.5]} size={[5.0, 0.3, 0.1]} color="#f4ead2" />
+      <Box position={[0, 2.9, -2.5]} size={[5.0, 0.3, 0.1]} color="#f4ead2" />
+      <Box position={[2.5, 2.9, 0]} size={[0.1, 0.3, 5.0]} color="#f4ead2" />
+      <Box position={[-2.5, 2.9, 0]} size={[0.1, 0.3, 5.0]} color="#f4ead2" />
+      {/* Front window with a frame and sill. */}
       <Box position={[0, 1.55, 2.13]} size={[1.5, 1.2, 0.08]} color={WORLD_PALETTE.glass} />
+      <Box position={[0, 1.55, 2.16]} size={[1.6, 0.06, 0.06]} color={WORLD_PALETTE.metal} />
+      <Box position={[0, 0.92, 2.2]} size={[1.7, 0.08, 0.3]} color="#f4ead2" />
+      {[-0.78, 0.78].map((x) => (
+        <Box
+          key={x}
+          position={[x, 1.55, 2.16]}
+          size={[0.06, 1.2, 0.06]}
+          color={WORLD_PALETTE.metal}
+        />
+      ))}
+      {/* Door with a push handle. */}
+      <Box position={[-1.2, 1.0, 2.14]} size={[0.8, 2.0, 0.08]} color={WORLD_PALETTE.door} />
+      <Box position={[-1.0, 1.0, 2.2]} size={[0.05, 0.4, 0.05]} color={WORLD_PALETTE.metal} />
+      <Box position={[0, 2.6, 2.14]} size={[2.6, 0.4, 0.1]} color={WORLD_PALETTE.indigo} />
+      <Text
+        position={[0, 2.6, 2.2]}
+        fontSize={0.26}
+        color="#fffaf0"
+        anchorX="center"
+        anchorY="middle"
+      >
+        SECURITY
+      </Text>
       <Box position={[-1.3, 1.5, -2.13]} size={[0.08, 1.3, 1.2]} color={WORLD_PALETTE.glass} />
       <Box position={[1.3, 1.5, -2.13]} size={[0.08, 1.3, 1.2]} color={WORLD_PALETTE.glass} />
+      {/* Flagpole beside the booth. */}
+      <Box position={[1.9, 2.4, 2.0]} size={[0.08, 4.8, 0.08]} color={WORLD_PALETTE.metal} />
+      <Box position={[2.3, 4.3, 2.0]} size={[0.8, 0.5, 0.04]} color="#2e7d4f" />
     </group>
   );
 }
 
+/** The entrance signboard: a framed board with the clinic name, a red-cross plate and a light bar. */
 function ClinicSign() {
   return (
     <group position={[4, 0, 21.1]}>
-      <Box position={[0, 2.2, 0]} size={[8.5, 1.05, 0.22]} color={WORLD_PALETTE.indigo} />
+      <Box position={[0, 2.2, 0]} size={[8.9, 1.45, 0.14]} color={WORLD_PALETTE.metal} />
+      <Box position={[0, 2.2, 0.02]} size={[8.5, 1.05, 0.22]} color={WORLD_PALETTE.indigo} />
+      <Box position={[0, 2.2, 0.16]} size={[8.0, 0.07, 0.02]} color="#d5a45c" />
+      <Box position={[0, 2.8, 0.1]} size={[6.0, 0.08, 0.12]} color="#fff3c4" />
       <Box position={[-3.7, 1.1, 0]} size={[0.18, 2.2, 0.18]} color={WORLD_PALETTE.metal} />
       <Box position={[3.7, 1.1, 0]} size={[0.18, 2.2, 0.18]} color={WORLD_PALETTE.metal} />
-      <Box position={[0, 2.2, 0.14]} size={[0.45, 0.62, 0.06]} color="#ffffff" />
-      <Box position={[0, 2.2, 0.18]} size={[0.12, 0.75, 0.06]} color="#c83e3e" />
-      <Box position={[0, 2.2, 0.18]} size={[0.75, 0.12, 0.06]} color="#c83e3e" />
+      <Box position={[-3.0, 2.2, 0.18]} size={[0.7, 0.7, 0.05]} color="#ffffff" />
+      <Box position={[-3.0, 2.2, 0.22]} size={[0.14, 0.52, 0.06]} color="#c83e3e" />
+      <Box position={[-3.0, 2.2, 0.22]} size={[0.52, 0.14, 0.06]} color="#c83e3e" />
+      <Text
+        position={[0.7, 2.2, 0.2]}
+        fontSize={0.4}
+        maxWidth={5.2}
+        color="#fffaf0"
+        anchorX="center"
+        anchorY="middle"
+        textAlign="center"
+      >
+        OSUN LIFE COMMUNITY CLINIC
+      </Text>
     </group>
   );
 }
@@ -597,6 +719,8 @@ function RoofPlane({ vertices, color }: { vertices: readonly Point3[]; color: st
 const ROOF_RIDGE = HALF_W / 2;
 const ROOF_EAVE_X = HALF_W + 0.8;
 const ROOF_EAVE_Z = HALF_D + 0.8;
+// Slope of the roof planes: they fall 2.1 m from ridge to eave.
+const ROOF_SLOPE = Math.atan(2.1 / ROOF_EAVE_Z);
 const CLINIC_ROOF_PLANES: readonly (readonly Point3[])[] = [
   [
     [-ROOF_RIDGE, 5.45, 0],
@@ -655,22 +779,95 @@ function ExteriorRoof() {
         <boxGeometry args={[0.28, 0.22, 2 * (HALF_D + 0.9)]} />
         <meshStandardMaterial color={WORLD_PALETTE.roofLight} roughness={0.9} />
       </mesh>
+      {/* Rafters follow the roof slope and sit just under the roof planes, so none poke through. */}
       {RAFTER_X.map((x) => (
         <group key={x}>
           <Box
-            position={[x, 4.4, -ROOF_EAVE_Z / 2]}
+            position={[x, 4.3, -ROOF_EAVE_Z / 2]}
             size={[0.045, 0.035, ROOF_EAVE_Z]}
-            rotation={[0.111, 0, 0]}
+            rotation={[ROOF_SLOPE, 0, 0]}
             color="#a9a49a"
           />
           <Box
-            position={[x, 4.4, ROOF_EAVE_Z / 2]}
+            position={[x, 4.3, ROOF_EAVE_Z / 2]}
             size={[0.045, 0.035, ROOF_EAVE_Z]}
-            rotation={[-0.111, 0, 0]}
+            rotation={[-ROOF_SLOPE, 0, 0]}
             color="#a9a49a"
           />
         </group>
       ))}
+    </group>
+  );
+}
+
+/**
+ * A sill and a small awning for an outside window. `outward` is the side of the wall the window
+ * faces: +1 or -1 along x for side walls, along z for the front and rear walls.
+ */
+function WindowDressing({
+  position,
+  width,
+  vertical = false,
+  outward,
+}: {
+  position: Point3;
+  width: number;
+  vertical?: boolean;
+  outward: 1 | -1;
+}) {
+  const [x, y, z] = position;
+  const outX = vertical ? outward * 0.12 : 0;
+  const outZ = vertical ? 0 : outward * 0.12;
+  const sillSize: Size3 = vertical ? [0.22, 0.06, width + 0.25] : [width + 0.25, 0.06, 0.22];
+  const awningSize: Size3 = vertical ? [0.45, 0.05, width + 0.3] : [width + 0.3, 0.05, 0.45];
+  return (
+    <group>
+      <Box position={[x + outX, y - 0.66, z + outZ]} size={sillSize} color="#f4ead2" />
+      <Box
+        position={[x + outX * 2.5, y + 0.78, z + outZ * 2.5]}
+        size={awningSize}
+        color="#c8a86e"
+      />
+    </group>
+  );
+}
+
+/**
+ * A horizontal band around the outside walls (a plinth or a string course). It runs round all four
+ * sides, but leaves the main entrance clear so the door stays open.
+ */
+function ExteriorWallBand({ y, height, color }: { y: number; height: number; color: string }) {
+  const inset = 0.1;
+  const thickness = 0.12;
+  const frontLeftEnd = ENTRY_X0 - 0.15;
+  const frontRightStart = ENTRY_X1 + 0.15;
+  return (
+    <group>
+      <Box
+        position={[0, y, -(HALF_D + inset)]}
+        size={[CLINIC_BUILDING.width + 2 * inset, height, thickness]}
+        color={color}
+      />
+      <Box
+        position={[-(HALF_W + inset), y, 0]}
+        size={[thickness, height, CLINIC_BUILDING.depth + 2 * inset]}
+        color={color}
+      />
+      <Box
+        position={[HALF_W + inset, y, 0]}
+        size={[thickness, height, CLINIC_BUILDING.depth + 2 * inset]}
+        color={color}
+      />
+      <Box
+        position={[(-HALF_W - inset + frontLeftEnd) / 2, y, HALF_D + inset]}
+        size={[frontLeftEnd + HALF_W + inset, height, thickness]}
+        color={color}
+      />
+      <Box
+        position={[(frontRightStart + HALF_W + inset) / 2, y, HALF_D + inset]}
+        size={[HALF_W + inset - frontRightStart, height, thickness]}
+        color={color}
+      />
     </group>
   );
 }
@@ -721,25 +918,60 @@ function ClinicExteriorBuilding() {
       {NORTH_WINDOWS.map((x) => (
         <WindowPanel key={x} position={[x, 1.8, -(HALF_D + 0.16)]} width={2.2} />
       ))}
+      {/* Glazed double door with a centre mullion, side lights, a frame and push handles. */}
       <Box
-        position={[CLINIC_ENTRY.x, 1.55, HALF_D + 0.28]}
-        size={[CLINIC_ENTRY.width - 0.3, 2.7, 0.12]}
+        position={[CLINIC_ENTRY.x - 0.5, 1.25, HALF_D + 0.28]}
+        size={[0.92, 2.1, 0.12]}
         color={WORLD_PALETTE.glass}
       />
       <Box
-        position={[CLINIC_ENTRY.x, 1.55, HALF_D + 0.36]}
-        size={[0.12, 2.9, 0.08]}
+        position={[CLINIC_ENTRY.x + 0.5, 1.25, HALF_D + 0.28]}
+        size={[0.92, 2.1, 0.12]}
+        color={WORLD_PALETTE.glass}
+      />
+      <Box
+        position={[ENTRY_X0 + 0.45, 1.3, HALF_D + 0.28]}
+        size={[0.8, 2.2, 0.12]}
+        color={WORLD_PALETTE.glass}
+      />
+      <Box
+        position={[ENTRY_X1 - 0.45, 1.3, HALF_D + 0.28]}
+        size={[0.8, 2.2, 0.12]}
+        color={WORLD_PALETTE.glass}
+      />
+      <Box
+        position={[CLINIC_ENTRY.x, 2.42, HALF_D + 0.36]}
+        size={[CLINIC_ENTRY.width, 0.12, 0.08]}
         color={WORLD_PALETTE.metal}
       />
       <Box
-        position={[ENTRY_X0 + 0.2, 1.55, HALF_D + 0.36]}
-        size={[0.12, 2.9, 0.08]}
+        position={[CLINIC_ENTRY.x, 1.3, HALF_D + 0.36]}
+        size={[0.1, 2.3, 0.08]}
         color={WORLD_PALETTE.metal}
       />
       <Box
-        position={[ENTRY_X1 - 0.2, 1.55, HALF_D + 0.36]}
-        size={[0.12, 2.9, 0.08]}
+        position={[ENTRY_X0 + 0.05, 1.3, HALF_D + 0.36]}
+        size={[0.1, 2.3, 0.08]}
         color={WORLD_PALETTE.metal}
+      />
+      <Box
+        position={[ENTRY_X1 - 0.05, 1.3, HALF_D + 0.36]}
+        size={[0.1, 2.3, 0.08]}
+        color={WORLD_PALETTE.metal}
+      />
+      {[-0.15, 0.15].map((offset) => (
+        <Box
+          key={offset}
+          position={[CLINIC_ENTRY.x + offset, 1.1, HALF_D + 0.42]}
+          size={[0.05, 0.6, 0.05]}
+          color="#c7c9c4"
+        />
+      ))}
+      {/* Ground-level step in front of the entrance. */}
+      <Box
+        position={[CLINIC_ENTRY.x, 0.15, HALF_D + 2.2]}
+        size={[CLINIC_ENTRY.width + 0.6, 0.3, 0.6]}
+        color="#d9cdb2"
       />
       <Box
         position={[CLINIC_ENTRY.x, 3.35, HALF_D + 0.8]}
@@ -755,6 +987,55 @@ function ClinicExteriorBuilding() {
         />
       ))}
       <Box position={[0, 0.35, HALF_D + 0.8]} size={[W, 0.45, 1.8]} color="#c8a86e" />
+      <Text
+        position={[CLINIC_ENTRY.x, 3.1, HALF_D + 3.54]}
+        fontSize={0.3}
+        maxWidth={6}
+        color="#fffaf0"
+        anchorX="center"
+        anchorY="middle"
+      >
+        COMMUNITY HEALTH CLINIC
+      </Text>
+      {SIDE_WINDOWS.flatMap((z) =>
+        [-1, 1].map((side) => (
+          <WindowDressing
+            key={`side-${z}-${side}`}
+            position={[side * (HALF_W + 0.15), 1.85, z]}
+            width={2.1}
+            vertical
+            outward={side as 1 | -1}
+          />
+        )),
+      )}
+      {NORTH_WINDOWS.map((x) => (
+        <WindowDressing
+          key={`north-${x}`}
+          position={[x, 1.8, -(HALF_D + 0.16)]}
+          width={2.2}
+          outward={-1}
+        />
+      ))}
+      {FRONT_WINDOWS.map((x) => (
+        <WindowDressing
+          key={`front-${x}`}
+          position={[x, 1.75, HALF_D + 0.18]}
+          width={2.8}
+          outward={1}
+        />
+      ))}
+      <ExteriorWallBand y={0.22} height={0.44} color="#b99a68" />
+      <ExteriorWallBand y={h - 0.3} height={0.2} color="#f4ead2" />
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) => (
+          <Box
+            key={`${sx}:${sz}`}
+            position={[sx * (HALF_W + 0.1), h / 2, sz * (HALF_D + 0.1)]}
+            size={[0.3, h, 0.3]}
+            color="#d9c49a"
+          />
+        )),
+      )}
       <group position={[0, roofLift, 0]}>
         <ExteriorRoof />
       </group>
@@ -792,14 +1073,39 @@ function ClinicStreetContext() {
   );
 }
 
-function ClinicGrounds() {
-  const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
-  const fenceX = CLINIC_EXTERIOR.yardWidth / 2;
+/** A wooden bench with two legs, set along the forecourt path. */
+function ForecourtBench({ position }: { position: Point3 }) {
   return (
-    <group name="clinic-medical-compound">
+    <group position={position}>
+      <Box position={[0, 0.45, 0]} size={[2.2, 0.12, 0.6]} color="#7a5a3a" />
+      <Box position={[0, 0.22, 0]} size={[2.0, 0.44, 0.5]} color="#5a4228" />
+    </group>
+  );
+}
+
+/** A low planter box with a shrub, beside the forecourt. */
+function Planter({ position }: { position: Point3 }) {
+  const [x, , z] = position;
+  return (
+    <group position={[x, 0, z]}>
+      <Box position={[0, 0.25, 0]} size={[1.4, 0.5, 0.8]} color="#b9a789" />
+      <Shrub position={[0, 0.85, 0]} scale={0.9} />
+    </group>
+  );
+}
+
+/**
+ * The compound is drawn in its base (unscaled) numbers and the whole group is scaled by YARD_SCALE,
+ * so it matches the scaled yard walking layout.
+ */
+function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, number])[] }) {
+  const fenceZ = CLINIC_YARD_BASE.yardDepth / 2;
+  const fenceX = CLINIC_YARD_BASE.yardWidth / 2;
+  return (
+    <group name="clinic-medical-compound" scale={YARD_SCALE}>
       <Box
         position={[0, -0.55, 0]}
-        size={[CLINIC_EXTERIOR.yardWidth, 0.55, CLINIC_EXTERIOR.yardDepth]}
+        size={[CLINIC_YARD_BASE.yardWidth, 0.55, CLINIC_YARD_BASE.yardDepth]}
         color={WORLD_PALETTE.cityLawn}
       />
       <Box position={[0, -0.23, 0]} size={[51, 0.16, 43]} color={WORLD_PALETTE.paving} />
@@ -807,7 +1113,7 @@ function ClinicGrounds() {
       <Box position={[-27, -0.12, -3]} size={[11, 0.18, 16]} color={WORLD_PALETTE.paving} />
       <Box position={[25, -0.12, 10]} size={[14, 0.18, 24]} color={WORLD_PALETTE.paving} />
 
-      {CLINIC_PARKING.map((bay, index) => (
+      {CLINIC_YARD_BASE.parking.map((bay, index) => (
         <group key={index} position={[bay.x, 0, bay.z]}>
           <Box
             position={[-bay.width / 2, 0.04, 0]}
@@ -828,10 +1134,16 @@ function ClinicGrounds() {
       ))}
       <Car position={[23, 0, 13]} color="#777f84" />
       <Car position={[27, 0, 5]} color="#555f68" />
-      <Ambulance position={[CLINIC_EXTERIOR.ambulance[0], 0, CLINIC_EXTERIOR.ambulance[1]]} />
+      <Ambulance position={[CLINIC_YARD_BASE.ambulance[0], 0, CLINIC_YARD_BASE.ambulance[1]]} />
 
-      <WaterTower position={[CLINIC_EXTERIOR.waterTower[0], 0, CLINIC_EXTERIOR.waterTower[1]]} />
+      <WaterTower position={[CLINIC_YARD_BASE.waterTower[0], 0, CLINIC_YARD_BASE.waterTower[1]]} />
       <Box position={[29, 0.72, -13]} size={[2.1, 1.4, 1.7]} color="#d2cfc4" />
+
+      {/* Forecourt: benches and planters either side of the visitor path. */}
+      <ForecourtBench position={[-3.5, 0, 20]} />
+      <ForecourtBench position={[11.5, 0, 20]} />
+      <Planter position={[-6.5, 0, 17]} />
+      <Planter position={[14.5, 0, 17]} />
 
       <FencePanel position={[0, 0, -fenceZ]} length={fenceX * 2} />
       <FencePanel position={[-fenceX, 0, 0]} length={fenceZ * 2} vertical />
@@ -851,11 +1163,24 @@ function ClinicGrounds() {
           <FencePillar position={[fenceX, 0, z]} />
         </group>
       ))}
-      <Gate position={[CLINIC_EXTERIOR.ambulanceGateX, 0, fenceZ]} width={8} />
-      <Gate position={[CLINIC_EXTERIOR.visitorGateX, 0, fenceZ]} width={8} />
+      <Gate
+        position={[CLINIC_YARD_BASE.ambulanceGateX, 0, fenceZ]}
+        width={8}
+        open={clinicGateOpen(
+          [CLINIC_EXTERIOR.ambulanceGateX, CLINIC_EXTERIOR.yardDepth / 2],
+          actors,
+        )}
+      />
+      <Gate
+        position={[CLINIC_YARD_BASE.visitorGateX, 0, fenceZ]}
+        width={8}
+        open={clinicGateOpen([CLINIC_EXTERIOR.visitorGateX, CLINIC_EXTERIOR.yardDepth / 2], actors)}
+      />
+      {/* The gatekeeper stands at his post by the gatehouse door, facing the visitors' gate. */}
+      <VenueVisitor position={[-7.2, 0, 27.8]} facing="south" uniformColor="#2f4f6f" />
 
       <SecurityPost
-        position={[CLINIC_EXTERIOR.securityPost[0], 0, CLINIC_EXTERIOR.securityPost[1]]}
+        position={[CLINIC_YARD_BASE.securityPost[0], 0, CLINIC_YARD_BASE.securityPost[1]]}
       />
       <ClinicSign />
 
@@ -1030,6 +1355,7 @@ function InteriorCutaway({
  */
 function CommunityClinicContents({
   outside = false,
+  actors = [],
   selectedRoom = "reception",
   onRoomSelect,
   fixtures = [],
@@ -1038,6 +1364,8 @@ function CommunityClinicContents({
   onWalkTo,
 }: {
   outside?: boolean;
+  /** Positions in layout metres of the player and any NPCs; gates open for those nearby. */
+  actors?: readonly (readonly [number, number])[];
   selectedRoom?: string;
   onRoomSelect?: ((id: string) => void) | undefined;
   fixtures?: readonly VenueFixture[];
@@ -1064,7 +1392,7 @@ function CommunityClinicContents({
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
-      <ClinicGrounds />
+      <ClinicGrounds actors={actors} />
       <ClinicStreetContext />
       {outside ? (
         <ClinicExteriorBuilding />
