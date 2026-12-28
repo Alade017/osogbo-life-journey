@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PerspectiveCamera } from "three";
+import { OrthographicCamera } from "three";
 import { LagoonHotelCamera, LagoonHotelScene } from "@/components/3d/LagoonHotelScene";
 import { WorldCanvas } from "@/components/3d/WorldCanvas";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
@@ -14,8 +14,10 @@ import {
   floorName,
   hotelFloors,
   hotelLobby,
+  hotelLeisure,
   hotelPoint,
   hotelRooms,
+  hotelRoomsForFloor,
   hotelRoute,
   roomNumber,
   stairPath,
@@ -28,6 +30,9 @@ import { useVenueMovement } from "@/hooks/use-house-movement";
 import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { q } from "@/lib/game";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
+import { useWorldClock } from "@/hooks/use-world-clock";
+import { INITIAL_GAME_TIME } from "@/lib/game-time";
+import { dayPhaseAt } from "@/lib/world-simulation";
 
 export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   const { data: character } = useQuery(q.character());
@@ -41,7 +46,9 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
     [raw],
   );
   const outfit = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
-  const camera = useMemo(() => new PerspectiveCamera(44, 1, 0.1, 220), []);
+  const camera = useMemo(() => new OrthographicCamera(-27, 27, 27, -27, 0.1, 260), []);
+  const worldClock = useWorldClock();
+  const dayPhase = dayPhaseAt(worldClock.data ?? INITIAL_GAME_TIME);
   const walker = useVenueMovement("lagoon-hotel", hotelPoint(HOTEL.spawn, "forecourt"));
   const [area, setArea] = useState<HotelArea>("forecourt");
   const [transitionArea, setTransitionArea] = useState<HotelFloor | null>(null);
@@ -67,8 +74,10 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
     area === "forecourt"
       ? "Covered drop-off"
       : area === 0
-        ? "Ground floor · Reception and lounges"
-        : `${floorName(area)} · Guest rooms`;
+        ? "Ground floor · Reception and hospitality"
+        : area === 3
+          ? "Guest rooms & gym"
+          : `${floorName(area)} · Guest rooms`;
 
   useEffect(() => {
     if (!ready) return;
@@ -191,7 +200,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
   }
 
   function visit(room: HotelRoom) {
-    if (typeof area === "number" && area > 0)
+    if (area === 1 || area === 2 || area === 3)
       void walkTo(room.approach, `Room ${roomNumber(area, room.index)}`);
   }
 
@@ -212,6 +221,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
             <LagoonHotelCamera area={sceneArea} player={walker.position} wide={wide} />
             <LagoonHotelScene
               area={sceneArea}
+              dayPhase={dayPhase}
               player={walker.position}
               entranceOpen={entranceOpen}
               liftOpen={liftOpen}
@@ -225,7 +235,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
             />
             {character && (
               <WorldCharacter
-                position={walker.position}
+                position={[walker.position[0] * 1.18, walker.position[1], walker.position[2] * 1.18]}
                 facing={walker.facing}
                 animation={walker.walking && !riding ? "walk" : "idle"}
                 name={character.name}
@@ -318,7 +328,7 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
         {area !== "forecourt" && (
           <nav
             key={area}
-            aria-label={area === 0 ? "Lobby destinations" : "Guest rooms"}
+            aria-label={area === 0 ? "Lobby destinations" : area === 3 ? "Guest rooms and gym" : "Guest rooms"}
             className="venue-waypoints"
           >
             {area === 0
@@ -334,7 +344,34 @@ export function LagoonHotelVenue({ locationName }: { locationName: string }) {
                     {item.label}
                   </Button>
                 ))
-              : hotelRooms.map((room) => (
+              : area === 3
+                ? <>
+                    {hotelRoomsForFloor(area).map((room) => (
+                      <Button
+                        key={room.index}
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy || failed}
+                        className="rounded-full"
+                        onClick={() => visit(room)}
+                      >
+                        Room {roomNumber(area, room.index)}
+                      </Button>
+                    ))}
+                    {hotelLeisure.filter((item) => item.id === "gym").map((item) => (
+                      <Button
+                        key={item.id}
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy || failed}
+                        className="rounded-full"
+                        onClick={() => void walkTo(item.approach, item.label)}
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </>
+                : hotelRooms.map((room) => (
                   <Button
                     key={room.index}
                     size="sm"

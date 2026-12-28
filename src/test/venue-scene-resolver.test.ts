@@ -60,7 +60,7 @@ describe("resolveVenueScene", () => {
   });
 
   it("opens Lagoon Hotel in its dedicated venue", () => {
-    const venue = getLocationVenueDesign("lagoon-hotel", "Lagoon Hotel");
+    const venue = getLocationVenueDesign("lagoon-hotel", "Laim Hotel & Suites");
     expect(resolveVenueScene("lagoon-hotel", venue)).toBe("hotel");
   });
 

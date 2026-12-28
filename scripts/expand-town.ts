@@ -36,7 +36,7 @@ const PLACES: Place[] = [
   ["elegance-tech-hub", "Harvest Tech Hub", "services", "river-quarter", 15, 6],
   ["old-town-library", "Old Town Library", "school", "river-quarter", 21, 6],
   ["fish-market", "Fish Market", "market", "south-quarter", 9, 11],
-  ["lagoon-hotel", "Lagoon Hotel", "services", "east-gate", 21, 11],
+  ["lagoon-hotel", "Laim Hotel & Suites", "services", "east-gate", 21, 11],
   ["cinema-star", "Cinema Star", "sport", "east-gate", 15, 10],
   ["fuel-and-go", "Fuel and Go Station", "transport", "east-gate", 15, 14],
   ["youth-arts-centre", "Youth Arts Centre", "school", "east-gate", 21, 14],
