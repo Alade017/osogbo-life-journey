@@ -240,44 +240,44 @@ function CompoundGrounds({ night }: { night: boolean }) {
         <WorldTrees key={x} positions={[{ position: [x, 7.3], height: 1.7, canopyScale: 1.45 + (i % 2) * 0.18 }]} />
       ))}
       {/* Continuous perimeter wall, illuminated piers and a controlled vehicle entrance. */}
-      <Block at={[-20.5, 0.92, 1.5]} size={[0.34, 1.84, 34]} color="#d9c8aa" />
-      <Block at={[20.5, 0.92, 1.5]} size={[0.34, 1.84, 34]} color="#d9c8aa" />
-      <Block at={[0, 0.92, -15.5]} size={[42, 1.84, 0.34]} color="#d9c8aa" />
-      <Block at={[-12.25, 0.92, 18.5]} size={[17.5, 1.84, 0.34]} color="#d9c8aa" />
-      <Block at={[12.25, 0.92, 18.5]} size={[17.5, 1.84, 0.34]} color="#d9c8aa" />
-      {Array.from({ length: 12 }, (_, i) => -19.5 + i * 3.55).map((z) => (
-        <Block key={"left-pier-" + z} at={[-20.5, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      <Block at={[-23, 0.92, 1.5]} size={[0.34, 1.84, 38]} color="#d9c8aa" />
+      <Block at={[23, 0.92, 1.5]} size={[0.34, 1.84, 38]} color="#d9c8aa" />
+      <Block at={[0, 0.92, -17.5]} size={[46, 1.84, 0.34]} color="#d9c8aa" />
+      <Block at={[-13.25, 0.92, 20.5]} size={[19.5, 1.84, 0.34]} color="#d9c8aa" />
+      <Block at={[13.25, 0.92, 20.5]} size={[19.5, 1.84, 0.34]} color="#d9c8aa" />
+      {Array.from({ length: 12 }, (_, i) => -21.5 + i * 3.9).map((z) => (
+        <Block key={"left-pier-" + z} at={[-23, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
       {Array.from({ length: 12 }, (_, i) => -19.5 + i * 3.55).map((z) => (
-        <Block key={"right-pier-" + z} at={[20.5, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+        <Block key={"right-pier-" + z} at={[23, 0.98, z]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
-      {[-19.5, -15.5, -11.5, -7.5, -3.5, 0.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((x) => (
-        <Block key={"rear-pier-" + x} at={[x, 0.98, -15.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      {[-22, -18, -14, -10, -6, -2, 2, 6, 10, 14, 18, 22].map((x) => (
+        <Block key={"rear-pier-" + x} at={[x, 0.98, -17.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
-      {[-20.5, -16.5, -12.5, -8.5, -4.5, 4.5, 8.5, 12.5, 16.5, 20.5].map((x) => (
-        <Block key={"front-pier-" + x} at={[x, 0.98, 18.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
+      {[-22, -18, -14, -10, -6, 6, 10, 14, 18, 22].map((x) => (
+        <Block key={"front-pier-" + x} at={[x, 0.98, 20.5]} size={[0.52, 1.96, 0.52]} color="#b89d7c" />
       ))}
-      <group position={[-3.5, 0, 18.5]} rotation-y={-0.78}>
+      <group position={[-3.5, 0, 20.5]} rotation-y={-0.78}>
         {Array.from({ length: 9 }, (_, i) => (
           <Block key={i} at={[i * 0.42, 1.0, 0]} size={[0.075, 1.9, 0.075]} color={dark} />
         ))}
         <Block at={[1.68, 0.28, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
         <Block at={[1.68, 1.78, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
       </group>
-      <group position={[3.5, 0, 18.5]} rotation-y={0.78}>
+      <group position={[3.5, 0, 20.5]} rotation-y={0.78}>
         {Array.from({ length: 9 }, (_, i) => (
           <Block key={i} at={[-i * 0.42, 1.0, 0]} size={[0.075, 1.9, 0.075]} color={dark} />
         ))}
         <Block at={[-1.68, 0.28, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
         <Block at={[-1.68, 1.78, 0]} size={[3.55, 0.09, 0.09]} color={dark} />
       </group>
-      <Block at={[-3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
-      <Block at={[3.5, 1.35, 18.5]} size={[0.72, 2.7, 0.72]} color={green} />
-      <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 2.45, 18.65]} fontSize={0.43} color={dark} />
-      <pointLight position={[-20, 2.1, 2]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
-      <pointLight position={[20, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
-      <pointLight position={[0, 2.1, -15]} intensity={2.4} distance={12} color="#ffd59d" />
-      <pointLight position={[0, 2.1, 18]} intensity={night ? 2.8 : 0.55} distance={12} color="#ffd59d" />
+      <Block at={[-3.5, 1.35, 20.5]} size={[0.72, 2.7, 0.72]} color={green} />
+      <Block at={[3.5, 1.35, 20.5]} size={[0.72, 2.7, 0.72]} color={green} />
+      <CanvasLabel text="LAIM HOTEL & SUITES" position={[0, 2.45, 20.65]} fontSize={0.43} color={dark} />
+      <pointLight position={[-22.5, 2.1, 2]} intensity={night ? 2.4 : 0.45} distance={12} color="#ffd59d" />
+      <pointLight position={[22.5, 2.1, 2]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, -17]} intensity={2.4} distance={12} color="#ffd59d" />
+      <pointLight position={[0, 2.1, 20]} intensity={night ? 2.8 : 0.55} distance={12} color="#ffd59d" />
       <pointLight position={[12.5, 2.4, -2.0]} intensity={3.8} distance={12} color="#69c6d5" />
       <pointLight position={[-16.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
       <pointLight position={[17.2, 3.2, 3]} intensity={2.2} distance={10} color="#ffd59d" />
