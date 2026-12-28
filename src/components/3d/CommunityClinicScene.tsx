@@ -1,10 +1,10 @@
+import { ClinicFurniture } from "./ClinicFurniture";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, type Group } from "three";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
-import { VenueVisitor } from "./VenueVisitor";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
 import {
   CLINIC_BUILDING,
@@ -1275,9 +1275,6 @@ function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, n
         width={8}
         open={clinicGateOpen([CLINIC_EXTERIOR.visitorGateX, CLINIC_EXTERIOR.yardDepth / 2], actors)}
       />
-      {/* The gatekeeper stands at his post by the gatehouse door, facing the visitors' gate. */}
-      <VenueVisitor position={[-7.2, 0, 27.8]} facing="south" uniformColor="#2f4f6f" />
-
       <SecurityPost
         position={[CLINIC_YARD_BASE.securityPost[0], 0, CLINIC_YARD_BASE.securityPost[1]]}
       />
@@ -1395,6 +1392,7 @@ function InteriorCutaway({
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
     <group name="community-clinic-interior-cutaway">
+      <ClinicFurniture fixtures={fixtures} />
       <Box
         position={[0, -0.18, 0]}
         size={[CLINIC_BUILDING.width + 0.4, 0.36, CLINIC_BUILDING.depth + 0.4]}
