@@ -190,12 +190,35 @@ describe("NPC residential database scene data", () => {
     })).toBeNull();
   });
 
-  it("drops invalid rows and duplicate residence/compound records from catalogue snapshots", () => {
+  it("drops invalid rows and every record involved in a duplicate residence or compound", () => {
     const records = parseNpcResidentialSceneRecords([
       base,
       { ...base, residence_id: "residence-2" },
       { ...base, residence_id: "invalid", compound_id: "wrong" },
     ]);
-    expect(records).toHaveLength(1);
+    expect(records).toHaveLength(0);
+  });
+
+  it("rejects conflicting household, lot, property, and NPC ownership across residences", () => {
+    const second = {
+      ...base,
+      residence_id: "residence-2",
+      household_id: "household-2",
+      lot_id: "lot-2",
+      compound_id: "olaiya:neighborhood-a:compound-2",
+      obstacle_id: "compound-2",
+      property_id: "property-2",
+      authorized_npc_ids: ["npc-3"],
+    };
+    const conflicts = [
+      { ...second, household_id: base.household_id },
+      { ...second, lot_id: base.lot_id },
+      { ...second, property_id: base.property_id },
+      { ...second, authorized_npc_ids: ["npc-1"] },
+    ];
+
+    for (const conflict of conflicts) {
+      expect(parseNpcResidentialSceneRecords([base, conflict])).toHaveLength(0);
+    }
   });
 });
