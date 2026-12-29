@@ -2,6 +2,7 @@ import { FUEL_AND_GO_AREA, type NeighborhoodArea } from "./neighborhood-model";
 import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
+import { samePopulationScene } from "./npc-population-scene";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "./npc-population-buka";
@@ -631,4 +632,131 @@ export function confirmPopulationBukaApproach(
         }
       : item),
   };
+}
+
+
+export type PopulationNeighborhoodConversationApproach = Readonly<{
+  npcId: string;
+  partnerId: string;
+  sceneSlug: string;
+  decisionMinute: number;
+  session: string;
+  target: NpcPoint;
+}>;
+
+/** Pair only generated residents whose current social intentions resolve to the
+ * same mounted neighborhood scene. Both paths must be routable before either
+ * actor is assigned a rendezvous point.
+ */
+export function populationNeighborhoodConversationApproaches(
+  runtime: PopulationRuntime | null,
+  sceneSlug: string,
+  residents: readonly Readonly<{ id: string; position: NpcPoint }>[],
+  canRoute: (from: NpcPoint, to: NpcPoint) => boolean,
+): readonly PopulationNeighborhoodConversationApproach[] {
+  if (!runtime || !sceneSlug || typeof canRoute !== "function") return [];
+  const districtId = neighborhoodDistrictId(sceneSlug);
+  const positions = new Map(residents.map((resident) => [resident.id, resident.position]));
+  const candidates = runtime.agents.flatMap((agent) => {
+    const decision = agent.effectiveDecision;
+    const position = positions.get(agent.identity.id);
+    const destination = agent.destination;
+    if (
+      !position ||
+      ![position.x, position.y].every(Number.isFinite) ||
+      agent.identity.source !== "generated" ||
+      agent.identity.homeDistrictId !== districtId ||
+      decision?.activity !== "socialize" ||
+      !destination ||
+      destination.kind !== "venue" ||
+      destination.districtId !== districtId ||
+      destination.locationSlug !== sceneSlug ||
+      !agent.location ||
+      agent.location.journey ||
+      !samePopulationScene(agent.location.endpoint.destination, destination) ||
+      agent.reaction !== "routine" ||
+      agent.bukaVisit ||
+      agent.neighborhoodReturn?.status === "walking" ||
+      agent.residentialVisit
+    ) return [];
+    return [{ id: agent.identity.id, position, decisionMinute: decision.startedAt }];
+  }).sort((a, b) => a.id.localeCompare(b.id));
+
+  const remaining = [...candidates];
+  const assignments: PopulationNeighborhoodConversationApproach[] = [];
+  while (remaining.length >= 2) {
+    let best: { first: typeof candidates[number]; second: typeof candidates[number]; distance: number } | null = null;
+    for (let i = 0; i < remaining.length; i += 1) {
+      for (let j = i + 1; j < remaining.length; j += 1) {
+        const first = remaining[i]!;
+        const second = remaining[j]!;
+        if (first.decisionMinute !== second.decisionMinute) continue;
+        const distance = Math.hypot(
+          first.position.x - second.position.x,
+          first.position.y - second.position.y,
+        );
+        if (!best || distance < best.distance ||
+          (distance === best.distance && `${first.id}:${second.id}` < `${best.first.id}:${best.second.id}`)) {
+          best = { first, second, distance };
+        }
+      }
+    }
+    if (!best) break;
+    const { first, second } = best;
+    const dx = second.position.x - first.position.x;
+    const dy = second.position.y - first.position.y;
+    const length = Math.hypot(dx, dy);
+    const perpendicular = length > 0.001
+      ? { x: -dy / length, y: dx / length }
+      : { x: 1, y: 0 };
+    const midpoint = {
+      x: (first.position.x + second.position.x) / 2,
+      y: (first.position.y + second.position.y) / 2,
+    };
+    const firstTarget = { x: midpoint.x - perpendicular.x * 0.42, y: midpoint.y - perpendicular.y * 0.42 };
+    const secondTarget = { x: midpoint.x + perpendicular.x * 0.42, y: midpoint.y + perpendicular.y * 0.42 };
+    if (canRoute(first.position, firstTarget) && canRoute(second.position, secondTarget)) {
+      const session = `conversation:${sceneSlug}:${first.id}:${second.id}:${first.decisionMinute}`;
+      assignments.push(
+        { npcId: first.id, partnerId: second.id, sceneSlug, decisionMinute: first.decisionMinute, session, target: firstTarget },
+        { npcId: second.id, partnerId: first.id, sceneSlug, decisionMinute: second.decisionMinute, session, target: secondTarget },
+      );
+      remaining.splice(remaining.indexOf(second), 1);
+      remaining.splice(remaining.indexOf(first), 1);
+    } else {
+      // A blocked closest pair is not silently assigned. Remove the less routable
+      // candidate only after trying the other deterministic pairings.
+      const alternatives = remaining.filter((item) => item !== first && item !== second);
+      let replacement: typeof best | null = null;
+      for (const candidate of alternatives) {
+        for (const partner of [first, second]) {
+          if (candidate.decisionMinute !== partner.decisionMinute) continue;
+          const d = Math.hypot(candidate.position.x - partner.position.x, candidate.position.y - partner.position.y);
+          if (!replacement || d < replacement.distance) replacement = { first: candidate, second: partner, distance: d };
+        }
+      }
+      if (!replacement) break;
+      // Reorder the candidate list so the next iteration evaluates the viable alternative first.
+      const chosen = [replacement.first, replacement.second];
+      remaining.splice(0, remaining.length, ...chosen, ...remaining.filter((item) => !chosen.includes(item)));
+      const attempted = remaining.splice(0, 2);
+      // Do not loop forever on an unroutable pair.
+      if (attempted.length !== 2) break;
+      const a = attempted[0]!, b = attempted[1]!;
+      const vx = b.position.x - a.position.x, vy = b.position.y - a.position.y;
+      const n = Math.hypot(vx, vy) || 1;
+      const mx = (a.position.x + b.position.x) / 2, my = (a.position.y + b.position.y) / 2;
+      const ta = { x: mx + (n === 1 && vx === 0 && vy === 0 ? -0.42 : vy / n * 0.42), y: my - vx / n * 0.42 };
+      const tb = { x: mx - (n === 1 && vx === 0 && vy === 0 ? -0.42 : vy / n * 0.42), y: my + vx / n * 0.42 };
+      if (canRoute(a.position, ta) && canRoute(b.position, tb)) {
+        const session = `conversation:${sceneSlug}:${a.id}:${b.id}:${a.decisionMinute}`;
+        assignments.push(
+          { npcId: a.id, partnerId: b.id, sceneSlug, decisionMinute: a.decisionMinute, session, target: ta },
+          { npcId: b.id, partnerId: a.id, sceneSlug, decisionMinute: b.decisionMinute, session, target: tb },
+        );
+      }
+      // Each candidate is considered at most once in this planning pass.
+    }
+  }
+  return assignments;
 }
