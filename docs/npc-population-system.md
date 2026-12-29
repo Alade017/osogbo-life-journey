@@ -447,3 +447,14 @@ The existing `PopulationScenePortal` contract requires a verified exterior distr
 **Decision:** no recreation portal was added in this pass. Deriving one from a location slug, catalogue fixture, unverified landmark, or scene spawn would fabricate authoritative ownership/access data and could transfer an NPC into a scene without a valid journey. The next safe implementation is to correct/confirm the stadium's district metadata and author the district-side entrance/connector for each destination (or provide a shared verified connector source). Once that data exists, the portal can be derived and tested against the existing contract, then wired to the scene-specific navigation and station reservations.
 
 No code, map metadata, scene geometry, database schema, migrations or runtime behavior changed. No recreation recovery is granted. `planningOnly` remains enabled. Final tests, typecheck, lint and build remain deferred.
+
+
+### NPC-37 audit correction — district registry
+
+A re-check of the authoritative `src/data/osogbo-town.json` district array corrects one statement in the original NPC-37 entry: `ota-efun-testing-ground` **is** one of the ten configured districts. The stadium landmark's `districtId` therefore references a valid configured district, and the Community Sports Ground uses the same valid district. No district-ID migration or reassignment is warranted from this evidence.
+
+Both landmarks still have `verify: false`, and the stadium has no configured actions. That flag is not evidence of a usable NPC entrance. The map records provide a district ID and grid cell, while the dedicated venue scenes use independent local coordinate systems and local-only pathfinders. The current generic road-access adapter derives a town-grid neighborhood approach from a location slug; it does not prove that the resulting location-slug area is the owning district's hand-built neighborhood or that it connects to the dedicated venue spawn. In particular, the Oke-Fia hand-built neighborhood and the `neighborhood-play-park` location slug must not be treated as interchangeable scene IDs.
+
+The next implementation must therefore bind each recreation destination to its **owning district's** actual exterior approach and an authored destination-scene gate. It must validate the connector against the district renderer's pathfinder and the venue's local route function. For the stadium and sports ground, the district ID is already configured; for Pulse Play Park, the Oke-Fia district ownership is already configured. The unresolved work is the connector/scene transition, not guessing or changing district ownership.
+
+No map metadata, code, database schema, migrations or runtime behavior changed in this correction. Recreation execution remains disabled, `planningOnly` remains enabled, and final verification remains deferred.
