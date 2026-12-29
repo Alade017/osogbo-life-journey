@@ -20,6 +20,7 @@ import {
   planResidentialHomeAssignments,
   residentialCompoundsForArea,
 } from "@/game/npc-population-residences";
+import { resolveNpcResidentialSceneAdapters } from "@/game/npc-population-residential-adapter";
 import { assignPopulationResidentialHomes } from "@/game/npc-population-commands";
 import { NpcBody } from "@/components/3d/NpcBody";
 import { useRenderQuality } from "@/hooks/use-render-quality";
@@ -832,6 +833,43 @@ export function R3FNeighborhoodSurface({
     () => residentialCompoundsForArea(area),
     [area],
   );
+  // Resolve database-authored residences against this scene's real movement geometry.
+  // The adapter returns no portals unless both exterior route segments are verified.
+  const residentialSceneAdapters = useMemo(
+    () => resolveNpcResidentialSceneAdapters({
+      records: population?.residentialSceneRecords ?? [],
+      area,
+      sceneUnit: unit,
+      route: (from, to) => {
+        const start = point(from.x, from.y);
+        const destination = point(to.x, to.y);
+        const path = neighborhoodNpcPathWithFallback(
+          { x: start[0], y: start[2] },
+          { x: destination[0], y: destination[2] },
+          movementObstacles,
+          movementBounds,
+          [],
+          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
+        );
+        return path?.map((waypoint) => ({
+          x: centerX + waypoint.x / unit,
+          y: centerZ + waypoint.y / unit,
+        })) ?? null;
+      },
+      toWorldPoint: (x, y) => point(x, y),
+    }),
+    [
+      population?.residentialSceneRecords,
+      area,
+      unit,
+      point,
+      movementObstacles,
+      movementBounds,
+      centerX,
+      centerZ,
+    ],
+  );
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
@@ -891,17 +929,27 @@ export function R3FNeighborhoodSurface({
     () => populationAgents.map((agent) => agent.identity),
     [populationAgents],
   );
-  const preferredResidentialCompoundIds = useMemo(
-    () => new Map(
+  const preferredResidentialCompoundIds = useMemo(() => {
+    const recordedByNpc = new Map<string, (typeof residentialSceneAdapters)[number]["record"]>();
+    for (const adapter of residentialSceneAdapters) {
+      for (const npcId of adapter.record.authorizedNpcIds) {
+        recordedByNpc.set(npcId, adapter.record);
+      }
+    }
+
+    return new Map(
       populationAgents.flatMap((agent) => {
+        const npcId = agent.identity.id;
         const mapping = agent.ownedHome?.residenceMapping;
-        return mapping && mapping.districtId === agent.identity.homeDistrictId
-          ? [[agent.identity.id, mapping.compoundId] as const]
-          : [];
+        const record = recordedByNpc.get(npcId);
+        if (mapping && mapping.districtId !== agent.identity.homeDistrictId) return [];
+        if (mapping && record && mapping.compoundId !== record.compoundId) return [];
+        if (record && record.propertyId !== null && !mapping) return [];
+        const compoundId = record?.compoundId ?? mapping?.compoundId;
+        return compoundId ? [[npcId, compoundId] as const] : [];
       }),
-    ),
-    [populationAgents],
-  );
+    );
+  }, [populationAgents, residentialSceneAdapters]);
   const residentialAssignments = useMemo(
     () => planResidentialHomeAssignments(populationIdentities, area, (from, to) => {
       const start = point(from.x, from.y);
