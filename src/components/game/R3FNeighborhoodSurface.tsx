@@ -52,6 +52,7 @@ import {
   confirmPopulationFuelMartApproach,
 } from "@/game/npc-population-neighborhood";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
+import { clearSocialRecovery, observeNpcConversation } from "@/game/npc-population-social-recovery";
 import {
   populationNeighborhoodOjaObaApproaches,
   confirmPopulationOjaObaApproach,
@@ -227,6 +228,7 @@ function NeighborhoodNpcActor({
   start,
   target,
   lookAtTarget = null,
+  actorFacing,
   actorPositions,
   actorRoutes,
   playerPositions,
@@ -247,6 +249,7 @@ function NeighborhoodNpcActor({
   start: [number, number, number];
   target: [number, number, number];
   lookAtTarget?: [number, number, number] | null;
+  actorFacing?: MutableRefObject<Map<string, number>>;
   actorPositions: MutableRefObject<Map<string, NpcPoint>>;
   actorRoutes: React.MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
@@ -365,8 +368,9 @@ function NeighborhoodNpcActor({
       if (actual && onUnmount) onUnmount(actual);
       actorPositions.current.delete(npc.id);
       actorRoutes.current.delete(npc.id);
+      actorFacing?.current.delete(npc.id);
     },
-    [actorPositions, actorRoutes, npc.id, onUnmount],
+    [actorFacing, actorPositions, actorRoutes, npc.id, onUnmount],
   );
 
   useFrame((state, delta) => {
@@ -470,6 +474,7 @@ function NeighborhoodNpcActor({
         lookAtTarget[2] - group.current.position.z,
       );
     }
+    if (group.current) actorFacing?.current.set(npc.id, group.current.rotation.y);
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
     const swing = walking ? Math.sin(phase) * 0.42 : 0;
     const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
@@ -786,6 +791,7 @@ function AmbientResidentActor({
   walkingEnabled,
   socializing,
   socialPartnerTarget,
+  actorFacing,
   homeTarget,
   onHomeArrive,
   pathGridSize,
@@ -804,6 +810,7 @@ function AmbientResidentActor({
   walkingEnabled: boolean;
   socializing: boolean;
   socialPartnerTarget: NpcPoint | null;
+  actorFacing: MutableRefObject<Map<string, number>>;
   homeTarget: NpcPoint | null;
   onHomeArrive?: () => void;
   pathGridSize?: number;
@@ -901,6 +908,7 @@ function AmbientResidentActor({
       start={point(start.x, start.y)}
       target={point(target.x, target.y)}
       lookAtTarget={socialPartnerTarget ? point(socialPartnerTarget.x, socialPartnerTarget.y) : null}
+      actorFacing={actorFacing}
       actorPositions={actorPositions}
       actorRoutes={actorRoutes}
       playerPositions={playerPositions}
@@ -1160,6 +1168,7 @@ export function R3FNeighborhoodSurface({
     [area, ambientPlan],
   );
   const actorPositions = useRef(new Map<string, NpcPoint>());
+  const actorFacing = useRef(new Map<string, number>());
   const actorRoutes = useRef(new Map<string, readonly NpcPoint[]>());
   const [residentialRestArrivals, setResidentialRestArrivals] = useState<Record<string, string>>({});
   const [visibleAmbientIds, setVisibleAmbientIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -2495,6 +2504,7 @@ export function R3FNeighborhoodSurface({
                   homeTarget={homeTarget}
                   socializing={conversationApproach !== null}
                   socialPartnerTarget={conversationPartner?.target ?? null}
+                  actorFacing={actorFacing}
                   pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID : undefined}
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
