@@ -98,7 +98,7 @@ export function resolveVenueScene(
   if (slug === artCraftGallery.slug) return "artCraftGallery";
   if (slug === uniosunCampus.slug) return "uniosunCampus";
   if (slug === civicHq.slug) return "civicHq";
-  if (slug === freedomPark.slug) return "freedomPark";
+  if (slug === freedomPark.slug || slug === "neighborhood-play-park") return "freedomPark";
   if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
   if (slug === "car-dealership") return "dealership";
