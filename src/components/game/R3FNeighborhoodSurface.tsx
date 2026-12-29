@@ -226,6 +226,7 @@ function NeighborhoodNpcActor({
   npc,
   start,
   target,
+  lookAtTarget = null,
   actorPositions,
   actorRoutes,
   playerPositions,
@@ -245,6 +246,7 @@ function NeighborhoodNpcActor({
   npc: NeighborhoodNpcView;
   start: [number, number, number];
   target: [number, number, number];
+  lookAtTarget?: [number, number, number] | null;
   actorPositions: MutableRefObject<Map<string, NpcPoint>>;
   actorRoutes: React.MutableRefObject<Map<string, readonly NpcPoint[]>>;
   playerPositions: readonly (readonly [number, number, number])[];
@@ -462,6 +464,12 @@ function NeighborhoodNpcActor({
       }
     }
     updateMoving(movedThisFrame);
+    if (!walking && lookAtTarget && group.current) {
+      group.current.rotation.y = Math.atan2(
+        lookAtTarget[0] - group.current.position.x,
+        lookAtTarget[2] - group.current.position.z,
+      );
+    }
     const phase = state.clock.elapsedTime * (walking ? 7 : 2.2);
     const swing = walking ? Math.sin(phase) * 0.42 : 0;
     const workMotion = npc.activityKind === "working" ? Math.sin(phase) * 0.16 : 0;
@@ -777,6 +785,7 @@ function AmbientResidentActor({
   visible,
   walkingEnabled,
   socializing,
+  socialPartnerTarget,
   homeTarget,
   onHomeArrive,
   pathGridSize,
@@ -794,6 +803,7 @@ function AmbientResidentActor({
   visible: boolean;
   walkingEnabled: boolean;
   socializing: boolean;
+  socialPartnerTarget: NpcPoint | null;
   homeTarget: NpcPoint | null;
   onHomeArrive?: () => void;
   pathGridSize?: number;
@@ -890,6 +900,7 @@ function AmbientResidentActor({
       showLabel={false}
       start={point(start.x, start.y)}
       target={point(target.x, target.y)}
+      lookAtTarget={socialPartnerTarget ? point(socialPartnerTarget.x, socialPartnerTarget.y) : null}
       actorPositions={actorPositions}
       actorRoutes={actorRoutes}
       playerPositions={playerPositions}
@@ -2462,6 +2473,9 @@ export function R3FNeighborhoodSurface({
                 const homeTarget = homeNavigation?.target ?? venueApproach?.target ??
                   bukaApproach?.target ?? fuelMartApproach?.target ?? ojaObaApproach?.target ??
                   conversationApproach?.target ?? null;
+                const conversationPartner = conversationApproach
+                  ? conversationApproachByNpc.get(conversationApproach.partnerId) ?? null
+                  : null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2474,6 +2488,7 @@ export function R3FNeighborhoodSurface({
                   )}
                   homeTarget={homeTarget}
                   socializing={conversationApproach !== null}
+                  socialPartnerTarget={conversationPartner?.target ?? null}
                   pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID : undefined}
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
