@@ -36,6 +36,7 @@ export type PoseMotion =
   | "Talk"
   | "Interact"
   | "Sit"
+  | "SitCompare"
   | "Wash"
   | "Cook"
   | "Collect"
@@ -56,8 +57,11 @@ export const DRINK_LOOP_SECONDS = 4.2;
 
 /** Smooth lift, hold and return envelope. No movement of the world root. */
 function mealLift(t: number, period: number, holdEnd: number): number {
-  const phase = ((Number.isFinite(t) ? t : 0) % period + period) % period / period;
-  const smooth = (value: number) => { const u = Math.max(0, Math.min(1, value)); return u * u * (3 - 2 * u); };
+  const phase = ((((Number.isFinite(t) ? t : 0) % period) + period) % period) / period;
+  const smooth = (value: number) => {
+    const u = Math.max(0, Math.min(1, value));
+    return u * u * (3 - 2 * u);
+  };
   return smooth(phase / 0.28) * (1 - smooth((phase - holdEnd) / 0.25));
 }
 
@@ -155,7 +159,7 @@ export function poseFor(
           [BONE.head]: [0.07 + lift * 0.08, 0, -lift * 0.025],
           [BONE.lUpperArm]: [-0.18, 0, 0.09],
           [BONE.lForearm]: [-0.45, 0, 0],
-          [BONE.rUpperArm]: [-0.45 - lift * 0.65, -lift * 0.18, -0.06 + lift * 0.40],
+          [BONE.rUpperArm]: [-0.45 - lift * 0.65, -lift * 0.18, -0.06 + lift * 0.4],
           [BONE.rForearm]: [-0.55 - lift * 1.05, 0, lift * 0.12],
           [BONE.rHand]: [lift * 0.12, 0, 0],
         },
@@ -170,7 +174,7 @@ export function poseFor(
           [BONE.lUpperArm]: [-0.08, 0, 0.08],
           [BONE.lForearm]: [-0.18, 0, 0],
           [BONE.rUpperArm]: [-0.36 - lift * 0.79, -lift * 0.12, -0.06 + lift * 0.42],
-          [BONE.rForearm]: [-0.48 - lift * 1.13, 0, lift * 0.10],
+          [BONE.rForearm]: [-0.48 - lift * 1.13, 0, lift * 0.1],
           [BONE.rHand]: [-lift * 0.36, 0, 0],
         },
       };
@@ -252,6 +256,24 @@ export function poseFor(
           [BONE.rUpperArm]: [-0.35, 0, -0.1],
           [BONE.lForearm]: [-0.9, 0, 0],
           [BONE.rForearm]: [-0.9, 0, 0],
+        },
+      };
+    case "SitCompare":
+      // Seated like Sit, with the right hand moving over a screen and the head turning between models.
+      return {
+        bones: {
+          [BONE.spine]: [0.15, 0, 0],
+          [BONE.head]: [0.2, sin(t * 0.8) * 0.18, 0],
+          [BONE.lThigh]: [-1.45, 0, 0],
+          [BONE.rThigh]: [-1.45, 0, 0],
+          [BONE.lCalf]: [1.45, 0, 0],
+          [BONE.rCalf]: [1.45, 0, 0],
+          [BONE.lFoot]: [-0.28, 0, 0],
+          [BONE.rFoot]: [-0.28, 0, 0],
+          [BONE.lUpperArm]: [-0.45, 0, 0.1],
+          [BONE.rUpperArm]: [-0.55, 0, -0.12 - sin(t * 0.8) * 0.06],
+          [BONE.lForearm]: [-0.9, 0, 0],
+          [BONE.rForearm]: [-1.0 + sin(t * 4) * 0.22, 0, 0],
         },
       };
     case "Wash":

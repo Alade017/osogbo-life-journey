@@ -18,7 +18,7 @@ import {
 import { WORN_ITEM_MODELS } from "./world-item-models";
 import { WORN_ATTACHMENTS } from "./worn-accessories";
 
-export type TaskPose = "sit" | "wash" | "cook" | "collect" | "stretch";
+export type TaskPose = "sit" | "compare" | "wash" | "cook" | "collect" | "stretch";
 
 const blend = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
 
@@ -276,7 +276,7 @@ export function WorldCharacter({
         position={
           animation === "sleep"
             ? [0, 0.5, h * 0.5]
-            : taskPose === "sit"
+            : taskPose === "sit" || taskPose === "compare"
               ? [0, -h * 0.24, 0]
               : [0, 0, 0]
         }
