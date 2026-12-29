@@ -657,7 +657,7 @@ export function populationNeighborhoodConversationApproaches(
   if (!runtime || !sceneSlug || typeof canRoute !== "function") return [];
   const districtId = neighborhoodDistrictId(sceneSlug);
   const positions = new Map(residents.map((resident) => [resident.id, resident.position]));
-  const candidates = runtime.agents.flatMap((agent) => {
+  const remaining = runtime.agents.flatMap((agent) => {
     const decision = agent.effectiveDecision;
     const position = positions.get(agent.identity.id);
     const destination = agent.destination;
@@ -679,84 +679,97 @@ export function populationNeighborhoodConversationApproaches(
       agent.neighborhoodReturn?.status === "walking" ||
       agent.residentialVisit
     ) return [];
-    return [{ id: agent.identity.id, position, decisionMinute: decision.startedAt }];
+    return [{
+      id: agent.identity.id,
+      position,
+      decisionMinute: decision.startedAt,
+    }];
   }).sort((a, b) => a.id.localeCompare(b.id));
 
-  const remaining = [...candidates];
   const assignments: PopulationNeighborhoodConversationApproach[] = [];
   while (remaining.length >= 2) {
-    let best: { first: typeof candidates[number]; second: typeof candidates[number]; distance: number } | null = null;
+    const pairs: Array<{
+      first: typeof remaining[number];
+      second: typeof remaining[number];
+      distance: number;
+    }> = [];
     for (let i = 0; i < remaining.length; i += 1) {
       for (let j = i + 1; j < remaining.length; j += 1) {
         const first = remaining[i]!;
         const second = remaining[j]!;
         if (first.decisionMinute !== second.decisionMinute) continue;
-        const distance = Math.hypot(
-          first.position.x - second.position.x,
-          first.position.y - second.position.y,
-        );
-        if (!best || distance < best.distance ||
-          (distance === best.distance && `${first.id}:${second.id}` < `${best.first.id}:${best.second.id}`)) {
-          best = { first, second, distance };
-        }
+        pairs.push({
+          first,
+          second,
+          distance: Math.hypot(
+            first.position.x - second.position.x,
+            first.position.y - second.position.y,
+          ),
+        });
       }
     }
-    if (!best) break;
-    const { first, second } = best;
-    const dx = second.position.x - first.position.x;
-    const dy = second.position.y - first.position.y;
-    const length = Math.hypot(dx, dy);
-    const perpendicular = length > 0.001
-      ? { x: -dy / length, y: dx / length }
-      : { x: 1, y: 0 };
-    const midpoint = {
-      x: (first.position.x + second.position.x) / 2,
-      y: (first.position.y + second.position.y) / 2,
-    };
-    const firstTarget = { x: midpoint.x - perpendicular.x * 0.42, y: midpoint.y - perpendicular.y * 0.42 };
-    const secondTarget = { x: midpoint.x + perpendicular.x * 0.42, y: midpoint.y + perpendicular.y * 0.42 };
-    if (canRoute(first.position, firstTarget) && canRoute(second.position, secondTarget)) {
-      const session = `conversation:${sceneSlug}:${first.id}:${second.id}:${first.decisionMinute}`;
-      assignments.push(
-        { npcId: first.id, partnerId: second.id, sceneSlug, decisionMinute: first.decisionMinute, session, target: firstTarget },
-        { npcId: second.id, partnerId: first.id, sceneSlug, decisionMinute: second.decisionMinute, session, target: secondTarget },
-      );
-      remaining.splice(remaining.indexOf(second), 1);
-      remaining.splice(remaining.indexOf(first), 1);
-    } else {
-      // A blocked closest pair is not silently assigned. Remove the less routable
-      // candidate only after trying the other deterministic pairings.
-      const alternatives = remaining.filter((item) => item !== first && item !== second);
-      let replacement: typeof best | null = null;
-      for (const candidate of alternatives) {
-        for (const partner of [first, second]) {
-          if (candidate.decisionMinute !== partner.decisionMinute) continue;
-          const d = Math.hypot(candidate.position.x - partner.position.x, candidate.position.y - partner.position.y);
-          if (!replacement || d < replacement.distance) replacement = { first: candidate, second: partner, distance: d };
-        }
+    pairs.sort((a, b) =>
+      a.distance - b.distance ||
+      a.first.id.localeCompare(b.first.id) ||
+      a.second.id.localeCompare(b.second.id),
+    );
+
+    let selected: {
+      first: typeof remaining[number];
+      second: typeof remaining[number];
+      firstTarget: NpcPoint;
+      secondTarget: NpcPoint;
+    } | null = null;
+    for (const pair of pairs) {
+      const dx = pair.second.position.x - pair.first.position.x;
+      const dy = pair.second.position.y - pair.first.position.y;
+      const length = Math.hypot(dx, dy);
+      const perpendicular = length > 0.001
+        ? { x: -dy / length, y: dx / length }
+        : { x: 1, y: 0 };
+      const midpoint = {
+        x: (pair.first.position.x + pair.second.position.x) / 2,
+        y: (pair.first.position.y + pair.second.position.y) / 2,
+      };
+      const firstTarget = {
+        x: midpoint.x - perpendicular.x * 0.42,
+        y: midpoint.y - perpendicular.y * 0.42,
+      };
+      const secondTarget = {
+        x: midpoint.x + perpendicular.x * 0.42,
+        y: midpoint.y + perpendicular.y * 0.42,
+      };
+      if (
+        canRoute(pair.first.position, firstTarget) &&
+        canRoute(pair.second.position, secondTarget)
+      ) {
+        selected = { first: pair.first, second: pair.second, firstTarget, secondTarget };
+        break;
       }
-      if (!replacement) break;
-      // Reorder the candidate list so the next iteration evaluates the viable alternative first.
-      const chosen = [replacement.first, replacement.second];
-      remaining.splice(0, remaining.length, ...chosen, ...remaining.filter((item) => !chosen.includes(item)));
-      const attempted = remaining.splice(0, 2);
-      // Do not loop forever on an unroutable pair.
-      if (attempted.length !== 2) break;
-      const a = attempted[0]!, b = attempted[1]!;
-      const vx = b.position.x - a.position.x, vy = b.position.y - a.position.y;
-      const n = Math.hypot(vx, vy) || 1;
-      const mx = (a.position.x + b.position.x) / 2, my = (a.position.y + b.position.y) / 2;
-      const ta = { x: mx + (n === 1 && vx === 0 && vy === 0 ? -0.42 : vy / n * 0.42), y: my - vx / n * 0.42 };
-      const tb = { x: mx - (n === 1 && vx === 0 && vy === 0 ? -0.42 : vy / n * 0.42), y: my + vx / n * 0.42 };
-      if (canRoute(a.position, ta) && canRoute(b.position, tb)) {
-        const session = `conversation:${sceneSlug}:${a.id}:${b.id}:${a.decisionMinute}`;
-        assignments.push(
-          { npcId: a.id, partnerId: b.id, sceneSlug, decisionMinute: a.decisionMinute, session, target: ta },
-          { npcId: b.id, partnerId: a.id, sceneSlug, decisionMinute: b.decisionMinute, session, target: tb },
-        );
-      }
-      // Each candidate is considered at most once in this planning pass.
     }
+    if (!selected) break;
+    const { first, second, firstTarget, secondTarget } = selected;
+    const session = `conversation:${sceneSlug}:${first.id}:${second.id}:${first.decisionMinute}`;
+    assignments.push(
+      {
+        npcId: first.id,
+        partnerId: second.id,
+        sceneSlug,
+        decisionMinute: first.decisionMinute,
+        session,
+        target: firstTarget,
+      },
+      {
+        npcId: second.id,
+        partnerId: first.id,
+        sceneSlug,
+        decisionMinute: second.decisionMinute,
+        session,
+        target: secondTarget,
+      },
+    );
+    remaining.splice(remaining.indexOf(second), 1);
+    remaining.splice(remaining.indexOf(first), 1);
   }
   return assignments;
 }
