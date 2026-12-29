@@ -697,7 +697,6 @@ export function populationNeighborhoodConversationApproaches(
       for (let j = i + 1; j < remaining.length; j += 1) {
         const first = remaining[i]!;
         const second = remaining[j]!;
-        if (first.decisionMinute !== second.decisionMinute) continue;
         pairs.push({
           first,
           second,
@@ -749,7 +748,7 @@ export function populationNeighborhoodConversationApproaches(
     }
     if (!selected) break;
     const { first, second, firstTarget, secondTarget } = selected;
-    const session = `conversation:${sceneSlug}:${first.id}:${second.id}:${first.decisionMinute}`;
+    const session = `conversation:${sceneSlug}:${first.id}:${second.id}:${first.decisionMinute}:${second.decisionMinute}`;
     assignments.push(
       {
         npcId: first.id,
