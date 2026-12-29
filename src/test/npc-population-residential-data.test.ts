@@ -237,7 +237,7 @@ describe("NPC residential database scene data", () => {
         residenceId: "residence-1",
         compoundId: "olaiya:neighborhood-a:compound-1",
         gate: { x: 240, y: 196 },
-        courtyardApproach: { x: 240, y: 196 + 6 + 2 },
+        courtyardApproach: { x: 240, y: 224 },
         interiorThreshold: [
           adapters[0]!.access.entrance.x * 0.0375,
           0.06,
