@@ -31,7 +31,7 @@ const residents = candidates.map((agent, index) => ({
 }));
 
 describe("neighborhood conversation rendezvous", () => {
-  it("pairs generated residents with matching scene and decision time deterministically", () => {
+  it("pairs generated residents with local district ownership deterministically", () => {
     const first = populationNeighborhoodConversationApproaches(runtime, "oke-fia", residents, () => true);
     const second = populationNeighborhoodConversationApproaches(runtime, "oke-fia", residents, () => true);
     expect(first).toEqual(second);
@@ -58,6 +58,26 @@ describe("neighborhood conversation rendezvous", () => {
         : agent),
     };
     expect(populationNeighborhoodConversationApproaches(invalid, "oke-fia", residents.slice(0, 2), () => true)).toEqual([]);
+  });
+
+  it("rejects residents already travelling or targeting a venue outside their home district", () => {
+    const invalid: PopulationRuntime = {
+      ...runtime,
+      agents: runtime.agents.map((agent, index) => index === 1
+        ? {
+            ...agent,
+            destination: { ...scene, districtId: "olaiya" },
+          }
+        : agent),
+    };
+    expect(populationNeighborhoodConversationApproaches(invalid, "oke-fia", residents.slice(0, 2), () => true)).toEqual([]);
+    const travelling: PopulationRuntime = {
+      ...runtime,
+      agents: runtime.agents.map((agent, index) => index === 1
+        ? { ...agent, location: { ...agent.location!, journey: { startedAt: minute } as never } }
+        : agent),
+    };
+    expect(populationNeighborhoodConversationApproaches(travelling, "oke-fia", residents.slice(0, 2), () => true)).toEqual([]);
   });
 
   it("leaves an unmatched resident without a fabricated partner", () => {
