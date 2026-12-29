@@ -41,8 +41,8 @@ const loaders = {
   transport: createPreloadableLoader(() =>
     import("@/components/3d/TransitParkScene").then((m) => ({ default: m.TransitParkScene })),
   ),
-  pulsePlayPark: createPreloadableLoader(() =>
-    import("./PulsePlayParkVenue").then((m) => ({ default: m.PulsePlayParkVenue })),
+  freedomPark: createPreloadableLoader(() =>
+    import("./FreedomParkVenue").then((m) => ({ default: m.FreedomParkVenue })),
   ),
   eastTransitTerminal: createPreloadableLoader(() =>
     import("./EastTransitTerminalVenue").then((m) => ({ default: m.EastTransitTerminalVenue })),
