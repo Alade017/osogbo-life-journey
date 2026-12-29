@@ -28,8 +28,7 @@ function eligible(decision: NpcDecision, landmark: Landmark): boolean {
     case "park":
       return (
         landmark.id === "freedom-park" ||
-        landmark.id === "sports-ground" ||
-        landmark.id === "shrine-garden-park"
+        landmark.id === "sports-ground"
       );
     case "clinic":
       return landmark.category === "health" && landmark.id !== "community-pharmacy";
