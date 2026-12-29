@@ -2,6 +2,7 @@ import { FUEL_AND_GO_AREA, type NeighborhoodArea } from "./neighborhood-model";
 import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
+import { samePopulationScene } from "./npc-population-scene";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "./npc-population-buka";
@@ -684,6 +685,7 @@ export function populationNeighborhoodConversationApproaches(
       id: agent.identity.id,
       position,
       decisionMinute: decision.startedAt,
+      destination,
     }];
   }).sort((a, b) => a.id.localeCompare(b.id));
 
@@ -698,6 +700,7 @@ export function populationNeighborhoodConversationApproaches(
       for (let j = i + 1; j < remaining.length; j += 1) {
         const first = remaining[i]!;
         const second = remaining[j]!;
+        if (!samePopulationScene(first.destination, second.destination)) continue;
         pairs.push({
           first,
           second,
