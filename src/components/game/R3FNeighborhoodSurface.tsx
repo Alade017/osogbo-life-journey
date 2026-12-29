@@ -833,43 +833,6 @@ export function R3FNeighborhoodSurface({
     () => residentialCompoundsForArea(area),
     [area],
   );
-  // Resolve database-authored residences against this scene's real movement geometry.
-  // The adapter returns no portals unless both exterior route segments are verified.
-  const residentialSceneAdapters = useMemo(
-    () => resolveNpcResidentialSceneAdapters({
-      records: population?.residentialSceneRecords ?? [],
-      area,
-      sceneUnit: unit,
-      route: (from, to) => {
-        const start = point(from.x, from.y);
-        const destination = point(to.x, to.y);
-        const path = neighborhoodNpcPathWithFallback(
-          { x: start[0], y: start[2] },
-          { x: destination[0], y: destination[2] },
-          movementObstacles,
-          movementBounds,
-          [],
-          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
-          NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
-        );
-        return path?.map((waypoint) => ({
-          x: centerX + waypoint.x / unit,
-          y: centerZ + waypoint.y / unit,
-        })) ?? null;
-      },
-      toWorldPoint: (x, y) => point(x, y),
-    }),
-    [
-      population?.residentialSceneRecords,
-      area,
-      unit,
-      point,
-      movementObstacles,
-      movementBounds,
-      centerX,
-      centerZ,
-    ],
-  );
   const movementObstacles = useMemo(() => {
     const footprints = [
       ...area.objects
@@ -907,6 +870,43 @@ export function R3FNeighborhoodSurface({
       };
     });
   }, [area, point, residentialCompounds, unit]);
+  // Resolve database-authored residences against this scene's real movement geometry.
+  // The adapter returns no portals unless both exterior route segments are verified.
+  const residentialSceneAdapters = useMemo(
+    () => resolveNpcResidentialSceneAdapters({
+      records: population?.residentialSceneRecords ?? [],
+      area,
+      sceneUnit: unit,
+      route: (from, to) => {
+        const start = point(from.x, from.y);
+        const destination = point(to.x, to.y);
+        const path = neighborhoodNpcPathWithFallback(
+          { x: start[0], y: start[2] },
+          { x: destination[0], y: destination[2] },
+          movementObstacles,
+          movementBounds,
+          [],
+          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_STRUCTURE_CLEARANCE * unit,
+        );
+        return path?.map((waypoint) => ({
+          x: centerX + waypoint.x / unit,
+          y: centerZ + waypoint.y / unit,
+        })) ?? null;
+      },
+      toWorldPoint: (x, y) => point(x, y),
+    }),
+    [
+      population?.residentialSceneRecords,
+      area,
+      unit,
+      point,
+      movementObstacles,
+      movementBounds,
+      centerX,
+      centerZ,
+    ],
+  );
   const returnRoute = useMemo(
     () =>
       populationNeighborhoodReturnRoute(area, (from, to) => {
