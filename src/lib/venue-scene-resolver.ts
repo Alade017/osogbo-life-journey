@@ -11,7 +11,7 @@ import { HARDWARE_DEPOT_SLUG } from "@/game/hardware-depot";
 import { ELECTRONICS_DEPOT_SLUG } from "@/game/electronics-depot";
 import { DRINKS_DEPOT_SLUG } from "@/game/drinks-depot";
 import { FABRIC_MILL_SLUG } from "@/game/fabric-mill";
-import { pulsePlayPark } from "@/game/pulse-play-park";
+import { freedomPark } from "@/game/freedom-park";
 import { EAST_TRANSIT_TERMINAL_SLUG } from "@/game/east-transit-terminal";
 import { FIRE_RESCUE_HQ_SLUG } from "@/game/fire-rescue-hq";
 import { osunHighCourt } from "@/lib/osun-high-court-location";
@@ -59,7 +59,7 @@ export type VenueSceneKind =
   | "fireRescueHq"
   | "osunHighCourt"
   | "bank"
-  | "pulsePlayPark"
+  | "freedomPark"
   | "eastTransitTerminal"
   | "transport"
   | "healthcare"
@@ -98,7 +98,7 @@ export function resolveVenueScene(
   if (slug === artCraftGallery.slug) return "artCraftGallery";
   if (slug === uniosunCampus.slug) return "uniosunCampus";
   if (slug === civicHq.slug) return "civicHq";
-  if (slug === pulsePlayPark.slug) return "pulsePlayPark";
+  if (slug === freedomPark.slug) return "freedomPark";
   if (slug === EAST_TRANSIT_TERMINAL_SLUG) return "eastTransitTerminal";
   if (slug === "fuel-and-go") return "fuelStation";
   if (slug === "car-dealership") return "dealership";
