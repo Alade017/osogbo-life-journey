@@ -15,6 +15,8 @@ describe("Freedom Park", () => {
     const landmark = town.landmarks.find((place) => place.locationSlug === freedomPark.slug);
     expect(landmark?.id).toBe("freedom-park");
     expect(landmark?.districtId).toBe("old-garage");
+    expect(landmark?.grid).toEqual({ x: 4, z: 11 });
+    expect(town.grid.buildings.find((building) => building.placeId === landmark?.id)).toMatchObject({ x: 4, z: 11 });
     expect(landmark?.label).toBe(freedomPark.name);
     expect(
       landmark?.actions?.some((action) => action.id === "freedom-park-play"),
