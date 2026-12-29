@@ -1816,6 +1816,94 @@ export function R3FNeighborhoodSurface({
     () => new Map(conversationApproaches.map((approach) => [approach.npcId, approach])),
     [conversationApproaches],
   );
+
+  // Sample social interactions once per game minute from the mounted actors'
+  // measured positions, movement reservations and actual facing directions.
+  useEffect(() => {
+    const runtime = population?.runtime;
+    const dispatch = population?.dispatch;
+    if (!runtime || !dispatch) return;
+    const now = (runtime.time.day - 1) * 1440 + runtime.time.hour * 60 + runtime.time.minute;
+    dispatch((current) => {
+      let next = current;
+      const activeSessions = new Set(conversationApproaches.map((approach) => approach.session));
+      for (const approach of conversationApproaches) {
+        if (approach.npcId.localeCompare(approach.partnerId) > 0) continue;
+        const partner = conversationApproachByNpc.get(approach.partnerId);
+        if (!partner || partner.partnerId !== approach.npcId || partner.session !== approach.session) continue;
+        const firstPosition = actorPositions.current.get(approach.npcId);
+        const secondPosition = actorPositions.current.get(partner.npcId);
+        const firstAgent = current.agents.find((agent) => agent.identity.id === approach.npcId);
+        const scene = firstAgent?.location?.endpoint.destination;
+        if (!firstPosition || !secondPosition || !scene) {
+          next = clearSocialRecovery(clearSocialRecovery(next, approach.npcId, approach.session), partner.npcId, partner.session);
+          continue;
+        }
+        const firstTarget = point(approach.target.x, approach.target.y);
+        const secondTarget = point(partner.target.x, partner.target.y);
+        const firstMoving = actorRoutes.current.has(approach.npcId);
+        const secondMoving = actorRoutes.current.has(partner.npcId);
+        const firstAngle = actorFacing.current.get(approach.npcId);
+        const secondAngle = actorFacing.current.get(partner.npcId);
+        const faces = (
+          angle: number | undefined,
+          own: NpcPoint,
+          other: NpcPoint,
+        ) => {
+          if (angle === undefined || !Number.isFinite(angle)) return false;
+          const desired = Math.atan2(other.x - own.x, other.y - own.y);
+          const difference = Math.atan2(Math.sin(angle - desired), Math.cos(angle - desired));
+          return Math.abs(difference) <= 0.35;
+        };
+        const firstAtTarget = Math.hypot(firstPosition.x - firstTarget[0], firstPosition.y - firstTarget[2]) <= 0.18;
+        const secondAtTarget = Math.hypot(secondPosition.x - secondTarget[0], secondPosition.y - secondTarget[2]) <= 0.18;
+        const firstAvailable = !overview && visibleAmbientIds.has(approach.npcId) && !restingResidentIds.has(approach.npcId);
+        const secondAvailable = !overview && visibleAmbientIds.has(partner.npcId) && !restingResidentIds.has(partner.npcId);
+        next = observeNpcConversation(next, {
+          session: approach.session,
+          minute: now,
+          scene,
+          active: firstAvailable && secondAvailable,
+          maxDistance: 1.5,
+          action: "greet",
+          first: {
+            npcId: approach.npcId,
+            position: [firstPosition.x, firstPosition.y],
+            available: firstAvailable,
+            moving: firstMoving,
+            talking: firstAtTarget && !firstMoving,
+            facingPartner: faces(firstAngle, firstPosition, secondPosition),
+          },
+          second: {
+            npcId: partner.npcId,
+            position: [secondPosition.x, secondPosition.y],
+            available: secondAvailable,
+            moving: secondMoving,
+            talking: secondAtTarget && !secondMoving,
+            facingPartner: faces(secondAngle, secondPosition, firstPosition),
+          },
+        });
+      }
+      for (const agent of next.agents) {
+        const progress = agent.socialRecoveryProgress;
+        if (
+          progress?.session.startsWith(`conversation:${area.slug}:`) &&
+          !activeSessions.has(progress.session)
+        ) next = clearSocialRecovery(next, agent.identity.id, progress.session);
+      }
+      return next;
+    });
+  }, [
+    area.slug,
+    conversationApproachByNpc,
+    conversationApproaches,
+    overview,
+    point,
+    population?.dispatch,
+    population?.runtime,
+    restingResidentIds,
+    visibleAmbientIds,
+  ]);
   const bukaApproaches = useMemo(
     () => populationNeighborhoodBukaApproaches(population?.runtime ?? null, area.slug),
     [area.slug, population?.runtime],
