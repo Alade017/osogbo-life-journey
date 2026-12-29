@@ -2472,17 +2472,17 @@
   border-radius: 0;
   background: transparent;
 }
-/* Avatar stage in the house screen style: the house scene's background, 12:7 frame, corner radius and clipping. */
+/* Avatar stage in the house scene style: the house scene's surface, border, 16px radius, elevation and canvas fill. */
 .pi-look-view .pi-wardrobe-preview {
   position: relative;
   width: 100%;
-  min-height: 0;
-  aspect-ratio: 12 / 7;
-  padding: 0;
+  height: auto;
+  min-height: 490px;
   overflow: hidden;
-  border: 0;
-  border-radius: calc(var(--shape-card, 20px) - 6px);
-  background: var(--background);
+  border: 1px solid var(--color-surface);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--elevation-card);
 }
 .pi-look-view .pi-wardrobe-preview .pi-canvas {
   position: absolute;
@@ -2490,14 +2490,12 @@
   width: 100%;
   height: 100%;
 }
-/* Avatar card in the house screen style: same card surface, border, radius, padding and elevation. */
+/* The stage carries the surface, so the profile card wrapper adds none of its own. */
 .pi-look-view {
-  overflow: hidden;
-  padding: 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: var(--shape-card, 20px);
-  background: var(--card);
-  box-shadow: var(--elevation-card);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .pi-look-rotate {
   display: flex;
