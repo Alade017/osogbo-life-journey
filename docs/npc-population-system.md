@@ -478,3 +478,40 @@ The NPC venue registry on `main` describes recreation tasks for `freedomPark`, b
 **Implementation decision:** do not construct a portal from the former Oke-Fia coordinates, the old Pulse Play Park slug, the park's local spawn, or generic catalogue fixtures. First integrate the canonical Freedom Park rename and current Old Garage map ownership into this feature branch as a targeted, reviewed change. Then author and validate the actual Old Garage neighborhood approach and park-side gate as separate scene-coordinate contracts. Only after both route validators and the return transition are verified should the recreation actor/station adapter be mounted.
 
 Branch comparison against `main` reports the NPC branch as diverged (767 commits ahead, 263 behind). No merge, rebase, broad synchronization, database migration execution, or live database change was performed. The rename migrations exist on `main`; they are not present on this feature branch. `planningOnly` remains enabled. Tests, typecheck, lint and build remain deferred to the final verification pass.
+
+## NPC-39 — Freedom Park code backport and remaining access boundary
+
+The canonical Freedom Park client implementation is now backported to this branch from the current `main` implementation:
+
+- Added `src/game/freedom-park.ts`, `src/components/3d/FreedomParkScene.tsx`, and `src/components/game/FreedomParkVenue.tsx` using the current main-branch versions.
+- Removed the retired Pulse Play Park module, scene, venue, and test files.
+- Updated `VenueSceneKind`, scene resolution, lazy loading, and `LocationVenueScene` to use `freedomPark`.
+- Updated `location-venue-designs.ts` to use the canonical `freedom-park` key and current description without the retired football-pitch feature.
+- Replaced the map landmark with the current main-branch record: ID and slug `freedom-park`, owner `old-garage`, grid cell `[4, 11]`, and action `freedom-park-play`.
+- Updated NPC park destination selection to the canonical landmark and removed the retired Shrine Garden Park from the NPC park candidate set.
+- Kept `neighborhood-play-park` as a scene-resolver compatibility alias only. It is not the canonical map or NPC destination ID.
+- Added Freedom Park map/route tests, resolver compatibility coverage, and a test asserting that `freedomPark` is not yet an executable NPC venue.
+
+### Database release dependency
+
+No database migration was added or executed in this backport. The current `main` branch contains the rename and action migrations (`20261214070000`, `20261215100000`) and the later district ownership migration (`20261218120000`); those files are not present on this feature branch. Do not copy the first migration wholesale because it also changes unrelated event and party-venue data.
+
+Before releasing this feature branch against a database that still has the old records, a focused migration must converge these records while preserving their foreign-key references:
+
+1. Rename the location slug/name from `neighborhood-play-park` / `Pulse Play Park` to `freedom-park` / `Freedom Park`; replace the old slug in `neighbor_slugs`.
+2. Replace landmark primary key `neighborhood-play-park` with `freedom-park`, retaining the location relationship and setting its district to `old-garage`.
+3. Replace action `neighborhood-play-park-football` (or the intermediate `freedom-park-football`) with `freedom-park-play` and the playground label/description.
+4. Repoint `map_place_action_receipts`, `city_event_occurrences`, `map_travels`, and any other landmark references before deleting the legacy landmark/action rows.
+5. Ensure `map_location_districts` assigns the Freedom Park location to `old-garage`.
+
+The existing main-branch migrations are the source of truth for the intended final records. The focused migration must be checked against this branch's migration history and actual constraints before it is authored or applied. No live database was changed.
+
+### Recreation portal remains blocked
+
+The dedicated park scene validates only its own grounds/pavilion navigation. Its authored local spawn and thresholds are `[0, 13]`, `[7, -5]`, and `[7, -7]`. The map landmark still has `verify: false`; these local points do not prove a district-side entrance.
+
+The current town-neighborhood model has no Old Garage neighborhood anchor: `townAnchorForSlug` resolves location slugs from town landmarks, and there is no landmark with `locationSlug: "old-garage"`. `neighborhoodAreaForSlug("old-garage")` therefore falls back to the generic city-centre area. By contrast, the road-access adapter derives Freedom Park's approach from the `freedom-park` location anchor. That is a location-local town-grid approach, not a verified connector from an Old Garage district scene.
+
+Consequently, no Freedom Park portal, NPC station reservation, recreation actor, or performed-activity observer has been enabled. `freedomPark` remains outside `MOUNTED_POPULATION_VENUE_SCENES`; the test explicitly protects that boundary. Do not enable recreation recovery or turn off `planningOnly` until an authored Old Garage scene/approach, the park-side gate, return transition, station reservations, and measured actor observations are all validated.
+
+No merge, rebase, live database operation, or final test/typecheck/lint/build pass was performed.
