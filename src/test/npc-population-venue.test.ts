@@ -21,7 +21,7 @@ describe("NPC venue tasks", () => {
     for (const scene of ["market", "workplace", "ojaObaMarket", "food", "retail"] as const) {
       expect(populationVenueExecutionSupported(scene)).toBe(true);
     }
-    for (const scene of ["bank", "civic", "postOffice", "transport", "campus", "clinic", "specialistHospital"] as const) {
+    for (const scene of ["bank", "civic", "postOffice", "transport", "campus", "clinic", "specialistHospital", "freedomPark"] as const) {
       expect(populationVenueExecutionSupported(scene)).toBe(false);
     }
   });
