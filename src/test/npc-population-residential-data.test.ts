@@ -7,6 +7,7 @@ import {
   toNpcResidentialPortal,
   toNpcResidentialRestStations,
 } from "@/game/npc-population-residential-data";
+import { resolveNpcResidentialSceneAdapters } from "@/game/npc-population-residential-adapter";
 
 const base = {
   residence_id: "residence-1",
@@ -188,6 +189,94 @@ describe("NPC residential database scene data", () => {
       courtyardApproach: { x: 12, y: 28 },
       interiorThreshold: [1, 0.06, -2],
     })).toBeNull();
+  });
+
+
+  it("resolves a validated residence against the live compound and scene transform", () => {
+    const record = parseNpcResidentialSceneRecord(base)!;
+    const area: NeighborhoodArea = {
+      slug: "neighborhood-a",
+      districtId: "olaiya",
+      name: "Residential adapter test",
+      objects: [],
+      roads: [{
+        id: "residential-road",
+        axis: "horizontal",
+        offset: 220,
+        width: 24,
+        type: "street",
+        start: 200,
+        end: 280,
+      }],
+      obstacles: [{
+        id: "compound-1",
+        kind: "compound",
+        residential: true,
+        x: 240,
+        y: 160,
+        width: 72,
+        height: 72,
+      }],
+      style: {
+        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
+        verticalRoad: { x: 320, width: 72 },
+        horizontalRoad: { y: 300, height: 72 },
+      },
+    };
+    const adapters = resolveNpcResidentialSceneAdapters({
+      records: [record],
+      area,
+      sceneUnit: 0.0375,
+      toWorldPoint: (x, y) => [x * 0.0375, 0.06, -y * 0.0375],
+    });
+
+    expect(adapters).toHaveLength(1);
+    expect(adapters[0]).toMatchObject({
+      compoundId: "olaiya:neighborhood-a:compound-1",
+      portal: {
+        residenceId: "residence-1",
+        compoundId: "olaiya:neighborhood-a:compound-1",
+        gate: { x: 240, y: 196 },
+        courtyardApproach: { x: 240, y: 196 + 6 + 2 },
+        interiorThreshold: [
+          adapters[0]!.access.entrance.x * 0.0375,
+          0.06,
+          -adapters[0]!.access.entrance.y * 0.0375,
+        ],
+      },
+    });
+    expect(adapters[0]?.restStations.map((station) => station.kind)).toEqual(["bed", "seat"]);
+  });
+
+  it("does not resolve records for another scene or a compound without verified frontage", () => {
+    const record = parseNpcResidentialSceneRecord(base)!;
+    const area: NeighborhoodArea = {
+      slug: "different-scene",
+      districtId: "olaiya",
+      name: "Different scene",
+      objects: [],
+      roads: [],
+      obstacles: [{
+        id: "compound-1",
+        kind: "compound",
+        residential: true,
+        x: 240,
+        y: 160,
+        width: 72,
+        height: 72,
+      }],
+      style: {
+        ground: 0, grid: 0, road: 0, paving: 0, marking: 0,
+        verticalRoad: { x: 320, width: 72 },
+        horizontalRoad: { y: 300, height: 72 },
+      },
+    };
+    expect(resolveNpcResidentialSceneAdapters({
+      records: [record],
+      area,
+      sceneUnit: 0.0375,
+      toWorldPoint: (x, y) => [x, 0, y],
+    })).toEqual([]);
   });
 
   it("drops invalid rows and every record involved in a duplicate residence or compound", () => {
