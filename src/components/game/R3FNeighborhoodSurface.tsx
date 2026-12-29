@@ -1803,6 +1803,7 @@ export function R3FNeighborhoodSurface({
           NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * unit,
         );
       },
+      (NEIGHBORHOOD_NPC_ACTOR_SEPARATION + 0.1) / unit,
     );
   }, [ambientRoster, area.slug, centerX, centerZ, movementObstacles, movementBounds, point, population?.runtime, restingResidentIds, unit, visibleAmbientIds]);
   const conversationApproachByNpc = useMemo(
