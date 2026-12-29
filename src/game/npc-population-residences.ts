@@ -229,14 +229,25 @@ export function planResidentialHomeAssignments(
       const access = residentialCompoundAccessGeometry(compound, sceneUnit);
       if (!access) continue;
       const { entrance, courtyardApproach: approach } = access;
-      const verified = anchors.some((anchor) => {
-        const path = route(anchor, approach);
+      const hasVerifiedRoute = (
+        path: readonly Readonly<{ x: number; y: number }>[] | null,
+        origin: Readonly<{ x: number; y: number }>,
+        destination: Readonly<{ x: number; y: number }>,
+      ) => {
         if (!path?.length || !path.every((point) =>
           Number.isFinite(point.x) && Number.isFinite(point.y))) return false;
         const start = path[0]!;
         const end = path[path.length - 1]!;
-        return Math.hypot(start.x - anchor.x, start.y - anchor.y) <= 0.15 &&
-          Math.hypot(end.x - approach.x, end.y - approach.y) <= 0.15;
+        return Math.hypot(start.x - origin.x, start.y - origin.y) <= 0.15 &&
+          Math.hypot(end.x - destination.x, end.y - destination.y) <= 0.15;
+      };
+      const verified = anchors.some((anchor) => {
+        const roadsidePath = route(anchor, approach);
+        if (!hasVerifiedRoute(roadsidePath, anchor, approach)) return false;
+        // The roadside leg alone is insufficient: verify the compound gate-to-door
+        // leg against the same live scene collision/pathfinder before assigning a home.
+        const doorPath = route(approach, entrance);
+        return hasVerifiedRoute(doorPath, approach, entrance);
       });
       if (!verified) continue;
 
