@@ -2,7 +2,6 @@ import { FUEL_AND_GO_AREA, type NeighborhoodArea } from "./neighborhood-model";
 import type { NpcPoint } from "./neighborhood-npc-layout";
 import { populationLocationOwner } from "./npc-population-location";
 import type { PopulationRuntime } from "./npc-population-runtime";
-import { samePopulationScene } from "./npc-population-scene";
 import type { PopulationRoadAccess } from "./npc-population-road-access";
 import { NEIGHBORHOOD_INTERACTABLE_ZONES } from "./neighborhood-interactions";
 import { BUKA_POPULATION_DESTINATION, BUKA_POPULATION_ZONE } from "./npc-population-buka";
@@ -645,7 +644,7 @@ export type PopulationNeighborhoodConversationApproach = Readonly<{
 }>;
 
 /** Pair only generated residents whose current social intentions resolve to the
- * same mounted neighborhood scene. Both paths must be routable before either
+ * same home-district venue intention while they still own the district scene. Both paths must be routable before either
  * actor is assigned a rendezvous point.
  */
 export function populationNeighborhoodConversationApproaches(
@@ -670,10 +669,11 @@ export function populationNeighborhoodConversationApproaches(
       !destination ||
       destination.kind !== "venue" ||
       destination.districtId !== districtId ||
-      destination.locationSlug !== sceneSlug ||
+      !destination.locationSlug ||
       !agent.location ||
       agent.location.journey ||
-      !samePopulationScene(agent.location.endpoint.destination, destination) ||
+      agent.location.endpoint.destination.kind !== "district" ||
+      agent.location.endpoint.destination.districtId !== districtId ||
       agent.reaction !== "routine" ||
       agent.bukaVisit ||
       agent.neighborhoodReturn?.status === "walking" ||
