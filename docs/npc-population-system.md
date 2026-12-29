@@ -487,7 +487,7 @@ The canonical Freedom Park client implementation is now backported to this branc
 - Removed the retired Pulse Play Park module, scene, venue, and test files.
 - Updated `VenueSceneKind`, scene resolution, lazy loading, and `LocationVenueScene` to use `freedomPark`.
 - Updated `location-venue-designs.ts` to use the canonical `freedom-park` key and current description without the retired football-pitch feature.
-- Replaced the map landmark with the current main-branch record: ID and slug `freedom-park`, owner `old-garage`, grid cell `[4, 11]`, and action `freedom-park-play`.
+- Replaced the map landmark with the current main-branch record: ID and slug `freedom-park`, owner `old-garage`, grid cell `[4, 11]`, and action `freedom-park-play`. Updated the town-grid building's `placeId` to the new landmark ID as well.
 - Updated NPC park destination selection to the canonical landmark and removed the retired Shrine Garden Park from the NPC park candidate set.
 - Kept `neighborhood-play-park` as a scene-resolver compatibility alias only. It is not the canonical map or NPC destination ID.
 - Added Freedom Park map/route tests, resolver compatibility coverage, and a test asserting that `freedomPark` is not yet an executable NPC venue.
