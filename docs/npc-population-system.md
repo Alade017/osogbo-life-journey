@@ -510,8 +510,15 @@ The existing main-branch migrations are the source of truth for the intended fin
 
 The dedicated park scene validates only its own grounds/pavilion navigation. Its authored local spawn and thresholds are `[0, 13]`, `[7, -5]`, and `[7, -7]`. The map landmark still has `verify: false`; these local points do not prove a district-side entrance.
 
-The current town-neighborhood model has no Old Garage neighborhood anchor: `townAnchorForSlug` resolves location slugs from town landmarks, and there is no landmark with `locationSlug: "old-garage"`. `neighborhoodAreaForSlug("old-garage")` therefore falls back to the generic city-centre area. By contrast, the road-access adapter derives Freedom Park's approach from the `freedom-park` location anchor. That is a location-local town-grid approach, not a verified connector from an Old Garage district scene.
+Old Garage does have a generated district neighborhood from OSOGBO_WORLD_NODES and NEIGHBORHOOD_AREAS; it does not fall back to the city-centre area. However, it has no town-landmark anchor with locationSlug old-garage, so townAreaForSlug(old-garage) cannot build that district from the town grid. The road-access adapter derives Freedom Park's current approach from the separate freedom-park town landmark and its location-local town-grid area. The generated Old Garage neighborhood and that location-local approach are separate coordinate systems, and no authored path/gate currently connects them.
 
 Consequently, no Freedom Park portal, NPC station reservation, recreation actor, or performed-activity observer has been enabled. `freedomPark` remains outside `MOUNTED_POPULATION_VENUE_SCENES`; the test explicitly protects that boundary. Do not enable recreation recovery or turn off `planningOnly` until an authored Old Garage scene/approach, the park-side gate, return transition, station reservations, and measured actor observations are all validated.
 
 No merge, rebase, live database operation, or final test/typecheck/lint/build pass was performed.
+
+
+## NPC-40 — Old Garage scene clarification
+
+The NPC-39 access note is corrected: Old Garage already has a generated neighborhood area via OSOGBO_WORLD_NODES; it is not a missing scene and does not fall back to City Centre. The missing piece is narrower: that generated area is not built from the town-grid anchor used by Freedom Park's populationRoadAccess result, and no authored Old Garage-to-Freedom Park path or gate bridges the two coordinate systems.
+
+Do not replace or regenerate the existing Old Garage district scene. The next safe implementation is a data-backed connector between its existing walkable road network and the Freedom Park landmark approach, with a validated park-side entry/return threshold. Its exterior point must be derived from an authored Old Garage scene feature or explicitly approved entrance metadata—not inferred from the town-grid cell or an arbitrary point on a generated road. Portal validation must check the exterior scene path, town-road approach, park-side routeInPark path, and return transition independently.
