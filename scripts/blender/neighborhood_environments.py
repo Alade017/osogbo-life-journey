@@ -203,6 +203,9 @@ def _walls(prefix, lot):
     left_len = (w - gap) / 2
     box(f"{prefix}_front_l", x - w / 2 + left_len / 2, front_z, left_len, t, h, P["wall"])
     box(f"{prefix}_front_r", x + w / 2 - left_len / 2, front_z, left_len, t, h, P["wall"])
+    # Match the two 0.2 m gate-post collision rectangles.
+    box(f"{prefix}_gate_post_l", x - gap / 2, front_z, t, t, h, P["wall"])
+    box(f"{prefix}_gate_post_r", x + gap / 2, front_z, t, t, h, P["wall"])
     # Show the sliding leaf parked clear of the opening, rather than visually
     # blocking the route that the shared player/NPC collision geometry leaves open.
     leaf_width = max(0.0, gap - 0.1)
