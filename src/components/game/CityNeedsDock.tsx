@@ -1,9 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { Droplets, GlassWater, Smile, Sparkles, Users, Utensils, Zap } from "lucide-react";
+import {
+  Brain,
+  Droplets,
+  GlassWater,
+  HeartPulse,
+  Smile,
+  Sparkles,
+  Users,
+  Utensils,
+  Zap,
+} from "lucide-react";
 import { Avatar } from "@/components/game/Avatar";
 import { useGameTime } from "@/components/game/GameTimeProvider";
 import { NEED_NAMES, NEED_RULES, statusForNeed } from "@/lib/life-simulation";
 import { q } from "@/lib/game";
+import { CLINIC_HEALTH_START, clinicHealthQuery, clinicNeedStatus } from "@/lib/clinic-health";
 
 const NEED_ICONS = {
   hunger: Utensils,
@@ -18,6 +29,21 @@ export function CityNeedsDock() {
   const { simulation } = useGameTime();
   const { data: character } = useQuery(q.character());
   const { data: equipment } = useQuery({ ...q.equipment(), enabled: !!character });
+  const { data: clinic } = useQuery(clinicHealthQuery(character?.id));
+  const clinicValues = [
+    {
+      key: "health" as const,
+      label: "Health",
+      Icon: HeartPulse,
+      value: clinic?.health ?? CLINIC_HEALTH_START,
+    },
+    {
+      key: "stress" as const,
+      label: "Stress",
+      Icon: Brain,
+      value: clinic?.stress ?? CLINIC_HEALTH_START,
+    },
+  ];
 
   return (
     <section className="city-needs-dock" aria-label="Character needs including thirst">
@@ -83,6 +109,24 @@ export function CityNeedsDock() {
             </div>
           );
         })}
+        {clinicValues.map(({ key, label, Icon, value }) => (
+          <div className={`city-needs-row is-${clinicNeedStatus(key, value)}`} key={key}>
+            <span className="city-needs-label" title={label}>
+              <Icon size={14} aria-hidden="true" />
+            </span>
+            <span
+              className="city-needs-track"
+              role="meter"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={value}
+            >
+              <i style={{ width: `${value}%` }} />
+            </span>
+            <strong>{value}%</strong>
+          </div>
+        ))}
         <div
           className={`city-needs-row is-${character?.thirst == null ? "untracked" : statusForNeed("hunger", 100 - character.thirst)}`}
         >

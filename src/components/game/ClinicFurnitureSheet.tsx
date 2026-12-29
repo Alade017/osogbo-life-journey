@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Accessibility,
   Armchair,
@@ -34,6 +35,7 @@ import {
   type ClinicActionIcon,
   type ClinicFurnitureAction,
 } from "@/game/clinic-furniture";
+import { supabase } from "@/integrations/supabase/client";
 import "@/components/ui/bottom-sheet.css";
 import "./clinic-furniture-sheet.css";
 
@@ -69,11 +71,45 @@ function priceLabel(priceNaira: number) {
   return priceNaira === 0 ? "Free" : `₦${priceNaira.toLocaleString("en-NG")}`;
 }
 
-function ClinicActionCard({ action }: { action: ClinicFurnitureAction }) {
+function effectChips(effects: NonNullable<ClinicFurnitureAction["effects"]>) {
+  const chips: { key: string; text: string; stat: "health" | "stress"; value: number }[] = [];
+  for (const stat of ["health", "stress"] as const) {
+    const value = effects[stat];
+    if (value) {
+      chips.push({
+        key: stat,
+        text: `${value > 0 ? "+" : "−"}${Math.abs(value)} ${stat}`,
+        stat,
+        value,
+      });
+    }
+  }
+  return chips;
+}
+
+type ClinicVisitResult = { health: number; stress: number };
+
+function ClinicActionCard({
+  action,
+  busy,
+  disabled,
+  onPerform,
+}: {
+  action: ClinicFurnitureAction;
+  busy: boolean;
+  disabled: boolean;
+  onPerform: (action: ClinicFurnitureAction) => void;
+}) {
   const Icon = ACTION_ICONS[action.icon];
+  const chips = action.effects ? effectChips(action.effects) : [];
   return (
     <li>
-      <button type="button" className="clinic-action-card">
+      <button
+        type="button"
+        className="clinic-action-card"
+        disabled={disabled || busy}
+        onClick={() => onPerform(action)}
+      >
         <span className="clinic-action-top">
           <span className="clinic-action-icon">
             <Icon size={22} aria-hidden="true" />
@@ -85,6 +121,16 @@ function ClinicActionCard({ action }: { action: ClinicFurnitureAction }) {
         </span>
         <span className="clinic-action-price">{priceLabel(action.priceNaira)}</span>
         <span className="clinic-action-name">{action.label}</span>
+        {chips.length > 0 && (
+          <span className="clinic-action-effects">
+            {chips.map((chip) => (
+              <span key={chip.key} className="clinic-effect" data-stat={chip.stat}>
+                {chip.text}
+              </span>
+            ))}
+          </span>
+        )}
+        {disabled && <span className="clinic-action-missing">Not available yet</span>}
       </button>
     </li>
   );
@@ -97,9 +143,30 @@ type Props = {
   onClose: () => void;
 };
 
-/** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions are cosmetic for now. */
+/** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions with effects are performed on the server. */
 export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Props) {
   const actions = CLINIC_FIXTURE_ACTIONS[fixtureId] ?? [];
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [result, setResult] = useState<string>("");
+  const queryClient = useQueryClient();
+
+  const perform = async (action: ClinicFurnitureAction) => {
+    setBusyAction(action.id);
+    setResult("");
+    // The function is new and not yet in the generated Supabase types, so its name and result are checked here.
+    const { data, error } = await supabase.rpc(
+      "clinic_visit_action" as never,
+      { p_action: action.id, p_request: crypto.randomUUID() } as never,
+    );
+    setBusyAction(null);
+    if (error) {
+      setResult(error.message);
+      return;
+    }
+    const visit = data as unknown as ClinicVisitResult;
+    setResult(`Health ${visit.health} · Stress ${visit.stress}`);
+    void queryClient.invalidateQueries({ queryKey: ["clinicHealth"] });
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -137,9 +204,20 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
         ) : (
           <ul className="clinic-action-grid">
             {actions.map((action) => (
-              <ClinicActionCard key={action.id} action={action} />
+              <ClinicActionCard
+                key={action.id}
+                action={action}
+                busy={busyAction === action.id}
+                disabled={!action.effects}
+                onPerform={perform}
+              />
             ))}
           </ul>
+        )}
+        {result && (
+          <p className="clinic-visit-result" role="status">
+            {result}
+          </p>
         )}
       </div>
     </section>

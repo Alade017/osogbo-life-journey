@@ -179,6 +179,8 @@ export type ClinicFurnitureAction = Readonly<{
   icon: ClinicActionIcon;
   durationSeconds: number;
   priceNaira: number;
+  /** Need changes applied by clinic_visit_action. Actions without effects are not available yet. */
+  effects?: Readonly<{ health?: number; stress?: number }>;
 }>;
 
 export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurnitureAction[]>> = {
@@ -219,6 +221,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "HeartPulse",
       durationSeconds: 60,
       priceNaira: 0,
+      effects: { health: 3 },
     },
   ],
   "clinic-waiting-seats": [
@@ -236,7 +239,14 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       durationSeconds: 30,
       priceNaira: 0,
     },
-    { id: "sit-rest", label: "Sit and rest", icon: "Armchair", durationSeconds: 90, priceNaira: 0 },
+    {
+      id: "sit-rest",
+      label: "Sit and rest",
+      icon: "Armchair",
+      durationSeconds: 90,
+      priceNaira: 0,
+      effects: { stress: -5 },
+    },
     {
       id: "health-leaflet",
       label: "Pick up a health leaflet",
@@ -252,6 +262,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "Stethoscope",
       durationSeconds: 900,
       priceNaira: 15000,
+      effects: { health: 20, stress: -5 },
     },
     {
       id: "sit-doctor",
@@ -275,6 +286,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "BedDouble",
       durationSeconds: 600,
       priceNaira: 0,
+      effects: { health: 5, stress: -15 },
     },
     {
       id: "set-drink",
@@ -291,6 +303,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "BedDouble",
       durationSeconds: 900,
       priceNaira: 0,
+      effects: { health: 5, stress: -15 },
     },
     {
       id: "set-phone",
@@ -328,6 +341,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "Baby",
       durationSeconds: 300,
       priceNaira: 6000,
+      effects: { health: 8 },
     },
   ],
   "clinic-nurses-station": [
@@ -353,6 +367,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "TestTube",
       durationSeconds: 240,
       priceNaira: 8000,
+      effects: { health: 5 },
     },
     {
       id: "give-sample",
@@ -383,6 +398,7 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       icon: "ScanLine",
       durationSeconds: 45,
       priceNaira: 20000,
+      effects: { health: 4 },
     },
     {
       id: "scan-results",

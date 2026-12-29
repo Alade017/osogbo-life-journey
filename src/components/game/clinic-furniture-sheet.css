@@ -181,3 +181,39 @@
     font-size: 15px;
   }
 }
+
+/* Effect chips and the visit result, using the house chip style with the same stat colours. */
+.clinic-furniture-sheet .clinic-action-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.clinic-furniture-sheet .clinic-effect {
+  --stat: var(--muted-foreground);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stat) 16%, var(--card));
+  color: var(--stat);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.clinic-furniture-sheet .clinic-effect[data-stat="health"] {
+  --stat: var(--success);
+}
+.clinic-furniture-sheet .clinic-effect[data-stat="stress"] {
+  --stat: var(--warning);
+}
+.clinic-furniture-sheet .clinic-action-missing {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.clinic-furniture-sheet .clinic-visit-result {
+  margin: 12px 0 0;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+}

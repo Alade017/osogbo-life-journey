@@ -47,6 +47,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("@tanstack/react-query", () => ({
+  queryOptions: (options: object) => options,
   useQuery: (options: { queryKey: [keyof typeof queryData] }) => ({
     data: queryData[options.queryKey[0]],
   }),

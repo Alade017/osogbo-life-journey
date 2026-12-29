@@ -20,6 +20,7 @@ import { q } from "@/lib/game";
 import { normalizeAvatarAppearance, type Appearance } from "@/game/avatar-appearance";
 import type { PlayerState } from "@/lib/player-state";
 import { NEED_NAMES, NEED_RULES, statusForNeed } from "@/lib/life-simulation";
+import { CLINIC_HEALTH_START, clinicHealthQuery, clinicNeedStatus } from "@/lib/clinic-health";
 import "@/components/game/player-life-hub.css";
 
 type HubTab = "profile" | "inventory" | "needs" | "goals" | "skills" | "people" | "career";
@@ -76,6 +77,11 @@ export function PlayerLifeHub({
   const tabsRef = useRef<HTMLElement | null>(null);
   const { simulation, ready } = useGameTime();
   const { data: character } = useQuery(q.character());
+  const { data: clinic } = useQuery(clinicHealthQuery(character?.id));
+  const clinicNeeds = [
+    { key: "health" as const, label: "Health", value: clinic?.health ?? CLINIC_HEALTH_START },
+    { key: "stress" as const, label: "Stress", value: clinic?.stress ?? CLINIC_HEALTH_START },
+  ];
   const { data: skills } = useQuery(q.playerSkills());
   const { data: relationships } = useQuery(q.npcRelationships());
   const { data: npcs } = useQuery(q.npcs());
@@ -315,6 +321,40 @@ export function PlayerLifeHub({
                 <p>Live needs from the game simulation.</p>
               </div>
               {!ready && <p className="player-hub-muted">Connecting to your life simulation…</p>}
+              {clinicNeeds.map(({ key, label, value }) => {
+                const status = clinicNeedStatus(key, value);
+                return (
+                  <article className="player-hub-need" key={key}>
+                    <div className="player-hub-need-top">
+                      <span>{label}</span>
+                      <strong>{value}%</strong>
+                    </div>
+                    <div
+                      className="player-hub-meter"
+                      role="meter"
+                      aria-label={label}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={value}
+                    >
+                      <span className={`is-${status}`} style={{ width: `${value}%` }} />
+                    </div>
+                    <small>
+                      {key === "health"
+                        ? status === "healthy"
+                          ? "Feeling well"
+                          : status === "warning"
+                            ? "Could use a check-up"
+                            : "Needs medical care"
+                        : status === "healthy"
+                          ? "Calm"
+                          : status === "warning"
+                            ? "Feeling tense"
+                            : "Very stressed"}
+                    </small>
+                  </article>
+                );
+              })}
               {NEED_NAMES.map((name) => {
                 const value = Math.max(0, Math.min(100, Math.round(simulation.needs[name])));
                 const status = statusForNeed(name, value);
