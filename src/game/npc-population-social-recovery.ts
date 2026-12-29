@@ -9,13 +9,22 @@ import { recoverVerifiedNpcSocialNeeds } from "./npc-population-needs";
 export type SocialRecoveryProgress = Readonly<{
   session:string; key:string; decisionMinute:number; lastMinute:number; verifiedMinutes:number;
 }>;
-type Participant = Readonly<{npcId:string; position:WalkPoint; available:boolean; moving:boolean; talking:boolean}>;
+type Participant = Readonly<{npcId:string; position:WalkPoint; available:boolean; moving:boolean; talking:boolean; facingPartner:boolean}>;
 const minute=(state:PopulationRuntime)=>(state.time.day-1)*1440+state.time.hour*60+state.time.minute;
-const owns=(agent:PopulationAgent,scene:PopulationDestination)=>agent.identity.source==="generated"&&
-  !!agent.location&&!agent.location.journey&&samePopulationScene(agent.location.endpoint.destination,scene)&&
-  !!agent.destination&&samePopulationScene(agent.destination,scene)&&agent.reaction!=="safety"&&agent.reaction!=="closure";
+const owns=(agent:PopulationAgent,scene:PopulationDestination)=>{
+  if(agent.identity.source!=="generated"||!agent.location||agent.location.journey||
+    agent.reaction==="safety"||agent.reaction==="closure"||!agent.destination)return false;
+  const owner=agent.location.endpoint.destination;
+  if(samePopulationScene(owner,scene)&&samePopulationScene(agent.destination,scene))return true;
+  // Neighborhood conversations happen before a same-district venue trip starts.
+  // The district remains the authoritative scene owner while the venue is only the
+  // NPC's next destination; cross-district destinations and active journeys are rejected.
+  return scene.kind==="district"&&owner.kind==="district"&&
+    owner.districtId===scene.districtId&&samePopulationScene(owner,scene)&&
+    agent.destination.kind==="venue"&&agent.destination.districtId===scene.districtId;
+};
 const socialIntent=(agent:PopulationAgent)=>agent.effectiveDecision?.activity==="socialize"||agent.effectiveDecision?.activity==="recreation";
-const validParticipant=(p:Participant)=>p.available&&!p.moving&&p.talking&&p.position.every(Number.isFinite);
+const validParticipant=(p:Participant)=>p.available&&!p.moving&&p.talking&&p.facingPartner&&p.position.every(Number.isFinite);
 export function clearSocialRecovery(state:PopulationRuntime,npcId:string,session:string):PopulationRuntime{
   const agent=state.agents.find(a=>a.identity.id===npcId);
   if(!agent?.socialRecoveryProgress||agent.socialRecoveryProgress.session!==session)return state;
