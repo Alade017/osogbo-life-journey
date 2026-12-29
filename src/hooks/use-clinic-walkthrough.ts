@@ -35,9 +35,13 @@ export function useClinicWalkthrough(
     };
   }, [resetKey]);
 
-  const walkTo = (target: ClinicPoint) => {
+  // Yaw the character keeps after arriving beside a piece of furniture, so it faces the piece.
+  const [arrivalYaw, setArrivalYaw] = useState<number | null>(null);
+
+  const walkTo = (target: ClinicPoint, faceAt?: ClinicPoint) => {
     const ticket = ++operation.current;
     movement.cancel();
+    setArrivalYaw(null);
     const from = movement.positionRef.current;
     const path = clinicPath([from[0], from[2]], target);
     if (!path) {
@@ -49,6 +53,10 @@ export function useClinicWalkthrough(
     const smooth = smoothClinicPath(path);
     void movement.walk(smooth.map((point) => [point[0], 0.06, point[1]])).then((arrived) => {
       if (arrived && ticket === operation.current) {
+        if (faceAt) {
+          // Same yaw convention as joystick steering: atan2(dx, dz) points the body along (dx, dz).
+          setArrivalYaw(Math.atan2(faceAt[0] - target[0], faceAt[1] - target[1]));
+        }
         setMessage(
           (clinicRoomAt(target[0], target[1])?.name ?? "Clinic corridor") +
             " · Select the room actions or clinic visit controls when available.",
@@ -113,6 +121,7 @@ export function useClinicWalkthrough(
     stick.current = active;
     if (!active) return;
     setSteering(true);
+    setArrivalYaw(null);
     if (!loop.current) {
       movement.cancel();
       setMessage("Walking…");
@@ -135,6 +144,7 @@ export function useClinicWalkthrough(
     drive,
     steering,
     steerYaw,
+    arrivalYaw,
     running,
     setRunning,
     message,

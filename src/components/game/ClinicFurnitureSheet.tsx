@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import { CLINIC_FIXTURE_ACTIONS } from "@/game/clinic-furniture";
 import "@/components/ui/bottom-sheet.css";
@@ -13,11 +13,9 @@ type Props = {
 
 /** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions are cosmetic for now. */
 export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Props) {
-  const closeButton = useRef<HTMLButtonElement>(null);
   const actions = CLINIC_FIXTURE_ACTIONS[fixtureId] ?? [];
 
   useEffect(() => {
-    closeButton.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -37,7 +35,6 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
           <p>{roomName}</p>
         </div>
         <button
-          ref={closeButton}
           type="button"
           className="home-furniture-close"
           aria-label="Close furniture actions"
@@ -52,11 +49,10 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
         {actions.length === 0 ? (
           <p className="clinic-action-empty">No actions here yet.</p>
         ) : (
-          <ul className="clinic-action-list">
+          <ul className="clinic-action-grid">
             {actions.map((action) => (
               <li key={action.id} className="clinic-action-card">
                 <span className="clinic-action-name">{action.label}</span>
-                <span className="clinic-action-role">{action.role}</span>
               </li>
             ))}
           </ul>

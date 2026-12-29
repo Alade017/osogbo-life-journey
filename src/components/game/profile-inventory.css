@@ -416,7 +416,7 @@
 }
 
 .pi-chip-btn {
-  min-height: 34px;
+  min-height: var(--game-control-height);
   padding: 0.3rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -450,7 +450,7 @@
 
 .pi-filters button {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: var(--game-control-height);
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -805,7 +805,7 @@
   right: 12px;
   display: inline-flex;
   min-width: 44px;
-  min-height: 40px;
+  min-height: var(--game-control-height);
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -851,7 +851,7 @@
     top: 8px;
     right: 8px;
     min-width: 40px;
-    min-height: 38px;
+    min-height: var(--game-control-height);
     padding-inline: 11px;
   }
 }
@@ -943,7 +943,7 @@
   margin-top: auto;
 }
 .pi-inventory .pi-chip-btn {
-  min-height: 40px;
+  min-height: var(--game-control-height);
 }
 .pi-detail-placeholder {
   display: grid;
@@ -1000,7 +1000,7 @@
   }
   .pi-inventory .pi-detail-actions > button {
     flex: 1 1 120px;
-    min-height: 44px;
+    min-height: var(--game-control-height);
   }
 }
 
@@ -1061,7 +1061,7 @@
   flex-wrap: wrap;
 }
 .pi-inventory .pi-detail-actions > button {
-  min-height: 44px;
+  min-height: var(--game-control-height);
 }
 @media (min-width: 1200px) {
   .pi-inventory {
@@ -2229,7 +2229,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--game-control-height);
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--brand-royal);
   border-radius: 12px;

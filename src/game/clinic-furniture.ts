@@ -141,52 +141,57 @@ export const CLINIC_FIXTURE_MODELS: Readonly<
   "clinic-diagnostics-desk": [["utilityCart", 0, 0]],
 };
 
-/** Cosmetic actions for each piece of clinic furniture, and the staff role that does them. Not wired to effects yet. */
+/** Cosmetic player actions for each piece of clinic furniture. Not wired to effects yet. `role` is who the action is for. */
 export type ClinicFurnitureAction = Readonly<{ id: string; label: string; role: string }>;
+const VISITOR = "Visitor";
 export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurnitureAction[]>> = {
   "clinic-reception": [
-    { id: "check-in", label: "Check in a visitor", role: "Receptionist" },
-    { id: "review-queue", label: "Review the queue", role: "Receptionist" },
+    { id: "book-checkup", label: "Book a medical checkup", role: VISITOR },
+    { id: "check-in", label: "Check in for a visit", role: VISITOR },
+    { id: "clinic-info", label: "Ask for clinic information", role: VISITOR },
   ],
   "clinic-triage-records": [
-    { id: "take-vitals", label: "Take vitals", role: "Nurse" },
-    { id: "file-records", label: "File patient records", role: "Records officer" },
+    { id: "give-details", label: "Give your details", role: VISITOR },
+    { id: "blood-pressure", label: "Get your blood pressure checked", role: VISITOR },
   ],
   "clinic-waiting-seats": [
-    { id: "wait-turn", label: "Wait for your turn", role: "Visitor" },
-    { id: "call-patient", label: "Call the next patient", role: "Receptionist" },
+    { id: "wait-turn", label: "Wait for your turn", role: VISITOR },
+    { id: "read-board", label: "Read the notice board", role: VISITOR },
+    { id: "sit-rest", label: "Sit and rest", role: VISITOR },
+    { id: "health-leaflet", label: "Pick up a health leaflet", role: VISITOR },
   ],
   "clinic-consultation-1": [
-    { id: "examine", label: "Examine patient", role: "Doctor" },
-    { id: "take-history", label: "Take patient history", role: "Doctor" },
-    { id: "write-notes", label: "Write case notes", role: "Doctor" },
+    { id: "full-checkup", label: "Have a full medical checkup", role: VISITOR },
+    { id: "sit-doctor", label: "Sit down with the doctor", role: VISITOR },
+    { id: "put-bag", label: "Put down your bag", role: VISITOR },
   ],
   "clinic-emergency-bed": [
-    { id: "stabilise", label: "Stabilise patient", role: "Doctor" },
-    { id: "check-drip", label: "Check the drip", role: "Nurse" },
-    { id: "set-tray", label: "Set out the tray", role: "Nurse" },
+    { id: "rest-bed", label: "Rest on the bed", role: VISITOR },
+    { id: "set-drink", label: "Set down your drink", role: VISITOR },
   ],
   "clinic-observation-beds": [
-    { id: "observe", label: "Observe patient", role: "Nurse" },
-    { id: "change-bedding", label: "Change bedding", role: "Nurse" },
-    { id: "transfer", label: "Transfer patient", role: "Porter" },
+    { id: "rest-observation", label: "Rest on the bed", role: VISITOR },
+    { id: "set-phone", label: "Set down your phone", role: VISITOR },
+    { id: "sit-wheelchair", label: "Sit in the wheelchair", role: VISITOR },
+    { id: "lie-stretcher", label: "Lie down on the stretcher", role: VISITOR },
   ],
   "clinic-maternity-beds": [
-    { id: "delivery-watch", label: "Monitor labour", role: "Midwife" },
-    { id: "newborn-check", label: "Check the newborn", role: "Midwife" },
+    { id: "antenatal", label: "Ask about antenatal care", role: VISITOR },
+    { id: "pregnancy-check", label: "Get a pregnancy check", role: VISITOR },
   ],
   "clinic-nurses-station": [
-    { id: "restock-cart", label: "Restock the cart", role: "Nurse" },
-    { id: "log-rounds", label: "Log ward rounds", role: "Nurse" },
-    { id: "collect-linen", label: "Collect linen", role: "Porter" },
+    { id: "ask-nurse", label: "Ask a nurse a question", role: VISITOR },
+    { id: "wait-nurse", label: "Sit down and wait for a nurse", role: VISITOR },
   ],
   "clinic-lab-bench": [
-    { id: "run-test", label: "Run a test", role: "Lab technician" },
-    { id: "label-samples", label: "Label samples", role: "Lab technician" },
+    { id: "blood-test", label: "Get a blood test", role: VISITOR },
+    { id: "give-sample", label: "Give a sample", role: VISITOR },
+    { id: "test-results", label: "Ask about test results", role: VISITOR },
+    { id: "sit-lab-wait", label: "Sit down while you wait", role: VISITOR },
   ],
   "clinic-diagnostics-desk": [
-    { id: "scan-review", label: "Review scans", role: "Radiographer" },
-    { id: "restock-diagnostics", label: "Restock supplies", role: "Lab technician" },
+    { id: "book-scan", label: "Book a scan", role: VISITOR },
+    { id: "scan-results", label: "Ask about a scan", role: VISITOR },
   ],
 };
 

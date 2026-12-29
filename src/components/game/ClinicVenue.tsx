@@ -20,6 +20,7 @@ import { VenueDaylightLighting, venueDaylightAt } from "@/components/3d/VenueDay
 import { useTradingClock } from "@/hooks/use-world-clock";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
+import { CLINIC_FIXTURE_ANCHORS } from "@/game/clinic-furniture";
 import { CLINIC_FIXTURE_ROOMS, CLINIC_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
 import { ClinicFurnitureSheet } from "./ClinicFurnitureSheet";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
@@ -190,7 +191,13 @@ export function ClinicVenue({
                 outside={outside}
                 selectedRoom={room}
                 onRoomSelect={selectRoom}
-                onWalkTo={walk.walkTo}
+                onWalkTo={(point) => {
+                  // A floor walk that ends beside the selected furniture finishes facing it.
+                  const anchor = CLINIC_FIXTURE_ANCHORS[fixture];
+                  const near =
+                    anchor && Math.hypot(point[0] - anchor[0], point[1] - anchor[1]) <= 4;
+                  walk.walkTo(point, near ? anchor : undefined);
+                }}
                 fixtures={venue.fixtures}
                 selectedFixture={fixture}
                 onSelectFixture={tapFurniture}
@@ -208,7 +215,13 @@ export function ClinicVenue({
                   ]}
                   facing={walk.facing}
                   animation={walk.walking || walk.steering ? "walk" : "idle"}
-                  yaw={walk.steering ? walk.steerYaw : walk.walking ? walk.yaw : undefined}
+                  yaw={
+                    walk.steering
+                      ? walk.steerYaw
+                      : walk.walking
+                        ? walk.yaw
+                        : (walk.arrivalYaw ?? undefined)
+                  }
                   running={runActive}
                 />
               )}
