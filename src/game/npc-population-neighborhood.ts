@@ -652,8 +652,9 @@ export function populationNeighborhoodConversationApproaches(
   sceneSlug: string,
   residents: readonly Readonly<{ id: string; position: NpcPoint }>[],
   canRoute: (from: NpcPoint, to: NpcPoint) => boolean,
+  minimumSeparation = 0.96,
 ): readonly PopulationNeighborhoodConversationApproach[] {
-  if (!runtime || !sceneSlug || typeof canRoute !== "function") return [];
+  if (!runtime || !sceneSlug || typeof canRoute !== "function" || !Number.isFinite(minimumSeparation) || minimumSeparation < 0.85) return [];
   const districtId = neighborhoodDistrictId(sceneSlug);
   const positions = new Map(residents.map((resident) => [resident.id, resident.position]));
   const remaining = runtime.agents.flatMap((agent) => {
@@ -731,8 +732,8 @@ export function populationNeighborhoodConversationApproaches(
         y: (pair.first.position.y + pair.second.position.y) / 2,
       };
       const firstTarget = {
-        x: midpoint.x - perpendicular.x * 0.48,
-        y: midpoint.y - perpendicular.y * 0.48,
+        x: midpoint.x - perpendicular.x * (minimumSeparation / 2),
+        y: midpoint.y - perpendicular.y * (minimumSeparation / 2),
       };
       const secondTarget = {
         x: midpoint.x + perpendicular.x * 0.42,
