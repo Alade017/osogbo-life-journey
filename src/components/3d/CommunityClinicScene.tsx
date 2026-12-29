@@ -314,42 +314,6 @@ const NORTH_WINDOWS = evenlySpaced(-HALF_W, HALF_W, 4);
 const FRONT_WINDOWS = [...evenlySpaced(-HALF_W, ENTRY_X0, 3), ...evenlySpaced(ENTRY_X1, HALF_W, 2)];
 const SIDE_WINDOWS = evenlySpaced(-HALF_D, HALF_D, 3);
 
-function ClinicRoomSign({ room }: { room: ClinicRoom }) {
-  const { side, center } = room.door;
-  const vertical = side === "east" || side === "west";
-  const wallCoordinate =
-    side === "north"
-      ? room.z
-      : side === "south"
-        ? room.z + room.depth
-        : side === "west"
-          ? room.x
-          : room.x + room.width;
-  const position: Point3 = vertical
-    ? [wallCoordinate + (side === "west" ? 0.06 : -0.06), 2.95, center[1]]
-    : [center[0], 2.95, wallCoordinate + (side === "north" ? 0.06 : -0.06)];
-  return (
-    <group position={position} rotation={[0, vertical ? Math.PI / 2 : 0, 0]}>
-      <Box
-        position={[0, 0.04, -0.04]}
-        size={[Math.min(3.1, room.door.width + 1.05), 0.62, 0.1]}
-        color="#29495b"
-      />
-      <Text
-        position={[0, 0.04, 0.025]}
-        fontSize={0.22}
-        maxWidth={2.9}
-        color="#fffaf0"
-        anchorX="center"
-        anchorY="middle"
-        textAlign="center"
-      >
-        {room.name.toUpperCase()}
-      </Text>
-    </group>
-  );
-}
-
 function Tree({ position, scale = 1 }: { position: Point3; scale?: number }) {
   return (
     <group position={position} scale={scale}>
@@ -1420,10 +1384,6 @@ function InteriorCutaway({
 
       {CLINIC_WALLS.map((wall, index) => (
         <ClinicWall key={index} wall={wall} />
-      ))}
-
-      {CLINIC_ROOMS.map((room) => (
-        <ClinicRoomSign key={`sign-${room.id}`} room={room} />
       ))}
 
       {NORTH_WINDOWS.map((x) => (

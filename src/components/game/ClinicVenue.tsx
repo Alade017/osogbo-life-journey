@@ -234,10 +234,6 @@ export function ClinicVenue({
           <ClinicFurnitureSheet
             fixtureId={openFurniture}
             label={venue.fixtures.find((item) => item.id === openFurniture)?.label ?? "Furniture"}
-            roomName={
-              CLINIC_ROOMS.find((area) => area.id === CLINIC_FIXTURE_ROOMS[openFurniture])?.name ??
-              "Clinic"
-            }
             onClose={closeFurniture}
           />
         )}

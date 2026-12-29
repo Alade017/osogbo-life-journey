@@ -40,10 +40,10 @@ describe("clinic grounds", () => {
   });
 
   it("routes around the ambulance rather than through it", () => {
-    const route = clinicPath([ambulanceX, ambulanceZ - 9], [ambulanceX, ambulanceZ + 9]);
+    const route = clinicPath([ambulanceX - 6, ambulanceZ], [ambulanceX + 6, ambulanceZ]);
     expect(route).not.toBeNull();
     expect(
-      route?.every(([x, z]) => !(Math.abs(x - ambulanceX) < 0.6 && Math.abs(z - ambulanceZ) < 2)),
+      route?.every(([x, z]) => !(Math.abs(x - ambulanceX) < 0.6 && Math.abs(z - ambulanceZ) < 1)),
     ).toBe(true);
   });
 

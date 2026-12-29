@@ -140,12 +140,11 @@ function ClinicActionCard({
 type Props = {
   fixtureId: string;
   label: string;
-  roomName: string;
   onClose: () => void;
 };
 
 /** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions with effects are performed on the server. */
-export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Props) {
+export function ClinicFurnitureSheet({ fixtureId, label, onClose }: Props) {
   const actions = CLINIC_FIXTURE_ACTIONS[fixtureId] ?? [];
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [result, setResult] = useState<string>("");
@@ -183,11 +182,7 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
       role="region"
       aria-label={`${label} actions`}
     >
-      <header className="home-furniture-heading">
-        <div className="home-furniture-title">
-          <h2>{label}</h2>
-          <p>{roomName}</p>
-        </div>
+      <div className="clinic-sheet-tools">
         <button
           type="button"
           className="home-furniture-close"
@@ -196,7 +191,7 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
         >
           <X size={20} aria-hidden="true" />
         </button>
-      </header>
+      </div>
 
       <div className="home-furniture-body">
         <p className="home-furniture-eyebrow">Available actions</p>

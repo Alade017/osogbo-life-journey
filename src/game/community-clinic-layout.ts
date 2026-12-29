@@ -19,8 +19,8 @@ export type ClinicRoom = ClinicRect &
  * The building is 20 m wide and 24 m deep, with six rooms around two corridors and an entrance lobby.
  */
 export const CLINIC_BUILDING = {
-  width: 20,
-  depth: 24,
+  width: 18,
+  depth: 22,
   wallHeight: 3.1,
   cutawayWallHeight: 3.15,
   wallThickness: 0.22,
@@ -38,7 +38,7 @@ export const CLINIC_SCALE = 0.5;
  * original yard. The building stays put.
  * CLINIC_YARD_BASE keeps the original, unscaled yard numbers; the scene draws the yard with them.
  */
-export const YARD_SCALE = 0.8;
+export const YARD_SCALE = 0.7;
 
 const yardBox = (rect: ClinicRect): ClinicRect => ({
   x: rect.x * YARD_SCALE,
@@ -70,76 +70,62 @@ export const CLINIC_YARD_BASE = {
 export const CLINIC_ROOMS: readonly ClinicRoom[] = [
   {
     id: "doctor-consultation-1",
-    name: "Consultation Room",
-    description: "Private consultation desk and examination couch for the doctors.",
-    x: -10,
-    z: -12,
-    width: 7.6,
-    depth: 5.6,
-    door: { side: "south", center: [-6.4, -6.4], width: 1.8 },
-    approach: [-6.4, -7.48],
-    color: WORLD_PALETTE.tileLight,
-  },
-  {
-    id: "emergency-treatment",
-    name: "Emergency Treatment Room",
-    description:
-      "Treatment bed, trolley and clinical storage beside the ambulance side of the facility.",
-    x: -2.4,
-    z: -12,
-    width: 6.4,
-    depth: 5.6,
-    door: { side: "south", center: [0.8, -6.4], width: 1.8 },
-    approach: [0.8, -7.48],
+    name: "Consultation area",
+    description: "Doctor's desk and chair.",
+    x: -9,
+    z: -11,
+    width: 8,
+    depth: 6,
+    door: { side: "south", center: [-5, -5], width: 2 },
+    approach: [-5, -6.1],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "nurses-station",
-    name: "Nurses' Station",
-    description: "Central nursing desk serving consultation, treatment and observation rooms.",
-    x: 4,
-    z: -12,
-    width: 6,
-    depth: 5.6,
-    door: { side: "south", center: [7, -6.4], width: 1.8 },
-    approach: [7, -7.48],
+    name: "Nurses' station",
+    description: "Nurse's chair beside the ward.",
+    x: -1,
+    z: -11,
+    width: 3,
+    depth: 8,
+    door: { side: "south", center: [0.5, -3], width: 2 },
+    approach: [0.5, -2.4],
+    color: WORLD_PALETTE.tileLight,
+  },
+  {
+    id: "emergency-treatment",
+    name: "Emergency treatment",
+    description: "Emergency bed beside the east wall.",
+    x: 2,
+    z: -11,
+    width: 7,
+    depth: 7.5,
+    door: { side: "south", center: [5.5, -3.5], width: 2 },
+    approach: [3.4, -9.4],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "patient-observation",
-    name: "Observation Ward",
-    description:
-      "Multi-bed observation and maternity beds with screened spaces, reached from the corridor.",
-    x: -10,
-    z: -3.2,
-    width: 13.2,
-    depth: 6.4,
-    door: { side: "south", center: [-4.8, 3.2], width: 2 },
-    approach: [-4.8, 2.12],
-    color: WORLD_PALETTE.tileLight,
-  },
-  {
-    id: "laboratory-diagnostics",
-    name: "Laboratory & Diagnostics",
-    description: "Diagnostic bench, sample storage and staff workstations.",
-    x: 3.2,
-    z: -3.2,
-    width: 6.8,
-    depth: 6.4,
-    door: { side: "south", center: [6.4, 3.2], width: 2 },
-    approach: [6.4, 2.12],
+    name: "Observation and maternity",
+    description: "Observation and maternity beds along the east wall.",
+    x: 2,
+    z: -3.5,
+    width: 7,
+    depth: 10,
+    door: { side: "south", center: [5.5, 6.5], width: 2 },
+    approach: [5.5, 7.1],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "reception",
-    name: "Reception & Waiting",
-    description: "Check-in counter, triage and records, with visitor seating beside the entrance.",
-    x: -10,
-    z: 6.4,
-    width: 10,
-    depth: 5.6,
-    door: { side: "north", center: [-4.8, 6.4], width: 2 },
-    approach: [-4.8, 7.48],
+    name: "Reception and waiting",
+    description: "Reception counter, two-seat visitor bench and waiting chairs.",
+    x: -9,
+    z: 4,
+    width: 12,
+    depth: 7,
+    door: { side: "north", center: [-5, 4], width: 2 },
+    approach: [-4, 7.4],
     color: WORLD_PALETTE.tileLight,
   },
 ];
@@ -273,31 +259,26 @@ function buildClinicWalls(): ClinicRect[] {
 
 export const CLINIC_WALLS: readonly ClinicRect[] = buildClinicWalls();
 
-export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
-  { x: -10, z: -6.4, width: 20, depth: 3.2 },
-  { x: -10, z: 3.2, width: 20, depth: 3.2 },
-  { x: 0, z: 6.4, width: 10, depth: 5.6 },
-];
+export const CLINIC_CORRIDORS: readonly ClinicRect[] = [{ x: -9, z: 3.8, width: 18, depth: 3.2 }];
 
-export const CLINIC_SPAWN: ClinicPoint = [3.2, 9.6];
-export const CLINIC_ENTRY = { x: 3.2, z: 12, width: 3.2 } as const;
+export const CLINIC_SPAWN: ClinicPoint = [3.2, 8.4];
+export const CLINIC_ENTRY = { x: 3.2, z: 11, width: 3.2 } as const;
 
 // Stable aliases consumed by the existing player visit and NPC medical-care adapters.
 // Typed as literal points so these three lookups never come back undefined.
 export const CLINIC_STABLE_APPROACH = {
-  reception: [-4.8, 7.48],
-  waiting: [-7.2, 7.48],
-  exam: [-6.4, -7.48],
+  reception: [-4, 7.4],
+  waiting: [0, 9.4],
+  exam: [-5, -6.1],
 } as const satisfies Readonly<Record<string, ClinicPoint>>;
 
 export const CLINIC_ROOM_APPROACH: Readonly<Record<string, ClinicPoint>> = {
   ...CLINIC_STABLE_APPROACH,
-  "doctor-consultation-1": [-6.4, -7.48],
-  "emergency-treatment": [0.8, -7.48],
-  "nurses-station": [7, -7.48],
-  "patient-observation": [-4.8, 2.12],
-  "laboratory-diagnostics": [6.4, 2.12],
-  reception: [-4.8, 7.48],
+  "doctor-consultation-1": [-5, -6.1],
+  "emergency-treatment": [3.4, -9.4],
+  "nurses-station": [0.5, -2.4],
+  "patient-observation": [5.5, 7.1],
+  reception: [-4, 7.4],
 };
 
 export const CLINIC_ROOM_ACTIONS: Readonly<Record<string, readonly string[]>> = {
@@ -319,10 +300,8 @@ export const CLINIC_FIXTURE_ROOMS: Readonly<Record<string, string>> = {
   "clinic-consultation-1": "doctor-consultation-1",
   "clinic-emergency-bed": "emergency-treatment",
   "clinic-nurses-station": "nurses-station",
-  "clinic-lab-bench": "laboratory-diagnostics",
   "clinic-observation-beds": "patient-observation",
   "clinic-maternity-beds": "patient-observation",
-  "clinic-diagnostics-desk": "laboratory-diagnostics",
 };
 
 /** Interior furniture footprints, from the hospital models placed on each fixture. */

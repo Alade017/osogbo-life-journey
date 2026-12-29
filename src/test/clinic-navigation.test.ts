@@ -36,7 +36,7 @@ it("connects the entrance to every blueprint room through its authored door", ()
 it("keeps the entrance, cross-corridors and room approaches walkable", () => {
   for (const point of [
     CLINIC_SPAWN,
-    [0, 6],
+    [0, 3.8],
     [0, -4.8],
     CLINIC_STABLE_APPROACH.reception,
     CLINIC_STABLE_APPROACH.waiting,
@@ -49,13 +49,13 @@ it("keeps the open interior walkable and blocks outer walls, exterior coordinate
   // Open floor in the lobby and the corridors, clear of furniture.
   for (const point of [
     [-2, 10],
-    [1, 8],
+    [2.4, 8.4],
     [2, -5],
   ] as const)
     expect(canWalkClinic(point)).toBe(true);
 
-  // The outer wall still blocks the exterior west edge of the building.
-  expect(canWalkClinic([-10, 0])).toBe(false);
+  // The outer wall still blocks the west edge of the building.
+  expect(canWalkClinic([-9, 0])).toBe(false);
   for (const point of [
     [70, 40],
     [NaN, 2],

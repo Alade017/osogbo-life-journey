@@ -173,3 +173,10 @@
   font-size: 14px;
   font-weight: 700;
 }
+
+/* The header is gone: the close control sits in the top-right corner of the sheet body. */
+.clinic-furniture-sheet .clinic-sheet-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}

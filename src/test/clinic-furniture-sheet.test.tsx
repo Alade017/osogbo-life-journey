@@ -16,7 +16,6 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-consultation-1"
         label="Doctor's consultation room"
-        roomName="Consultation Room"
         onClose={() => {}}
       />,
     );
@@ -29,12 +28,7 @@ describe("clinic furniture sheet", () => {
   it("closes from the close button", () => {
     const onClose = vi.fn();
     renderWithQuery(
-      <ClinicFurnitureSheet
-        fixtureId="clinic-reception"
-        label="Reception"
-        roomName="Reception"
-        onClose={onClose}
-      />,
+      <ClinicFurnitureSheet fixtureId="clinic-reception" label="Reception" onClose={onClose} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Close furniture actions" }));
     expect(onClose).toHaveBeenCalled();
@@ -52,7 +46,6 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-reception"
         label="Reception desk"
-        roomName="Reception"
         onClose={() => {}}
       />,
     );
@@ -65,7 +58,6 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-consultation-1"
         label="Doctor's consultation room"
-        roomName="Consultation Room"
         onClose={() => {}}
       />,
     );

@@ -2,20 +2,22 @@ import { Suspense, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import {
   clinicFixtureFootprints,
-  CLINIC_FIXTURE_ANCHORS,
-  CLINIC_FIXTURE_MODELS,
+  clinicVisiblePlacements,
   CLINIC_FURNITURE_MODELS,
   FURNITURE_SCALE,
   type ClinicFurnitureKey,
+  type ClinicYaw,
 } from "@/game/clinic-furniture";
 
 /** One named part of a GLB, cloned so each placement gets its own object. */
 function ClinicModelPart({
   unit,
   position,
+  yaw,
 }: {
   unit: ClinicFurnitureKey;
   position: readonly [number, number, number];
+  yaw: ClinicYaw;
 }) {
   const model = CLINIC_FURNITURE_MODELS[unit];
   const { scene } = useGLTF(model.url);
@@ -24,7 +26,14 @@ function ClinicModelPart({
     return node ? node.clone(true) : null;
   }, [scene, model.node]);
   if (!part) return null;
-  return <primitive object={part} position={position} scale={FURNITURE_SCALE} />;
+  return (
+    <primitive
+      object={part}
+      position={position}
+      rotation={[0, (yaw * Math.PI) / 180, 0]}
+      scale={FURNITURE_SCALE}
+    />
+  );
 }
 
 /** An invisible floor-to-waist target over a fixture: tapping it opens that fixture's actions. */
@@ -79,17 +88,14 @@ export function ClinicFurniture({
               onSelect={onSelectFixture}
             />
           ))}
-        {Object.entries(CLINIC_FIXTURE_MODELS).flatMap(([fixtureId, placements]) => {
-          const anchor = CLINIC_FIXTURE_ANCHORS[fixtureId];
-          if (!anchor) return [];
-          return placements.map(([unit, dx, dz], index) => (
-            <ClinicModelPart
-              key={`${fixtureId}:${unit}:${index}`}
-              unit={unit}
-              position={[anchor[0] + dx, 0, anchor[1] + dz]}
-            />
-          ));
-        })}
+        {clinicVisiblePlacements().map((piece) => (
+          <ClinicModelPart
+            key={`${piece.fixtureId}:${piece.key}:${piece.index}`}
+            unit={piece.key}
+            position={[piece.x, 0, piece.z]}
+            yaw={piece.yaw}
+          />
+        ))}
       </group>
     </Suspense>
   );
