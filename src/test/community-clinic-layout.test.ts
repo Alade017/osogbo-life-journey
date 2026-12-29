@@ -20,8 +20,8 @@ import {
 
 it("models all blueprint-labelled clinical spaces inside one single-storey shell", () => {
   expect(CLINIC_ROOMS).toHaveLength(6);
-  expect(CLINIC_BUILDING.width).toBe(25);
-  expect(CLINIC_BUILDING.depth).toBe(30);
+  expect(CLINIC_BUILDING.width).toBe(20);
+  expect(CLINIC_BUILDING.depth).toBe(24);
   for (const room of CLINIC_ROOMS) {
     expect(room.x).toBeGreaterThanOrEqual(-CLINIC_BUILDING.width / 2);
     expect(room.x + room.width).toBeLessThanOrEqual(CLINIC_BUILDING.width / 2);
@@ -42,7 +42,7 @@ it("keeps the north and south corridors, connector and entrance lobby clear of r
           room.z + room.depth <= corridor.z ||
           room.z >= corridor.z + corridor.depth,
       ).toBe(true);
-  expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 4)).toBe(
+  expect(CLINIC_CORRIDORS.every((corridor) => Math.min(corridor.width, corridor.depth) >= 3)).toBe(
     true,
   );
   // Only the outer walls remain: every wall lies on the building's outside edge.
@@ -94,7 +94,7 @@ it("maps every existing clinic landmark action to a visitor-facing room", () => 
 it("keeps the reception check-in counter mapped and reachable from the public entrance", () => {
   const reception = CLINIC_ROOMS.find((room) => room.id === "reception");
   expect(reception).toBeDefined();
-  expect(reception!.approach).toEqual([-6, 9.35]);
+  expect(reception!.approach).toEqual([-4.8, 7.48]);
   expect(CLINIC_FIXTURE_ROOMS["clinic-reception"]).toBe("reception");
   expect(clinicPath(CLINIC_SPAWN, reception!.approach)).not.toBeNull();
 });

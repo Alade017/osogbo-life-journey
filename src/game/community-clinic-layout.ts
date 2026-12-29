@@ -16,11 +16,11 @@ export type ClinicRoom = ClinicRect &
 
 /**
  * Single-storey plan. Coordinates are layout metres, centred on the building.
- * The building is 25 m wide and 30 m deep, with six rooms around two corridors and an entrance lobby.
+ * The building is 20 m wide and 24 m deep, with six rooms around two corridors and an entrance lobby.
  */
 export const CLINIC_BUILDING = {
-  width: 25,
-  depth: 30,
+  width: 20,
+  depth: 24,
   wallHeight: 3.1,
   cutawayWallHeight: 3.15,
   wallThickness: 0.22,
@@ -72,12 +72,12 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     id: "doctor-consultation-1",
     name: "Consultation Room",
     description: "Private consultation desk and examination couch for the doctors.",
-    x: -12.5,
-    z: -15,
-    width: 9.5,
-    depth: 7,
-    door: { side: "south", center: [-8, -8], width: 1.8 },
-    approach: [-8, -9.35],
+    x: -10,
+    z: -12,
+    width: 7.6,
+    depth: 5.6,
+    door: { side: "south", center: [-6.4, -6.4], width: 1.8 },
+    approach: [-6.4, -7.48],
     color: WORLD_PALETTE.tileLight,
   },
   {
@@ -85,24 +85,24 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     name: "Emergency Treatment Room",
     description:
       "Treatment bed, trolley and clinical storage beside the ambulance side of the facility.",
-    x: -3,
-    z: -15,
-    width: 8,
-    depth: 7,
-    door: { side: "south", center: [1, -8], width: 1.8 },
-    approach: [1, -9.35],
+    x: -2.4,
+    z: -12,
+    width: 6.4,
+    depth: 5.6,
+    door: { side: "south", center: [0.8, -6.4], width: 1.8 },
+    approach: [0.8, -7.48],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "nurses-station",
     name: "Nurses' Station",
     description: "Central nursing desk serving consultation, treatment and observation rooms.",
-    x: 5,
-    z: -15,
-    width: 7.5,
-    depth: 7,
-    door: { side: "south", center: [8.75, -8], width: 1.8 },
-    approach: [8.75, -9.35],
+    x: 4,
+    z: -12,
+    width: 6,
+    depth: 5.6,
+    door: { side: "south", center: [7, -6.4], width: 1.8 },
+    approach: [7, -7.48],
     color: WORLD_PALETTE.tileLight,
   },
   {
@@ -110,36 +110,36 @@ export const CLINIC_ROOMS: readonly ClinicRoom[] = [
     name: "Observation Ward",
     description:
       "Multi-bed observation and maternity beds with screened spaces, reached from the corridor.",
-    x: -12.5,
-    z: -4,
-    width: 16.5,
-    depth: 8,
-    door: { side: "south", center: [-6, 4], width: 2 },
-    approach: [-6, 2.65],
+    x: -10,
+    z: -3.2,
+    width: 13.2,
+    depth: 6.4,
+    door: { side: "south", center: [-4.8, 3.2], width: 2 },
+    approach: [-4.8, 2.12],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "laboratory-diagnostics",
     name: "Laboratory & Diagnostics",
     description: "Diagnostic bench, sample storage and staff workstations.",
-    x: 4,
-    z: -4,
-    width: 8.5,
-    depth: 8,
-    door: { side: "south", center: [8, 4], width: 2 },
-    approach: [8, 2.65],
+    x: 3.2,
+    z: -3.2,
+    width: 6.8,
+    depth: 6.4,
+    door: { side: "south", center: [6.4, 3.2], width: 2 },
+    approach: [6.4, 2.12],
     color: WORLD_PALETTE.tileLight,
   },
   {
     id: "reception",
     name: "Reception & Waiting",
     description: "Check-in counter, triage and records, with visitor seating beside the entrance.",
-    x: -12.5,
-    z: 8,
-    width: 12.5,
-    depth: 7,
-    door: { side: "north", center: [-6, 8], width: 2 },
-    approach: [-6, 9.35],
+    x: -10,
+    z: 6.4,
+    width: 10,
+    depth: 5.6,
+    door: { side: "north", center: [-4.8, 6.4], width: 2 },
+    approach: [-4.8, 7.48],
     color: WORLD_PALETTE.tileLight,
   },
 ];
@@ -274,30 +274,30 @@ function buildClinicWalls(): ClinicRect[] {
 export const CLINIC_WALLS: readonly ClinicRect[] = buildClinicWalls();
 
 export const CLINIC_CORRIDORS: readonly ClinicRect[] = [
-  { x: -12.5, z: -8, width: 25, depth: 4 },
-  { x: -12.5, z: 4, width: 25, depth: 4 },
-  { x: 0, z: 8, width: 12.5, depth: 7 },
+  { x: -10, z: -6.4, width: 20, depth: 3.2 },
+  { x: -10, z: 3.2, width: 20, depth: 3.2 },
+  { x: 0, z: 6.4, width: 10, depth: 5.6 },
 ];
 
-export const CLINIC_SPAWN: ClinicPoint = [4, 12];
-export const CLINIC_ENTRY = { x: 4, z: 15, width: 4 } as const;
+export const CLINIC_SPAWN: ClinicPoint = [3.2, 9.6];
+export const CLINIC_ENTRY = { x: 3.2, z: 12, width: 3.2 } as const;
 
 // Stable aliases consumed by the existing player visit and NPC medical-care adapters.
 // Typed as literal points so these three lookups never come back undefined.
 export const CLINIC_STABLE_APPROACH = {
-  reception: [-6, 9.35],
-  waiting: [-9, 9.35],
-  exam: [-8, -9.35],
+  reception: [-4.8, 7.48],
+  waiting: [-7.2, 7.48],
+  exam: [-6.4, -7.48],
 } as const satisfies Readonly<Record<string, ClinicPoint>>;
 
 export const CLINIC_ROOM_APPROACH: Readonly<Record<string, ClinicPoint>> = {
   ...CLINIC_STABLE_APPROACH,
-  "doctor-consultation-1": [-8, -9.35],
-  "emergency-treatment": [1, -9.35],
-  "nurses-station": [8.75, -9.35],
-  "patient-observation": [-6, 2.65],
-  "laboratory-diagnostics": [8, 2.65],
-  reception: [-6, 9.35],
+  "doctor-consultation-1": [-6.4, -7.48],
+  "emergency-treatment": [0.8, -7.48],
+  "nurses-station": [7, -7.48],
+  "patient-observation": [-4.8, 2.12],
+  "laboratory-diagnostics": [6.4, 2.12],
+  reception: [-4.8, 7.48],
 };
 
 export const CLINIC_ROOM_ACTIONS: Readonly<Record<string, readonly string[]>> = {

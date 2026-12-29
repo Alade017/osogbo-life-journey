@@ -11,7 +11,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** Bottom sheet opened by tapping clinic furniture. Lists its actions by the staff role that does them. Cosmetic for now. */
+/** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions are cosmetic for now. */
 export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Props) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const actions = CLINIC_FIXTURE_ACTIONS[fixtureId] ?? [];
@@ -27,19 +27,19 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
 
   return (
     <section
-      className="clinic-furniture-sheet app-bottom-sheet"
+      className="home-furniture-panel app-bottom-sheet clinic-furniture-sheet"
       role="region"
       aria-label={`${label} actions`}
     >
-      <header className="clinic-furniture-heading">
-        <div>
+      <header className="home-furniture-heading">
+        <div className="home-furniture-title">
           <h2>{label}</h2>
           <p>{roomName}</p>
         </div>
         <button
           ref={closeButton}
           type="button"
-          className="clinic-furniture-close"
+          className="home-furniture-close"
           aria-label="Close furniture actions"
           onClick={onClose}
         >
@@ -47,19 +47,21 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
         </button>
       </header>
 
-      <p className="clinic-furniture-eyebrow">Staff actions</p>
-      {actions.length === 0 ? (
-        <p className="clinic-furniture-empty">No actions here yet.</p>
-      ) : (
-        <ul className="clinic-furniture-list">
-          {actions.map((action) => (
-            <li key={action.id} className="clinic-furniture-row">
-              <span className="clinic-furniture-action">{action.label}</span>
-              <span className="clinic-furniture-role">{action.role}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="home-furniture-body">
+        <p className="home-furniture-eyebrow">Staff actions</p>
+        {actions.length === 0 ? (
+          <p className="clinic-action-empty">No actions here yet.</p>
+        ) : (
+          <ul className="clinic-action-list">
+            {actions.map((action) => (
+              <li key={action.id} className="clinic-action-card">
+                <span className="clinic-action-name">{action.label}</span>
+                <span className="clinic-action-role">{action.role}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

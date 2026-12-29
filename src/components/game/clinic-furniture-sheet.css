@@ -1,70 +1,106 @@
-/* Clinic furniture sheet: the house furniture sheet's layout, with staff actions as plain rows for now. */
+/* Clinic furniture sheet: the house furniture panel's look (glass card, edge, heading, body, close button).
+   Sits above the bottom navigation and the avatar badge. */
 .clinic-furniture-sheet {
-  display: grid;
-  gap: 0.6rem;
+  --home-edge: color-mix(in srgb, var(--primary) 22%, var(--border));
+  --home-glass: color-mix(in srgb, var(--card) 94%, transparent);
+  --home-shadow: 0 12px 32px color-mix(in srgb, var(--foreground) 16%, transparent);
+  z-index: 120;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  max-height: min(60dvh, 520px);
+  border: 1px solid var(--home-edge);
+  border-radius: 28px;
+  background: var(--home-glass);
+  box-shadow: var(--home-shadow);
+  backdrop-filter: blur(20px);
+  color: var(--foreground);
 }
-.clinic-furniture-heading {
+.clinic-furniture-sheet .home-furniture-heading {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+  align-items: center;
+  flex: none;
+  gap: 14px;
+  padding: 20px;
+  border-bottom: 1px solid var(--home-edge);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
-.clinic-furniture-heading h2 {
+.clinic-furniture-sheet .home-furniture-title {
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+}
+.clinic-furniture-sheet .home-furniture-title h2 {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
-.clinic-furniture-heading p {
-  margin: 0.1rem 0 0;
-  color: var(--muted-foreground, #66708a);
-  font-size: 0.82rem;
+.clinic-furniture-sheet .home-furniture-title p {
+  margin: 4px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
-.clinic-furniture-close {
+.clinic-furniture-sheet .home-furniture-close {
   display: grid;
   place-items: center;
+  align-self: flex-start;
+  flex: none;
   width: 44px;
   height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--muted, #eef0f4);
+  padding: 0;
+  border: 1px solid var(--home-edge);
+  border-radius: 50%;
+  background: var(--card);
   color: var(--foreground);
   cursor: pointer;
 }
-.clinic-furniture-eyebrow {
-  margin: 0;
-  color: var(--muted-foreground, #66708a);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+.clinic-furniture-sheet .home-furniture-body {
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.clinic-furniture-sheet .home-furniture-eyebrow {
+  margin: 0 0 12px 4px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.clinic-furniture-list {
+.clinic-furniture-sheet .clinic-action-list {
   display: grid;
-  gap: 0.45rem;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.clinic-furniture-row {
+.clinic-furniture-sheet .clinic-action-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--home-edge);
+  border-radius: 18px;
   background: var(--card);
 }
-.clinic-furniture-action {
+.clinic-furniture-sheet .clinic-action-name {
   font-weight: 700;
 }
-.clinic-furniture-role {
-  color: var(--muted-foreground, #66708a);
-  font-size: 0.78rem;
+.clinic-furniture-sheet .clinic-action-role {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  color: var(--primary);
+  font-size: 11px;
   white-space: nowrap;
 }
-.clinic-furniture-empty {
+.clinic-furniture-sheet .clinic-action-empty {
   margin: 0;
-  color: var(--muted-foreground, #66708a);
+  color: var(--muted-foreground);
 }

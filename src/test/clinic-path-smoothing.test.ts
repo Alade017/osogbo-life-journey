@@ -3,7 +3,7 @@ import { canWalkClinic, clinicPath, CLINIC_SPAWN } from "@/game/clinic-navigatio
 import { smoothClinicPath } from "@/game/clinic-path-smoothing";
 
 it("keeps the path's start and end and stays walkable", () => {
-  const path = clinicPath([CLINIC_SPAWN[0], CLINIC_SPAWN[1]], [-10, 9.35]);
+  const path = clinicPath([CLINIC_SPAWN[0], CLINIC_SPAWN[1]], [-2, 8]);
   expect(path).not.toBeNull();
   const smooth = smoothClinicPath(path!);
   expect(smooth[0]).toEqual(path![0]);

@@ -81,61 +81,58 @@ export type ClinicFurnitureKey = keyof typeof CLINIC_FURNITURE_MODELS;
 
 /** Where each fixture sits in layout metres. Must match the community clinic venue design. */
 export const CLINIC_FIXTURE_ANCHORS: Readonly<Record<string, readonly [number, number]>> = {
-  "clinic-triage-records": [-10.5, 12],
-  "clinic-reception": [-6, 12],
-  "clinic-waiting-seats": [-11, 10.5],
-  "clinic-consultation-1": [-9, -12],
-  "clinic-emergency-bed": [1, -12],
-  "clinic-nurses-station": [8.75, -12],
-  "clinic-lab-bench": [8, -1.5],
-  "clinic-observation-beds": [-9, -0.7],
-  "clinic-maternity-beds": [-3, -0.7],
-  "clinic-diagnostics-desk": [10.5, 1.5],
+  "clinic-triage-records": [-8.4, 9.6],
+  "clinic-reception": [-4.8, 9.6],
+  "clinic-waiting-seats": [-8.8, 8.4],
+  "clinic-consultation-1": [-8.6, -9.2],
+  "clinic-emergency-bed": [-0.4, -9.6],
+  "clinic-nurses-station": [7, -9.6],
+  "clinic-lab-bench": [6.4, -1.2],
+  "clinic-observation-beds": [-7.6, -1.2],
+  "clinic-maternity-beds": [0.6, -1.2],
+  "clinic-diagnostics-desk": [8.4, 1.2],
 };
 
 /** Models placed on each fixture. Offsets are layout metres from the fixture's anchor. Staff pieces are for the clinic team. */
 export const CLINIC_FIXTURE_MODELS: Readonly<
   Record<string, readonly (readonly [ClinicFurnitureKey, number, number])[]>
 > = {
-  "clinic-reception": [
-    ["receptionDesk", 0, 0],
-    ["waitingChair", 3.2, 1],
-  ],
+  "clinic-reception": [["receptionDesk", 0, 0]],
   "clinic-triage-records": [
     ["supplyCabinet", 0, 0],
-    ["waitingChair", 2.4, 0],
+    ["waitingChair", 1.0, 1.6],
   ],
   "clinic-waiting-seats": [
     ["waitingBench", 0, 0],
-    ["waitingChair", 2.6, 0.6],
-    ["sideTable", 3.6, 0.6],
+    ["waitingChair", 0.4, -1.0],
+    ["sideTable", 2.4, -1.0],
   ],
   "clinic-consultation-1": [
     ["examCouch", 0, 0],
-    ["supplyCabinet", 2.6, 0],
-    ["waitingChair", -2.6, 0.6],
-    ["sideTable", -0.6, 2],
+    ["supplyCabinet", -0.4, 2.2],
+    ["waitingChair", 2.0, 0],
+    ["sideTable", 3.6, 0],
   ],
   "clinic-emergency-bed": [
     ["bed", 0, 0],
-    ["bed", -3.4, 0],
-    ["overbedTable", 2.4, 0],
-    ["ivStand", 5.6, 0.4],
+    ["bed", 1.8, 0],
+    ["overbedTable", 2.0, 0],
+    ["ivStand", 3.8, -1.4],
   ],
   "clinic-observation-beds": [
     ["bed", 0, 0],
-    ["sideTable", 1.2, 0],
-    ["wheelchair", 0, 2.2],
-    ["stretcher", 2.2, 0],
+    ["sideTable", 1.0, 0],
+    ["wheelchair", 0, 2.6],
+    ["stretcher", 3.2, 0],
   ],
   "clinic-maternity-beds": [
     ["bed", 0, 0],
-    ["bed", 0, 3.4],
+    ["bed", 1.8, 0],
   ],
   "clinic-nurses-station": [
-    ["utilityCart", 0, 0],
-    ["supplyCabinet", 2.4, 0],
-    ["waitingChair", -2, 1.2],
+    ["utilityCart", -1.8, -0.8],
+    ["supplyCabinet", 0, 0],
+    ["waitingChair", -0.6, 1.8],
   ],
   "clinic-lab-bench": [
     ["supplyCabinet", 0, 0],

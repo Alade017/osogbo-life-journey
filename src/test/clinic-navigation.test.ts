@@ -37,7 +37,7 @@ it("keeps the entrance, cross-corridors and room approaches walkable", () => {
   for (const point of [
     CLINIC_SPAWN,
     [0, 6],
-    [0, 0],
+    [0, -4.8],
     CLINIC_STABLE_APPROACH.reception,
     CLINIC_STABLE_APPROACH.waiting,
     CLINIC_STABLE_APPROACH.exam,
@@ -46,23 +46,23 @@ it("keeps the entrance, cross-corridors and room approaches walkable", () => {
 });
 
 it("keeps the open interior walkable and blocks outer walls, exterior coordinates and invalid positions", () => {
-  // The interior has no furniture or partitions, so former furniture spots are open floor.
+  // Open floor in the lobby and the corridors, clear of furniture.
   for (const point of [
-    [-10, 13],
-    [-3, 12],
-    [-1, -14],
+    [-2, 10],
+    [1, 8],
+    [2, -5],
   ] as const)
     expect(canWalkClinic(point)).toBe(true);
 
   // The outer wall still blocks the exterior west edge of the building.
-  expect(canWalkClinic([-12.5, 0])).toBe(false);
+  expect(canWalkClinic([-10, 0])).toBe(false);
   for (const point of [
     [70, 40],
     [NaN, 2],
   ] as const)
     expect(canWalkClinic(point)).toBe(false);
 
-  expect(clinicPath(CLINIC_SPAWN, [-10, 13])).not.toBeNull();
+  expect(clinicPath(CLINIC_SPAWN, [-2, 10])).not.toBeNull();
   expect(clinicPath(CLINIC_SPAWN, [70, 40])).toBeNull();
 
   // The visitor gate opens onto the street, so the player can leave the compound.

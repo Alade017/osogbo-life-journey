@@ -2472,8 +2472,23 @@
   border-radius: 0;
   background: transparent;
 }
+/* Avatar stage in the house screen style: the house scene's background, 12:7 frame, corner radius and clipping. */
 .pi-look-view .pi-wardrobe-preview {
-  min-height: clamp(130px, 22dvh, 190px);
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 12 / 7;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(var(--shape-card, 20px) - 6px);
+  background: var(--background);
+}
+.pi-look-view .pi-wardrobe-preview .pi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 /* Avatar card in the house screen style: same card surface, border, radius, padding and elevation. */
 .pi-look-view {
