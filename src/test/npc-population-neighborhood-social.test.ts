@@ -58,6 +58,13 @@ describe("neighborhood conversation rendezvous", () => {
         : agent),
     };
     expect(populationNeighborhoodConversationApproaches(invalid, "oke-fia", residents.slice(0, 2), () => true)).toEqual([]);
+    const differentVenues: PopulationRuntime = {
+      ...runtime,
+      agents: runtime.agents.map((agent, index) => index === 1
+        ? { ...agent, destination: { ...scene, locationSlug: "another-park", landmarkId: "another-park" } }
+        : agent),
+    };
+    expect(populationNeighborhoodConversationApproaches(differentVenues, "oke-fia", residents.slice(0, 2), () => true)).toEqual([]);
   });
 
   it("rejects residents already travelling or targeting a venue outside their home district", () => {
