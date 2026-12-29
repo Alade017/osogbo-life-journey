@@ -140,6 +140,7 @@ export function NpcPopulationProvider({
       foodCatalogue,
       primeRideOffers,
       houseOffers,
+      residentialSceneRecords,
     }),
     [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers, residentialSceneRecords],
   );
