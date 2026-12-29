@@ -37,6 +37,7 @@ import {
 } from "@/game/clinic-furniture";
 import { supabase } from "@/integrations/supabase/client";
 import "@/components/ui/bottom-sheet.css";
+import "@/components/ui/action-sheet.css";
 import "./clinic-furniture-sheet.css";
 
 const ACTION_ICONS: Record<ClinicActionIcon, LucideIcon> = {
@@ -178,7 +179,7 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
 
   return (
     <section
-      className="home-furniture-panel app-bottom-sheet clinic-furniture-sheet"
+      className="home-furniture-panel app-bottom-sheet clinic-furniture-sheet action-sheet"
       role="region"
       aria-label={`${label} actions`}
     >
