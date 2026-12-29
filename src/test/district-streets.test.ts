@@ -81,7 +81,12 @@ describe("district houses", () => {
       const area = streetFor(slug);
       const houses = (area.obstacles ?? []).filter((o) => o.id.startsWith("district-house-"));
       expect(houses.length, slug).toBeGreaterThanOrEqual(4);
+      expect(
+        new Set(houses.map((house) => house.residentialArchetype)).size,
+        `${slug} should use distinct visual compound forms`,
+      ).toBe(3);
       for (const house of houses) {
+        expect(["bungalow", "flat", "duplex"]).toContain(house.residentialArchetype);
         expect(house.kind).toBe("compound");
         expect(house.width).toBe(HOUSE_BLOCK.width);
         const footprint = box(house.x, house.y, house.width, house.height);
