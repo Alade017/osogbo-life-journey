@@ -191,20 +191,24 @@ def sph(name, x, z, r, color, y0=0.0, sz=1.0):
 
 
 def _walls(prefix, lot):
-    """Perimeter wall with a 2 m sliding-gate opening on the avenue-facing side."""
+    """Perimeter wall with the NPC collision model's clear, 1.2 m gate opening."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    t, h = 0.25, 2.2
+    t, h = 0.2, 2.2
     front_z = z + s * d / 2
     back_z = z - s * d / 2
     box(f"{prefix}_wall_w", x - w / 2, z, t, d, h, P["wall"])
     box(f"{prefix}_wall_e", x + w / 2, z, t, d, h, P["wall"])
     box(f"{prefix}_wall_back", x, back_z, w, t, h, P["wall"])
-    gap = 2.0
-    left_len = w / 2 - gap / 2
+    gap = min(1.2, w * 0.35)
+    left_len = (w - gap) / 2
     box(f"{prefix}_front_l", x - w / 2 + left_len / 2, front_z, left_len, t, h, P["wall"])
     box(f"{prefix}_front_r", x + w / 2 - left_len / 2, front_z, left_len, t, h, P["wall"])
-    box(f"{prefix}_gate", x, front_z, gap - 0.1, 0.08, 2.0, P["gate"])
-    box(f"{prefix}_gate_trim", x, front_z + s * 0.05, gap - 0.1, 0.06, 0.12, P["gold"], y0=1.9)
+    # Show the sliding leaf parked clear of the opening, rather than visually
+    # blocking the route that the shared player/NPC collision geometry leaves open.
+    leaf_width = max(0.0, gap - 0.1)
+    leaf_x = x - gap + leaf_width / 2
+    box(f"{prefix}_gate", leaf_x, front_z, leaf_width, 0.08, 2.0, P["gate"])
+    box(f"{prefix}_gate_trim", leaf_x, front_z + s * 0.05, leaf_width, 0.06, 0.12, P["gold"], y0=1.9)
 
 
 def _flat_block(prefix, lot):
@@ -237,7 +241,7 @@ def _bungalow(prefix, lot):
     face = cz + s * bd / 2
     for i in (-1, 1):
         box(f"{prefix}_win_{i}", x + i * bw / 3.5, face + s * 0.03, 1.0, 0.06, 1.2, P["glass"], y0=1.0)
-    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.9, 0.08, 2.1, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.63, 0.08, 2.1, P["door"])
     box(f"{prefix}_carport", x - w / 2 + 1.6, z + s * 0.5, 2.6, 3.0, 0.12, P["stone"], y0=2.6)
 
 
