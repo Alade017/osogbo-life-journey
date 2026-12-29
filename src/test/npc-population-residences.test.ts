@@ -264,6 +264,9 @@ describe("district residential compound registry", () => {
       residents, area, () => null, sceneUnit, preferred,
     ).some((item) => item.npcId === residents[0]!.id)).toBe(false);
     expect(planResidentialHomeAssignments(residents, area, () => null, sceneUnit)).toEqual([]);
+    const wrongOriginRoute = (_from: { x: number; y: number }, to: { x: number; y: number }) =>
+      [{ x: 999, y: 999 }, to];
+    expect(planResidentialHomeAssignments(residents, area, wrongOriginRoute, sceneUnit)).toEqual([]);
     expect(planResidentialHomeAssignments(residents, area, route, 0)).toEqual([]);
     expect(planResidentialHomeAssignments(
       residents.map((npc) => ({ ...npc, homeDistrictId: "oke-fia" as const })),
