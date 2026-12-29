@@ -8,16 +8,17 @@ const base = createPopulationRuntime("player", INITIAL_GAME_TIME);
 const scene = {
   kind: "venue",
   districtId: "oke-fia",
-  locationSlug: "oke-fia",
-  landmarkId: "neighborhood-park",
+  locationSlug: "freedom-park",
+  landmarkId: "freedom-park",
 } as const;
+const districtScene = { kind: "district", districtId: "oke-fia", locationSlug: null, landmarkId: null } as const;
 const minute = (base.time.day - 1) * 1440 + base.time.hour * 60 + base.time.minute;
 const candidates = base.agents.slice(0, 4).map((agent, index) => ({
   ...agent,
   identity: { ...agent.identity, source: "generated" as const, homeDistrictId: "oke-fia" },
   destination: scene,
   location: {
-    endpoint: { destination: scene, accessCell: [0, 0] as const },
+    endpoint: { destination: districtScene, accessCell: [0, 0] as const },
     journey: null,
   },
   reaction: "routine" as const,
