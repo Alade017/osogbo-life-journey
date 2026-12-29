@@ -13,6 +13,10 @@ import { isPlayableLocationRecord } from "@/game/playable-district";
 import { closedVenueSlugs } from "@/game/venue-trading-hours";
 import { useTradingClock } from "@/hooks/use-world-clock";
 import { primeRideCatalogueQuery } from "@/components/game/use-prime-ride-sales";
+import {
+  parseNpcResidentialSceneRecords,
+  type NpcResidentialSceneRecord,
+} from "@/game/npc-population-residential-data";
 
 type PopulationContextValue = Readonly<{
   runtime: PopulationRuntime | null;
@@ -23,6 +27,8 @@ type PopulationContextValue = Readonly<{
   primeRideOffers: readonly NpcPrimeRideOffer[] | undefined;
   /** Active priced residential listings from the existing property catalogue. */
   houseOffers: readonly NpcHouseOffer[] | undefined;
+  /** Validated residential scene records supplied by an authoritative loader; absent until connected. */
+  residentialSceneRecords: readonly NpcResidentialSceneRecord[];
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
 }>;
@@ -31,9 +37,12 @@ const PopulationContext = createContext<PopulationContextValue | null>(null);
 /** Mount once under the character-keyed GameTimeProvider. Planning only until real scene adapters exist. */
 export function NpcPopulationProvider({
   locations,
+  residentialSceneRows,
   children,
 }: {
   locations: readonly unknown[] | undefined;
+  /** Raw rows from an authorized residential-scene loader. Never query a proposed table here. */
+  residentialSceneRows?: readonly unknown[];
   children: ReactNode;
 }) {
   const catalogue = useQuery({ ...q.shopItems(), enabled: locations !== undefined });
@@ -96,6 +105,10 @@ export function NpcPopulationProvider({
     houseCatalogue.isSuccess && !houseCatalogue.isFetching
       ? houseCatalogue.data
       : undefined;
+  const residentialSceneRecords = useMemo(
+    () => parseNpcResidentialSceneRecords(residentialSceneRows ?? []),
+    [residentialSceneRows],
+  );
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   // Venue hours follow real Lagos time, so NPCs leave and return on the same schedule as the venues.
   const { hour: tradingHour } = useTradingClock();
@@ -128,7 +141,7 @@ export function NpcPopulationProvider({
       primeRideOffers,
       houseOffers,
     }),
-    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers],
+    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers, residentialSceneRecords],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
