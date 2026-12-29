@@ -40,13 +40,14 @@ describe("district residential compound registry", () => {
         name: district.name,
       });
       const compounds = residentialCompoundsForArea(area);
-      if (district.id === "olaiya") {
-        expect(compounds).toHaveLength(5);
-        expect(compounds.every((compound) => compound.frontage !== null)).toBe(true);
-        expect(compounds.every((compound) => compound.roadsideApproach !== null)).toBe(true);
-      } else {
-        expect(compounds.length, district.id).toBeGreaterThan(0);
-      }
+      // Each district has five active residential listings in the property catalogue.
+      // A scene is not ready for listing backfill unless it exposes at least five distinct,
+      // road-accessible residential compounds; merely finding one plot is insufficient.
+      expect(compounds.length, district.id).toBeGreaterThanOrEqual(5);
+      expect(compounds.every((compound) => compound.frontage !== null), district.id).toBe(true);
+      expect(compounds.every((compound) => compound.roadsideApproach !== null), district.id).toBe(true);
+      expect(new Set(compounds.map((compound) => compound.id)).size, district.id)
+        .toBe(compounds.length);
       expect(compounds.every((compound) => compound.districtId === district.id)).toBe(true);
       expect(compounds.every((compound) => compound.sceneSlug === district.neighborhoodSlug)).toBe(true);
     }
