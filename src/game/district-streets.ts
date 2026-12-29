@@ -183,10 +183,14 @@ export function addHouseBlocks(area: NeighborhoodArea): NeighborhoodArea {
       find(0, HOUSE_ROAD_REACH) ??
       find(0, HOUSE_ROAD_REACH * 2);
     if (!best) break;
+    // Keep generated streets visually varied without pretending these visual forms are
+    // catalogue house types or assigning any property ownership.
+    const residentialArchetypes = ["bungalow", "flat", "duplex"] as const;
     placed.push({
       id: `district-house-${index}`,
       kind: "compound",
       residential: true,
+      residentialArchetype: residentialArchetypes[index % residentialArchetypes.length],
       x: best.x,
       y: best.y,
       width: HOUSE_BLOCK.width,
