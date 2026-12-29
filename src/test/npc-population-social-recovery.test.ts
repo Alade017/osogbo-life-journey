@@ -27,9 +27,27 @@ describe("verified NPC social recovery",()=>{
   it("rejects moving partners, missed minutes and inactive scenes",()=>{
     const first=talk(initial,0);
     expect(talk(first,1,{second:{...args.second,moving:true}}).agents[0]?.needs.social).toBe(30);
+    expect(talk(first,1,{second:{...args.second,facingPartner:false}}).agents[0]?.needs.social).toBe(30);
     expect(talk(first,3).agents[0]?.needs.social).toBe(30);
     expect(talk(first,1,{active:false}).agents[0]?.socialRecoveryProgress).toBeUndefined();
   });
+  it("credits a conversation while both residents still own the same district before a local venue trip", () => {
+    const districtScene = { kind: "district", districtId: "oke-fia", locationSlug: null, landmarkId: null } as const;
+    const districtAgents = agents.map((agent) => ({
+      ...agent,
+      location: { endpoint: { destination: districtScene, accessCell: [0, 0] as const }, journey: null },
+    }));
+    const districtInitial: PopulationRuntime = { ...base, agents: districtAgents };
+    const observe = (state: PopulationRuntime, offset: number) =>
+      observeNpcConversation(
+        { ...state, time: advanceGameTime(base.time, offset) },
+        { ...args, scene: districtScene, minute: start + offset },
+      );
+    const first = observe(districtInitial, 0);
+    const second = observe(first, 1);
+    expect(second.agents[0]?.needs.social).toBeGreaterThan(30);
+  });
+
   it("requires actual recreation station use and gives no catch-up recovery",()=>{
     const state:PopulationRuntime={...initial,agents:[{...agents[0]!,effectiveDecision:{...agents[0]!.effectiveDecision,activity:"recreation"}}]};
     const station={id:"test-seat",scene,anchor:[0,0] as const,activity:"sit" as const,available:true};
