@@ -458,3 +458,23 @@ Both landmarks still have `verify: false`, and the stadium has no configured act
 The next implementation must therefore bind each recreation destination to its **owning district's** actual exterior approach and an authored destination-scene gate. It must validate the connector against the district renderer's pathfinder and the venue's local route function. For the stadium and sports ground, the district ID is already configured; for Pulse Play Park, the Oke-Fia district ownership is already configured. The unresolved work is the connector/scene transition, not guessing or changing district ownership.
 
 No map metadata, code, database schema, migrations or runtime behavior changed in this correction. Recreation execution remains disabled, `planningOnly` remains enabled, and final verification remains deferred.
+
+## NPC-38 — Freedom Park rename and recreation integration audit
+
+The latest `main` branch has renamed Pulse Play Park to **Freedom Park**. This is a canonical destination change, not a label-only update:
+
+- The active game module is now `src/game/freedom-park.ts`, with slug `freedom-park`.
+- The dedicated player scene and venue are `FreedomParkScene.tsx` and `FreedomParkVenue.tsx`; the venue loader and scene resolver use `freedomPark`.
+- Migration `20261214070000_freedom_park_owambe_and_event_venues.sql` changes the location slug and replaces the map landmark ID with `freedom-park`, while preserving the location row identity and repointing dependent event, travel and receipt references.
+- Migration `20261215100000_freedom_park_playground_action.sql` changes the old action to `freedom-park-play`, with the playground description and matching receipt IDs.
+- The later ten-district migration `20261218120000_ten_districts_and_remove_legacy_locations.sql` maps the surviving `freedom-park` location to `old-garage`. The current `main` town-map landmark also records `districtId: "old-garage"` and grid cell `[4, 11]`. This later ownership mapping supersedes the earlier temporary Oke-Fia assignment in the December 14 migration.
+
+The active `feat/complete-npc-life-simulation` branch has not incorporated that rename. It still contains `src/game/pulse-play-park.ts`, `PulsePlayParkVenue.tsx`, `PulsePlayParkScene.tsx`, slug `neighborhood-play-park`, landmark ID `neighborhood-play-park`, and Oke-Fia ownership. Its map action is still the old football action. These identifiers and coordinates must not be mixed with the current Freedom Park map contract.
+
+The current Freedom Park scene has a local grounds/pavilion route validator and authored local points: spawn `[0, 13]`, outside door `[7, -5]`, and inside door `[7, -7]`. Those prove navigation inside the park scene only. They do not prove the approach from the owning Old Garage district scene. The current generic NPC road-access adapter also does not supply a verified Old Garage-to-Freedom Park scene connector.
+
+The NPC venue registry on `main` describes recreation tasks for `freedomPark`, but the mounted execution allowlist still excludes that scene. The dedicated player venue does not mount generated NPC actors, reserve park stations, or report measured recreation activity. Therefore no NPC recreation recovery or park entry is enabled.
+
+**Implementation decision:** do not construct a portal from the former Oke-Fia coordinates, the old Pulse Play Park slug, the park's local spawn, or generic catalogue fixtures. First integrate the canonical Freedom Park rename and current Old Garage map ownership into this feature branch as a targeted, reviewed change. Then author and validate the actual Old Garage neighborhood approach and park-side gate as separate scene-coordinate contracts. Only after both route validators and the return transition are verified should the recreation actor/station adapter be mounted.
+
+Branch comparison against `main` reports the NPC branch as diverged (767 commits ahead, 263 behind). No merge, rebase, broad synchronization, database migration execution, or live database change was performed. The rename migrations exist on `main`; they are not present on this feature branch. `planningOnly` remains enabled. Tests, typecheck, lint and build remain deferred to the final verification pass.
