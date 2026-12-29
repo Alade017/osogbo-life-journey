@@ -405,3 +405,13 @@ The venue task catalogue contains descriptions for several scene kinds beyond th
 Venue execution planning now rejects all other scene kinds even if a descriptive task definition exists. Ordinary NPC employment assignment uses the same registry, so job assignment and runtime execution cannot drift into separate allowlists. Tests cover the five mounted scene kinds and representative unsupported kinds (bank, civic, post office, transport, campus and health facilities), including rejection of a bank execution plan.
 
 This does not add new scene actors or claim that campus study, social conversations, recreation, medical care, transport work or other unmounted activities are executable. Those remain blocked until their dedicated mounted adapters and observers exist. No database changes, migrations or new scene geometry were added. Final verification remains deferred.
+
+## NPC-35 — Deterministic neighborhood conversation rendezvous
+
+Added a first-stage neighborhood conversation approach for generated residents with active socialize decisions. The planner only pairs residents whose current destination and confirmed location endpoint belong to the same active neighborhood scene and district. It uses the existing ambient resident actors and their pathfinder rather than introducing a second movement controller.
+
+Pairing is deterministic: candidates are sorted by stable NPC ID, nearest routable pairs are selected, and each pair receives two distinct approach points around a shared midpoint. Both routes must pass the existing neighborhood pathfinder before either NPC is assigned. An unmatched resident or a blocked pair receives no conversation target. The mounted actors route to their assigned points, stop there, use the existing socializing idle motion and orient toward their assigned partner. Existing home, venue, Buka, Fuel & Go and Oja-Oba approaches take priority.
+
+Tests cover deterministic pairing, reciprocal partner assignments, separation, blocked routes, incompatible intentions and unmatched residents.
+
+This is intentionally a rendezvous/movement stage only. The social recovery observer is not yet mounted: actor arrival and facing are not yet sampled as continuous per-minute evidence, so no social need recovery or relationship encounter is credited by this implementation. Recreation remains blocked until a real reserved station actor exists. No database changes, migrations, new scene geometry or backend calls were added. planningOnly remains enabled and final tests, typecheck, lint and build remain deferred.
