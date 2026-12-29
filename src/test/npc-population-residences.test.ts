@@ -243,8 +243,8 @@ describe("district residential compound registry", () => {
     const residents = buildNpcPopulation().filter((npc) =>
       npc.source === "generated" && npc.homeDistrictId === "isale-aro",
     );
-    const route = (_from: {x:number;y:number}, to: {x:number;y:number}) =>
-      to.x < 300 ? [{x:40,y:40}, to] : null;
+    const route = (from: {x:number;y:number}, to: {x:number;y:number}) =>
+      to.x < 300 ? [from, to] : null;
     const sceneUnit = 0.0375;
     const assignments = planResidentialHomeAssignments(residents, area, route, sceneUnit);
     expect(assignments.length).toBe(residents.length);
@@ -254,6 +254,14 @@ describe("district residential compound registry", () => {
     expect(new Set(assignments.map((item) => `${item.entrance.x}:${item.entrance.y}`)).size).toBe(1);
     expect(assignments.every((item) => Math.hypot(item.approach.x - item.entrance.x, item.approach.y - item.entrance.y) > 0)).toBe(true);
     expect(planResidentialHomeAssignments(residents, area, route, sceneUnit)).toEqual(assignments);
+
+    // A reachable roadside approach must not assign a home when the compound's
+    // gate-to-door segment is blocked or cannot be verified by the pathfinder.
+    const roadsideOnlyRoute = (from: { x: number; y: number }, to: { x: number; y: number }) =>
+      from.x === 40 && from.y === 40 ? [from, to] : null;
+    expect(planResidentialHomeAssignments(
+      residents, area, roadsideOnlyRoute, sceneUnit,
+    )).toEqual([]);
     const preferred = new Map([[residents[0]!.id, "isale-aro:isale-aro:house-b"]]);
     const purchasedAssignment = planResidentialHomeAssignments(
       residents, area, (_from, to) => [{ x: 40, y: 40 }, to], sceneUnit, preferred,
