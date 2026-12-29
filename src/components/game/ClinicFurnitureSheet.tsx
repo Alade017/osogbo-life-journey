@@ -198,7 +198,6 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
       </header>
 
       <div className="home-furniture-body">
-        <p className="home-furniture-eyebrow">Staff actions</p>
         {actions.length === 0 ? (
           <p className="clinic-action-empty">No actions here yet.</p>
         ) : (
