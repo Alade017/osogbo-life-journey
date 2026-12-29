@@ -257,6 +257,13 @@ describe("NPC residential database scene data", () => {
       route: () => null,
       toWorldPoint: (x, y) => [x * 0.0375, 0.06, -y * 0.0375],
     })).toEqual([]);
+    expect(resolveNpcResidentialSceneAdapters({
+      records: [record],
+      area,
+      sceneUnit: 0.0375,
+      route: (_from, to) => [{ x: 0, y: 0 }, to],
+      toWorldPoint: (x, y) => [x * 0.0375, 0.06, -y * 0.0375],
+    })).toEqual([]);
   });
 
   it("does not resolve records for another scene or a compound without verified frontage", () => {
