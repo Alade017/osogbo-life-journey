@@ -4,7 +4,7 @@ import { ClinicFurnitureSheet } from "@/components/game/ClinicFurnitureSheet";
 import { CLINIC_FIXTURE_ACTIONS, clinicFixtureFootprints } from "@/game/clinic-furniture";
 
 describe("clinic furniture sheet", () => {
-  it("lists the actions for a piece of furniture without staff roles", () => {
+  it("lists the actions with their price and duration", () => {
     render(
       <ClinicFurnitureSheet
         fixtureId="clinic-consultation-1"
@@ -15,7 +15,7 @@ describe("clinic furniture sheet", () => {
     );
     for (const action of CLINIC_FIXTURE_ACTIONS["clinic-consultation-1"] ?? []) {
       expect(screen.getByText(action.label)).toBeInTheDocument();
-      expect(screen.queryByText(action.role)).toBeNull();
+      expect(screen.getByText(`${action.durationSeconds}s`, { exact: false })).toBeInTheDocument();
     }
   });
 

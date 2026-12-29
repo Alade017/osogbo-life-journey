@@ -1,8 +1,94 @@
 import { useEffect } from "react";
-import { X } from "lucide-react";
-import { CLINIC_FIXTURE_ACTIONS } from "@/game/clinic-furniture";
+import {
+  Accessibility,
+  Armchair,
+  Baby,
+  BedDouble,
+  BedSingle,
+  Briefcase,
+  CalendarPlus,
+  Clock,
+  Clock3,
+  ClipboardList,
+  FileText,
+  FlaskConical,
+  GlassWater,
+  HeartPulse,
+  Info,
+  LogIn,
+  MessageCircleQuestion,
+  ScanLine,
+  ScanSearch,
+  Smartphone,
+  Stethoscope,
+  Syringe,
+  TestTube,
+  UserRound,
+  UserRoundCheck,
+  X,
+  BookOpen,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  CLINIC_FIXTURE_ACTIONS,
+  type ClinicActionIcon,
+  type ClinicFurnitureAction,
+} from "@/game/clinic-furniture";
 import "@/components/ui/bottom-sheet.css";
 import "./clinic-furniture-sheet.css";
+
+const ACTION_ICONS: Record<ClinicActionIcon, LucideIcon> = {
+  CalendarPlus,
+  LogIn,
+  Info,
+  ClipboardList,
+  HeartPulse,
+  Clock,
+  BookOpen,
+  Armchair,
+  FileText,
+  Stethoscope,
+  UserRound,
+  Briefcase,
+  BedDouble,
+  GlassWater,
+  Smartphone,
+  Accessibility,
+  BedSingle,
+  Baby,
+  MessageCircleQuestion,
+  UserRoundCheck,
+  TestTube,
+  Syringe,
+  FlaskConical,
+  ScanLine,
+  ScanSearch,
+};
+
+function priceLabel(priceNaira: number) {
+  return priceNaira === 0 ? "Free" : `₦${priceNaira.toLocaleString("en-NG")}`;
+}
+
+function ClinicActionCard({ action }: { action: ClinicFurnitureAction }) {
+  const Icon = ACTION_ICONS[action.icon];
+  return (
+    <li>
+      <button type="button" className="clinic-action-card">
+        <span className="clinic-action-top">
+          <span className="clinic-action-icon">
+            <Icon size={22} aria-hidden="true" />
+          </span>
+          <span className="clinic-action-time">
+            <Clock3 size={12} aria-hidden="true" />
+            {action.durationSeconds}s
+          </span>
+        </span>
+        <span className="clinic-action-price">{priceLabel(action.priceNaira)}</span>
+        <span className="clinic-action-name">{action.label}</span>
+      </button>
+    </li>
+  );
+}
 
 type Props = {
   fixtureId: string;
@@ -51,9 +137,7 @@ export function ClinicFurnitureSheet({ fixtureId, label, roomName, onClose }: Pr
         ) : (
           <ul className="clinic-action-grid">
             {actions.map((action) => (
-              <li key={action.id} className="clinic-action-card">
-                <span className="clinic-action-name">{action.label}</span>
-              </li>
+              <ClinicActionCard key={action.id} action={action} />
             ))}
           </ul>
         )}

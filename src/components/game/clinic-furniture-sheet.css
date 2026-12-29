@@ -119,3 +119,65 @@
     font-size: 15px;
   }
 }
+
+/* Action card content, matching the house action card's top row, price line and name. */
+.clinic-furniture-sheet .clinic-action-grid li {
+  display: flex;
+  min-width: 0;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card {
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card:active {
+  transform: scale(0.98);
+}
+.clinic-furniture-sheet .clinic-action-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.clinic-furniture-sheet .clinic-action-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+}
+.clinic-furniture-sheet .clinic-action-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.clinic-furniture-sheet .clinic-action-price {
+  margin-top: 8px;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 750;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-name {
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+@media (max-width: 480px) {
+  .clinic-furniture-sheet .clinic-action-grid .clinic-action-name {
+    font-size: 15px;
+  }
+}

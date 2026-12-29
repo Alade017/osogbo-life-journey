@@ -141,57 +141,256 @@ export const CLINIC_FIXTURE_MODELS: Readonly<
   "clinic-diagnostics-desk": [["utilityCart", 0, 0]],
 };
 
-/** Cosmetic player actions for each piece of clinic furniture. Not wired to effects yet. `role` is who the action is for. */
-export type ClinicFurnitureAction = Readonly<{ id: string; label: string; role: string }>;
-const VISITOR = "Visitor";
+/** Icon names from lucide-react, mapped to components in the furniture sheet. */
+export type ClinicActionIcon =
+  | "CalendarPlus"
+  | "LogIn"
+  | "Info"
+  | "ClipboardList"
+  | "HeartPulse"
+  | "Clock"
+  | "BookOpen"
+  | "Armchair"
+  | "FileText"
+  | "Stethoscope"
+  | "UserRound"
+  | "Briefcase"
+  | "BedDouble"
+  | "GlassWater"
+  | "Smartphone"
+  | "Accessibility"
+  | "BedSingle"
+  | "Baby"
+  | "MessageCircleQuestion"
+  | "UserRoundCheck"
+  | "TestTube"
+  | "Syringe"
+  | "FlaskConical"
+  | "ScanLine"
+  | "ScanSearch";
+
+/**
+ * Player actions for each piece of clinic furniture. `durationSeconds` is how long the action takes,
+ * `priceNaira` is what it costs (0 = free). Not wired to effects or payments yet.
+ */
+export type ClinicFurnitureAction = Readonly<{
+  id: string;
+  label: string;
+  icon: ClinicActionIcon;
+  durationSeconds: number;
+  priceNaira: number;
+}>;
+
 export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurnitureAction[]>> = {
   "clinic-reception": [
-    { id: "book-checkup", label: "Book a medical checkup", role: VISITOR },
-    { id: "check-in", label: "Check in for a visit", role: VISITOR },
-    { id: "clinic-info", label: "Ask for clinic information", role: VISITOR },
+    {
+      id: "book-checkup",
+      label: "Book a medical checkup",
+      icon: "CalendarPlus",
+      durationSeconds: 30,
+      priceNaira: 0,
+    },
+    {
+      id: "check-in",
+      label: "Check in for a visit",
+      icon: "LogIn",
+      durationSeconds: 15,
+      priceNaira: 0,
+    },
+    {
+      id: "clinic-info",
+      label: "Ask for clinic information",
+      icon: "Info",
+      durationSeconds: 20,
+      priceNaira: 0,
+    },
   ],
   "clinic-triage-records": [
-    { id: "give-details", label: "Give your details", role: VISITOR },
-    { id: "blood-pressure", label: "Get your blood pressure checked", role: VISITOR },
+    {
+      id: "give-details",
+      label: "Give your details",
+      icon: "ClipboardList",
+      durationSeconds: 45,
+      priceNaira: 0,
+    },
+    {
+      id: "blood-pressure",
+      label: "Get your blood pressure checked",
+      icon: "HeartPulse",
+      durationSeconds: 60,
+      priceNaira: 0,
+    },
   ],
   "clinic-waiting-seats": [
-    { id: "wait-turn", label: "Wait for your turn", role: VISITOR },
-    { id: "read-board", label: "Read the notice board", role: VISITOR },
-    { id: "sit-rest", label: "Sit and rest", role: VISITOR },
-    { id: "health-leaflet", label: "Pick up a health leaflet", role: VISITOR },
+    {
+      id: "wait-turn",
+      label: "Wait for your turn",
+      icon: "Clock",
+      durationSeconds: 120,
+      priceNaira: 0,
+    },
+    {
+      id: "read-board",
+      label: "Read the notice board",
+      icon: "BookOpen",
+      durationSeconds: 30,
+      priceNaira: 0,
+    },
+    { id: "sit-rest", label: "Sit and rest", icon: "Armchair", durationSeconds: 90, priceNaira: 0 },
+    {
+      id: "health-leaflet",
+      label: "Pick up a health leaflet",
+      icon: "FileText",
+      durationSeconds: 15,
+      priceNaira: 0,
+    },
   ],
   "clinic-consultation-1": [
-    { id: "full-checkup", label: "Have a full medical checkup", role: VISITOR },
-    { id: "sit-doctor", label: "Sit down with the doctor", role: VISITOR },
-    { id: "put-bag", label: "Put down your bag", role: VISITOR },
+    {
+      id: "full-checkup",
+      label: "Have a full medical checkup",
+      icon: "Stethoscope",
+      durationSeconds: 900,
+      priceNaira: 15000,
+    },
+    {
+      id: "sit-doctor",
+      label: "Sit down with the doctor",
+      icon: "UserRound",
+      durationSeconds: 240,
+      priceNaira: 0,
+    },
+    {
+      id: "put-bag",
+      label: "Put down your bag",
+      icon: "Briefcase",
+      durationSeconds: 10,
+      priceNaira: 0,
+    },
   ],
   "clinic-emergency-bed": [
-    { id: "rest-bed", label: "Rest on the bed", role: VISITOR },
-    { id: "set-drink", label: "Set down your drink", role: VISITOR },
+    {
+      id: "rest-bed",
+      label: "Rest on the bed",
+      icon: "BedDouble",
+      durationSeconds: 600,
+      priceNaira: 0,
+    },
+    {
+      id: "set-drink",
+      label: "Set down your drink",
+      icon: "GlassWater",
+      durationSeconds: 10,
+      priceNaira: 0,
+    },
   ],
   "clinic-observation-beds": [
-    { id: "rest-observation", label: "Rest on the bed", role: VISITOR },
-    { id: "set-phone", label: "Set down your phone", role: VISITOR },
-    { id: "sit-wheelchair", label: "Sit in the wheelchair", role: VISITOR },
-    { id: "lie-stretcher", label: "Lie down on the stretcher", role: VISITOR },
+    {
+      id: "rest-observation",
+      label: "Rest on the bed",
+      icon: "BedDouble",
+      durationSeconds: 900,
+      priceNaira: 0,
+    },
+    {
+      id: "set-phone",
+      label: "Set down your phone",
+      icon: "Smartphone",
+      durationSeconds: 10,
+      priceNaira: 0,
+    },
+    {
+      id: "sit-wheelchair",
+      label: "Sit in the wheelchair",
+      icon: "Accessibility",
+      durationSeconds: 60,
+      priceNaira: 0,
+    },
+    {
+      id: "lie-stretcher",
+      label: "Lie down on the stretcher",
+      icon: "BedSingle",
+      durationSeconds: 120,
+      priceNaira: 0,
+    },
   ],
   "clinic-maternity-beds": [
-    { id: "antenatal", label: "Ask about antenatal care", role: VISITOR },
-    { id: "pregnancy-check", label: "Get a pregnancy check", role: VISITOR },
+    {
+      id: "antenatal",
+      label: "Ask about antenatal care",
+      icon: "Baby",
+      durationSeconds: 180,
+      priceNaira: 0,
+    },
+    {
+      id: "pregnancy-check",
+      label: "Get a pregnancy check",
+      icon: "Baby",
+      durationSeconds: 300,
+      priceNaira: 6000,
+    },
   ],
   "clinic-nurses-station": [
-    { id: "ask-nurse", label: "Ask a nurse a question", role: VISITOR },
-    { id: "wait-nurse", label: "Sit down and wait for a nurse", role: VISITOR },
+    {
+      id: "ask-nurse",
+      label: "Ask a nurse a question",
+      icon: "MessageCircleQuestion",
+      durationSeconds: 60,
+      priceNaira: 0,
+    },
+    {
+      id: "wait-nurse",
+      label: "Sit down and wait for a nurse",
+      icon: "UserRoundCheck",
+      durationSeconds: 180,
+      priceNaira: 0,
+    },
   ],
   "clinic-lab-bench": [
-    { id: "blood-test", label: "Get a blood test", role: VISITOR },
-    { id: "give-sample", label: "Give a sample", role: VISITOR },
-    { id: "test-results", label: "Ask about test results", role: VISITOR },
-    { id: "sit-lab-wait", label: "Sit down while you wait", role: VISITOR },
+    {
+      id: "blood-test",
+      label: "Get a blood test",
+      icon: "TestTube",
+      durationSeconds: 240,
+      priceNaira: 8000,
+    },
+    {
+      id: "give-sample",
+      label: "Give a sample",
+      icon: "Syringe",
+      durationSeconds: 60,
+      priceNaira: 0,
+    },
+    {
+      id: "test-results",
+      label: "Ask about test results",
+      icon: "FlaskConical",
+      durationSeconds: 90,
+      priceNaira: 0,
+    },
+    {
+      id: "sit-lab-wait",
+      label: "Sit down while you wait",
+      icon: "Clock",
+      durationSeconds: 300,
+      priceNaira: 0,
+    },
   ],
   "clinic-diagnostics-desk": [
-    { id: "book-scan", label: "Book a scan", role: VISITOR },
-    { id: "scan-results", label: "Ask about a scan", role: VISITOR },
+    {
+      id: "book-scan",
+      label: "Book a scan",
+      icon: "ScanLine",
+      durationSeconds: 45,
+      priceNaira: 20000,
+    },
+    {
+      id: "scan-results",
+      label: "Ask about a scan",
+      icon: "ScanSearch",
+      durationSeconds: 120,
+      priceNaira: 0,
+    },
   ],
 };
 
