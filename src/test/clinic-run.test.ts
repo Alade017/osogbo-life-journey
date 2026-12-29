@@ -9,8 +9,9 @@ describe("clinic running", () => {
 
   it("keeps points under the clinic roof inside, including the entrance", () => {
     expect(isClinicOutside([0, 0])).toBe(false);
-    expect(isClinicOutside([4, 17])).toBe(false);
-    expect(isClinicOutside([-22, -18])).toBe(false);
+    // The entrance sits on the south wall; just inside it is still under the roof.
+    expect(isClinicOutside([3.2, 11])).toBe(false);
+    expect(isClinicOutside([-8, -10])).toBe(false);
   });
 
   it("never treats a non-finite position as outside", () => {

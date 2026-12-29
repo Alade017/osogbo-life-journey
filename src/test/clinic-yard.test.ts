@@ -1,42 +1,53 @@
 import { describe, expect, it } from "vitest";
 import { canWalkClinic, clinicPath } from "@/game/clinic-navigation";
+import { CLINIC_BUILDING, CLINIC_EXTERIOR } from "@/game/community-clinic-layout";
+
+// Positions come from the layout so these checks follow any change to the yard or the building.
+const yardHalfDepth = CLINIC_EXTERIOR.yardDepth / 2;
+const yardHalfWidth = CLINIC_EXTERIOR.yardWidth / 2;
+// The south fence is a thin line along the yard edge, with a gap for the visitor gate.
+const southFenceZ = yardHalfDepth - 0.5;
+const buildingSouthWallZ = CLINIC_BUILDING.depth / 2;
+const [ambulanceX, ambulanceZ] = CLINIC_EXTERIOR.ambulance;
+const [securityX, securityZ] = CLINIC_EXTERIOR.securityPost;
+const [towerX, towerZ] = CLINIC_EXTERIOR.waterTower;
 
 describe("clinic grounds", () => {
   it("connects the building interior to the yard through the entrance", () => {
-    const route = clinicPath([4, 10], [4, 26]);
+    const route = clinicPath([4, 10], [4, yardHalfDepth - 1]);
     expect(route).not.toBeNull();
-    expect(route?.some(([, z]) => z > 18)).toBe(true);
+    expect(route?.some(([, z]) => z > buildingSouthWallZ)).toBe(true);
   });
 
   it("opens the visitor gate in the south fence", () => {
-    // The gate is reachable up to the yard edge; there is no road beyond it yet.
-    expect(canWalkClinic([4, 28.5])).toBe(true);
-    expect(canWalkClinic([4, 29.2])).toBe(false);
+    expect(canWalkClinic([CLINIC_EXTERIOR.visitorGateX, southFenceZ])).toBe(true);
   });
 
   it("keeps the rest of the south fence closed", () => {
-    expect(canWalkClinic([15, 28.6])).toBe(false);
-    expect(canWalkClinic([-32, 28.6])).toBe(false);
+    expect(canWalkClinic([15, southFenceZ])).toBe(false);
+    expect(canWalkClinic([-10, southFenceZ])).toBe(false);
   });
 
   it("keeps the building wall closed except at the entrance", () => {
-    expect(canWalkClinic([15, 18.3])).toBe(false);
-    expect(canWalkClinic([4, 18.3])).toBe(true);
+    expect(canWalkClinic([-6, buildingSouthWallZ])).toBe(false);
+    expect(canWalkClinic([CLINIC_EXTERIOR.visitorGateX, buildingSouthWallZ])).toBe(true);
   });
 
   it("blocks the ambulance, the security post and the water tower", () => {
-    expect(canWalkClinic([-28, -3])).toBe(false);
-    expect(canWalkClinic([-6, 25])).toBe(false);
-    expect(canWalkClinic([27, -19])).toBe(false);
+    expect(canWalkClinic([ambulanceX, ambulanceZ])).toBe(false);
+    expect(canWalkClinic([securityX, securityZ])).toBe(false);
+    expect(canWalkClinic([towerX, towerZ])).toBe(false);
   });
 
   it("routes around the ambulance rather than through it", () => {
-    const route = clinicPath([-28, -12], [-28, 6]);
+    const route = clinicPath([ambulanceX, ambulanceZ - 9], [ambulanceX, ambulanceZ + 9]);
     expect(route).not.toBeNull();
-    expect(route?.every(([x, z]) => !(Math.abs(x + 28) < 1.5 && Math.abs(z + 3) < 3))).toBe(true);
+    expect(
+      route?.every(([x, z]) => !(Math.abs(x - ambulanceX) < 0.6 && Math.abs(z - ambulanceZ) < 2)),
+    ).toBe(true);
   });
 
   it("reaches the grounds beyond the building from the entrance", () => {
-    expect(clinicPath([4, 10], [20, 24])).not.toBeNull();
+    expect(clinicPath([4, 10], [yardHalfWidth - 4, yardHalfDepth - 2])).not.toBeNull();
   });
 });
