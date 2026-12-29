@@ -255,7 +255,7 @@ def _duplex(prefix, lot):
     for row in (1.0, 4.3):
         for i in (-1, 0, 1):
             box(f"{prefix}_win_{row}_{i}", x + i * bw / 3.3, face + s * 0.03, 0.9, 0.06, 1.2, P["glass"], y0=row)
-    box(f"{prefix}_door", x + bw / 4, face + s * 0.03, 1.1, 0.08, 2.2, P["door"])
+    # Keep the pedestrian entrance on the same centreline as the compound gate.\n    box(f"{prefix}_door", x, face + s * 0.03, 1.1, 0.08, 2.2, P["door"])
     box(f"{prefix}_drive", x - w / 2 + 1.4, z + s * 1.2, 2.8, 4.0, 0.06, P["pavers"])
 
 
