@@ -227,6 +227,7 @@ describe("NPC residential database scene data", () => {
       records: [record],
       area,
       sceneUnit: 0.0375,
+      route: (from, to) => [from, to],
       toWorldPoint: (x, y) => [x * 0.0375, 0.06, -y * 0.0375],
     });
 
@@ -245,7 +246,17 @@ describe("NPC residential database scene data", () => {
         ],
       },
     });
+    expect(adapters[0]?.roadsideRoute.at(-1)).toEqual(adapters[0]?.access.courtyardApproach);
+    expect(adapters[0]?.gateRoute.at(-1)).toEqual(adapters[0]?.access.gate);
     expect(adapters[0]?.restStations.map((station) => station.kind)).toEqual(["bed", "seat"]);
+
+    expect(resolveNpcResidentialSceneAdapters({
+      records: [record],
+      area,
+      sceneUnit: 0.0375,
+      route: () => null,
+      toWorldPoint: (x, y) => [x * 0.0375, 0.06, -y * 0.0375],
+    })).toEqual([]);
   });
 
   it("does not resolve records for another scene or a compound without verified frontage", () => {
@@ -275,6 +286,7 @@ describe("NPC residential database scene data", () => {
       records: [record],
       area,
       sceneUnit: 0.0375,
+      route: (from, to) => [from, to],
       toWorldPoint: (x, y) => [x, 0, y],
     })).toEqual([]);
   });
