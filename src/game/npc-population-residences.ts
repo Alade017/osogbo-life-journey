@@ -233,8 +233,10 @@ export function planResidentialHomeAssignments(
         const path = route(anchor, approach);
         if (!path?.length || !path.every((point) =>
           Number.isFinite(point.x) && Number.isFinite(point.y))) return false;
+        const start = path[0]!;
         const end = path[path.length - 1]!;
-        return Math.hypot(end.x - approach.x, end.y - approach.y) <= 0.15;
+        return Math.hypot(start.x - anchor.x, start.y - anchor.y) <= 0.15 &&
+          Math.hypot(end.x - approach.x, end.y - approach.y) <= 0.15;
       });
       if (!verified) continue;
 
