@@ -220,7 +220,7 @@ def _flat_block(prefix, lot):
     for row in (1.0, 3.8):
         for i in (-1, 0, 1):
             box(f"{prefix}_win_{row}_{i}", x + i * bw / 3.2, face + s * 0.03, 0.9, 0.06, 1.1, P["glass"], y0=row)
-    box(f"{prefix}_door", x, face + s * 0.03, 1.0, 0.08, 2.1, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.9, 0.08, 2.1, P["door"])
     cyl(f"{prefix}_tank", x + bw / 2 - 0.7, cz, 0.6, 1.1, P["metal"], y0=6.3)
     sph(f"{prefix}_palm_top", x - w / 2 + 1.0, z + s * (d / 2 - 1.0), 0.9, P["foliage"], y0=3.0)
     cyl(f"{prefix}_palm_trunk", x - w / 2 + 1.0, z + s * (d / 2 - 1.0), 0.12, 3.2, P["trunk"])
@@ -237,7 +237,7 @@ def _bungalow(prefix, lot):
     face = cz + s * bd / 2
     for i in (-1, 1):
         box(f"{prefix}_win_{i}", x + i * bw / 3.5, face + s * 0.03, 1.0, 0.06, 1.2, P["glass"], y0=1.0)
-    box(f"{prefix}_door", x, face + s * 0.03, 1.0, 0.08, 2.1, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.9, 0.08, 2.1, P["door"])
     box(f"{prefix}_carport", x - w / 2 + 1.6, z + s * 0.5, 2.6, 3.0, 0.12, P["stone"], y0=2.6)
 
 
@@ -256,7 +256,7 @@ def _duplex(prefix, lot):
         for i in (-1, 0, 1):
             box(f"{prefix}_win_{row}_{i}", x + i * bw / 3.3, face + s * 0.03, 0.9, 0.06, 1.2, P["glass"], y0=row)
     # Keep the pedestrian entrance on the same centreline as the compound gate.
-    box(f"{prefix}_door", x, face + s * 0.03, 1.1, 0.08, 2.2, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 1.0, 0.08, 2.2, P["door"])
     box(f"{prefix}_drive", x - w / 2 + 1.4, z + s * 1.2, 2.8, 4.0, 0.06, P["pavers"])
 
 
