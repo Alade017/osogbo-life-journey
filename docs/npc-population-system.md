@@ -432,3 +432,18 @@ The generic location-venue design also includes a stadium grandstand seat fixtur
 **Implementation gate:** do not mount a recreation actor against catalogue fixture coordinates or local stop points alone. The next implementation requires an explicit, verified scene portal from the district-side approach to the specialized scene's authored entry, then an adapter that uses that scene's actual navigation and geometry, exclusive station reservation, measured arrival/pose/activity evidence, consecutive game-minute observation, and interruption/exit cleanup. No existing production portal contract was found for these specialized recreation scenes in this audit.
 
 No recreation recovery was enabled, no station or entrance coordinates were invented, and no generic scene capability was widened. planningOnly remains enabled. Tests, typecheck, lint and build remain deferred to the final verification pass. No database changes, migrations, backend calls, merges or deployments were made.
+
+
+## NPC-37 — Recreation portal feasibility and ownership audit
+
+The follow-up source audit checked the dedicated scene entry points against the town map and the existing population portal contract. It confirms that the remaining blocker is not simply a missing NPC component:
+
+- **Pulse Play Park** resolves from the location slug `neighborhood-play-park` and has a dedicated player scene and local navigation. The town map data contains a place entry, but no matching `town.landmarks` record with a district endpoint/access cell was found. The existing location design's park seating/display/planter fixtures belong to a generic catalogue layout and do not match the dedicated park scene's coordinates.
+- **Community Sports Ground** has a town place entry and a landmark record in Oke-Baale, plus its dedicated scene spawn and local `sportsGroundRoute`. The scene's player movement starts at the authored compound spawn. No authored hand-built neighborhood connector or NPC portal registration joins the Oke-Baale neighborhood actor coordinate system to the town-grid access cell and sports-scene spawn.
+- **Osogbo Township Stadium** has a town landmark record and dedicated scene spawn/route. Its map landmark currently names district `ota-efun-testing-ground`, which is not one of the active ten district IDs. The landmark is also marked `verify: false`. That metadata cannot be used as authoritative district ownership for NPC travel.
+
+The existing `PopulationScenePortal` contract requires a verified exterior district endpoint and pedestrian approach, plus a destination-scene entry and exit that the scene adapter can validate. A destination's local `spawn` and pathfinder prove only that the player can move inside that scene; they do not prove the NPC's district-side origin or the connection between coordinate systems.
+
+**Decision:** no recreation portal was added in this pass. Deriving one from a location slug, catalogue fixture, unverified landmark, or scene spawn would fabricate authoritative ownership/access data and could transfer an NPC into a scene without a valid journey. The next safe implementation is to correct/confirm the stadium's district metadata and author the district-side entrance/connector for each destination (or provide a shared verified connector source). Once that data exists, the portal can be derived and tested against the existing contract, then wired to the scene-specific navigation and station reservations.
+
+No code, map metadata, scene geometry, database schema, migrations or runtime behavior changed. No recreation recovery is granted. `planningOnly` remains enabled. Final tests, typecheck, lint and build remain deferred.
