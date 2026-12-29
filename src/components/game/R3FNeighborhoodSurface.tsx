@@ -1785,15 +1785,12 @@ export function R3FNeighborhoodSurface({
     const residents = ambientRoster
       .filter((resident) => visibleAmbientIds.has(resident.id) && !restingResidentIds.has(resident.id))
       .map((resident) => {
-        const live = actorPositions.current.get(resident.id);
         const saved = population?.runtime?.agents.find((agent) => agent.identity.id === resident.id)?.neighborhoodPosition;
         return {
           id: resident.id,
-          position: live
-            ? { x: centerX + live.x / unit, y: centerZ + live.y / unit }
-            : saved?.sceneSlug === area.slug
-              ? { x: saved.x, y: saved.y }
-              : resident.start,
+          position: saved?.sceneSlug === area.slug
+            ? { x: saved.x, y: saved.y }
+            : resident.start,
         };
       });
     return populationNeighborhoodConversationApproaches(
@@ -1814,7 +1811,7 @@ export function R3FNeighborhoodSurface({
       },
       (NEIGHBORHOOD_NPC_ACTOR_SEPARATION + 0.1) / unit,
     );
-  }, [ambientRoster, area.slug, centerX, centerZ, movementObstacles, movementBounds, point, population?.runtime, restingResidentIds, unit, visibleAmbientIds]);
+  }, [ambientRoster, area.slug, movementObstacles, movementBounds, point, population?.runtime, restingResidentIds, unit, visibleAmbientIds]);
   const conversationApproachByNpc = useMemo(
     () => new Map(conversationApproaches.map((approach) => [approach.npcId, approach])),
     [conversationApproaches],
