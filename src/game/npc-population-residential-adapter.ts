@@ -46,8 +46,7 @@ export function resolveNpcResidentialSceneAdapters(args: {
     if (!access) return [];
 
     const interiorThreshold = args.toWorldPoint(access.entrance.x, access.entrance.y);
-    if (!Array.isArray(interiorThreshold) || interiorThreshold.length !== 3 ||
-        !interiorThreshold.every(Number.isFinite)) return [];
+    if (!interiorThreshold.every(Number.isFinite)) return [];
 
     const portal = toNpcResidentialPortal(record, {
       gate: access.gate,
