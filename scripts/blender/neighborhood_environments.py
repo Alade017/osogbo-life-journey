@@ -210,8 +210,8 @@ def _walls(prefix, lot):
 def _flat_block(prefix, lot):
     """Two-storey 'modern flat' block with balcony band, windows, door and a roof tank."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    bw, bd = w * 0.72, d * 0.55
-    cz = z - s * 0.4
+    bw, bd = w * 0.72, d * 0.5
+    cz = z + s * (-d * 0.25 + 0.25)
     box(f"{prefix}_block", x, cz, bw, bd, 6.0, P["plaster"])
     box(f"{prefix}_roof", x, cz, bw + 0.3, bd + 0.3, 0.3, P["roof"], y0=6.0)
     _solar(prefix, x - bw * 0.2, cz, 6.3, bw * 0.55, bd * 0.7)
@@ -220,7 +220,7 @@ def _flat_block(prefix, lot):
     for row in (1.0, 3.8):
         for i in (-1, 0, 1):
             box(f"{prefix}_win_{row}_{i}", x + i * bw / 3.2, face + s * 0.03, 0.9, 0.06, 1.1, P["glass"], y0=row)
-    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.9, 0.08, 2.1, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.63, 0.08, 2.1, P["door"])
     cyl(f"{prefix}_tank", x + bw / 2 - 0.7, cz, 0.6, 1.1, P["metal"], y0=6.3)
     sph(f"{prefix}_palm_top", x - w / 2 + 1.0, z + s * (d / 2 - 1.0), 0.9, P["foliage"], y0=3.0)
     cyl(f"{prefix}_palm_trunk", x - w / 2 + 1.0, z + s * (d / 2 - 1.0), 0.12, 3.2, P["trunk"])
@@ -230,7 +230,7 @@ def _bungalow(prefix, lot):
     """Single-storey 3-bed bungalow with pitched-look roof slab and carport."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
     bw, bd = w * 0.72, d * 0.5
-    cz = z - s * 0.6
+    cz = z + s * (-d * 0.25 + 0.25)
     box(f"{prefix}_block", x, cz, bw, bd, 3.2, P["plaster"])
     box(f"{prefix}_roof", x, cz, bw + 0.4, bd + 0.4, 0.35, P["roof"], y0=3.2)
     _solar(prefix, x + bw * 0.15, cz, 3.55, bw * 0.5, bd * 0.6)
@@ -244,8 +244,8 @@ def _bungalow(prefix, lot):
 def _duplex(prefix, lot):
     """GRA duplex: stone-clad two-storey with glass balcony and a stone carriage drive."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    bw, bd = w * 0.72, d * 0.55
-    cz = z - s * 0.5
+    bw, bd = w * 0.72, d * 0.5
+    cz = z + s * (-d * 0.25 + 0.25)
     box(f"{prefix}_block", x, cz, bw, bd, 6.4, P["stone"])
     box(f"{prefix}_roof", x, cz, bw + 0.4, bd + 0.4, 0.3, P["roof"], y0=6.4)
     _solar(prefix, x, cz, 6.7, bw * 0.6, bd * 0.6)
@@ -256,7 +256,7 @@ def _duplex(prefix, lot):
         for i in (-1, 0, 1):
             box(f"{prefix}_win_{row}_{i}", x + i * bw / 3.3, face + s * 0.03, 0.9, 0.06, 1.2, P["glass"], y0=row)
     # Keep the pedestrian entrance on the same centreline as the compound gate.
-    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 1.0, 0.08, 2.2, P["door"])
+    box(f"{prefix}_door", x + s * w * 0.2412, face + s * 0.03, 0.63, 0.08, 2.2, P["door"])
     box(f"{prefix}_drive", x - w / 2 + 1.4, z + s * 1.2, 2.8, 4.0, 0.06, P["pavers"])
 
 
