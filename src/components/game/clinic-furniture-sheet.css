@@ -1,0 +1,70 @@
+/* Clinic furniture sheet: the house furniture sheet's layout, with staff actions as plain rows for now. */
+.clinic-furniture-sheet {
+  display: grid;
+  gap: 0.6rem;
+}
+.clinic-furniture-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.clinic-furniture-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.clinic-furniture-heading p {
+  margin: 0.1rem 0 0;
+  color: var(--muted-foreground, #66708a);
+  font-size: 0.82rem;
+}
+.clinic-furniture-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted, #eef0f4);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.clinic-furniture-eyebrow {
+  margin: 0;
+  color: var(--muted-foreground, #66708a);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.clinic-furniture-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clinic-furniture-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.clinic-furniture-action {
+  font-weight: 700;
+}
+.clinic-furniture-role {
+  color: var(--muted-foreground, #66708a);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.clinic-furniture-empty {
+  margin: 0;
+  color: var(--muted-foreground, #66708a);
+}

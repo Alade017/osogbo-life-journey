@@ -1381,7 +1381,9 @@ function InteriorCutaway({
   selectedFixture,
   onSelectFixture,
   onWalkTo,
+  isNight = false,
 }: {
+  isNight?: boolean;
   selectedRoom: string;
   onRoomSelect?: ((id: string) => void) | undefined;
   fixtures: readonly VenueFixture[];
@@ -1392,7 +1394,19 @@ function InteriorCutaway({
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
     <group name="community-clinic-interior-cutaway">
-      <ClinicFurniture />
+      <ClinicFurniture onSelectFixture={onSelectFixture} />
+      {/* At night each area gets a warm ceiling light, so the interior reads inside the cutaway. */}
+      {isNight &&
+        CLINIC_ROOMS.map((room) => {
+          const cx = room.x + room.width / 2;
+          const cz = room.z + room.depth / 2;
+          return (
+            <group key={`ceiling-light-${room.id}`}>
+              <pointLight position={[cx, 2.7, cz]} intensity={6} distance={12} color="#ffe2a8" />
+              <Box position={[cx, 3.0, cz]} size={[1.1, 0.05, 1.1]} color="#fff4d6" />
+            </group>
+          );
+        })}
       <Box
         position={[0, -0.18, 0]}
         size={[CLINIC_BUILDING.width + 0.4, 0.36, CLINIC_BUILDING.depth + 0.4]}
@@ -1511,6 +1525,7 @@ function CommunityClinicContents({
           selectedFixture={selectedFixture}
           onSelectFixture={onSelectFixture}
           onWalkTo={onWalkTo}
+          isNight={isNight}
         />
       )}
     </group>

@@ -2475,6 +2475,15 @@
 .pi-look-view .pi-wardrobe-preview {
   min-height: clamp(130px, 22dvh, 190px);
 }
+/* Avatar card in the house screen style: same card surface, border, radius, padding and elevation. */
+.pi-look-view {
+  overflow: hidden;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--shape-card, 20px);
+  background: var(--card);
+  box-shadow: var(--elevation-card);
+}
 .pi-look-rotate {
   display: flex;
   align-items: center;

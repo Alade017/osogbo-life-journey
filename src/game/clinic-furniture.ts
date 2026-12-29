@@ -93,12 +93,18 @@ export const CLINIC_FIXTURE_ANCHORS: Readonly<Record<string, readonly [number, n
   "clinic-diagnostics-desk": [10.5, 1.5],
 };
 
-/** Models placed on each fixture. Offsets are layout metres from the fixture's anchor. */
+/** Models placed on each fixture. Offsets are layout metres from the fixture's anchor. Staff pieces are for the clinic team. */
 export const CLINIC_FIXTURE_MODELS: Readonly<
   Record<string, readonly (readonly [ClinicFurnitureKey, number, number])[]>
 > = {
-  "clinic-reception": [["receptionDesk", 0, 0]],
-  "clinic-triage-records": [["supplyCabinet", 0, 0]],
+  "clinic-reception": [
+    ["receptionDesk", 0, 0],
+    ["waitingChair", 3.2, 1],
+  ],
+  "clinic-triage-records": [
+    ["supplyCabinet", 0, 0],
+    ["waitingChair", 2.4, 0],
+  ],
   "clinic-waiting-seats": [
     ["waitingBench", 0, 0],
     ["waitingChair", 2.6, 0.6],
@@ -108,6 +114,7 @@ export const CLINIC_FIXTURE_MODELS: Readonly<
     ["examCouch", 0, 0],
     ["supplyCabinet", 2.6, 0],
     ["waitingChair", -2.6, 0.6],
+    ["sideTable", -0.6, 2],
   ],
   "clinic-emergency-bed": [
     ["bed", 0, 0],
@@ -117,6 +124,7 @@ export const CLINIC_FIXTURE_MODELS: Readonly<
   ],
   "clinic-observation-beds": [
     ["bed", 0, 0],
+    ["sideTable", 1.2, 0],
     ["wheelchair", 0, 2.2],
     ["stretcher", 2.2, 0],
   ],
@@ -124,9 +132,65 @@ export const CLINIC_FIXTURE_MODELS: Readonly<
     ["bed", 0, 0],
     ["bed", 0, 3.4],
   ],
-  "clinic-nurses-station": [["utilityCart", 0, 0]],
-  "clinic-lab-bench": [["supplyCabinet", 0, 0]],
+  "clinic-nurses-station": [
+    ["utilityCart", 0, 0],
+    ["supplyCabinet", 2.4, 0],
+    ["waitingChair", -2, 1.2],
+  ],
+  "clinic-lab-bench": [
+    ["supplyCabinet", 0, 0],
+    ["waitingChair", -2.2, 0],
+  ],
   "clinic-diagnostics-desk": [["utilityCart", 0, 0]],
+};
+
+/** Cosmetic actions for each piece of clinic furniture, and the staff role that does them. Not wired to effects yet. */
+export type ClinicFurnitureAction = Readonly<{ id: string; label: string; role: string }>;
+export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurnitureAction[]>> = {
+  "clinic-reception": [
+    { id: "check-in", label: "Check in a visitor", role: "Receptionist" },
+    { id: "review-queue", label: "Review the queue", role: "Receptionist" },
+  ],
+  "clinic-triage-records": [
+    { id: "take-vitals", label: "Take vitals", role: "Nurse" },
+    { id: "file-records", label: "File patient records", role: "Records officer" },
+  ],
+  "clinic-waiting-seats": [
+    { id: "wait-turn", label: "Wait for your turn", role: "Visitor" },
+    { id: "call-patient", label: "Call the next patient", role: "Receptionist" },
+  ],
+  "clinic-consultation-1": [
+    { id: "examine", label: "Examine patient", role: "Doctor" },
+    { id: "take-history", label: "Take patient history", role: "Doctor" },
+    { id: "write-notes", label: "Write case notes", role: "Doctor" },
+  ],
+  "clinic-emergency-bed": [
+    { id: "stabilise", label: "Stabilise patient", role: "Doctor" },
+    { id: "check-drip", label: "Check the drip", role: "Nurse" },
+    { id: "set-tray", label: "Set out the tray", role: "Nurse" },
+  ],
+  "clinic-observation-beds": [
+    { id: "observe", label: "Observe patient", role: "Nurse" },
+    { id: "change-bedding", label: "Change bedding", role: "Nurse" },
+    { id: "transfer", label: "Transfer patient", role: "Porter" },
+  ],
+  "clinic-maternity-beds": [
+    { id: "delivery-watch", label: "Monitor labour", role: "Midwife" },
+    { id: "newborn-check", label: "Check the newborn", role: "Midwife" },
+  ],
+  "clinic-nurses-station": [
+    { id: "restock-cart", label: "Restock the cart", role: "Nurse" },
+    { id: "log-rounds", label: "Log ward rounds", role: "Nurse" },
+    { id: "collect-linen", label: "Collect linen", role: "Porter" },
+  ],
+  "clinic-lab-bench": [
+    { id: "run-test", label: "Run a test", role: "Lab technician" },
+    { id: "label-samples", label: "Label samples", role: "Lab technician" },
+  ],
+  "clinic-diagnostics-desk": [
+    { id: "scan-review", label: "Review scans", role: "Radiographer" },
+    { id: "restock-diagnostics", label: "Restock supplies", role: "Lab technician" },
+  ],
 };
 
 /** Floor footprints the furniture blocks, in layout metres. Each piece's footprint is its measured bounds, scaled and placed. */
@@ -150,4 +214,26 @@ export function clinicFurnitureSolids(): ClinicRect[] {
     }
   }
   return solids;
+}
+
+/** One tap target per fixture: the bounding footprint of all its pieces, in layout metres. */
+export function clinicFixtureFootprints(): Record<string, ClinicRect> {
+  const footprints: Record<string, ClinicRect> = {};
+  for (const [fixtureId, placements] of Object.entries(CLINIC_FIXTURE_MODELS)) {
+    const anchor = CLINIC_FIXTURE_ANCHORS[fixtureId];
+    if (!anchor) continue;
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const [key, dx, dz] of placements) {
+      const { bounds } = CLINIC_FURNITURE_MODELS[key];
+      x0 = Math.min(x0, anchor[0] + dx + bounds.x[0] * FURNITURE_SCALE);
+      x1 = Math.max(x1, anchor[0] + dx + bounds.x[1] * FURNITURE_SCALE);
+      z0 = Math.min(z0, anchor[1] + dz + bounds.z[0] * FURNITURE_SCALE);
+      z1 = Math.max(z1, anchor[1] + dz + bounds.z[1] * FURNITURE_SCALE);
+    }
+    footprints[fixtureId] = { x: x0, z: z0, width: x1 - x0, depth: z1 - z0 };
+  }
+  return footprints;
 }

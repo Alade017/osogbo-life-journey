@@ -20,7 +20,8 @@ import { VenueDaylightLighting, venueDaylightAt } from "@/components/3d/VenueDay
 import { useTradingClock } from "@/hooks/use-world-clock";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
-import { CLINIC_FIXTURE_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
+import { CLINIC_FIXTURE_ROOMS, CLINIC_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
+import { ClinicFurnitureSheet } from "./ClinicFurnitureSheet";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
@@ -78,6 +79,7 @@ export function ClinicVenue({
   const heading = useId();
   const [room, setRoom] = useState("reception");
   const [fixture, setFixture] = useState("clinic-reception");
+  const [openFurniture, setOpenFurniture] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
 
   const unavailable = useCallback(() => setStatus("fallback"), []);
@@ -126,11 +128,14 @@ export function ClinicVenue({
     setRoom(roomId);
   }, []);
 
-  const selectFixture = useCallback((fixtureId: string) => {
+  // Tapping a piece of furniture selects its area and opens its actions sheet.
+  const tapFurniture = useCallback((fixtureId: string) => {
     setFixture(fixtureId);
     const roomId = CLINIC_FIXTURE_ROOMS[fixtureId];
     if (roomId) setRoom(roomId);
+    setOpenFurniture(fixtureId);
   }, []);
+  const closeFurniture = useCallback(() => setOpenFurniture(null), []);
 
   return (
     <section
@@ -188,7 +193,7 @@ export function ClinicVenue({
                 onWalkTo={walk.walkTo}
                 fixtures={venue.fixtures}
                 selectedFixture={fixture}
-                onSelectFixture={selectFixture}
+                onSelectFixture={tapFurniture}
               />
               {character && (
                 <WorldCharacter
@@ -212,6 +217,17 @@ export function ClinicVenue({
           </VenueSceneBoundary>
         )}
         {status !== "fallback" && !walk.walking && <ClinicJoystick onChange={walk.drive} />}
+        {openFurniture && (
+          <ClinicFurnitureSheet
+            fixtureId={openFurniture}
+            label={venue.fixtures.find((item) => item.id === openFurniture)?.label ?? "Furniture"}
+            roomName={
+              CLINIC_ROOMS.find((area) => area.id === CLINIC_FIXTURE_ROOMS[openFurniture])?.name ??
+              "Clinic"
+            }
+            onClose={closeFurniture}
+          />
+        )}
         {status !== "fallback" && (
           <div role="group" aria-label="Camera view" className="clinic-camera-views">
             <button
