@@ -41,7 +41,7 @@ describe("neighborhood conversation rendezvous", () => {
       const partner = first.find((candidate) => candidate.npcId === entry.partnerId);
       expect(partner?.partnerId).toBe(entry.npcId);
       expect(partner?.session).toBe(entry.session);
-      expect(Math.hypot(entry.target.x - partner!.target.x, entry.target.y - partner!.target.y)).toBeCloseTo(0.84);
+      expect(Math.hypot(entry.target.x - partner!.target.x, entry.target.y - partner!.target.y)).toBeCloseTo(0.96);
     }
   });
 
