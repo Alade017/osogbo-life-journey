@@ -206,7 +206,7 @@ def _walls(prefix, lot):
     # Show the sliding leaf parked clear of the opening, rather than visually
     # blocking the route that the shared player/NPC collision geometry leaves open.
     leaf_width = max(0.0, gap - 0.1)
-    leaf_x = x - gap + leaf_width / 2
+    leaf_x = x - gap + 0.05
     box(f"{prefix}_gate", leaf_x, front_z, leaf_width, 0.08, 2.0, P["gate"])
     box(f"{prefix}_gate_trim", leaf_x, front_z + s * 0.05, leaf_width, 0.06, 0.12, P["gold"], y0=1.9)
 
