@@ -26,13 +26,16 @@ export type NpcResidentialSceneAdapter = Readonly<{
 
 function hasVerifiedRoute(
   route: readonly WorldPoint[] | null,
+  origin: WorldPoint,
   destination: WorldPoint,
 ): route is readonly WorldPoint[] {
   if (!route?.length || !route.every((point) =>
     Number.isFinite(point.x) && Number.isFinite(point.y)
   )) return false;
+  const start = route[0]!;
   const end = route[route.length - 1]!;
-  return Math.hypot(end.x - destination.x, end.y - destination.y) <= 0.15;
+  return Math.hypot(start.x - origin.x, start.y - origin.y) <= 0.15 &&
+    Math.hypot(end.x - destination.x, end.y - destination.y) <= 0.15;
 }
 
 /**
@@ -63,10 +66,10 @@ export function resolveNpcResidentialSceneAdapters(args: {
     if (!access || !compound.roadsideApproach) return [];
 
     const roadsideRoute = args.route(compound.roadsideApproach, access.courtyardApproach);
-    if (!hasVerifiedRoute(roadsideRoute, access.courtyardApproach)) return [];
+    if (!hasVerifiedRoute(roadsideRoute, compound.roadsideApproach, access.courtyardApproach)) return [];
 
     const gateRoute = args.route(access.courtyardApproach, access.gate);
-    if (!hasVerifiedRoute(gateRoute, access.gate)) return [];
+    if (!hasVerifiedRoute(gateRoute, access.courtyardApproach, access.gate)) return [];
 
     const interiorThreshold = args.toWorldPoint(access.entrance.x, access.entrance.y);
     if (!interiorThreshold.every(Number.isFinite)) return [];
