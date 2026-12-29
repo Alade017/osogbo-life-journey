@@ -42,7 +42,7 @@ export function observeNpcConversation(state:PopulationRuntime,args:Readonly<{
   const now=minute(state);
   const clear=()=>clearSocialRecovery(clearSocialRecovery(state,args.first.npcId,args.session),args.second.npcId,args.session);
   if(!first||!second||first===second||!args.active||!args.session.trim()||args.minute!==now||
-    !owns(first,args.scene)||!owns(second,args.scene)||!socialIntent(first)||!socialIntent(second)||
+    !owns(first,args.scene)||!owns(second,args.scene)||!samePopulationScene(first.destination!,second.destination!)||!socialIntent(first)||!socialIntent(second)||
     !validParticipant(args.first)||!validParticipant(args.second)||
     !Number.isFinite(args.maxDistance)||args.maxDistance<=0||args.maxDistance>3||
     Math.hypot(args.first.position[0]-args.second.position[0],args.first.position[1]-args.second.position[1])>args.maxDistance)return clear();
