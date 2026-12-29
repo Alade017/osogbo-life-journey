@@ -34,7 +34,7 @@ describe("population movement", () => {
     const parkResident = { ...generated, homeDistrictId: "old-garage" };
     const destination = resolvePopulationDestination(
       parkResident,
-      { activity: "recreation", place: "park", reason: "need", startedAt: 0 },
+      { activity: "recreation", place: "park", reason: "schedule", startedAt: 0 },
       (slug) => slug === "freedom-park",
     );
     expect(destination).toEqual({
