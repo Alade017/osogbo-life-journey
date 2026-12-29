@@ -44,6 +44,7 @@ import {
   confirmPopulationNeighborhoodReturn,
   confirmPopulationNeighborhoodPosition,
   populationNeighborhoodVenueApproaches,
+  populationNeighborhoodConversationApproaches,
   confirmPopulationVenueApproach,
   populationNeighborhoodBukaApproaches,
   confirmPopulationBukaApproach,
@@ -775,6 +776,7 @@ function ResidentialRestActor({
 function AmbientResidentActor({
   visible,
   walkingEnabled,
+  socializing,
   homeTarget,
   onHomeArrive,
   pathGridSize,
@@ -791,6 +793,7 @@ function AmbientResidentActor({
 }: {
   visible: boolean;
   walkingEnabled: boolean;
+  socializing: boolean;
   homeTarget: NpcPoint | null;
   onHomeArrive?: () => void;
   pathGridSize?: number;
@@ -869,14 +872,14 @@ function AmbientResidentActor({
       activity: "Out and about",
       available: true,
       isPaused: !walkingEnabled,
-      activityKind: walkingEnabled ? "walking" : "resting",
+      activityKind: socializing ? "socializing" : walkingEnabled ? "walking" : "resting",
       x: start.x,
       y: start.y,
       targetX: target.x,
       targetY: target.y,
       isMoving: true,
     }),
-    [resident, start, target, walkingEnabled],
+    [resident, start, target, walkingEnabled, socializing],
   );
 
   return (
@@ -1758,6 +1761,38 @@ export function R3FNeighborhoodSurface({
     () => new Map(venueApproaches.map((approach) => [approach.npcId, approach])),
     [venueApproaches],
   );
+  const conversationApproaches = useMemo(() => {
+    const residents = ambientRoster.map((resident) => {
+      const saved = population?.runtime?.agents.find((agent) => agent.identity.id === resident.id)?.neighborhoodPosition;
+      return {
+        id: resident.id,
+        position: saved?.sceneSlug === area.slug
+          ? { x: saved.x, y: saved.y }
+          : resident.start,
+      };
+    });
+    return populationNeighborhoodConversationApproaches(
+      population?.runtime ?? null,
+      area.slug,
+      residents,
+      (from, to) => {
+        const a = point(from.x, from.y), b = point(to.x, to.y);
+        return !!neighborhoodNpcPathWithFallback(
+          { x: a[0], y: a[2] },
+          { x: b[0], y: b[2] },
+          movementObstacles,
+          movementBounds,
+          [],
+          (NEIGHBORHOOD_TILE_SIZE * unit) / 2,
+          NEIGHBORHOOD_NPC_OBSTACLE_CLEARANCE * unit,
+        );
+      },
+    );
+  }, [ambientRoster, area.slug, movementObstacles, movementBounds, point, population?.runtime, unit]);
+  const conversationApproachByNpc = useMemo(
+    () => new Map(conversationApproaches.map((approach) => [approach.npcId, approach])),
+    [conversationApproaches],
+  );
   const bukaApproaches = useMemo(
     () => populationNeighborhoodBukaApproaches(population?.runtime ?? null, area.slug),
     [area.slug, population?.runtime],
@@ -2420,8 +2455,13 @@ export function R3FNeighborhoodSurface({
                 const ojaObaApproach = homeNavigation || venueApproach || bukaApproach || fuelMartApproach
                   ? null
                   : ojaObaApproachByNpc.get(resident.id) ?? null;
+                const conversationApproach = homeNavigation || venueApproach || bukaApproach ||
+                  fuelMartApproach || ojaObaApproach
+                  ? null
+                  : conversationApproachByNpc.get(resident.id) ?? null;
                 const homeTarget = homeNavigation?.target ?? venueApproach?.target ??
-                  bukaApproach?.target ?? fuelMartApproach?.target ?? ojaObaApproach?.target ?? null;
+                  bukaApproach?.target ?? fuelMartApproach?.target ?? ojaObaApproach?.target ??
+                  conversationApproach?.target ?? null;
                 return (
                   <AmbientResidentActor
                   key={resident.id}
@@ -2433,6 +2473,7 @@ export function R3FNeighborhoodSurface({
                     area.slug,
                   )}
                   homeTarget={homeTarget}
+                  socializing={conversationApproach !== null}
                   pathGridSize={homeTarget ? WORLD_SCALE.neighborhoodUnit * NEIGHBORHOOD_NPC_RESIDENTIAL_PATH_GRID : undefined}
                   onHomeArrive={() => {
                     const navigation = npcResidentialNavigation.get(resident.id);
