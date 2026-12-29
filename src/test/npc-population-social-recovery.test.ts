@@ -10,7 +10,7 @@ const agents=base.agents.slice(0,2).map(a=>({...a,needs:{...a.needs,social:30,mo
   effectiveDecision:{activity:"socialize",place:"park",reason:"social",startedAt:start} as const}));
 const initial:PopulationRuntime={...base,agents};
 const args={session:"mount",minute:start,scene,active:true,maxDistance:2,action:"greet" as const,
-  first:{npcId:agents[0]!.identity.id,position:[0,0] as const,available:true,moving:false,talking:true},
+  first:{npcId:agents[0]!.identity.id,position:[0,0] as const,available:true,moving:false,talking:true,facingPartner:true},
   second:{npcId:agents[1]!.identity.id,position:[1,0] as const,available:true,moving:false,talking:true}};
 const talk=(state:PopulationRuntime,offset:number,patch:Partial<typeof args>={})=>
   observeNpcConversation({...state,time:advanceGameTime(base.time,offset)},{...args,minute:start+offset,...patch});
