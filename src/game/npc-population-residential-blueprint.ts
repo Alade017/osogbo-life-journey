@@ -1,4 +1,5 @@
 import type { PopulationAgent } from "./npc-population-runtime";
+import type { NpcResidentialSceneRecord } from "./npc-population-residential-data";
 import { HOUSING, type HouseType } from "./housing/eligibility";
 import { HOUSE_ROOM_SIZE } from "@/components/game/housing/house-room-contract";
 import type { HouseSlot } from "@/components/game/housing/HouseRoomScene";
@@ -41,45 +42,44 @@ function hasResidentialFixtures(house: HouseType): boolean {
     );
 }
 
-/** Resolve a generic home, or a purchased home whose listing metadata identifies
- * this exact assigned compound. The blueprint remains layout metadata only.
+/** Resolve only against a validated scene record. Catalogue defaults are not
+ * residence assignments: the record must authorize this NPC and identify the
+ * exact compound and house type before an interior can be prepared.
  */
 export function resolveNpcResidentialInteriorBlueprint(
   agent: PopulationAgent,
+  record: Pick<NpcResidentialSceneRecord,
+    "compoundId" | "sceneSlug" | "districtId" | "houseTypeId" | "propertyId" | "authorizedNpcIds"
+  > | null,
 ): NpcResidentialInteriorBlueprint | null {
   const residence = agent.residentialHome;
   if (
     agent.identity.source !== "generated" ||
     !residence ||
+    !record ||
     residence.npcId !== agent.identity.id ||
     residence.districtId !== agent.identity.homeDistrictId ||
     !residence.compoundId.trim() ||
-    !residence.sceneSlug.trim()
+    !residence.sceneSlug.trim() ||
+    record.compoundId !== residence.compoundId ||
+    record.sceneSlug !== residence.sceneSlug ||
+    record.districtId !== residence.districtId ||
+    !record.authorizedNpcIds.includes(agent.identity.id)
   ) return null;
 
   const ownedHome = agent.ownedHome;
-  const mappedOwnership = ownedHome?.residenceMapping;
   if (ownedHome && (
-    !mappedOwnership ||
+    !ownedHome.residenceMapping ||
     ownedHome.districtId !== residence.districtId ||
-    mappedOwnership.districtId !== residence.districtId ||
-    mappedOwnership.compoundId !== residence.compoundId ||
-    mappedOwnership.sceneSlug !== residence.sceneSlug
+    ownedHome.residenceMapping.districtId !== residence.districtId ||
+    ownedHome.residenceMapping.compoundId !== residence.compoundId ||
+    ownedHome.residenceMapping.sceneSlug !== residence.sceneSlug ||
+    record.propertyId !== ownedHome.propertyId ||
+    record.houseTypeId !== ownedHome.houseTypeId
   )) return null;
+  if (!ownedHome && record.propertyId !== null) return null;
 
-  const house = ownedHome
-    ? HOUSING.find((candidate) => candidate.id === ownedHome.houseTypeId)
-    : HOUSING
-        .filter((candidate) =>
-          !!HOUSE_ROOM_SIZE[candidate.id] &&
-          validWalkableArea(candidate.walkable_area) &&
-          hasResidentialFixtures(candidate)
-        )
-        .slice()
-        .sort((a, b) =>
-          a.weekly_rent_minor - b.weekly_rent_minor ||
-          a.id.localeCompare(b.id)
-        )[0];
+  const house = HOUSING.find((candidate) => candidate.id === record.houseTypeId);
   if (
     !house?.home_slots ||
     !house.walkable_area ||
