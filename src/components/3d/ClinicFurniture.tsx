@@ -69,8 +69,11 @@ function ClinicFixtureTarget({
 /** The hospital furniture on the clinic's fixtures, at the same spots the walking rules block. */
 export function ClinicFurniture({
   onSelectFixture,
+  accidentActive = false,
 }: {
   onSelectFixture?: ((fixtureId: string) => void) | undefined;
+  /** Brings out the stretcher while a clinic accident is happening. */
+  accidentActive?: boolean;
 }) {
   const footprints = useMemo(() => clinicFixtureFootprints(), []);
   return (
@@ -88,7 +91,7 @@ export function ClinicFurniture({
               onSelect={onSelectFixture}
             />
           ))}
-        {clinicVisiblePlacements().map((piece) => (
+        {clinicVisiblePlacements(accidentActive).map((piece) => (
           <ClinicModelPart
             key={`${piece.fixtureId}:${piece.key}:${piece.index}`}
             unit={piece.key}

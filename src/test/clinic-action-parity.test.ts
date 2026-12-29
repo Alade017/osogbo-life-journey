@@ -3,8 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLINIC_FIXTURE_ACTIONS } from "@/game/clinic-furniture";
 
+// clinic_visit_action is redefined by later migrations; the newest definition is the live one.
 const migration = readFileSync(
-  resolve(__dirname, "../../supabase/migrations/20261229120000_clinic_health_actions.sql"),
+  resolve(__dirname, "../../supabase/migrations/20261230090000_clinic_accidents.sql"),
   "utf8",
 );
 

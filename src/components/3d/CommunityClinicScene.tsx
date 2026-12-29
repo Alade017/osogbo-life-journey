@@ -1163,7 +1163,14 @@ function Planter({ position }: { position: Point3 }) {
  * The compound is drawn in its base (unscaled) numbers and the whole group is scaled by YARD_SCALE,
  * so it matches the scaled yard walking layout.
  */
-function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, number])[] }) {
+function ClinicGrounds({
+  actors = [],
+  ambulanceOut = false,
+}: {
+  actors?: readonly (readonly [number, number])[];
+  /** The yard ambulance is out on the road during an accident; the moving one is drawn instead. */
+  ambulanceOut?: boolean;
+}) {
   const fenceZ = CLINIC_YARD_BASE.yardDepth / 2;
   const fenceX = CLINIC_YARD_BASE.yardWidth / 2;
   return (
@@ -1197,7 +1204,9 @@ function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, n
           />
         </group>
       ))}
-      <Ambulance position={[CLINIC_YARD_BASE.ambulance[0], 0, CLINIC_YARD_BASE.ambulance[1]]} />
+      {!ambulanceOut && (
+        <Ambulance position={[CLINIC_YARD_BASE.ambulance[0], 0, CLINIC_YARD_BASE.ambulance[1]]} />
+      )}
 
       <WaterTower position={[CLINIC_YARD_BASE.waterTower[0], 0, CLINIC_YARD_BASE.waterTower[1]]} />
       <Box position={[29, 0.72, -13]} size={[2.1, 1.4, 1.7]} color="#d2cfc4" />
@@ -1346,8 +1355,10 @@ function InteriorCutaway({
   onSelectFixture,
   onWalkTo,
   isNight = false,
+  accidentActive = false,
 }: {
   isNight?: boolean;
+  accidentActive?: boolean;
   selectedRoom: string;
   onRoomSelect?: ((id: string) => void) | undefined;
   fixtures: readonly VenueFixture[];
@@ -1358,7 +1369,7 @@ function InteriorCutaway({
   const wallHeight = CLINIC_BUILDING.cutawayWallHeight;
   return (
     <group name="community-clinic-interior-cutaway">
-      <ClinicFurniture onSelectFixture={onSelectFixture} />
+      <ClinicFurniture onSelectFixture={onSelectFixture} accidentActive={accidentActive} />
       {/* At night each area gets a warm ceiling light, so the interior reads inside the cutaway. */}
       {isNight &&
         CLINIC_ROOMS.map((room) => {
@@ -1427,6 +1438,77 @@ function InteriorCutaway({
  * The clinic and its yard render together. Outside, the player sees the exterior shell with its
  * roof. Inside, the roof and outer walls are cut away so the interior is the focus.
  */
+/** Seconds the rescue ambulance takes to drive from the yard onto the road. */
+const RESCUE_RUN_SECONDS = 10;
+
+/**
+ * The rescue run for a clinic accident: the ambulance leaves the yard by its gate, drives onto the road,
+ * and parks at the accident with a marker. Drawn only while an accident is active.
+ */
+function RescueRun({ active }: { active: boolean }) {
+  const ambulance = useRef<Group>(null);
+  const progress = useRef(0);
+  const { invalidate } = useThree();
+  const route = useMemo(() => {
+    type Point2 = readonly [number, number];
+    const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
+    const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
+    const roadCentreZ = fenceZ + walkwayDepth + kerbDepth + roadDepth / 2;
+    const start: Point2 = [CLINIC_EXTERIOR.ambulance[0], CLINIC_EXTERIOR.ambulance[1]];
+    const gate: Point2 = [CLINIC_EXTERIOR.ambulanceGateX, fenceZ];
+    const park: Point2 = [CLINIC_EXTERIOR.ambulanceGateX + 6, roadCentreZ];
+    const legs: [Point2, Point2][] = [
+      [start, gate],
+      [gate, park],
+    ];
+    const lengths = legs.map(([from, to]) => Math.hypot(to[0] - from[0], to[1] - from[1]));
+    return { legs, lengths, total: lengths.reduce((sum, length) => sum + length, 0), park };
+  }, []);
+
+  useEffect(() => {
+    progress.current = 0;
+    invalidate();
+  }, [active, invalidate]);
+
+  useFrame((_, delta) => {
+    const node = ambulance.current;
+    if (!node) return;
+    node.visible = active;
+    if (!active) return;
+    progress.current = Math.min(1, progress.current + delta / RESCUE_RUN_SECONDS);
+    // Constant speed along the route; the ambulance turns to face each leg as it goes.
+    let distance = progress.current * route.total;
+    const lastLeg = route.legs.length - 1;
+    for (const [index, [from, to]] of route.legs.entries()) {
+      const length = route.lengths[index] ?? 0;
+      if (distance <= length || index === lastLeg) {
+        const t = length === 0 ? 1 : Math.min(1, distance / length);
+        node.position.set(from[0] + (to[0] - from[0]) * t, 0, from[1] + (to[1] - from[1]) * t);
+        node.rotation.y = Math.atan2(to[0] - from[0], to[1] - from[1]);
+        break;
+      }
+      distance -= length;
+    }
+    if (progress.current < 1) invalidate();
+  });
+
+  const [parkX, parkZ] = route.park;
+  return (
+    <>
+      <group ref={ambulance} visible={false}>
+        <group scale={YARD_SCALE}>
+          <Ambulance position={[0, 0, 0]} />
+        </group>
+      </group>
+      {active && (
+        <group name="clinic-accident-marker" position={[parkX, 0, parkZ]}>
+          <Box position={[0, 0.12, 0]} size={[2.6, 0.2, 2.6]} color="#d83a3a" />
+        </group>
+      )}
+    </>
+  );
+}
+
 function CommunityClinicContents({
   outside = false,
   actors = [],
@@ -1437,10 +1519,13 @@ function CommunityClinicContents({
   onSelectFixture,
   onWalkTo,
   isNight = false,
+  accidentActive = false,
 }: {
   outside?: boolean;
   /** Night-time venue clock: lights street lamps and the exterior windows. */
   isNight?: boolean;
+  /** A clinic accident is happening: the rescue run plays and the stretcher is out. */
+  accidentActive?: boolean;
   /** Positions in layout metres of the player and any NPCs; gates open for those nearby. */
   actors?: readonly (readonly [number, number])[];
   selectedRoom?: string;
@@ -1473,8 +1558,9 @@ function CommunityClinicContents({
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
-      <ClinicGrounds actors={actors} />
+      <ClinicGrounds actors={actors} ambulanceOut={accidentActive} />
       <ClinicStreetContext isNight={isNight} />
+      <RescueRun active={accidentActive} />
       {outside ? (
         <ClinicExteriorBuilding isNight={isNight} />
       ) : (
@@ -1486,6 +1572,7 @@ function CommunityClinicContents({
           onSelectFixture={onSelectFixture}
           onWalkTo={onWalkTo}
           isNight={isNight}
+          accidentActive={accidentActive}
         />
       )}
     </group>

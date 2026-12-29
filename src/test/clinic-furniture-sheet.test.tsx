@@ -16,6 +16,7 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-consultation-1"
         label="Doctor's consultation room"
+        accidentActive={false}
         onClose={() => {}}
       />,
     );
@@ -28,7 +29,12 @@ describe("clinic furniture sheet", () => {
   it("closes from the close button", () => {
     const onClose = vi.fn();
     renderWithQuery(
-      <ClinicFurnitureSheet fixtureId="clinic-reception" label="Reception" onClose={onClose} />,
+      <ClinicFurnitureSheet
+        fixtureId="clinic-reception"
+        label="Reception"
+        accidentActive={false}
+        onClose={onClose}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Close furniture actions" }));
     expect(onClose).toHaveBeenCalled();
@@ -46,6 +52,7 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-reception"
         label="Reception desk"
+        accidentActive={false}
         onClose={() => {}}
       />,
     );
@@ -58,6 +65,7 @@ describe("clinic furniture sheet", () => {
       <ClinicFurnitureSheet
         fixtureId="clinic-consultation-1"
         label="Doctor's consultation room"
+        accidentActive={false}
         onClose={() => {}}
       />,
     );
@@ -77,6 +85,7 @@ describe("clinic furniture sheet", () => {
         "blood-pressure",
         "blood-test",
         "book-scan",
+        "emergency-response",
         "full-checkup",
         "pregnancy-check",
         "rest-bed",

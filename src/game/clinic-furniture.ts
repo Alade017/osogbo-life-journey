@@ -101,6 +101,8 @@ export type ClinicPlacementOptions = {
   hidden?: boolean;
   /** Drawn and blocking, but not a tap target: tapping it does not open the fixture's sheet. */
   passive?: boolean;
+  /** Drawn only while the named game event is active (e.g. the stretcher during a clinic accident). Never blocks walking. */
+  revealOn?: "accident";
 };
 
 export type ClinicPlacement = readonly [
@@ -134,7 +136,7 @@ export const CLINIC_FIXTURE_MODELS: Readonly<Record<string, readonly ClinicPlace
   "clinic-emergency-bed": [
     ["bed", 0, 0, { yaw: 0 }],
     ["ivStand", -2.2, 0.8, { yaw: 0, passive: true }],
-    ["stretcher", -2.2, -1.8, { yaw: 0, hidden: true }],
+    ["stretcher", -2.2, -1.8, { yaw: 0, revealOn: "accident" }],
   ],
   "clinic-observation-beds": [
     ["bed", 0, 0, { yaw: 0 }],
@@ -170,7 +172,8 @@ export type ClinicActionIcon =
   | "Syringe"
   | "FlaskConical"
   | "ScanLine"
-  | "ScanSearch";
+  | "ScanSearch"
+  | "Siren";
 
 /**
  * Player actions for each piece of clinic furniture. `durationSeconds` is how long the action takes,
@@ -184,6 +187,8 @@ export type ClinicFurnitureAction = Readonly<{
   priceNaira: number;
   /** Need changes applied by clinic_visit_action. Actions without effects are not available yet. */
   effects?: Readonly<{ health?: number; stress?: number }>;
+  /** Only offered while a clinic accident is happening. */
+  requiresAccident?: boolean;
 }>;
 
 export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurnitureAction[]>> = {
@@ -328,6 +333,15 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       durationSeconds: 5,
       priceNaira: 0,
     },
+    {
+      id: "emergency-response",
+      label: "Treat the injured",
+      icon: "Siren",
+      durationSeconds: 20,
+      priceNaira: 0,
+      effects: { health: 30 },
+      requiresAccident: true,
+    },
   ],
   "clinic-observation-beds": [
     {
@@ -429,7 +443,7 @@ export function clinicFurnitureSolids(): ClinicRect[] {
     const anchor = CLINIC_FIXTURE_ANCHORS[fixtureId];
     if (!anchor) continue;
     for (const placement of placements) {
-      if (placement[3]?.hidden) continue;
+      if (placement[3]?.hidden || placement[3]?.revealOn) continue;
       const e = placedExtent(anchor, placement);
       solids.push({ x: e.x0, z: e.z0, width: e.x1 - e.x0, depth: e.z1 - e.z0 });
     }
@@ -448,7 +462,7 @@ export function clinicFixtureFootprints(): Record<string, ClinicRect> {
     let z0 = Infinity;
     let z1 = -Infinity;
     for (const placement of placements) {
-      if (placement[3]?.hidden || placement[3]?.passive) continue;
+      if (placement[3]?.hidden || placement[3]?.revealOn || placement[3]?.passive) continue;
       const e = placedExtent(anchor, placement);
       x0 = Math.min(x0, e.x0);
       x1 = Math.max(x1, e.x1);
@@ -462,7 +476,7 @@ export function clinicFixtureFootprints(): Record<string, ClinicRect> {
 }
 
 /** The visible pieces to draw for each fixture, with their world positions and turns. */
-export function clinicVisiblePlacements(): {
+export function clinicVisiblePlacements(accidentActive = false): {
   fixtureId: string;
   key: ClinicFurnitureKey;
   x: number;
@@ -483,6 +497,7 @@ export function clinicVisiblePlacements(): {
     if (!anchor) continue;
     placements.forEach((placement, index) => {
       if (placement[3]?.hidden) return;
+      if (placement[3]?.revealOn === "accident" && !accidentActive) return;
       const [key, dx, dz, options] = placement;
       out.push({
         fixtureId,

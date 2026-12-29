@@ -20,6 +20,7 @@ import {
   MessageCircleQuestion,
   ScanLine,
   ScanSearch,
+  Siren,
   Smartphone,
   Stethoscope,
   Syringe,
@@ -66,6 +67,7 @@ const ACTION_ICONS: Record<ClinicActionIcon, LucideIcon> = {
   FlaskConical,
   ScanLine,
   ScanSearch,
+  Siren,
 };
 
 function priceLabel(priceNaira: number) {
@@ -94,11 +96,13 @@ function ClinicActionCard({
   action,
   busy,
   disabled,
+  missingLabel,
   onPerform,
 }: {
   action: ClinicFurnitureAction;
   busy: boolean;
   disabled: boolean;
+  missingLabel: string;
   onPerform: (action: ClinicFurnitureAction) => void;
 }) {
   const Icon = ACTION_ICONS[action.icon];
@@ -131,7 +135,7 @@ function ClinicActionCard({
             ))}
           </span>
         )}
-        {disabled && <span className="clinic-action-missing">Not available yet</span>}
+        {disabled && <span className="clinic-action-missing">{missingLabel}</span>}
       </button>
     </li>
   );
@@ -140,11 +144,13 @@ function ClinicActionCard({
 type Props = {
   fixtureId: string;
   label: string;
+  /** Whether a clinic accident is happening now; gates the emergency action. */
+  accidentActive: boolean;
   onClose: () => void;
 };
 
 /** Bottom sheet opened by tapping clinic furniture. Uses the house furniture panel's classes and styling. Actions with effects are performed on the server. */
-export function ClinicFurnitureSheet({ fixtureId, label, onClose }: Props) {
+export function ClinicFurnitureSheet({ fixtureId, label, accidentActive, onClose }: Props) {
   const actions = CLINIC_FIXTURE_ACTIONS[fixtureId] ?? [];
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [result, setResult] = useState<string>("");
@@ -204,7 +210,12 @@ export function ClinicFurnitureSheet({ fixtureId, label, onClose }: Props) {
                 key={action.id}
                 action={action}
                 busy={busyAction === action.id}
-                disabled={!action.effects}
+                disabled={!action.effects || (action.requiresAccident === true && !accidentActive)}
+                missingLabel={
+                  action.requiresAccident && !accidentActive
+                    ? "No emergency right now"
+                    : "Not available yet"
+                }
                 onPerform={perform}
               />
             ))}

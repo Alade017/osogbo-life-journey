@@ -23,6 +23,7 @@ import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
 import { CLINIC_FIXTURE_ANCHORS } from "@/game/clinic-furniture";
 import { CLINIC_FIXTURE_ROOMS, CLINIC_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
 import { ClinicFurnitureSheet } from "./ClinicFurnitureSheet";
+import { clinicAccidentQuery } from "@/lib/clinic-accident";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
@@ -67,6 +68,9 @@ export function ClinicVenue({
   const { data: character } = useQuery(q.character());
   const { data: ownsCar = false } = useOwnsCar(character?.id);
   const { data: equipment } = useQuery(q.equipment());
+  // A clinic accident is happening while this is set; it is checked on the server every few seconds.
+  const { data: accident } = useQuery(clinicAccidentQuery(character?.id));
+  const accidentActive = !!accident;
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const rawAppearance = character?.appearance;
   const appearance = useMemo(
@@ -201,6 +205,7 @@ export function ClinicVenue({
                 fixtures={venue.fixtures}
                 selectedFixture={fixture}
                 onSelectFixture={tapFurniture}
+                accidentActive={accidentActive}
               />
               {character && (
                 <WorldCharacter
@@ -234,6 +239,7 @@ export function ClinicVenue({
           <ClinicFurnitureSheet
             fixtureId={openFurniture}
             label={venue.fixtures.find((item) => item.id === openFurniture)?.label ?? "Furniture"}
+            accidentActive={accidentActive}
             onClose={closeFurniture}
           />
         )}
