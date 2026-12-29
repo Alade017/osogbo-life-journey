@@ -1904,6 +1904,24 @@ export function R3FNeighborhoodSurface({
     restingResidentIds,
     visibleAmbientIds,
   ]);
+
+  useEffect(() => {
+    const dispatch = population?.dispatch;
+    const sceneSlug = area.slug;
+    return () => {
+      if (!dispatch) return;
+      dispatch((current) => current.agents.reduce(
+        (next, agent) => {
+          const session = agent.socialRecoveryProgress?.session;
+          return session?.startsWith(`conversation:${sceneSlug}:`)
+            ? clearSocialRecovery(next, agent.identity.id, session)
+            : next;
+        },
+        current,
+      ));
+    };
+  }, [area.slug, population?.dispatch]);
+
   const bukaApproaches = useMemo(
     () => populationNeighborhoodBukaApproaches(population?.runtime ?? null, area.slug),
     [area.slug, population?.runtime],
