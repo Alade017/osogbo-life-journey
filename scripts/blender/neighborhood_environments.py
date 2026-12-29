@@ -47,10 +47,10 @@ DECOR = {
     "oke-fia": dict(
         prefix="hvq_", out="hillview-quarter.glb",
         houses={
-            "ne": "duplex", "se": "duplex", "sw": "duplex",
-            "n-east": "duplex", "n-far": "duplex", "s-east": "duplex", "s-far": "duplex",
-            "c-w": "duplex", "c-mid": "duplex", "c-east": "duplex", "c-far": "duplex",
-            "d-w": "duplex", "d-mid": "duplex", "d-east": "duplex", "d-far": "duplex",
+            "ne": "duplex", "se": "flat", "sw": "bungalow",
+            "n-east": "flat", "n-far": "duplex", "s-east": "bungalow", "s-far": "duplex",
+            "c-w": "bungalow", "c-mid": "duplex", "c-east": "flat", "c-far": "duplex",
+            "d-w": "bungalow", "d-mid": "flat", "d-east": "bungalow", "d-far": "flat",
         },
         benches=[],
         bins=[],
