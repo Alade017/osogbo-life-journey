@@ -29,6 +29,21 @@ describe("population movement", () => {
     expect(resolvePopulationDestination(npc, decision, () => true)).toEqual(destination);
     expect(resolvePopulationDestination(npc, decision, () => false)).toBeNull();
   });
+  it("resolves recreation to the canonical Freedom Park landmark in Old Garage", () => {
+    const generated = NPC_POPULATION.find((item) => item.source === "generated")!;
+    const parkResident = { ...generated, homeDistrictId: "old-garage" };
+    const destination = resolvePopulationDestination(
+      parkResident,
+      { activity: "recreation", place: "park", reason: "need", startedAt: 0 },
+      (slug) => slug === "freedom-park",
+    );
+    expect(destination).toEqual({
+      kind: "venue",
+      districtId: "old-garage",
+      locationSlug: "freedom-park",
+      landmarkId: "freedom-park",
+    });
+  });
   it("leaves restroom and individual home assignment unresolved", () => {
     expect(
       resolvePopulationDestination(
