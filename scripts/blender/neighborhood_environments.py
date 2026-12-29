@@ -210,7 +210,7 @@ def _walls(prefix, lot):
 def _flat_block(prefix, lot):
     """Two-storey 'modern flat' block with balcony band, windows, door and a roof tank."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    bw, bd = w * 0.62, d * 0.55
+    bw, bd = w * 0.72, d * 0.55
     cz = z - s * 0.4
     box(f"{prefix}_block", x, cz, bw, bd, 6.0, P["plaster"])
     box(f"{prefix}_roof", x, cz, bw + 0.3, bd + 0.3, 0.3, P["roof"], y0=6.0)
@@ -229,7 +229,7 @@ def _flat_block(prefix, lot):
 def _bungalow(prefix, lot):
     """Single-storey 3-bed bungalow with pitched-look roof slab and carport."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    bw, bd = w * 0.6, d * 0.5
+    bw, bd = w * 0.72, d * 0.5
     cz = z - s * 0.6
     box(f"{prefix}_block", x, cz, bw, bd, 3.2, P["plaster"])
     box(f"{prefix}_roof", x, cz, bw + 0.4, bd + 0.4, 0.35, P["roof"], y0=3.2)
@@ -244,7 +244,7 @@ def _bungalow(prefix, lot):
 def _duplex(prefix, lot):
     """GRA duplex: stone-clad two-storey with glass balcony and a stone carriage drive."""
     x, z, w, d, s = lot["x"], lot["z"], lot["w"], lot["d"], lot["side"]
-    bw, bd = w * 0.7, d * 0.55
+    bw, bd = w * 0.72, d * 0.55
     cz = z - s * 0.5
     box(f"{prefix}_block", x, cz, bw, bd, 6.4, P["stone"])
     box(f"{prefix}_roof", x, cz, bw + 0.4, bd + 0.4, 0.3, P["roof"], y0=6.4)
