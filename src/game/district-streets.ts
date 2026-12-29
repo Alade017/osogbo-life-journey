@@ -136,6 +136,8 @@ export const HOUSE_BLOCK = { width: 48, height: 38 } as const;
 const HOUSE_ROAD_REACH = 72;
 const HOUSE_SPACING = 80;
 const MAX_HOUSES = 6;
+/** Visual-only compound forms; these are deliberately not property catalogue house types. */
+const RESIDENTIAL_ARCHETYPES = ["bungalow", "flat", "duplex"] as const;
 
 /**
  * Places residential compounds beside the roads, clear of everything else. Houses prefer the
@@ -185,12 +187,11 @@ export function addHouseBlocks(area: NeighborhoodArea): NeighborhoodArea {
     if (!best) break;
     // Keep generated streets visually varied without pretending these visual forms are
     // catalogue house types or assigning any property ownership.
-    const residentialArchetypes = ["bungalow", "flat", "duplex"] as const;
     placed.push({
       id: `district-house-${index}`,
       kind: "compound",
       residential: true,
-      residentialArchetype: residentialArchetypes[index % residentialArchetypes.length],
+      residentialArchetype: RESIDENTIAL_ARCHETYPES[index % RESIDENTIAL_ARCHETYPES.length],
       x: best.x,
       y: best.y,
       width: HOUSE_BLOCK.width,
