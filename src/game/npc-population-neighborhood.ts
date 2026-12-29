@@ -731,8 +731,8 @@ export function populationNeighborhoodConversationApproaches(
         y: (pair.first.position.y + pair.second.position.y) / 2,
       };
       const firstTarget = {
-        x: midpoint.x - perpendicular.x * 0.42,
-        y: midpoint.y - perpendicular.y * 0.42,
+        x: midpoint.x - perpendicular.x * 0.48,
+        y: midpoint.y - perpendicular.y * 0.48,
       };
       const secondTarget = {
         x: midpoint.x + perpendicular.x * 0.42,
