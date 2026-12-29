@@ -11,13 +11,21 @@ const residence = {
   districtId: agent.identity.homeDistrictId!,
   approach: { x: 1, y: 1 },
 } as const;
+const sceneRecord = {
+  compoundId: residence.compoundId,
+  sceneSlug: residence.sceneSlug,
+  districtId: residence.districtId,
+  houseTypeId: "single-room",
+  propertyId: null,
+  authorizedNpcIds: [agent.identity.id],
+} as const;
 
 describe("NPC residential interior blueprint", () => {
-  it("uses the least-cost supported catalogue layout with valid bed and seat slots", () => {
+  it("uses the validated scene record's house type and authorized occupant", () => {
     const blueprint = resolveNpcResidentialInteriorBlueprint({
       ...agent,
       residentialHome: residence,
-    });
+    }, sceneRecord);
     expect(blueprint).not.toBeNull();
     expect(blueprint?.id).toBe(`npc-residence:${residence.compoundId}`);
     expect(blueprint?.houseType.id).toBe("single-room");
@@ -25,34 +33,23 @@ describe("NPC residential interior blueprint", () => {
     expect(blueprint?.slots.some((slot) => slot.slot_type === "seat")).toBe(true);
   });
 
-  it("does not create a room for a different NPC, district, or missing assignment", () => {
-    expect(resolveNpcResidentialInteriorBlueprint(agent)).toBeNull();
-    expect(resolveNpcResidentialInteriorBlueprint({
-      ...agent,
-      residentialHome: { ...residence, npcId: "another-npc" },
-    })).toBeNull();
-    expect(resolveNpcResidentialInteriorBlueprint({
-      ...agent,
-      residentialHome: { ...residence, districtId: "not-the-home-district" },
-    })).toBeNull();
-  });
-
-  it("does not apply a purchased house type to an unlinked compound footprint", () => {
+  it("rejects missing, mismatched, or unauthorized scene records", () => {
     expect(resolveNpcResidentialInteriorBlueprint({
       ...agent,
       residentialHome: residence,
-      ownedHome: {
-        propertyId: "purchased-property",
-        houseTypeId: "duplex",
-        districtId: residence.districtId,
-        purchasePrice: 100000,
-        purchasedAtMinute: 10,
-        residenceMapping: null,
-      },
-    })).toBeNull();
+    }, null)).toBeNull();
+    expect(resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+    }, { ...sceneRecord, compoundId: "another-compound" })).toBeNull();
+    expect(resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+    }, { ...sceneRecord, authorizedNpcIds: ["another-npc"] })).toBeNull();
+    expect(resolveNpcResidentialInteriorBlueprint(agent, sceneRecord)).toBeNull();
   });
 
-  it("uses an owned house type only when listing metadata maps it to the assigned compound", () => {
+  it("does not apply a purchased house type without an exact property and compound match", () => {
     const ownedHome = {
       propertyId: "mapped-property",
       houseTypeId: "duplex",
@@ -66,20 +63,48 @@ describe("NPC residential interior blueprint", () => {
         districtId: residence.districtId,
       },
     } as const;
+    const ownedRecord = {
+      ...sceneRecord,
+      houseTypeId: "duplex",
+      propertyId: "mapped-property",
+    };
     const blueprint = resolveNpcResidentialInteriorBlueprint({
       ...agent,
       residentialHome: residence,
       ownedHome,
-    });
+    }, ownedRecord);
     expect(blueprint?.houseType.id).toBe("duplex");
     expect(blueprint?.id).toContain(ownedHome.propertyId);
     expect(resolveNpcResidentialInteriorBlueprint({
       ...agent,
       residentialHome: residence,
-      ownedHome: {
-        ...ownedHome,
-        residenceMapping: { ...ownedHome.residenceMapping, compoundId: "another-compound" },
+      ownedHome,
+    }, { ...ownedRecord, propertyId: "another-property" })).toBeNull();
+    expect(resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+      ownedHome,
+    }, { ...ownedRecord, houseTypeId: "bungalow" })).toBeNull();
+  });
+
+  it("rejects an owned home whose mapping points to another compound", () => {
+    const ownedHome = {
+      propertyId: "mapped-property",
+      houseTypeId: "duplex",
+      districtId: residence.districtId,
+      purchasePrice: 250000,
+      purchasedAtMinute: 20,
+      residenceMapping: {
+        compoundId: "another-compound",
+        obstacleId: "compound-1",
+        sceneSlug: residence.sceneSlug,
+        districtId: residence.districtId,
       },
-    })).toBeNull();
+    } as const;
+    expect(resolveNpcResidentialInteriorBlueprint({
+      ...agent,
+      residentialHome: residence,
+      ownedHome,
+    }, { ...sceneRecord, houseTypeId: "duplex", propertyId: "mapped-property" })).toBeNull();
   });
 });
