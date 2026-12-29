@@ -74,6 +74,13 @@ describe("resolveVenueScene", () => {
     expect(resolveVenueScene("lantern-club", venue)).toBe("nightclub");
   });
 
+
+  it("opens Freedom Park on its canonical slug and supports the pre-migration alias", () => {
+    const park = getLocationVenueDesign("freedom-park", "Freedom Park");
+    expect(resolveVenueScene("freedom-park", park)).toBe("freedomPark");
+    expect(resolveVenueScene("neighborhood-play-park", park)).toBe("freedomPark");
+  });
+
   it("opens the Community Sports Ground in its compound scene", () => {
     const venue = getLocationVenueDesign("sports-ground", "Community Sports Ground");
     expect(resolveVenueScene("sports-ground", venue)).toBe("sportsGround");
