@@ -383,8 +383,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 70px;
-  height: 70px;
+  width: 56px;
+  height: 56px;
   border: 2px solid var(--primary-foreground);
   border-radius: 50%;
   background: var(--accent);
@@ -962,12 +962,12 @@
   .game-shell.city-game.navigation-redesign.home-hud .home-player-status {
     gap: 8px;
     width: 155px;
-    min-height: 52px;
+    min-height: 66px;
     padding-right: 10px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
   }
   .game-shell.city-game.navigation-redesign.home-hud .home-player-level {
     min-width: 20px;
@@ -2204,16 +2204,3 @@
   background: color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
-/* Player bubble uses the house screen avatar size (78px) at every width. */
-.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
-  min-height: 88px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
-  width: 78px;
-  height: 78px;
-}
-.game-shell.city-game.navigation-redesign.home-hud .home-player-level {
-  min-width: 26px;
-  height: 26px;
-  font-size: 12px;
-}
