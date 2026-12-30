@@ -354,26 +354,6 @@ function Wheel({ position }: { position: Point3 }) {
   );
 }
 
-function Ambulance({ position }: { position: Point3 }) {
-  return (
-    <group position={position}>
-      <Box position={[0, 1.15, 0]} size={[2.35, 2.1, 5.1]} color="#f5f4ee" />
-      <Box position={[0, 2.05, 0.35]} size={[2.2, 0.14, 4.8]} color="#ffffff" />
-      <Box position={[0, 1.15, 1.12]} size={[2.38, 0.34, 0.18]} color="#bd3434" />
-      <Box position={[0, 1.8, 1.28]} size={[1.4, 0.78, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[0, 1.82, -1.2]} size={[1.75, 0.72, 0.08]} color={WORLD_PALETTE.glass} />
-      <Box position={[0, 2.32, -0.1]} size={[1.15, 0.12, 0.7]} color="#d8d9d4" />
-      <Box position={[0, 2.45, -0.1]} size={[0.48, 0.18, 0.48]} color="#c73b3b" />
-      <Box position={[0, 1.38, 1.42]} size={[0.48, 0.5, 0.08]} color="#ffffff" />
-      <Box position={[0, 1.38, 1.47]} size={[0.12, 0.62, 0.09]} color="#c83232" />
-      <Box position={[0, 1.38, 1.47]} size={[0.62, 0.12, 0.09]} color="#c83232" />
-      {[-0.95, 0.95].flatMap((x) =>
-        [-1.65, 1.65].map((z) => <Wheel key={x + ":" + z} position={[x, 0.48, z]} />),
-      )}
-    </group>
-  );
-}
-
 function WaterTower({ position }: { position: Point3 }) {
   const [x, , z] = position;
   return (
@@ -1163,14 +1143,7 @@ function Planter({ position }: { position: Point3 }) {
  * The compound is drawn in its base (unscaled) numbers and the whole group is scaled by YARD_SCALE,
  * so it matches the scaled yard walking layout.
  */
-function ClinicGrounds({
-  actors = [],
-  ambulanceOut = false,
-}: {
-  actors?: readonly (readonly [number, number])[];
-  /** The yard ambulance is out on the road during an accident; the moving one is drawn instead. */
-  ambulanceOut?: boolean;
-}) {
+function ClinicGrounds({ actors = [] }: { actors?: readonly (readonly [number, number])[] }) {
   const fenceZ = CLINIC_YARD_BASE.yardDepth / 2;
   const fenceX = CLINIC_YARD_BASE.yardWidth / 2;
   return (
@@ -1204,9 +1177,6 @@ function ClinicGrounds({
           />
         </group>
       ))}
-      {!ambulanceOut && (
-        <Ambulance position={[CLINIC_YARD_BASE.ambulance[0], 0, CLINIC_YARD_BASE.ambulance[1]]} />
-      )}
 
       <WaterTower position={[CLINIC_YARD_BASE.waterTower[0], 0, CLINIC_YARD_BASE.waterTower[1]]} />
       <Box position={[29, 0.72, -13]} size={[2.1, 1.4, 1.7]} color="#d2cfc4" />
@@ -1495,11 +1465,8 @@ function RescueRun({ active }: { active: boolean }) {
   const [parkX, parkZ] = route.park;
   return (
     <>
-      <group ref={ambulance} visible={false}>
-        <group scale={YARD_SCALE}>
-          <Ambulance position={[0, 0, 0]} />
-        </group>
-      </group>
+      {/* Vehicle model goes here once uploaded; the route above already drives it. */}
+      <group ref={ambulance} visible={false} />
       {active && (
         <group name="clinic-accident-marker" position={[parkX, 0, parkZ]}>
           <Box position={[0, 0.12, 0]} size={[2.6, 0.2, 2.6]} color="#d83a3a" />
@@ -1558,7 +1525,7 @@ function CommunityClinicContents({
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
-      <ClinicGrounds actors={actors} ambulanceOut={accidentActive} />
+      <ClinicGrounds actors={actors} />
       <ClinicStreetContext isNight={isNight} />
       <RescueRun active={accidentActive} />
       {outside ? (
