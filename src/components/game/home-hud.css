@@ -2203,3 +2203,17 @@
   border-color: color-mix(in srgb, var(--foreground) 24%, transparent);
   background: color-mix(in srgb, var(--foreground) 12%, transparent);
 }
+
+/* Player bubble uses the house screen avatar size (78px) at every width. */
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  min-height: 88px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
+  width: 78px;
+  height: 78px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-level {
+  min-width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
