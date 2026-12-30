@@ -2765,3 +2765,14 @@
 .pi-profile .pi-badges .pi-badge {
   padding: 0.35rem;
 }
+
+/* House scene size for the profile avatar card, at every width. Later than the mobile stage rules above, so it wins. */
+.pi-look-view .pi-wardrobe-preview {
+  min-height: 490px;
+}
+.pi-look-view .pi-wardrobe-preview .pi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
