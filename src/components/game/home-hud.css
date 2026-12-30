@@ -2181,3 +2181,25 @@
 .game-shell.city-game.navigation-redesign.home-hud:has(.home-today-panel) .game-camera-shortcut {
   visibility: hidden;
 }
+
+/* Player bubble in the house scene card style: house surface, 16px radius, card elevation. Size is unchanged. */
+.game-shell.city-game.navigation-redesign.home-hud .home-player-status {
+  border: 1px solid var(--color-surface);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--foreground);
+  box-shadow: var(--elevation-card);
+  backdrop-filter: none;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-portrait {
+  border: 0;
+  border-radius: 12px;
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-level {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+}
+.game-shell.city-game.navigation-redesign.home-hud .home-player-energy-meter {
+  border-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
