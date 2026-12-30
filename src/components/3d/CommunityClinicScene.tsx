@@ -1,8 +1,17 @@
 import { ClinicFurniture } from "./ClinicFurniture";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
+import { Text, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, type Group } from "three";
+import {
+  BufferGeometry,
+  DoubleSide,
+  Float32BufferAttribute,
+  Mesh,
+  MeshStandardMaterial,
+  type Group,
+  type Object3D,
+} from "three";
+import { CLINIC_AMBULANCE } from "@/game/clinic-vehicle";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -1410,15 +1419,40 @@ function InteriorCutaway({
  */
 /** Seconds the rescue ambulance takes to drive from the yard onto the road. */
 const RESCUE_RUN_SECONDS = 10;
+/** How often the roof strobes swap colour while an accident is happening. */
+const STROBE_MS = 400;
+
+useGLTF.preload(CLINIC_AMBULANCE.url);
+
+/** Sets the emissive glow of every mesh with that name in the model. */
+function setGlow(root: Object3D, name: string, color: string, intensity: number) {
+  root.getObjectByName(name)?.traverse((node) => {
+    if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial)) return;
+    node.material.emissive.set(color);
+    node.material.emissiveIntensity = intensity;
+  });
+}
 
 /**
  * The rescue run for a clinic accident: the ambulance leaves the yard by its gate, drives onto the road,
- * and parks at the accident with a marker. Drawn only while an accident is active.
+ * and parks at a marker. Its lights come on during the run and the roof strobes flash while the accident
+ * lasts. Drawn only while an accident is active.
  */
 function RescueRun({ active }: { active: boolean }) {
   const ambulance = useRef<Group>(null);
   const progress = useRef(0);
+  const strobeRed = useRef(true);
   const { invalidate } = useThree();
+  const { scene } = useGLTF(CLINIC_AMBULANCE.url);
+  // Cloned so the glow changes below do not touch the shared model.
+  const vehicle = useMemo(() => {
+    const copy = scene.clone(true);
+    copy.traverse((node) => {
+      if (node instanceof Mesh && node.material instanceof MeshStandardMaterial)
+        node.material = node.material.clone();
+    });
+    return copy;
+  }, [scene]);
   const route = useMemo(() => {
     type Point2 = readonly [number, number];
     const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
@@ -1440,6 +1474,16 @@ function RescueRun({ active }: { active: boolean }) {
     invalidate();
   }, [active, invalidate]);
 
+  // The strobes swap while an accident is on. Each swap asks for one frame, so nothing renders between them.
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => {
+      strobeRed.current = !strobeRed.current;
+      invalidate();
+    }, STROBE_MS);
+    return () => window.clearInterval(timer);
+  }, [active, invalidate]);
+
   useFrame((_, delta) => {
     const node = ambulance.current;
     if (!node) return;
@@ -1459,14 +1503,21 @@ function RescueRun({ active }: { active: boolean }) {
       }
       distance -= length;
     }
-    if (progress.current < 1) invalidate();
+    // Headlights on while driving; brake lights brighter once parked; roof strobes alternate.
+    const parked = progress.current >= 1;
+    setGlow(vehicle, CLINIC_AMBULANCE.headlights, "#fff4d0", 1.2);
+    setGlow(vehicle, CLINIC_AMBULANCE.brakeLights, "#ff2020", parked ? 1.6 : 0.3);
+    setGlow(vehicle, CLINIC_AMBULANCE.roofRed, "#ff2a2a", strobeRed.current ? 2.5 : 0);
+    setGlow(vehicle, CLINIC_AMBULANCE.roofBlue, "#2a6bff", strobeRed.current ? 0 : 2.5);
+    if (!parked) invalidate();
   });
 
   const [parkX, parkZ] = route.park;
   return (
     <>
-      {/* Vehicle model goes here once uploaded; the route above already drives it. */}
-      <group ref={ambulance} visible={false} />
+      <group ref={ambulance} visible={false}>
+        <primitive object={vehicle} />
+      </group>
       {active && (
         <group name="clinic-accident-marker" position={[parkX, 0, parkZ]}>
           <Box position={[0, 0.12, 0]} size={[2.6, 0.2, 2.6]} color="#d83a3a" />
