@@ -194,11 +194,11 @@ export function CityMapDashboard(
     : null;
   const billboards = useQuery(q.billboards());
   const advertisements = useQuery(q.advertisements());
+  // The place the character is in can always be entered again from the map, even after a visit to their home.
   const stationArrival =
     selectedDestination &&
     character.data &&
-    selectedDestination.id === character.data.current_location_id &&
-    !character.data.inside_home_property_id
+    selectedDestination.id === character.data.current_location_id
       ? mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
       : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
