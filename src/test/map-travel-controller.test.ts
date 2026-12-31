@@ -97,6 +97,72 @@ describe("map travel transaction controller", () => {
     expect(result.current.state.phase).toBe("arrived");
     expect(arrival).toHaveBeenCalledOnce();
   });
+  it("shows the trip before arriving, from the place the character started at", async () => {
+    const order: string[] = [];
+    network.travel.mockImplementation(async () => {
+      order.push("travel");
+      return { travel_minutes: 4 };
+    });
+    network.navigate.mockImplementation(async () => {
+      order.push("navigate");
+    });
+    const animateTrip = vi.fn(async () => {
+      order.push("animate");
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    clients.push(queryClient);
+    const hook = renderHook(() =>
+      useMapTravelController<{ id: string }>({
+        character: {
+          id: "character",
+          user_id: "account",
+          inside_home_property_id: null,
+          current_location_id: "origin-location",
+        },
+        queryClient,
+        navigate: network.navigate,
+        animateTrip,
+      }),
+    );
+    act(() => hook.result.current.select({ id: "place" }));
+    await act(async () => {
+      await hook.result.current.confirm("destination", "danfo");
+    });
+    expect(animateTrip).toHaveBeenCalledWith({
+      originLocationId: "origin-location",
+      destinationLandmarkId: "place",
+      destinationLocationId: "destination",
+      mode: "danfo",
+      minutes: 4,
+    });
+    expect(order).toEqual(["travel", "animate", "navigate"]);
+  });
+
+  it("still arrives when the trip animation fails", async () => {
+    network.navigate.mockReset();
+    network.navigate.mockResolvedValue(undefined);
+    network.travel.mockResolvedValue({ travel_minutes: 4 });
+    const animateTrip = vi.fn(async () => {
+      throw new Error("no road");
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    clients.push(queryClient);
+    const hook = renderHook(() =>
+      useMapTravelController<{ id: string }>({
+        character: { id: "character", user_id: "account", inside_home_property_id: null },
+        queryClient,
+        navigate: network.navigate,
+        animateTrip,
+      }),
+    );
+    act(() => hook.result.current.select({ id: "place" }));
+    await act(async () => {
+      await hook.result.current.confirm("destination", "danfo");
+    });
+    expect(network.navigate).toHaveBeenCalled();
+    expect(hook.result.current.state.phase).toBe("arrived");
+  });
+
   it("retries only destination loading after an accepted trip fails to synchronise", async () => {
     network.refresh.mockRejectedValueOnce(new Error("offline"));
     const { result } = setup();

@@ -25,6 +25,8 @@ import { townBuildingProfile } from "./town-building-profile";
 import { LandmarkItem3D } from "./LandmarkItem3D";
 import { SelectionRing3D } from "./SelectionRing3D";
 import { MapCameraRig } from "./MapCameraRig";
+import { MapTripVehicle3D } from "./MapTripVehicle3D";
+import type { MapTripLeg } from "@/game/map-trip";
 import { AtlasGround, AtlasPlaceModels } from "./OsogboAtlas";
 import { LockedPlaces3D, type LockedSourcePlace } from "./LockedPlaces3D";
 import { validateTownMapData } from "@/game/town-map-validation";
@@ -58,6 +60,7 @@ type Props = TownMapData &
     selectedLandmarkId?: string | null | undefined;
     travelMode?: import("@/lib/transport-service").TravelMode | null | undefined;
     travelPending?: boolean | undefined;
+    trip?: MapTripLeg | null | undefined;
     focusInsets?: import("./map-focus").MapFocusInsets | undefined;
   };
 
@@ -128,6 +131,16 @@ export function R3FTownSurface(props: Props) {
   const [cameraActive, setCameraActive] = useState(true);
   const [cameraReset, setCameraReset] = useState(0);
   const [followPlayer, setFollowPlayer] = useState(false);
+  const [tripPoint, setTripPoint] = useState<[number, number, number] | null>(null);
+  const tripActive = Boolean(props.trip);
+  useEffect(() => {
+    if (!tripActive) {
+      setTripPoint(null);
+      return;
+    }
+    setCameraActive(true);
+    setFollowPlayer(false);
+  }, [tripActive]);
   const [hovered, setHovered] = useState<string | null>(null);
   useEffect(() => {
     if (townMapValidationErrors.length > 0) onUnavailable();
@@ -241,9 +254,11 @@ export function R3FTownSurface(props: Props) {
               width={gridCols * cell}
               depth={gridRows * cell}
               target={
-                followPlayer && playerPoint
-                  ? playerPoint
-                  : (selectedTarget?.position ?? closeUpTarget ?? [0, 0, 0])
+                tripActive && tripPoint
+                  ? tripPoint
+                  : followPlayer && playerPoint
+                    ? playerPoint
+                    : (selectedTarget?.position ?? closeUpTarget ?? [0, 0, 0])
               }
               zoom={
                 closeUpTarget ? 1 / CLOSE_UP_DISTANCE_SCALE : props.selectedLandmarkId ? 2.4 : 1.1
@@ -358,7 +373,14 @@ export function R3FTownSurface(props: Props) {
                 />
               );
             })}
-            {playerPoint && (
+            {props.trip && (
+              <MapTripVehicle3D
+                key={props.trip.startedAt}
+                trip={props.trip}
+                onPoint={setTripPoint}
+              />
+            )}
+            {playerPoint && !props.trip && (
               <SelectionRing3D position={playerPoint} color="#084faf" radius={cell * 0.38} />
             )}
           </MapMarkerLayout>

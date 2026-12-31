@@ -17,14 +17,27 @@ import {
   type MapTravelTab,
 } from "./map-travel-state";
 
-type Player = Pick<Character, "id" | "user_id" | "inside_home_property_id">;
+type Player = Pick<Character, "id" | "user_id" | "inside_home_property_id"> &
+  Partial<Pick<Character, "current_location_id">>;
+
+/** What the map needs to animate a confirmed trip: where it started and what it cost in time. */
+export type TripAnimationRequest = {
+  originLocationId: string | null;
+  destinationLandmarkId: string;
+  destinationLocationId: string;
+  mode: TravelMode;
+  minutes: number;
+};
 /** Owns one destination flow. A confirmed trip can only retry synchronisation, never payment. */
 export function useMapTravelController<T extends { id: string }>({
   character,
   queryClient,
   navigate,
+  animateTrip,
 }: {
   character: Player | null | undefined;
+  /** Shows the trip on the map; resolves when it finishes. Cosmetic only: never blocks arrival. */
+  animateTrip?: ((request: TripAnimationRequest) => Promise<void>) | undefined;
   queryClient: QueryClient;
   navigate: (
     options:
@@ -174,8 +187,13 @@ export function useMapTravelController<T extends { id: string }>({
         }
         return;
       }
+      // Captured before the trip moves the character, so the map can draw where it started.
+      const originLocationId = character?.current_location_id ?? null;
+      let minutes = 0;
       try {
-        await rpc.travelToLocation({ locationId: destinationId, mode });
+        const trip = await rpc.travelToLocation({ locationId: destinationId, mode });
+        // The trip is paid for by now: a missing duration only shortens the animation.
+        minutes = trip?.travel_minutes ?? 0;
       } catch (error) {
         if (current()) dispatch({ type: "fail", message: mapTravelError(error) });
         return;
@@ -183,6 +201,20 @@ export function useMapTravelController<T extends { id: string }>({
       if (!current()) return;
       confirmed.current = destinationId;
       dispatch({ type: "confirmed", destinationId });
+      if (animateTrip) {
+        try {
+          await animateTrip({
+            originLocationId,
+            destinationLandmarkId: state.landmark.id,
+            destinationLocationId: destinationId,
+            mode,
+            minutes,
+          });
+        } catch {
+          // The trip is paid for; a failed animation must not hold the arrival.
+        }
+        if (!current()) return;
+      }
       try {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["character"], refetchType: "none" }),
