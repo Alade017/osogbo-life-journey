@@ -6585,7 +6585,23 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      npc_residential_scene_data: {
+        Row: {
+          authorized_npc_ids: Json | null;
+          compound_id: string | null;
+          district_id: string | null;
+          fixtures: Json | null;
+          house_type_id: string | null;
+          household_id: string | null;
+          location_id: string | null;
+          lot_id: string | null;
+          obstacle_id: string | null;
+          property_id: string | null;
+          residence_id: string | null;
+          scene_slug: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       inride_cancel: { Args: { p_trip: string }; Returns: Json };
