@@ -82,6 +82,20 @@ function GameLayout() {
     refetch,
     isRefetching,
   } = useQuery(q.character());
+  // Road accidents are real only for players out in the world: the server injures a player when a slot is open
+  // and they are out. Checked every 15 seconds wherever the player is; the clinic's ambulance state refreshes with it.
+  const characterId = character?.id;
+  useEffect(() => {
+    if (!characterId) return;
+    const check = () => {
+      void supabase.rpc("road_accident_check" as never).then(() => {
+        void qc.invalidateQueries({ queryKey: ["clinicAccident"] });
+      });
+    };
+    check();
+    const timer = window.setInterval(check, 15_000);
+    return () => window.clearInterval(timer);
+  }, [characterId, qc]);
   useOfflineCareerSettlement(character?.id);
   const { data: wallet } = useQuery({ ...q.wallet(), enabled: !!character });
   const { data: notes } = useQuery({ ...q.notifications(), enabled: !!character });

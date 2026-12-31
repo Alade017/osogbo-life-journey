@@ -1335,9 +1335,12 @@ function InteriorCutaway({
   onWalkTo,
   isNight = false,
   accidentActive = false,
+  accidentStartedAt = null,
 }: {
   isNight?: boolean;
   accidentActive?: boolean;
+  /** When the injury happened (ms since epoch); the ride is timed from it. */
+  accidentStartedAt?: number | null;
   selectedRoom: string;
   onRoomSelect?: ((id: string) => void) | undefined;
   fixtures: readonly VenueFixture[];
@@ -1417,8 +1420,9 @@ function InteriorCutaway({
  * The clinic and its yard render together. Outside, the player sees the exterior shell with its
  * roof. Inside, the roof and outer walls are cut away so the interior is the focus.
  */
-/** Seconds the rescue ambulance takes to drive from the yard onto the road. */
-const RESCUE_RUN_SECONDS = 10;
+/** Server timeline, in seconds after the injury: the ambulance reaches the spot at 15 and is back at the clinic at 40. */
+const RIDE_OUT_SECONDS = 15;
+const RIDE_END_SECONDS = 40;
 /** How often the roof strobes swap colour while an accident is happening. */
 const STROBE_MS = 400;
 
@@ -1434,13 +1438,12 @@ function setGlow(root: Object3D, name: string, color: string, intensity: number)
 }
 
 /**
- * The rescue run for a clinic accident: the ambulance leaves the yard by its gate, drives onto the road,
- * and parks at a marker. Its lights come on during the run and the roof strobes flash while the accident
- * lasts. Drawn only while an accident is active.
+ * The rescue run for a clinic accident. Its timing comes from the server: the ambulance drives out to the spot
+ * by 15 seconds, then back through the gate to the clinic by 40 seconds. The lights come on for the run and the
+ * roof strobes flash while the accident lasts. Drawn only while an accident is active.
  */
-function RescueRun({ active }: { active: boolean }) {
+function RescueRun({ active, startedAt }: { active: boolean; startedAt: number | null }) {
   const ambulance = useRef<Group>(null);
-  const progress = useRef(0);
   const strobeRed = useRef(true);
   const { invalidate } = useThree();
   const { scene } = useGLTF(CLINIC_AMBULANCE.url);
@@ -1461,18 +1464,18 @@ function RescueRun({ active }: { active: boolean }) {
     const start: Point2 = [CLINIC_EXTERIOR.ambulance[0], CLINIC_EXTERIOR.ambulance[1]];
     const gate: Point2 = [CLINIC_EXTERIOR.ambulanceGateX, fenceZ];
     const park: Point2 = [CLINIC_EXTERIOR.ambulanceGateX + 6, roadCentreZ];
-    const legs: [Point2, Point2][] = [
+    const out: [Point2, Point2][] = [
       [start, gate],
       [gate, park],
     ];
-    const lengths = legs.map(([from, to]) => Math.hypot(to[0] - from[0], to[1] - from[1]));
-    return { legs, lengths, total: lengths.reduce((sum, length) => sum + length, 0), park };
+    const back: [Point2, Point2][] = [
+      [park, gate],
+      [gate, start],
+    ];
+    const length = (legs: [Point2, Point2][]) =>
+      legs.reduce((sum, [from, to]) => sum + Math.hypot(to[0] - from[0], to[1] - from[1]), 0);
+    return { out, back, outLength: length(out), backLength: length(back), park };
   }, []);
-
-  useEffect(() => {
-    progress.current = 0;
-    invalidate();
-  }, [active, invalidate]);
 
   // The strobes swap while an accident is on. Each swap asks for one frame, so nothing renders between them.
   useEffect(() => {
@@ -1484,32 +1487,40 @@ function RescueRun({ active }: { active: boolean }) {
     return () => window.clearInterval(timer);
   }, [active, invalidate]);
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const node = ambulance.current;
     if (!node) return;
-    node.visible = active;
-    if (!active) return;
-    progress.current = Math.min(1, progress.current + delta / RESCUE_RUN_SECONDS);
-    // Constant speed along the route; the ambulance turns to face each leg as it goes.
-    let distance = progress.current * route.total;
-    const lastLeg = route.legs.length - 1;
-    for (const [index, [from, to]] of route.legs.entries()) {
-      const length = route.lengths[index] ?? 0;
-      if (distance <= length || index === lastLeg) {
-        const t = length === 0 ? 1 : Math.min(1, distance / length);
+    const elapsed = active && startedAt !== null ? (Date.now() - startedAt) / 1000 : Infinity;
+    const onRide = elapsed < RIDE_END_SECONDS;
+    node.visible = onRide;
+    if (!onRide) return;
+    // Walk the outbound or return legs at constant speed on the server's clock; face the way it is driving.
+    const outbound = elapsed < RIDE_OUT_SECONDS;
+    const legs = outbound ? route.out : route.back;
+    const total = outbound ? route.outLength : route.backLength;
+    const share = outbound
+      ? Math.max(0, elapsed) / RIDE_OUT_SECONDS
+      : (elapsed - RIDE_OUT_SECONDS) / (RIDE_END_SECONDS - RIDE_OUT_SECONDS);
+    let distance = Math.min(1, share) * total;
+    const lastLeg = legs.length - 1;
+    for (const [index, [from, to]] of legs.entries()) {
+      const legLength = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      if (distance <= legLength || index === lastLeg) {
+        const t = legLength === 0 ? 1 : Math.min(1, distance / legLength);
         node.position.set(from[0] + (to[0] - from[0]) * t, 0, from[1] + (to[1] - from[1]) * t);
         node.rotation.y = Math.atan2(to[0] - from[0], to[1] - from[1]);
         break;
       }
-      distance -= length;
+      distance -= legLength;
     }
-    // Headlights on while driving; brake lights brighter once parked; roof strobes alternate.
-    const parked = progress.current >= 1;
+    // Headlights on while driving; brake lights brighter at the spot; roof strobes alternate.
+    const atSpot = outbound && elapsed >= RIDE_OUT_SECONDS - 1;
     setGlow(vehicle, CLINIC_AMBULANCE.headlights, "#fff4d0", 1.2);
-    setGlow(vehicle, CLINIC_AMBULANCE.brakeLights, "#ff2020", parked ? 1.6 : 0.3);
+    setGlow(vehicle, CLINIC_AMBULANCE.brakeLights, "#ff2020", atSpot ? 1.6 : 0.3);
     setGlow(vehicle, CLINIC_AMBULANCE.roofRed, "#ff2a2a", strobeRed.current ? 2.5 : 0);
     setGlow(vehicle, CLINIC_AMBULANCE.roofBlue, "#2a6bff", strobeRed.current ? 0 : 2.5);
-    if (!parked) invalidate();
+    // The ride is timed by the server, so keep drawing frames until it ends.
+    invalidate();
   });
 
   const [parkX, parkZ] = route.park;
@@ -1538,12 +1549,15 @@ function CommunityClinicContents({
   onWalkTo,
   isNight = false,
   accidentActive = false,
+  accidentStartedAt = null,
 }: {
   outside?: boolean;
   /** Night-time venue clock: lights street lamps and the exterior windows. */
   isNight?: boolean;
   /** A clinic accident is happening: the rescue run plays and the stretcher is out. */
   accidentActive?: boolean;
+  /** When the injury happened (ms since epoch); the ride is timed from it. */
+  accidentStartedAt?: number | null;
   /** Positions in layout metres of the player and any NPCs; gates open for those nearby. */
   actors?: readonly (readonly [number, number])[];
   selectedRoom?: string;
@@ -1578,7 +1592,7 @@ function CommunityClinicContents({
       )}
       <ClinicGrounds actors={actors} />
       <ClinicStreetContext isNight={isNight} />
-      <RescueRun active={accidentActive} />
+      <RescueRun active={accidentActive} startedAt={accidentStartedAt} />
       {outside ? (
         <ClinicExteriorBuilding isNight={isNight} />
       ) : (

@@ -71,6 +71,7 @@ export function ClinicVenue({
   // A clinic accident is happening while this is set; it is checked on the server every few seconds.
   const { data: accident } = useQuery(clinicAccidentQuery(character?.id));
   const accidentActive = !!accident;
+  const accidentStartedAt = accident ? Date.parse(accident.startsAt) : null;
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const rawAppearance = character?.appearance;
   const appearance = useMemo(
@@ -206,6 +207,7 @@ export function ClinicVenue({
                 selectedFixture={fixture}
                 onSelectFixture={tapFurniture}
                 accidentActive={accidentActive}
+                accidentStartedAt={accidentStartedAt}
               />
               {character && (
                 <WorldCharacter
