@@ -375,7 +375,7 @@ function GameLayout() {
 
               {character && (
                 // Informational only: the notice never blocks taps on the game beneath it.
-                <div className="pointer-events-none fixed inset-x-3 top-3 z-40">
+                <div className="pointer-events-none fixed inset-x-3 bottom-24 z-40 md:bottom-4">
                   <RoadAccidentNotice characterId={character.id} />
                 </div>
               )}
