@@ -6600,7 +6600,36 @@ export type Database = {
           residence_id: string | null;
           scene_slug: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "npc_residences_house_type_id_fkey";
+            columns: ["house_type_id"];
+            isOneToOne: false;
+            referencedRelation: "house_types";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_residences_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: true;
+            referencedRelation: "game_properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_residential_compounds_district_id_fkey";
+            columns: ["district_id"];
+            isOneToOne: false;
+            referencedRelation: "map_districts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "npc_residential_compounds_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Functions: {
