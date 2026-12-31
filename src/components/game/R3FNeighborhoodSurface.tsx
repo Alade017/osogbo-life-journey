@@ -188,10 +188,10 @@ function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: nu
 }
 
 type NpcResidentialInteriorMountProps = {
-  agent: PopulationAgent;
+  agents: readonly PopulationAgent[];
   adapter: NpcResidentialSceneAdapter;
   overlayHost: MutableRefObject<HTMLDivElement>;
-  onMounted: () => void;
+  onMounted: (agent: PopulationAgent) => void;
 };
 
 /**
@@ -199,13 +199,13 @@ type NpcResidentialInteriorMountProps = {
  * moved to the interior until HouseRoom3D reports its first rendered frame.
  */
 function NpcResidentialInteriorMount({
-  agent,
+  agents,
   adapter,
   overlayHost,
   onMounted,
 }: NpcResidentialInteriorMountProps) {
   const [mounted, setMounted] = useState(false);
-  const notified = useRef(false);
+  const notified = useRef(new Set<string>());
   const slots = useMemo<HouseSlot[]>(
     () => (adapter.record.houseType.home_slots ?? []).map((slot) => ({ ...slot })),
     [adapter.record.houseType.home_slots],
@@ -215,11 +215,17 @@ function NpcResidentialInteriorMount({
     [adapter.record.placements],
   );
   const handleSceneAvailability = useCallback((available: boolean) => {
-    if (!available || notified.current) return;
-    notified.current = true;
-    setMounted(true);
-    onMounted();
-  }, [onMounted]);
+    if (available) setMounted(true);
+  }, []);
+  useEffect(() => {
+    if (!mounted) return;
+    for (const agent of agents) {
+      if (agent.residentialVisit?.phase !== "entering" ||
+          notified.current.has(agent.identity.id)) continue;
+      notified.current.add(agent.identity.id);
+      onMounted(agent);
+    }
+  }, [agents, mounted, onMounted]);
 
   return (
     <>
@@ -248,14 +254,15 @@ function NpcResidentialInteriorMount({
           onMovePosition={() => undefined}
         />
       </group>
-      {mounted && (
+      {mounted && agents.map((agent) => (
         <group
+          key={agent.identity.id}
           position={[...adapter.portal.interiorThreshold] as [number, number, number]}
           rotation={[0, adapter.interiorTransform.rotationY, 0]}
         >
           <PopulationNpcBody npc={agent.identity} moving={false} activity="idle" />
         </group>
-      )}
+      ))}
     </>
   );
 }
@@ -1094,15 +1101,29 @@ export function R3FNeighborhoodSurface({
     agent.residentialVisit?.sceneSlug === area.slug &&
     ["entering", "inside", "exiting"].includes(agent.residentialVisit.phase),
   );
-  const activeResidentialObstacleIds = new Set(
-    residentialVisitAgents.flatMap((agent) => {
-      if (agent.residentialVisit?.phase !== "inside" &&
-          agent.residentialVisit?.phase !== "exiting") return [];
+  const residentialInteriorGroups = useMemo(() => {
+    const groups = new Map<string, {
+      adapter: NpcResidentialSceneAdapter;
+      agents: PopulationAgent[];
+    }>();
+    for (const agent of residentialVisitAgents) {
       const adapter = residentialSceneAdapters.find(
         (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
       );
-      return adapter ? [adapter.record.obstacleId] : [];
-    }),
+      if (!adapter) continue;
+      const group = groups.get(adapter.record.residenceId) ?? { adapter, agents: [] };
+      group.agents.push(agent);
+      groups.set(adapter.record.residenceId, group);
+    }
+    return [...groups.values()];
+  }, [residentialVisitAgents, residentialSceneAdapters]);
+  const activeResidentialObstacleIds = new Set(
+    residentialInteriorGroups
+      .filter(({ agents }) => agents.some((agent) =>
+        agent.residentialVisit?.phase === "inside" ||
+        agent.residentialVisit?.phase === "exiting",
+      ))
+      .map(({ adapter }) => adapter.record.obstacleId),
   );
   const activeReturnIds = new Set(returnRoutes.keys());
   const self = players.find((player) => player.sessionId === selfSessionId);
@@ -1385,37 +1406,31 @@ export function R3FNeighborhoodSurface({
             />
           ))}
           {!overview &&
-            residentialVisitAgents.map((agent) => {
-              const adapter = residentialSceneAdapters.find(
-                (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
-              );
-              if (!adapter || !population?.dispatch) return null;
-              return (
-                <NpcResidentialInteriorMount
-                  key={agent.identity.id + ":" + adapter.record.residenceId}
-                  agent={agent}
-                  adapter={adapter}
-                  overlayHost={overlayHost}
-                  onMounted={() => population.dispatch((current) => {
-                    const active = current.agents.find(
-                      (candidate) => candidate.identity.id === agent.identity.id,
-                    );
-                    if (active?.residentialVisit?.phase !== "entering") return current;
-                    const minute =
-                      (current.time.day - 1) * 1440 +
-                      current.time.hour * 60 +
-                      current.time.minute;
-                    return applyNpcResidentialVisitCommand(current, {
-                      kind: "confirm-entry",
-                      npcId: agent.identity.id,
-                      portal: adapter.portal,
-                      minute,
-                      mountedResidenceId: adapter.record.residenceId,
-                    });
-                  })}
-                />
-              );
-            })}
+            residentialInteriorGroups.map(({ adapter, agents }) => (
+              <NpcResidentialInteriorMount
+                key={adapter.record.residenceId}
+                agents={agents}
+                adapter={adapter}
+                overlayHost={overlayHost}
+                onMounted={(agent) => population?.dispatch((current) => {
+                  const active = current.agents.find(
+                    (candidate) => candidate.identity.id === agent.identity.id,
+                  );
+                  if (active?.residentialVisit?.phase !== "entering") return current;
+                  const minute =
+                    (current.time.day - 1) * 1440 +
+                    current.time.hour * 60 +
+                    current.time.minute;
+                  return applyNpcResidentialVisitCommand(current, {
+                    kind: "confirm-entry",
+                    npcId: agent.identity.id,
+                    portal: adapter.portal,
+                    minute,
+                    mountedResidenceId: adapter.record.residenceId,
+                  });
+                })}
+              />
+            ))}
           {area.slug === "city-centre" &&
             (area.obstacles ?? [])
               .filter((obstacle) => obstacle.kind === "landmark")
