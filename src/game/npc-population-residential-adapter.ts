@@ -49,6 +49,20 @@ export function npcResidentialInteriorTransform(args: {
   };
 }
 
+/** Convert a point authored in HouseRoom3D local metres into neighbourhood world space. */
+export function npcResidentialInteriorWorldPoint(
+  transform: NpcResidentialInteriorTransform,
+  localPoint: readonly [number, number, number],
+): readonly [number, number, number] {
+  const rotatedX = transform.rotationY === Math.PI ? -localPoint[0] : localPoint[0];
+  const rotatedZ = transform.rotationY === Math.PI ? -localPoint[2] : localPoint[2];
+  return [
+    transform.position[0] + rotatedX,
+    transform.position[1] + localPoint[1],
+    transform.position[2] + rotatedZ,
+  ];
+}
+
 export type NpcResidentialSceneAdapter = Readonly<{
   record: NpcResidentialSceneRecord;
   compoundId: string;
@@ -60,7 +74,7 @@ export type NpcResidentialSceneAdapter = Readonly<{
   portal: NpcResidentialPortal;
   /** Exact transform that places the room doorway on the compound NPC doorway. */
   interiorTransform: NpcResidentialInteriorTransform;
-  restStations: readonly ResidentialRestStation[];
+  restStations: readonly ResidentialRestStation[];\n  /** Fixture anchors and approach points transformed into the neighbourhood world. */\n  worldRestStations: readonly ResidentialRestStation[];
 }>;
 
 function hasVerifiedRoute(
@@ -134,6 +148,18 @@ export function resolveNpcResidentialSceneAdapters(args: {
         station.authorizedNpcIds.some((npcId) => !record.authorizedNpcIds.includes(npcId))
       )
     ) return [];
+    const worldRestStations = restStations.map((station) => {
+      const anchor = npcResidentialInteriorWorldPoint(interiorTransform, station.anchor);
+      const approach = npcResidentialInteriorWorldPoint(interiorTransform, [
+        station.approach[0], station.anchor[1], station.approach[1],
+      ]);
+      return {
+        ...station,
+        anchor,
+        approach: [approach[0], approach[2]] as const,
+        facing: station.facing + interiorTransform.rotationY,
+      };
+    });
 
     return [{
       record,
@@ -144,6 +170,7 @@ export function resolveNpcResidentialSceneAdapters(args: {
       portal,
       interiorTransform,
       restStations,
+      worldRestStations,
     }];
   });
 }
