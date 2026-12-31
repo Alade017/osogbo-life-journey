@@ -28,6 +28,7 @@ describe("Freedom Park", () => {
   });
 
   it("connects the park play areas and pavilion entry while avoiding fixtures", () => {
+    expect(canWalkInPark("grounds", freedomPark.spawn)).toBe(true);
     expect(routeInPark("grounds", freedomPark.spawn, freedomPark.outsideDoor)?.at(-1)).toEqual(
       freedomPark.outsideDoor,
     );
@@ -39,6 +40,10 @@ describe("Freedom Park", () => {
         routeInPark("grounds", stop.point, freedomPark.outsideDoor)?.at(-1),
         stop.label,
       ).toEqual(freedomPark.outsideDoor);
+      expect(
+        routeInPark("grounds", stop.point, freedomPark.spawn)?.at(-1),
+        `${stop.label} to Old Garage gate`,
+      ).toEqual(freedomPark.spawn);
     }
     for (const stop of parkStops.pavilion) {
       expect(
