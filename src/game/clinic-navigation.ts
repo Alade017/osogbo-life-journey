@@ -47,12 +47,19 @@ function canWalkYard(point: ClinicPoint) {
   );
   if (!insideYard) {
     if (!inside(point, STREET_RECT, RADIUS)) return false;
+    if (parkedVehicle && inside(point, parkedVehicle, -RADIUS)) return false;
     return !CLINIC_YARD_SOLIDS.some((rect) => inside(point, rect, -RADIUS));
   }
   if (CLINIC_YARD_FENCE.some((rect) => inside(point, rect, -RADIUS))) return false;
   if (CLINIC_YARD_SOLIDS.some((rect) => inside(point, rect, -RADIUS))) return false;
   // The building walls are walkable only at the door gap, so the entrance joins the yard.
   return !CLINIC_WALLS.some((wall) => inside(point, wall, -RADIUS));
+}
+
+/** The ambulance parked at a road spot during an accident. Players walk around it while it is there. */
+let parkedVehicle: ClinicRect | null = null;
+export function setClinicParkedVehicle(rect: ClinicRect | null) {
+  parkedVehicle = rect;
 }
 
 export function canWalkClinic(point: ClinicPoint) {
