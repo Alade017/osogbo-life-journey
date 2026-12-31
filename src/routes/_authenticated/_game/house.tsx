@@ -2355,9 +2355,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
             />
           </div>
         )}
-        {(activeSleep ||
-          (!timedPillShown &&
-            (movement.walking || walkingTask || startingTask || timedActivity))) && (
+        {(activeSleep || (!timedPillShown && !!timedActivity)) && (
           <div className="house-task-actions" role="group" aria-label="Task controls">
             {activeSleep ? (
               <>
@@ -2372,7 +2370,7 @@ export function HousePage({ homeRoute = false }: { homeRoute?: boolean }) {
                 </button>
               </>
             ) : (
-              // Walking or a task without a pill: the Cancel button is the only way to stop it.
+              // A timed task without a pill: Cancel is its only stop. Walking has no Cancel.
               <button
                 type="button"
                 className="house-task-cancel"
