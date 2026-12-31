@@ -35,7 +35,9 @@ export type NeighborhoodNpcView = {
 export type NeighborhoodObject = {
   id: string;
   name: string;
-  kind: "home" | "market" | "work" | "npc";
+  kind: "home" | "market" | "work" | "npc" | "venue";
+  /** Stable destination slug for a dedicated walk-in venue entrance. */
+  venueSlug?: string;
   /** undefined = district-wide; null = no dedicated catalogue; string = stable shop slug. */
   shopSlug?: string | null;
   /** When true, movement skips solid building AABB and relies on explicit wall/prop colliders. */
@@ -758,6 +760,19 @@ function generatedNeighborhoodArea(
       { id: "market", name: `${name} shops`, kind: "market", ...market },
       { id: "work", name: `${name} opportunities`, kind: "work", ...work },
       { id: "npc", name: npcNames[0]!, kind: "npc", ...npc },
+      ...(slug === "old-garage"
+        ? [
+            {
+              id: "freedom-park-entrance",
+              name: "Freedom Park entrance",
+              kind: "venue" as const,
+              venueSlug: "freedom-park",
+              walkIn: true,
+              x: verticalMain,
+              y: horizontalMain,
+            },
+          ]
+        : []),
       {
         id: "pedestrian-market",
         name: npcNames[1]!,
