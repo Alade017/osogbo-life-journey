@@ -86,6 +86,31 @@ describe("neighborhood coordinates and interaction", () => {
     expect(neighborhoodAreaForSlug("residential").name).toBe("Residential District");
     expect(neighborhoodAreaForSlug("business-district").name).toBe("Business District");
   });
+  it("places the Freedom Park entrance on Old Garage's generated arterial intersection", () => {
+    const area = neighborhoodAreaForSlug("old-garage");
+    const entrance = area.objects.find((object) => object.id === "freedom-park-entrance");
+    const northSouth = area.roads?.find((road) => road.id === "district-arterial-north-south");
+    const eastWest = area.roads?.find((road) => road.id === "district-arterial-east-west");
+
+    expect(entrance).toMatchObject({
+      kind: "venue",
+      venueSlug: "freedom-park",
+      walkIn: true,
+      x: northSouth?.offset,
+      y: eastWest?.offset,
+    });
+    expect(northSouth?.type).toBe("arterial");
+    expect(eastWest?.type).toBe("arterial");
+    expect(
+      canOccupyNeighborhoodPoint(
+        { x: entrance!.x, y: entrance!.y },
+        { x: entrance!.x, y: entrance!.y },
+        area.objects,
+        area.obstacles,
+      ),
+    ).toBe(true);
+  });
+
   it("admits any stable slug with an active row and valid coordinates", () => {
     for (const slug of ["residential", "osogbo-central-mosque", "student-district"]) {
       expect(isPlayableDistrict(slug)).toBe(true);
