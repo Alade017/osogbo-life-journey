@@ -333,15 +333,6 @@ export const CLINIC_FIXTURE_ACTIONS: Readonly<Record<string, readonly ClinicFurn
       durationSeconds: 5,
       priceNaira: 0,
     },
-    {
-      id: "emergency-response",
-      label: "Treat the injured",
-      icon: "Siren",
-      durationSeconds: 20,
-      priceNaira: 0,
-      effects: { health: 30 },
-      requiresAccident: true,
-    },
   ],
   "clinic-observation-beds": [
     {

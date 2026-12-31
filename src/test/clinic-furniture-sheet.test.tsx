@@ -85,7 +85,6 @@ describe("clinic furniture sheet", () => {
         "blood-pressure",
         "blood-test",
         "book-scan",
-        "emergency-response",
         "full-checkup",
         "pregnancy-check",
         "rest-bed",

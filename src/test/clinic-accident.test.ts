@@ -34,13 +34,8 @@ describe("clinic accident furniture", () => {
     expect(footprint!.x).toBeGreaterThan(6.8 - 2.2);
   });
 
-  it("offers the emergency treatment only as an accident-only action", () => {
-    const action = CLINIC_FIXTURE_ACTIONS["clinic-emergency-bed"]?.find(
-      (item) => item.id === "emergency-response",
-    );
-    expect(action).toBeDefined();
-    expect(action?.priceNaira).toBe(0);
-    expect(action?.effects).toEqual({ health: 30 });
-    expect(action?.requiresAccident).toBe(true);
+  it("no longer offers a manual emergency action: treatment happens in the ambulance", () => {
+    const actions = CLINIC_FIXTURE_ACTIONS["clinic-emergency-bed"] ?? [];
+    expect(actions.some((item) => item.id === "emergency-response")).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import { CLINIC_FIXTURE_ACTIONS } from "@/game/clinic-furniture";
 
 // clinic_visit_action is redefined by later migrations; the newest definition is the live one.
 const migration = readFileSync(
-  resolve(__dirname, "../../supabase/migrations/20261230090000_clinic_accidents.sql"),
+  resolve(__dirname, "../../supabase/migrations/20261231090000_road_accident_injuries.sql"),
   "utf8",
 );
 
