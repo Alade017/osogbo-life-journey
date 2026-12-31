@@ -14,6 +14,7 @@ import {
   confirmPopulationNeighborhoodReturn,
   confirmPopulationResidentialDoorArrival,
 } from "@/game/npc-population-neighborhood";
+import { applyNpcResidentialVisitCommand } from "@/game/npc-population-residential-visit";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import {
@@ -1565,16 +1566,35 @@ export function R3FNeighborhoodSurface({
                       y: centerZ + actual.y / unit,
                     };
                     if (!arrived) {
-                      population?.dispatch((current) =>
-                        confirmPopulationNeighborhoodReturn(
+                      const adapter = residentialSceneAdapters.find(
+                        (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
+                      );
+                      const time = population?.runtime?.time;
+                      if (!adapter || !time) return;
+                      const minute = (time.day - 1) * 1440 + time.hour * 60 + time.minute;
+                      const atVerifiedCourtyard = Math.hypot(
+                        confirmed.x - adapter.access.courtyardApproach.x,
+                        confirmed.y - adapter.access.courtyardApproach.y,
+                      ) <= 0.12 / unit;
+                      population.dispatch((current) => {
+                        const returned = confirmPopulationNeighborhoodReturn(
                           current,
                           agent.identity.id,
                           area.slug,
                           confirmed,
                           target,
                           0.12 / unit,
-                        ),
-                      );
+                        );
+                        return atVerifiedCourtyard
+                          ? applyNpcResidentialVisitCommand(returned, {
+                              kind: "begin-entry",
+                              npcId: agent.identity.id,
+                              portal: adapter.portal,
+                              minute,
+                              atCourtyardApproach: true,
+                            })
+                          : returned;
+                      });
                     } else if (walkingToDoor) {
                       population?.dispatch((current) =>
                         confirmPopulationResidentialDoorArrival(
