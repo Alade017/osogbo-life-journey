@@ -453,6 +453,7 @@ export function PlayableNeighborhood() {
   const [activePanel, setActivePanel] = useState<InteractionPanel | null>(null);
   const [selectedBuildingName, setSelectedBuildingName] = useState<string | null>(null);
   const [selectedShopSlug, setSelectedShopSlug] = useState<string | null | undefined>(undefined);
+  const [selectedVenue, setSelectedVenue] = useState<{ slug: string; name: string } | null>(null);
   /** A tapped building or person the character is walking to; interaction opens on arrival. */
   const [pendingTargetId, setPendingTargetId] = useState<string | null>(null);
   /** Set while the character walks to its home door after Go home. */
@@ -693,6 +694,7 @@ export function PlayableNeighborhood() {
   );
   const interactionTargets = useMemo(() => {
     const buildings = area.objects.filter((object) => {
+      if (object.kind === "venue") return Boolean(object.venueSlug);
       if (object.kind === "home") return !!district?.personalHome && !!homeTypeId;
       if (object.kind === "market")
         return hasShopOffers || hasLocalBusinesses || hasBankServices || hasVenueInterior;
@@ -838,6 +840,7 @@ export function PlayableNeighborhood() {
     setCompoundOpen(false);
     setSelectedBuildingName(null);
     setSelectedShopSlug(undefined);
+    setSelectedVenue(null);
     setBusinessView("actions");
     setWorkView("actions");
     setSelectedNpcId(null);
@@ -1118,7 +1121,11 @@ export function PlayableNeighborhood() {
       if (!nearbyObject) return;
       setSelectedBuildingName(nearbyObject.kind === "npc" ? null : nearbyObject.name);
       setSelectedShopSlug(nearbyObject.kind === "market" ? nearbyObject.shopSlug : undefined);
-      if (nearbyObject.kind === "home") {
+      if (nearbyObject.kind === "venue" && nearbyObject.venueSlug) {
+        setSelectedVenue({ slug: nearbyObject.venueSlug, name: nearbyObject.name });
+        setBusinessView("interior");
+        setActivePanel("business");
+      } else if (nearbyObject.kind === "home") {
         activateHome();
       } else if (nearbyObject.kind === "npc") {
         setSelectedNpcId(nearbyObject.id);
@@ -1151,7 +1158,11 @@ export function PlayableNeighborhood() {
     if (!nearbyObject) return;
     setSelectedBuildingName(nearbyObject.kind === "npc" ? null : nearbyObject.name);
     setSelectedShopSlug(nearbyObject.kind === "market" ? nearbyObject.shopSlug : undefined);
-    if (nearbyObject.kind === "home") {
+    if (nearbyObject.kind === "venue" && nearbyObject.venueSlug) {
+      setSelectedVenue({ slug: nearbyObject.venueSlug, name: nearbyObject.name });
+      setBusinessView("interior");
+      setActivePanel("business");
+    } else if (nearbyObject.kind === "home") {
       enterHome.mutate();
     } else if (nearbyObject.kind === "npc") {
       setSelectedNpcId(nearbyObject.id);
@@ -1405,6 +1416,7 @@ export function PlayableNeighborhood() {
     setActivePanel(null);
     setSelectedBuildingName(null);
     setSelectedShopSlug(undefined);
+    setSelectedVenue(null);
     setSelectedNpcId(null);
   };
   const relationship = npcRelationships.data?.find((row) => row.npc_id === selectedNpc?.id);
@@ -1817,18 +1829,23 @@ export function PlayableNeighborhood() {
                           )}
                         </div>
                       )}
-                      {businessView === "interior" && currentLocation && (
+                      {businessView === "interior" && (selectedVenue || currentLocation) && (
                         <>
-                          <button
-                            type="button"
-                            className="neighborhood-map-link w-fit"
-                            onClick={() => setBusinessView("actions")}
-                          >
-                            Exit to the neighborhood
-                          </button>
+                          {!selectedVenue && (
+                            <button
+                              type="button"
+                              className="neighborhood-map-link w-fit"
+                              onClick={() => setBusinessView("actions")}
+                            >
+                              Exit to the neighborhood
+                            </button>
+                          )}
                           <LocationVenueScene
-                            slug={currentLocation.slug}
-                            locationName={currentLocation.name}
+                            slug={selectedVenue?.slug ?? currentLocation?.slug ?? ""}
+                            locationName={selectedVenue?.name ?? currentLocation?.name ?? ""}
+                            {...(selectedVenue
+                              ? { immersive: true, onExit: () => closeInteraction(false) }
+                              : {})}
                             {...(hasBankServices
                               ? { onBankServices: () => setBusinessView("bank") }
                               : {})}
