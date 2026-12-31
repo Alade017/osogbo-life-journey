@@ -29,6 +29,9 @@ type PopulationContextValue = Readonly<{
   houseOffers: readonly NpcHouseOffer[] | undefined;
   /** Validated residential scene records loaded from the authorized Supabase scene view. */
   residentialSceneRecords: readonly NpcResidentialSceneRecord[];
+  /** Distinguishes an empty successful view from a query that has not loaded or failed. */
+  residentialSceneState: "waiting" | "loading" | "ready" | "error";
+  residentialSceneError: string | null;
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
 }>;
@@ -124,6 +127,20 @@ export function NpcPopulationProvider({
     () => parseNpcResidentialSceneRecords(resolvedResidentialSceneRows),
     [resolvedResidentialSceneRows],
   );
+  const residentialSceneState = residentialSceneRows !== undefined
+    ? "ready"
+    : locations === undefined
+      ? "waiting"
+      : residentialSceneQuery.isError
+        ? "error"
+        : residentialSceneQuery.isSuccess && !residentialSceneQuery.isFetching
+          ? "ready"
+          : "loading";
+  const residentialSceneError = residentialSceneRows === undefined && residentialSceneQuery.isError
+    ? residentialSceneQuery.error instanceof Error
+      ? residentialSceneQuery.error.message
+      : "Residential scene data could not be loaded."
+    : null;
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   // Venue hours follow real Lagos time, so NPCs leave and return on the same schedule as the venues.
   const { hour: tradingHour } = useTradingClock();
@@ -156,8 +173,10 @@ export function NpcPopulationProvider({
       primeRideOffers,
       houseOffers,
       residentialSceneRecords,
+      residentialSceneState,
+      residentialSceneError,
     }),
-    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers, residentialSceneRecords],
+    [runtime, roadAccess, dispatch, inputs, foodCatalogue, primeRideOffers, houseOffers, residentialSceneRecords, residentialSceneState, residentialSceneError],
   );
   return <PopulationContext.Provider value={value}>{children}</PopulationContext.Provider>;
 }
