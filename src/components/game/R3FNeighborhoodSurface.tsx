@@ -15,6 +15,10 @@ import {
   confirmPopulationResidentialDoorArrival,
 } from "@/game/npc-population-neighborhood";
 import { applyNpcResidentialVisitCommand } from "@/game/npc-population-residential-visit";
+import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
+import type { HouseSlot } from "@/components/game/housing/HouseRoomScene";
+import type { NpcResidentialSceneAdapter } from "@/game/npc-population-residential-adapter";
+import type { PopulationAgent } from "@/game/npc-population-runtime";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
 import { findPopulationNpc, populationForNeighborhood } from "@/game/npc-population";
 import {
@@ -181,6 +185,79 @@ function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: nu
   }, [active, invalidate, hz]);
 
   return null;
+}
+
+type NpcResidentialInteriorMountProps = {
+  agent: PopulationAgent;
+  adapter: NpcResidentialSceneAdapter;
+  overlayHost: MutableRefObject<HTMLDivElement>;
+  onMounted: () => void;
+};
+
+/**
+ * Mount the authored residence inside the neighbourhood Canvas. The NPC is not
+ * moved to the interior until HouseRoom3D reports its first rendered frame.
+ */
+function NpcResidentialInteriorMount({
+  agent,
+  adapter,
+  overlayHost,
+  onMounted,
+}: NpcResidentialInteriorMountProps) {
+  const [mounted, setMounted] = useState(false);
+  const notified = useRef(false);
+  const slots = useMemo<HouseSlot[]>(
+    () => (adapter.record.houseType.home_slots ?? []).map((slot) => ({ ...slot })),
+    [adapter.record.houseType.home_slots],
+  );
+  const placements = useMemo(
+    () => [...adapter.record.placements],
+    [adapter.record.placements],
+  );
+  const handleSceneAvailability = useCallback((available: boolean) => {
+    if (!available || notified.current) return;
+    notified.current = true;
+    setMounted(true);
+    onMounted();
+  }, [onMounted]);
+
+  return (
+    <>
+      <group
+        position={adapter.interiorTransform.position}
+        rotation={[0, adapter.interiorTransform.rotationY, 0]}
+      >
+        <HouseRoom3D
+          canvasContentOnly
+          externalSceneEnvironment
+          overlayHostRef={overlayHost}
+          onSceneAvailability={handleSceneAvailability}
+          houseTypeId={adapter.record.houseTypeId}
+          accessoryBand="basic"
+          slots={slots}
+          placements={placements}
+          editMode={false}
+          moveEnabled={false}
+          inputBlocked
+          showCharacter={false}
+          wallsClosed={false}
+          doorOpen
+          onSelectPlacement={() => undefined}
+          onSelectSlot={() => undefined}
+          onMove={() => undefined}
+          onMovePosition={() => undefined}
+        />
+      </group>
+      {mounted && (
+        <group
+          position={adapter.portal.interiorThreshold}
+          rotation={[0, adapter.interiorTransform.rotationY, 0]}
+        >
+          <PopulationNpcBody npc={agent.identity} moving={false} activity="idle" />
+        </group>
+      )}
+    </>
+  );
 }
 
 function NeighborhoodNpcActor({
@@ -1013,6 +1090,18 @@ export function R3FNeighborhoodSurface({
     }
     return routes;
   }, [returningAgents, area, point, movementObstacles, movementBounds, unit, returnRoute]);
+  const residentialVisitAgents = populationAgents.filter((agent) =>
+    agent.residentialVisit?.sceneSlug === area.slug &&
+    ["entering", "inside", "exiting"].includes(agent.residentialVisit.phase),
+  );
+  const activeResidentialObstacleIds = new Set(
+    residentialVisitAgents.flatMap((agent) => {
+      const adapter = residentialSceneAdapters.find(
+        (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
+      );
+      return adapter ? [adapter.record.obstacleId] : [];
+    }),
+  );
   const activeReturnIds = new Set(returnRoutes.keys());
   const self = players.find((player) => player.sessionId === selfSessionId);
   const selfPoint = self && toScene(self, district.origin);
@@ -1285,7 +1374,7 @@ export function R3FNeighborhoodSurface({
                 />
               );
             })}
-          {compoundSpots.map((item) => (
+          {compoundSpots.filter((item) => !activeResidentialObstacleIds.has(item.id)).map((item) => (
             <ProceduralProp
               key={item.id}
               parts={item.parts}
@@ -1293,6 +1382,38 @@ export function R3FNeighborhoodSurface({
               rotation={item.rotation}
             />
           ))}
+          {!overview &&
+            residentialVisitAgents.map((agent) => {
+              const adapter = residentialSceneAdapters.find(
+                (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
+              );
+              if (!adapter || !population?.dispatch) return null;
+              return (
+                <NpcResidentialInteriorMount
+                  key={agent.identity.id + ":" + adapter.record.residenceId}
+                  agent={agent}
+                  adapter={adapter}
+                  overlayHost={overlayHost}
+                  onMounted={() => population.dispatch((current) => {
+                    const active = current.agents.find(
+                      (candidate) => candidate.identity.id === agent.identity.id,
+                    );
+                    if (active?.residentialVisit?.phase !== "entering") return current;
+                    const minute =
+                      (current.time.day - 1) * 1440 +
+                      current.time.hour * 60 +
+                      current.time.minute;
+                    return applyNpcResidentialVisitCommand(current, {
+                      kind: "confirm-entry",
+                      npcId: agent.identity.id,
+                      portal: adapter.portal,
+                      minute,
+                      mountedResidenceId: adapter.record.residenceId,
+                    });
+                  })}
+                />
+              );
+            })}
           {area.slug === "city-centre" &&
             (area.obstacles ?? [])
               .filter((obstacle) => obstacle.kind === "landmark")
@@ -1506,6 +1627,14 @@ export function R3FNeighborhoodSurface({
             returningAgents.map((agent) => {
               const agentReturnRoute = returnRoutes.get(agent.identity.id);
               if (!agentReturnRoute) return null;
+              const activeInteriorAdapter = residentialSceneAdapters.find(
+                (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
+              );
+              if (
+                activeInteriorAdapter &&
+                (agent.residentialVisit?.phase === "inside" ||
+                  agent.residentialVisit?.phase === "exiting")
+              ) return null;
               const arrived = agent.neighborhoodReturn?.status === "arrived";
               const start = agent.neighborhoodReturn?.position ?? agentReturnRoute.start;
               const doorTarget = agent.residentialHome?.sceneSlug === area.slug
