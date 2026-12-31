@@ -1569,14 +1569,16 @@ export function R3FNeighborhoodSurface({
                       const adapter = residentialSceneAdapters.find(
                         (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
                       );
-                      const time = population?.runtime?.time;
-                      if (!adapter || !time) return;
-                      const minute = (time.day - 1) * 1440 + time.hour * 60 + time.minute;
+                      if (!adapter || !population?.runtime) return;
                       const atVerifiedCourtyard = Math.hypot(
                         confirmed.x - adapter.access.courtyardApproach.x,
                         confirmed.y - adapter.access.courtyardApproach.y,
                       ) <= 0.12 / unit;
                       population.dispatch((current) => {
+                        const minute =
+                          (current.time.day - 1) * 1440 +
+                          current.time.hour * 60 +
+                          current.time.minute;
                         const returned = confirmPopulationNeighborhoodReturn(
                           current,
                           agent.identity.id,
