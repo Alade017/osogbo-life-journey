@@ -17,6 +17,12 @@ import {
 import { applyNpcResidentialVisitCommand } from "@/game/npc-population-residential-visit";
 import { HouseRoom3D } from "@/components/game/housing/HouseRoom3D";
 import type { HouseSlot } from "@/components/game/housing/HouseRoomScene";
+import {
+  HOUSE_ROOM_SIZE,
+  houseDoorThreshold,
+} from "@/components/game/housing/house-room-contract";
+import { findRoomPath, roomObstacles } from "@/game/house-navigation";
+import { planResidentialRest } from "@/game/npc-population-residential-rest";
 import type { NpcResidentialSceneAdapter } from "@/game/npc-population-residential-adapter";
 import type { PopulationAgent } from "@/game/npc-population-runtime";
 import { PopulationNpcBody } from "@/components/3d/PopulationNpcBody";
@@ -187,10 +193,72 @@ function ResidentNpcAnimationScheduler({ active, hz }: { active: boolean; hz: nu
   return null;
 }
 
+function NpcResidentialInteriorActor({
+  agent,
+  start,
+  route,
+}: {
+  agent: PopulationAgent;
+  start: readonly [number, number, number];
+  route: readonly (readonly [number, number])[] | null;
+}) {
+  const group = useRef<Group>(null);
+  const [moving, setMoving] = useState(Boolean(route?.length));
+  const waypointIndex = useRef(0);
+  const routeRef = useRef(route ?? []);
+  const signature = route?.map((point) => point.map((value) => value.toFixed(3)).join(",")).join("|") ?? "";
+  const signatureRef = useRef(signature);
+
+  useEffect(() => {
+    if (signatureRef.current === signature) return;
+    signatureRef.current = signature;
+    routeRef.current = route ?? [];
+    waypointIndex.current = route?.length && Math.hypot(
+      route[0]![0] - start[0],
+      route[0]![1] - start[2],
+    ) <= 0.2 ? 1 : 0;
+    setMoving(Boolean(route?.length && waypointIndex.current < route.length));
+  }, [route, signature, start]);
+
+  useFrame((_, delta) => {
+    const actor = group.current;
+    if (!actor || !moving) return;
+    const path = routeRef.current;
+    const waypoint = path[waypointIndex.current];
+    if (!waypoint) {
+      setMoving(false);
+      return;
+    }
+    const dx = waypoint[0] - actor.position.x;
+    const dz = waypoint[1] - actor.position.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance <= 0.045) {
+      waypointIndex.current += 1;
+      if (waypointIndex.current >= path.length) setMoving(false);
+      return;
+    }
+    const step = Math.min(distance, 1.35 * Math.min(Math.max(delta, 0), 0.1));
+    actor.position.x += (dx / distance) * step;
+    actor.position.z += (dz / distance) * step;
+    actor.rotation.y = Math.atan2(dx, dz);
+  });
+
+  return (
+    <group ref={group} position={[start[0], start[1], start[2]]}>
+      <PopulationNpcBody
+        npc={agent.identity}
+        moving={moving}
+        activity="idle"
+      />
+    </group>
+  );
+}
+
 type NpcResidentialInteriorMountProps = {
   agents: readonly PopulationAgent[];
   adapter: NpcResidentialSceneAdapter;
   overlayHost: MutableRefObject<HTMLDivElement>;
+  reservedStationIds: ReadonlySet<string>;
   onMounted: (agent: PopulationAgent) => void;
 };
 
@@ -202,6 +270,7 @@ function NpcResidentialInteriorMount({
   agents,
   adapter,
   overlayHost,
+  reservedStationIds,
   onMounted,
 }: NpcResidentialInteriorMountProps) {
   const [mounted, setMounted] = useState(false);
@@ -214,6 +283,72 @@ function NpcResidentialInteriorMount({
     () => [...adapter.record.placements],
     [adapter.record.placements],
   );
+  const [roomWidth, roomDepth] = HOUSE_ROOM_SIZE[adapter.record.houseTypeId]!;
+  const doorThreshold = useMemo(
+    () => houseDoorThreshold(adapter.record.houseTypeId, roomWidth, roomDepth),
+    [adapter.record.houseTypeId, roomWidth, roomDepth],
+  );
+  const obstacles = useMemo(
+    () => roomObstacles(
+      adapter.record.houseTypeId,
+      roomWidth,
+      roomDepth,
+      placements,
+      slots,
+      0,
+    ),
+    [adapter.record.houseTypeId, roomWidth, roomDepth, placements, slots],
+  );
+  const restRoutes = useMemo(() => {
+    const reservations = new Set(reservedStationIds);
+    const plans = new Map<string, {
+      stationId: string;
+      route: readonly (readonly [number, number])[];
+    }>();
+    const orderedAgents = [...agents].sort((a, b) =>
+      a.identity.id.localeCompare(b.identity.id),
+    );
+    for (const agent of orderedAgents) {
+      if (agent.residentialVisit?.phase !== "inside" || !agent.destination) continue;
+      const assignment = planResidentialRest({
+        agent,
+        scene: agent.destination,
+        stations: adapter.restStations,
+        position: [doorThreshold[0], doorThreshold[2]],
+        reservedStationIds: reservations,
+        canWalk: ([x, z]) =>
+          Number.isFinite(x) && Number.isFinite(z) &&
+          Math.abs(x) <= roomWidth / 2 - 0.3 &&
+          Math.abs(z) <= roomDepth / 2 - 0.3,
+        route: (from, to) => {
+          const path = findRoomPath(
+            [from[0], 0.06, from[1]],
+            [to[0], 0.06, to[1]],
+            roomWidth,
+            roomDepth,
+            obstacles,
+            true,
+          );
+          return path?.map((point) => [point[0], point[2]] as const) ?? null;
+        },
+      });
+      if (!assignment) continue;
+      reservations.add(assignment.station.id);
+      plans.set(agent.identity.id, {
+        stationId: assignment.station.id,
+        route: assignment.route,
+      });
+    }
+    return plans;
+  }, [
+    agents,
+    adapter.restStations,
+    doorThreshold,
+    obstacles,
+    roomWidth,
+    roomDepth,
+    reservedStationIds,
+  ]);
   const handleSceneAvailability = useCallback((available: boolean) => {
     if (available) setMounted(true);
   }, []);
@@ -254,15 +389,21 @@ function NpcResidentialInteriorMount({
           onMovePosition={() => undefined}
         />
       </group>
-      {mounted && agents.map((agent) => (
-        <group
-          key={agent.identity.id}
-          position={[...adapter.portal.interiorThreshold] as [number, number, number]}
-          rotation={[0, adapter.interiorTransform.rotationY, 0]}
-        >
-          <PopulationNpcBody npc={agent.identity} moving={false} activity="idle" />
-        </group>
-      ))}
+      {mounted && agents.map((agent) => {
+        const localRoute = restRoutes.get(agent.identity.id);
+        return (
+          <group
+            key={agent.identity.id}
+            rotation={[0, adapter.interiorTransform.rotationY, 0]}
+          >
+            <NpcResidentialInteriorActor
+              agent={agent}
+              start={[doorThreshold[0], doorThreshold[1], doorThreshold[2]]}
+              route={localRoute?.route ?? null}
+            />
+          </group>
+        );
+      })}
     </>
   );
 }
