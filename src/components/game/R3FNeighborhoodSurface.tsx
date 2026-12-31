@@ -1096,6 +1096,8 @@ export function R3FNeighborhoodSurface({
   );
   const activeResidentialObstacleIds = new Set(
     residentialVisitAgents.flatMap((agent) => {
+      if (agent.residentialVisit?.phase !== "inside" &&
+          agent.residentialVisit?.phase !== "exiting") return [];
       const adapter = residentialSceneAdapters.find(
         (candidate) => candidate.compoundId === agent.residentialHome?.compoundId,
       );
