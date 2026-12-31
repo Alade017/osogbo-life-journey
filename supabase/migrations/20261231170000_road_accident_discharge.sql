@@ -43,7 +43,7 @@ begin
   if not found or a.injured_at + interval '180 seconds' < now() then return null; end if;
 
   arrive := a.injured_at + interval '15 seconds';
-  depart := a.injured_at + interval '25 seconds';
+  depart := a.injured_at + interval '19 seconds';
   clinic_at := a.injured_at + interval '50 seconds';
   discharge_at := public._road_accident_discharge_at(a.injured_at);
 
