@@ -89,3 +89,17 @@ export function roadAccidentNotice(
       : "You are at the clinic.",
   };
 }
+
+/**
+ * Reports a collision during a trip. The server checks that a trip is under way, allows one collision
+ * per trip, and applies the damage (up to 30 health). `impact` is 0 to 1; the server clamps it.
+ * Nothing calls this yet: collision detection waits for trip traffic.
+ */
+export async function reportRoadCollision(impact: number): Promise<void> {
+  // road_collision_report is new and not yet in the generated Supabase types.
+  const { error } = await supabase.rpc(
+    "road_collision_report" as never,
+    { p_impact: impact } as never,
+  );
+  if (error) throw new Error(error.message);
+}
