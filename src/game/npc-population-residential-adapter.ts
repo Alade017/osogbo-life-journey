@@ -23,8 +23,8 @@ export type NpcResidentialInteriorTransform = Readonly<{
 /**
  * Align the actual HouseRoom3D doorway threshold with the authored NPC entrance.
  * The exterior compound model faces its gate along local +Z; HouseRoom3D's threshold
- * is on local -Z. A south-facing (+1) frontage therefore needs a half-turn, while a
- * north-facing (-1) frontage uses the room's native orientation.
+ * is on local -Z. The neighbourhood renderer rotates compounds by PI only for
+ * frontage.side === -1, so the room must use that same orientation rule.
  */
 export function npcResidentialInteriorTransform(args: {
   houseTypeId: string;
@@ -36,7 +36,7 @@ export function npcResidentialInteriorTransform(args: {
       !args.worldThreshold.every(Number.isFinite)) return null;
   const [width, depth] = size;
   const localThreshold = houseDoorThreshold(args.houseTypeId, width, depth);
-  const rotationY = args.frontageSide === 1 ? Math.PI : 0;
+  const rotationY = args.frontageSide === -1 ? Math.PI : 0;
   const rotatedX = rotationY === Math.PI ? -localThreshold[0] : localThreshold[0];
   const rotatedZ = rotationY === Math.PI ? -localThreshold[2] : localThreshold[2];
   return {
