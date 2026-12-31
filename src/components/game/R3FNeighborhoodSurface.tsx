@@ -389,21 +389,24 @@ function NpcResidentialInteriorMount({
           onMovePosition={() => undefined}
         />
       </group>
-      {mounted && agents.map((agent) => {
-        const localRoute = restRoutes.get(agent.identity.id);
-        return (
-          <group
-            key={agent.identity.id}
-            rotation={[0, adapter.interiorTransform.rotationY, 0]}
-          >
-            <NpcResidentialInteriorActor
-              agent={agent}
-              start={[doorThreshold[0], doorThreshold[1], doorThreshold[2]]}
-              route={localRoute?.route ?? null}
-            />
-          </group>
-        );
-      })}
+      {mounted && (
+        <group
+          position={[...adapter.interiorTransform.position] as [number, number, number]}
+          rotation={[0, adapter.interiorTransform.rotationY, 0]}
+        >
+          {agents.map((agent) => {
+            const localRoute = restRoutes.get(agent.identity.id);
+            return (
+              <NpcResidentialInteriorActor
+                key={agent.identity.id}
+                agent={agent}
+                start={[doorThreshold[0], doorThreshold[1], doorThreshold[2]]}
+                route={localRoute?.route ?? null}
+              />
+            );
+          })}
+        </group>
+      )}
     </>
   );
 }
@@ -1547,31 +1550,48 @@ export function R3FNeighborhoodSurface({
             />
           ))}
           {!overview &&
-            residentialInteriorGroups.map(({ adapter, agents }) => (
-              <NpcResidentialInteriorMount
-                key={adapter.record.residenceId}
-                agents={agents}
-                adapter={adapter}
-                overlayHost={overlayHost}
-                onMounted={(agent) => population?.dispatch((current) => {
-                  const active = current.agents.find(
-                    (candidate) => candidate.identity.id === agent.identity.id,
-                  );
-                  if (active?.residentialVisit?.phase !== "entering") return current;
-                  const minute =
-                    (current.time.day - 1) * 1440 +
-                    current.time.hour * 60 +
-                    current.time.minute;
-                  return applyNpcResidentialVisitCommand(current, {
-                    kind: "confirm-entry",
-                    npcId: agent.identity.id,
-                    portal: adapter.portal,
-                    minute,
-                    mountedResidenceId: adapter.record.residenceId,
-                  });
-                })}
-              />
-            ))}
+            residentialInteriorGroups.map(({ adapter, agents }) => {
+              const now = population?.runtime?.time;
+              const minute = now
+                ? (now.day - 1) * 1440 + now.hour * 60 + now.minute
+                : -1;
+              const reservedStationIds = new Set(
+                populationAgents.flatMap((agent) => {
+                  const progress = agent.residentialRestProgress;
+                  return progress &&
+                    progress.residenceId === adapter.record.residenceId &&
+                    progress.lastMinute >= minute - 1
+                    ? [progress.stationId]
+                    : [];
+                }),
+              );
+              return (
+                <NpcResidentialInteriorMount
+                  key={adapter.record.residenceId}
+                  agents={agents}
+                  adapter={adapter}
+                  overlayHost={overlayHost}
+                  reservedStationIds={reservedStationIds}
+                  onMounted={(agent) => population?.dispatch((current) => {
+                    const active = current.agents.find(
+                      (candidate) => candidate.identity.id === agent.identity.id,
+                    );
+                    if (active?.residentialVisit?.phase !== "entering") return current;
+                    const currentMinute =
+                      (current.time.day - 1) * 1440 +
+                      current.time.hour * 60 +
+                      current.time.minute;
+                    return applyNpcResidentialVisitCommand(current, {
+                      kind: "confirm-entry",
+                      npcId: agent.identity.id,
+                      portal: adapter.portal,
+                      minute: currentMinute,
+                      mountedResidenceId: adapter.record.residenceId,
+                    });
+                  })}
+                />
+              );
+            })}
           {area.slug === "city-centre" &&
             (area.obstacles ?? [])
               .filter((obstacle) => obstacle.kind === "landmark")
