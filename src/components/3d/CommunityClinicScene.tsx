@@ -1,7 +1,7 @@
 import { ClinicFurniture } from "./ClinicFurniture";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Text, useGLTF } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BufferGeometry,
   DoubleSide,
@@ -13,6 +13,9 @@ import {
 } from "three";
 import { CLINIC_AMBULANCE } from "@/game/clinic-vehicle";
 import { setClinicParkedVehicle } from "@/game/clinic-navigation";
+import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import type { Appearance } from "@/game/avatar-appearance";
+import { injuredPlayerOnRoad, type ClinicInjuredLook } from "@/lib/clinic-accident";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -1427,6 +1430,12 @@ function InteriorCutaway({
  */
 const RIDE_OUT_SECONDS = 15;
 const RIDE_DEPART_SECONDS = 25;
+/** How far beside the parked ambulance the injured player lies, in layout metres. */
+const PATIENT_OFFSET_X = 2.2;
+/** Lying flat on the road: a standing figure tipped over so its back is on the ground. */
+const LYING_TILT = -Math.PI / 2;
+/** Lifts the lying body so it rests on the road surface. */
+const LYING_LIFT = 0.16;
 const RIDE_END_SECONDS = 50;
 /** How often the roof strobes swap colour while an accident is happening. */
 const STROBE_MS = 400;
@@ -1447,6 +1456,55 @@ function setGlow(root: Object3D, name: string, color: string, intensity: number)
  * by 15 seconds, then back through the gate to the clinic by 40 seconds. The lights come on for the run and the
  * roof strobes flash while the accident lasts. Drawn only while an accident is active.
  */
+/** Where the accident is: the road spot the ambulance parks at, in layout metres. */
+function accidentSpotLayout(): readonly [number, number] {
+  const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
+  const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
+  const roadCentreZ = fenceZ + walkwayDepth + kerbDepth + roadDepth / 2;
+  return [CLINIC_EXTERIOR.ambulanceGateX + 6, roadCentreZ];
+}
+
+/**
+ * The injured player, lying on the road beside the parked ambulance until it takes them at 25 seconds.
+ * Drawn in world metres, outside the scaled blueprint, so the figure keeps its real size.
+ */
+function InjuredPatient({
+  look,
+  startedAt,
+}: {
+  look: ClinicInjuredLook | null;
+  startedAt: number | null;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  const watching = !!look && startedAt !== null;
+  useEffect(() => {
+    if (!watching) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(timer);
+  }, [watching]);
+
+  if (!look || startedAt === null) return null;
+  if (!injuredPlayerOnRoad((now - startedAt) / 1000)) return null;
+  const [spotX, spotZ] = accidentSpotLayout();
+  return (
+    <group
+      name="clinic-injured-on-road"
+      position={[(spotX + PATIENT_OFFSET_X) * CLINIC_SCALE, 0, spotZ * CLINIC_SCALE]}
+    >
+      <group rotation={[LYING_TILT, 0, 0]} position={[0, LYING_LIFT, 0]}>
+        <WorldCharacter
+          name={look.name}
+          {...(look.gender ? { gender: look.gender } : {})}
+          {...(look.appearance ? { appearance: look.appearance as Appearance } : {})}
+          position={[0, 0, 0]}
+          animation="idle"
+        />
+      </group>
+    </group>
+  );
+}
+
 function RescueRun({ active, startedAt }: { active: boolean; startedAt: number | null }) {
   const ambulance = useRef<Group>(null);
   const strobeRed = useRef(true);
@@ -1579,6 +1637,7 @@ function CommunityClinicContents({
   isNight = false,
   accidentActive = false,
   accidentStartedAt = null,
+  injured = null,
 }: {
   outside?: boolean;
   /** Night-time venue clock: lights street lamps and the exterior windows. */
@@ -1587,6 +1646,8 @@ function CommunityClinicContents({
   accidentActive?: boolean;
   /** When the injury happened (ms since epoch); the ride is timed from it. */
   accidentStartedAt?: number | null;
+  /** The injured player's look while the accident is on; they lie on the road until the ambulance takes them. */
+  injured?: ClinicInjuredLook | null;
   /** Positions in layout metres of the player and any NPCs; gates open for those nearby. */
   actors?: readonly (readonly [number, number])[];
   selectedRoom?: string;
@@ -1597,46 +1658,49 @@ function CommunityClinicContents({
   onWalkTo?: ((point: readonly [number, number]) => void) | undefined;
 }) {
   return (
-    <group name="community-clinic-blueprint" scale={CLINIC_SCALE}>
-      {onWalkTo && (
-        // Invisible floor over the building and the yard: taps on corridors, clear floor or the
-        // grounds walk there. Room and furniture tiles sit above it and stop the event first.
-        <mesh
-          // Covers the yard and the street band, and sits above the road, kerbs and walkways so taps
-          // there reach the walk handler instead of the ground under them.
-          position={[0, 0.1, (CLINIC_STREET.nearZ + CLINIC_STREET.farZ) / 2]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          onClick={(event) => {
-            event.stopPropagation();
-            // event.point is in world metres; walking is in layout metres.
-            if (event.delta <= 5)
-              onWalkTo([event.point.x / CLINIC_SCALE, event.point.z / CLINIC_SCALE]);
-          }}
-        >
-          <planeGeometry
-            args={[CLINIC_STREET.halfWidth * 2, CLINIC_STREET.farZ - CLINIC_STREET.nearZ]}
+    <>
+      <group name="community-clinic-blueprint" scale={CLINIC_SCALE}>
+        {onWalkTo && (
+          // Invisible floor over the building and the yard: taps on corridors, clear floor or the
+          // grounds walk there. Room and furniture tiles sit above it and stop the event first.
+          <mesh
+            // Covers the yard and the street band, and sits above the road, kerbs and walkways so taps
+            // there reach the walk handler instead of the ground under them.
+            position={[0, 0.1, (CLINIC_STREET.nearZ + CLINIC_STREET.farZ) / 2]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            onClick={(event) => {
+              event.stopPropagation();
+              // event.point is in world metres; walking is in layout metres.
+              if (event.delta <= 5)
+                onWalkTo([event.point.x / CLINIC_SCALE, event.point.z / CLINIC_SCALE]);
+            }}
+          >
+            <planeGeometry
+              args={[CLINIC_STREET.halfWidth * 2, CLINIC_STREET.farZ - CLINIC_STREET.nearZ]}
+            />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        )}
+        <ClinicGrounds actors={actors} />
+        <ClinicStreetContext isNight={isNight} />
+        <RescueRun active={accidentActive} startedAt={accidentStartedAt} />
+        {outside ? (
+          <ClinicExteriorBuilding isNight={isNight} />
+        ) : (
+          <InteriorCutaway
+            selectedRoom={selectedRoom}
+            onRoomSelect={onRoomSelect}
+            fixtures={fixtures}
+            selectedFixture={selectedFixture}
+            onSelectFixture={onSelectFixture}
+            onWalkTo={onWalkTo}
+            isNight={isNight}
+            accidentActive={accidentActive}
           />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
-      )}
-      <ClinicGrounds actors={actors} />
-      <ClinicStreetContext isNight={isNight} />
-      <RescueRun active={accidentActive} startedAt={accidentStartedAt} />
-      {outside ? (
-        <ClinicExteriorBuilding isNight={isNight} />
-      ) : (
-        <InteriorCutaway
-          selectedRoom={selectedRoom}
-          onRoomSelect={onRoomSelect}
-          fixtures={fixtures}
-          selectedFixture={selectedFixture}
-          onSelectFixture={onSelectFixture}
-          onWalkTo={onWalkTo}
-          isNight={isNight}
-          accidentActive={accidentActive}
-        />
-      )}
-    </group>
+        )}
+      </group>
+      <InjuredPatient look={injured} startedAt={accidentStartedAt} />
+    </>
   );
 }
 

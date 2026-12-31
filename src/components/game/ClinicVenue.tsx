@@ -23,7 +23,7 @@ import { useClinicWalkthrough } from "@/hooks/use-clinic-walkthrough";
 import { CLINIC_FIXTURE_ANCHORS } from "@/game/clinic-furniture";
 import { CLINIC_FIXTURE_ROOMS, CLINIC_ROOMS, CLINIC_SCALE } from "@/game/community-clinic-layout";
 import { ClinicFurnitureSheet } from "./ClinicFurnitureSheet";
-import { clinicAccidentQuery } from "@/lib/clinic-accident";
+import { clinicAccidentQuery, clinicInjuredLookQuery } from "@/lib/clinic-accident";
 import { getLocationVenueDesign } from "@/lib/location-venue-designs";
 import { VenueSceneBoundary } from "./VenueSceneBoundary";
 import { WorldLoadingIndicator } from "./WorldLoadingIndicator";
@@ -72,6 +72,7 @@ export function ClinicVenue({
   const { data: accident } = useQuery(clinicAccidentQuery(character?.id));
   const accidentActive = !!accident;
   const accidentStartedAt = accident ? Date.parse(accident.startsAt) : null;
+  const { data: injured } = useQuery(clinicInjuredLookQuery(accidentActive));
   const playerEquipment = useMemo(() => normalizeEquippedItems(equipment), [equipment]);
   const rawAppearance = character?.appearance;
   const appearance = useMemo(
@@ -208,6 +209,7 @@ export function ClinicVenue({
                 onSelectFixture={tapFurniture}
                 accidentActive={accidentActive}
                 accidentStartedAt={accidentStartedAt}
+                injured={injured ?? null}
               />
               {character && (
                 <WorldCharacter
