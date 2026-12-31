@@ -224,7 +224,7 @@ function NpcResidentialInteriorMount({
   return (
     <>
       <group
-        position={adapter.interiorTransform.position}
+        position={[...adapter.interiorTransform.position] as [number, number, number]}
         rotation={[0, adapter.interiorTransform.rotationY, 0]}
       >
         <HouseRoom3D
@@ -250,7 +250,7 @@ function NpcResidentialInteriorMount({
       </group>
       {mounted && (
         <group
-          position={adapter.portal.interiorThreshold}
+          position={[...adapter.portal.interiorThreshold] as [number, number, number]}
           rotation={[0, adapter.interiorTransform.rotationY, 0]}
         >
           <PopulationNpcBody npc={agent.identity} moving={false} activity="idle" />
