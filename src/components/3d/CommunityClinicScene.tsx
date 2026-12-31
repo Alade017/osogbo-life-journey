@@ -22,7 +22,12 @@ import {
 } from "@/game/clinic-ambulance-spot";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { Appearance } from "@/game/avatar-appearance";
-import { injuredPlayerOnRoad, type ClinicInjuredLook } from "@/lib/clinic-accident";
+import {
+  injuredFallProgress,
+  injuredPlayerOnRoad,
+  INJURED_FALL_SECONDS,
+  type ClinicInjuredLook,
+} from "@/lib/clinic-accident";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
@@ -1475,6 +1480,15 @@ function InjuredPatient({
   startedAt: number | null;
 }) {
   const [now, setNow] = useState(() => Date.now());
+  const fall = useRef<Group>(null);
+  const { invalidate } = useThree();
+  // The tilt is set per frame, not as a prop, so the 500 ms visibility re-render cannot reset it.
+  useFrame(() => {
+    if (!fall.current || startedAt === null) return;
+    const elapsed = (Date.now() - startedAt) / 1000;
+    fall.current.rotation.x = LYING_TILT * injuredFallProgress(elapsed);
+    if (elapsed < INJURED_FALL_SECONDS) invalidate();
+  });
   const watching = !!look && startedAt !== null;
   useEffect(() => {
     if (!watching) return;
@@ -1491,9 +1505,9 @@ function InjuredPatient({
       name="clinic-injured-on-road"
       position={[(spotX + PATIENT_OFFSET_X) * CLINIC_SCALE, 0, spotZ * CLINIC_SCALE]}
     >
-      {/* Turned to lie along the road, then tipped flat onto its back. */}
+      {/* Turned to lie along the road, then tipped flat onto its back as it falls. */}
       <group rotation={[0, AMBULANCE_PARK_YAW, 0]}>
-        <group rotation={[LYING_TILT, 0, 0]} position={[0, LYING_LIFT, 0]}>
+        <group ref={fall} position={[0, LYING_LIFT, 0]}>
           <WorldCharacter
             name={look.name}
             {...(look.gender ? { gender: look.gender } : {})}

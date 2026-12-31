@@ -79,6 +79,13 @@ export function clinicInjuredLookQuery(enabled: boolean) {
 /** The injured player lies on the road until the ambulance takes them, at 25 seconds after the injury. */
 export const INJURED_LYING_UNTIL_SECONDS = 25;
 
+/** How far the fall has got, 0 to 1, given seconds since the injury. Eases out, so it lands softly. */
+export const INJURED_FALL_SECONDS = 0.5;
+export function injuredFallProgress(elapsedSeconds: number): number {
+  const t = Math.min(1, Math.max(0, elapsedSeconds / INJURED_FALL_SECONDS));
+  return 1 - (1 - t) * (1 - t);
+}
+
 /** Whether the injured player is still lying on the road, given seconds since the injury. */
 export function injuredPlayerOnRoad(elapsedSeconds: number): boolean {
   return elapsedSeconds >= 0 && elapsedSeconds < INJURED_LYING_UNTIL_SECONDS;

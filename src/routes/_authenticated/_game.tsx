@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { useOfflineCareerSettlement } from "@/hooks/use-offline-career-settlement";
 import { HomeDashboard } from "@/components/game/HomeDashboard";
 import { HomePlayerStatus } from "@/components/game/HomePlayerStatus";
-import { RoadAccidentNotice } from "@/components/game/RoadAccidentNotice";
 import { PhoneLauncher } from "@/components/game/PhoneLauncher";
 import { NotificationsPopup } from "@/components/game/NotificationsPopup";
 import { TopUpSheet } from "@/components/game/TopUpSheet";
@@ -371,13 +370,6 @@ function GameLayout() {
                   player={player}
                   variant={homeHud ? "home" : "outside"}
                 />
-              )}
-
-              {character && (
-                // Informational only: the notice never blocks taps on the game beneath it.
-                <div className="pointer-events-none fixed inset-x-3 bottom-24 z-40 md:bottom-4">
-                  <RoadAccidentNotice characterId={character.id} />
-                </div>
               )}
               <GameCameraShortcut />
               {character && <HomeDistrictPopup />}
