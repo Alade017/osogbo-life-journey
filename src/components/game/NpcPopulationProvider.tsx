@@ -27,7 +27,7 @@ type PopulationContextValue = Readonly<{
   primeRideOffers: readonly NpcPrimeRideOffer[] | undefined;
   /** Active priced residential listings from the existing property catalogue. */
   houseOffers: readonly NpcHouseOffer[] | undefined;
-  /** Validated residential scene records supplied by an authoritative loader; absent until connected. */
+  /** Validated residential scene records loaded from the authorized Supabase scene view. */
   residentialSceneRecords: readonly NpcResidentialSceneRecord[];
   isActive: (slug: string) => boolean;
   dispatch: (command: (current: PopulationRuntime) => PopulationRuntime) => void;
@@ -107,7 +107,7 @@ export function NpcPopulationProvider({
       : undefined;
   const residentialSceneQuery = useQuery({
     queryKey: ["npcResidentialSceneData"],
-    enabled: locations !== undefined,
+    enabled: locations !== undefined && residentialSceneRows === undefined,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("npc_residential_scene_data")
