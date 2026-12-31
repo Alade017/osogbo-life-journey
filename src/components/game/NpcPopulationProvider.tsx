@@ -41,7 +41,7 @@ export function NpcPopulationProvider({
   children,
 }: {
   locations: readonly unknown[] | undefined;
-  /** Raw rows from an authorized residential-scene loader. Never query a proposed table here. */
+  /** Optional fixture override for tests; production loads the authorized Supabase scene view. */
   residentialSceneRows?: readonly unknown[];
   children: ReactNode;
 }) {
@@ -105,9 +105,24 @@ export function NpcPopulationProvider({
     houseCatalogue.isSuccess && !houseCatalogue.isFetching
       ? houseCatalogue.data
       : undefined;
+  const residentialSceneQuery = useQuery({
+    queryKey: ["npcResidentialSceneData"],
+    enabled: locations !== undefined,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("npc_residential_scene_data")
+        .select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const resolvedResidentialSceneRows = residentialSceneRows ??
+    (residentialSceneQuery.isSuccess && !residentialSceneQuery.isFetching
+      ? residentialSceneQuery.data
+      : []);
   const residentialSceneRecords = useMemo(
-    () => parseNpcResidentialSceneRecords(residentialSceneRows ?? []),
-    [residentialSceneRows],
+    () => parseNpcResidentialSceneRecords(resolvedResidentialSceneRows),
+    [resolvedResidentialSceneRows],
   );
   const roadAccess = useMemo(() => populationRoadAccess(locations ?? []), [locations]);
   // Venue hours follow real Lagos time, so NPCs leave and return on the same schedule as the venues.
