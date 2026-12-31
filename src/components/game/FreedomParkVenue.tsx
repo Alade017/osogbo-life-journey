@@ -27,9 +27,11 @@ const worldPoint = ([x, z]: WalkPoint): [number, number, number] => [x, 0.04, z]
 export function FreedomParkVenue({
   locationName,
   onOpenActivities,
+  onExit,
 }: {
   locationName: string;
   onOpenActivities?: (() => void) | undefined;
+  onExit?: (() => void) | undefined;
 }) {
   const { data: character } = useQuery(q.character());
   const civicProject = useCivicProject(character?.id, freedomPark.slug);
@@ -100,6 +102,26 @@ export function FreedomParkVenue({
   const visit = (stop: ParkStop) => void walkTo(stop.point, stop);
   const inside = area === "pavilion";
 
+  async function exitToNeighbourhood() {
+    if (!onExit || doorBusy.current || area !== "grounds") return;
+    const [x, , z] = walker.positionRef.current;
+    const route = routeInPark("grounds", [x, z], freedomPark.spawn);
+    if (!route) {
+      setStatus("The route to the Old Garage gate is blocked.");
+      return;
+    }
+    doorBusy.current = true;
+    setCrossing(true);
+    setStatus("Walking to the Old Garage gate…");
+    try {
+      if (await walker.walk(route.map(worldPoint))) onExit();
+      else setStatus("Departure cancelled.");
+    } finally {
+      doorBusy.current = false;
+      setCrossing(false);
+    }
+  }
+
   return (
     <section className="destination-venue-root" aria-label={locationName}>
       <header>
@@ -158,6 +180,17 @@ export function FreedomParkVenue({
         >
           {inside ? "Return to park" : "Enter pavilion"}
         </Button>
+        {!inside && onExit && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full"
+            disabled={crossing || failed}
+            onClick={() => void exitToNeighbourhood()}
+          >
+            Return to Old Garage
+          </Button>
+        )}
         <nav
           className="venue-waypoints"
           aria-label={inside ? "Pavilion destinations" : "Park grounds destinations"}
