@@ -13,6 +13,13 @@ import {
 } from "three";
 import { CLINIC_AMBULANCE } from "@/game/clinic-vehicle";
 import { setClinicParkedVehicle } from "@/game/clinic-navigation";
+import {
+  AMBULANCE_MODEL_SCALE,
+  AMBULANCE_PARK_YAW,
+  accidentSpotPoint,
+  ambulanceParkPoint,
+  parkedAmbulanceRect,
+} from "@/game/clinic-ambulance-spot";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
 import type { Appearance } from "@/game/avatar-appearance";
 import { injuredPlayerOnRoad, type ClinicInjuredLook } from "@/lib/clinic-accident";
@@ -1456,14 +1463,6 @@ function setGlow(root: Object3D, name: string, color: string, intensity: number)
  * by 15 seconds, then back through the gate to the clinic by 40 seconds. The lights come on for the run and the
  * roof strobes flash while the accident lasts. Drawn only while an accident is active.
  */
-/** Where the accident is: the road spot the ambulance parks at, in layout metres. */
-function accidentSpotLayout(): readonly [number, number] {
-  const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
-  const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
-  const roadCentreZ = fenceZ + walkwayDepth + kerbDepth + roadDepth / 2;
-  return [CLINIC_EXTERIOR.ambulanceGateX + 6, roadCentreZ];
-}
-
 /**
  * The injured player, lying on the road beside the parked ambulance until it takes them at 25 seconds.
  * Drawn in world metres, outside the scaled blueprint, so the figure keeps its real size.
@@ -1486,20 +1485,23 @@ function InjuredPatient({
 
   if (!look || startedAt === null) return null;
   if (!injuredPlayerOnRoad((now - startedAt) / 1000)) return null;
-  const [spotX, spotZ] = accidentSpotLayout();
+  const [spotX, spotZ] = accidentSpotPoint();
   return (
     <group
       name="clinic-injured-on-road"
       position={[(spotX + PATIENT_OFFSET_X) * CLINIC_SCALE, 0, spotZ * CLINIC_SCALE]}
     >
-      <group rotation={[LYING_TILT, 0, 0]} position={[0, LYING_LIFT, 0]}>
-        <WorldCharacter
-          name={look.name}
-          {...(look.gender ? { gender: look.gender } : {})}
-          {...(look.appearance ? { appearance: look.appearance as Appearance } : {})}
-          position={[0, 0, 0]}
-          animation="idle"
-        />
+      {/* Turned to lie along the road, then tipped flat onto its back. */}
+      <group rotation={[0, AMBULANCE_PARK_YAW, 0]}>
+        <group rotation={[LYING_TILT, 0, 0]} position={[0, LYING_LIFT, 0]}>
+          <WorldCharacter
+            name={look.name}
+            {...(look.gender ? { gender: look.gender } : {})}
+            {...(look.appearance ? { appearance: look.appearance as Appearance } : {})}
+            position={[0, 0, 0]}
+            animation="idle"
+          />
+        </group>
       </group>
     </group>
   );
@@ -1525,11 +1527,9 @@ function RescueRun({ active, startedAt }: { active: boolean; startedAt: number |
   const route = useMemo(() => {
     type Point2 = readonly [number, number];
     const fenceZ = CLINIC_EXTERIOR.yardDepth / 2;
-    const { walkwayDepth, kerbDepth, roadDepth } = CLINIC_STREET_LANES;
-    const roadCentreZ = fenceZ + walkwayDepth + kerbDepth + roadDepth / 2;
     const start: Point2 = [CLINIC_EXTERIOR.ambulance[0], CLINIC_EXTERIOR.ambulance[1]];
     const gate: Point2 = [CLINIC_EXTERIOR.ambulanceGateX, fenceZ];
-    const park: Point2 = [CLINIC_EXTERIOR.ambulanceGateX + 6, roadCentreZ];
+    const park: Point2 = ambulanceParkPoint();
     const out: [Point2, Point2][] = [
       [start, gate],
       [gate, park],
@@ -1540,18 +1540,14 @@ function RescueRun({ active, startedAt }: { active: boolean; startedAt: number |
     ];
     const length = (legs: [Point2, Point2][]) =>
       legs.reduce((sum, [from, to]) => sum + Math.hypot(to[0] - from[0], to[1] - from[1]), 0);
-    const lastOut = out[out.length - 1] ?? [gate, park];
-    const parkYaw = Math.atan2(lastOut[1][0] - lastOut[0][0], lastOut[1][1] - lastOut[0][1]);
-    // The parked ambulance is about 2.6 m wide and 6 m long on the road, facing along it.
-    const parkedRect = { x: park[0] - 1.3, z: park[1] - 3, width: 2.6, depth: 6 };
     return {
       out,
       back,
       outLength: length(out),
       backLength: length(back),
       park,
-      parkYaw,
-      parkedRect,
+      parkYaw: AMBULANCE_PARK_YAW,
+      parkedRect: parkedAmbulanceRect(),
     };
   }, []);
 
@@ -1610,15 +1606,15 @@ function RescueRun({ active, startedAt }: { active: boolean; startedAt: number |
     invalidate();
   });
 
-  const [parkX, parkZ] = route.park;
+  const [spotX, spotZ] = accidentSpotPoint();
   return (
     <>
       <group ref={ambulance} visible={false}>
-        <primitive object={vehicle} />
+        <primitive object={vehicle} scale={AMBULANCE_MODEL_SCALE} />
       </group>
       {active && (
-        <group name="clinic-accident-marker" position={[parkX, 0, parkZ]}>
-          <Box position={[0, 0.12, 0]} size={[2.6, 0.2, 2.6]} color="#d83a3a" />
+        <group name="clinic-accident-marker" position={[spotX, 0, spotZ]}>
+          <Box position={[0, 0.12, 0]} size={[4, 0.2, 4]} color="#d83a3a" />
         </group>
       )}
     </>
