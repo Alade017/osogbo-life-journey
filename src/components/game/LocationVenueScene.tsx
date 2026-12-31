@@ -1586,7 +1586,11 @@ function OpenLocationVenueScene(props: {
             />
           }
         >
-          <FreedomParkVenue locationName={venue.name} onOpenActivities={props.onOpenActivities} />
+          <FreedomParkVenue
+            locationName={venue.name}
+            onOpenActivities={props.onOpenActivities}
+            onExit={props.onExit}
+          />
         </Suspense>
       </VenueSceneBoundary>
     );
