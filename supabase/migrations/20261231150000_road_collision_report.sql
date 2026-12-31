@@ -1,5 +1,6 @@
--- Collisions on a trip injure the player and call the ambulance, through the same accident pipeline as scheduled accidents.
+-- Collisions during a car trip injure the player and call the ambulance, through the same accident pipeline as scheduled accidents.
 -- A collision row has no slot: the scheduler's three daily slots stay as they are.
+-- Needs character_trips (20261231145000_character_trips.sql).
 
 alter table public.clinic_accidents alter column slot drop not null;
 
@@ -8,20 +9,20 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare
   uid uuid := auth.uid();
   cid uuid := public._my_character_id();
-  t public.map_travels%rowtype;
+  t public.character_trips%rowtype;
   impact numeric := greatest(0, least(1, coalesce(p_impact, 0)));
   damage integer;
 begin
   if uid is null or cid is null then raise exception 'Sign in and create a character first'; end if;
   if impact <= 0 then raise exception 'A collision needs an impact'; end if;
 
-  -- Only a player on a trip right now can be in a collision.
-  select * into t from public.map_travels
-    where character_id = cid and user_id = uid and status = 'travelling'
+  -- Only a player on a car trip right now can be in a collision.
+  select * into t from public.character_trips
+    where character_id = cid and user_id = uid and mode = 'car'
       and departed_at <= now() and arrival_at > now()
     order by departed_at desc
     limit 1;
-  if not found then raise exception 'No trip in progress'; end if;
+  if not found then raise exception 'No car trip in progress'; end if;
 
   -- One collision per trip, and one injury at a time.
   if exists(
