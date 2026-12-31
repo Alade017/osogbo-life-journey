@@ -76,8 +76,8 @@ export function clinicInjuredLookQuery(enabled: boolean) {
   });
 }
 
-/** The injured player lies on the road until the ambulance takes them, at 25 seconds after the injury. */
-export const INJURED_LYING_UNTIL_SECONDS = 25;
+/** The injured player lies on the road until the ambulance loads them, at 19 seconds after the injury. */
+export const INJURED_LYING_UNTIL_SECONDS = 19;
 
 /** How far the fall has got, 0 to 1, given seconds since the injury. Eases out, so it lands softly. */
 export const INJURED_FALL_SECONDS = 0.5;

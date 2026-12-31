@@ -1441,7 +1441,7 @@ function InteriorCutaway({
  * and stays parked until 25, then is back at the clinic by 50.
  */
 const RIDE_OUT_SECONDS = 15;
-const RIDE_DEPART_SECONDS = 25;
+const RIDE_DEPART_SECONDS = 19;
 /** How far beside the parked ambulance the injured player lies, in layout metres. */
 const PATIENT_OFFSET_X = 2.2;
 /** Lying flat on the road: a standing figure tipped over so its back is on the ground. */
@@ -1469,7 +1469,7 @@ function setGlow(root: Object3D, name: string, color: string, intensity: number)
  * roof strobes flash while the accident lasts. Drawn only while an accident is active.
  */
 /**
- * The injured player, lying on the road beside the parked ambulance until it takes them at 25 seconds.
+ * The injured player, lying on the road beside the parked ambulance until it loads them at 19 seconds.
  * Drawn in world metres, outside the scaled blueprint, so the figure keeps its real size.
  */
 function InjuredPatient({

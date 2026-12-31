@@ -6,7 +6,7 @@ const status: RoadAccidentStatus = {
   id: "a1",
   injuredAt,
   arriveAt: injuredAt + 15_000,
-  departAt: injuredAt + 25_000,
+  departAt: injuredAt + 19_000,
   clinicAt: injuredAt + 50_000,
   treated: false,
 };
@@ -19,7 +19,7 @@ describe("roadAccidentNotice", () => {
 
   it("walks the player through the ambulance timeline", () => {
     expect(roadAccidentNotice(status, at(5))?.title).toBe("You were hurt in an accident");
-    expect(roadAccidentNotice(status, at(20))?.title).toBe("The rescue team is treating you");
+    expect(roadAccidentNotice(status, at(17))?.title).toBe("The rescue team is treating you");
     expect(roadAccidentNotice(status, at(30))?.title).toBe("On the way to the clinic");
     expect(roadAccidentNotice(status, at(60))?.title).toBe("Treated and discharged");
   });
