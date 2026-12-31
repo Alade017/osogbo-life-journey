@@ -15,7 +15,7 @@ describe("NPC residential interior transform", () => {
           worldThreshold,
         });
         expect(transform).not.toBeNull();
-        const rotationSign = frontageSide === 1 ? -1 : 1;
+        const rotationSign = frontageSide === -1 ? -1 : 1;
         const transformedThreshold = [
           transform!.position[0] + local[0] * rotationSign,
           transform!.position[1] + local[1],
@@ -24,7 +24,7 @@ describe("NPC residential interior transform", () => {
         expect(transformedThreshold[0]).toBeCloseTo(worldThreshold[0], 8);
         expect(transformedThreshold[1]).toBeCloseTo(worldThreshold[1], 8);
         expect(transformedThreshold[2]).toBeCloseTo(worldThreshold[2], 8);
-        expect(transform!.rotationY).toBe(frontageSide === 1 ? Math.PI : 0);
+        expect(transform!.rotationY).toBe(frontageSide === -1 ? Math.PI : 0);
       }
     }
   });
