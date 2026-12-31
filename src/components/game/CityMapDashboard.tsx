@@ -199,7 +199,7 @@ export function CityMapDashboard(
     selectedDestination &&
     character.data &&
     selectedDestination.id === character.data.current_location_id
-      ? mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+      ? (mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id) ?? {})
       : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {

@@ -405,6 +405,18 @@ describe("isometric town map", () => {
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
 
+  it("enters a venue the character is already in, even when it has no landmark route", async () => {
+    renderDashboard("community-clinic");
+    openPlace("Community clinic");
+    fireEvent.click(await screen.findByRole("button", { name: "Enter" }));
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "community-clinic" },
+      search: {},
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["Oja-Oba Mosque", "destination-central-mosque", "osogbo-central-mosque"],
     ["Oja-Oba Market", "destination-oja-oba", "oja-oba"],
