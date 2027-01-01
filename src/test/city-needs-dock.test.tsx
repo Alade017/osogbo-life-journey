@@ -4,6 +4,7 @@ import { CityNeedsDock } from "@/components/game/CityNeedsDock";
 
 const queryData = vi.hoisted(() => ({ character: null as { thirst: number } | null }));
 vi.mock("@tanstack/react-query", () => ({
+  queryOptions: (options: object) => options,
   useQuery: ({ queryKey }: { queryKey: string[] }) => ({
     data: queryKey[0] === "character" ? queryData.character : null,
   }),

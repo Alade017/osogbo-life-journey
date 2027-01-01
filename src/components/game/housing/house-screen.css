@@ -3735,3 +3735,18 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Rotate-house control (mockup: visible, no action yet). Matches the other house scene controls. */
+.house-page.house-page-fill .house-scene-controls .house-scene-rotate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--house-control-surface, var(--popover));
+  color: var(--brand-ink);
+  box-shadow: var(--elevation-card);
+}

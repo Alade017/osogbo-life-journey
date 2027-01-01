@@ -1,0 +1,182 @@
+/* Clinic furniture sheet: the same phone placement and styling as the house furniture sheet.
+   Flush to the bottom edge, rounded at the top only, sitting under the navigation and avatar badge. */
+.app-bottom-sheet.clinic-furniture-sheet {
+  --home-edge: color-mix(in srgb, var(--primary) 22%, var(--border));
+  --home-glass: color-mix(in srgb, var(--card) 94%, transparent);
+  inset: auto 0 0 0;
+  z-index: var(--game-sheet-layer);
+  width: 100%;
+  max-width: 100%;
+  height: 50dvh;
+  min-height: 30dvh;
+  max-height: 50dvh;
+  border: 0;
+  border-top: 1px solid var(--home-edge);
+  border-radius: 24px 24px 0 0;
+  background: var(--home-glass);
+  box-shadow: 0 -18px 48px rgb(0 0 0 / 24%);
+  backdrop-filter: none;
+  transform: none;
+  color: var(--foreground);
+}
+
+.clinic-furniture-sheet .home-furniture-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0.875rem;
+  padding: 20px;
+  border-bottom: 1px solid var(--home-edge);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.clinic-furniture-sheet .home-furniture-title {
+  flex: 1;
+  min-width: 0;
+}
+.clinic-furniture-sheet .home-furniture-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.clinic-furniture-sheet .home-furniture-title p {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.clinic-furniture-sheet .home-furniture-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--game-control-height);
+  height: var(--game-control-height);
+  padding: 0;
+  border: 1px solid var(--home-edge);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.clinic-furniture-sheet .home-furniture-body {
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.clinic-furniture-sheet .home-furniture-eyebrow {
+  margin: 0 0 12px 4px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Action card content, matching the house action card's top row, price line and name. */
+.clinic-furniture-sheet .clinic-action-grid li {
+  display: flex;
+  min-width: 0;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card {
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-card:active {
+  transform: scale(0.98);
+}
+.clinic-furniture-sheet .clinic-action-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.clinic-furniture-sheet .clinic-action-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--primary);
+}
+.clinic-furniture-sheet .clinic-action-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.clinic-furniture-sheet .clinic-action-price {
+  margin-top: 8px;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 750;
+}
+.clinic-furniture-sheet .clinic-action-grid .clinic-action-name {
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+@media (max-width: 480px) {
+  .clinic-furniture-sheet .clinic-action-grid .clinic-action-name {
+    font-size: 15px;
+  }
+}
+
+/* Effect chips and the visit result, using the house chip style with the same stat colours. */
+.clinic-furniture-sheet .clinic-action-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.clinic-furniture-sheet .clinic-effect {
+  --stat: var(--muted-foreground);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stat) 16%, var(--card));
+  color: var(--stat);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.clinic-furniture-sheet .clinic-effect[data-stat="health"] {
+  --stat: var(--success);
+}
+.clinic-furniture-sheet .clinic-effect[data-stat="stress"] {
+  --stat: var(--warning);
+}
+.clinic-furniture-sheet .clinic-action-missing {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.clinic-furniture-sheet .clinic-visit-result {
+  margin: 12px 0 0;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The header is gone: the close control sits in the top-right corner of the sheet body. */
+.clinic-furniture-sheet .clinic-sheet-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}

@@ -383,12 +383,14 @@ describe("isometric town map", () => {
     await screen.findByText("Destination access confirmed.");
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
-    await vi.waitFor(() =>
-      expect(testState.navigate).toHaveBeenCalledWith({
-        to: "/location/$slug",
-        params: { slug: "government-area" },
-        search: { landmark: "ataoja-police-station" },
-      }),
+    await vi.waitFor(
+      () =>
+        expect(testState.navigate).toHaveBeenCalledWith({
+          to: "/location/$slug",
+          params: { slug: "government-area" },
+          search: { landmark: "ataoja-police-station" },
+        }),
+      { timeout: 4_000 },
     );
     expect(testState.travelToLocation).toHaveBeenCalledTimes(1);
   });
@@ -401,6 +403,18 @@ describe("isometric town map", () => {
       to: "/location/$slug",
       params: { slug: "government-area" },
       search: { landmark: "ataoja-police-station" },
+    });
+    expect(testState.travelToLocation).not.toHaveBeenCalled();
+  });
+
+  it("enters a venue the character is already in, even when it has no landmark route", async () => {
+    renderDashboard("community-clinic");
+    openPlace("Community clinic");
+    fireEvent.click(await screen.findByRole("button", { name: "Enter" }));
+    expect(testState.navigate).toHaveBeenCalledWith({
+      to: "/location/$slug",
+      params: { slug: "community-clinic" },
+      search: {},
     });
     expect(testState.travelToLocation).not.toHaveBeenCalled();
   });
@@ -421,11 +435,13 @@ describe("isometric town map", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Danfo/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Go ·/ }));
 
-    await vi.waitFor(() =>
-      expect(testState.navigate).toHaveBeenCalledWith({
-        to: "/location/$slug",
-        params: { slug },
-      }),
+    await vi.waitFor(
+      () =>
+        expect(testState.navigate).toHaveBeenCalledWith({
+          to: "/location/$slug",
+          params: { slug },
+        }),
+      { timeout: 4_000 },
     );
     expect(testState.travelToLocation).toHaveBeenCalledExactlyOnceWith({
       locationId: destinationId,

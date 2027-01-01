@@ -64,6 +64,8 @@
   --game-navigation-layer: 110;
   --game-sheet-layer: 130;
   --game-dialog-layer: 140;
+  /* Shared control height for buttons across the game (the house buttons' 42px). */
+  --game-control-height: 42px;
   --radius: 0.8rem;
 
   --brand-porcelain: #f5f2ea;

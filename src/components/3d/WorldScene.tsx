@@ -129,6 +129,19 @@ export function WorldLighting({
 }
 
 /** Responsive framing is derived from scene extents, including portrait screens. */
+/** How quickly the camera swings behind the direction of travel, per second. */
+const WORLD_CAMERA_ALIGN_RATE = 3;
+/** How long after a drag the auto-align waits before it resumes. */
+const ALIGN_RESUME_MS = 1200;
+
+/** Wraps an angle into (-π, π] so turns always take the shorter way round. */
+function wrapAngle(angle: number) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+/** How quickly the follow camera catches up with its target, per second (higher is snappier). */
+const WORLD_CAMERA_FOLLOW_RATE = 6;
+
 export function WorldCamera({
   width,
   depth,
@@ -144,7 +157,13 @@ export function WorldCamera({
   orbitArc = (Math.PI * 2) / 3,
   verticalOrbit = false,
   distanceScale = 1,
+  scaleDistanceLimits = false,
   freeExplore = false,
+  follow,
+  headingRef,
+  autoAlign = false,
+  travelling = false,
+  travelYaw = 0,
 }: {
   width: number;
   depth: number;
@@ -161,7 +180,22 @@ export function WorldCamera({
   verticalOrbit?: boolean;
   /** Scales the camera distance past the zoom clamp, for close-up framing. */
   distanceScale?: number;
+  /** Applies distanceScale to the orbit limits too, so a close-up framing is not pushed back out. */
+  scaleDistanceLimits?: boolean;
   freeExplore?: boolean;
+  /** When set, the camera keeps this point centred (e.g. the player) while preserving its orbit. */
+  follow?: readonly [number, number, number] | undefined;
+  /** Receives the camera's heading in radians every frame, for direction-relative controls. */
+  headingRef?: { current: number } | undefined;
+  /**
+   * While the followed character is moving, the camera swings round to sit behind its direction of
+   * travel. Pauses while the player drags the view, and resumes shortly after.
+   */
+  autoAlign?: boolean;
+  /** Whether the followed character is moving right now. */
+  travelling?: boolean;
+  /** The followed character's facing in radians (same convention as the character's yaw). */
+  travelYaw?: number;
 }) {
   const { camera, size, invalidate } = useThree();
   const controls = useRef<Controls>(null);
@@ -169,6 +203,8 @@ export function WorldCamera({
   const framedWidth = stage ? (width + depth) / Math.SQRT2 : width;
   const distance =
     Math.max(depth, framedWidth / Math.min(aspect, 1.7), stage ? WORLD_SCALE.door * 2 : 0) * 1.55;
+  // The orbit limits follow the same distance as the camera when the caller opts in.
+  const limitDistance = scaleDistanceLimits ? distance * distanceScale : distance;
   const polar = polarAngle ?? (stage ? Math.PI / 4 : WORLD_CAMERA.polar);
   const azimuth = WORLD_CAMERA.azimuth;
   const [x, y, z] = target ?? [0, stage ? WORLD_SCALE.door * 0.65 : 0, 0];
@@ -180,6 +216,21 @@ export function WorldCamera({
     target: new Vector3(),
   }));
   const blend = useRef<TwinCameraBlend | null>(null);
+  const followX = follow?.[0];
+  const followY = follow?.[1];
+  const followZ = follow?.[2];
+  const followAt = useRef<[number, number, number] | null>(null);
+  // Auto-align state: the azimuth the camera is easing toward, and when the player last dragged.
+  const alignAzimuth = useRef(azimuth);
+  const userDragging = useRef(false);
+  const resumeAlignAt = useRef(0);
+  useLayoutEffect(() => {
+    followAt.current =
+      followX === undefined || followY === undefined || followZ === undefined
+        ? null
+        : [followX, followY, followZ];
+    invalidate();
+  }, [followX, followY, followZ, invalidate]);
   useLayoutEffect(() => {
     const previous = framing.current;
     const orbit = controls.current;
@@ -191,7 +242,10 @@ export function WorldCamera({
       !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const startBlend = framingChanged && !!orbit && !reducedMotion;
     livePose.current = () => {
-      const target = new Vector3(x, y, z);
+      // A view change blends toward the followed character, not the fixed target, so the
+      // character stays in frame when the framing changes outside the building.
+      const goal = followAt.current;
+      const target = goal ? new Vector3(goal[0], goal[1], goal[2]) : new Vector3(x, y, z);
       const position = new Vector3(
         Math.sin(azimuth) * Math.sin(polar),
         Math.cos(polar),
@@ -254,8 +308,54 @@ export function WorldCamera({
     offset,
   ]);
   useFrame((_, dt) => {
+    if (headingRef) {
+      // The direction from the look-at point back toward the camera, as an angle on the ground.
+      const forward = camera.getWorldDirection(new Vector3());
+      headingRef.current = Math.atan2(-forward.x, -forward.z);
+    }
     const active = blend.current;
-    if (!active) return;
+    if (!active) {
+      const goal = followAt.current;
+      const orbit = controls.current;
+      if (goal && orbit) {
+        // Ease the camera and its orbit target together, so the view angle is kept.
+        const step = new Vector3(goal[0], goal[1], goal[2]).sub(orbit.target);
+        if (step.lengthSq() > 1e-6) {
+          step.multiplyScalar(1 - Math.exp(-dt * WORLD_CAMERA_FOLLOW_RATE));
+          orbit.target.add(step);
+          camera.position.add(step);
+          orbit.update();
+          invalidate();
+        }
+      }
+      if (orbit) {
+        const aligning =
+          autoAlign &&
+          travelling &&
+          !userDragging.current &&
+          performance.now() >= resumeAlignAt.current;
+        if (aligning) {
+          // Sit behind the direction of travel: the travel direction is (sin yaw, cos yaw), so the
+          // camera's azimuth is yaw + π, eased by the shortest turn.
+          const turn = wrapAngle(travelYaw + Math.PI - alignAzimuth.current);
+          alignAzimuth.current += turn * (1 - Math.exp(-dt * WORLD_CAMERA_ALIGN_RATE));
+          const dist = framing.current?.d ?? orbit.getDistance();
+          const t = orbit.target;
+          camera.position.set(
+            t.x + Math.sin(alignAzimuth.current) * Math.sin(polar) * dist,
+            t.y + Math.cos(polar) * dist,
+            t.z + Math.cos(alignAzimuth.current) * Math.sin(polar) * dist,
+          );
+          orbit.update();
+          invalidate();
+        } else {
+          // Not aligning: remember the camera's current angle so the next turn starts from it.
+          const t = orbit.target;
+          alignAzimuth.current = Math.atan2(camera.position.x - t.x, camera.position.z - t.z);
+        }
+      }
+      return;
+    }
     const pose = active.step(dt);
     camera.position.copy(pose.position);
     camera.lookAt(pose.target);
@@ -274,14 +374,19 @@ export function WorldCamera({
       enablePan={freeExplore}
       enableDamping={false}
       enableRotate={!stage || horizontalOrbit || verticalOrbit}
+      onStart={() => {
+        userDragging.current = true;
+      }}
       onEnd={() => {
+        userDragging.current = false;
+        resumeAlignAt.current = performance.now() + ALIGN_RESUME_MS;
         if (!controls.current || !onZoomChange) return;
         onZoomChange(
           Math.max(minZoom, Math.min(maxZoom, distance / controls.current.getDistance())),
         );
       }}
-      minDistance={distance / maxZoom}
-      maxDistance={distance / minZoom}
+      minDistance={limitDistance / maxZoom}
+      maxDistance={limitDistance / minZoom}
       minPolarAngle={
         freeExplore
           ? 0.35
@@ -297,10 +402,14 @@ export function WorldCamera({
             : polar + (stage ? 0 : 0.08)
       }
       minAzimuthAngle={
-        freeExplore ? -Infinity : azimuth - (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
+        freeExplore || autoAlign
+          ? -Infinity
+          : azimuth - (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
       }
       maxAzimuthAngle={
-        freeExplore ? Infinity : azimuth + (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
+        freeExplore || autoAlign
+          ? Infinity
+          : azimuth + (horizontalOrbit ? orbitArc / 2 : stage ? 0 : 0.14)
       }
     />
   );

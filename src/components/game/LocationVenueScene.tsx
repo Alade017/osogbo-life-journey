@@ -8,6 +8,7 @@ import { normalizeEquippedItems } from "@/lib/equipment-service";
 import { parseSavedAppearance } from "@/game/character-animation";
 import type { Appearance } from "@/game/avatar-appearance";
 import { WorldCharacter } from "@/components/3d/WorldCharacter";
+import { VenueTripPanel } from "@/components/game/trip/VenueTripPanel";
 import { useNpcPopulation } from "@/components/game/NpcPopulationProvider";
 import { FixtureActionRing } from "@/components/game/FixtureActionRing";
 import { VenueActivitiesSheet } from "@/components/game/VenueActivitiesSheet";
@@ -1071,6 +1072,27 @@ function BasicLocationVenueScene({
               failed={furnitureReadiness.failed}
             />
           )}
+
+          <VenueTripPanel
+            currentSlug={slug}
+            venueName={venue.name}
+            district={locationName}
+            modes={allowedTravelModes(TRAVEL_MODES, ownsCar)}
+            renderCharacter={(pose) =>
+              character ? (
+                <WorldCharacter
+                  name={character.name}
+                  gender={character.gender}
+                  appearance={playerAppearance}
+                  equipment={playerEquipment}
+                  position={pose.position}
+                  yaw={pose.yaw}
+                  animation={pose.animation}
+                  running={pose.running}
+                />
+              ) : null
+            }
+          />
 
           {venue.transportPark && (
             <section aria-label="Plan a journey" className="space-y-3">

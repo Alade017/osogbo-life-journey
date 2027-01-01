@@ -30,6 +30,7 @@ export interface MapCanvasProps {
   selectedLandmarkId?: string | null | undefined;
   travelMode?: import("@/lib/transport-service").TravelMode | null | undefined;
   travelPending?: boolean | undefined;
+  trip?: import("@/game/map-trip").MapTripLeg | null | undefined;
   playerLocation?: MapPlayerLocation | null | undefined;
   billboardMarkers?: MapBillboardMarker[] | undefined;
   availableLandmarkIds?: readonly string[] | undefined;
@@ -41,6 +42,7 @@ export function MapCanvas({
   selectedLandmarkId,
   travelMode,
   travelPending,
+  trip,
   playerLocation,
   billboardMarkers = [],
   availableLandmarkIds,
@@ -137,6 +139,7 @@ export function MapCanvas({
             selectedLandmarkId={selectedLandmarkId}
             travelMode={travelMode}
             travelPending={travelPending}
+            trip={trip}
             focusInsets={focusInsets}
             onSelectLandmark={onSelectLandmark}
             onReady={handleReady}

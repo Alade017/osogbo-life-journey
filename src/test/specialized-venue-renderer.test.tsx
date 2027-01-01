@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WorldSceneProvider, WorldSceneViewport } from "@/components/3d/WorldSceneHost";
 import { ResidentialCompoundVenue } from "@/components/game/ResidentialCompoundVenue";
 import { SchoolCampusVenue } from "@/components/game/SchoolCampusVenue";
@@ -34,7 +35,7 @@ vi.mock("@react-three/fiber", async (original) => ({
   ...(await original<typeof import("@react-three/fiber")>()),
   // The mocked canvas has no renderer store, so the camera hook gets an empty, unsized state.
   useThree: (selector?: (store: unknown) => unknown) => {
-    const store = { camera: undefined, size: { width: 0, height: 0 } };
+    const store = { camera: undefined, size: { width: 0, height: 0 }, invalidate: () => {} };
     return selector ? selector(store) : store;
   },
   Canvas: ({ children, camera }: { children: ReactNode; camera: unknown }) => {
@@ -52,15 +53,13 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
+  useNavigate: () => () => Promise.resolve(),
 }));
 vi.mock("@/components/3d/WorldScene", () => ({
   WorldCamera: () => null,
   WorldLighting: () => null,
 }));
 vi.mock("@/components/3d/VenueVisitor", () => ({ VenueVisitor: () => null }));
-vi.mock("@/components/game/ClinicVisitPanel", () => ({
-  ClinicVisitPanel: () => <button>Clinic services</button>,
-}));
 vi.mock("@/hooks/use-campus-walkthrough", () => ({
   useCampusWalkthrough: () => ({
     area: "courtyard",
@@ -83,6 +82,7 @@ vi.mock("@/hooks/use-clinic-walkthrough", () => ({
     message: "Ready",
     cancel: state.cancel,
     walkTo: state.walkTo,
+    drive: vi.fn(),
   }),
 }));
 vi.mock("@/hooks/use-house-movement", () => {
@@ -106,8 +106,8 @@ vi.mock("@/components/3d/SchoolCampusScene", () => ({
     return <span>Campus content</span>;
   },
 }));
-vi.mock("@/components/3d/TierOneClinicScene", () => ({
-  TierOneClinicScene: () => {
+vi.mock("@/components/3d/CommunityClinicScene", () => ({
+  CommunityClinicScene: () => {
     if (state.broken === "clinic") throw new Error("Clinic failed");
     return <span>Clinic content</span>;
   },
@@ -115,16 +115,20 @@ vi.mock("@/components/3d/TierOneClinicScene", () => ({
 
 function Game({ venue, enter = () => {} }: { venue: string; enter?: () => void }) {
   return (
-    <WorldSceneProvider>
-      <WorldSceneViewport />
-      {venue === "compound" ? (
-        <ResidentialCompoundVenue homeTypeId="duplex" onEnterHome={enter} />
-      ) : venue === "campus" ? (
-        <SchoolCampusVenue slug="uniosun-main-campus" locationName="Campus" />
-      ) : (
-        <ClinicVenue slug="community-clinic" locationName="Clinic" />
-      )}
-    </WorldSceneProvider>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <WorldSceneProvider>
+        <WorldSceneViewport />
+        {venue === "compound" ? (
+          <ResidentialCompoundVenue homeTypeId="duplex" onEnterHome={enter} />
+        ) : venue === "campus" ? (
+          <SchoolCampusVenue slug="uniosun-main-campus" locationName="Campus" />
+        ) : (
+          <ClinicVenue slug="community-clinic" locationName="Clinic" />
+        )}
+      </WorldSceneProvider>
+    </QueryClientProvider>
   );
 }
 beforeEach(() => {
@@ -165,8 +169,7 @@ it("marks each venue ready without recreating Canvas and isolates its camera", a
     vi.advanceTimersByTime(6000);
   });
   expect(screen.queryByText(/The 3D scene is unavailable/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Clinic grounds" }));
-  expect(state.cancel).toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Clinic grounds" })).toBeNull();
   expect(screen.getByTestId("renderer")).toBe(renderer);
   expect(state.mounts).toBe(1);
 });
@@ -188,9 +191,8 @@ it.each(["compound", "campus", "clinic"])(
         "/education",
       );
     } else {
-      expect(screen.getByRole("button", { name: "Clinic services" })).toBeEnabled();
-      fireEvent.click(screen.getByRole("button", { name: "Clinic grounds" }));
-      expect(state.cancel).toHaveBeenCalled();
+      expect(screen.getByText(/Travel remains available below/)).toBeVisible();
+      expect(screen.queryByRole("button", { name: "Clinic grounds" })).toBeNull();
     }
     state.broken = "";
     view.rerender(<Game venue={venue === "compound" ? "campus" : "compound"} />);

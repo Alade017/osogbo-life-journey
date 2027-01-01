@@ -1,36 +1,72 @@
 import { expect, it } from "vitest";
+import type { ClinicPoint } from "@/game/clinic-navigation";
+import { CLINIC_EXTERIOR } from "@/game/community-clinic-layout";
 import {
   clinicPath,
   canWalkClinic,
   CLINIC_SPAWN,
   CLINIC_ROOM_APPROACH,
+  CLINIC_STABLE_APPROACH,
 } from "@/game/clinic-navigation";
-it("connects the entrance to every visitor room through actual door openings", () => {
-  for (const to of Object.values(CLINIC_ROOM_APPROACH)) {
+
+it("connects the entrance to every blueprint room through its authored door", () => {
+  const destinations = [
+    ...new Map(
+      Object.values(CLINIC_ROOM_APPROACH).map((point) => [point.join(","), point]),
+    ).values(),
+  ];
+  for (const to of destinations) {
     const path = clinicPath(CLINIC_SPAWN, to);
-    expect(path, `route to ${to}`).not.toBeNull();
-    for (let i = 1; i < path!.length; i++)
-      for (let t = 0; t <= 1; t += 0.1)
+    expect(path, "route to " + to.join(",")).not.toBeNull();
+    expect(path?.[0]).toEqual(CLINIC_SPAWN);
+    expect(path?.at(-1)).toEqual(to);
+    for (let index = 1; index < (path?.length ?? 0); index++) {
+      const from = path![index - 1]!;
+      const next = path![index]!;
+      for (let step = 0; step <= 10; step++) {
+        const t = step / 10;
         expect(
-          canWalkClinic([
-            path![i - 1]![0] * (1 - t) + path![i]![0] * t,
-            path![i - 1]![1] * (1 - t) + path![i]![1] * t,
-          ]),
+          canWalkClinic([from[0] * (1 - t) + next[0] * t, from[1] * (1 - t) + next[1] * t]),
         ).toBe(true);
+      }
+    }
   }
 });
-it("blocks furniture, walls, staff rooms, supplies, and invalid coordinates", () => {
+
+it("keeps the entrance, cross-corridors and room approaches walkable", () => {
   for (const point of [
-    [3, 3],
-    [9, 3],
-    [16, 3],
-    [6, 2],
-    [-1, 2],
+    CLINIC_SPAWN,
+    [0, 3.8],
+    [0, -4.8],
+    CLINIC_STABLE_APPROACH.reception,
+    CLINIC_STABLE_APPROACH.waiting,
+    CLINIC_STABLE_APPROACH.exam,
+  ] as const)
+    expect(canWalkClinic(point)).toBe(true);
+});
+
+it("keeps the open interior walkable and blocks outer walls, exterior coordinates and invalid positions", () => {
+  // Open floor in the lobby and the corridors, clear of furniture.
+  for (const point of [
+    [-2, 10],
+    [2.4, 8.4],
+    [2, -5],
+  ] as const)
+    expect(canWalkClinic(point)).toBe(true);
+
+  // The outer wall still blocks the west edge of the building.
+  expect(canWalkClinic([-9, 0])).toBe(false);
+  for (const point of [
+    [70, 40],
     [NaN, 2],
   ] as const)
     expect(canWalkClinic(point)).toBe(false);
-  expect(clinicPath(CLINIC_SPAWN, [9, 3])).toBeNull();
-  expect(clinicPath(CLINIC_SPAWN, [3, 3])).toBeNull();
-  expect(canWalkClinic([3, 6])).toBe(true);
-  expect(canWalkClinic([5, 6])).toBe(false);
+
+  expect(clinicPath(CLINIC_SPAWN, [-2, 10])).not.toBeNull();
+  expect(clinicPath(CLINIC_SPAWN, [70, 40])).toBeNull();
+
+  // The visitor gate opens onto the street, so the player can leave the compound.
+  const street: ClinicPoint = [CLINIC_EXTERIOR.visitorGateX, CLINIC_EXTERIOR.yardDepth / 2 + 4];
+  expect(canWalkClinic(street)).toBe(true);
+  expect(clinicPath(CLINIC_SPAWN, street)).not.toBeNull();
 });

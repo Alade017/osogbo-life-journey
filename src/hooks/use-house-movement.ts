@@ -67,6 +67,9 @@ function useMovement(
   const [walking, setWalking] = useState(false);
   const [facing, setFacing] = useState<"north" | "south" | "east" | "west">("south");
   const facingRef = useRef(facing);
+  // Continuous heading of the current step, so the body can turn through curves.
+  const [yaw, setYaw] = useState(0);
+  const yawRef = useRef(0);
   const current = useRef(position),
     resting = useRef(position),
     frame = useRef(0),
@@ -137,7 +140,10 @@ function useMovement(
           }
           // A frame requested by an input event can carry a timestamp older than that event.
           const frameTime = Math.max(last, now);
-          let remaining = Math.min(0.08, (frameTime - last) / 1000) * metresPerSecond;
+          // Reduced-motion users still need continuous spatial movement; only shorten the
+          // travel duration. Skipping interpolation here made every waypoint look like a teleport.
+          const movementSpeed = metresPerSecond * (reduced ? 1.35 : 1);
+          let remaining = Math.min(0.08, (frameTime - last) / 1000) * movementSpeed;
           last = frameTime;
           while (segment < path.length) {
             const to = path[segment]!,
@@ -151,6 +157,18 @@ function useMovement(
               return;
             }
             if (Math.hypot(dx, dz) > 0.001) {
+              const heading = Math.atan2(dx, dz);
+              if (
+                Math.abs(
+                  Math.atan2(
+                    Math.sin(heading - yawRef.current),
+                    Math.cos(heading - yawRef.current),
+                  ),
+                ) > 0.01
+              ) {
+                yawRef.current = heading;
+                setYaw(heading);
+              }
               const nextFacing =
                 Math.abs(dx) > Math.abs(dz)
                   ? dx > 0
@@ -164,7 +182,7 @@ function useMovement(
                 setFacing(nextFacing);
               }
             }
-            if (distance <= remaining || reduced) {
+            if (distance <= remaining) {
               current.current = to;
               resting.current = to;
               remaining -= distance;
@@ -210,5 +228,5 @@ function useMovement(
     },
     [cancel, persist],
   );
-  return { position, floor, positionRef: current, walking, facing, walk, cancel, place };
+  return { position, floor, positionRef: current, walking, facing, yaw, walk, cancel, place };
 }

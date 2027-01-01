@@ -15,7 +15,10 @@ import {
   type MapSearchTarget,
 } from "@/components/map/MapCanvas";
 import type { NeighborhoodLandmarkSpec } from "@/data/neighborhoodLocations";
-import { useMapTravelController } from "@/components/map/use-map-travel-controller";
+import {
+  useMapTravelController,
+  type TripAnimationRequest,
+} from "@/components/map/use-map-travel-controller";
 import { MapTravelSelector } from "@/components/map/MapTravelSelector";
 import { MapBillboardCampaignDialog } from "@/components/game/CityBillboards";
 import { OsunStateOverview } from "@/components/map/OsunStateOverview";
@@ -25,6 +28,8 @@ import {
   mapArrivalSearch,
 } from "@/components/map/map-location-links";
 import townData from "@/data/osogbo-town.json";
+import { planMapTrip, type MapTripLeg } from "@/game/map-trip";
+import { travelAnimationDurationMs } from "@/lib/transport-service";
 import { q, rpc } from "@/lib/game";
 import { INITIAL_GAME_TIME, gameTimeFromCharacter } from "@/lib/game-time";
 import { useWorldClock } from "@/hooks/use-world-clock";
@@ -53,6 +58,12 @@ import "@/components/map/neighborhood-city-map.css";
 import "@/components/map/map-explorer.css";
 
 const townLandmarks = townData.landmarks as (MapLandmark & { districtId: string })[];
+/** Grid placement of each place, for drawing trips along the town's roads. */
+const tripPlaces = townData.landmarks as readonly {
+  id: string;
+  locationSlug?: string;
+  grid: { x: number; z: number };
+}[];
 const districts = townData.districts.map((district) => ({
   ...district,
   landmarks: townLandmarks.filter((landmark) => landmark.districtId === district.id),
@@ -175,10 +186,42 @@ export function CityMapDashboard(
   const currentLocation = locations.data?.find(
     (row) => row.id === character.data?.current_location_id,
   );
+  const [mapTrip, setMapTrip] = useState<MapTripLeg | null>(null);
+  // Draws the confirmed trip along the town's roads, from where the character was to the place.
+  const animateTrip = useCallback(
+    async (request: TripAnimationRequest) => {
+      const originSlug = request.originLocationId
+        ? locations.data?.find((location) => location.id === request.originLocationId)?.slug
+        : undefined;
+      const origin = originSlug
+        ? tripPlaces.find((place) => place.locationSlug === originSlug)
+        : undefined;
+      const destination = tripPlaces.find((place) => place.id === request.destinationLandmarkId);
+      if (!origin || !destination || origin.id === destination.id) return;
+      const route = planMapTrip(
+        [origin.grid.x, origin.grid.z],
+        [destination.grid.x, destination.grid.z],
+      );
+      if (!route) return;
+      const durationMs = travelAnimationDurationMs(request.minutes);
+      setMapTrip({
+        mode: request.mode,
+        route,
+        startedAt: Date.now(),
+        durationMs,
+        gender: character.data?.gender ?? "nonbinary",
+        appearance: (character.data?.appearance ?? {}) as Record<string, unknown>,
+      });
+      await new Promise<void>((resolve) => window.setTimeout(resolve, durationMs));
+      setMapTrip(null);
+    },
+    [locations.data, character.data],
+  );
   const travelController = useMapTravelController<MapLandmark & { district: MapDistrict }>({
     character: character.data,
     queryClient,
     navigate,
+    animateTrip,
   });
   const selectedLandmark = travelController.state.landmark;
   const selectedDestinationSlug = selectedLandmark
@@ -194,12 +237,12 @@ export function CityMapDashboard(
     : null;
   const billboards = useQuery(q.billboards());
   const advertisements = useQuery(q.advertisements());
+  // The place the character is in can always be entered again from the map, even after a visit to their home.
   const stationArrival =
     selectedDestination &&
     character.data &&
-    selectedDestination.id === character.data.current_location_id &&
-    !character.data.inside_home_property_id
-      ? mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id)
+    selectedDestination.id === character.data.current_location_id
+      ? (mapArrivalSearch(selectedDestination.slug, selectedLandmark?.id) ?? {})
       : undefined;
   const playerAdvertisements = useQuery(q.playerAdvertisements());
   useEffect(() => {
@@ -539,6 +582,7 @@ export function CityMapDashboard(
               selectedLandmarkId={selectedLandmark?.id ?? null}
               travelMode={travelController.state.mode}
               travelPending={travelController.state.phase === "submitting"}
+              trip={mapTrip}
               playerLocation={
                 currentMapPlace
                   ? {
@@ -569,7 +613,7 @@ export function CityMapDashboard(
       />
       {mapLevel === "town" && selectedLandmark && (
         <MapTravelSelector
-          open
+          open={!mapTrip}
           available={availableLandmarkIds.includes(selectedLandmark.id)}
           landmark={selectedLandmark}
           districtName={selectedLandmark.district.name}

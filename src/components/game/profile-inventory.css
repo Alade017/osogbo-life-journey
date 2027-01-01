@@ -416,7 +416,7 @@
 }
 
 .pi-chip-btn {
-  min-height: 34px;
+  min-height: var(--game-control-height);
   padding: 0.3rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -450,7 +450,7 @@
 
 .pi-filters button {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: var(--game-control-height);
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -805,7 +805,7 @@
   right: 12px;
   display: inline-flex;
   min-width: 44px;
-  min-height: 40px;
+  min-height: var(--game-control-height);
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -851,7 +851,7 @@
     top: 8px;
     right: 8px;
     min-width: 40px;
-    min-height: 38px;
+    min-height: var(--game-control-height);
     padding-inline: 11px;
   }
 }
@@ -943,7 +943,7 @@
   margin-top: auto;
 }
 .pi-inventory .pi-chip-btn {
-  min-height: 40px;
+  min-height: var(--game-control-height);
 }
 .pi-detail-placeholder {
   display: grid;
@@ -1000,7 +1000,7 @@
   }
   .pi-inventory .pi-detail-actions > button {
     flex: 1 1 120px;
-    min-height: 44px;
+    min-height: var(--game-control-height);
   }
 }
 
@@ -1061,7 +1061,7 @@
   flex-wrap: wrap;
 }
 .pi-inventory .pi-detail-actions > button {
-  min-height: 44px;
+  min-height: var(--game-control-height);
 }
 @media (min-width: 1200px) {
   .pi-inventory {
@@ -2229,7 +2229,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--game-control-height);
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--brand-royal);
   border-radius: 12px;
@@ -2472,8 +2472,31 @@
   border-radius: 0;
   background: transparent;
 }
+/* Avatar stage in the house scene style: the house scene's surface, border, 16px radius, elevation and canvas fill.
+   Height is 55 to 60 percent of the mobile viewport (dvh), so it is fluid on phones and the base for larger screens. */
 .pi-look-view .pi-wardrobe-preview {
-  min-height: clamp(130px, 22dvh, 190px);
+  position: relative;
+  width: 100%;
+  height: clamp(55dvh, 58dvh, 60dvh);
+  min-height: 55dvh;
+  overflow: hidden;
+  border: 1px solid var(--color-surface);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--elevation-card);
+}
+.pi-look-view .pi-wardrobe-preview .pi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The stage carries the surface, so the profile card wrapper adds none of its own. */
+.pi-look-view {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .pi-look-rotate {
   display: flex;
@@ -2743,3 +2766,4 @@
 .pi-profile .pi-badges .pi-badge {
   padding: 0.35rem;
 }
+
