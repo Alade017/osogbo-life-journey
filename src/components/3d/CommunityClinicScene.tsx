@@ -30,6 +30,8 @@ import {
 } from "@/lib/clinic-accident";
 import { WORLD_PALETTE } from "@/components/3d/world-theme";
 import { WorldMaterial } from "./WorldScene";
+import { clinicWoodTexture } from "./neighborhood-textures";
+import type { Texture } from "three";
 import { SceneBoxGeometryProvider, useSceneBoxGeometry } from "./scene-box-geometries";
 import {
   CLINIC_BUILDING,
@@ -59,12 +61,14 @@ function Box({
   color = WORLD_PALETTE.wall,
   rotation,
   onClick,
+  map,
 }: {
   position: Point3;
   size: Size3;
   color?: string;
   rotation?: Point3;
   onClick?: ((event: ThreeEvent<MouseEvent>) => void) | undefined;
+  map?: Texture | null;
 }) {
   const geometry = useSceneBoxGeometry(size);
   return (
@@ -76,7 +80,7 @@ function Box({
       geometry={geometry}
       {...(onClick ? { onClick } : {})}
     >
-      <WorldMaterial tone="wall" color={color} />
+      <WorldMaterial tone="wall" color={color} map={map ?? null} />
     </mesh>
   );
 }
@@ -110,25 +114,47 @@ function WindowPanel({
 }
 
 function Desk({ width = 2.5, depth = 0.9 }: { width?: number; depth?: number }) {
+  const wood = useMemo(() => clinicWoodTexture(), []);
+  const legX = width * 0.43;
+  const legZ = depth * 0.38;
   return (
     <group name="clinic-work-desk">
-      <Box position={[0, 1.08, 0]} size={[width, 0.12, depth]} color="#e7ddca" />
+      {/* Wood top with a thin edge band, sitting on an apron. */}
+      <Box position={[0, 1.08, 0]} size={[width, 0.1, depth]} color="#ffffff" map={wood} />
       <Box
-        position={[0, 1.0, 0]}
-        size={[width - 0.12, 0.08, depth - 0.12]}
-        color={WORLD_PALETTE.timber}
+        position={[0, 1.02, 0]}
+        size={[width - 0.06, 0.06, depth - 0.06]}
+        color="#8a5d36"
+        map={wood}
       />
+      <Box
+        position={[0, 0.96, -depth * 0.38]}
+        size={[width * 0.86, 0.14, 0.08]}
+        color="#ffffff"
+        map={wood}
+      />
+      <Box
+        position={[0, 0.96, depth * 0.38]}
+        size={[width * 0.86, 0.14, 0.08]}
+        color="#ffffff"
+        map={wood}
+      />
+      {/* Tapered legs: thicker at the floor, slimmer under the top. */}
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((z) => (
-          <Box
-            key={x + ":" + z}
-            position={[x * width * 0.43, 0.52, z * depth * 0.38]}
-            size={[0.09, 1.0, 0.09]}
-            color="#765b43"
-          />
+          <mesh key={x + ":" + z} position={[x * legX, 0.48, z * legZ]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.035, 0.05, 0.96, 10]} />
+            <WorldMaterial tone="wall" color="#ffffff" map={wood} />
+          </mesh>
         )),
       )}
-      <Box position={[0, 0.88, -depth * 0.38]} size={[width * 0.84, 0.22, 0.08]} color="#765b43" />
+      {/* Open shelf between the legs. */}
+      <Box
+        position={[0, 0.42, 0]}
+        size={[width * 0.8, 0.05, depth * 0.72]}
+        color="#ffffff"
+        map={wood}
+      />
       <Box
         position={[width * 0.2, 1.38, -depth * 0.18]}
         size={[0.58, 0.42, 0.075]}

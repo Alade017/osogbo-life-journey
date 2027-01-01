@@ -36,6 +36,28 @@ function seededUnit(seed: number): number {
   return x - Math.floor(x);
 }
 
+/** Warm timber grain for the clinic's desks: long, slightly wavy streaks on a honey base. */
+export function clinicWoodTexture(): Texture | null {
+  return makeCanvasTexture("clinic-wood", 256, 1, 1, (ctx, size) => {
+    ctx.fillStyle = "#b07d4f";
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 46; i += 1) {
+      const y = seededUnit(i * 5 + 1) * size;
+      const wave = 2 + seededUnit(i * 5 + 2) * 5;
+      const dark = i % 3 !== 0;
+      ctx.strokeStyle = dark ? "rgba(90, 55, 28, 0.32)" : "rgba(235, 190, 140, 0.22)";
+      ctx.lineWidth = 0.6 + seededUnit(i * 5 + 3) * 1.6;
+      ctx.beginPath();
+      for (let x = 0; x <= size; x += 16) {
+        const yy = y + Math.sin((x / size) * Math.PI * 2 + i) * wave;
+        if (x === 0) ctx.moveTo(x, yy);
+        else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+  });
+}
+
 /** Stained concrete ground texture with expansion joints and subtle forecourt oil spots. */
 export function stainedConcreteTexture(): Texture | null {
   return makeCanvasTexture("stained-concrete", 256, 4, 6, (ctx, size) => {
