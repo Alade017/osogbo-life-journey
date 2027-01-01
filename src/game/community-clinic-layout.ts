@@ -34,11 +34,11 @@ export const CLINIC_BUILDING = {
 export const CLINIC_SCALE = 0.5;
 
 /**
- * The compound is reduced again: each side scales by 0.8, so it is 36% smaller by area than the
- * original yard. The building stays put.
+ * The compound is reduced to half of its original size on each side, so a quarter of the original
+ * area. The building stays put.
  * CLINIC_YARD_BASE keeps the original, unscaled yard numbers; the scene draws the yard with them.
  */
-export const YARD_SCALE = 0.7;
+export const YARD_SCALE = 0.5;
 
 const yardBox = (rect: ClinicRect): ClinicRect => ({
   x: rect.x * YARD_SCALE,
@@ -314,7 +314,8 @@ export const CLINIC_EXTERIOR = {
   waterTower: yardPoint(CLINIC_YARD_BASE.waterTower),
   ambulance: yardPoint(CLINIC_YARD_BASE.ambulance),
   securityPost: yardPoint(CLINIC_YARD_BASE.securityPost),
-  visitorGateX: CLINIC_YARD_BASE.visitorGateX * YARD_SCALE,
+  // Centred on the building door, which is not scaled with the yard.
+  visitorGateX: CLINIC_ENTRY.x,
   ambulanceGateX: CLINIC_YARD_BASE.ambulanceGateX * YARD_SCALE,
 } as const;
 
