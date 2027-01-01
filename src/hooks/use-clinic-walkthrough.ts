@@ -23,7 +23,12 @@ export function useClinicWalkthrough(
   /** Camera heading in radians, kept current by the scene so stick directions follow the view. */
   headingRef: { current: number },
 ) {
-  const movement = useVenueMovement(resetKey, [CLINIC_SPAWN[0], 0.06, CLINIC_SPAWN[1]]);
+  // Tap-to-walk uses the same pace as the stick, so the cramped rooms do not feel sluggish.
+  const movement = useVenueMovement(
+    resetKey,
+    [CLINIC_SPAWN[0], 0.06, CLINIC_SPAWN[1]],
+    JOYSTICK_METRES_PER_SECOND,
+  );
   const position: ClinicPoint = [movement.position[0], movement.position[2]];
   const [message, setMessage] = useState("Tap a room or clear floor area to walk.");
   const operation = useRef(0);
